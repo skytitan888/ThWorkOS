@@ -614,6 +614,12 @@ export const PromptComposerInput = forwardRef<PromptComposerInputHandle, PromptC
     const pendingSelectionRef = useRef<{ start: number; end: number } | null>(null);
     const pendingKeyboardEchoRef = useRef<KeyboardEditEcho | null>(null);
     const pasteHandledRef = useRef(false);
+
+    // While an IME (e.g. Chinese Pinyin) session is composing, the browser owns the
+    // DOM. Rebuilding the tree in the layout effect would end the composition and
+    // make the IME re-open its candidate window with the same buffer, so any DOM
+    // sync is deferred until compositionend.
+    const composingRef = useRef(false);
     const validMentions = useMemo(() => sortedValidMentions(value, mentions), [mentions, value]);
     const mentionsById = useMemo(
       () => new Map(validMentions.map((span) => [span.spanId, span])),
@@ -686,9 +692,16 @@ export const PromptComposerInput = forwardRef<PromptComposerInputHandle, PromptC
 
     useLayoutEffect(() => {
       const root = rootRef.current;
-      if (root && typeof document !== "undefined") renderComposerDom(root, parts);
+      if (root && typeof document !== "undefined") {
+        // Rebuilding the tree while the IME is composing would interrupt the
+        // session and flash the candidate window. Leave the DOM to the IME
+        // until compositionend; the commit input event that follows triggers
+        // this effect again, when rebuilding is safe.
+        if (!composingRef.current) renderComposerDom(root, parts);
+      }
       onContentPresenceChange?.(value.length > 0);
       resize();
+      if (composingRef.current) return;
       const pending = pendingSelectionRef.current;
       if (!pending) return;
       pendingSelectionRef.current = null;
@@ -1016,6 +1029,15 @@ export const PromptComposerInput = forwardRef<PromptComposerInputHandle, PromptC
             : undefined
         }
         onInput={() => emitDomChange(false)}
+        onCompositionStart={() => {
+          composingRef.current = true;
+        }}
+        onCompositionEnd={(event) => {
+          composingRef.current = false;
+          // A cancelled composition (Esc) strips the pinyin buffer from the DOM
+          // with no commit insertion following: resync state from the DOM.
+          if ((event.nativeEvent as { cancelled?: boolean }).cancelled) emitDomChange(true);
+        }}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
         onMouseUp={handleCursorChange}

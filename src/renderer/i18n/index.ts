@@ -1,6 +1,4 @@
 import { useCallback, useSyncExternalStore } from "react";
-import { zhLocale } from "./locales/zh";
-import { zhFragmentsMerged } from "./locales/zh-fragments";
 
 export const SUPPORTED_LANGUAGES = ["en", "zh"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -15,8 +13,59 @@ type LocaleMessages = Record<string, string>;
 /** `en` is the source language: its copy lives at each call site as the fallback. */
 const LOCALES: Record<SupportedLanguage, LocaleMessages> = {
   en: {},
-  zh: { ...zhLocale, ...zhFragmentsMerged },
+  // The zh dictionary is loaded lazily (it is ~230 KB of source, kept off the
+  // startup critical path). Populated by `warmZhMessages` before first use.
+  zh: {},
 };
+
+// The zh chunk is fetched on demand and memoized for the lifetime of the
+// process. Until it resolves, zh lookups fall back to the English copy.
+let zhMessages: LocaleMessages | null = null;
+let zhImport: Promise<LocaleMessages> | null = null;
+const zhReadyListeners = new Set<() => void>();
+
+function getZhReadySnapshot(): boolean {
+  return zhMessages !== null;
+}
+
+export function subscribeZhMessages(listener: () => void): () => void {
+  zhReadyListeners.add(listener);
+  return () => {
+    zhReadyListeners.delete(listener);
+  };
+}
+
+/**
+ * Load the Simplified Chinese dictionary. No-op once resolved. Kicked off
+ * whenever the active language becomes zh so the chunk is hot before the next
+ * zh paint.
+ */
+export function warmZhMessages(): Promise<LocaleMessages> {
+  if (zhMessages) return Promise.resolve(zhMessages);
+  if (!zhImport) {
+    zhImport = Promise.all([
+      import("./locales/zh"),
+      import("./locales/zh-fragments"),
+    ])
+      .then(([zhLocaleModule, fragmentsModule]) => {
+        const messages: LocaleMessages = {
+          ...zhLocaleModule.zhLocale,
+          ...fragmentsModule.zhFragmentsMerged,
+        };
+        zhMessages = messages;
+        LOCALES.zh = messages;
+        zhReadyListeners.forEach((listener) => listener());
+        return messages;
+      })
+      .catch((error) => {
+        // A failed chunk load must not wedge the language system: retry the
+        // next time zh is requested and keep the English fallback meanwhile.
+        zhImport = null;
+        throw error;
+      });
+  }
+  return zhImport;
+}
 
 let currentLanguage: SupportedLanguage = "en";
 const languageListeners = new Set<() => void>();
@@ -52,8 +101,8 @@ export function setLanguage(language: SupportedLanguage): void {
     document.documentElement.lang = language;
   }
   languageListeners.forEach((listener) => listener());
+  if (language === "zh") void warmZhMessages().catch(() => undefined);
 }
-
 /** Apply a persisted language value (from appearance settings) to the module. */
 export function applyStoredLanguage(value?: string | null): void {
   setLanguage(normalizeLanguage(value));
@@ -61,7 +110,9 @@ export function applyStoredLanguage(value?: string | null): void {
 
 /**
  * Translate `key` in the active language, falling back to the English copy.
- * `{name}` tokens are interpolated from `params`.
+ * `{name}` tokens are interpolated from `params`. While the zh chunk is still
+ * loading, zh lookups return the fallback; components re-render once it
+ * arrives.
  */
 export function tr(
   key: string,
@@ -83,17 +134,25 @@ export interface I18nContext {
   t: (key: string, fallback: string, params?: Record<string, string | number>) => string;
 }
 
-/** Reactive i18n: the component re-renders when the UI language changes. */
+/**
+ * Reactive i18n: the component re-renders when the UI language changes, and
+ * (for zh) when the lazily loaded dictionary becomes available.
+ */
 export function useI18n(): I18nContext {
   const language = useSyncExternalStore(
     subscribeLanguage,
     getLanguageSnapshot,
     getLanguageSnapshot,
   );
+  const zhReady = useSyncExternalStore(
+    subscribeZhMessages,
+    getZhReadySnapshot,
+    getZhReadySnapshot,
+  );
   const t = useCallback(
     (key: string, fallback: string, params?: Record<string, string | number>): string =>
       tr(key, fallback, params),
-    [language],
+    [language, zhReady],
   );
   return { language, t };
 }

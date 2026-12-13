@@ -1,14 +1,15 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
-import {
-  SUPPORTED_LANGUAGES,
-  LANGUAGE_NAMES,
-  tr,
-  setLanguage,
-  getLanguage,
-  normalizeLanguage,
-  applyStoredLanguage,
-  subscribeLanguage,
-} from "..";
+ import {
+   SUPPORTED_LANGUAGES,
+   LANGUAGE_NAMES,
+   tr,
+   setLanguage,
+   getLanguage,
+   normalizeLanguage,
+   applyStoredLanguage,
+   subscribeLanguage,
+   warmZhMessages,
+ } from "..";
 
 describe("i18n", () => {
   afterEach(() => {
@@ -24,17 +25,25 @@ describe("i18n", () => {
   it("returns the English fallback by default", () => {
     expect(tr("sidebar.home", "Home")).toBe("Home");
   });
-
-  it("translates to Chinese after setLanguage", () => {
+  it("keeps the English fallback for zh until the dictionary is warmed", () => {
     setLanguage("zh");
     expect(getLanguage()).toBe("zh");
+    // The warm-up kicked off by setLanguage has not resolved yet.
+    expect(tr("sidebar.home", "Home")).toBe("Home");
+  });
+
+  it("translates to Chinese after the dictionary is warmed", async () => {
+    setLanguage("zh");
+    expect(getLanguage()).toBe("zh");
+    await warmZhMessages();
     expect(tr("sidebar.home", "Home")).toBe("主页");
     expect(tr("sidebar.agents", "Bots")).toBe("机器人");
     expect(tr("settings.tab.appearance", "Appearance")).toBe("外观");
   });
 
-  it("interpolates {params} tokens", () => {
+  it("interpolates {params} tokens", async () => {
     setLanguage("zh");
+    await warmZhMessages();
     expect(tr("sidebar.pinAction", "Pin {label} to the sidebar", { label: "Bots" })).toBe(
       "将 Bots 固定到侧栏",
     );

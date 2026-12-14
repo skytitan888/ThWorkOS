@@ -46,11 +46,13 @@ export function warmZhMessages(): Promise<LocaleMessages> {
     zhImport = Promise.all([
       import("./locales/zh"),
       import("./locales/zh-fragments"),
+      import("./locales/zh-fragments-2"),
     ])
-      .then(([zhLocaleModule, fragmentsModule]) => {
+      .then(([zhLocaleModule, fragmentsModule, fragments2Module]) => {
         const messages: LocaleMessages = {
           ...zhLocaleModule.zhLocale,
           ...fragmentsModule.zhFragmentsMerged,
+          ...fragments2Module.zhFragments2Merged,
         };
         zhMessages = messages;
         LOCALES.zh = messages;

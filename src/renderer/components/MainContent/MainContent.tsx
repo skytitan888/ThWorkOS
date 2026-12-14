@@ -146,7 +146,7 @@ import { parseUserMessageAttachmentMetadata } from "../../../shared/user-message
 import { useAgentContext } from "../../hooks/useAgentContext";
 import { useI18n } from "../../i18n";
 import { useComposerPrediction } from "../../hooks/useComposerPredictions";
-import { HomeHeading, HomeWork } from "./WorkHome";
+ import { HomeWork } from "./WorkHome";
 import { useVisualStyle } from "../../hooks/useIsCalmTheme";
 import { usePositionUpdates } from "../../hooks/usePositionUpdates";
 import type { ReplayControls } from "../../hooks/useReplayMode";
@@ -304,7 +304,7 @@ import {
 import { resolveDisclosureExpanded } from "../../utils/disclosure-state";
 import { replaceEmojisInChildren } from "../../utils/emoji-replacer";
 import { EMPTY_HOME_SESSIONS, type HomeSessions } from "../../utils/home-sessions";
-import { EMPTY_HOME_TODAY, buildHomeToday, homeCheckedLine } from "../../utils/home-today";
+import { EMPTY_HOME_TODAY, buildHomeToday, formatHomeDate, homeCheckedLine, homeGreeting } from "../../utils/home-today";
 import {
   forgetRememberedAccessProfileId,
   getAccessProfileIdForPermissionMode,
@@ -8225,36 +8225,6 @@ function MainContentComponent({
     </div>
   );
 
-  // Three starters and one way into the full gallery; the gallery replaces the old
-  // inline "…" expansion and the separate "See how people use" link.
-  const renderCalmSuggestionChips = () => (
-    <div className="calm-chips" aria-label={t("flow.welcome.suggestions", "Suggestions")}>
-      {calmSuggestionCards.slice(0, 3).map((card) => (
-        <button
-          key={card.id}
-          type="button"
-          className="calm-chip"
-          title={card.desc}
-          onClick={() => {
-            if (card.action.type === "prompt") handleQuickAction(card.action.prompt);
-            else onOpenSettings?.(card.action.tab);
-            promptInputRef.current?.focus();
-          }}
-        >
-          <span className="calm-chip-icon">{renderFocusedCardIcon(card.iconName, 15)}</span>
-          {card.title}
-        </button>
-      ))}
-      <button
-        type="button"
-        className="calm-chip calm-chip-more"
-        onClick={() => setUseCasesOpen(true)}
-        title={t("flow.welcome.seeGallery", "See how people use ThWork OS")}
-      >
-        {t("flow.welcome.moreIdeas", "More ideas")}
-      </button>
-    </div>
-  );
 
   if (!task) {
     const hasToday = isCalm && homeToday !== EMPTY_HOME_TODAY;
@@ -8293,18 +8263,8 @@ function MainContentComponent({
           >
             {isCalm && (
               <div className="calm-hero">
-                {calmStatusLine ? (
-                  <>
-                    <p className="calm-hero-eyebrow">{formatHomeDate(calmHomeNow)}</p>
-                    <h1 className="calm-greeting">{calmGreeting}</h1>
-                    <p className="calm-hero-status">{calmStatusLine}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="calm-hero-eyebrow">{calmGreeting}</p>
-                    <h1 className="calm-greeting">{t("flow.welcome.greeting", "How can I help today?")}</h1>
-                  </>
-                )}
+                <p className="calm-hero-eyebrow">{formatHomeDate(new Date())}</p>
+                <h1 className="calm-greeting">{homeGreeting(new Date())}</h1>
               </div>
             )}
             {/* Logo */}
@@ -10796,12 +10756,6 @@ function MainContentComponent({
                     {t("flow.status.waitingTeammateDetail", "The conversation will continue when the teammate replies.")}
                   </span>
                 ) : (
-                  latestApprovalEvent?.payload?.approval?.description &&
-                  task.terminalStatus === "awaiting_approval" && (
-                    <span className="task-status-banner-detail">
-                      The conversation will continue when the teammate replies.
-                    </span>
-                  ) : (
                     latestApprovalEvent?.payload?.approval?.description &&
                     task.terminalStatus === "awaiting_approval" && (
                       <span className="task-status-banner-detail">

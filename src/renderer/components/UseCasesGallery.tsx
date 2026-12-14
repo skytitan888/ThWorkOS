@@ -593,7 +593,6 @@ interface UseCasesGalleryProps {
   contained?: boolean;
 }
 
-const prompts = { cowork: COWORK_USE_CASES, build: BUILD_USE_CASES, bots: BOT_USE_CASES };
 
 export function UseCasesGallery({ open, ...props }: UseCasesGalleryProps) {
   return open ? <GalleryDialog {...props} /> : null;
@@ -604,9 +603,12 @@ function GalleryDialog({
   onClose,
   onSelect,
   contained = false,
-}: UseCasesGalleryProps) {
+}: Omit<UseCasesGalleryProps, "open">) {
   const { t } = useI18n();
   const [category, setCategory] = useState<UseCaseCategory>(initialCategory);
+  const [expanded, setExpanded] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
 
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -639,10 +641,13 @@ function GalleryDialog({
     onClose();
   }
 
-  function select(prompt: string) {
-    close();
-    onSelect?.(prompt, category);
-  }
+
+  const items =
+    category === "cowork"
+      ? COWORK_USE_CASES
+      : category === "build"
+        ? BUILD_USE_CASES
+        : BOT_USE_CASES;
 
   const gallery = (
     <dialog
@@ -661,8 +666,8 @@ function GalleryDialog({
     >
       <div className="use-cases-dialog">
         <div className="use-cases-header">
-          <h2 id="use-cases-title">{t("zl8.usecases.title", "See how people use ThWork OS")}</h2>
-          <button type="button" className="use-cases-close" onClick={onClose} aria-label={t("zl8.usecases.close", "Close")}>
+          <h2 id={id}>{t("zl8.usecases.title", "See how people use ThWork OS")}</h2>
+          <button type="button" className="use-cases-close" onClick={close} aria-label={t("zl8.usecases.close", "Close")}>
             <X size={20} />
           </button>
         </div>
@@ -694,26 +699,45 @@ function GalleryDialog({
           >
             {t("zl8.usecases.bots", "Bots")}
           </button>
-        </div>
-        <div className="use-cases-grid">
-          {items.map((item) => (
+          {category === "finished" && (
             <button
-              key={item.prompt}
               type="button"
-              className="use-cases-card"
-              disabled={!onSelect}
-              onClick={() => {
-                onSelect?.(item.run ?? item.prompt, category);
-                onClose();
-              }}
+              role="tab"
+              aria-selected={category === "finished"}
+              className={category === "finished" ? "active" : ""}
+              onClick={() => setCategory("finished")}
             >
-              <span className="use-cases-emoji" aria-hidden="true">
-                {item.emoji}
-              </span>
-              <span className="use-cases-prompt">{item.prompt}</span>
+              {t("zl8.usecases.finished", "Finished work")}
             </button>
-          ))}
+          )}
         </div>
+        {category === "finished" ? (
+          <div className="use-cases-examples">
+            <Suspense fallback={<p role="status">{t("zl8.usecases.loading", "Loading examples…")}</p>}>
+              <FinishedWork expanded={expanded} onToggleSize={() => setExpanded(!expanded)} onDraft={onSelect ? (prompt: string) => { onSelect(prompt, "finished"); close(); } : undefined} />
+            </Suspense>
+          </div>
+        ) : (
+          <div className="use-cases-grid">
+            {items.map((item) => (
+              <button
+                key={item.prompt}
+                type="button"
+                className="use-cases-card"
+                disabled={!onSelect}
+                onClick={() => {
+                  onSelect?.(item.run ?? item.prompt, category);
+                  close();
+                }}
+              >
+                <span className="use-cases-emoji" aria-hidden="true">
+                  {item.emoji}
+                </span>
+                <span className="use-cases-prompt">{item.prompt}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </dialog>
   );

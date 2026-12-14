@@ -201,7 +201,7 @@ export function NewTabPage({
     field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
   }, [draft]);
   const canSend = Boolean(onSendMessage) && !sending;
-
+  const groups = capabilityGroups();
 
   const send = async (message: string, label?: string) => {
     const text = message.trim();

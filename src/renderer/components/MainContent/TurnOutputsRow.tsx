@@ -234,7 +234,6 @@ export function TurnOutputsRow({
   const [reviewing, setReviewing] = useState(false);
   // The turn as it was when Review opened stays the frame if every change gets put back.
   const [reviewTurnKey, setReviewTurnKey] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
   const [showChecks, setShowChecks] = useState(false);
   const checksId = useId();
   const reviews = changeSet?.undoneAt
@@ -256,8 +255,8 @@ export function TurnOutputsRow({
       setBusy(false);
     }
   };
-  const visibleFiles = expanded ? files : files.slice(0, MAX_VISIBLE_FILES);
-  const hiddenCount = files.length - MAX_VISIBLE_FILES;
+  const visibleFiles = files.slice(0, MAX_VISIBLE_FILES);
+  const hiddenCount = Math.max(0, files.length - MAX_VISIBLE_FILES);
 
   return (
     <div className="turn-outputs" role="group" aria-label={t("zl7.turnoutputs.regionAria", "Files from this turn")}>

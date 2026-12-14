@@ -44,23 +44,27 @@ export function formatArchivedAt(archivedAt: number | undefined, now = Date.now(
 
 // All rows share a clock and at most two locale formatters per render.
 function createArchiveFormatter(now: number) {
-  const minute = 60_000;
-  const hour = 60 * minute;
-  const day = 24 * hour;
-  if (elapsed < minute) return tr("zl7.sidebararch.justNow", "just now");
-  if (elapsed < hour) return tr("zl7.sidebararch.minAgo", "{count} min ago", { count: Math.floor(elapsed / minute) });
-  if (elapsed < day) return tr("zl7.sidebararch.hAgo", "{count} h ago", { count: Math.floor(elapsed / hour) });
-  const date = new Date(archivedAt);
-  const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  try {
-    return new Intl.DateTimeFormat(undefined, {
-      month: "short",
-      day: "numeric",
-      ...(sameYear ? {} : { year: "numeric" }),
-    }).format(date);
-  } catch {
-    return "";
-  }
+  return (archivedAt: number | undefined) => {
+    const minute = 60_000;
+    const hour = 60 * minute;
+    const day = 24 * hour;
+    if (!archivedAt) return "";
+    const elapsed = now - archivedAt;
+    if (elapsed < minute) return tr("zl7.sidebararch.justNow", "just now");
+    if (elapsed < hour) return tr("zl7.sidebararch.minAgo", "{count} min ago", { count: Math.floor(elapsed / minute) });
+    if (elapsed < day) return tr("zl7.sidebararch.hAgo", "{count} h ago", { count: Math.floor(elapsed / hour) });
+    const date = new Date(archivedAt);
+    const sameYear = date.getFullYear() === new Date(now).getFullYear();
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        ...(sameYear ? {} : { year: "numeric" }),
+      }).format(date);
+    } catch {
+      return "";
+    }
+  };
 }
 
 function matchesArchivedSearch(task: Task, title: string, normalizedSearch: string): boolean {

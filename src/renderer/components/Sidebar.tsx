@@ -2056,7 +2056,8 @@ function SidebarComponent({
       appendTaskRows(needsYouSplit.group, "user");
     }
 
-    if (pinnedTaskTree.length > 0 || pinnedWorkspaceGroups.length > 0) {
+    const pinnedGroups = groupByActivity ? [] : pinnedWorkspaceGroups;
+    if (pinnedTaskTree.length > 0 || pinnedGroups.length > 0) {
       rows.push({ kind: "section-header", id: "section:pinned", label: localize("sidebar.pinned", "Pinned") });
       appendTaskRows(pinnedTaskTree, "user");
       for (const group of pinnedGroups) appendWorkspaceGroup(group);

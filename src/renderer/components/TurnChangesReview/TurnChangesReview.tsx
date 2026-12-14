@@ -33,12 +33,8 @@ function FileChanges({
     too_large: t("zl7.turnchanges.notTextTooLarge", "This file is too large to show. You can still put the whole file back."),
     not_kept: t("zl7.turnchanges.notTextNotKept", "No copy of this file was kept, so its changes can't be shown."),
   };
-  const rows = useMemo(
-    () => (hasText ? diffRows(diff.before!, diff.after!) : null),
-    [hasText, diff.before, diff.after],
-  );
-  const hunks = useMemo(
-    () => (hasText ? diffHunks(diff.before!, diff.after!) : null),
+  const review = useMemo(
+    () => (hasText ? buildLineDiff(diff.before!, diff.after!) : null),
     [hasText, diff.before, diff.after],
   );
   const rows = review?.rows;

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   AgentTestActionButton,
@@ -21,6 +21,23 @@ import {
 import { BUILTIN_AGENT_TEMPLATES } from "../../../electron/managed/agent-templates";
 import { renderToStaticMarkup } from "react-dom/server";
 
+// AgentTestActionButton renders through useI18n(); stub it so the component can
+// be exercised as a plain function in these source-contract style tests.
+vi.mock("../../i18n", () => {
+  const interpolate = (text: string, params?: Record<string, string | number>) => {
+    let result = text;
+    if (params) {
+      for (const [name, value] of Object.entries(params)) {
+        result = result.split(`{${name}}`).join(String(value));
+      }
+    }
+    return result;
+  };
+  return {
+    useI18n: () => ({ t: (_key: string, fallback: string, params?: Record<string, string | number>) => interpolate(fallback, params) }),
+    tr: (_key: string, fallback: string, params?: Record<string, string | number>) => interpolate(fallback, params),
+  };
+});
 describe("AgentsHubPanel draft helpers", () => {
   it("keeps the real agent-test action and removes unavailable suggestions", () => {
     const calls: string[] = [];
@@ -47,7 +64,6 @@ describe("AgentsHubPanel draft helpers", () => {
       disabled: true,
     });
     const html = renderToStaticMarkup(action);
-
     expect(html).toContain('disabled=""');
     expect(html).toContain("Test this agent");
   });

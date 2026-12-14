@@ -39,7 +39,7 @@ describe("CommandOutput minimal variant", () => {
     const summaryAt = minimalBranch.indexOf('className="command-shell-summary"');
     expect(summaryAt).toBeGreaterThan(-1);
     expect(summaryAt).toBeLessThan(minimalBranch.indexOf('className="command-shell-card"'));
-    expect(minimalBranch).toContain('{isRunning ? "Running" : "Ran"}');
+    expect(minimalBranch).toContain('{isRunning ? t("zl6.commandOutput.runningShort", "Running") : t("zl6.commandOutput.ran", "Ran")}');
     expect(minimalBranch).toContain("aria-expanded={!shellCollapsed}");
     expect(source).toContain("useState(true);");
   });
@@ -51,8 +51,8 @@ describe("CommandOutput minimal variant", () => {
     );
 
     expect(source).toContain("navigator.clipboard.writeText(text)");
-    expect(minimalBranch).toContain('<CopyTextButton text={command} label="Copy command" />');
-    expect(minimalBranch).toContain('<CopyTextButton text={shell.text} label="Copy output" />');
+    expect(minimalBranch).toContain('<CopyTextButton text={command} label={t("zl6.commandOutput.copyCommand", "Copy command")} />');
+    expect(minimalBranch).toContain('<CopyTextButton text={shell.text} label={t("zl6.commandOutput.copyOutput", "Copy output")} />');
   });
 
   it("keeps stop and stdin controls available while a command runs", () => {

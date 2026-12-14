@@ -48,7 +48,7 @@ describe("Sidebar creation controls", () => {
       /<button\s+type="button"\s+className="sidebar-workspace-menu-option"\s+role="menuitem"\s+data-menu-option="add-folder"[\s\S]*?<\/button>/,
     )?.[0];
     expect(projectItem).toBeDefined();
-    expect(projectItem).toContain("<span>New project</span>");
+    expect(projectItem).toContain('<span>{localize("zl3.sidebar.newProject", "New project")}</span>');
     expect(projectItem).toContain('disabled={!hasHostMethod("createWorkspace")}');
     expect(projectItem).toContain("void handleAddWorkspace();");
     expect(projectItem).not.toContain("handleNewTask");

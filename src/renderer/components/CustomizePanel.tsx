@@ -99,7 +99,7 @@ export function CustomizePanel({
         setError(null);
       } catch (err) {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : "Failed to load plugin packs");
+        setError(err instanceof Error ? err.message : t("zl9.customize.loadFailed", "Failed to load plugin packs"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -186,7 +186,7 @@ export function CustomizePanel({
       window.dispatchEvent(new Event(MESSAGE_SHORTCUTS_UPDATED_EVENT));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update plugin pack");
+      setError(err instanceof Error ? err.message : t("zl9.customize.updateFailed", "Failed to update plugin pack"));
     }
   };
 
@@ -198,7 +198,7 @@ export function CustomizePanel({
       if (!result?.success) {
         setPackActionError({
           packName: pack.name,
-          message: result?.error || `Could not uninstall ${pack.displayName}.`,
+          message: result?.error || t("zl9.customize.uninstallFailed", "Could not uninstall {name}.", { name: pack.displayName }),
         });
         return;
       }
@@ -209,7 +209,7 @@ export function CustomizePanel({
     } catch (err) {
       setPackActionError({
         packName: pack.name,
-        message: err instanceof Error ? err.message : `Could not uninstall ${pack.displayName}.`,
+        message: err instanceof Error ? err.message : t("zl9.customize.uninstallFailed", "Could not uninstall {name}.", { name: pack.displayName }),
       });
     }
   };
@@ -230,7 +230,7 @@ export function CustomizePanel({
       window.dispatchEvent(new Event(MESSAGE_SHORTCUTS_UPDATED_EVENT));
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update plugin skill");
+      setError(err instanceof Error ? err.message : t("zl9.customize.skillUpdateFailed", "Failed to update plugin skill"));
     }
   };
 
@@ -248,7 +248,7 @@ export function CustomizePanel({
       <span
         className={`settings-badge ${report.verdict === "quarantined" ? "settings-badge--error" : "settings-badge--warning"}`}
       >
-        {report.verdict === "quarantined" ? "Quarantined" : "Security Warning"}
+        {report.verdict === "quarantined" ? t("zl9.customize.quarantined", "Quarantined") : t("zl9.customize.securityWarning", "Security Warning")}
       </span>
     );
   };
@@ -298,19 +298,19 @@ export function CustomizePanel({
           <button
             className="cp-store-btn"
             onClick={() => setShowStore(true)}
-            title="Browse plugin store"
+            title={t("zl9.customize.browseStore", "Browse plugin store")}
           >
             +
           </button>
         </div>
         <p className="cp-sidebar-note">
-          Enable bundled workflows like Legal, SMB, finance, and other domain packs.
+          {t("zl9.customize.sidebarNote", "Enable bundled workflows like Legal, SMB, finance, and other domain packs.")}
         </p>
         {window.coworkBrowserHost === true && (
           <p className="cp-sidebar-note" role="status">
             {canTogglePack && canTogglePackSkill
-              ? "This browser host can show installed pack details and toggle pack and skill states. Installing, importing, and creating packs requires the desktop app."
-              : "This browser host can show installed pack details. Pack and skill changes, installing, importing, and creating packs require the desktop app."}
+              ? t("zl9.customize.browserHostFull", "This browser host can show installed pack details and toggle pack and skill states. Installing, importing, and creating packs requires the desktop app.")
+              : t("zl9.customize.browserHostView", "This browser host can show installed pack details. Pack and skill changes, installing, importing, and creating packs require the desktop app.")}
           </p>
         )}
 
@@ -319,7 +319,7 @@ export function CustomizePanel({
           <input
             type="text"
             className="cp-search-input"
-            placeholder="Search packs & skills..."
+            placeholder={t("zl9.customize.searchPh", "Search packs & skills...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -338,14 +338,14 @@ export function CustomizePanel({
             disabled={!canNavigateToConnectors}
             title={
               window.coworkBrowserHost === true && !canNavigateToConnectors
-                ? "Connector setup is available in the desktop app."
+                ? t("zl9.customize.connectorDesktopOnly", "Connector setup is available in the desktop app.")
                 : undefined
             }
           >
             <span className="cp-sidebar-icon">
               <Plug size={16} strokeWidth={1.5} />
             </span>
-            <span>Connectors</span>
+            <span>{t("zl9.customize.connectors", "Connectors")}</span>
           </button>
           <button
             className="cp-sidebar-item cp-sidebar-item--nav"
@@ -355,7 +355,7 @@ export function CustomizePanel({
             <span className="cp-sidebar-icon">
               <Zap size={16} strokeWidth={1.5} />
             </span>
-            <span>Skills</span>
+            <span>{t("zl9.customize.skillsNav", "Skills")}</span>
           </button>
         </div>
 
@@ -363,7 +363,7 @@ export function CustomizePanel({
         {personalPacks.length > 0 && (
           <>
             <div className="cp-sidebar-group-header">
-              <span>Personal plugins</span>
+              <span>{t("zl9.customize.personal", "Personal plugins")}</span>
             </div>
             {personalPacks.map((p) => (
               <button
@@ -387,7 +387,7 @@ export function CustomizePanel({
         {orgPacks.length > 0 && (
           <>
             <div className="cp-sidebar-group-header">
-              <span>Organization plugins</span>
+              <span>{t("zl9.customize.organization", "Organization plugins")}</span>
             </div>
             {orgPacks.map((p) => (
               <button
@@ -411,7 +411,7 @@ export function CustomizePanel({
         {bundledPacks.length > 0 && (
           <>
             <div className="cp-sidebar-group-header">
-              <span>Built-in packs</span>
+              <span>{t("zl9.customize.builtIn", "Built-in packs")}</span>
             </div>
             {bundledPacks.map((p) => (
               <button
@@ -427,9 +427,9 @@ export function CustomizePanel({
                 </span>
                 <span>{p.displayName}</span>
                 <span className="cp-pack-indicators">
-                  {!p.enabled && <span className="cp-disabled-dot" title="Disabled" />}
+                  {!p.enabled && <span className="cp-disabled-dot" title={t("zl9.customize.statusDisabled", "Disabled")} />}
                   {packUpdates.has(p.name) && (
-                    <span className="cp-update-dot" title="Update available" />
+                    <span className="cp-update-dot" title={t("zl9.customize.updateAvailableTitle", "Update available")} />
                   )}
                 </span>
               </button>
@@ -440,7 +440,7 @@ export function CustomizePanel({
         {quarantinedPacks.length > 0 && (
           <>
             <div className="cp-sidebar-group-header">
-              <span>Quarantined</span>
+              <span>{t("zl9.customize.quarantined", "Quarantined")}</span>
             </div>
             {quarantinedPacks.map((record) => (
               <button
@@ -494,9 +494,9 @@ export function CustomizePanel({
                       }
                       title={
                         activePackQuarantined && !activePack.enabled
-                          ? "A quarantined pack cannot be enabled"
+                          ? t("zl9.customize.quarantinedToggle", "A quarantined pack cannot be enabled")
                           : !canTogglePack
-                            ? "Change pack state in the desktop app"
+                            ? t("zl9.customize.packStateDesktop", "Change pack state in the desktop app")
                             : undefined
                       }
                       onChange={(e) => handleToggle(activePack.name, e.target.checked)}
@@ -508,13 +508,13 @@ export function CustomizePanel({
               <div className="cp-pack-status-row">
                 <span className={`cp-pack-status ${activePack.enabled ? "enabled" : "disabled"}`}>
                   {activePack.policyBlocked
-                    ? "Blocked by policy"
+                    ? t("zl9.customize.blockedByPolicy", "Blocked by policy")
                     : activePack.enabled
-                      ? "Enabled"
-                      : "Disabled"}
+                      ? t("zl9.customize.statusEnabled", "Enabled")
+                      : t("zl9.customize.statusDisabled", "Disabled")}
                 </span>
                 {activePack.policyRequired && (
-                  <span className="settings-badge">Required by policy</span>
+                  <span className="settings-badge">{t("zl9.customize.requiredByPolicy", "Required by policy")}</span>
                 )}
               </div>
               {packActionError?.packName === activePack.name && (
@@ -529,26 +529,26 @@ export function CustomizePanel({
               )}
               {packUpdates.has(activePack.name) && (
                 <div className="cp-update-badge">
-                  <span>Update available: v{packUpdates.get(activePack.name)}</span>
+                  <span>{t("zl9.customize.updateAvailableBadge", "Update available: v{version}", { version: packUpdates.get(activePack.name) ?? "" })}</span>
                 </div>
               )}
               {activePack.bestFitWorkflows && activePack.bestFitWorkflows.length > 0 && (
                 <div className="cp-best-fit-row">
-                  <span className="cp-rc-label">Best for:</span>
+                  <span className="cp-rc-label">{t("zl9.customize.bestFor", "Best for:")}</span>
                   {activePack.bestFitWorkflows.map((lane) => (
                     <span key={lane} className={`cp-best-fit-badge cp-best-fit-badge--${lane}`}>
                       {lane === "support_ops"
-                        ? "Support Ops"
+                        ? t("zl9.customize.supportOps", "Support Ops")
                         : lane === "it_ops"
-                          ? "IT Ops"
-                          : "Sales Ops"}
+                          ? t("zl9.customize.itOps", "IT Ops")
+                          : t("zl9.customize.salesOps", "Sales Ops")}
                     </span>
                   ))}
                 </div>
               )}
               {activePack.outcomeExamples && activePack.outcomeExamples.length > 0 && (
                 <div className="cp-outcome-examples">
-                  <span className="cp-rc-label">Outcome examples:</span>
+                  <span className="cp-rc-label">{t("zl9.customize.outcomeExamples", "Outcome examples:")}</span>
                   <ul className="cp-outcome-list">
                     {activePack.outcomeExamples.map((ex, i) => (
                       <li key={i} className="cp-outcome-item">
@@ -560,7 +560,7 @@ export function CustomizePanel({
               )}
               {activePack.recommendedConnectors && activePack.recommendedConnectors.length > 0 && (
                 <div className="cp-recommended-connectors">
-                  <span className="cp-rc-label">Recommended connectors:</span>
+                  <span className="cp-rc-label">{t("zl9.customize.recommendedConnectors", "Recommended connectors:")}</span>
                   {activePack.recommendedConnectors.map((c) => (
                     <button
                       key={c}
@@ -570,10 +570,9 @@ export function CustomizePanel({
                       title={
                         window.coworkBrowserHost === true
                           ? canNavigateToConnectors
-                            ? `View connector availability for ${c}`
-                            : "Connector setup is available in the desktop app."
-                          : `Set up ${c}`
-                      }
+                            ? t("zl9.customize.viewConnector", "View connector availability for {name}", { name: c })
+                            : t("zl9.customize.connectorDesktopOnly", "Connector setup is available in the desktop app.")
+                          : t("zl9.customize.setUp", "Set up {name}", { name: c })}
                     >
                       <span>
                         <Plug size={12} strokeWidth={1.5} />
@@ -591,19 +590,19 @@ export function CustomizePanel({
                 className={`cp-tab ${detailTab === "commands" ? "cp-tab--active" : ""}`}
                 onClick={() => setDetailTab("commands")}
               >
-                Commands
+                {t("zl9.customize.commands", "Commands")}
               </button>
               <button
                 className={`cp-tab ${detailTab === "skills" ? "cp-tab--active" : ""}`}
                 onClick={() => setDetailTab("skills")}
               >
-                Skills
+                {t("zl9.customize.skillsNav", "Skills")}
               </button>
               <button
                 className={`cp-tab ${detailTab === "agents" ? "cp-tab--active" : ""}`}
                 onClick={() => setDetailTab("agents")}
               >
-                Agents
+                {t("zl9.customize.agents", "Agents")}
               </button>
             </div>
 
@@ -612,8 +611,7 @@ export function CustomizePanel({
               {detailTab === "commands" && (
                 <>
                   <p className="cp-tab-hint">
-                    Use these shortcuts to trigger a workflow by name. Search your list of commands
-                    at any time by typing / in the chat window.
+                    {t("zl9.customize.commandsHint", "Use these shortcuts to trigger a workflow by name. Search your list of commands at any time by typing / in the chat window.")}
                   </p>
                   <div className="cp-command-grid">
                     {commandCards.map((c) => (
@@ -624,7 +622,7 @@ export function CustomizePanel({
                     ))}
                   </div>
                   {commandCards.length === 0 && (
-                    <p className="cp-tab-empty">No commands in this pack</p>
+                    <p className="cp-tab-empty">{t("zl9.customize.noCommands", "No commands in this pack")}</p>
                   )}
                 </>
               )}
@@ -652,9 +650,9 @@ export function CustomizePanel({
                           }
                           title={
                             activePackQuarantined && s.enabled === false
-                              ? "A skill in a quarantined pack cannot be enabled"
+                              ? t("zl9.customize.skillQuarantined", "A skill in a quarantined pack cannot be enabled")
                               : !canTogglePackSkill
-                                ? "Change pack skill state in the desktop app"
+                                ? t("zl9.customize.skillStateDesktop", "Change pack skill state in the desktop app")
                                 : undefined
                           }
                           onChange={(e) =>
@@ -666,7 +664,7 @@ export function CustomizePanel({
                     </div>
                   ))}
                   {activePack.skills.length === 0 && (
-                    <p className="cp-tab-empty">No skills in this pack</p>
+                    <p className="cp-tab-empty">{t("zl9.customize.noSkills", "No skills in this pack")}</p>
                   )}
                 </div>
               )}
@@ -690,7 +688,7 @@ export function CustomizePanel({
                     </div>
                   ))}
                   {activePack.agentRoles.length === 0 && (
-                    <p className="cp-tab-empty">No agents in this pack</p>
+                    <p className="cp-tab-empty">{t("zl9.customize.noAgents", "No agents in this pack")}</p>
                   )}
                 </div>
               )}
@@ -699,7 +697,7 @@ export function CustomizePanel({
             {/* Try asking section */}
             {activePack.tryAsking && activePack.tryAsking.length > 0 && (
               <div className="cp-try-asking">
-                <h4>Try asking</h4>
+                <h4>{t("zl9.customize.tryAsking", "Try asking")}</h4>
                 <div className="cp-try-list">
                   {activePack.tryAsking.map((prompt, i) => (
                     <button key={i} className="cp-try-item" onClick={() => handleTryAsking(prompt)}>
@@ -713,7 +711,7 @@ export function CustomizePanel({
 
             {quarantinedPacks.length > 0 && (
               <div className="cp-try-asking">
-                <h4>Quarantined Imports</h4>
+                <h4>{t("zl9.customize.quarantinedImports", "Quarantined Imports")}</h4>
                 <div className="cp-try-list">
                   {quarantinedPacks.map((record) => (
                     <div
@@ -735,7 +733,7 @@ export function CustomizePanel({
                               )
                             }
                           >
-                            {expandedReportId === record.id ? "Hide Report" : "View Report"}
+                            {expandedReportId === record.id ? t("zl9.customize.hideReport", "Hide Report") : t("zl9.customize.viewReport", "View Report")}
                           </button>
                           <button
                             className="button-secondary button-small"
@@ -743,11 +741,11 @@ export function CustomizePanel({
                             disabled={actioningRecordId === record.id || !canRetryQuarantinedImport}
                             title={
                               !canRetryQuarantinedImport
-                                ? "Retry this security scan in the desktop app"
+                                ? t("zl9.customize.retryDesktop", "Retry this security scan in the desktop app")
                                 : undefined
                             }
                           >
-                            {actioningRecordId === record.id ? "Scanning..." : "Retry Scan"}
+                            {actioningRecordId === record.id ? t("zl9.customize.scanning", "Scanning...") : t("zl9.customize.retryScan", "Retry Scan")}
                           </button>
                           <button
                             className="button-danger button-small"
@@ -757,11 +755,11 @@ export function CustomizePanel({
                             }
                             title={
                               !canRemoveQuarantinedImport
-                                ? "Remove this quarantined pack in the desktop app"
+                                ? t("zl9.customize.removeDesktop", "Remove this quarantined pack in the desktop app")
                                 : undefined
                             }
                           >
-                            Remove
+                            {t("zl9.customize.remove", "Remove")}
                           </button>
                         </div>
                       </div>
@@ -786,8 +784,8 @@ export function CustomizePanel({
 
       {uninstallTarget && (
         <ConfirmDialog
-          title={`Uninstall ${uninstallTarget.displayName}?`}
-          message="This removes the pack and its skills, commands and agents from this computer."
+          title={t("zl9.customize.uninstallTitle", "Uninstall {name}?", { name: uninstallTarget.displayName })}
+          message={t("zl9.customize.uninstallMsg", "This removes the pack and its skills, commands and agents from this computer.")}
           confirmLabel="Uninstall"
           danger
           onConfirm={() => void handleUninstall(uninstallTarget)}

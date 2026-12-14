@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import {
   USAGE_SESSION_CATEGORY_HINTS,
   USAGE_SESSION_CATEGORY_LABELS,
@@ -26,6 +27,7 @@ export function UsageInsightsSessionsSection({
   sessionUsage,
   onOpenTask,
 }: UsageInsightsSessionsSectionProps) {
+  const { t } = useI18n();
   const categories = sessionUsage?.byCategory ?? [];
   const topSessions = sessionUsage?.topSessions ?? [];
   if (categories.length === 0) return null;
@@ -33,16 +35,24 @@ export function UsageInsightsSessionsSection({
   const byCost = categories.some((row) => row.cost > 0);
   const valueOf = (row: { cost: number; tokens: number }) => (byCost ? row.cost : row.tokens);
   const formatValue = (row: { cost: number; tokens: number }) =>
-    byCost ? formatUsageCost(row.cost) : `${formatUsageTokens(row.tokens)} tokens`;
+    byCost
+      ? formatUsageCost(row.cost)
+      : t("zl8.usageinsights.tokens", "{tokens} tokens", {
+          tokens: formatUsageTokens(row.tokens),
+        });
   const total = categories.reduce((sum, row) => sum + valueOf(row), 0);
   const largest = Math.max(...categories.map(valueOf), 0);
 
   return (
     <div className={`insights-two-col${topSessions.length > 0 ? "" : " single"}`}>
-      <div className="insights-card" aria-label="Usage by kind of work">
+      <div className="insights-card" aria-label={t("zl8.usageinsights.ariaByKind", "Usage by kind of work")}>
         <div className="insights-card-header">
-          Where usage went
-          <span className="insights-card-header-sub">by {byCost ? "cost" : "tokens"}</span>
+          {t("zl8.usageinsights.wentTitle", "Where usage went")}
+          <span className="insights-card-header-sub">
+            {byCost
+              ? t("zl8.usageinsights.byCost", "by cost")
+              : t("zl8.usageinsights.byTokens", "by tokens")}
+          </span>
         </div>
         <div className="insights-model-list">
           {categories.map((row) => {
@@ -69,18 +79,26 @@ export function UsageInsightsSessionsSection({
       </div>
 
       {topSessions.length > 0 && (
-        <div className="insights-card" aria-label="Sessions that used the most">
+        <div className="insights-card" aria-label={t("zl8.usageinsights.ariaTop", "Sessions that used the most")}>
           <div className="insights-card-header">
-            Top sessions
-            <span className="insights-card-header-sub">sub-agents included</span>
+            {t("zl8.usageinsights.topSessions", "Top sessions")}
+            <span className="insights-card-header-sub">
+              {t("zl8.usageinsights.subAgentsIncluded", "sub-agents included")}
+            </span>
           </div>
           <ol className="insights-top-sessions">
             {topSessions.map((session) => {
               const meta = [
                 USAGE_SESSION_CATEGORY_LABELS[session.category],
-                byCost ? `${formatUsageTokens(session.tokens)} tokens` : null,
+                byCost
+                  ? t("zl8.usageinsights.metaTokens", "{tokens} tokens", {
+                      tokens: formatUsageTokens(session.tokens),
+                    })
+                  : null,
                 session.subagentCount > 0
-                  ? `${session.subagentCount} sub-agent${session.subagentCount === 1 ? "" : "s"}`
+                  ? t("zl8.usageinsights.subagentCount", "{count} sub-agents", {
+                      count: session.subagentCount,
+                    })
                   : null,
               ]
                 .filter(Boolean)
@@ -100,7 +118,7 @@ export function UsageInsightsSessionsSection({
                     <button
                       type="button"
                       className="insights-top-session"
-                      title={`Open "${session.title}"`}
+                      title={t("zl8.usageinsights.open", 'Open "{title}"', { title: session.title })}
                       onClick={() => onOpenTask(session.taskId)}
                     >
                       {content}

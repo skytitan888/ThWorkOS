@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 type JsonlRecord = {
   lineNumber: number;
   value: unknown;
@@ -76,19 +77,24 @@ export function parseJsonlPreview(content: string): JsonlRecord[] | null {
 }
 
 export function JsonlPreview({ content, truncated }: { content: string; truncated?: boolean }) {
+  const { t } = useI18n();
   const records = parseJsonlPreview(content);
   if (!records) return null;
 
   return (
-    <div className="jsonl-preview" role="region" aria-label="JSONL preview">
+    <div className="jsonl-preview" role="region" aria-label={t("zl8.jsonlpreview.aria", "JSONL preview")}>
       <div className="jsonl-preview-header">
         <div className="jsonl-preview-title">
           <span className="jsonl-preview-kicker">JSONL</span>
           <span>
-            {records.length} record{records.length === 1 ? "" : "s"}
+            {t("zl8.jsonlpreview.records", "{count} records", { count: records.length })}
           </span>
         </div>
-        {truncated ? <span className="jsonl-preview-note">Preview truncated</span> : null}
+        {truncated ? (
+          <span className="jsonl-preview-note">
+            {t("zl8.jsonlpreview.truncated", "Preview truncated")}
+          </span>
+        ) : null}
       </div>
       <div className="jsonl-preview-rows">
         {records.map((record) => {
@@ -135,7 +141,7 @@ export function JsonlPreview({ content, truncated }: { content: string; truncate
                     ))}
                     {details.length > 6 ? (
                       <span className="jsonl-preview-field jsonl-preview-field-more">
-                        +{details.length - 6} more
+                        {t("zl8.jsonlpreview.more", "+{count} more", { count: details.length - 6 })}
                       </span>
                     ) : null}
                   </div>

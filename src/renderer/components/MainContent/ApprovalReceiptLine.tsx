@@ -2,12 +2,14 @@ import { useId, useState } from "react";
 import { Check, ChevronRight, X } from "lucide-react";
 import type { ApprovalReceipt } from "../../utils/approval-receipts";
 import "./approval-receipt.css";
+import { useI18n } from "../../i18n";
 
 /**
  * An answered approval, folded to one line: the decision and what it was about. Opening it
  * shows the request as it was asked, so nothing the person agreed to is lost from the record.
  */
 export function ApprovalReceiptLine({ receipt }: { receipt: ApprovalReceipt }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const detailId = `approval-receipt-${useId().replace(/:/g, "")}`;
   const hasDetail = Boolean(receipt.detail || receipt.preview || receipt.reply);
@@ -62,7 +64,7 @@ export function ApprovalReceiptLine({ receipt }: { receipt: ApprovalReceipt }) {
           ) : null}
           {receipt.reply ? (
             <p className="approval-receipt-reply">
-              <span className="approval-receipt-reply-label">You replied</span> {receipt.reply}
+              <span className="approval-receipt-reply-label">{t("zl8.approvalreceipt.replied", "You replied")}</span> {receipt.reply}
             </p>
           ) : null}
         </div>

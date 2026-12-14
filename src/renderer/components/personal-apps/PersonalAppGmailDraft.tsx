@@ -11,6 +11,7 @@ import {
   type PersonalAppsAPI,
 } from "../../../shared/personal-apps";
 import { AppError, useAppOperation } from "./PersonalAppForms";
+ import { tr, useI18n } from "../../i18n";
 
 export type PersonalAppGmailAPI = Pick<
   PersonalAppsAPI,
@@ -47,7 +48,7 @@ export async function confirmPersonalAppGmailDraft(
   scope: ReceiptScope,
   review: PersonalAppGmailReview,
 ) {
-  if (review.status !== "ready") throw new Error("This draft has no pending approval.");
+  if (review.status !== "ready") throw new Error(tr("zl5.gmaildraft.noPendingApproval", "This draft has no pending approval."));
   try {
     const receipt = await api.createGmailDraft({
       workspaceId: scope.workspaceId,
@@ -73,23 +74,24 @@ export async function confirmPersonalAppGmailDraft(
 }
 
 function GoogleDraftSettings({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   return createPortal(
     <div className="mcp-modal-overlay">
       <ModalDialog
         className="cm-integration-modal"
-        aria-label="Google Workspace settings"
+        aria-label={t("zl5.gmaildraft.googleWorkspaceSettings", "Google Workspace settings")}
         onClose={onClose}
       >
         <header className="cm-detail-header">
           <div className="cm-detail-title">
-            <h2>Google Workspace</h2>
+            <h2>{t("zl5.gmaildraft.googleWorkspace", "Google Workspace")}</h2>
           </div>
           <button className="button-secondary" onClick={onClose}>
-            Back to draft
+            {t("zl5.gmaildraft.backToDraft", "Back to draft")}
           </button>
         </header>
         <div className="cm-integration-modal-body">
-          <Suspense fallback={<p role="status">Opening Google Workspace settings…</p>}>
+          <Suspense fallback={<p role="status">{t("zl5.gmaildraft.openingSettings", "Opening Google Workspace settings…")}</p>}>
             <GoogleWorkspaceSettings />
           </Suspense>
         </div>
@@ -116,71 +118,71 @@ export function GmailDraftReviewDetails({
   onResolve: (outcome: "found" | "not_found") => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [outcome, setOutcome] = useState<"found" | "not_found" | "">("");
   const ready = review.status === "ready";
   const created = review.status === "created";
   return (
-    <section className="pa-box pa-stack" aria-label="Gmail draft review">
-      <h3>{ready ? "Review Gmail draft" : "Gmail draft receipt"}</h3>
+    <section className="pa-box pa-stack" aria-label={t("zl5.gmaildraft.draftReviewLabel", "Gmail draft review")}>
+      <h3>{ready ? t("zl5.gmaildraft.reviewGmailDraft", "Review Gmail draft") : t("zl5.gmaildraft.gmailDraftReceipt", "Gmail draft receipt")}</h3>
       {created && (
         <p className="pa-gmail-status" role="status">
           <Check size={16} />
-          Draft created in Gmail.
+          {t("zl5.gmaildraft.draftCreated", "Draft created in Gmail.")}
         </p>
       )}
       {review.status === "resolved" && (
         <p role="status">
           {review.resolution === "found"
-            ? "You reported finding this draft in Gmail."
-            : "You reported that the draft was missing in Gmail."}
+            ? t("zl5.gmaildraft.reportedFound", "You reported finding this draft in Gmail.")
+            : t("zl5.gmaildraft.reportedMissing", "You reported that the draft was missing in Gmail.")}
         </p>
       )}
       {review.status === "pending" && (
-        <p role="status">Draft creation is in progress. You can check its status.</p>
+        <p role="status">{t("zl5.gmaildraft.draftInProgress", "Draft creation is in progress. You can check its status.")}</p>
       )}
       {review.status === "unknown" && (
         <p role="status">
-          Gmail may have created this draft. Check the account’s Drafts folder before taking any
-          further action.
+          {t("zl5.gmaildraft.gmailMayHaveCreated", "Gmail may have created this draft. Check the account's Drafts folder before taking any further action.")}
         </p>
       )}
       <dl className="pa-gmail-envelope">
-        <dt>Gmail account</dt>
+        <dt>{t("zl5.gmaildraft.gmailAccount", "Gmail account")}</dt>
         <dd>{review.accountEmail}</dd>
-        <dt>Recipient</dt>
-        <dd>{review.to || "No recipient"}</dd>
-        <dt>Subject</dt>
-        <dd>{review.subject || "(No subject)"}</dd>
+        <dt>{t("zl5.gmaildraft.recipient", "Recipient")}</dt>
+        <dd>{review.to || t("zl5.gmaildraft.noRecipient", "No recipient")}</dd>
+        <dt>{t("zl5.gmaildraft.subject", "Subject")}</dt>
+        <dd>{review.subject || t("zl5.gmaildraft.noSubject", "(No subject)")}</dd>
         {created && review.draftId && (
           <>
-            <dt>Draft ID</dt>
+            <dt>{t("zl5.gmaildraft.draftId", "Draft ID")}</dt>
             <dd>{review.draftId}</dd>
           </>
         )}
       </dl>
       <div>
-        <h4 className="pa-message-label">Message</h4>
+        <h4 className="pa-message-label">{t("zl5.gmaildraft.message", "Message")}</h4>
         <div className="pa-review-message">{review.body}</div>
       </div>
       {review.status === "unknown" && (
         <details className="pa-action-mapping">
-          <summary>Record what I found in Gmail</summary>
+          <summary>{t("zl5.gmaildraft.recordWhatFound", "Record what I found in Gmail")}</summary>
           <div className="pa-stack">
             <label className="pa-label">
-              After checking the Drafts folder for {review.accountEmail}
+              {t("zl5.gmaildraft.afterChecking", "After checking the Drafts folder for {email}", { email: review.accountEmail })}
               <select
                 disabled={busy}
                 value={outcome}
                 onChange={(e) => setOutcome(e.target.value as typeof outcome)}
               >
-                <option value="">Choose the result of your check…</option>
-                <option value="found">I found this draft</option>
-                <option value="not_found">I checked and found no matching draft</option>
+                <option value="">{t("zl5.gmaildraft.chooseResult", "Choose the result of your check…")}</option>
+                <option value="found">{t("zl5.gmaildraft.foundThisDraft", "I found this draft")}</option>
+                <option value="not_found">{t("zl5.gmaildraft.checkedNoDraft", "I checked and found no matching draft")}</option>
               </select>
             </label>
             <div>
               <button disabled={busy || !outcome} onClick={() => outcome && onResolve(outcome)}>
-                Record my check
+                {t("zl5.gmaildraft.recordMyCheck", "Record my check")}
               </button>
             </div>
           </div>
@@ -191,26 +193,26 @@ export function GmailDraftReviewDetails({
           <>
             <button className="pa-primary" disabled={busy} onClick={onCreate}>
               <Mail size={15} />
-              Create Gmail draft
+              {t("zl5.gmaildraft.createGmailDraft", "Create Gmail draft")}
             </button>
             <button disabled={busy} onClick={onEdit}>
-              Edit draft
+              {t("zl5.gmaildraft.editDraft", "Edit draft")}
             </button>
           </>
         )}
         {(created || review.status === "resolved") && (
           <button onClick={onEdit} disabled={busy}>
-            New draft
+            {t("zl5.gmaildraft.newDraft", "New draft")}
           </button>
         )}
         {(review.status === "unknown" || review.status === "pending") && (
           <button disabled={busy} onClick={onRefresh}>
             <RefreshCw size={14} />
-            Check draft status
+            {t("zl5.gmaildraft.checkDraftStatus", "Check draft status")}
           </button>
         )}
         <button disabled={busy} onClick={onClose}>
-          {ready ? "Cancel" : "Close"}
+          {ready ? t("zl5.gmaildraft.cancel", "Cancel") : t("zl5.gmaildraft.close", "Close")}
         </button>
       </div>
     </section>
@@ -230,6 +232,7 @@ export function PersonalAppGmailDraft({
   api?: PersonalAppGmailAPI;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [accounts, setAccounts] = useState<{ email: string }[] | null>(null);
   const [accountError, setAccountError] = useState("");
   const [accountEmail, setAccountEmail] = useState("");
@@ -277,20 +280,19 @@ export function PersonalAppGmailDraft({
   if (!api)
     return (
       <section className="pa-box pa-stack">
-        <h3>Gmail draft preview</h3>
+        <h3>{t("zl5.gmaildraft.gmailDraftPreview", "Gmail draft preview")}</h3>
         <p>
-          After installation, choose a connected account and review the draft before creating it in
-          Gmail.
+          {t("zl5.gmaildraft.afterInstallation", "After installation, choose a connected account and review the draft before creating it in Gmail.")}
         </p>
         <dl className="pa-gmail-envelope">
-          <dt>Recipient</dt>
-          <dd>{draft.to || "Choose at review"}</dd>
-          <dt>Subject</dt>
-          <dd>{draft.subject || "(No subject)"}</dd>
+          <dt>{t("zl5.gmaildraft.recipient", "Recipient")}</dt>
+          <dd>{draft.to || t("zl5.gmaildraft.chooseAtReview", "Choose at review")}</dd>
+          <dt>{t("zl5.gmaildraft.subject", "Subject")}</dt>
+          <dd>{draft.subject || t("zl5.gmaildraft.noSubject", "(No subject)")}</dd>
         </dl>
         <div className="pa-review-message">{draft.body}</div>
         <div>
-          <button onClick={onClose}>Close preview</button>
+          <button onClick={onClose}>{t("zl5.gmaildraft.closePreview", "Close preview")}</button>
         </div>
       </section>
     );
@@ -364,7 +366,7 @@ export function PersonalAppGmailDraft({
       }
     >
       <Settings size={14} />
-      Open Google Workspace settings
+      {t("zl5.gmaildraft.openGoogleSettings", "Open Google Workspace settings")}
     </button>
   );
 
@@ -380,7 +382,7 @@ export function PersonalAppGmailDraft({
           onRefresh={() =>
             void run(async () => {
               const latest = await api.latestGmailReceipt({ ...scope, reviewId: review.reviewId });
-              if (!latest) throw new Error("This local draft receipt is unavailable.");
+              if (!latest) throw new Error(t("zl5.gmaildraft.draftReceiptUnavailable", "This local draft receipt is unavailable."));
               setReview(latest);
             })
           }
@@ -409,25 +411,25 @@ export function PersonalAppGmailDraft({
     );
 
   return (
-    <section className="pa-box pa-stack" aria-label="Prepare Gmail draft">
-      <h3>Prepare Gmail draft</h3>
+    <section className="pa-box pa-stack" aria-label={t("zl5.gmaildraft.prepareGmailDraft", "Prepare Gmail draft")}>
+      <h3>{t("zl5.gmaildraft.prepareGmailDraft", "Prepare Gmail draft")}</h3>
       {accountError || accounts?.length === 0 ? (
         <>
           <AppError>{accountError}</AppError>
           {!accountError && (
-            <p>Connect a Google Workspace account with permission to create Gmail drafts.</p>
+            <p>{t("zl5.gmaildraft.connectAccount", "Connect a Google Workspace account with permission to create Gmail drafts.")}</p>
           )}
           <div className="pa-actions">
             {settingsButton}
-            <button onClick={() => setRefresh((n) => n + 1)}>Check again</button>
-            <button onClick={onClose}>Cancel</button>
+            <button onClick={() => setRefresh((n) => n + 1)}>{t("zl5.gmaildraft.checkAgain", "Check again")}</button>
+            <button onClick={onClose}>{t("zl5.gmaildraft.cancel", "Cancel")}</button>
           </div>
         </>
       ) : accounts === null ? (
         <>
-          <p role="status">Loading Gmail action…</p>
+          <p role="status">{t("zl5.gmaildraft.loadingGmailAction", "Loading Gmail action…")}</p>
           <div>
-            <button onClick={onClose}>Cancel</button>
+            <button onClick={onClose}>{t("zl5.gmaildraft.cancel", "Cancel")}</button>
           </div>
         </>
       ) : (
@@ -440,13 +442,13 @@ export function PersonalAppGmailDraft({
         >
           <fieldset className="pa-form-fields" disabled={busy}>
             <label className="pa-label">
-              Gmail account
+              {t("zl5.gmaildraft.gmailAccount", "Gmail account")}
               <select
                 required
                 value={accountEmail}
                 onChange={(event) => setAccountEmail(event.target.value)}
               >
-                <option value="">Choose account…</option>
+                <option value="">{t("zl5.gmaildraft.chooseAccount", "Choose account…")}</option>
                 {accounts.map((account) => (
                   <option key={account.email} value={account.email}>
                     {account.email}
@@ -455,17 +457,17 @@ export function PersonalAppGmailDraft({
               </select>
             </label>
             <label className="pa-label">
-              Recipient
+              {t("zl5.gmaildraft.recipient", "Recipient")}
               <input
                 type="email"
-                placeholder="Optional"
+                placeholder={t("zl5.gmaildraft.optional", "Optional")}
                 value={draft.to}
                 onChange={(event) => setDraft({ ...draft, to: event.target.value })}
               />
             </label>
           </fieldset>
           <label className="pa-label">
-            Subject
+            {t("zl5.gmaildraft.subject", "Subject")}
             <input
               value={draft.subject}
               maxLength={500}
@@ -474,7 +476,7 @@ export function PersonalAppGmailDraft({
             />
           </label>
           <label className="pa-label">
-            Message
+            {t("zl5.gmaildraft.message", "Message")}
             <textarea
               rows={5}
               value={draft.body}
@@ -488,10 +490,10 @@ export function PersonalAppGmailDraft({
           {connectionError && <div>{settingsButton}</div>}
           <div className="pa-actions">
             <button className="pa-primary" disabled={busy || !accountEmail || !draft.body.trim()}>
-              {busy ? "Preparing…" : "Review Gmail draft"}
+              {busy ? t("zl5.gmaildraft.preparing", "Preparing…") : t("zl5.gmaildraft.reviewGmailDraftBtn", "Review Gmail draft")}
             </button>
             <button type="button" disabled={busy} onClick={onClose}>
-              Cancel
+              {t("zl5.gmaildraft.cancel", "Cancel")}
             </button>
           </div>
         </form>

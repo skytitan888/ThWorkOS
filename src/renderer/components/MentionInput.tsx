@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useI18n } from "../i18n";
 import { AgentRoleData, MentionType } from "../../electron/preload";
 import { resolveBotMascot } from "../../shared/bot-mascots";
 import { BotMascot } from "./bot-mascot/BotMascot";
@@ -27,8 +28,9 @@ export function MentionInput({
   taskId,
   fromAgentRoleId,
   onMentionCreated,
-  placeholder = "Type @ to mention an agent...",
+  placeholder,
 }: MentionInputProps) {
+  const { t } = useI18n();
   const [input, setInput] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
   const [agents, setAgents] = useState<AgentRoleData[]>([]);
@@ -134,7 +136,7 @@ export function MentionInput({
           className="mention-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("zl8.mentioninput.placeholder", "Type @ to mention an agent...")}
           disabled={selectedAgent !== null}
         />
 
@@ -168,14 +170,14 @@ export function MentionInput({
           </div>
 
           <div className="mention-type-selector">
-            <label>Type:</label>
+            <label>{t("zl8.mentioninput.type", "Type:")}</label>
             <select
               value={mentionType}
               onChange={(e) => setMentionType(e.target.value as MentionType)}
             >
               {MENTION_TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
-                  {opt.label}
+                  {t(`zl8.mentioninput.type.${opt.value}`, opt.label)}
                 </option>
               ))}
             </select>
@@ -185,16 +187,18 @@ export function MentionInput({
             className="mention-context"
             value={context}
             onChange={(e) => setContext(e.target.value)}
-            placeholder="Add context for this mention (optional)..."
+            placeholder={t("zl8.mentioninput.contextPlaceholder", "Add context for this mention (optional)...")}
             rows={3}
           />
 
           <div className="mention-actions">
             <button className="btn-cancel" onClick={handleCancel}>
-              Cancel
+              {t("zl8.mentioninput.cancel", "Cancel")}
             </button>
             <button className="btn-submit" onClick={handleSubmit} disabled={submitting}>
-              {submitting ? "Sending..." : "Send Mention"}
+              {submitting
+                ? t("zl8.mentioninput.sending", "Sending...")
+                : t("zl8.mentioninput.send", "Send Mention")}
             </button>
           </div>
         </div>

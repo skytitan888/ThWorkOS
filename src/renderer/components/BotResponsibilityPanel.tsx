@@ -15,7 +15,7 @@ import {
   type ResponsibilityTiming,
 } from "../../shared/bot-responsibility-routine";
 import "./bot-responsibility.css";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 const blank = (): BotResponsibilityDefinition => ({
   objective: "",
@@ -33,7 +33,7 @@ const modeLabels = { observe: "Observe", propose: "Propose", act: "Act within gr
 function message(error: unknown) {
   return error instanceof Error
     ? error.message
-    : "Responsibility request failed. Refresh to check the saved state.";
+    : tr("zl9.botsResp.requestFailed", "Responsibility request failed. Refresh to check the saved state.");
 }
 
 export function BotResponsibilityPanel({
@@ -219,7 +219,7 @@ export function BotResponsibilityPanel({
         routine.enabled !== false ||
         routine.workspaceId !== workspaceId
       )
-        throw new Error("Routine creation could not be confirmed.");
+        throw new Error(t("zl9.botsResp.routineUnconfirmed", "Routine creation could not be confirmed."));
       setEngines((choices) => [
         ...choices,
         { kind: "routine", id: routine.id, name: routine.name, enabled: false },
@@ -228,11 +228,13 @@ export function BotResponsibilityPanel({
       setPreview(null);
       setPreviewKey(null);
       setCreatingRoutine(false);
-      setNotice("Routine saved paused. Preview the responsibility before saving it.");
+      setNotice(t("zl9.botsResp.routineSavedPaused", "Routine saved paused. Preview the responsibility before saving it."));
     } catch (error) {
       if (mounted.current && id === requestId.current) {
         setNotice(
-          `${message(error)} Check the refreshed routine list for the saved routine before creating another.`,
+          t("zl9.botsResp.checkRoutineList", "{msg} Check the refreshed routine list for the saved routine before creating another.", {
+            msg: message(error),
+          }),
         );
         setRefresh((value) => value + 1);
       }
@@ -283,7 +285,7 @@ export function BotResponsibilityPanel({
           })
         : await window.electronAPI.createBotResponsibility({ scope, definition: draft });
       if (!mounted.current || id !== requestId.current) return;
-      setNotice(`Saved paused · revision ${result.revision}`);
+      setNotice(t("zl9.botsResp.savedPaused", "Saved paused · revision {rev}", { rev: result.revision }));
       setOpen(false);
       setEditing(null);
       setPreview(null);
@@ -330,7 +332,15 @@ export function BotResponsibilityPanel({
         if (!current()) return;
         futureRequests.current.delete(record.id);
         setNotice(
-          `Future runs ${receipt.futurePaused ? "paused" : "resumed"}. Existing work is unchanged (${receipt.stillActiveTaskIds.length} unfinished work ${receipt.stillActiveTaskIds.length === 1 ? "item" : "items"}).`,
+          receipt.futurePaused
+            ? t("zl9.botsResp.futurePaused", "Future runs paused. Existing work is unchanged ({count} unfinished work {unit}).", {
+                count: receipt.stillActiveTaskIds.length,
+                unit: receipt.stillActiveTaskIds.length === 1 ? t("zl9.botsResp.workItem", "item") : t("zl9.botsResp.workItems", "items"),
+              })
+            : t("zl9.botsResp.futureResumed", "Future runs resumed. Existing work is unchanged ({count} unfinished work {unit}).", {
+                count: receipt.stillActiveTaskIds.length,
+                unit: receipt.stillActiveTaskIds.length === 1 ? t("zl9.botsResp.workItem", "item") : t("zl9.botsResp.workItems", "items"),
+              }),
         );
       } else if (action === "run") {
         let requestId = runRequests.current.get(record.id);
@@ -341,9 +351,9 @@ export function BotResponsibilityPanel({
         const result = await window.electronAPI.runBotResponsibility({ ...request, requestId });
         if (!current()) return;
         if (!result || result.status === "failed")
-          throw new Error(result?.errorSummary ?? "Run admission was unavailable.");
+          throw new Error(result?.errorSummary ?? t("zl9.botsResp.runAdmissionUnavailable", "Run admission was unavailable."));
         runRequests.current.delete(record.id);
-        setNotice(`Run ${result.status}.`);
+        setNotice(t("zl9.botsResp.runStatus", "Run {status}.", { status: result.status }));
       } else {
         const result =
           action === "activate"
@@ -351,7 +361,9 @@ export function BotResponsibilityPanel({
             : await window.electronAPI.pauseBotResponsibility(request);
         if (!current()) return;
         setNotice(
-          `Responsibility ${result.state === "active" ? "activated" : "paused"} · Revision ${result.revision}`,
+          result.state === "active"
+            ? t("zl9.botsResp.activatedNotice", "Responsibility activated · Revision {rev}", { rev: result.revision })
+            : t("zl9.botsResp.pausedNotice", "Responsibility paused · Revision {rev}", { rev: result.revision }),
         );
       }
       setRefresh((value) => value + 1);
@@ -385,10 +397,10 @@ export function BotResponsibilityPanel({
           />
           <button
             type="button"
-            aria-label={`Remove ${title.toLowerCase()} ${index + 1}`}
+            aria-label={t("zl9.botsResp.removeItem", "Remove {name} {n}", { name: title.toLowerCase(), n: index + 1 })}
             onClick={() => change({ ...draft, [key]: draft[key].filter((_, i) => i !== index) })}
           >
-            Remove
+            {t("zl9.botsResp.removeBtn", "Remove")}
           </button>
         </div>
       ))}
@@ -409,17 +421,17 @@ export function BotResponsibilityPanel({
           })
         }
       >
-        Add {key === "sources" ? "source" : "action"}
+        {key === "sources" ? t("zl9.botsResp.addSource", "Add source") : t("zl9.botsResp.addAction", "Add action")}
       </button>
     </fieldset>
   );
 
   return (
-    <div className="bot-responsibility-panel" aria-label="Bot responsibilities">
+    <div className="bot-responsibility-panel" aria-label={t("zl9.botsResp.panelAria", "Bot responsibilities")}>
       <div className="responsibility-heading">
         <div>
-          <h3>Responsibilities</h3>
-          <p>Ongoing jobs this bot owns in this workspace. Each runs only while active.</p>
+          <h3>{t("zl9.botsResp.responsibilities", "Responsibilities")}</h3>
+          <p>{t("zl9.botsResp.respDesc", "Ongoing jobs this bot owns in this workspace. Each runs only while active.")}</p>
         </div>
         <button
           ref={addRef}
@@ -427,11 +439,11 @@ export function BotResponsibilityPanel({
           disabled={!available || loading || pending === "save" || controlling !== null}
           onClick={() => begin()}
         >
-          Add responsibility
+          {t("zl9.botsResp.addResponsibility", "Add responsibility")}
         </button>
       </div>
-      {!available && <p>Responsibility controls are unavailable in this app version.</p>}
-      {loading && <p role="status">Loading responsibilities…</p>}
+      {!available && <p>{t("zl9.botsResp.controlsUnavailable", "Responsibility controls are unavailable in this app version.")}</p>}
+      {loading && <p role="status">{t("zl9.botsResp.loadingResponsibilities", "Loading responsibilities…")}</p>}
       {error && (
         <div className="responsibility-error" role="alert">
           {error}
@@ -443,13 +455,13 @@ export function BotResponsibilityPanel({
               setRefresh((value) => value + 1);
             }}
           >
-            Refresh saved state
+            {t("zl9.botsResp.refreshSavedState", "Refresh saved state")}
           </button>
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
       {!loading && available && !open && saved.length === 0 && !error && (
-        <p>No responsibilities yet. Give this bot an ongoing job, such as a daily check.</p>
+        <p>{t("zl9.botsResp.noResponsibilities", "No responsibilities yet. Give this bot an ongoing job, such as a daily check.")}</p>
       )}
       {!open && (
         <ul className="responsibility-list">
@@ -467,11 +479,11 @@ export function BotResponsibilityPanel({
                   >
                     {record.state === "active"
                       ? record.botFuturePaused
-                        ? "Paused with the bot"
+                        ? t("zl9.botsResp.pausedWithBot", "Paused with the bot")
                         : record.futurePaused
-                          ? "Paused"
-                          : "On"
-                      : "Off"}
+                          ? t("zl9.botsResp.statePaused", "Paused")
+                          : t("zl9.botsResp.stateOn", "On")
+                      : t("zl9.botsResp.stateOff", "Off")}
                   </span>{" "}
                   · {t("bots.resp.mode." + record.definition.mode, modeLabels[record.definition.mode])} · {t("bots.resp.revision","Revision")} {record.revision}
                 </p>
@@ -500,7 +512,7 @@ export function BotResponsibilityPanel({
                         }
                         onClick={() => void control(record, "run")}
                       >
-                        Run now
+                        {t("zl9.botsResp.runNow", "Run now")}
                       </button>
                       {typeof window.electronAPI.setBotResponsibilityFutureRuns === "function" && (
                         <button
@@ -512,16 +524,16 @@ export function BotResponsibilityPanel({
                           }
                           onClick={() => void control(record, "future")}
                         >
-                          {record.futurePaused ? "Resume" : "Pause"}
+                          {record.futurePaused ? t("zl9.botsResp.resume", "Resume") : t("zl9.botsResp.pause", "Pause")}
                         </button>
                       )}
                       <button
                         type="button"
                         disabled={controlling !== null || pending !== null}
-                        title="Stop it from running and allow editing"
+                        title={t("zl9.botsResp.turnOffTitle", "Stop it from running and allow editing")}
                         onClick={() => void control(record, "pause")}
                       >
-                        Turn off
+                        {t("zl9.botsResp.turnOff", "Turn off")}
                       </button>
                     </>
                   ) : (
@@ -530,7 +542,7 @@ export function BotResponsibilityPanel({
                       disabled={controlling !== null || pending !== null}
                       onClick={() => void control(record, "activate")}
                     >
-                      Turn on
+                      {t("zl9.botsResp.turnOn", "Turn on")}
                     </button>
                   )}
                 </div>
@@ -546,14 +558,16 @@ export function BotResponsibilityPanel({
             event.preventDefault();
             void save();
           }}
-          aria-label={editing ? "Edit responsibility" : "New responsibility"}
+          aria-label={editing ? t("zl9.botsResp.editRespAria", "Edit responsibility") : t("zl9.botsResp.newRespAria", "New responsibility")}
         >
           <fieldset disabled={pending === "save"} className="responsibility-fields">
             <h4>
-              {editing ? `Edit revision ${editing.revision}` : "Give this bot a responsibility"}
+              {editing
+                ? t("zl9.botsResp.editRevision", "Edit revision {rev}", { rev: editing.revision })
+                : t("zl9.botsResp.giveResponsibility", "Give this bot a responsibility")}
             </h4>
             <label>
-              Objective
+              {t("zl9.botsResp.objectiveLabel", "Objective")}
               <textarea
                 ref={objectiveRef}
                 required
@@ -564,7 +578,7 @@ export function BotResponsibilityPanel({
               />
             </label>
             <label>
-              Routine or trigger
+              {t("zl9.botsResp.routineOrTrigger", "Routine or trigger")}
               <select
                 required
                 disabled={!!editing}
@@ -576,7 +590,7 @@ export function BotResponsibilityPanel({
                   if (engine) change({ ...draft, engine: { kind: engine.kind, id: engine.id } });
                 }}
               >
-                <option value="routine:">Choose a paused routine or trigger</option>
+                <option value="routine:">{t("zl9.botsResp.chooseRoutine", "Choose a paused routine or trigger")}</option>
                 {engines
                   .filter((item) => !item.bindingId || item.bindingId === editing?.id)
                   .map((item) => (
@@ -586,7 +600,7 @@ export function BotResponsibilityPanel({
                       disabled={item.enabled}
                     >
                       {item.name} · {item.kind}
-                      {item.enabled ? " · pause first" : ""}
+                      {item.enabled ? t("zl9.botsResp.pauseFirst", " · pause first") : ""}
                     </option>
                   ))}
               </select>
@@ -599,12 +613,12 @@ export function BotResponsibilityPanel({
                     disabled={pending !== null}
                     onClick={() => setCreatingRoutine(true)}
                   >
-                    Create a paused routine here
+                    {t("zl9.botsResp.createRoutineHere", "Create a paused routine here")}
                   </button>
                 ) : (
                   <>
                     <label>
-                      Routine name
+                      {t("zl9.botsResp.routineName", "Routine name")}
                       <input
                         maxLength={120}
                         value={routineName}
@@ -612,7 +626,7 @@ export function BotResponsibilityPanel({
                       />
                     </label>
                     <label>
-                      Timing
+                      {t("zl9.botsResp.timingLabel", "Timing")}
                       <select
                         value={timing}
                         onChange={(event) => setTiming(event.target.value as ResponsibilityTiming)}
@@ -625,26 +639,27 @@ export function BotResponsibilityPanel({
                       </select>
                     </label>
                     <p className="responsibility-help">
-                      Daily timings use {Intl.DateTimeFormat().resolvedOptions().timeZone}. The
-                      routine stays paused until you save and activate its responsibility.
+                      {t("zl9.botsResp.dailyTimings", "Daily timings use {tz}. The routine stays paused until you save and activate its responsibility.", {
+                        tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                      })}
                     </p>
                     <button
                       type="button"
                       disabled={pending !== null || !routineName.trim() || routineSetupAttempted}
                       onClick={() => void createRoutine()}
                     >
-                      {pending === "save" ? "Saving routine…" : "Save paused routine"}
+                      {pending === "save" ? t("zl9.botsResp.savingRoutine", "Saving routine…") : t("zl9.botsResp.savePausedRoutine", "Save paused routine")}
                     </button>
                   </>
                 )}
               </div>
             )}
             {engines.length === 0 && typeof window.electronAPI.createRoutine !== "function" && (
-              <p>Create a paused routine or trigger in Automations, then select it here.</p>
+              <p>{t("zl9.botsResp.createRoutineHint", "Create a paused routine or trigger in Automations, then select it here.")}</p>
             )}
             <div className="responsibility-grid">
               <label>
-                Behavior
+                {t("zl9.botsResp.behaviorLabel", "Behavior")}
                 <select
                   value={draft.mode}
                   onChange={(event) => {
@@ -656,35 +671,33 @@ export function BotResponsibilityPanel({
                     });
                   }}
                 >
-                  {Object.entries(modeLabels).map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
+                  <option value="observe">{t("zl9.botsResp.modeObserve", "Observe")}</option>
+                  <option value="propose">{t("zl9.botsResp.modePropose", "Propose")}</option>
+                  <option value="act">{t("zl9.botsResp.modeAct", "Act within granted scope")}</option>
                 </select>
               </label>
               <label>
-                Run on
+                {t("zl9.botsResp.runOn", "Run on")}
                 <select
                   value={draft.backend}
                   onChange={(event) =>
                     change({ ...draft, backend: event.target.value as "node" | "desktop" })
                   }
                 >
-                  <option value="node">Node or desktop runtime</option>
-                  <option value="desktop">Desktop required</option>
+                  <option value="node">{t("zl9.botsResp.nodeDesktop", "Node or desktop runtime")}</option>
+                  <option value="desktop">{t("zl9.botsResp.desktopRequired", "Desktop required")}</option>
                 </select>
               </label>
             </div>
             <p className="responsibility-help">
               {draft.mode === "observe"
-                ? "Read selected permitted sources and produce an internal result."
+                ? t("zl9.botsResp.helpObserve", "Read selected permitted sources and produce an internal result.")
                 : draft.mode === "propose"
-                  ? "Prepare a draft for review. External effects remain unavailable."
-                  : "Perform selected actions only within current permissions and the review boundary."}
+                  ? t("zl9.botsResp.helpPropose", "Prepare a draft for review. External effects remain unavailable.")
+                  : t("zl9.botsResp.helpAct", "Perform selected actions only within current permissions and the review boundary.")}
             </p>
             <label>
-              Expected output
+              {t("zl9.botsResp.expectedOutput", "Expected output")}
               <textarea
                 required
                 maxLength={2000}
@@ -694,7 +707,7 @@ export function BotResponsibilityPanel({
               />
             </label>
             <label>
-              Work context ID (optional)
+              {t("zl9.botsResp.workContextId", "Work context ID (optional)")}
               <input
                 maxLength={128}
                 value={draft.contextId ?? ""}
@@ -704,8 +717,8 @@ export function BotResponsibilityPanel({
                 }}
               />
             </label>
-            {operations("sources", "Selected sources")}
-            {draft.mode === "act" && operations("permittedActions", "Permitted actions")}
+            {operations("sources", t("zl9.botsResp.selectedSources", "Selected sources"))}
+            {draft.mode === "act" && operations("permittedActions", t("zl9.botsResp.permittedActions", "Permitted actions"))}
             <label className="responsibility-checkbox">
               <input
                 type="checkbox"
@@ -717,11 +730,11 @@ export function BotResponsibilityPanel({
                   })
                 }
               />
-              Ask before every action, even permitted ones
+              {t("zl9.botsResp.askBeforeAction", "Ask before every action, even permitted ones")}
             </label>
             <div className="responsibility-grid">
               <label>
-                Result destination
+                {t("zl9.botsResp.resultDestination", "Result destination")}
                 <select
                   value={draft.destination.channel}
                   onChange={(event) => {
@@ -733,14 +746,14 @@ export function BotResponsibilityPanel({
                     });
                   }}
                 >
-                  <option value="internal">Internal results</option>
+                  <option value="internal">{t("zl9.botsResp.internalResults", "Internal results")}</option>
                   <option value="slack">Slack</option>
                   <option value="teams">Teams</option>
                 </select>
               </label>
               {draft.destination.channel !== "internal" && (
                 <label>
-                  Channel or chat ID
+                  {t("zl9.botsResp.channelChatId", "Channel or chat ID")}
                   <input
                     required
                     maxLength={128}
@@ -755,7 +768,7 @@ export function BotResponsibilityPanel({
                 </label>
               )}
               <label>
-                Token budget
+                {t("zl9.botsResp.tokenBudget", "Token budget")}
                 <input
                   required
                   type="number"
@@ -772,7 +785,7 @@ export function BotResponsibilityPanel({
                 />
               </label>
               <label>
-                Cost budget (USD)
+                {t("zl9.botsResp.costBudget", "Cost budget (USD)")}
                 <input
                   required
                   type="number"
@@ -812,20 +825,22 @@ export function BotResponsibilityPanel({
                   {preview.definition.destination.id}
                 </p>
                 <p>
-                  Budget: {preview.definition.budget.maxTokens.toLocaleString()} tokens · $
-                  {preview.definition.budget.maxCost.toFixed(2)}
+                  {t("zl9.botsResp.budgetPreview", "Budget: {tokens} tokens · ${cost}", {
+                    tokens: preview.definition.budget.maxTokens.toLocaleString(),
+                    cost: preview.definition.budget.maxCost.toFixed(2),
+                  })}
                 </p>
                 <p>
-                  Review:{" "}
+                  {t("zl9.botsResp.reviewLabel", "Review:")}{" "}
                   {preview.definition.reviewBoundary === "all_effects"
-                    ? "before every action"
-                    : "only for actions outside the permitted list"}
+                    ? t("zl9.botsResp.reviewBeforeEvery", "before every action")
+                    : t("zl9.botsResp.reviewOutside", "only for actions outside the permitted list")}
                 </p>
                 {(["sources", "permittedActions"] as const).map((kind) => (
                   <div key={kind}>
-                    <strong>{kind === "sources" ? "Selected sources" : "Permitted actions"}</strong>
+                    <strong>{kind === "sources" ? t("zl9.botsResp.selectedSources", "Selected sources") : t("zl9.botsResp.permittedActions", "Permitted actions")}</strong>
                     {preview.definition[kind].length === 0 ? (
-                      <p>None</p>
+                      <p>{t("zl9.botsResp.none", "None")}</p>
                     ) : (
                       <ul>
                         {preview.definition[kind].map((operation, index) => (
@@ -839,15 +854,15 @@ export function BotResponsibilityPanel({
                 ))}
                 <p>
                   {preview.backendPresence === "requires_desktop"
-                    ? "Waiting for a desktop runtime."
+                    ? t("zl9.botsResp.runtimeWaiting", "Waiting for a desktop runtime.")
                     : preview.backendPresence === "unavailable"
-                      ? "Runtime presence is unavailable."
-                      : "Requested runtime is present."}
+                      ? t("zl9.botsResp.runtimeUnavailable", "Runtime presence is unavailable.")
+                      : t("zl9.botsResp.runtimePresent", "Requested runtime is present.")}
                 </p>
                 <p>
-                  Saving keeps this responsibility paused.{" "}
+                  {t("zl9.botsResp.savingKeepsPaused", "Saving keeps this responsibility paused.")}{" "}
                   {preview.activationAvailable
-                    ? "Activation is available after saving."
+                    ? t("zl9.botsResp.activationAvailable", "Activation is available after saving.")
                     : preview.activationIssues.join(" ")}
                 </p>
               </div>
@@ -868,7 +883,7 @@ export function BotResponsibilityPanel({
                 {pending === "save" ? t("bots.resp.saving","Saving…") : t("bots.resp.savePaused","Save paused")}
               </button>
               <button type="button" onClick={close}>
-                Cancel
+                {t("zl9.botsResp.cancel", "Cancel")}
               </button>
             </div>
           </fieldset>

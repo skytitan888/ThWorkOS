@@ -1,15 +1,8 @@
 import { Cable } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { useI18n } from "../../i18n";
 import { MAX_CONNECTORS_OFF, type MCPConnectorChoice } from "../../../shared/connectors-off";
 import "./new-task-connectors.css";
-
-const connectionLabels = {
-  connected: "Connected",
-  connecting: "Connecting",
-  disconnected: "Disconnected",
-  reconnecting: "Reconnecting",
-  error: "Connection error",
-} as const;
 
 interface NewTaskConnectorsProps {
   connectorsOff: readonly string[];
@@ -28,6 +21,7 @@ export function NewTaskConnectors({
   onRestoreDraft,
   onOpenSettings,
 }: NewTaskConnectorsProps) {
+  const { t } = useI18n();
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [choices, setChoices] = useState<MCPConnectorChoice[] | null>(null);
@@ -64,7 +58,23 @@ export function NewTaskConnectors({
   }, [open, retry, onRestoreDraft]);
 
   const count = connectorsOff.length;
-  const label = count ? `Task connectors (${count} off)` : "Task connectors";
+  const label = count
+    ? t("zl8.newtaskconnectors.labelOff", "Task connectors ({count} off)", { count })
+    : t("zl8.newtaskconnectors.label", "Task connectors");
+  const connectorStatus = (choice: MCPConnectorChoice): string =>
+    choice.blockedByPolicy
+      ? t("zl8.newtaskconnectors.blocked", "Blocked by policy")
+      : !choice.enabled
+        ? t("zl8.newtaskconnectors.disabled", "Disabled in settings")
+        : choice.status === "connected"
+          ? t("zl8.newtaskconnectors.stConnected", "Connected")
+          : choice.status === "connecting"
+            ? t("zl8.newtaskconnectors.stConnecting", "Connecting")
+            : choice.status === "disconnected"
+              ? t("zl8.newtaskconnectors.stDisconnected", "Disconnected")
+              : choice.status === "reconnecting"
+                ? t("zl8.newtaskconnectors.stReconnecting", "Reconnecting")
+                : t("zl8.newtaskconnectors.stError", "Connection error");
   return (
     <>
       <button
@@ -86,29 +96,25 @@ export function NewTaskConnectors({
         aria-labelledby={`${panelId}-title`}
         onToggle={(event) => setOpen(event.newState === "open")}
       >
-        <h3 id={`${panelId}-title`}>Task connectors</h3>
-        <p>Choose which MCP connectors this task can use.</p>
+        <h3 id={`${panelId}-title`}>{t("zl8.newtaskconnectors.panelTitle", "Task connectors")}</h3>
+        <p>{t("zl8.newtaskconnectors.choose", "Choose which MCP connectors this task can use.")}</p>
         {failed ? (
           <div role="status">
-            Couldn’t load connectors.{" "}
+            {t("zl8.newtaskconnectors.failed", "Couldn’t load connectors.")}{" "}
             <button type="button" onClick={() => setRetry((value) => value + 1)}>
-              Retry
+              {t("zl8.newtaskconnectors.retry", "Retry")}
             </button>
           </div>
         ) : !choices ? (
-          <p role="status">Loading connectors…</p>
+          <p role="status">{t("zl8.newtaskconnectors.loading", "Loading connectors…")}</p>
         ) : !choices.length ? (
-          <p>No MCP connectors configured.</p>
+          <p>{t("zl8.newtaskconnectors.none", "No MCP connectors configured.")}</p>
         ) : (
           <div className="new-task-connectors-rows">
             {choices.map((choice, index) => {
               const unavailable = !choice.enabled || choice.blockedByPolicy;
               const off = connectorsOff.includes(choice.id);
-              const status = choice.blockedByPolicy
-                ? "Blocked by policy"
-                : !choice.enabled
-                  ? "Disabled in settings"
-                  : connectionLabels[choice.status];
+              const status = connectorStatus(choice);
               return (
                 <label key={choice.id} className="new-task-connectors-row">
                   <span>
@@ -117,7 +123,9 @@ export function NewTaskConnectors({
                   </span>
                   <input
                     type="checkbox"
-                    aria-label={`Allow ${choice.name} for this task`}
+                    aria-label={t("zl8.newtaskconnectors.allowAria", "Allow {name} for this task", {
+                      name: choice.name,
+                    })}
                     aria-describedby={`${panelId}-status-${index}`}
                     checked={!unavailable && !off}
                     disabled={disabled || unavailable || (!off && count >= MAX_CONNECTORS_OFF)}
@@ -129,12 +137,16 @@ export function NewTaskConnectors({
           </div>
         )}
         {count >= MAX_CONNECTORS_OFF && (
-          <p role="status">Up to {MAX_CONNECTORS_OFF} connectors can be turned off per task.</p>
+          <p role="status">
+            {t("zl8.newtaskconnectors.maxOff", "Up to {count} connectors can be turned off per task.", {
+              count: MAX_CONNECTORS_OFF,
+            })}
+          </p>
         )}
         {count > 0 && choices && !failed && (
           <div>
             <button type="button" disabled={disabled} onClick={onReset}>
-              Reset task choices
+              {t("zl8.newtaskconnectors.reset", "Reset task choices")}
             </button>
           </div>
         )}
@@ -146,7 +158,7 @@ export function NewTaskConnectors({
             popoverTargetAction="hide"
             onClick={onOpenSettings}
           >
-            Manage MCP servers
+            {t("zl8.newtaskconnectors.manage", "Manage MCP servers")}
           </button>
         )}
       </section>

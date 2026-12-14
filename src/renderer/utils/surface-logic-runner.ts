@@ -4,6 +4,7 @@ import {
   type LogicRunnerMessage,
 } from "../../shared/answer-surfaces/logic";
 import { createSurfaceNonce } from "./html-surface-bridge";
+import { tr } from "../i18n";
 
 type FrameWindow = Pick<Window, "postMessage">;
 type Listener = (message: Extract<LogicRunnerMessage, { type: "result" | "error" }>) => void;
@@ -101,7 +102,7 @@ export function getSurfaceLogicChannel(): Promise<SurfaceLogicChannel | null> {
     frame.setAttribute("sandbox", "allow-scripts");
     frame.setAttribute("aria-hidden", "true");
     frame.setAttribute("tabindex", "-1");
-    frame.title = "Answer calculations";
+    frame.title = tr("zl8.surfacerunner.frameTitle", "Answer calculations");
     frame.className = "answer-surface-logic-runner";
     frame.referrerPolicy = "no-referrer";
     const channel = new SurfaceLogicChannel(() => frame.contentWindow, createSurfaceNonce());

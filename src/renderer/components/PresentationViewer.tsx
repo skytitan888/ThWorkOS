@@ -8,6 +8,7 @@ import {
   slideElementAtPoint,
   type SlideElement,
 } from "../../shared/presentation-elements";
+import { useI18n } from "../i18n";
 
 export type PresentationPreview = NonNullable<
   NonNullable<FileViewerResult["data"]>["presentationPreview"]
@@ -52,6 +53,7 @@ export function PresentationViewer({
   className,
   pointing,
 }: PresentationViewerProps) {
+  const { t } = useI18n();
   const [hoveredElementId, setHoveredElementId] = useState<string | null>(null);
   const [selectedSlideIndex, setActiveSlideIndex] = useState(0);
   const [zoom, setZoom] = useState<(typeof ZOOM_LEVELS)[number]>(100);
@@ -73,8 +75,8 @@ export function PresentationViewer({
     preview.renderStatus === "rendered" || preview.renderStatus === "cached"
       ? `${renderedCount} rendered`
       : preview.renderStatus === "rendering"
-        ? "Rendering previews"
-        : "Text preview",
+        ? t("zl6.presentationViewer.rendering", "Rendering previews")
+        : t("zl6.presentationViewer.textPreview", "Text preview"),
   ]
     .filter(Boolean)
     .join(" • ");
@@ -138,11 +140,11 @@ export function PresentationViewer({
     <div
       className={`presentation-viewer${className ? ` ${className}` : ""}`}
       role="region"
-      aria-label="Slide preview"
+      aria-label={t("zl6.presentationViewer.slidePreviewAria", "Slide preview")}
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      <aside className="presentation-viewer-sidebar" aria-label="Slides">
+      <aside className="presentation-viewer-sidebar" aria-label={t("zl6.presentationViewer.slidesAria", "Slides")}>
         <div className="presentation-viewer-file">
           <div className="presentation-viewer-file-name" title={fileName}>
             {preview.title || fileName}
@@ -164,7 +166,7 @@ export function PresentationViewer({
                 <img src={getSlideImageSource(slide)} alt={`Slide ${slide.index}`} />
               ) : (
                 <span className="presentation-viewer-thumb-text">
-                  {slide.title || slide.text || "Blank slide"}
+                  {slide.title || slide.text || t("zl6.presentationViewer.blankSlide", "Blank slide")}
                 </span>
               )}
             </button>
@@ -180,7 +182,7 @@ export function PresentationViewer({
               className="presentation-viewer-icon-btn"
               onClick={goBack}
               disabled={!canGoBack}
-              title="Previous slide"
+              title={t("zl6.presentationViewer.prevSlide", "Previous slide")}
             >
               <ChevronLeft size={16} />
             </button>
@@ -192,17 +194,17 @@ export function PresentationViewer({
               className="presentation-viewer-icon-btn"
               onClick={goForward}
               disabled={!canGoForward}
-              title="Next slide"
+              title={t("zl6.presentationViewer.nextSlide", "Next slide")}
             >
               <ChevronRight size={16} />
             </button>
           </div>
 
           <div className="presentation-viewer-actions">
-            <label className="presentation-viewer-zoom" title="Zoom">
+            <label className="presentation-viewer-zoom" title={t("zl6.presentationViewer.zoom", "Zoom")}>
               <ZoomIn size={15} />
               <select
-                aria-label="Zoom"
+                aria-label={t("zl6.presentationViewer.zoom", "Zoom")}
                 value={zoom}
                 onChange={(event) =>
                   setZoom(Number(event.target.value) as (typeof ZOOM_LEVELS)[number])
@@ -222,7 +224,7 @@ export function PresentationViewer({
                   type="button"
                   className="presentation-viewer-icon-btn"
                   onClick={onShowInFinder}
-                  title="Show in Finder"
+                  title={t("zl6.presentationViewer.showInFinder", "Show in Finder")}
                 >
                   <FolderOpen size={16} />
                 </button>
@@ -230,7 +232,7 @@ export function PresentationViewer({
                   type="button"
                   className="presentation-viewer-icon-btn"
                   onClick={onOpenExternal}
-                  title="Open in external app"
+                  title={t("zl6.presentationViewer.openExternal", "Open in external app")}
                 >
                   <ExternalLink size={16} />
                 </button>
@@ -281,15 +283,15 @@ export function PresentationViewer({
               <div className="presentation-viewer-slide-text-kicker">
                 Slide {activeSlide?.index ?? 0}
               </div>
-              <h3>{activeSlide?.title || "Untitled slide"}</h3>
-              <pre>{activeSlide?.text || "No extractable slide text."}</pre>
+              <h3>{activeSlide?.title || t("zl6.presentationViewer.untitledSlide", "Untitled slide")}</h3>
+              <pre>{activeSlide?.text || t("zl6.presentationViewer.noSlideText", "No extractable slide text.")}</pre>
             </div>
           )}
         </div>
 
         <div className="presentation-viewer-notes">
-          <div className="presentation-viewer-notes-title">Speaker notes</div>
-          <pre>{activeSlide?.notes || "No speaker notes"}</pre>
+          <div className="presentation-viewer-notes-title">{t("zl6.presentationViewer.speakerNotes", "Speaker notes")}</div>
+          <pre>{activeSlide?.notes || t("zl6.presentationViewer.noSpeakerNotes", "No speaker notes")}</pre>
         </div>
 
         {preview.renderStatus !== "rendered" &&

@@ -4,6 +4,7 @@ export { ApprovalDraftPreviewText } from "./ApprovalDraftReview";
 import {
   type ApprovalDraftPreview,
   approvalDraftPresentation,
+  MAX_APPROVAL_PREVIEW_LENGTH,
   responsibilityActionReviewPresentation,
 } from "../../shared/approval-draft-presentation";
 import { Fragment, useEffect, useState, type ReactNode } from "react";
@@ -17,6 +18,7 @@ import { buildApprovalCommandPreview } from "../../shared/approval-command-previ
 import { sanitizeHistoryUrl } from "../../shared/browser-profile";
 import type { MemoryHubSource } from "../../shared/memory-hub-types";
 import { SOURCE_LABELS } from "./memory/memory-knowledge-model";
+import { tr, useI18n } from "../i18n";
 
 type ScopeKey = "once" | "session" | "workspace" | "recurring" | "profile";
 
@@ -28,13 +30,20 @@ interface ScopePair {
 }
 
 const SCOPE_ORDER: ScopeKey[] = ["once", "session", "workspace", "recurring", "profile"];
-const SCOPE_LABELS: Record<ScopeKey, string> = {
-  once: "Once",
-  session: "Session",
-  workspace: "Workspace",
-  recurring: "Recurring",
-  profile: "Profile",
-};
+function scopeLabel(scope: ScopeKey): string {
+  switch (scope) {
+    case "once":
+      return tr("zl6.approvalDialog.scopeOnce", "Once");
+    case "session":
+      return tr("zl6.approvalDialog.scopeSession", "Session");
+    case "workspace":
+      return tr("zl6.approvalDialog.scopeWorkspace", "Workspace");
+    case "recurring":
+      return tr("zl6.approvalDialog.scopeRecurring", "Recurring");
+    case "profile":
+      return tr("zl6.approvalDialog.scopeProfile", "Profile");
+  }
+}
 
 function extractScopePairs(
   actions: { action: ApprovalResponseAction; label: string }[],
@@ -48,7 +57,7 @@ function extractScopePairs(
     if (actionSet.has(allow) || actionSet.has(deny)) {
       pairs.push({
         scope,
-        label: SCOPE_LABELS[scope],
+        label: scopeLabel(scope),
         allowAction: allow,
         denyAction: deny,
       });
@@ -94,22 +103,24 @@ function formatApprovalTypeLabel(type: ApprovalType, toolName?: string | null): 
     case "open_url":
     case "open_path":
     case "show_in_folder":
-      return "system action";
+      return tr("zl6.approvalDialog.systemAction", "system action");
     default:
-      return type === "memory_delete" ? "forget memory" : type.replace(/_/g, " ");
+      return type === "memory_delete"
+        ? tr("zl6.approvalDialog.forgetMemory", "forget memory")
+        : type.replace(/_/g, " ");
   }
 }
 
 function titleForApproval(type: ApprovalType, toolName?: string | null): string {
   switch (toolName) {
     case "open_application":
-      return "Open application";
+      return tr("zl6.approvalDialog.titleOpenApplication", "Open application");
     case "open_url":
-      return "Open URL";
+      return tr("zl6.approvalDialog.titleOpenUrl", "Open URL");
     case "open_path":
-      return "Open path";
+      return tr("zl6.approvalDialog.titleOpenPath", "Open path");
     case "show_in_folder":
-      return "Show in Finder";
+      return tr("zl6.approvalDialog.titleShowInFinder", "Show in Finder");
     default:
       return titleForType(type);
   }
@@ -125,8 +136,8 @@ function descriptionForApproval(
     /^Approve tool call:\s*open_application\b/i.test(description)
   ) {
     return appName
-      ? `Allow CoWork OS to open ${appName}?`
-      : "Allow CoWork OS to open an application?";
+      ? tr("zl6.approvalDialog.allowOpenApp", "Allow CoWork OS to open {app}?", { app: appName })
+      : tr("zl6.approvalDialog.allowOpenAnyApp", "Allow CoWork OS to open an application?");
   }
   return description;
 }
@@ -134,46 +145,36 @@ function descriptionForApproval(
 function titleForType(type: ApprovalType): string {
   switch (type) {
     case "run_command":
-      return "Shell command";
+      return tr("zl6.approvalDialog.typeShellCommand", "Shell command");
     case "delete_file":
-      return "Delete file";
+      return tr("zl6.approvalDialog.typeDeleteFile", "Delete file");
     case "delete_multiple":
-      return "Delete multiple items";
+      return tr("zl6.approvalDialog.typeDeleteMultiple", "Delete multiple items");
     case "memory_delete":
-      return "Forget a memory";
+      return tr("zl6.approvalDialog.typeForgetMemory", "Forget a memory");
     case "bulk_rename":
-      return "Bulk rename";
+      return tr("zl6.approvalDialog.typeBulkRename", "Bulk rename");
     case "workspace_write":
-      return "Workspace change";
+      return tr("zl6.approvalDialog.typeWorkspaceChange", "Workspace change");
     case "network_access":
-      return "Network access";
+      return tr("zl6.approvalDialog.typeNetworkAccess", "Network access");
     case "data_export":
-      return "Data export";
+      return tr("zl6.approvalDialog.typeDataExport", "Data export");
     case "external_file_access":
-      return "External file access";
+      return tr("zl6.approvalDialog.typeExternalFile", "External file access");
     case "external_service":
-      return "External service";
+      return tr("zl6.approvalDialog.typeExternalService", "External service");
     case "location_access":
-      return "Location access";
+      return tr("zl6.approvalDialog.typeLocationAccess", "Location access");
     case "risk_gate":
-      return "Risk review";
+      return tr("zl6.approvalDialog.typeRiskReview", "Risk review");
     case "computer_use":
-      return "Computer use";
+      return tr("zl6.approvalDialog.typeComputerUse", "Computer use");
     default:
-      return "Action approval";
+      return tr("zl6.approvalDialog.typeDefault", "Action approval");
   }
 }
 
-/** Rows describing the request rather than what it changes; shown under Details. */
-const APPROVAL_META_ROW_LABELS = new Set([
-  "Category",
-  "Tool",
-  "Working directory",
-  "Timeout",
-  "Bundle",
-  "Scope",
-  "Reason",
-]);
 
 interface GenericApprovalDialogProps {
   approval: ApprovalRequest;
@@ -186,6 +187,7 @@ export function GenericApprovalDialog({
   onRespond,
   onApproveAllSession,
 }: GenericApprovalDialogProps) {
+  const { t } = useI18n();
   const [draftPreviews, setDraftPreviews] = useState<ApprovalDraftPreview[]>([]);
   const [draftPreviewLoading, setDraftPreviewLoading] = useState(false);
   useEffect(() => {
@@ -236,6 +238,11 @@ export function GenericApprovalDialog({
   const draft = approvalDraftPresentation(details);
   const responsibilityActionReview = responsibilityActionReviewPresentation(approval.details);
   const toolName = toolNameForDetails(details);
+  const externalHandoff =
+    toolName === "acp_remote" ||
+    (toolName === "spawn_agent" &&
+      (approval.type === "data_export" || readParamString(details, "runtime") === "acpx"));
+  const oneTimeReview = externalHandoff || responsibilityActionReview.state !== "absent";
   const command = typeof details.command === "string" ? details.command : null;
   const commandPreview = command ? buildApprovalCommandPreview(command) : null;
   const cwd = typeof details.cwd === "string" ? details.cwd : null;
@@ -260,13 +267,62 @@ export function GenericApprovalDialog({
 
   const rows: { label: string; value: ReactNode }[] = [];
 
-  rows.push({ label: "Category", value: formatApprovalTypeLabel(approval.type, toolName) });
+  rows.push({ label: t("zl6.approvalDialog.rowCategory", "Category"), value: formatApprovalTypeLabel(approval.type, toolName) });
 
   if (toolName) {
     rows.push({
-      label: "Tool",
+      label: t("zl6.approvalDialog.rowTool", "Tool"),
       value: <code className="session-approval-code">{toolName}</code>,
     });
+  }
+
+  // Match the inline approval card. A handoff is a one-time decision about
+  // the exact brief, even in the optional desktop approval popup.
+  let canReviewBrief = true;
+  if (externalHandoff) {
+    const remote = toolName === "acp_remote";
+    const label = remote
+      ? t("zl6.approvalDialog.briefRemote", "Remote agent brief")
+      : t("zl6.approvalDialog.briefExternal", "External agent brief");
+    const { text } = asRecord(details.approvalPreview);
+    const permissions = Array.isArray(details.approvalReviewPermissions)
+      ? details.approvalReviewPermissions.filter(
+          (line): line is string => typeof line === "string" && Boolean(line.trim()),
+        )
+      : [];
+    const host = readString(details, "host");
+    if (remote && host) rows.push({ label: t("zl6.approvalDialog.rowDestination", "Destination"), value: host });
+    if (permissions.length) rows.push({ label: t("zl6.approvalDialog.rowAccess", "Access"), value: permissions.join(" ") });
+    if (
+      typeof text === "string" &&
+      text.trim() &&
+      text.length <= MAX_APPROVAL_PREVIEW_LENGTH &&
+      (remote ? host && details.promptChars === text.length : permissions.length > 0)
+    ) {
+      rows.push({
+        label,
+        value: (
+          <div
+            className="session-approval-code-scroll"
+            role="region"
+            aria-label={label}
+            tabIndex={0}
+          >
+            <pre className="session-approval-code session-approval-code--multiline">{text}</pre>
+          </div>
+        ),
+      });
+    } else {
+      canReviewBrief = false;
+      rows.push({
+        label,
+        value:
+          t(
+            "zl6.approvalDialog.briefUnavailable",
+            "The full brief or access details are unavailable. Deny this request and ask for a new handoff.",
+          ),
+      });
+    }
   }
 
   if (approval.type === "memory_delete") {
@@ -274,48 +330,55 @@ export function GenericApprovalDialog({
     const memorySource = readString(details, "source");
     const memoryReason = readString(details, "reason");
     if (memoryContent) {
-      rows.push({ label: "Memory", value: memoryContent });
+      rows.push({ label: t("zl6.approvalDialog.rowMemory", "Memory"), value: memoryContent });
     }
     if (memorySource) {
       rows.push({
-        label: "Source",
+        label: t("zl6.approvalDialog.rowSource", "Source"),
         value: SOURCE_LABELS[memorySource as MemoryHubSource] ?? memorySource.replace(/_/g, " "),
       });
     }
-    if (memoryReason) {
-      rows.push({ label: "Why", value: memoryReason });
-    }
+    if (memoryReason) rows.push({ label: t("zl6.approvalDialog.rowWhy", "Why"), value: memoryReason });
     rows.push({
-      label: "What happens",
-      value:
+      label: t("zl6.approvalDialog.rowWhatHappens", "What happens"),
+      value: t(
+        "zl6.approvalDialog.memoryDeleted",
         "CoWork deletes this memory, and any synced remote copy, and stops using it in future tasks.",
+      ),
     });
   }
 
   if (toolName === "open_application") {
     if (appName) {
       rows.push({
-        label: "Application",
+        label: t("zl6.approvalDialog.rowApplication", "Application"),
         value: <code className="session-approval-code">{appName}</code>,
       });
     }
     rows.push({
-      label: "What happens",
+      label: t("zl6.approvalDialog.rowWhatHappens", "What happens"),
       value: appName
-        ? `CoWork OS launches ${appName} on this computer. It may open or focus a window outside the workspace.`
-        : "CoWork OS launches an application on this computer. It may open or focus a window outside the workspace.",
+        ? t(
+            "zl6.approvalDialog.openAppEffect",
+            "CoWork OS launches {app} on this computer. It may open or focus a window outside the workspace.",
+            { app: appName },
+          )
+        : t(
+            "zl6.approvalDialog.openAppEffectNoName",
+            "CoWork OS launches an application on this computer. It may open or focus a window outside the workspace.",
+          ),
     });
   }
 
   if (command) {
     rows.push({
-      label: "Command",
+      label: t("zl6.approvalDialog.rowCommand", "Command"),
       value: (
         <>
           <div
             className="session-approval-code-scroll"
             role="region"
-            aria-label="Command to approve"
+            aria-label={t("zl6.approvalDialog.commandToApprove", "Command to approve")}
           >
             <code className="session-approval-code session-approval-code--multiline">
               {commandPreview?.text ?? command}
@@ -323,7 +386,10 @@ export function GenericApprovalDialog({
           </div>
           {commandPreview?.truncated ? (
             <p className="session-approval-preview-note">
-              Preview condensed for readability. Approval still applies to the full command.
+              {t(
+                "zl6.approvalDialog.previewNote",
+                "Preview condensed for readability. Approval still applies to the full command.",
+              )}
             </p>
           ) : null}
         </>
@@ -332,47 +398,47 @@ export function GenericApprovalDialog({
   }
   if (cwd) {
     rows.push({
-      label: "Working directory",
+      label: t("zl6.approvalDialog.rowWorkingDir", "Working directory"),
       value: <code className="session-approval-code">{cwd}</code>,
     });
   }
   if (timeoutMs !== null) {
     rows.push({
-      label: "Timeout",
+      label: t("zl6.approvalDialog.rowTimeout", "Timeout"),
       value: `${Math.max(1, Math.round(timeoutMs / 1000))}s`,
     });
   }
   if (bundleScope) {
     rows.push({
-      label: "Bundle",
+      label: t("zl6.approvalDialog.rowBundle", "Bundle"),
       value: bundleScope.replace(/_/g, " "),
     });
   }
   if (path) {
     rows.push({
-      label: "Path",
+      label: t("zl6.approvalDialog.rowPath", "Path"),
       value: <code className="session-approval-code">{path}</code>,
     });
   }
   if (url) {
     rows.push({
-      label: "URL",
+      label: t("zl6.approvalDialog.rowUrl", "URL"),
       value: (
         <code className="session-approval-code">
-          {sanitizeHistoryUrl(url) ?? "URL not available"}
+          {sanitizeHistoryUrl(url) ?? t("zl6.approvalDialog.urlUnavailable", "URL not available")}
         </code>
       ),
     });
   }
   if (permissionPrompt?.scopePreview) {
     rows.push({
-      label: "Scope",
+      label: t("zl6.approvalDialog.rowScope", "Scope"),
       value: permissionPrompt.scopePreview,
     });
   }
   if (permissionPrompt?.reason?.summary) {
     rows.push({
-      label: "Reason",
+      label: t("zl6.approvalDialog.rowReason", "Reason"),
       value: permissionPrompt.reason.summary,
     });
   }
@@ -389,42 +455,51 @@ export function GenericApprovalDialog({
       "update_draft",
     ].includes(operation ?? "");
     const effectLabels: Record<string, string> = {
-      send_draft: "Send this existing Gmail draft",
-      send_email: "Send this Gmail message",
-      send_message: "Send this Gmail message",
-      reply_to_thread: "Reply to this Gmail thread",
-      forward_email: "Forward this Gmail message",
-      create_draft: "Create a Gmail draft",
-      update_draft: "Update this Gmail draft",
-      create_label: "Create a Gmail label",
-      apply_labels: "Change labels on Gmail messages",
-      bulk_label: "Change labels on matching Gmail messages",
-      archive_thread: "Archive this Gmail thread",
-      modify_thread_labels: "Change labels on this Gmail thread",
-      batch_modify_messages: "Change labels on selected Gmail messages",
-      trash_message: "Move this Gmail message to Trash",
+      send_draft: t("zl6.approvalDialog.effectSendDraft", "Send this existing Gmail draft"),
+      send_email: t("zl6.approvalDialog.effectSendEmail", "Send this Gmail message"),
+      send_message: t("zl6.approvalDialog.effectSendMessage", "Send this Gmail message"),
+      reply_to_thread: t("zl6.approvalDialog.effectReplyThread", "Reply to this Gmail thread"),
+      forward_email: t("zl6.approvalDialog.effectForwardEmail", "Forward this Gmail message"),
+      create_draft: t("zl6.approvalDialog.effectCreateDraft", "Create a Gmail draft"),
+      update_draft: t("zl6.approvalDialog.effectUpdateDraft", "Update this Gmail draft"),
+      create_label: t("zl6.approvalDialog.effectCreateLabel", "Create a Gmail label"),
+      apply_labels: t("zl6.approvalDialog.effectApplyLabels", "Change labels on Gmail messages"),
+      bulk_label: t("zl6.approvalDialog.effectBulkLabel", "Change labels on matching Gmail messages"),
+      archive_thread: t("zl6.approvalDialog.effectArchiveThread", "Archive this Gmail thread"),
+      modify_thread_labels: t(
+        "zl6.approvalDialog.effectModifyThreadLabels",
+        "Change labels on this Gmail thread",
+      ),
+      batch_modify_messages: t(
+        "zl6.approvalDialog.effectBatchModify",
+        "Change labels on selected Gmail messages",
+      ),
+      trash_message: t("zl6.approvalDialog.effectTrashMessage", "Move this Gmail message to Trash"),
     };
-    rows.push({ label: "Effect", value: effectLabels[operation ?? ""] ?? "Change Gmail data" });
+    rows.push({
+      label: t("zl6.approvalDialog.rowEffect", "Effect"),
+      value: effectLabels[operation ?? ""] ?? t("zl6.approvalDialog.effectDefault", "Change Gmail data"),
+    });
     if (emailOperation) {
       for (const [label, key] of [
-        ["To", "to"],
-        ["Cc", "cc"],
-        ["Bcc", "bcc"],
-        ["Subject", "subject"],
-        ["Thread", "threadId"],
-      ] as const) {
+        [t("zl6.approvalDialog.rowTo", "To"), "to"],
+        [t("zl6.approvalDialog.rowCc", "Cc"), "cc"],
+        [t("zl6.approvalDialog.rowBcc", "Bcc"), "bcc"],
+        [t("zl6.approvalDialog.rowSubject", "Subject"), "subject"],
+        [t("zl6.approvalDialog.rowThread", "Thread"), "threadId"],
+      ]) {
         const value = formatReviewedValue(reviewedMessage[key]);
         if (value) rows.push({ label, value });
       }
       const body = formatReviewedValue(reviewedMessage.body);
       if (body) {
         rows.push({
-          label: "Message",
+          label: t("zl6.approvalDialog.rowMessage", "Message"),
           value: (
             <div
               className="session-approval-code-scroll"
               role="region"
-              aria-label="Message to send"
+              aria-label={t("zl6.approvalDialog.messageToSend", "Message to send")}
             >
               <pre className="session-approval-code session-approval-code--multiline">{body}</pre>
             </div>
@@ -433,27 +508,27 @@ export function GenericApprovalDialog({
       }
       const attachments = reviewedMessage.attachments;
       if (Array.isArray(attachments) && attachments.length > 0) {
-        rows.push({ label: "Attachments", value: formatReviewedValue(attachments) });
+        rows.push({ label: t("zl6.approvalDialog.rowAttachments", "Attachments"), value: formatReviewedValue(attachments) });
       }
       for (const [label, key] of [
-        ["Reviewed draft revision", "draftRevisionSha256"],
-        ["Source draft revision", "sourceDraftRevisionSha256"],
-      ] as const) {
+        [t("zl6.approvalDialog.rowReviewedDraft", "Reviewed draft revision"), "draftRevisionSha256"],
+        [t("zl6.approvalDialog.rowSourceDraft", "Source draft revision"), "sourceDraftRevisionSha256"],
+      ]) {
         const revision = readString(reviewedEffect, key);
         if (revision) rows.push({ label, value: revision });
       }
     } else {
       const target = formatReviewedValue(reviewedEffect.target);
       const change = formatReviewedValue(reviewedEffect.change);
-      if (target) rows.push({ label: "Target", value: target });
+      if (target) rows.push({ label: t("zl6.approvalDialog.rowTarget", "Target"), value: target });
       if (change) {
         rows.push({
-          label: "Proposed change",
+          label: t("zl6.approvalDialog.rowProposedChange", "Proposed change"),
           value: (
             <div
               className="session-approval-code-scroll"
               role="region"
-              aria-label="Proposed Gmail change"
+              aria-label={t("zl6.approvalDialog.proposedGmail", "Proposed Gmail change")}
             >
               <pre className="session-approval-code session-approval-code--multiline">{change}</pre>
             </div>
@@ -465,43 +540,45 @@ export function GenericApprovalDialog({
       const matchCount = formatReviewedValue(reviewedMessage.matchCount);
       const messageIds = formatReviewedValue(reviewedMessage.messageIdsPreview);
       const messageIdsSha256 = readString(reviewedEffect, "messageIdsSha256");
-      if (query) rows.push({ label: "Search", value: query });
-      if (labelName) rows.push({ label: "Label", value: labelName });
-      if (matchCount) rows.push({ label: "Matched messages", value: matchCount });
-      if (messageIds) rows.push({ label: "Sample message IDs", value: messageIds });
-      if (messageIdsSha256) rows.push({ label: "Matched set revision", value: messageIdsSha256 });
+      if (query) rows.push({ label: t("zl6.approvalDialog.rowSearch", "Search"), value: query });
+      if (labelName) rows.push({ label: t("zl6.approvalDialog.rowLabel", "Label"), value: labelName });
+      if (matchCount) rows.push({ label: t("zl6.approvalDialog.rowMatchedMessages", "Matched messages"), value: matchCount });
+      if (messageIds) rows.push({ label: t("zl6.approvalDialog.rowSampleIds", "Sample message IDs"), value: messageIds });
+      if (messageIdsSha256) rows.push({ label: t("zl6.approvalDialog.rowMatchedSet", "Matched set revision"), value: messageIdsSha256 });
     }
   }
 
   if (reviewedEffect.version === 1 && reviewedEffect.provider === "google_calendar") {
     rows.push({
-      label: "Effect",
-      value: `Google Calendar ${String(reviewedEffect.operation ?? "change")}`,
+      label: t("zl6.approvalDialog.rowEffect", "Effect"),
+      value: t("zl6.approvalDialog.calendarEffect", "Google Calendar {operation}", {
+        operation: String(reviewedEffect.operation ?? "change"),
+      }),
     });
     const calendarId = formatReviewedValue(reviewedEffect.calendarId);
     const eventId = formatReviewedValue(reviewedEffect.eventId);
-    if (calendarId) rows.push({ label: "Calendar", value: calendarId });
-    if (eventId) rows.push({ label: "Event ID", value: eventId });
+    if (calendarId) rows.push({ label: t("zl6.approvalDialog.rowCalendar", "Calendar"), value: calendarId });
+    if (eventId) rows.push({ label: t("zl6.approvalDialog.rowEventId", "Event ID"), value: eventId });
     const summary = formatReviewedValue(reviewedEvent.summary);
     const start = formatReviewedValue(reviewedEvent.start);
     const end = formatReviewedValue(reviewedEvent.end);
     const location = formatReviewedValue(reviewedEvent.location);
     const attendees = formatReviewedValue(reviewedEvent.attendees);
     const eventDescription = formatReviewedValue(reviewedEvent.description);
-    if (summary) rows.push({ label: "Event", value: summary });
-    if (start) rows.push({ label: "Starts", value: start });
-    if (end) rows.push({ label: "Ends", value: end });
-    if (location) rows.push({ label: "Location", value: location });
-    if (attendees) rows.push({ label: "Attendees", value: attendees });
-    if (eventDescription) rows.push({ label: "Description", value: eventDescription });
+    if (summary) rows.push({ label: t("zl6.approvalDialog.rowEvent", "Event"), value: summary });
+    if (start) rows.push({ label: t("zl6.approvalDialog.rowStarts", "Starts"), value: start });
+    if (end) rows.push({ label: t("zl6.approvalDialog.rowEnds", "Ends"), value: end });
+    if (location) rows.push({ label: t("zl6.approvalDialog.rowLocation", "Location"), value: location });
+    if (attendees) rows.push({ label: t("zl6.approvalDialog.rowAttendees", "Attendees"), value: attendees });
+    if (eventDescription) rows.push({ label: t("zl6.approvalDialog.rowDescription", "Description"), value: eventDescription });
     if (Object.keys(reviewedEvent).length > 0) {
       rows.push({
-        label: "Full event change",
+        label: t("zl6.approvalDialog.rowFullEvent", "Full event change"),
         value: (
           <div
             className="session-approval-code-scroll"
             role="region"
-            aria-label="Full event change"
+            aria-label={t("zl6.approvalDialog.rowFullEvent", "Full event change")}
           >
             <pre className="session-approval-code session-approval-code--multiline">
               {JSON.stringify(reviewedEvent, null, 2)}
@@ -512,12 +589,12 @@ export function GenericApprovalDialog({
     }
     if (Object.keys(reviewedPreviousEvent).length > 0) {
       rows.push({
-        label: "Existing event to delete",
+        label: t("zl6.approvalDialog.rowExistingEvent", "Existing event to delete"),
         value: (
           <div
             className="session-approval-code-scroll"
             role="region"
-            aria-label="Existing event to delete"
+            aria-label={t("zl6.approvalDialog.rowExistingEvent", "Existing event to delete")}
           >
             <pre className="session-approval-code session-approval-code--multiline">
               {JSON.stringify(reviewedPreviousEvent, null, 2)}
@@ -530,24 +607,26 @@ export function GenericApprovalDialog({
 
   if (reviewedEffect.version === 1 && reviewedEffect.provider === "notion") {
     rows.push({
-      label: "Effect",
-      value: `Notion ${String(reviewedEffect.operation ?? "change")}`,
+      label: t("zl6.approvalDialog.rowEffect", "Effect"),
+      value: t("zl6.approvalDialog.notionEffect", "Notion {operation}", {
+        operation: String(reviewedEffect.operation ?? "change"),
+      }),
     });
     const targetKind = readString(reviewedNotionTarget, "kind");
     const targetId = readString(reviewedNotionTarget, "id");
     const targetParent = formatReviewedValue(reviewedNotionTarget.parent);
-    if (targetKind) rows.push({ label: "Resource", value: targetKind.replace(/_/g, " ") });
-    if (targetId) rows.push({ label: "Resource ID", value: targetId });
-    if (targetParent) rows.push({ label: "Parent", value: targetParent });
+    if (targetKind) rows.push({ label: t("zl6.approvalDialog.rowResource", "Resource"), value: targetKind.replace(/_/g, " ") });
+    if (targetId) rows.push({ label: t("zl6.approvalDialog.rowResourceId", "Resource ID"), value: targetId });
+    if (targetParent) rows.push({ label: t("zl6.approvalDialog.rowParent", "Parent"), value: targetParent });
     const change = formatReviewedValue(reviewedEffect.change);
     if (change) {
       rows.push({
-        label: "Proposed change",
+          label: t("zl6.approvalDialog.rowProposedChange", "Proposed change"),
         value: (
           <div
             className="session-approval-code-scroll"
             role="region"
-            aria-label="Proposed Notion change"
+              aria-label={t("zl6.approvalDialog.proposedNotion", "Proposed Notion change")}
           >
             <pre className="session-approval-code session-approval-code--multiline">{change}</pre>
           </div>
@@ -557,12 +636,12 @@ export function GenericApprovalDialog({
     const previousResource = formatReviewedValue(reviewedEffect.previousResource);
     if (previousResource) {
       rows.push({
-        label: "Existing resource",
+        label: t("zl6.approvalDialog.rowExistingResource", "Existing resource"),
         value: (
           <div
             className="session-approval-code-scroll"
             role="region"
-            aria-label="Existing Notion resource"
+            aria-label={t("zl6.approvalDialog.existingNotion", "Existing Notion resource")}
           >
             <pre className="session-approval-code session-approval-code--multiline">
               {previousResource}
@@ -573,18 +652,16 @@ export function GenericApprovalDialog({
     }
   }
 
-  const suggestedActions =
-    responsibilityActionReview.state !== "absent"
-      ? []
-      : permissionPrompt?.suggestedActions?.length
-        ? permissionPrompt.suggestedActions
-        : [
-            { action: "deny_once" as const, label: "Deny once" },
-            { action: "allow_once" as const, label: "Allow once" },
-          ];
+  const suggestedActions = oneTimeReview
+    ? []
+    : permissionPrompt?.suggestedActions?.length
+      ? permissionPrompt.suggestedActions
+      : [
+          { action: "deny_once" as const, label: t("zl6.approvalDialog.denyOnce", "Deny once") },
+          { action: "allow_once" as const, label: t("zl6.approvalDialog.allowOnce", "Allow once") },
+        ];
 
-  const allScopePairs =
-    responsibilityActionReview.state === "absent" ? extractScopePairs(suggestedActions) : null;
+  const allScopePairs = oneTimeReview ? null : extractScopePairs(suggestedActions);
   const hasAdvancedScopes = allScopePairs?.some(
     (pair) => !["once", "session"].includes(pair.scope),
   );
@@ -593,24 +670,32 @@ export function GenericApprovalDialog({
   );
   const activePair = scopePairs?.find((p) => p.scope === selectedScope) ?? scopePairs?.[0];
 
-  // What is being approved stays in view; facts about the request (category, tool, working
-  // directory, limits, rule scope) sit one click away under Details.
-  const metaRows = rows.filter((row) => APPROVAL_META_ROW_LABELS.has(row.label));
+  const metaRowLabels = new Set([
+    t("zl6.approvalDialog.rowCategory", "Category"),
+    t("zl6.approvalDialog.rowTool", "Tool"),
+    t("zl6.approvalDialog.rowWorkingDir", "Working directory"),
+    t("zl6.approvalDialog.rowTimeout", "Timeout"),
+    t("zl6.approvalDialog.rowBundle", "Bundle"),
+    t("zl6.approvalDialog.rowScope", "Scope"),
+    t("zl6.approvalDialog.rowReason", "Reason"),
+  ]);
+  const metaRows = rows.filter((row) => metaRowLabels.has(row.label));
   const contentRows = rows.filter(
     (row) =>
-      !APPROVAL_META_ROW_LABELS.has(row.label) && !(commandPreview && row.label === "Command"),
+      !metaRowLabels.has(row.label) &&
+      !(commandPreview && row.label === t("zl6.approvalDialog.rowCommand", "Command")),
   );
   const title = titleForApproval(approval.type, toolName);
   const summary =
     responsibilityActionReview.state !== "absent"
-      ? "Applies only to the proposed write below"
+      ? t("zl6.approvalDialog.appliesOnly", "Applies only to the proposed write below")
       : commandPreview
         ? title
         : title !== description
           ? title
           : "";
   const advancedRules =
-    responsibilityActionReview.state === "absent" && hasAdvancedScopes ? (
+    !oneTimeReview && hasAdvancedScopes ? (
       <button
         type="button"
         className="session-approval-link"
@@ -620,16 +705,13 @@ export function GenericApprovalDialog({
           setSelectedScope("once");
         }}
       >
-        {showAdvancedScopes ? "Hide advanced rules" : "Advanced permission rules"}
+        {showAdvancedScopes ? t("zl6.approvalDialog.hideAdvanced", "Hide advanced rules") : t("zl6.approvalDialog.advancedRules", "Advanced permission rules")}
       </button>
     ) : null;
   const approveAll =
-    responsibilityActionReview.state === "absent" &&
-    onApproveAllSession &&
-    showAdvancedScopes &&
-    !details.accessProfile ? (
+    !oneTimeReview && onApproveAllSession && showAdvancedScopes && !details.accessProfile ? (
       <button type="button" className="session-approval-link" onClick={onApproveAllSession}>
-        Approve all for this session
+        {t("zl6.approvalDialog.approveAllSession", "Approve all for this session")}
       </button>
     ) : null;
 
@@ -643,7 +725,7 @@ export function GenericApprovalDialog({
         }
       >
         {commandPreview ? (
-          <div className="session-approval-command" role="region" aria-label="Command to approve">
+          <div className="session-approval-command" role="region" aria-label={t("zl6.approvalDialog.commandToApprove", "Command to approve")}>
             <code>{commandPreview.text}</code>
           </div>
         ) : (
@@ -651,7 +733,10 @@ export function GenericApprovalDialog({
         )}
         {commandPreview?.truncated ? (
           <p className="session-approval-preview-note">
-            Preview condensed for readability. Approval still applies to the full command.
+            {t(
+              "zl6.approvalDialog.previewNote",
+              "Preview condensed for readability. Approval still applies to the full command.",
+            )}
           </p>
         ) : null}
         <div className="session-approval-meta">
@@ -662,7 +747,7 @@ export function GenericApprovalDialog({
             aria-expanded={detailsOpen}
             onClick={() => setDetailsOpen((open) => !open)}
           >
-            {detailsOpen ? "Hide details" : "Details"}
+            {detailsOpen ? t("zl6.approvalDialog.hideDetails", "Hide details") : t("zl6.approvalDialog.details", "Details")}
           </button>
         </div>
 
@@ -708,33 +793,35 @@ export function GenericApprovalDialog({
           )}
         </div>
 
-        {responsibilityActionReview.state !== "absent" ? (
+        {oneTimeReview ? (
           <div className="session-approval-actions">
             <button
               type="button"
               className="session-approval-btn-deny"
               onClick={() => onRespond("deny_once", approval.revisionHash)}
             >
-              Deny once
+              {t("zl6.approvalDialog.denyOnce", "Deny once")}
             </button>
-            {responsibilityActionReview.state === "valid" && (
-              <button
-                type="button"
-                className="session-approval-btn-allow"
-                onClick={() => onRespond("allow_once", approval.revisionHash)}
-              >
-                Approve once
-              </button>
-            )}
+            {canReviewBrief &&
+              (responsibilityActionReview.state === "valid" ||
+                responsibilityActionReview.state === "absent") && (
+                <button
+                  type="button"
+                  className="session-approval-btn-allow"
+                  onClick={() => onRespond("allow_once", approval.revisionHash)}
+                >
+                  {t("zl6.approvalDialog.approveOnce", "Approve once")}
+                </button>
+              )}
           </div>
         ) : scopePairs ? (
           <div className="session-approval-actions session-approval-actions--scoped">
             <div className="session-approval-scope-row">
-              <span className="session-approval-scope-label">Remember for</span>
+              <span className="session-approval-scope-label">{t("zl6.approvalDialog.rememberFor", "Remember for")}</span>
               <div
                 className="session-approval-scope-tabs"
                 role="group"
-                aria-label="Permission scope"
+                aria-label={t("zl6.approvalDialog.permissionScope", "Permission scope")}
               >
                 {scopePairs.map((pair) => (
                   <button
@@ -758,14 +845,14 @@ export function GenericApprovalDialog({
               className="session-approval-btn-deny"
               onClick={() => activePair && onRespond(activePair.denyAction, approval.revisionHash)}
             >
-              Deny
+              {t("zl6.approvalDialog.deny", "Deny")}
             </button>
             <button
               type="button"
               className="session-approval-btn-allow"
               onClick={() => activePair && onRespond(activePair.allowAction, approval.revisionHash)}
             >
-              Allow
+              {t("zl6.approvalDialog.allow", "Allow")}
             </button>
           </div>
         ) : (

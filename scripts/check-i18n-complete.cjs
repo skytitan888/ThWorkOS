@@ -38,10 +38,12 @@ for (const file of findFiles(RENDERER)) {
   while ((m = trRe.exec(content)) !== null) usedKeys.add(m[1]);
 }
 
-// Collect all zh keys from locale files
-const LOCALES = path.join(RENDERER, "i18n", "locales");
-const zhKeyRe = /^\s*"([^"]+)":\s*"/gm;
-const zhKeys = new Set();
+ // Collect all zh keys from locale files
+ const LOCALES = path.join(RENDERER, "i18n", "locales");
+ // Single-line entries:  "key": "value",
+ // Multi-line entries:   "key":          (value on the next line)
+ const zhKeyRe = new RegExp('^[ ]*"([^"]+)":[ ]*(?:"|$)', "gm");
+ const zhKeys = new Set();
 
 for (const file of fs.readdirSync(LOCALES)) {
   if (!file.startsWith("zh")) continue;

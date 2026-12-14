@@ -25,6 +25,7 @@ import {
 } from "../IntegrationMentionText";
 import { LazyHighlightedCodePreview, LazyMarkdownRenderer } from "../lazy-renderers";
 
+import { useI18n } from "../../i18n";
 export const UserMessageImageGallery = memo(function UserMessageImageGallery({
   attachments,
   workspacePath,
@@ -222,6 +223,7 @@ export function isLastAssistantMessageEvent(
 // Copy button for user and assistant messages
 export const MessageCopyButton = memo(function MessageCopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
 
   const handleCopy = async () => {
     try {
@@ -233,7 +235,9 @@ export const MessageCopyButton = memo(function MessageCopyButton({ text }: { tex
     }
   };
 
-  const label = copied ? "Copied" : "Copy message";
+  const label = copied
+    ? t("zl8.messageui.copied", "Copied")
+    : t("zl8.messageui.copy", "Copy message");
   return (
     <button
       type="button"
@@ -256,13 +260,14 @@ export const MessageQuoteButton = memo(function MessageQuoteButton({
 }: {
   onQuote: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       className="message-action-btn message-quote-btn"
       onClick={onQuote}
-      title="Quote this message"
-      aria-label="Quote this message"
+      title={t("zl8.messageui.quote", "Quote this message")}
+      aria-label={t("zl8.messageui.quoteAria", "Quote this message")}
     >
       <Quote size={15} strokeWidth={1.75} aria-hidden="true" />
     </button>
@@ -274,13 +279,14 @@ export const MessageForkButton = memo(function MessageForkButton({
 }: {
   onFork: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       className="message-action-btn message-fork-btn"
       onClick={onFork}
-      title="Fork from this message"
-      aria-label="Fork from this message"
+      title={t("zl8.messageui.fork", "Fork from this message")}
+      aria-label={t("zl8.messageui.forkAria", "Fork from this message")}
     >
       <GitFork size={15} strokeWidth={1.75} aria-hidden="true" />
     </button>
@@ -290,6 +296,7 @@ export const MessageForkButton = memo(function MessageForkButton({
 // Collapsible user message bubble - limits height and expands on click
 export function CollapsibleUserBubble({ children }: { children: React.ReactNode }) {
   const [expanded, setExpanded] = useState(false);
+  const { t } = useI18n();
   const [needsCollapse, setNeedsCollapse] = useState(false);
   const [collapsedHeight, setCollapsedHeight] = useState(COLLAPSED_USER_BUBBLE_MAX_HEIGHT);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -338,7 +345,7 @@ export function CollapsibleUserBubble({ children }: { children: React.ReactNode 
       </div>
       {needsCollapse && (
         <button className="user-bubble-expand-btn" onClick={() => setExpanded(!expanded)}>
-          {collapsed ? "Show more" : "Show less"}
+          {collapsed ? t("zl8.messageui.showMore", "Show more") : t("zl8.messageui.showLess", "Show less")}
         </button>
       )}
     </>
@@ -383,6 +390,7 @@ export const MessageSpeakButton = memo(function MessageSpeakButton({
 }) {
   const [speaking, setSpeaking] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { t } = useI18n();
 
   const handleClick = async () => {
     if (!voiceEnabled) return;
@@ -456,7 +464,11 @@ export const MessageSpeakButton = memo(function MessageSpeakButton({
 
   if (!voiceEnabled) return null;
 
-  const label = speaking ? "Stop speaking" : loading ? "Loading…" : "Read aloud";
+  const label = speaking
+    ? t("zl8.messageui.stopSpeaking", "Stop speaking")
+    : loading
+      ? t("zl8.messageui.loading", "Loading…")
+      : t("zl8.messageui.readAloud", "Read aloud");
   return (
     <button
       type="button"

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { tr, useI18n } from "../../i18n";
 import {
   type InstalledPersonalApp,
   type PersonalAppDefinition,
@@ -37,7 +38,7 @@ function exampleValue(field: PersonalAppField) {
     case "currency":
       return 10;
     case "text":
-      return `Example ${field.label.toLocaleLowerCase()}`;
+      return tr("zl7.apppreview.exampleValue", "Example {name}", { name: field.label.toLocaleLowerCase() });
   }
 }
 
@@ -94,7 +95,7 @@ function makePreviewApi(
     },
     async getRow({ rowId }) {
       const row = rows.get(rowId);
-      if (!row) throw new Error("This linked record was outside the preview sample.");
+      if (!row) throw new Error(tr("zl7.apppreview.outOfSample", "This linked record was outside the preview sample."));
       return display(row);
     },
     async linkedRecords({ rowId }) {
@@ -106,7 +107,7 @@ function makePreviewApi(
             .filter((field) => field.targetCollectionId && row.values[field.id] === rowId)
             .map((field) => ({
               id: row.id,
-              label: String((title && row.values[title]) || "Untitled record"),
+              label: String((title && row.values[title]) || tr("zl7.apppreview.untitled", "Untitled record")),
               collectionName: collection.name,
               fieldName: field.label,
               fieldId: field.id,
@@ -140,7 +141,7 @@ function makePreviewApi(
           (!target || !inCollection(target, field.targetCollectionId)) &&
           prior?.values[field.id] !== value
         )
-          throw new Error("Choose a record from the target collection.");
+          throw new Error(tr("zl7.apppreview.pickTarget", "Choose a record from the target collection."));
       }
       rows.set(id, saved);
       return display(saved);
@@ -154,21 +155,29 @@ function makePreviewApi(
           )
         )
           throw new Error(
-            "Other records link to this record. Remove those links before deleting it.",
+            tr("zl7.apppreview.linkedBlock", "Other records link to this record. Remove those links before deleting it."),
           );
       }
       rows.delete(rowId);
     },
     async extract() {
-      throw new Error("Install the app before using model extraction.");
+      throw new Error(tr("zl7.apppreview.extractBlocked", "Install the app before using model extraction."));
     },
   };
 }
 
 function revisionChanges(prior: PersonalAppDefinition, next: PersonalAppDefinition) {
   const changes: string[] = [];
-  if (prior.name !== next.name) changes.push(`Rename app to ${next.name}`);
-  if (prior.description !== next.description) changes.push("Update description");
+  const kindLabel = (k: string) =>
+    k === "collection"
+      ? tr("zl7.apppreview.kindCollection", "collection")
+      : k === "field"
+        ? tr("zl7.apppreview.kindField", "field")
+        : k === "view"
+          ? tr("zl7.apppreview.kindView", "view")
+          : tr("zl7.apppreview.kindAction", "action");
+  if (prior.name !== next.name) changes.push(tr("zl7.apppreview.renameApp", "Rename app to {name}", { name: next.name }));
+  if (prior.description !== next.description) changes.push(tr("zl7.apppreview.updateDesc", "Update description"));
   function compare<T extends { id: string }>(
     before: T[],
     after: T[],
@@ -178,12 +187,12 @@ function revisionChanges(prior: PersonalAppDefinition, next: PersonalAppDefiniti
     const old = new Map(before.map((item) => [item.id, item]));
     for (const item of after) {
       const prev = old.get(item.id);
-      if (!prev) changes.push(`Add ${kind}: ${name(item)}`);
+      if (!prev) changes.push(tr("zl7.apppreview.addKind", "Add {kind}: {name}", { kind: kindLabel(kind), name: name(item) }));
       else if (JSON.stringify(prev) !== JSON.stringify(item))
-        changes.push(`Change ${kind}: ${name(item)}`);
+        changes.push(tr("zl7.apppreview.changeKind", "Change {kind}: {name}", { kind: kindLabel(kind), name: name(item) }));
       old.delete(item.id);
     }
-    for (const item of old.values()) changes.push(`Remove ${kind}: ${name(item)}`);
+    for (const item of old.values()) changes.push(tr("zl7.apppreview.removeKind", "Remove {kind}: {name}", { kind: kindLabel(kind), name: name(item) }));
   }
   compare(
     prior.collections ?? [],
@@ -206,6 +215,7 @@ export function PersonalAppPreview({
   app?: InstalledPersonalApp;
   api: Pick<PersonalAppsAPI, "listRows">;
 }) {
+  const { t } = useI18n();
   const [previewApi, setPreviewApi] = useState<ReturnType<typeof makePreviewApi> | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -245,10 +255,10 @@ export function PersonalAppPreview({
   };
   const changes = app && revisionChanges(app.definition, definition);
   return (
-    <section className="pa-box pa-stack" aria-label="Interactive preview">
+    <section className="pa-box pa-stack" aria-label={t("zl7.apppreview.previewAria", "Interactive preview")}>
       {changes && (
         <div>
-          <h3>Proposed changes</h3>
+          <h3>{t("zl7.apppreview.proposedTitle", "Proposed changes")}</h3>
           {changes.length ? (
             <ul>
               {changes.map((text, i) => (
@@ -256,17 +266,17 @@ export function PersonalAppPreview({
               ))}
             </ul>
           ) : (
-            <p>No definition changes.</p>
+            <p>{t("zl7.apppreview.noChanges", "No definition changes.")}</p>
           )}
         </div>
       )}
       <div>
-        <h3>Try the app</h3>
+        <h3>{t("zl7.apppreview.tryTitle", "Try the app")}</h3>
         <p>
           {app
-            ? "Preview uses a copy of up to 25 records per existing collection."
-            : "Preview uses example data."}{" "}
-          Edits here are discarded.
+            ? t("zl7.apppreview.previewWithApp", "Preview uses a copy of up to 25 records per existing collection.")
+            : t("zl7.apppreview.previewExample", "Preview uses example data.")}{" "}
+          {t("zl7.apppreview.editsDiscarded", "Edits here are discarded.")}
         </p>
       </div>
       {error && <p role="alert">{error}</p>}

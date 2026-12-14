@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useI18n } from "../i18n";
 
 interface DeviceIconProps {
   className?: string;
@@ -8,6 +9,7 @@ interface DeviceIconProps {
 const sizeStyle = (s: number | string) => (typeof s === "number" ? `${s}px` : s);
 
 export function MacMiniIcon({ className = "", size = 48 }: DeviceIconProps) {
+  const { t } = useI18n();
   const [imgError, setImgError] = useState(false);
 
   if (imgError) {
@@ -37,7 +39,7 @@ export function MacMiniIcon({ className = "", size = 48 }: DeviceIconProps) {
   return (
     <img
       src="/mac-mini-m4.png"
-      alt="Mac Mini"
+      alt={t("zl8.deviceicons.macMini", "Mac Mini")}
       className={className}
       style={{
         width: sizeStyle(size),

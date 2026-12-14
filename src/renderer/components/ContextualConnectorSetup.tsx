@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { ModalDialog } from "./ModalDialog";
 import { ConnectorBrandIcon } from "./ConnectorBrandIcon";
+import { useI18n } from "../i18n";
 import { readConnectorReadiness, type ConnectorReadiness } from "../utils/contextual-connectors";
 import type { ConnectorSetupRequest } from "../hooks/useContextualConnectorSetup";
 import "./contextual-connector-setup.css";
@@ -16,6 +17,7 @@ export function ContextualConnectorSetup({
   request: ConnectorSetupRequest;
   onResolve: (proceed: boolean) => void;
 }) {
+  const { t } = useI18n();
   const [readiness, setReadiness] = useState<Record<string, ConnectorReadiness>>({});
   const [checking, setChecking] = useState(false);
   const [setupId, setSetupId] = useState<string | null>(null);
@@ -54,12 +56,17 @@ export function ContextualConnectorSetup({
     <div className="mcp-modal-overlay">
       <ModalDialog
         className="contextual-connector-setup"
-        aria-label="Connect apps for your task"
+        aria-label={t("zl8.contextualconnector.aria", "Connect apps for your task")}
         onClose={() => onResolve(false)}
       >
         <header>
-          <h2>Connect apps for this task</h2>
-          <p>Your request stays here while you connect. Review the account in each app’s setup.</p>
+          <h2>{t("zl8.contextualconnector.title", "Connect apps for this task")}</h2>
+          <p>
+            {t(
+              "zl8.contextualconnector.subtitle",
+              "Your request stays here while you connect. Review the account in each app’s setup.",
+            )}
+          </p>
         </header>
         <blockquote>{request.prompt}</blockquote>
         <div className="contextual-connector-list">
@@ -73,12 +80,15 @@ export function ContextualConnectorSetup({
                 <strong>{connector.name}</strong>
                 <p role="status">
                   {readiness[connector.id]?.connected
-                    ? `Connected${readiness[connector.id]?.account ? ` · ${readiness[connector.id].account}` : ""}`
-                    : readiness[connector.id]?.error || "Connection needed"}
+                    ? `${t("zl8.contextualconnector.connected", "Connected")}${readiness[connector.id]?.account ? ` · ${readiness[connector.id].account}` : ""}`
+                    : readiness[connector.id]?.error ||
+                      t("zl8.contextualconnector.needed", "Connection needed")}
                 </p>
               </div>
               <button className="button-secondary" onClick={() => setSetupId(connector.id)}>
-                {readiness[connector.id]?.connected ? "Review account" : "Set up"}
+                {readiness[connector.id]?.connected
+                  ? t("zl8.contextualconnector.reviewAccount", "Review account")
+                  : t("zl8.contextualconnector.setup", "Set up")}
               </button>
             </div>
           ))}
@@ -92,9 +102,9 @@ export function ContextualConnectorSetup({
                 void refresh();
               }}
             >
-              Back to task setup
+              {t("zl8.contextualconnector.back", "Back to task setup")}
             </button>
-            <Suspense fallback={<p role="status">Opening connector setup…</p>}>
+            <Suspense fallback={<p role="status">{t("zl8.contextualconnector.opening", "Opening connector setup…")}</p>}>
               <ConnectorsSettings
                 key={selected.id}
                 initialSelection={selected.selection}
@@ -107,17 +117,24 @@ export function ContextualConnectorSetup({
           </section>
         )}
         <p className="contextual-connector-note">
-          Your task starts when you continue. Its existing access and approval settings still apply.
+          {t(
+            "zl8.contextualconnector.note",
+            "Your task starts when you continue. Its existing access and approval settings still apply.",
+          )}
         </p>
         <footer>
           <button className="button-secondary" onClick={() => onResolve(false)}>
-            Back to request
+            {t("zl8.contextualconnector.backToRequest", "Back to request")}
           </button>
           <button className="button-secondary" onClick={() => void refresh()} disabled={checking}>
-            {checking ? "Checking…" : "Check connection"}
+            {checking
+              ? t("zl8.contextualconnector.checking", "Checking…")
+              : t("zl8.contextualconnector.checkConnection", "Check connection")}
           </button>
           <button className="button-primary" disabled={checking} onClick={() => onResolve(true)}>
-            {ready ? "Continue task" : "Continue without connecting"}
+            {ready
+              ? t("zl8.contextualconnector.continue", "Continue task")
+              : t("zl8.contextualconnector.continueWithout", "Continue without connecting")}
           </button>
         </footer>
       </ModalDialog>

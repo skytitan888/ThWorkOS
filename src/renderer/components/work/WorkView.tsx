@@ -1,3 +1,5 @@
+import { classifyRunOutcome } from "../../../shared/run-outcome";
+import { describeOutcomeFollowUp } from "../../../shared/run-outcome-presentation";
 import { useEffect, useMemo, useState } from "react";
 import { FileText, Repeat, Search } from "lucide-react";
 import {
@@ -36,6 +38,7 @@ const STATUS_TABS: Array<{ id: WorkStatusFilter; label: string }> = [
   { id: "running", label: "Running" },
   { id: "done", label: "Done" },
   { id: "partial", label: "Partly done" },
+  { id: "review", label: "Review" },
   { id: "cancelled", label: "Cancelled" },
   { id: "failed", label: "Failed" },
 ];
@@ -432,11 +435,13 @@ function WorkDetail({
   const task = row.task;
   const outputs = resolveTaskOutputSummaryFromTask(task);
   const outputPaths = outputs ? [...new Set(outputs.created)].slice(0, MAX_OUTPUTS) : [];
-  const result = (task.resultSummary || task.semanticSummary || "").trim();
-  const otherSessions =
-    archiveCount === 1
-      ? t("views.work.otherSessionsOne", "1 other session")
-      : t("views.work.otherSessionsMany", "{count} other sessions", { count: archiveCount });
+   const result = (task.resultSummary || task.semanticSummary || "").trim();
+   const outcome = classifyRunOutcome(task);
+   const guidance = outcome.exitCode !== null ? describeOutcomeFollowUp(task, outcome) : "";
+   const otherSessions =
+     archiveCount === 1
+       ? t("views.work.otherSessionsOne", "1 other session")
+       : t("views.work.otherSessionsMany", "{count} other sessions", { count: archiveCount });
 
   return (
     <aside className="work-view-detail" aria-label={t("views.work.selectedAria", "Selected work")}>
@@ -446,6 +451,15 @@ function WorkDetail({
         <span className="work-view-detail-project">{projectLabel}</span>
       </div>
 
+      {guidance && (
+        <div className="work-view-decision">
+          <span className="work-view-decision-label">Next step</span>
+          <p>{guidance}</p>
+          <button type="button" onClick={() => onOpenTask(task.id)}>
+            Review session
+          </button>
+        </div>
+      )}
       {row.decision && (
         <div className="work-view-decision">
           <span className="work-view-decision-label">{t("views.work.nextDecision", "Next decision")}</span>

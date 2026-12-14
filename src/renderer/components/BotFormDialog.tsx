@@ -1,6 +1,6 @@
 import type { ExecutionEnvironmentSelection } from "../../shared/execution-environment";
 import { useEffect, useRef, type FormEvent, type ReactNode } from "react";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 import { createPortal } from "react-dom";
 import { AlertCircle, LoaderCircle, X } from "lucide-react";
 import { resolveBotMascot } from "../../shared/bot-mascots";
@@ -51,16 +51,16 @@ export function describeDesktopHostError(values: BotFormValues): string | null {
   if (values.worksOn !== "own_desktop") return null;
   if (values.executionEnvironment?.backend === "cua") {
     if (values.desktopNetwork === "off")
-      return "Cua cannot enforce No network. Choose a Docker / Podman computer for offline work.";
+      return tr("zl9.botform.cuaNoNetwork", "Cua cannot enforce No network. Choose a Docker / Podman computer for offline work.");
     return null;
   }
   const host = values.desktopHost.trim();
   if (host && !isValidDesktopHost(host)) {
-    return "Runs on needs an SSH host from your SSH config, like my-server or me@example.com.";
+    return tr("zl9.botform.hostNeeded", "Runs on needs an SSH host from your SSH config, like my-server or me@example.com.");
   }
   const group = values.desktopGroup.trim().toLowerCase();
   if (group && !isValidDesktopGroup(group)) {
-    return "A shared desktop's name uses lowercase letters, digits and dashes, like research-team.";
+    return tr("zl9.botform.groupName", "A shared desktop's name uses lowercase letters, digits and dashes, like research-team.");
   }
   return null;
 }
@@ -200,7 +200,7 @@ export function BotFormDialog({
             className="bot-form-icon-button"
             onClick={requestClose}
             disabled={busy}
-            aria-label="Close"
+            aria-label={t("zl9.botform.closeA11y", "Close")}
           >
             <X size={16} />
           </button>
@@ -210,12 +210,12 @@ export function BotFormDialog({
           {loading ? (
             <div className="bot-form-state" aria-busy="true">
               <LoaderCircle className="spinning" size={18} />
-              Loading bot…
+              {t("zl9.botform.loadingBot", "Loading bot…")}
             </div>
           ) : unavailable ? null : (
             <>
               <div className="bot-form-field">
-                <span id="bot-form-character-label">Character</span>
+                <span id="bot-form-character-label">{t("zl9.botform.character", "Character")}</span>
                 <BotIconPicker
                   value={values.icon}
                   onChange={(icon) => set({ icon })}
@@ -223,34 +223,34 @@ export function BotFormDialog({
                 />
               </div>
               <label className="bot-form-field">
-                <span>Name</span>
+                <span>{t("zl9.botform.name", "Name")}</span>
                 <input
                   className="bot-form-name"
                   autoComplete="off"
                   value={values.displayName}
                   onChange={(event) => set({ displayName: event.target.value })}
-                  placeholder="Research bot"
+                  placeholder={t("zl9.botform.phName", "Research bot")}
                   maxLength={80}
                 />
               </label>
               <label className="bot-form-field">
-                <span>What it helps with</span>
+                <span>{t("zl9.botform.helpsWith", "What it helps with")}</span>
                 <textarea
                   value={values.description}
                   onChange={(event) => set({ description: event.target.value })}
-                  placeholder="Keeps an eye on our metrics and flags what changed."
+                  placeholder={t("zl9.botform.phDescription", "Keeps an eye on our metrics and flags what changed.")}
                   maxLength={BOT_PROFILE_DESCRIPTION_MAX_LENGTH}
                   rows={2}
                 />
               </label>
               <label className="bot-form-field">
                 <span>
-                  Instructions <small>optional</small>
+                  {t("zl9.botform.instructions", "Instructions")} <small>{t("zl9.botform.optional", "optional")}</small>
                 </span>
                 <textarea
                   value={values.systemPrompt}
                   onChange={(event) => set({ systemPrompt: event.target.value })}
-                  placeholder="How it should work, what to avoid, how to report back."
+                  placeholder={t("zl9.botform.phInstructions", "How it should work, what to avoid, how to report back.")}
                   maxLength={BOT_PROFILE_INSTRUCTIONS_MAX_LENGTH}
                   rows={4}
                 />
@@ -268,7 +268,7 @@ export function BotFormDialog({
                 disabled={busy}
               />
               <label className="bot-form-field">
-                <span>Works on</span>
+                <span>{t("zl9.botform.worksOn", "Works on")}</span>
                 <select
                   className="bot-form-works-on"
                   value={values.worksOn}
@@ -288,7 +288,7 @@ export function BotFormDialog({
               {values.worksOn === "own_desktop" ? (
                 <>
                   <label className="bot-form-field">
-                    <span>Computer execution</span>
+                    <span>{t("zl9.botform.computerExecution", "Computer execution")}</span>
                     <select
                       value={values.executionEnvironment?.backend || "legacy"}
                       onChange={(event) =>
@@ -316,7 +316,7 @@ export function BotFormDialog({
                   {values.executionEnvironment ? (
                     <>
                       <label className="bot-form-field">
-                        <span>Keep this computer</span>
+                        <span>{t("zl9.botform.keepComputer", "Keep this computer")}</span>
                         <select
                           value={values.executionEnvironment.lifetime}
                           onChange={(event) =>
@@ -329,14 +329,14 @@ export function BotFormDialog({
                             })
                           }
                         >
-                          <option value="persistent">Across this bot's tasks</option>
-                          <option value="task">Fresh computer for each task</option>
+                          <option value="persistent">{t("zl9.botform.acrossTasks", "Across this bot's tasks")}</option>
+                          <option value="task">{t("zl9.botform.freshPerTask", "Fresh computer for each task")}</option>
                         </select>
                       </label>
                       {values.executionEnvironment.backend === "cua" ? (
                         <label className="bot-form-field">
                           <span>
-                            Existing Space <small>optional</small>
+                            {t("zl9.botform.existingSpace", "Existing Space")} <small>{t("zl9.botform.optional", "optional")}</small>
                           </span>
                           <input
                             value={values.executionEnvironment.space || ""}
@@ -349,17 +349,16 @@ export function BotFormDialog({
                                 },
                               })
                             }
-                            placeholder="Space ID; leave empty to create one"
+                            placeholder={t("zl9.botform.phSpaceId", "Space ID; leave empty to create one")}
                           />
                           <small className="bot-form-hint">
-                            Requires Cua Spaces and a Linux Space with Python and Chromium. Existing
-                            Spaces are retained.
+                            {t("zl9.botform.spaceRequires", "Requires Cua Spaces and a Linux Space with Python and Chromium. Existing Spaces are retained.")}
                           </small>
                         </label>
                       ) : null}
                       <label className="bot-form-field">
                         <span>
-                          Input files <small>one workspace path per line</small>
+                          {t("zl9.botform.inputFiles", "Input files")} <small>{t("zl9.botform.inputFilesHint", "one workspace path per line")}</small>
                         </span>
                         <textarea
                           value={values.executionEnvironment.inputPaths.join("\n")}
@@ -375,7 +374,7 @@ export function BotFormDialog({
                       </label>
                       <label className="bot-form-field">
                         <span>
-                          Result files <small>one guest path per line</small>
+                          {t("zl9.botform.resultFiles", "Result files")} <small>{t("zl9.botform.resultFilesHint", "one guest path per line")}</small>
                         </span>
                         <textarea
                           value={values.executionEnvironment.outputPaths.join("\n")}
@@ -389,8 +388,7 @@ export function BotFormDialog({
                           }
                         />
                         <small className="bot-form-hint">
-                          Selected results are saved before a fresh computer is deleted. Other files
-                          on that computer are discarded.
+                          {t("zl9.botform.resultsSaved", "Selected results are saved before a fresh computer is deleted. Other files on that computer are discarded.")}
                         </small>
                       </label>
                     </>
@@ -401,7 +399,7 @@ export function BotFormDialog({
               values.executionEnvironment?.backend !== "cua" ? (
                 <label className="bot-form-field">
                   <span>
-                    Runs on <small>optional</small>
+                    {t("zl9.botform.runsOn", "Runs on")} <small>{t("zl9.botform.optional", "optional")}</small>
                   </span>
                   <input
                     className="bot-form-desktop-host"
@@ -409,13 +407,11 @@ export function BotFormDialog({
                     spellCheck={false}
                     value={values.desktopHost}
                     onChange={(event) => set({ desktopHost: event.target.value })}
-                    placeholder="This computer"
+                    placeholder={t("zl9.botform.phThisComputer", "This computer")}
                     maxLength={100}
                   />
                   <small className="bot-form-hint">
-                    Leave empty for this computer, or enter an SSH host from your SSH config (like
-                    my-server) to run the desktop on your own server with Docker. Run "ssh
-                    my-server" once first so CoWork can trust it.
+                    {t('zl9.botform.hostHint', 'Leave empty for this computer, or enter an SSH host from your SSH config (like my-server) to run the desktop on your own server with Docker. Run "ssh my-server" once first so CoWork can trust it.')}
                   </small>
                 </label>
               ) : null}
@@ -423,7 +419,7 @@ export function BotFormDialog({
               values.executionEnvironment?.backend !== "cua" ? (
                 <label className="bot-form-field">
                   <span>
-                    Shared desktop <small>optional</small>
+                    {t("zl9.botform.sharedDesktop", "Shared desktop")} <small>{t("zl9.botform.optional", "optional")}</small>
                   </span>
                   <input
                     className="bot-form-desktop-group"
@@ -431,19 +427,17 @@ export function BotFormDialog({
                     spellCheck={false}
                     value={values.desktopGroup}
                     onChange={(event) => set({ desktopGroup: event.target.value })}
-                    placeholder="Its own desktop"
+                    placeholder={t("zl9.botform.phOwnDesktop", "Its own desktop")}
                     maxLength={40}
                   />
                   <small className="bot-form-hint">
-                    Leave empty for a desktop only this bot uses. Bots with the same name here share
-                    one desktop: its files, browser and sign-ins, so any of them can act as the
-                    others there.
+                    {t("zl9.botform.sharedDesktopHint", "Leave empty for a desktop only this bot uses. Bots with the same name here share one desktop: its files, browser and sign-ins, so any of them can act as the others there.")}
                   </small>
                 </label>
               ) : null}
               {values.worksOn === "own_desktop" ? (
                 <label className="bot-form-field">
-                  <span>Network</span>
+                  <span>{t("zl9.botform.network", "Network")}</span>
                   <select
                     className="bot-form-desktop-network"
                     value={values.desktopNetwork}
@@ -461,12 +455,12 @@ export function BotFormDialog({
                     {BOT_DESKTOP_NETWORK_OPTIONS.find(
                       (option) => option.value === values.desktopNetwork,
                     )?.description ?? ""}{" "}
-                    A shared desktop uses the narrowest setting of its bots.
+                    {t("zl9.botform.networkNarrowest", "A shared desktop uses the narrowest setting of its bots.")}
                   </small>
                 </label>
               ) : null}
               <label className="bot-form-field">
-                <span>Files</span>
+                <span>{t("zl9.botform.files", "Files")}</span>
                 <select
                   className="bot-form-file-access"
                   value={values.fileAccess}
@@ -501,7 +495,7 @@ export function BotFormDialog({
               onClick={onDelete}
               disabled={loading || busy || unavailable}
             >
-              Delete bot
+              {t("zl9.botform.deleteBot", "Delete bot")}
             </button>
           ) : footnote ? (
             <span className="bot-form-footnote">{footnote}</span>
@@ -514,7 +508,7 @@ export function BotFormDialog({
                 onClick={onMoreSettings}
                 disabled={loading || busy || unavailable}
               >
-                More settings
+                {t("zl9.botform.moreSettings", "More settings")}
               </button>
             )}
             <button
@@ -523,7 +517,7 @@ export function BotFormDialog({
               onClick={requestClose}
               disabled={busy}
             >
-              Cancel
+              {t("zl9.botform.cancel", "Cancel")}
             </button>
             <button
               type="submit"

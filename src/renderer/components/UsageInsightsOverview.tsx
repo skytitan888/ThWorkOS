@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatCount } from "../utils/plural";
 import { pickBookComparison } from "./usageInsightsFormatting";
+import { tr, useI18n } from "../i18n";
 
 interface RequestDayRow {
   dateKey: string;
@@ -20,11 +21,13 @@ interface OverviewProps {
 
 type HeatmapMode = "daily" | "weekly" | "cumulative";
 
-const HEATMAP_MODES: Array<{ value: HeatmapMode; label: string }> = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "cumulative", label: "Cumulative" },
-];
+function heatmapModes(): Array<{ value: HeatmapMode; label: string }> {
+  return [
+    { value: "daily", label: tr("zl6.usageInsights.daily", "Daily") },
+    { value: "weekly", label: tr("zl6.usageInsights.weekly", "Weekly") },
+    { value: "cumulative", label: tr("zl6.usageInsights.cumulative", "Cumulative") },
+  ];
+}
 
 const MIN_HEATMAP_MONTHS = 12;
 
@@ -236,6 +239,7 @@ function heatmapTitle(cell: HeatmapCell, mode: HeatmapMode): string {
 }
 
 export function UsageInsightsOverview(props: OverviewProps) {
+  const { t } = useI18n();
   const { totalTokens, avgTaskTimeMs, requestsByDay, periodLabel } = props;
   const [heatmapMode, setHeatmapMode] = useState<HeatmapMode>("cumulative");
   const heatmapScrollRef = useRef<HTMLDivElement>(null);
@@ -266,26 +270,26 @@ export function UsageInsightsOverview(props: OverviewProps) {
   return (
     <div className="insights-overview">
       <div className="insights-overview-stats">
-        <StatCard label="Total tokens" value={formatBigNumber(totalTokens)} />
-        <StatCard label="Peak tokens" value={formatBigNumber(peakTokens)} />
-        <StatCard label="Avg task" value={formatShortDuration(avgTaskTimeMs)} />
-        <StatCard label="Current streak" value={formatCount(currentStreak, "day")} />
-        <StatCard label="Longest streak" value={formatCount(longestStreak, "day")} />
+        <StatCard label={t("zl6.usageInsights.totalTokens", "Total tokens")} value={formatBigNumber(totalTokens)} />
+        <StatCard label={t("zl6.usageInsights.peakTokens", "Peak tokens")} value={formatBigNumber(peakTokens)} />
+        <StatCard label={t("zl6.usageInsights.avgTask", "Avg task")} value={formatShortDuration(avgTaskTimeMs)} />
+        <StatCard label={t("zl6.usageInsights.currentStreak", "Current streak")} value={formatCount(currentStreak, "day")} />
+        <StatCard label={t("zl6.usageInsights.longestStreak", "Longest streak")} value={formatCount(longestStreak, "day")} />
       </div>
 
       {weeks.length > 0 && (
-        <div className="insights-token-activity" aria-label="Token activity heatmap">
+        <div className="insights-token-activity" aria-label={t("zl6.usageInsights.heatmapAria", "Token activity heatmap")}>
           <div className="insights-token-activity-header">
             <div className="insights-token-activity-title">
-              <h3>Token activity</h3>
+              <h3>{t("zl6.usageInsights.tokenActivity", "Token activity")}</h3>
               <span className="insights-token-activity-range">{periodLabel}</span>
             </div>
             <div
               className="insights-token-activity-tabs"
               role="tablist"
-              aria-label="Token activity view"
+              aria-label={t("zl6.usageInsights.viewAria", "Token activity view")}
             >
-              {HEATMAP_MODES.map((mode) => (
+              {heatmapModes().map((mode) => (
                 <button
                   key={mode.value}
                   type="button"

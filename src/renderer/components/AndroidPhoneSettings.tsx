@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AndroidPhoneStatus } from "../../shared/android-phone";
 import { hasHostMethods } from "../host/browser-capabilities";
+import { useI18n } from "../i18n";
 
 export function AndroidPhoneSettings() {
   const [status, setStatus] = useState<AndroidPhoneStatus>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const { t } = useI18n();
   const refresh = useCallback(async () => {
     try {
       setStatus(await window.electronAPI.getAndroidPhoneStatus());
@@ -31,18 +33,13 @@ export function AndroidPhoneSettings() {
     }
   };
   return (
-    <section className="settings-section" aria-label="Android phone control">
-      <h3>Android phone</h3>
+    <section className="settings-section" aria-label={t("zl7.android.sectionAria", "Android phone control")}>
+      <h3>{t("zl7.android.title", "Android phone")}</h3>
       <p className="settings-description">
-        Control a selected Android phone or emulator through phone-harness. Screen access and each
-        input ask for approval; input approval also covers its readback. Screenshots and visible
-        text are shared with the task’s model. Passwords, PINs and verification codes require your
-        input.
+        {t("zl7.android.desc1", "Control a selected Android phone or emulator through phone-harness. Screen access and each input ask for approval; input approval also covers its readback. Screenshots and visible text are shared with the task\u2019s model. Passwords, PINs and verification codes require your input.")}
       </p>
       <p className="settings-description">
-        Connect by USB, enable USB debugging and approve this computer on the phone. An offline or
-        unauthorized device cannot be controlled. Select a device below; CoWork never substitutes
-        another phone.
+        {t("zl7.android.desc2", "Connect by USB, enable USB debugging and approve this computer on the phone. An offline or unauthorized device cannot be controlled. Select a device below; CoWork never substitutes another phone.")}
       </p>
       {(error || status?.error) && (
         <div className="settings-error" role="alert">
@@ -50,7 +47,7 @@ export function AndroidPhoneSettings() {
         </div>
       )}
       <div className="settings-field">
-        <label htmlFor="android-phone-device">Selected device</label>
+        <label htmlFor="android-phone-device">{t("zl7.android.selectedLabel", "Selected device")}</label>
         <select
           id="android-phone-device"
           disabled={busy || !status}
@@ -64,16 +61,16 @@ export function AndroidPhoneSettings() {
             )
           }
         >
-          <option value="">Choose an Android device</option>
+          <option value="">{t("zl7.android.chooseDevice", "Choose an Android device")}</option>
           {status?.settings.deviceId &&
             !status.devices.some((d) => d.id === status.settings.deviceId) && (
               <option value={status.settings.deviceId}>
-                {status.settings.deviceId} — disconnected
+                {t("zl7.android.disconnected", "{device} \u2014 disconnected", { device: status.settings.deviceId })}
               </option>
             )}
           {status?.devices.map((d) => (
             <option key={d.id} value={d.id}>
-              {d.model} · {d.id} — {d.state}
+              {t("zl7.android.deviceOption", "{model} \u00b7 {id} \u2014 {state}", { model: d.model, id: d.id, state: d.state })}
             </option>
           ))}
         </select>
@@ -92,11 +89,14 @@ export function AndroidPhoneSettings() {
             )
           }
         />{" "}
-        Enable control of this device
+        {t("zl7.android.enableLabel", "Enable control of this device")}
       </label>
       <p className="settings-description">
-        Runtime: {status?.runtimeInstalled ? "phone-harness 0.3.2 installed" : "Not installed"}.
-        Installation uses uv and Python 3.12. Telemetry is disabled. No phone app is installed.
+        {t("zl7.android.runtimeLine", "Runtime: {status}. Installation uses uv and Python 3.12. Telemetry is disabled. No phone app is installed.", {
+          status: status?.runtimeInstalled
+            ? t("zl7.android.runtimeInstalled", "phone-harness 0.3.2 installed")
+            : t("zl7.android.runtimeNotInstalled", "Not installed"),
+        })}
       </p>
       <div className="computer-use-active-actions">
         <button
@@ -105,7 +105,7 @@ export function AndroidPhoneSettings() {
           disabled={busy}
           onClick={() => void run(() => window.electronAPI.installAndroidPhoneRuntime())}
         >
-          {busy ? "Working…" : "Install / repair runtime"}
+          {busy ? t("zl7.android.working", "Working\u2026") : t("zl7.android.installRepair", "Install / repair runtime")}
         </button>
         <button
           type="button"
@@ -113,20 +113,18 @@ export function AndroidPhoneSettings() {
           disabled={busy}
           onClick={() => void refresh()}
         >
-          Refresh devices
+          {t("zl7.android.refreshDevices", "Refresh devices")}
         </button>
         <button
           type="button"
           className="button-secondary"
           onClick={() => void run(() => window.electronAPI.stopAndroidPhone())}
         >
-          Stop phone activity
+          {t("zl7.android.stopActivity", "Stop phone activity")}
         </button>
       </div>
       <p className="settings-description">
-        Stop disables phone control and interrupts local work; an action may already have reached
-        the phone. CoWork keeps uncertain actions for reconciliation and does not repeat them.
-        Enable control again to continue.
+        {t("zl7.android.stopNote", "Stop disables phone control and interrupts local work; an action may already have reached the phone. CoWork keeps uncertain actions for reconciliation and does not repeat them. Enable control again to continue.")}
       </p>
     </section>
   );

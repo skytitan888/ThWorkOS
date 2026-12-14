@@ -438,16 +438,16 @@ export function RoutineSettingsPanel({
         setHooksStatus(value.status);
         setHooksSettings(value.settings);
       });
-      apply("Connectors", data.servers, (value) =>
+      apply(t("zl9.routine.loadConnectors", "Connectors"), data.servers, (value) =>
         setMcpServers(Array.isArray(value) ? value : []),
       );
-      apply("Scheduler status", data.cron, setCronStatus);
-      apply("Mailbox accounts", data.mailboxes, (value) =>
+      apply(t("zl9.routine.loadSchedulerStatus", "Scheduler status"), data.cron, setCronStatus);
+      apply(t("zl9.routine.loadMailboxAccounts", "Mailbox accounts"), data.mailboxes, (value) =>
         setMailboxAccounts(value?.accounts || []),
       );
       setError(errors.length ? errors.join("\n") : null);
     } catch (err: Any) {
-      setError(err.message || "Failed to load routines");
+      setError(err.message || t("zl9.routine.loadFailed", "Failed to load routines"));
     } finally {
       setLoading(false);
     }
@@ -464,7 +464,7 @@ export function RoutineSettingsPanel({
     appliedFocusRoutineId.current = focusRoutineId;
     const routine = routines.find((entry) => entry.id === focusRoutineId);
     if (routine) startEdit(routine);
-    else setError("This routine is no longer available in the current profile.");
+    else setError(t("zl9.routine.routineUnavailable", "This routine is no longer available in the current profile."));
   }, [focusRoutineId, loading, routines]);
 
   function startCreate() {
@@ -591,27 +591,27 @@ export function RoutineSettingsPanel({
 
   async function saveRoutine() {
     if (!form.name.trim()) {
-      setError("Routine name is required");
+      setError(t("zl9.routine.nameRequired", "Routine name is required"));
       return;
     }
     if (!form.workspaceId) {
-      setError("Workspace is required");
+      setError(t("zl9.routine.workspaceRequired", "Workspace is required"));
       return;
     }
     if (!form.instructions.trim()) {
-      setError("Routine instructions are required");
+      setError(t("zl9.routine.instructionsRequired", "Routine instructions are required"));
       return;
     }
     if (form.executionTargetKind === "device" && !form.deviceId.trim()) {
-      setError("Device ID is required for device-targeted routines");
+      setError(t("zl9.routine.deviceIdRequired", "Device ID is required for device-targeted routines"));
       return;
     }
     if (form.executionTargetKind === "managed_environment" && !form.managedEnvironmentId.trim()) {
-      setError("Managed environment ID is required for managed-environment routines");
+      setError(t("zl9.routine.managedEnvRequired", "Managed environment ID is required for managed-environment routines"));
       return;
     }
     if (form.scheduleEnabled && form.scheduleKind === "cron" && !form.scheduleExpr.trim()) {
-      setError("Cron expression is required when the schedule trigger is enabled");
+      setError(t("zl9.routine.cronRequired", "Cron expression is required when the schedule trigger is enabled"));
       return;
     }
     if (
@@ -619,30 +619,30 @@ export function RoutineSettingsPanel({
       form.scheduleKind === "cron" &&
       !validateCronExpression(form.scheduleExpr)
     ) {
-      setError("Use a valid five-field cron expression, such as 0 9 * * 1-5.");
+      setError(t("zl9.routine.cronInvalid", "Use a valid five-field cron expression, such as 0 9 * * 1-5."));
       return;
     }
     if (form.scheduleEnabled && form.scheduleKind === "cron" && form.scheduleTz.trim()) {
       try {
         new Intl.DateTimeFormat("en-US", { timeZone: form.scheduleTz.trim() }).format(new Date());
       } catch {
-        setError("Use a valid IANA timezone, such as Europe/Lisbon, or leave it blank.");
+        setError(t("zl9.routine.tzInvalid", "Use a valid IANA timezone, such as Europe/Lisbon, or leave it blank."));
         return;
       }
     }
     if (form.scheduleEnabled && form.scheduleKind === "at" && !form.scheduleAt) {
-      setError("Choose a run time for one-shot schedules");
+      setError(t("zl9.routine.runTimeRequired", "Choose a run time for one-shot schedules"));
       return;
     }
     if (form.connectorEventEnabled && !form.connectorEventConnectorId.trim()) {
-      setError("Choose a connector for the connector event trigger");
+      setError(t("zl9.routine.connectorRequired", "Choose a connector for the connector event trigger"));
       return;
     }
     if (
       form.outputChannelMessage &&
       (!form.outputChannelType.trim() || !form.outputChannelId.trim())
     ) {
-      setError("Channel outputs need both a channel type and channel ID");
+      setError(t("zl9.routine.channelOutputRequired", "Channel outputs need both a channel type and channel ID"));
       return;
     }
 
@@ -684,7 +684,7 @@ export function RoutineSettingsPanel({
       await loadAll();
       resetForm();
     } catch (err: Any) {
-      setError(err.message || "Failed to save routine");
+      setError(err.message || t("zl9.routine.saveFailed", "Failed to save routine"));
     } finally {
       setSaving(false);
     }
@@ -692,7 +692,7 @@ export function RoutineSettingsPanel({
 
   async function deleteRoutine(routineId: string) {
     if (
-      !confirm("Delete this routine and all of its generated triggers, hooks, and schedule jobs?")
+      !confirm(t("zl9.routine.confirmDelete", "Delete this routine and all of its generated triggers, hooks, and schedule jobs?"))
     ) {
       return;
     }
@@ -705,7 +705,7 @@ export function RoutineSettingsPanel({
         resetForm();
       }
     } catch (err: Any) {
-      setError(err.message || "Failed to delete routine");
+      setError(err.message || t("zl9.routine.deleteFailed", "Failed to delete routine"));
     } finally {
       setSaving(false);
     }
@@ -726,7 +726,7 @@ export function RoutineSettingsPanel({
       }
       await loadAll();
     } catch (err: Any) {
-      setError(err.message || "Failed to run routine");
+      setError(err.message || t("zl9.routine.runFailed", "Failed to run routine"));
     } finally {
       setSaving(false);
     }
@@ -739,7 +739,7 @@ export function RoutineSettingsPanel({
       await window.electronAPI.regenerateRoutineApiToken(routine.id, triggerId);
       await loadAll();
     } catch (err: Any) {
-      setError(err.message || "Failed to regenerate API token");
+      setError(err.message || t("zl9.routine.regenerateFailed", "Failed to regenerate API token"));
     } finally {
       setSaving(false);
     }
@@ -776,7 +776,7 @@ export function RoutineSettingsPanel({
             disabled={!routinesLoaded || !workspacesLoaded}
             title={
               !routinesLoaded || !workspacesLoaded
-                ? "Load routines and workspaces before creating one"
+                ? t("zl9.routine.loadFirst", "Load routines and workspaces before creating one")
                 : undefined
             }
           >
@@ -858,7 +858,7 @@ export function RoutineSettingsPanel({
             }}
           >
             <label className="settings-field">
-              <span>Execution Target</span>
+              <span>{t("zl9.routine.executionTarget", "Execution Target")}</span>
               <select
                 className="settings-select"
                 value={form.executionTargetKind}
@@ -879,7 +879,7 @@ export function RoutineSettingsPanel({
 
             {form.executionTargetKind === "device" && (
               <label className="settings-field">
-                <span>Device ID</span>
+                <span>{t("zl9.routine.deviceIdLabel", "Device ID")}</span>
                 <input
                   className="settings-input"
                   value={form.deviceId}
@@ -891,7 +891,7 @@ export function RoutineSettingsPanel({
 
             {form.executionTargetKind === "managed_environment" && (
               <label className="settings-field">
-                <span>Managed Environment ID</span>
+                <span>{t("zl9.routine.managedEnvLabel", "Managed Environment ID")}</span>
                 <input
                   className="settings-input"
                   value={form.managedEnvironmentId}
@@ -904,7 +904,7 @@ export function RoutineSettingsPanel({
             )}
 
             <label className="settings-field">
-              <span>Approval Policy</span>
+              <span>{t("zl9.routine.approvalPolicy", "Approval Policy")}</span>
               <select
                 className="settings-select"
                 value={form.approvalMode}
@@ -924,7 +924,7 @@ export function RoutineSettingsPanel({
           </div>
 
           <div className="settings-field">
-            <span>Connector Policy</span>
+            <span>{t("zl9.routine.connectorPolicy", "Connector Policy")}</span>
             <div style={{ display: "grid", gap: 12 }}>
               <select
                 className="settings-select"
@@ -1022,8 +1022,7 @@ export function RoutineSettingsPanel({
                 />
               ) : (
                 <p className="settings-help" role="status">
-                  Webhook responses are unavailable on this browser host. Configure API hooks in the
-                  desktop app.
+                  {t("zl9.routine.webhookUnavailable", "Webhook responses are unavailable on this browser host. Configure API hooks in the desktop app.")}
                 </p>
               )}
               {canManageApiHooks && form.outputWebhookResponse && (
@@ -1143,8 +1142,7 @@ export function RoutineSettingsPanel({
                 />
               ) : (
                 <p className="settings-help" role="status">
-                  API hooks are unavailable on this browser host. Configure API triggers in the
-                  desktop app.
+                  {t("zl9.routine.apiHooksUnavailable", "API hooks are unavailable on this browser host. Configure API triggers in the desktop app.")}
                 </p>
               )}
               {canManageApiHooks && form.apiEnabled && (
@@ -1278,7 +1276,7 @@ export function RoutineSettingsPanel({
                           (account) => account.id === form.mailboxEventAccountId,
                         ) && (
                           <option value={form.mailboxEventAccountId}>
-                            Unavailable saved account
+                            {t("zl9.routine.unavailableAccount", "Unavailable saved account")}
                           </option>
                         )}
                       {mailboxAccounts.map((account) => (
@@ -1477,12 +1475,11 @@ export function RoutineSettingsPanel({
       <div className="settings-section" style={{ display: "grid", gap: 16 }}>
         {routineListDisplayState === "unavailable" ? (
           <div className="settings-empty-state" role="status">
-            The routine list could not be loaded. Use Retry loading to try again.
+            {t("zl9.routine.listLoadFailed", "The routine list could not be loaded. Use Retry loading to try again.")}
           </div>
         ) : routineListDisplayState === "empty" ? (
           <div className="settings-empty-state">
-            No routines yet. Create one to compile schedules, webhooks, and event triggers from a
-            single top-level automation definition.
+            {t("zl9.routine.noRoutines", "No routines yet. Create one to compile schedules, webhooks, and event triggers from a single top-level automation definition.")}
           </div>
         ) : (
           routines.map((routine) => {
@@ -1513,7 +1510,7 @@ export function RoutineSettingsPanel({
                       style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}
                     >
                       <strong>{routine.name}</strong>
-                      <span style={chipStyle}>{routine.enabled ? "Enabled" : "Disabled"}</span>
+                      <span style={chipStyle}>{routine.enabled ? t("zl9.routine.enabled", "Enabled") : t("zl9.routine.disabled", "Disabled")}</span>
                       <span style={chipStyle}>
                         {routine.executionTarget.kind.replace(/_/g, " ")}
                       </span>
@@ -1558,12 +1555,12 @@ export function RoutineSettingsPanel({
                   ))}
                   {routine.outputs.map((output, index) => (
                     <span key={`${routine.id}-output-${index}`} style={chipStyle}>
-                      output: {output.kind.replace(/_/g, " ")}
+                      {t("zl9.routine.outputChip", "output: {kind}", { kind: output.kind.replace(/_/g, " ") })}
                     </span>
                   ))}
                   {routine.connectorPolicy.connectorIds.map((connectorId) => (
                     <span key={`${routine.id}-${connectorId}`} style={chipStyle}>
-                      connector: {connectorId}
+                      {t("zl9.routine.connectorChip", "connector: {id}", { id: connectorId })}
                     </span>
                   ))}
                 </div>
@@ -1594,7 +1591,7 @@ export function RoutineSettingsPanel({
                           )
                         }
                       >
-                        Copy URL
+                        {t("zl9.routine.copyUrl", "Copy URL")}
                       </button>
                       {apiTrigger.token && window.coworkBrowserHost !== true && (
                         <>
@@ -1602,7 +1599,7 @@ export function RoutineSettingsPanel({
                             className="settings-button"
                             onClick={() => copyText(apiTrigger.token || "")}
                           >
-                            Copy Token
+                            {t("zl9.routine.copyToken", "Copy Token")}
                           </button>
                           {hasHostMethod("regenerateRoutineApiToken") && (
                             <button
@@ -1610,7 +1607,7 @@ export function RoutineSettingsPanel({
                               onClick={() => regenerateApiToken(routine, apiTrigger.id)}
                               disabled={saving}
                             >
-                              Rotate Token
+                              {t("zl9.routine.rotateToken", "Rotate Token")}
                             </button>
                           )}
                         </>
@@ -1620,8 +1617,7 @@ export function RoutineSettingsPanel({
                 )}
                 {apiTrigger?.type === "api" && !apiBaseUrl && (
                   <p className="settings-help" role="status">
-                    This routine has an API trigger, but its endpoint is unavailable on this browser
-                    host. View or change hook endpoints in the desktop app.
+                    {t("zl9.routine.apiEndpointUnavailable", "This routine has an API trigger, but its endpoint is unavailable on this browser host. View or change hook endpoints in the desktop app.")}
                   </p>
                 )}
 
@@ -1653,7 +1649,7 @@ export function RoutineSettingsPanel({
                         >
                           <span style={chipStyle}>{run.triggerType.replace(/_/g, " ")}</span>
                           <span style={chipStyle}>{run.status}</span>
-                          <span style={chipStyle}>output: {run.outputStatus}</span>
+                          <span style={chipStyle}>{t("zl9.routine.outputChip", "output: {kind}", { kind: run.outputStatus })}</span>
                           <span style={chipStyle}>{formatTime(run.startedAt)}</span>
                         </div>
                         {run.sourceEventSummary && <div>{run.sourceEventSummary}</div>}
@@ -1667,10 +1663,10 @@ export function RoutineSettingsPanel({
                         )}
                         {(run.backingTaskId || run.backingManagedSessionId) && (
                           <div className="settings-help">
-                            {run.backingTaskId ? `Task: ${run.backingTaskId}` : ""}
+                            {run.backingTaskId ? t("zl9.routine.taskChip", "Task: {id}", { id: run.backingTaskId }) : ""}
                             {run.backingTaskId && run.backingManagedSessionId ? " · " : ""}
                             {run.backingManagedSessionId
-                              ? `Session: ${run.backingManagedSessionId}`
+                              ? t("zl9.routine.sessionChip", "Session: {id}", { id: run.backingManagedSessionId })
                               : ""}
                           </div>
                         )}

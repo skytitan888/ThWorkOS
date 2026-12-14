@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Bug } from "lucide-react";
+import { useI18n } from "../i18n";
 import type { TaskEvent } from "../../shared/types";
 import { DEBUG_PHASE_ORDER, type DebugPhase } from "../../shared/debug-mode";
 
@@ -15,6 +16,7 @@ export interface DebugSessionPanelProps {
  * Summary strip for tasks created in Debug execution mode: phase, ingest URL, loop stages.
  */
 export function DebugSessionPanel({ events }: DebugSessionPanelProps) {
+  const { t } = useI18n();
   const { ingestUrl, activePhase, lastRuntimeTrace, lastSessionFork } = useMemo(() => {
     let ingest: string | null = null;
     let phase: DebugPhase = "hypothesize";
@@ -106,7 +108,7 @@ export function DebugSessionPanel({ events }: DebugSessionPanelProps) {
         }}
       >
         <Bug size={16} strokeWidth={2} aria-hidden />
-        <span>Debug mode</span>
+        <span>{t("zl8.debugsession.debugMode", "Debug mode")}</span>
         <span
           style={{
             marginLeft: "auto",
@@ -115,19 +117,27 @@ export function DebugSessionPanel({ events }: DebugSessionPanelProps) {
             color: "var(--color-text-muted, #6b7280)",
           }}
         >
-          Phase: {activePhase}
+          {t("zl8.debugsession.phase", "Phase: {phase}", { phase: activePhase })}
         </span>
       </div>
       <div
         style={{ fontSize: "0.75rem", color: "var(--color-text-muted, #6b7280)", lineHeight: 1.45 }}
       >
-        Hypothesize → instrument → reproduce → analyze logs → targeted fix → verify → remove{" "}
-        <code style={{ fontSize: "0.7rem" }}>cowork-debug</code> markers. Use structured prompts
-        when the agent asks you to reproduce or confirm.
+        {t(
+          "zl8.debugsession.flowA",
+          "Hypothesize → instrument → reproduce → analyze logs → targeted fix → verify → remove ",
+        )}
+        <code style={{ fontSize: "0.7rem" }}>cowork-debug</code>
+        {t(
+          "zl8.debugsession.flowB",
+          " markers. Use structured prompts when the agent asks you to reproduce or confirm.",
+        )}
       </div>
       {ingestUrl ? (
         <div style={{ fontSize: "0.72rem" }}>
-          <span style={{ fontWeight: 600 }}>Runtime ingest: </span>
+          <span style={{ fontWeight: 600 }}>
+            {t("zl8.debugsession.ingestLabel", "Runtime ingest: ")}
+          </span>
           <code
             style={{
               wordBreak: "break-all",
@@ -142,22 +152,28 @@ export function DebugSessionPanel({ events }: DebugSessionPanelProps) {
         </div>
       ) : (
         <div style={{ fontSize: "0.72rem", color: "var(--color-text-muted, #6b7280)" }}>
-          Starting debug runtime collector…
+          {t("zl8.debugsession.starting", "Starting debug runtime collector…")}
         </div>
       )}
       <div style={{ fontSize: "0.68rem", color: "var(--color-text-muted, #8b8fa3)" }}>
-        Stages: {DEBUG_PHASE_ORDER.join(" → ")}
+        {t("zl8.debugsession.stagesLabel", "Stages: ")}
+        {DEBUG_PHASE_ORDER.join(" → ")}
       </div>
       {lastRuntimeTrace ? (
         <div style={{ fontSize: "0.68rem", color: "var(--color-text-muted, #8b8fa3)" }}>
-          Runtime: <code>{lastRuntimeTrace.tool}</code> · decision {lastRuntimeTrace.decision} ·
-          status {lastRuntimeTrace.status}
+          {t("zl8.debugsession.runtimeLabel", "Runtime: ")}
+          <code>{lastRuntimeTrace.tool}</code> ·{" "}
+          {t("zl8.debugsession.decisionLabel", "decision ")}
+          {lastRuntimeTrace.decision} · {t("zl8.debugsession.statusLabel", "status ")}
+          {lastRuntimeTrace.status}
         </div>
       ) : null}
       {lastSessionFork ? (
         <div style={{ fontSize: "0.68rem", color: "var(--color-text-muted, #8b8fa3)" }}>
-          Session fork: {lastSessionFork.branchLabel || "unnamed"} from{" "}
-          <code>{lastSessionFork.sourceTaskId || "unknown"}</code>
+          {t("zl8.debugsession.forkLabel", "Session fork: {label} from ", {
+            label: lastSessionFork.branchLabel || t("zl8.debugsession.unnamed", "unnamed"),
+          })}
+          <code>{lastSessionFork.sourceTaskId || t("zl8.debugsession.unknown", "unknown")}</code>
         </div>
       ) : null}
     </div>

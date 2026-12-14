@@ -1,3 +1,4 @@
+import { useI18n } from "../i18n";
 import {
   Suspense,
   useEffect,
@@ -43,6 +44,7 @@ function CodeBlockRunOutput({
   footer: ReactNode;
   onOpenTerminal?: () => void;
 }) {
+  const { t } = useI18n();
   const lines = useMemo(() => ansiToLines(output), [output]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
@@ -59,8 +61,8 @@ function CodeBlockRunOutput({
         <button
           type="button"
           className="code-block-run-terminal"
-          aria-label="Show in terminal"
-          data-tooltip="Show in terminal"
+          aria-label={t("zl8.runnablecode.showTerminalAria", "Show in terminal")}
+          data-tooltip={t("zl8.runnablecode.showTerminal", "Show in terminal")}
           onClick={onOpenTerminal}
         >
           <SquareTerminal size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -75,7 +77,9 @@ function CodeBlockRunOutput({
         }}
       >
         {lines.length === 0 ? (
-          <div className="code-block-run-output-empty">{running ? "Running…" : "No output"}</div>
+          <div className="code-block-run-output-empty">
+            {running ? t("zl8.runnablecode.running", "Running…") : t("zl8.runnablecode.noOutput", "No output")}
+          </div>
         ) : (
           <pre>
             {lines.map((line, lineIndex) => (
@@ -117,6 +121,7 @@ export function RunnableCodeBlock({
   className?: string;
   codeProps: Record<string, unknown>;
 }) {
+  const { t } = useI18n();
   const run = useCodeBlockRun(blockKey);
   const [copied, setCopied] = useState(false);
   const command = useMemo(() => extractRunnableCommand(code), [code]);
@@ -134,10 +139,13 @@ export function RunnableCodeBlock({
     tabId && target.openTerminalTab ? () => target.openTerminalTab?.(tabId) : undefined;
 
   let footer: ReactNode = null;
-  if (run?.status === "error") footer = <span className="error">{run.error || "Run failed."}</span>;
-  else if (run?.status === "stopped") footer = "Stopped";
+  if (run?.status === "error")
+    footer = (
+      <span className="error">{run.error || t("zl8.runnablecode.failed", "Run failed.")}</span>
+    );
+  else if (run?.status === "stopped") footer = t("zl8.runnablecode.stopped", "Stopped");
   else if (run?.status === "done" && typeof run.exitCode === "number" && run.exitCode !== 0) {
-    footer = `Exit code ${run.exitCode}`;
+    footer = t("zl8.runnablecode.exitCode", "Exit code {code}", { code: run.exitCode });
   }
 
   return (
@@ -156,8 +164,8 @@ export function RunnableCodeBlock({
             <button
               type="button"
               className="code-block-run-button running"
-              aria-label="Stop"
-              data-tooltip="Stop"
+              aria-label={t("zl8.runnablecode.stop", "Stop")}
+              data-tooltip={t("zl8.runnablecode.stop", "Stop")}
               onClick={() => stopCodeBlockRun(blockKey)}
             >
               <span className="code-block-run-spinner" aria-hidden="true" />
@@ -172,8 +180,11 @@ export function RunnableCodeBlock({
             <button
               type="button"
               className="code-block-run-button"
-              aria-label="Run in terminal"
-              data-tooltip="Run in terminal and send output to the agent"
+              aria-label={t("zl8.runnablecode.runTerminal", "Run in terminal")}
+              data-tooltip={t(
+                "zl8.runnablecode.runTerminalTooltip",
+                "Run in terminal and send output to the agent",
+              )}
               onClick={(event) => {
                 // Only a real click runs a command; scripted clicks do nothing.
                 if (!event.isTrusted) return;
@@ -186,8 +197,8 @@ export function RunnableCodeBlock({
           <button
             type="button"
             className={`code-block-run-copy${copied ? " copied" : ""}`}
-            aria-label={copied ? "Copied" : "Copy"}
-            data-tooltip={copied ? "Copied" : "Copy"}
+            aria-label={copied ? t("zl8.runnablecode.copied", "Copied") : t("zl8.runnablecode.copy", "Copy")}
+            data-tooltip={copied ? t("zl8.runnablecode.copied", "Copied") : t("zl8.runnablecode.copy", "Copy")}
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(code);

@@ -14,6 +14,7 @@ import {
   Sun,
   SunMoon,
 } from "lucide-react";
+import { useI18n } from "../../i18n";
 
 export type ToolbarViewportOption = {
   label: string;
@@ -62,6 +63,7 @@ export function ToolbarMenu({
   onToggleSnapshotOverlay: () => void;
   onToggleDiagnostics: () => void;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const useNativeMenu = nativeMenu && Boolean(window.electronAPI?.popupBrowserToolbarMenu);
@@ -175,8 +177,8 @@ export function ToolbarMenu({
       <button
         type="button"
         className={`browser-workbench-nav-btn ${open ? "is-active" : ""}`}
-        title="More"
-        aria-label="More"
+        title={t("zl8.toolbarmenu.more", "More")}
+        aria-label={t("zl8.toolbarmenu.more", "More")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => void toggleMenu()}
@@ -185,23 +187,23 @@ export function ToolbarMenu({
       </button>
       {open && !useNativeMenu && (
         <div className="browser-workbench-tab-menu browser-workbench-toolbar-popover" role="menu">
-          {item("Annotate screenshot", ImagePlus, onAnnotateScreenshot, { disabled: !hasPage })}
-          {item("Save screenshot", Camera, onScreenshot, { disabled: !hasPage })}
-          {item("Open in system browser", ExternalLink, onOpenExternal, { disabled: !hasPage })}
+          {item(t("zl8.toolbarmenu.annotate", "Annotate screenshot"), ImagePlus, onAnnotateScreenshot, { disabled: !hasPage })}
+          {item(t("zl8.toolbarmenu.saveScreenshot", "Save screenshot"), Camera, onScreenshot, { disabled: !hasPage })}
+          {item(t("zl8.toolbarmenu.openSystemBrowser", "Open in system browser"), ExternalLink, onOpenExternal, { disabled: !hasPage })}
           <div className="browser-workbench-tab-menu-separator" />
-          <div className="browser-workbench-menu-heading">Appearance</div>
-          {item("Match app", SunMoon, () => onColorScheme(null), {
+          <div className="browser-workbench-menu-heading">{t("zl8.toolbarmenu.appearance", "Appearance")}</div>
+          {item(t("zl8.toolbarmenu.matchApp", "Match app"), SunMoon, () => onColorScheme(null), {
             checked: colorScheme === null,
           })}
-          {item("Light", Sun, () => onColorScheme("light"), {
+          {item(t("zl8.toolbarmenu.light", "Light"), Sun, () => onColorScheme("light"), {
             checked: colorScheme === "light",
           })}
-          {item("Dark", Moon, () => onColorScheme("dark"), {
+          {item(t("zl8.toolbarmenu.dark", "Dark"), Moon, () => onColorScheme("dark"), {
             checked: colorScheme === "dark",
           })}
           <div className="browser-workbench-tab-menu-separator" />
-          <div className="browser-workbench-menu-heading">Page size</div>
-          {item("Fit to panel", Maximize, () => onViewport(null), {
+          <div className="browser-workbench-menu-heading">{t("zl8.toolbarmenu.pageSize", "Page size")}</div>
+          {item(t("zl8.toolbarmenu.fitToPanel", "Fit to panel"), Maximize, () => onViewport(null), {
             checked: activeViewport === null,
           })}
           {viewports.map((viewport) => (
@@ -215,10 +217,10 @@ export function ToolbarMenu({
             </span>
           ))}
           <div className="browser-workbench-tab-menu-separator" />
-          {item("Element outlines", ScanLine, onToggleSnapshotOverlay, {
+          {item(t("zl8.toolbarmenu.outlines", "Element outlines"), ScanLine, onToggleSnapshotOverlay, {
             checked: snapshotOverlay,
           })}
-          {item("Diagnostics", Activity, onToggleDiagnostics, { checked: diagnosticsOpen })}
+          {item(t("zl8.toolbarmenu.diagnostics", "Diagnostics"), Activity, onToggleDiagnostics, { checked: diagnosticsOpen })}
         </div>
       )}
     </div>

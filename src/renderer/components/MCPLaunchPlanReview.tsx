@@ -1,4 +1,5 @@
 import { ModalDialog } from "./ModalDialog";
+import { useI18n } from "../i18n";
 export interface MCPLaunchPlan {
   entryId: string;
   name: string;
@@ -33,8 +34,15 @@ export function MCPLaunchPlanReview({
   onApprove: () => void;
   onCancel: () => void;
 }) {
-  const verb = action === "install" ? "installation" : "update";
-  const approval = action === "install" ? "Approve and install" : "Approve and update";
+  const { t } = useI18n();
+  const verb =
+    action === "install"
+      ? t("zl8.mcpplan.verbInstall", "installation")
+      : t("zl8.mcpplan.verbUpdate", "update");
+  const approval =
+    action === "install"
+      ? t("zl8.mcpplan.approveInstall", "Approve and install")
+      : t("zl8.mcpplan.approveUpdate", "Approve and update");
 
   return (
     <div className="mcp-modal-overlay" onClick={onCancel}>
@@ -47,10 +55,12 @@ export function MCPLaunchPlanReview({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mcp-modal-header">
-          <h3 id="mcp-launch-review-title">Review MCP server {verb}</h3>
+          <h3 id="mcp-launch-review-title">
+            {t("zl8.mcpplan.title", "Review MCP server {verb}", { verb })}
+          </h3>
           <button
             className="mcp-modal-close"
-            aria-label="Cancel launch plan review"
+            aria-label={t("zl8.mcpplan.cancelAria", "Cancel launch plan review")}
             onClick={onCancel}
           >
             ×
@@ -58,27 +68,38 @@ export function MCPLaunchPlanReview({
         </div>
         <div className="mcp-modal-content">
           <p>
-            {action === "install" ? "Installing" : "Updating"} <strong>{plan.name}</strong> will
-            save this launch configuration on the connected host. Review the exact command and
-            arguments before continuing.
+            {action === "install"
+              ? t("zl8.mcpplan.installing", "Installing")
+              : t("zl8.mcpplan.updating", "Updating")}{" "}
+            <strong>{plan.name}</strong>{" "}
+            {t(
+              "zl8.mcpplan.saveNote",
+              "will save this launch configuration on the connected host. Review the exact command and arguments before continuing.",
+            )}
           </p>
           <div className="registry-details-section">
             <div className="registry-detail-row">
-              <span className="registry-detail-label">Publisher</span>
-              <span className="registry-detail-value">{plan.publisher || "Unknown"}</span>
+              <span className="registry-detail-label">
+                {t("zl8.mcpplan.publisher", "Publisher")}
+              </span>
+              <span className="registry-detail-value">
+                {plan.publisher || t("zl8.mcpplan.unknown", "Unknown")}
+              </span>
             </div>
             <div className="registry-detail-row">
-              <span className="registry-detail-label">Transport</span>
+              <span className="registry-detail-label">{t("zl8.mcpplan.transport", "Transport")}</span>
               <span className="registry-detail-value">{plan.transport}</span>
             </div>
             {plan.command && (
               <div className="registry-details-command">
-                <span className="registry-detail-label">Command</span>
+                <span className="registry-detail-label">{t("zl8.mcpplan.command", "Command")}</span>
                 <code>{plan.command}</code>
               </div>
             )}
             <div className="registry-details-command">
-              <span className="registry-detail-label">Arguments</span>
+              <span className="registry-detail-label">
+                {t("zl8.mcpplan.arguments", "Arguments")}
+              </span>
               {plan.args.length > 0 ? (
                 <ol>
                   {plan.args.map((arg, index) => (
@@ -88,16 +109,18 @@ export function MCPLaunchPlanReview({
                   ))}
                 </ol>
               ) : (
-                <code>(none)</code>
+                <code>{t("zl8.mcpplan.none", "(none)")}</code>
               )}
             </div>
             {plan.envKeys.length > 0 && (
               <div className="registry-details-env">
-                <span className="registry-detail-label">Environment keys</span>
+                <span className="registry-detail-label">
+                  {t("zl8.mcpplan.envKeys", "Environment keys")}
+                </span>
                 <ul>
                   {plan.envKeys.map((key) => (
                     <li key={key}>
-                      <code>{key}</code> (values stay on the host)
+                      <code>{key}</code> {t("zl8.mcpplan.valuesOnHost", "(values stay on the host)")}
                     </li>
                   ))}
                 </ul>
@@ -105,21 +128,30 @@ export function MCPLaunchPlanReview({
             )}
             {plan.url && (
               <div className="registry-detail-row">
-                <span className="registry-detail-label">Server URL</span>
+                <span className="registry-detail-label">
+                  {t("zl8.mcpplan.serverUrl", "Server URL")}
+                </span>
                 <code>{plan.url}</code>
               </div>
             )}
           </div>
           <p className="settings-hint">
-            This approval expires at {new Date(expiresAt).toLocaleTimeString()} and applies only to
-            the launch plan shown above. A changed registry plan requires a new review.
+            {t(
+              "zl8.mcpplan.expiryNote",
+              "This approval expires at {time} and applies only to the launch plan shown above. A changed registry plan requires a new review.",
+              { time: new Date(expiresAt).toLocaleTimeString() },
+            )}
           </p>
           <div className="registry-details-actions">
             <button className="button-secondary" onClick={onCancel} disabled={busy}>
-              Cancel
+              {t("zl8.mcpplan.cancel", "Cancel")}
             </button>
             <button className="button-primary" onClick={onApprove} disabled={disabled || busy}>
-              {busy ? `${action === "install" ? "Installing" : "Updating"}...` : approval}
+              {busy
+                ? action === "install"
+                  ? t("zl8.mcpplan.installingBusy", "Installing...")
+                  : t("zl8.mcpplan.updatingBusy", "Updating...")
+                : approval}
             </button>
           </div>
         </div>

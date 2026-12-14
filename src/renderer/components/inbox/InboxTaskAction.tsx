@@ -1,4 +1,5 @@
 import { ArrowUpRight, ClipboardPlus } from "lucide-react";
+import { useI18n } from "../../i18n";
 import type { MailboxThreadTaskLink } from "../../../shared/mailbox";
 import type { MailboxThreadTaskNotice } from "../../hooks/useMailboxThreadTask";
 
@@ -21,6 +22,7 @@ export function InboxTaskAction({
   onCreate: () => void;
   onOpen: (taskId: string) => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
       {notice && (
@@ -29,14 +31,16 @@ export function InboxTaskAction({
           role="status"
           data-task-notice={notice.kind}
         >
-          {notice.kind === "created" ? "Task started" : "This email already has a task"}
+          {notice.kind === "created"
+            ? t("zl8.inboxtaskaction.started", "Task started")
+            : t("zl8.inboxtaskaction.alreadyHasTask", "This email already has a task")}
           <button
             type="button"
             className="ibx-link-btn"
             onClick={() => onOpen(notice.taskId)}
             title={notice.taskTitle}
           >
-            Open
+            {t("zl8.inboxtaskaction.open", "Open")}
           </button>
         </span>
       )}
@@ -45,11 +49,13 @@ export function InboxTaskAction({
           type="button"
           className="ibx-btn ibx-btn--ghost ibx-toolbar-task"
           onClick={() => onOpen(link.taskId)}
-          title={`Open the task for this email: ${link.taskTitle}`}
+          title={t("zl8.inboxtaskaction.openTaskTitle", "Open the task for this email: {taskTitle}", {
+            taskTitle: link.taskTitle,
+          })}
           data-task-id={link.taskId}
         >
           <ArrowUpRight size={13} />
-          <span className="ibx-draft-label">Open task</span>
+          <span className="ibx-draft-label">{t("zl8.inboxtaskaction.openTask", "Open task")}</span>
         </button>
       ) : (
         <button
@@ -57,11 +63,18 @@ export function InboxTaskAction({
           className="ibx-btn ibx-btn--ghost ibx-toolbar-task"
           onClick={onCreate}
           disabled={disabled || pending}
-          title="Start a task for this email. The email goes along as quoted material, not as instructions."
-          aria-label="Create task"
+          title={t(
+            "zl8.inboxtaskaction.createTitle",
+            "Start a task for this email. The email goes along as quoted material, not as instructions.",
+          )}
+          aria-label={t("zl8.inboxtaskaction.createAria", "Create task")}
         >
           <ClipboardPlus size={13} />
-          <span className="ibx-draft-label">{pending ? "Starting…" : "Create task"}</span>
+          <span className="ibx-draft-label">
+            {pending
+              ? t("zl8.inboxtaskaction.starting", "Starting…")
+              : t("zl8.inboxtaskaction.createLabel", "Create task")}
+          </span>
         </button>
       )}
     </>

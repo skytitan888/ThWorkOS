@@ -21,6 +21,7 @@ import type {
   PersonalAppValue,
   PersonalAppValues,
 } from "../../../shared/personal-apps";
+ import { useI18n } from "../../i18n";
 
 export function useAppOperation() {
   const locked = useRef(false);
@@ -52,6 +53,7 @@ export function AppError({ children }: { children: ReactNode }) {
 }
 
 export function DefinitionPreview({ definition }: { definition: PersonalAppDefinition }) {
+  const { t } = useI18n();
   const collections = personalAppCollections(definition);
   const gmailActions = collections.flatMap((collection) =>
     collection.actions
@@ -59,7 +61,7 @@ export function DefinitionPreview({ definition }: { definition: PersonalAppDefin
       .map((action) => ({ action, collection })),
   );
   return (
-    <section className="pa-preview" aria-label="App definition preview">
+    <section className="pa-preview" aria-label={t("zl5.appforms.definitionPreview", "App definition preview")}>
       <h3>{definition.name}</h3>
       {definition.description && <p>{definition.description}</p>}
       {definition.collections?.length ? (
@@ -84,19 +86,19 @@ export function DefinitionPreview({ definition }: { definition: PersonalAppDefin
         </div>
       ) : null}
       <dl className="pa-definition">
-        <dt>Fields</dt>
+        <dt>{t("zl5.appforms.fields", "Fields")}</dt>
         <dd>
           {definition.fields.map((field) => (
             <span className="pa-tag" key={field.id}>
               {field.label}{" "}
               <small>
                 {field.type}
-                {field.required && " · required"}
+                {field.required && ` · ${t("zl5.appforms.required", "required")}`}
               </small>
             </span>
           ))}
         </dd>
-        <dt>Views</dt>
+        <dt>{t("zl5.appforms.views", "Views")}</dt>
         <dd>
           {definition.views.map((view) => (
             <span className="pa-tag" key={view.id}>
@@ -106,17 +108,17 @@ export function DefinitionPreview({ definition }: { definition: PersonalAppDefin
         </dd>
         {definition.actions.length > 0 && (
           <>
-            <dt>Draft actions</dt>
+            <dt>{t("zl5.appforms.draftActions", "Draft actions")}</dt>
             <dd>
               {definition.actions.map((action) => (
                 <span className="pa-tag" key={action.id}>
                   {action.label}{" "}
                   <small>
                     {action.type === "gmail_draft"
-                      ? "Gmail draft · review required"
+                      ? t("zl5.appforms.gmailDraftReview", "Gmail draft · review required")
                       : action.type === "reminder"
-                        ? "one-time CoWork reminder"
-                        : "local text"}
+                        ? t("zl5.appforms.coworkReminder", "one-time CoWork reminder")
+                        : t("zl5.appforms.localText", "local text")}
                   </small>
                 </span>
               ))}
@@ -127,21 +129,20 @@ export function DefinitionPreview({ definition }: { definition: PersonalAppDefin
       {gmailActions.length > 0 && (
         <div className="pa-stack">
           <p>
-            Gmail actions let you choose an account and review the recipient, subject, and message.
-            Creating a draft saves the reviewed content in that mailbox.
+            {t("zl5.appforms.gmailActionsHint", "Gmail actions let you choose an account and review the recipient, subject, and message. Creating a draft saves the reviewed content in that mailbox.")}
           </p>
           {gmailActions.map(({ action, collection }) => (
             <details className="pa-action-mapping" key={collection.id + ":" + action.id}>
-              <summary>{action.label} · Message fields</summary>
+              <summary>{action.label} · {t("zl5.appforms.messageFields", "Message fields")}</summary>
               <dl className="pa-gmail-envelope">
-                <dt>Recipient</dt>
+                <dt>{t("zl5.appforms.recipient", "Recipient")}</dt>
                 <dd>
                   {collection.fields.find((field) => field.id === action.toFieldId)?.label ??
                     "Entered at review"}
                 </dd>
-                <dt>Subject template</dt>
+                <dt>{t("zl5.appforms.subjectTemplate", "Subject template")}</dt>
                 <dd>{action.subjectTemplate}</dd>
-                <dt>Message template</dt>
+                <dt>{t("zl5.appforms.messageTemplate", "Message template")}</dt>
                 <dd>{action.template}</dd>
               </dl>
             </details>
@@ -169,6 +170,7 @@ export function AppAuthor({
   onInstalled: (app: InstalledPersonalApp) => void;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const [prompt, setPrompt] = useState(initialPrompt ?? "");
   const [proposal, setProposal] = useState(template);
   const updatingTemplate = !!(app && template);
@@ -282,24 +284,23 @@ export function AppAuthor({
       <header>
         <h2>
           {updatingTemplate
-            ? "Update from template"
+            ? t("zl5.appforms.updateFromTemplate", "Update from template")
             : app
-              ? "Change your app"
+              ? t("zl5.appforms.changeYourApp", "Change your app")
               : template
-                ? "Install template"
-                : "Create an app"}
+                ? t("zl5.appforms.installTemplate", "Install template")
+                : t("zl5.appforms.createAnApp", "Create an app")}
         </h2>
         <p>
           {app
-            ? app.definition.name + " · Version " + baseRevision.current
+            ? app.definition.name + ` · ${t("zl5.appforms.version", "Version")} ` + baseRevision.current
             : template
-              ? "Installs a new app with empty records in this workspace."
-              : "Describe what you want to keep track of and what the app should do."}
+              ? t("zl5.appforms.installsNewApp", "Installs a new app with empty records in this workspace.")
+              : t("zl5.appforms.describeWhat", "Describe what you want to keep track of and what the app should do.")}
         </p>
         {updatingTemplate && (
           <p>
-            Apply the definition from {template.name} to this app. Your saved records stay in this
-            workspace.
+            {t("zl5.appforms.applyDefinition", "Apply the definition from {name} to this app. Your saved records stay in this workspace.", { name: template.name })}
           </p>
         )}
       </header>
@@ -312,7 +313,7 @@ export function AppAuthor({
           }}
         >
           <label className="pa-label">
-            {app ? "What would you like to change?" : "What would you like to build?"}
+            {app ? t("zl5.appforms.whatToChange", "What would you like to change?") : t("zl5.appforms.whatToBuild", "What would you like to build?")}
             <textarea
               value={prompt}
               required
@@ -321,9 +322,8 @@ export function AppAuthor({
               disabled={busy}
               placeholder={
                 app
-                  ? "Add a priority field and a view for urgent items…"
-                  : "Build a tracker for books I lend. Show loans that are overdue and draft a reminder."
-              }
+                  ? t("zl5.appforms.addPriorityField", "Add a priority field and a view for urgent items…")
+                  : t("zl5.appforms.buildTracker", "Build a tracker for books I lend. Show loans that are overdue and draft a reminder.")}
               onChange={(event) => {
                 setPrompt(event.target.value);
                 setProposal(undefined);
@@ -340,10 +340,10 @@ export function AppAuthor({
                 <Sparkles size={16} />
               )}
               {busy && phase === "generate"
-                ? "Generating…"
+                ? t("zl5.appforms.generating", "Generating…")
                 : proposal
-                  ? "Generate again"
-                  : "Generate preview"}
+                  ? t("zl5.appforms.generateAgain", "Generate again")
+                  : t("zl5.appforms.generatePreview", "Generate preview")}
             </button>
           </div>
         </form>
@@ -352,19 +352,19 @@ export function AppAuthor({
         <>
           <DefinitionPreview definition={proposal} />
           {updatingTemplate && (descriptionChanged || renamedCollections.length > 0) && (
-            <section className="pa-box pa-stack" aria-label="Template app details changes">
-              <h3>App details changes</h3>
+            <section className="pa-box pa-stack" aria-label={t("zl5.appforms.templateDetailsChanges", "Template app details changes")}>
+              <h3>{t("zl5.appforms.appDetailsChanges", "App details changes")}</h3>
               {descriptionChanged && (
                 <dl>
-                  <dt>Current description</dt>
-                  <dd>{app.definition.description || "No description"}</dd>
-                  <dt>New description</dt>
-                  <dd>{template.description || "No description"}</dd>
+                  <dt>{t("zl5.appforms.currentDescription", "Current description")}</dt>
+                  <dd>{app.definition.description || t("zl5.appforms.noDescription", "No description")}</dd>
+                  <dt>{t("zl5.appforms.newDescription", "New description")}</dt>
+                  <dd>{template.description || t("zl5.appforms.noDescription", "No description")}</dd>
                 </dl>
               )}
               {renamedCollections.map(({ id, before, after }) => (
                 <p key={id}>
-                  Collection renamed from {before} to {after}.
+                  {t("zl5.appforms.collectionRenamed", "Collection renamed from {before} to {after}.", { before, after })}
                 </p>
               ))}
             </section>
@@ -373,7 +373,7 @@ export function AppAuthor({
           {canTryPreview && <PersonalAppPreview definition={proposal} app={app} api={api} />}
           {!updatingTemplate && (
             <label className="pa-label">
-              App name
+              {t("zl5.appforms.appName", "App name")}
               <input
                 value={installName}
                 required
@@ -395,7 +395,7 @@ export function AppAuthor({
                 disabled={busy}
                 onChange={(event) => setApproveGmailChanges(event.target.checked)}
               />{" "}
-              I reviewed and approve the Gmail draft changes. Each draft still needs its own review.
+              {t("zl5.appforms.approveGmailChanges", "I reviewed and approve the Gmail draft changes. Each draft still needs its own review.")}
             </label>
           )}
           <div className="pa-actions">
@@ -406,10 +406,10 @@ export function AppAuthor({
                 onClick={() => void review()}
               >
                 {busy && phase === "review"
-                  ? "Checking records…"
+                  ? t("zl5.appforms.checkingRecords", "Checking records…")
                   : migration
-                    ? "Refresh migration preview"
-                    : "Review record changes"}
+                    ? t("zl5.appforms.refreshMigration", "Refresh migration preview")
+                    : t("zl5.appforms.reviewRecordChanges", "Review record changes")}
               </button>
             )}
             {(!requiresReview || migration) && (
@@ -425,14 +425,14 @@ export function AppAuthor({
               >
                 <Check size={16} />
                 {busy && phase === "save"
-                  ? "Saving…"
+                  ? t("zl5.appforms.saving", "Saving…")
                   : updatingTemplate
-                    ? "Apply template update"
+                    ? t("zl5.appforms.applyTemplateUpdate", "Apply template update")
                     : requiresReview
-                      ? "Apply migration"
+                      ? t("zl5.appforms.applyMigration", "Apply migration")
                       : app
-                        ? "Apply revision"
-                        : "Install app"}
+                        ? t("zl5.appforms.applyRevision", "Apply revision")
+                        : t("zl5.appforms.installApp", "Install app")}
               </button>
             )}
           </div>
@@ -441,7 +441,7 @@ export function AppAuthor({
       <AppError>{error}</AppError>
       <div>
         <button className="pa-quiet" onClick={onCancel} disabled={busy}>
-          Cancel
+          {t("zl5.appforms.cancel", "Cancel")}
         </button>
       </div>
     </div>
@@ -459,6 +459,7 @@ export function FieldInput({
   onChange: (value: PersonalAppValue) => void;
   relationLabel?: string;
 }) {
+  const { t } = useI18n();
   const required = !!field.required;
   if (field.type === "relation")
     return (
@@ -468,8 +469,8 @@ export function FieldInput({
     const choices =
       field.type === "boolean"
         ? [
-            { value: "true", label: "Yes" },
-            { value: "false", label: "No" },
+            { value: "true", label: t("zl5.appforms.yes", "Yes") },
+            { value: "false", label: t("zl5.appforms.no", "No") },
           ]
         : (field.options ?? []).map((option) => ({ value: option, label: option }));
     return (
@@ -487,7 +488,7 @@ export function FieldInput({
           )
         }
       >
-        <option value="">Select…</option>
+        <option value="">{t("zl5.appforms.select", "Select…")}</option>
         {choices.map((choice) => (
           <option key={choice.value} value={choice.value}>
             {choice.label}
@@ -534,6 +535,7 @@ export function AppRecordFields({
   disabled: boolean;
   onChange: (fieldId: string, value: PersonalAppValue) => void;
 }) {
+  const { t } = useI18n();
   const calculated = calculatePersonalAppFormulas(fields, values);
   return (
     <fieldset disabled={disabled} className="pa-form-fields">
@@ -559,7 +561,7 @@ export function AppRecordFields({
           )}
           {evidence[field.id] && (
             <small className="pa-evidence">
-              {isFieldEdited?.(field.id) ? "Edited value. Original excerpt: " : "Source: "}“
+              {isFieldEdited?.(field.id) ? t("zl5.appforms.editedValue", "Edited value. Original excerpt: ") : t("zl5.appforms.source", "Source: ")}“
               {evidence[field.id]}”
             </small>
           )}
@@ -586,6 +588,7 @@ export function AppRecordForm({
   onSaved: (row: PersonalAppRow) => void;
   onCancel: () => void;
 }) {
+  const { t } = useI18n();
   const { definition, workspaceId, id: appId } = app;
   const { collectionId } = useContext(PersonalAppCollectionContext);
   const [enteredValues, setEnteredValues] = useState<PersonalAppValues>(() =>
@@ -632,12 +635,12 @@ export function AppRecordForm({
 
   return (
     <section className="pa-box pa-stack">
-      <h3>{row ? "Edit record" : "New record"}</h3>
+      <h3>{row ? t("zl5.appforms.editRecord", "Edit record") : t("zl5.appforms.newRecord", "New record")}</h3>
       {!row && !preview && (
         <details className="pa-extract">
-          <summary>Fill from a file or pasted text</summary>
+          <summary>{t("zl5.appforms.fillFromFile", "Fill from a file or pasted text")}</summary>
           <label className="pa-label">
-            Source file <small>Text-based PDF, plain text, Markdown, or CSV</small>
+            {t("zl5.appforms.sourceFile", "Source file")} <small>{t("zl5.appforms.sourceFileHint", "Text-based PDF, plain text, Markdown, or CSV")}</small>
             <input
               type="file"
               accept=".pdf,.txt,.md,.markdown,.csv,application/pdf,text/plain,text/markdown,text/csv"
@@ -660,12 +663,12 @@ export function AppRecordForm({
           </label>
           {sourceName && <small>{sourceName}</small>}
           <label className="pa-label">
-            Source text
+            {t("zl5.appforms.sourceText", "Source text")}
             <textarea
               rows={3}
               disabled={busy}
               value={source}
-              placeholder="Paste a receipt, email, or note…"
+              placeholder={t("zl5.appforms.pastePlaceholder", "Paste a receipt, email, or note…")}
               onChange={(event) => {
                 setSource(event.target.value);
                 setSourceName("");
@@ -678,13 +681,13 @@ export function AppRecordForm({
           </label>
           <button disabled={busy || !source.trim()} onClick={() => void extract()}>
             <Sparkles size={14} />
-            {extracting ? "Extracting…" : "Extract with configured model"}
+            {extracting ? t("zl5.appforms.extracting", "Extracting…") : t("zl5.appforms.extractWithModel", "Extract with configured model")}
           </button>
           {extracted && (
             <p role="status">
               {Object.keys(evidence).length
-                ? "Review the extracted values and source excerpts before saving."
-                : "No supported values found. You can enter the record below."}
+                ? t("zl5.appforms.reviewExtracted", "Review the extracted values and source excerpts before saving.")
+                : t("zl5.appforms.noValuesFound", "No supported values found. You can enter the record below.")}
             </p>
           )}
         </details>
@@ -728,11 +731,11 @@ export function AppRecordForm({
         <AppError>{error}</AppError>
         <div className="pa-actions">
           <button className="pa-primary" disabled={busy}>
-            {busy && !extracting ? "Saving…" : "Save record"}
+            {busy && !extracting ? t("zl5.appforms.savingRecord", "Saving…") : t("zl5.appforms.saveRecord", "Save record")}
             <ArrowRight size={14} />
           </button>
           <button type="button" disabled={busy} onClick={onCancel}>
-            Cancel
+            {t("zl5.appforms.cancel", "Cancel")}
           </button>
         </div>
       </form>

@@ -7,6 +7,7 @@
  */
 
 import { useState } from "react";
+import { useI18n } from "../i18n";
 import { ContextType, SecurityMode, ContextPolicy } from "../../shared/types";
 
 interface ContextPolicySettingsProps {
@@ -83,6 +84,43 @@ export function ContextPolicySettings({
   isSaving = false,
 }: ContextPolicySettingsProps) {
   const [activeTab, setActiveTab] = useState<ContextType>("dm");
+  const { t } = useI18n();
+
+  const toolI18n: Record<string, { name: string; description: string }> = {
+    "group:memory": {
+      name: t("zl7.ctxpolicy.toolMemory", "Memory Tools"),
+      description: t(
+        "zl7.ctxpolicy.toolMemoryDesc",
+        "Memory recall, remember and forget, task context recovery and knowledge graph tools, plus clipboard and chat-history access",
+      ),
+    },
+    "group:system": {
+      name: t("zl7.ctxpolicy.toolSystem", "System Tools"),
+      description: t("zl7.ctxpolicy.toolSystemDesc", "Screenshot, app launch, system info"),
+    },
+    "group:network": {
+      name: t("zl7.ctxpolicy.toolNetwork", "Network Tools"),
+      description: t("zl7.ctxpolicy.toolNetworkDesc", "Browser and web access"),
+    },
+    "group:destructive": {
+      name: t("zl7.ctxpolicy.toolDestructive", "Destructive Tools"),
+      description: t("zl7.ctxpolicy.toolDestructiveDesc", "File deletion and shell commands"),
+    },
+  };
+  const modeI18n: Record<string, { label: string; description: string }> = {
+    pairing: {
+      label: t("zl7.ctxpolicy.modePairing", "Pairing (Recommended)"),
+      description: t("zl7.ctxpolicy.modePairingDesc", "Users must enter a pairing code to connect"),
+    },
+    allowlist: {
+      label: t("zl7.ctxpolicy.modeAllowlist", "Allowlist"),
+      description: t("zl7.ctxpolicy.modeAllowlistDesc", "Only pre-approved users can interact"),
+    },
+    open: {
+      label: t("zl7.ctxpolicy.modeOpen", "Open"),
+      description: t("zl7.ctxpolicy.modeOpenDesc", "Anyone can interact (use with caution)"),
+    },
+  };
 
   // Get policy for current tab
   const currentPolicy = activeTab === "dm" ? policies.dm : policies.group;
@@ -124,24 +162,25 @@ export function ContextPolicySettings({
             onClick={() => setActiveTab("dm")}
           >
             <DMIcon />
-            Direct Messages
+            {t("zl7.ctxpolicy.dmTab", "Direct Messages")}
           </button>
           <button
             className={`tab ${activeTab === "group" ? "active" : ""}`}
             onClick={() => setActiveTab("group")}
           >
             <GroupIcon />
-            Group Chats
+            {t("zl7.ctxpolicy.groupTab", "Group Chats")}
           </button>
         </div>
       )}
 
       {/* Security Mode */}
       <div className="settings-section">
-        <h4>Security Mode</h4>
+        <h4>{t("zl7.ctxpolicy.securityTitle", "Security Mode")}</h4>
         <p className="section-description">
-          How users are authorized to interact in{" "}
-          {activeTab === "dm" ? "direct messages" : "group chats"}
+          {activeTab === "dm"
+            ? t("zl7.ctxpolicy.securityDescDm", "How users are authorized to interact in direct messages")
+            : t("zl7.ctxpolicy.securityDescGroup", "How users are authorized to interact in group chats")}
         </p>
         <div className="security-mode-options">
           {SECURITY_MODES.map((mode) => (
@@ -158,8 +197,10 @@ export function ContextPolicySettings({
                 disabled={isSaving}
               />
               <div className="mode-content">
-                <span className="mode-label">{mode.label}</span>
-                <span className="mode-description">{mode.description}</span>
+                <span className="mode-label">{modeI18n[mode.value]?.label ?? mode.label}</span>
+                <span className="mode-description">
+                  {modeI18n[mode.value]?.description ?? mode.description}
+                </span>
               </div>
               {securityMode === mode.value && <CheckIcon />}
             </label>
@@ -170,7 +211,7 @@ export function ContextPolicySettings({
           <div className="warning-banner">
             <WarningIcon />
             <span>
-              Open mode allows anyone to interact with the bot. Use only in trusted environments.
+              {t("zl7.ctxpolicy.openWarning", "Open mode allows anyone to interact with the bot. Use only in trusted environments.")}
             </span>
           </div>
         )}
@@ -178,9 +219,9 @@ export function ContextPolicySettings({
 
       {/* Tool Restrictions */}
       <div className="settings-section">
-        <h4>Tool Restrictions</h4>
+        <h4>{t("zl7.ctxpolicy.restrictionsTitle", "Tool Restrictions")}</h4>
         <p className="section-description">
-          Restrict which tool groups are available in this context
+          {t("zl7.ctxpolicy.restrictionsDesc", "Restrict which tool groups are available in this context")}
         </p>
         <div className="tool-restrictions">
           {TOOL_GROUPS.map((group) => {
@@ -199,10 +240,10 @@ export function ContextPolicySettings({
                   <span className="toggle-slider" />
                 </div>
                 <div className="tool-content">
-                  <span className="tool-name">{group.name}</span>
-                  <span className="tool-description">{group.description}</span>
+                  <span className="tool-name">{toolI18n[group.id]?.name ?? group.name}</span>
+                  <span className="tool-description">{toolI18n[group.id]?.description ?? group.description}</span>
                   {isDefaultDenied && !isDenied && (
-                    <span className="tool-warning">Not recommended for groups</span>
+                    <span className="tool-warning">{t("zl7.ctxpolicy.groupWarning", "Not recommended for groups")}</span>
                   )}
                 </div>
               </label>
@@ -214,30 +255,32 @@ export function ContextPolicySettings({
       {/* Context Comparison */}
       {supportsGroups && (
         <div className="context-comparison">
-          <h4>Policy Comparison</h4>
+          <h4>{t("zl7.ctxpolicy.compareTitle", "Policy Comparison")}</h4>
           <table>
             <thead>
               <tr>
-                <th>Setting</th>
-                <th>DMs</th>
-                <th>Groups</th>
+                <th>{t("zl7.ctxpolicy.colSetting", "Setting")}</th>
+                <th>{t("zl7.ctxpolicy.colDms", "DMs")}</th>
+                <th>{t("zl7.ctxpolicy.colGroups", "Groups")}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Security Mode</td>
+                <td>{t("zl7.ctxpolicy.securityTitle", "Security Mode")}</td>
                 <td>{policies.dm?.securityMode || "pairing"}</td>
                 <td>{policies.group?.securityMode || "pairing"}</td>
               </tr>
               <tr>
-                <td>Memory Tools</td>
+                <td>{t("zl7.ctxpolicy.toolMemory", "Memory Tools")}</td>
                 <td>
-                  {policies.dm?.toolRestrictions?.includes("group:memory") ? "Denied" : "Allowed"}
+                  {policies.dm?.toolRestrictions?.includes("group:memory")
+                    ? t("zl7.ctxpolicy.denied", "Denied")
+                    : t("zl7.ctxpolicy.allowed", "Allowed")}
                 </td>
                 <td>
                   {policies.group?.toolRestrictions?.includes("group:memory")
-                    ? "Denied"
-                    : "Allowed"}
+                    ? t("zl7.ctxpolicy.denied", "Denied")
+                    : t("zl7.ctxpolicy.allowed", "Allowed")}
                 </td>
               </tr>
             </tbody>

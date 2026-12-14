@@ -27,6 +27,7 @@ import { TaskStatusPlanStepDescription } from "./TaskStatusPlanStepDescription";
 import { formatTaskImpactMetric } from "../utils/task-impact-metrics";
 import { incrementRendererPerfCounter } from "../utils/renderer-perf";
 import type { LivePlanItem, LivePlanModel } from "../utils/live-plan";
+import { useI18n } from "../i18n";
 
 export { TaskStatusPlanStepDescription };
 
@@ -59,7 +60,7 @@ function StatusIcon({ model }: { model: TaskStatusStripViewModel }) {
   if (model.state === "working") {
     return <Loader2 className="task-status-strip-icon spinning" aria-hidden="true" />;
   }
-  if (model.state === "completed") {
+  if (model.state === "completed" && model.tone === "success") {
     return <CheckCircle2 className="task-status-strip-icon" aria-hidden="true" />;
   }
   if (model.state === "paused") {
@@ -80,15 +81,16 @@ function shouldAnnounce(model: TaskStatusStripViewModel): boolean {
 
 /** Strip action that jumps to the right panel's Subagents section while that panel is closed. */
 export function SubAgentsStripButton({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       className="build-strip-preview"
       onClick={onOpen}
-      title="Show the sub agents in the side panel"
+      title={t("zl8.taskstatus.subAgentsTitle", "Show the sub agents in the side panel")}
     >
       <Bot size={12} aria-hidden="true" />
-      {count === 1 ? "Agent" : "Agents"}
+      {count === 1 ? t("zl8.taskstatus.agentOne", "Agent") : t("zl8.taskstatus.agentMany", "Agents")}
       <span className="build-strip-count">{count}</span>
     </button>
   );
@@ -111,6 +113,7 @@ export function TaskStatusStrip({
   onViewSubAgents,
   failureDiagnosis,
 }: TaskStatusStripProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const stripRef = useRef<HTMLButtonElement>(null);
@@ -118,7 +121,11 @@ export function TaskStatusStrip({
   const announcementSignature = `${model.state}:${model.activeStepId ?? "none"}:${model.primaryLabel}`;
   // Phase labels can change on every tool event. Keep the live region scoped to
   // step/state transitions and actionable blocking details.
-  const announcementDetail = model.failureLabel || model.blockingLabel || "";
+  const announcementDetail =
+    model.failureLabel ||
+    model.blockingLabel ||
+    (model.tone === "warning" ? model.phaseLabel : "") ||
+    "";
   const announceable = shouldAnnounce(model);
 
   useEffect(() => {
@@ -225,7 +232,7 @@ export function TaskStatusStrip({
           {/* The live plan above already lists the planner's steps. */}
           {model.planSteps.length > 0 && livePlan?.source !== "plan" && (
             <section className="task-status-drawer-section" aria-labelledby="task-status-plan">
-              <h3 id="task-status-plan">Plan</h3>
+              <h3 id="task-status-plan">{t("zl8.taskstatus.planHeading", "Plan")}</h3>
               <ol className="task-status-plan-list">
                 {model.planSteps.map((step, index) => {
                   const group = groupsByPlanStep.get(step.id);
@@ -255,7 +262,7 @@ export function TaskStatusStrip({
 
           {activityGroups.length > 0 && (
             <section className="task-status-drawer-section" aria-labelledby="task-status-activity">
-              <h3 id="task-status-activity">Latest activity</h3>
+              <h3 id="task-status-activity">{t("zl8.taskstatus.latestActivity", "Latest activity")}</h3>
               <button
                 type="button"
                 className="task-status-latest-activity"
@@ -269,7 +276,7 @@ export function TaskStatusStrip({
 
           {outcomeMetrics.length > 0 && (
             <section className="task-status-drawer-section" aria-labelledby="task-status-impact">
-              <h3 id="task-status-impact">Impact</h3>
+              <h3 id="task-status-impact">{t("zl8.taskstatus.impact", "Impact")}</h3>
               <div className="task-status-impact-grid">
                 {outcomeMetrics.map((metric) => (
                   <span key={metric.id}>{formatTaskImpactMetric(metric)}</span>
@@ -280,7 +287,7 @@ export function TaskStatusStrip({
 
           {!hideOutputs && model.outputs && model.outputs.outputCount > 0 && (
             <section className="task-status-drawer-section" aria-labelledby="task-status-outputs">
-              <h3 id="task-status-outputs">Outputs</h3>
+              <h3 id="task-status-outputs">{t("zl8.taskstatus.outputs", "Outputs")}</h3>
               <div className="task-status-output-list">
                 {(model.outputs.created.length > 0
                   ? model.outputs.created
@@ -324,9 +331,11 @@ export function TaskStatusStrip({
         {model.hasUnreadActivity && (model.newActivityCount ?? 0) > 0 && (
           <span
             className="task-status-strip-unread"
-            aria-label={`${model.newActivityCount} new activities`}
+            aria-label={t("zl8.taskstatus.newActivitiesAria", "{count} new activities", {
+              count: model.newActivityCount ?? 0,
+            })}
           >
-            {model.newActivityCount} new
+            {t("zl8.taskstatus.newBadge", "{count} new", { count: model.newActivityCount ?? 0 })}
           </span>
         )}
         {model.compactMetricSlots.map((slot, index) => (

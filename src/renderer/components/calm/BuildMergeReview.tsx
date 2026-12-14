@@ -1,3 +1,5 @@
+import { classifyRunOutcome } from "../../../shared/run-outcome";
+import { describeOutcomeFollowUp } from "../../../shared/run-outcome-presentation";
 import { useCallback, useEffect, useState } from "react";
 import type { MergeReview, MergeReviewGroup, MergeReviewTask } from "../../../shared/types";
 import { useI18n } from "../../i18n";
@@ -48,7 +50,7 @@ export function BuildMergeReview({
     taskId;
 
   const merge = async (task: MergeReviewTask) => {
-    if (busy) return;
+    if (busy || !classifyRunOutcome(task).canAdvance) return;
     setBusy(task.taskId);
     setMessage(null);
     try {
@@ -138,18 +140,18 @@ export function BuildMergeReview({
                       : task.title}
                   </button>
                   <span className="calm-build-review-meta">
-                    {t(
-                      "build.merge.meta",
-                      "{branch} · {status} · +{additions} −{deletions} in {files} {plural}",
-                      {
-                        branch: task.branch,
-                        status: task.status,
-                        additions: task.diff.additions,
-                        deletions: task.diff.deletions,
-                        files: task.diff.files,
-                        plural: task.diff.files === 1 ? "file" : "files",
-                      },
-                    )}
+                     {t(
+                       "build.merge.meta",
+                       "{branch} · {status} · +{additions} −{deletions} in {files} {plural}",
+                       {
+                         branch: task.branch,
+                         status: classifyRunOutcome(task).label,
+                         additions: task.diff.additions,
+                         deletions: task.diff.deletions,
+                         files: task.diff.files,
+                         plural: task.diff.files === 1 ? "file" : "files",
+                       },
+                     )}
                   </span>
                   <span
                     className={`calm-build-review-check ${
@@ -166,11 +168,12 @@ export function BuildMergeReview({
                   <button
                     type="button"
                     className="calm-build-review-action"
-                    disabled={Boolean(busy) || task.status !== "completed"}
+                    disabled={Boolean(busy) || !classifyRunOutcome(task).canAdvance}
                     title={
-                      task.status === "completed"
-                        ? t("build.merge.hintMerge", "Merge into the base branch")
-                        : t("build.merge.hintRunning", "Still running")
+                       classifyRunOutcome(task).canAdvance
+                         ? t("build.merge.hintMerge", "Merge into the base branch")
+                         : describeOutcomeFollowUp(task, classifyRunOutcome(task)) ||
+                           t("build.merge.hintWaiting", "Waiting for a verified build")
                     }
                     onClick={() => void merge(task)}
                   >

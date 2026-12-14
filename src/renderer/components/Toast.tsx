@@ -1,4 +1,5 @@
 import { ToastNotification } from "../../shared/types";
+import { tr } from "../i18n";
 
 interface ToastContainerProps {
   toasts: ToastNotification[];
@@ -64,8 +65,8 @@ function renderToast(
           e.stopPropagation();
           onDismiss(toast.id);
         }}
-        title="Dismiss"
-        aria-label="Dismiss notification"
+        title={tr("zl8.toast.dismiss", "Dismiss")}
+        aria-label={tr("zl8.toast.dismissAria", "Dismiss notification")}
       >
         <svg
           width="14"

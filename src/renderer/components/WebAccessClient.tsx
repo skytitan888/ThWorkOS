@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useI18n } from "../i18n";
 
 interface WebWorkspace {
   id: string;
@@ -51,6 +52,7 @@ function formatDate(ts?: number): string {
 }
 
 export function WebAccessClient() {
+  const { t } = useI18n();
   const initialToken = useMemo(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -186,9 +188,9 @@ export function WebAccessClient() {
       }}
     >
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <h1 style={{ marginBottom: 6, fontSize: 22 }}>CoWork OS Web Access</h1>
+        <h1 style={{ marginBottom: 6, fontSize: 22 }}>{t("zl6.webAccessClient.title", "CoWork OS Web Access")}</h1>
         <p style={{ margin: 0, color: "#9ca3af", fontSize: 13 }}>
-          Browser client for the Web Access REST API.
+          {t("zl6.webAccessClient.subtitle", "Browser client for the Web Access REST API.")}
         </p>
 
         <div
@@ -203,13 +205,13 @@ export function WebAccessClient() {
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "end" }}>
             <div style={{ minWidth: 260, flex: "1 1 260px" }}>
               <label style={{ fontSize: 12, color: "#9ca3af", display: "block", marginBottom: 6 }}>
-                Access Token
+                {t("zl6.webAccessClient.accessToken", "Access Token")}
               </label>
               <input
                 type="password"
                 value={token}
                 onChange={(event) => setToken(event.target.value)}
-                placeholder="Paste Access Token from Settings"
+                placeholder={t("zl6.webAccessClient.pasteToken", "Paste Access Token from Settings")}
                 style={{
                   width: "100%",
                   padding: "10px 12px",
@@ -233,7 +235,7 @@ export function WebAccessClient() {
                 cursor: "pointer",
               }}
             >
-              Connect
+              {t("zl6.webAccessClient.connect", "Connect")}
             </button>
             <button
               type="button"
@@ -248,19 +250,19 @@ export function WebAccessClient() {
                 cursor: "pointer",
               }}
             >
-              Refresh
+              {t("zl6.webAccessClient.refresh", "Refresh")}
             </button>
           </div>
           <div style={{ marginTop: 10, fontSize: 12, color: "#9ca3af" }}>
-            Health:{" "}
+            {t("zl6.webAccessClient.health", "Health")}:{" "}
             <strong
               style={{
                 color: healthOk === true ? "#34d399" : healthOk === false ? "#f87171" : "#fbbf24",
               }}
             >
-              {healthOk === null ? "checking..." : healthOk ? "ok" : "down"}
+              {healthOk === null ? t("zl6.webAccessClient.checking", "checking...") : healthOk ? t("zl6.webAccessClient.ok", "ok") : t("zl6.webAccessClient.down", "down")}
             </strong>{" "}
-            | Status: <strong style={{ color: "#e5e7eb" }}>{statusMessage}</strong>
+            | {t("zl6.webAccessClient.status", "Status")}: <strong style={{ color: "#e5e7eb" }}>{statusMessage}</strong>
           </div>
         </div>
 
@@ -274,10 +276,10 @@ export function WebAccessClient() {
             }}
           >
             <h2 style={{ marginTop: 0, marginBottom: 10, fontSize: 14, color: "#9ca3af" }}>
-              Create Task
+              {t("zl6.webAccessClient.createTask", "Create Task")}
             </h2>
             <label style={{ fontSize: 12, color: "#9ca3af", display: "block", marginBottom: 6 }}>
-              Workspace
+              {t("zl6.webAccessClient.workspace", "Workspace")}
             </label>
             <select
               value={selectedWorkspaceId}
@@ -291,7 +293,7 @@ export function WebAccessClient() {
                 color: "#e5e7eb",
               }}
             >
-              <option value="">Default workspace</option>
+              <option value="">{t("zl6.webAccessClient.defaultWorkspace", "Default workspace")}</option>
               {workspaces.map((workspace) => (
                 <option key={workspace.id} value={workspace.id}>
                   {workspace.name}
@@ -308,7 +310,7 @@ export function WebAccessClient() {
                 marginBottom: 6,
               }}
             >
-              Title
+              {t("zl6.webAccessClient.titleLabel", "Title")}
             </label>
             <input
               value={title}
@@ -332,12 +334,12 @@ export function WebAccessClient() {
                 marginBottom: 6,
               }}
             >
-              Prompt
+              {t("zl6.webAccessClient.prompt", "Prompt")}
             </label>
             <textarea
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
-              placeholder="What should the agent do?"
+              placeholder={t("zl6.webAccessClient.agentPrompt", "What should the agent do?")}
               style={{
                 width: "100%",
                 minHeight: 120,
@@ -362,7 +364,7 @@ export function WebAccessClient() {
                 cursor: "pointer",
               }}
             >
-              Create Task
+              {t("zl6.webAccessClient.createTaskBtn", "Create Task")}
             </button>
           </div>
 
@@ -375,10 +377,10 @@ export function WebAccessClient() {
             }}
           >
             <h2 style={{ marginTop: 0, marginBottom: 10, fontSize: 14, color: "#9ca3af" }}>
-              Task Control
+              {t("zl6.webAccessClient.taskControl", "Task Control")}
             </h2>
             <label style={{ fontSize: 12, color: "#9ca3af", display: "block", marginBottom: 6 }}>
-              Task
+              {t("zl6.webAccessClient.task", "Task")}
             </label>
             <select
               value={selectedTaskId}
@@ -392,7 +394,7 @@ export function WebAccessClient() {
                 color: "#e5e7eb",
               }}
             >
-              <option value="">Select task</option>
+              <option value="">{t("zl6.webAccessClient.selectTask", "Select task")}</option>
               {tasks.map((task) => (
                 <option key={task.id} value={task.id}>
                   {(task.title || "Untitled").slice(0, 40)} [{task.status || "unknown"}]
@@ -414,7 +416,7 @@ export function WebAccessClient() {
                 cursor: "pointer",
               }}
             >
-              Load Events
+              {t("zl6.webAccessClient.loadEvents", "Load Events")}
             </button>
 
             <label
@@ -426,12 +428,12 @@ export function WebAccessClient() {
                 marginBottom: 6,
               }}
             >
-              Follow-up Message
+              {t("zl6.webAccessClient.followUp", "Follow-up Message")}
             </label>
             <textarea
               value={followupMessage}
               onChange={(event) => setFollowupMessage(event.target.value)}
-              placeholder="Send message to selected task"
+              placeholder={t("zl6.webAccessClient.sendMsgPlaceholder", "Send message to selected task")}
               style={{
                 width: "100%",
                 minHeight: 90,
@@ -456,7 +458,7 @@ export function WebAccessClient() {
                 cursor: "pointer",
               }}
             >
-              Send Message
+              {t("zl6.webAccessClient.sendMessage", "Send Message")}
             </button>
           </div>
         </div>
@@ -471,11 +473,11 @@ export function WebAccessClient() {
           }}
         >
           <h2 style={{ marginTop: 0, marginBottom: 10, fontSize: 14, color: "#9ca3af" }}>
-            Tasks ({tasks.length})
+            {t("zl6.webAccessClient.tasks", "Tasks")} ({tasks.length})
           </h2>
           <div style={{ maxHeight: 260, overflow: "auto", fontSize: 13 }}>
             {tasks.length === 0 ? (
-              <div style={{ color: "#9ca3af" }}>No tasks yet.</div>
+              <div style={{ color: "#9ca3af" }}>{t("zl6.webAccessClient.noTasks", "No tasks yet.")}</div>
             ) : (
               tasks.map((task) => (
                 <div
@@ -511,7 +513,7 @@ export function WebAccessClient() {
           }}
         >
           <h2 style={{ marginTop: 0, marginBottom: 10, fontSize: 14, color: "#9ca3af" }}>
-            Task Events ({taskEvents.length})
+            {t("zl6.webAccessClient.taskEvents", "Task Events")} ({taskEvents.length})
           </h2>
           <pre
             style={{

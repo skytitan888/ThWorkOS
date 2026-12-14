@@ -12,6 +12,7 @@ import {
   type RefObject,
 } from "react";
 import { GripHorizontal, PanelRight, PictureInPicture2 } from "lucide-react";
+import { useI18n } from "../../i18n";
 import type { RightPanelMode } from "../../../shared/types";
 import { usePositionUpdates } from "../../hooks/usePositionUpdates";
 import { getFloatingPosition } from "../../utils/floating-position";
@@ -101,6 +102,7 @@ export function RightPanelFrame({
   onClose,
   children,
 }: RightPanelFrameProps) {
+  const { t } = useI18n();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const floating = mode === "floating";
   const [anchoredPosition, setAnchoredPosition] = useState<Point | null>(null);
@@ -310,7 +312,9 @@ export function RightPanelFrame({
       <div
         className="right-panel-frame-header"
         onPointerDown={handleGripPointerDown}
-        title={floating ? "Drag to the right edge to dock" : "Drag left to float"}
+        title={floating
+          ? t("zl8.rightpanelframe.dragDock", "Drag to the right edge to dock")
+          : t("zl8.rightpanelframe.dragFloat", "Drag left to float")}
       >
         <span className="right-panel-frame-grip" aria-hidden="true">
           <GripHorizontal size={14} />
@@ -320,8 +324,15 @@ export function RightPanelFrame({
           <button
             type="button"
             className="right-panel-frame-icon-btn"
-            aria-label="Dock panel"
-            title={canDock ? "Dock panel" : "Not enough room to dock beside the open file"}
+            aria-label={t("zl8.rightpanelframe.dockAria", "Dock panel")}
+            title={
+              canDock
+                ? t("zl8.rightpanelframe.dock", "Dock panel")
+                : t(
+                    "zl8.rightpanelframe.noRoom",
+                    "Not enough room to dock beside the open file",
+                  )
+            }
             disabled={!canDock}
             onClick={() => onModeChange("docked")}
           >
@@ -331,8 +342,8 @@ export function RightPanelFrame({
           <button
             type="button"
             className="right-panel-frame-icon-btn"
-            aria-label="Float panel"
-            title="Float panel"
+            aria-label={t("zl8.rightpanelframe.floatAria", "Float panel")}
+            title={t("zl8.rightpanelframe.float", "Float panel")}
             onClick={() => onModeChange("floating")}
           >
             <PictureInPicture2 size={14} />
@@ -342,7 +353,7 @@ export function RightPanelFrame({
     ),
     // No close button: it would sit where "Float panel" just was, so a double click would
     // float and then close. The title-bar button and Escape close a floating panel.
-    [canDock, floating, handleGripPointerDown, onModeChange],
+    [canDock, floating, handleGripPointerDown, onModeChange, t],
   );
 
   const position = droppedPosition ?? anchoredPosition;

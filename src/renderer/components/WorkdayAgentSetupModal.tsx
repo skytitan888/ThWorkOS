@@ -30,6 +30,7 @@ import {
   type NewSkillForm,
   type WorkdayAdminDisplay,
 } from "./workday-agent-setup-model";
+import { useI18n } from "../i18n";
 
 interface Props {
   serverId: string;
@@ -58,6 +59,7 @@ export function WorkdayAgentSetupModal({
   onConnectionSaved,
   onSignInServer,
 }: Props) {
+  const { t } = useI18n();
   const initial = adminFormFromServer(admin);
   const [form, setForm] = useState(initial.form);
   const [storedSecret, setStoredSecret] = useState(initial.storedSecret);
@@ -103,7 +105,7 @@ export function WorkdayAgentSetupModal({
         selectAgent(first ? String(listed.agents.indexOf(first)) : NEW_AGENT, listed.agents);
       }
     } catch (failure: Any) {
-      if (!options.quiet) setError(failure.message || "Could not list Workday agents");
+      if (!options.quiet) setError(failure.message || t("zl5.workday.errList", "Could not list Workday agents"));
     } finally {
       setBusy(null);
     }
@@ -134,7 +136,7 @@ export function WorkdayAgentSetupModal({
       onConnectionSaved();
       return true;
     } catch (failure: Any) {
-      setError(failure.message || "Could not save the admin connection");
+      setError(failure.message || t("zl5.workday.errSaveConn", "Could not save the admin connection"));
       return false;
     } finally {
       setBusy(null);
@@ -153,7 +155,7 @@ export function WorkdayAgentSetupModal({
         return;
       }
     } catch (failure: Any) {
-      setError(failure.message || "Admin sign-in failed");
+      setError(failure.message || t("zl5.workday.errSignIn", "Admin sign-in failed"));
     } finally {
       setBusy((current) => (current === "sign-in" ? null : current));
     }
@@ -179,7 +181,7 @@ export function WorkdayAgentSetupModal({
       });
       setResults(found.resources);
     } catch (failure: Any) {
-      setError(failure.message || "Search failed");
+      setError(failure.message || t("zl5.workday.errSearch", "Search failed"));
     } finally {
       setSearching(false);
     }
@@ -216,7 +218,7 @@ export function WorkdayAgentSetupModal({
         await loadAgents({ keep: agentRequest(draft) });
       }
     } catch (failure: Any) {
-      setError(failure.message || "Could not save the agent");
+      setError(failure.message || t("zl5.workday.errSaveAgent", "Could not save the agent"));
     } finally {
       setBusy((current) => (current === "save" ? null : current));
     }
@@ -231,13 +233,13 @@ export function WorkdayAgentSetupModal({
     <div className="mcp-modal-overlay" onClick={onClose}>
       <ModalDialog
         onClose={onClose}
-        aria-label="Workday agent setup"
+        aria-label={t("zl5.workday.dialogAria", "Workday agent setup")}
         className="mcp-modal workday-agent-modal"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mcp-modal-header">
-          <h3>Agent setup · {serverName}</h3>
-          <button className="mcp-modal-close" onClick={onClose} aria-label="Close">
+          <h3>{t("zl5.workday.title", "Agent setup · {name}", { name: serverName })}</h3>
+          <button className="mcp-modal-close" onClick={onClose} aria-label={t("zl5.workday.closeWord", "Close")}>
             <svg
               width="20"
               height="20"
@@ -252,9 +254,9 @@ export function WorkdayAgentSetupModal({
         </div>
         <div className="mcp-modal-content">
           <p className="settings-hint">
-            Register or update the Workday external agent this server signs in as
-            {tenant ? ` in tenant ${tenant}` : ""}. Sign in with a Workday admin API client (
-            <strong>Register API Client</strong>, Agent System of Record scope).
+            {t("zl5.workday.introA", "Register or update the Workday external agent this server signs in as")}
+            {tenant ? t("zl5.workday.introTenant", " in tenant {tenant}", { tenant }) : ""}{t("zl5.workday.introB", ". Sign in with a Workday admin API client (")}
+            <strong>{t("zl5.workday.registerApiClient", "Register API Client")}</strong>{t("zl5.workday.introC", ", Agent System of Record scope).")}
           </p>
 
           {error && (
@@ -263,16 +265,16 @@ export function WorkdayAgentSetupModal({
                 <AlertTriangle size={14} strokeWidth={2} />
               </span>
               {error}
-              <button className="mcp-error-dismiss" onClick={() => setError(null)} title="Dismiss">
+              <button className="mcp-error-dismiss" onClick={() => setError(null)} title={t("zl5.workday.dismiss", "Dismiss")}>
                 ×
               </button>
             </div>
           )}
 
           <section className="workday-agent-section">
-            <h4>Admin connection{signedIn ? " · signed in" : ""}</h4>
+            <h4>{t("zl5.workday.adminConnection", "Admin connection")}{signedIn ? t("zl5.workday.signedInSuffix", " · signed in") : ""}</h4>
             <div className="settings-field">
-              <label htmlFor="workday-admin-tenant-host">Tenant host</label>
+              <label htmlFor="workday-admin-tenant-host">{t("zl5.workday.lblTenantHost", "Tenant host")}</label>
               <input
                 id="workday-admin-tenant-host"
                 type="text"
@@ -283,7 +285,7 @@ export function WorkdayAgentSetupModal({
               />
             </div>
             <div className="settings-field">
-              <label htmlFor="workday-admin-services-host">Services host</label>
+              <label htmlFor="workday-admin-services-host">{t("zl5.workday.lblServicesHost", "Services host")}</label>
               <input
                 id="workday-admin-services-host"
                 type="text"
@@ -293,11 +295,11 @@ export function WorkdayAgentSetupModal({
                 onChange={(e) => setForm(withServicesHost(form, e.target.value))}
               />
               <p className="settings-hint">
-                Derived from the tenant host; change it only if your tenant uses another one.
+                {t("zl5.workday.servicesHint", "Derived from the tenant host; change it only if your tenant uses another one.")}
               </p>
             </div>
             <div className="settings-field">
-              <label htmlFor="workday-admin-client-id">Admin client ID</label>
+              <label htmlFor="workday-admin-client-id">{t("zl5.workday.lblClientId", "Admin client ID")}</label>
               <input
                 id="workday-admin-client-id"
                 type="text"
@@ -307,21 +309,21 @@ export function WorkdayAgentSetupModal({
               />
             </div>
             <div className="settings-field">
-              <label htmlFor="workday-admin-client-secret">Admin client secret</label>
+              <label htmlFor="workday-admin-client-secret">{t("zl5.workday.lblClientSecret", "Admin client secret")}</label>
               <input
                 id="workday-admin-client-secret"
                 type="password"
                 className="settings-input"
                 autoComplete="off"
-                placeholder={storedSecret ? "Saved secret" : undefined}
+                placeholder={storedSecret ? t("zl5.workday.savedSecret", "Saved secret") : undefined}
                 value={form.clientSecret}
                 onChange={(e) => setForm({ ...form, clientSecret: e.target.value })}
               />
               <p className="settings-hint">
                 {storedSecret
-                  ? "Leave blank to keep the saved secret. Stored encrypted on this device."
-                  : "Stored encrypted on this device."}{" "}
-                Register https://127.0.0.1:18768/oauth/callback as the client's redirect URI.
+                  ? t("zl5.workday.secretKeep", "Leave blank to keep the saved secret. Stored encrypted on this device.")
+                  : t("zl5.workday.secretStored", "Stored encrypted on this device.")}{" "}
+                {t("zl5.workday.redirectUriHint", "Register https://127.0.0.1:18768/oauth/callback as the client's redirect URI.")}
               </p>
             </div>
             <div className="settings-field">
@@ -331,7 +333,7 @@ export function WorkdayAgentSetupModal({
                   checked={form.usePkce}
                   onChange={(e) => setForm({ ...form, usePkce: e.target.checked })}
                 />
-                <span>Use PKCE (only if the admin client has PKCE enabled)</span>
+                <span>{t("zl5.workday.pkce", "Use PKCE (only if the admin client has PKCE enabled)")}</span>
               </label>
             </div>
             <div className="mcp-form-actions">
@@ -340,21 +342,21 @@ export function WorkdayAgentSetupModal({
                 disabled={!adminFormReady(form, storedSecret) || busy !== null}
                 onClick={() => void saveConnection()}
               >
-                Save
+                {t("zl5.workday.saveWord", "Save")}
               </button>
               <button
                 className="button-small button-primary"
                 disabled={!adminFormReady(form, storedSecret) || busy !== null}
                 onClick={() => void signIn()}
               >
-                {busy === "sign-in" ? "Signing in..." : signedIn ? "Sign in again" : "Sign in"}
+                {busy === "sign-in" ? t("zl5.workday.signingIn", "Signing in...") : signedIn ? t("zl5.workday.signInAgain", "Sign in again") : t("zl5.workday.signIn", "Sign in")}
               </button>
               {busy === "sign-in" && (
                 <button
                   className="button-small button-secondary"
                   onClick={() => void cancelSignIn()}
                 >
-                  Cancel
+                  {t("zl5.workday.cancelWord", "Cancel")}
                 </button>
               )}
             </div>
@@ -363,9 +365,9 @@ export function WorkdayAgentSetupModal({
           {signedIn && draft && (
             <>
               <section className="workday-agent-section">
-                <h4>Agent</h4>
+                <h4>{t("zl5.workday.agentWord", "Agent")}</h4>
                 <div className="settings-field">
-                  <label htmlFor="workday-agent-select">Agent definition</label>
+                  <label htmlFor="workday-agent-select">{t("zl5.workday.lblAgentDef", "Agent definition")}</label>
                   <select
                     id="workday-agent-select"
                     className="settings-select"
@@ -377,12 +379,12 @@ export function WorkdayAgentSetupModal({
                         {agent.name} {agent.version}
                       </option>
                     ))}
-                    <option value={NEW_AGENT}>New agent</option>
+                    <option value={NEW_AGENT}>{t("zl5.workday.newAgent", "New agent")}</option>
                   </select>
                 </div>
                 <div className="workday-agent-grid">
                   <div className="settings-field">
-                    <label htmlFor="workday-agent-name">Name</label>
+                    <label htmlFor="workday-agent-name">{t("zl5.workday.lblName", "Name")}</label>
                     <input
                       id="workday-agent-name"
                       type="text"
@@ -393,7 +395,7 @@ export function WorkdayAgentSetupModal({
                     />
                   </div>
                   <div className="settings-field">
-                    <label htmlFor="workday-agent-version">Version</label>
+                    <label htmlFor="workday-agent-version">{t("zl5.workday.lblVersion", "Version")}</label>
                     <input
                       id="workday-agent-version"
                       type="text"
@@ -404,7 +406,7 @@ export function WorkdayAgentSetupModal({
                   </div>
                 </div>
                 <div className="settings-field">
-                  <label htmlFor="workday-agent-description">Description</label>
+                  <label htmlFor="workday-agent-description">{t("zl5.workday.lblDesc", "Description")}</label>
                   <textarea
                     id="workday-agent-description"
                     className="settings-input workday-agent-textarea"
@@ -413,18 +415,17 @@ export function WorkdayAgentSetupModal({
                     onChange={(e) => updateDraft({ ...draft, description: e.target.value })}
                   />
                   <p className="settings-hint">
-                    Workday keys a definition by name and version: saving the same name and version
-                    updates it.
+                    {t("zl5.workday.versionKeyHint", "Workday keys a definition by name and version: saving the same name and version updates it.")}
                   </p>
                 </div>
               </section>
 
               <section className="workday-agent-section">
                 <h4>
-                  Skills and tools · {toolCount(draft)} tool{toolCount(draft) === 1 ? "" : "s"}
+                  {t("zl5.workday.skillsTools", "Skills and tools · {count} {plural}", { count: toolCount(draft), plural: toolCount(draft) === 1 ? "" : "s" })}
                 </h4>
                 {draft.skills.length === 0 && (
-                  <p className="settings-hint">No skills yet. Add one below, then add tools.</p>
+                  <p className="settings-hint">{t("zl5.workday.noSkills", "No skills yet. Add one below, then add tools.")}</p>
                 )}
                 <div className="mcp-tools-list">
                   {draft.skills.map((skill) => (
@@ -437,7 +438,7 @@ export function WorkdayAgentSetupModal({
                         <div className="workday-agent-row-actions">
                           <select
                             className="settings-select"
-                            aria-label={`Execution mode for ${skill.name}`}
+                            aria-label={t("zl5.workday.execModeAria", "Execution mode for {name}", { name: skill.name })}
                             value={skill.executionMode}
                             onChange={(e) =>
                               updateDraft(
@@ -449,14 +450,14 @@ export function WorkdayAgentSetupModal({
                               )
                             }
                           >
-                            <option value="Delegate">Delegate</option>
-                            <option value="Ambient">Ambient</option>
+                            <option value="Delegate">{t("zl5.workday.optDelegate", "Delegate")}</option>
+                            <option value="Ambient">{t("zl5.workday.optAmbient", "Ambient")}</option>
                           </select>
                           <button
                             className="button-small button-secondary"
                             onClick={() => updateDraft(removeSkill(draft, skill.id))}
                           >
-                            Remove
+                          {t("zl5.workday.removeWord", "Remove")}
                           </button>
                         </div>
                       </div>
@@ -464,7 +465,7 @@ export function WorkdayAgentSetupModal({
                         <div className="mcp-tool-description">{skill.description}</div>
                       )}
                       {skill.tools.length === 0 ? (
-                        <p className="settings-hint">No tools in this skill.</p>
+                        <p className="settings-hint">{t("zl5.workday.noToolsInSkill", "No tools in this skill.")}</p>
                       ) : (
                         <ul className="workday-agent-tools">
                           {skill.tools.map((tool) => (
@@ -490,7 +491,7 @@ export function WorkdayAgentSetupModal({
                 <div className="workday-agent-subsection">
                   <div className="workday-agent-grid">
                     <div className="settings-field">
-                      <label htmlFor="workday-skill-name">New skill name</label>
+                      <label htmlFor="workday-skill-name">{t("zl5.workday.lblNewSkillName", "New skill name")}</label>
                       <input
                         id="workday-skill-name"
                         type="text"
@@ -510,7 +511,7 @@ export function WorkdayAgentSetupModal({
                       />
                     </div>
                     <div className="settings-field">
-                      <label htmlFor="workday-skill-id">Skill ID</label>
+                      <label htmlFor="workday-skill-id">{t("zl5.workday.lblSkillId", "Skill ID")}</label>
                       <input
                         id="workday-skill-id"
                         type="text"
@@ -523,7 +524,7 @@ export function WorkdayAgentSetupModal({
                   </div>
                   <div className="workday-agent-grid">
                     <div className="settings-field">
-                      <label htmlFor="workday-skill-description">Description</label>
+                      <label htmlFor="workday-skill-description">{t("zl5.workday.lblDesc", "Description")}</label>
                       <input
                         id="workday-skill-description"
                         type="text"
@@ -533,7 +534,7 @@ export function WorkdayAgentSetupModal({
                       />
                     </div>
                     <div className="settings-field">
-                      <label htmlFor="workday-skill-mode">Execution mode</label>
+                      <label htmlFor="workday-skill-mode">{t("zl5.workday.lblExecMode", "Execution mode")}</label>
                       <select
                         id="workday-skill-mode"
                         className="settings-select"
@@ -545,28 +546,28 @@ export function WorkdayAgentSetupModal({
                           })
                         }
                       >
-                        <option value="Delegate">Delegate</option>
-                        <option value="Ambient">Ambient</option>
+                        <option value="Delegate">{t("zl5.workday.optDelegate", "Delegate")}</option>
+                        <option value="Ambient">{t("zl5.workday.optAmbient", "Ambient")}</option>
                       </select>
                     </div>
                   </div>
                   {skillError && <p className="settings-hint warning">{skillError}</p>}
                   <div className="mcp-form-actions">
                     <button className="button-small button-secondary" onClick={handleAddSkill}>
-                      Add skill
+                      {t("zl5.workday.addSkill", "Add skill")}
                     </button>
                   </div>
                 </div>
               </section>
 
               <section className="workday-agent-section">
-                <h4>Tool catalog</h4>
+                <h4>{t("zl5.workday.toolCatalog", "Tool catalog")}</h4>
                 <div className="workday-agent-search">
                   <input
                     type="text"
                     className="settings-input"
-                    aria-label="Search Workday tools"
-                    placeholder="Search tools, e.g. absence"
+                    aria-label={t("zl5.workday.searchAria", "Search Workday tools")}
+                    placeholder={t("zl5.workday.searchPh", "Search tools, e.g. absence")}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onKeyDown={(e) => {
@@ -578,7 +579,7 @@ export function WorkdayAgentSetupModal({
                     disabled={!query.trim() || searching}
                     onClick={() => void search()}
                   >
-                    {searching ? "Searching..." : "Search"}
+                    {searching ? t("zl5.workday.searching", "Searching...") : t("zl5.workday.searchWord", "Search")}
                   </button>
                 </div>
                 <div className="settings-field">
@@ -588,12 +589,12 @@ export function WorkdayAgentSetupModal({
                       checked={includeOperations}
                       onChange={(e) => setIncludeOperations(e.target.checked)}
                     />
-                    <span>Include SOAP and REST operations</span>
+                    <span>{t("zl5.workday.includeOps", "Include SOAP and REST operations")}</span>
                   </label>
                 </div>
                 {draft.skills.length > 0 && (
                   <div className="settings-field">
-                    <label htmlFor="workday-target-skill">Add tools to</label>
+                    <label htmlFor="workday-target-skill">{t("zl5.workday.addTo", "Add tools to")}</label>
                     <select
                       id="workday-target-skill"
                       className="settings-select"
@@ -609,7 +610,7 @@ export function WorkdayAgentSetupModal({
                   </div>
                 )}
                 {results && results.length === 0 && (
-                  <p className="settings-hint">No matching tools.</p>
+                  <p className="settings-hint">{t("zl5.workday.noMatches", "No matching tools.")}</p>
                 )}
                 {results && results.length > 0 && (
                   <ul className="workday-agent-tools workday-agent-results">
@@ -636,11 +637,11 @@ export function WorkdayAgentSetupModal({
                             title={
                               isAddableResource(resource)
                                 ? undefined
-                                : "This operation's name cannot be used as a tool name"
+                                : t("zl5.workday.opNameHint", "This operation's name cannot be used as a tool name")
                             }
                             onClick={() => updateDraft(addTool(draft, targetSkill, resource))}
                           >
-                            {added ? "Added" : "Add"}
+                            {added ? t("zl5.workday.addedWord", "Added") : t("zl5.workday.addWord", "Add")}
                           </button>
                         </li>
                       );
@@ -654,15 +655,14 @@ export function WorkdayAgentSetupModal({
 
               {approvalTools.length > 0 && (
                 <p className="settings-hint">
-                  ThWork asks for approval before running tools that change Workday data:{" "}
-                  {approvalTools.map((tool) => tool.toolName).join(", ")}.
+                  {t("zl5.workday.approvalHint", "ThWork asks for approval before running tools that change Workday data: {tools}.", { tools: approvalTools.map((tool) => tool.toolName).join(", ") })}
                 </p>
               )}
               {problems.length > 0 && <p className="settings-hint warning">{problems[0]}</p>}
 
               {saveResult?.status === "missing_tools" && (
                 <div className="settings-hint warning">
-                  Nothing was saved. These tools were not found in the tenant&apos;s catalog:
+                  {t("zl5.workday.missingTools", "Nothing was saved. These tools were not found in the tenant's catalog:")}
                   <ul className="workday-agent-missing">
                     {missingToolLines(saveResult).map((line) => (
                       <li key={line}>{line}</li>
@@ -673,16 +673,15 @@ export function WorkdayAgentSetupModal({
               {saveResult?.status === "saved" && (
                 <div className="workday-agent-saved">
                   <p>
-                    Saved {saveResult.name}
-                    {saveResult.id ? ` (Workday ID ${saveResult.id})` : ""} with{" "}
-                    {saveResult.toolCount} tool{saveResult.toolCount === 1 ? "" : "s"}.
+                    {t("zl5.workday.savedName", "Saved {name}", { name: saveResult.name })}
+                    {saveResult.id ? t("zl5.workday.savedId", " (Workday ID {id})", { id: saveResult.id }) : ""}
+                    {t("zl5.workday.savedTools", " with {count} {plural}.", { count: saveResult.toolCount, plural: saveResult.toolCount === 1 ? "" : "s" })}
                   </p>
                   <p className="settings-hint">
-                    Sign in again on the Workday server to use the new tools: its token carries the
-                    tools granted when it was issued.
+                    {t("zl5.workday.signInAgainHint", "Sign in again on the Workday server to use the new tools: its token carries the tools granted when it was issued.")}
                   </p>
                   <button className="button-small button-primary" onClick={onSignInServer}>
-                    Sign in to {serverName}
+                    {t("zl5.workday.signInTo", "Sign in to {name}", { name: serverName })}
                   </button>
                 </div>
               )}
@@ -696,12 +695,12 @@ export function WorkdayAgentSetupModal({
                   disabled={problems.length > 0 || busy !== null}
                   onClick={() => void save()}
                 >
-                  {busy === "save" ? "Saving..." : "Save agent"}
+                  {busy === "save" ? t("zl5.workday.saving", "Saving...") : t("zl5.workday.saveAgentBtn", "Save agent")}
                 </button>
               </div>
             </>
           )}
-          {!signedIn && busy === "list" && <p className="settings-hint">Checking sign-in...</p>}
+          {!signedIn && busy === "list" && <p className="settings-hint">{t("zl5.workday.checkingSignIn", "Checking sign-in...")}</p>}
         </div>
       </ModalDialog>
     </div>

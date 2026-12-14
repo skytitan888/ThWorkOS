@@ -9,7 +9,7 @@ import type {
   ChronicleCaptureStatus,
   ChronicleSettings,
 } from "../../shared/types";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 const INTERVAL_OPTIONS = [10, 15, 30, 60];
 const RETENTION_OPTIONS = [5, 10, 15, 30];
@@ -32,13 +32,13 @@ const DEFAULT_SETTINGS: ChronicleSettings = {
 function formatScreenStatus(status: ChronicleCaptureStatus["screenCaptureStatus"]): string {
   switch (status) {
     case "granted":
-      return "Granted";
+      return tr("zl9.chronicle.statusGranted", "Granted");
     case "denied":
-      return "Denied";
+      return tr("zl9.chronicle.statusDenied", "Denied");
     case "not-determined":
-      return "Not determined";
+      return tr("zl9.chronicle.statusNotDetermined", "Not determined");
     default:
-      return "Unknown";
+      return tr("zl9.chronicle.statusUnknown", "Unknown");
   }
 }
 
@@ -50,12 +50,12 @@ function formatBytes(bytes: number): string {
 }
 
 function formatTimestamp(timestamp?: number | null): string {
-  if (!timestamp) return "Never";
+  if (!timestamp) return tr("zl9.chronicle.never", "Never");
   return new Date(timestamp).toLocaleString();
 }
 
 function captureScopeLabel(scope: ChronicleCaptureScope): string {
-  return scope === "all_displays" ? "All displays" : "Frontmost display";
+  return scope === "all_displays" ? tr("zl9.chronicle.scopeAll", "All displays") : tr("zl9.chronicle.scopeFrontmost", "Frontmost display");
 }
 
 /** Turning Chronicle on for the first time waits for the user's consent. */
@@ -81,7 +81,7 @@ export function ChronicleSettingsCard() {
       <DesktopOnlyCard
         icon={<History size={18} strokeWidth={1.5} />}
         title="Chronicle"
-        description="Chronicle captures recent screen context on the desktop running CoWork. Configure it in the desktop app."
+        description={tr("zl9.chronicle.desktopCardDesc", "Chronicle captures recent screen context on the desktop running CoWork. Configure it in the desktop app.")}
       />
     );
   }
@@ -109,7 +109,7 @@ function ChronicleSettingsPanel() {
       setSettings(loadedSettings);
       setStatus(loadedStatus);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load Chronicle settings");
+      setError(e instanceof Error ? e.message : tr("zl9.chronicle.loadFailed", "Failed to load Chronicle settings"));
     } finally {
       setLoading(false);
     }
@@ -128,7 +128,7 @@ function ChronicleSettingsPanel() {
       setSettings(result.settings);
       setStatus(await window.electronAPI.getChronicleStatus());
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to save Chronicle settings");
+      setError(e instanceof Error ? e.message : tr("zl9.chronicle.saveFailed", "Failed to save Chronicle settings"));
     } finally {
       setSaving(false);
     }
@@ -177,13 +177,13 @@ function ChronicleSettingsPanel() {
 
       <div className="computer-use-status-grid">
         <div className="computer-use-status-card">
-          <div className="computer-use-status-title">Preview status</div>
+          <div className="computer-use-status-title">{t("zl9.chronicle.previewStatus", "Preview status")}</div>
           <div
             className={`computer-use-status-value ${
               settings.enabled && !settings.paused ? "ok" : "bad"
             }`}
           >
-            {!settings.enabled ? "Disabled" : settings.paused ? "Paused" : "Enabled"}
+            {!settings.enabled ? t("zl9.chronicle.disabled", "Disabled") : settings.paused ? t("zl9.chronicle.paused", "Paused") : t("zl9.chronicle.enabled", "Enabled")}
           </div>
           <label className="settings-checkbox">
             <input
@@ -192,7 +192,7 @@ function ChronicleSettingsPanel() {
               disabled={saving}
               onChange={(event) => void persist({ enabled: event.target.checked })}
             />
-            <span>Turn on Chronicle (Research Preview)</span>
+            <span>{t("zl9.chronicle.turnOn", "Turn on Chronicle (Research Preview)")}</span>
           </label>
           {settings.enabled ? (
             <button
@@ -215,7 +215,7 @@ function ChronicleSettingsPanel() {
         </div>
 
         <div className="computer-use-status-card">
-          <div className="computer-use-status-title">Screen Recording</div>
+          <div className="computer-use-status-title">{t("zl9.chronicle.screenRecording", "Screen Recording")}</div>
           <div
             className={`computer-use-status-value ${
               status?.screenCaptureStatus === "granted" ? "ok" : "bad"
@@ -233,11 +233,11 @@ function ChronicleSettingsPanel() {
         </div>
 
         <div className="computer-use-status-card">
-          <div className="computer-use-status-title">Accessibility</div>
+          <div className="computer-use-status-title">{t("zl9.chronicle.accessibility", "Accessibility")}</div>
           <div
             className={`computer-use-status-value ${status?.accessibilityTrusted ? "ok" : "bad"}`}
           >
-            {status?.accessibilityTrusted ? "Trusted" : "Not granted"}
+            {status?.accessibilityTrusted ? t("zl9.chronicle.trusted", "Trusted") : t("zl9.chronicle.notGranted", "Not granted")}
           </div>
           <button
             type="button"
@@ -251,12 +251,12 @@ function ChronicleSettingsPanel() {
         <div className="computer-use-status-card">
           <div className="computer-use-status-title">OCR</div>
           <div className={`computer-use-status-value ${status?.ocrAvailable ? "ok" : "bad"}`}>
-            {status?.ocrAvailable ? "Available" : "Unavailable"}
+            {status?.ocrAvailable ? t("zl9.chronicle.available", "Available") : t("zl9.chronicle.unavailable", "Unavailable")}
           </div>
           <div className="computer-use-session-id">
             {status?.ocrAvailable
-              ? "Local OCR will enrich Chronicle matches."
-              : "Install tesseract for OCR-backed Chronicle matches."}
+              ? t("zl9.chronicle.ocrNote", "Local OCR will enrich Chronicle matches.")
+              : t("zl9.chronicle.ocrInstall", "Install tesseract for OCR-backed Chronicle matches.")}
           </div>
         </div>
       </div>
@@ -266,18 +266,18 @@ function ChronicleSettingsPanel() {
       <div className="settings-section">
         <div className="computer-use-active-row">
           <div>
-            <div className="computer-use-status-title">Recent-screen buffer</div>
+            <div className="computer-use-status-title">{t("zl9.chronicle.buffer", "Recent-screen buffer")}</div>
             <div className="computer-use-session-id">
-              {status?.frameCount ?? 0} frame(s) • {formatBytes(status?.bufferBytes || 0)} •{" "}
+              {status?.frameCount ?? 0} {t("zl9.chronicle.frames", "frame(s)")} • {formatBytes(status?.bufferBytes || 0)} •{" "}
               {captureScopeLabel(status?.captureScope || settings.captureScope)}
             </div>
             <div className="computer-use-session-id">
-              Last capture: {formatTimestamp(status?.lastCaptureAt)} • Last memory generation:{" "}
+              {t("zl9.chronicle.lastCapture", "Last capture:")} {formatTimestamp(status?.lastCaptureAt)} • {t("zl9.chronicle.lastGen", "Last memory generation:")}{" "}
               {formatTimestamp(status?.lastGeneratedAt)}
             </div>
             {status?.lastExclusionSkipAt ? (
               <div className="computer-use-session-id">
-                Last skipped because an excluded app was in front:{" "}
+                {t("zl9.chronicle.lastSkip", "Last skipped because an excluded app was in front:")}{" "}
                 {formatTimestamp(status.lastExclusionSkipAt)}
               </div>
             ) : null}
@@ -287,8 +287,8 @@ function ChronicleSettingsPanel() {
               type="button"
               className="button-secondary"
               onClick={() => void refresh()}
-              title="Refresh status"
-              aria-label="Refresh Chronicle status"
+              title={t("zl9.chronicle.refreshTitle", "Refresh status")}
+              aria-label={t("zl9.chronicle.refreshA11y", "Refresh Chronicle status")}
             >
               <RefreshCw size={16} strokeWidth={2} />
             </button>
@@ -297,7 +297,7 @@ function ChronicleSettingsPanel() {
 
         <div className="settings-grid">
           <label className="settings-field">
-            <span>Capture interval</span>
+            <span>{t("zl9.chronicle.captureInterval", "Capture interval")}</span>
             <select
               value={settings.captureIntervalSeconds}
               disabled={saving}
@@ -307,14 +307,14 @@ function ChronicleSettingsPanel() {
             >
               {INTERVAL_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option} seconds
+                  {t("zl9.chronicle.seconds", "{n} seconds", { n: option })}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="settings-field">
-            <span>Retention window</span>
+            <span>{t("zl9.chronicle.retentionWindow", "Retention window")}</span>
             <select
               value={settings.retentionMinutes}
               disabled={saving}
@@ -322,14 +322,14 @@ function ChronicleSettingsPanel() {
             >
               {RETENTION_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option} minutes
+                  {t("zl9.chronicle.minutes", "{n} minutes", { n: option })}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="settings-field">
-            <span>Frame cap</span>
+            <span>{t("zl9.chronicle.frameCap", "Frame cap")}</span>
             <select
               value={settings.maxFrames}
               disabled={saving}
@@ -337,14 +337,14 @@ function ChronicleSettingsPanel() {
             >
               {MAX_FRAME_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option} frames
+                  {t("zl9.chronicle.framesUnit", "{n} frames", { n: option })}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="settings-field">
-            <span>Capture scope</span>
+            <span>{t("zl9.chronicle.captureScopeLabel", "Capture scope")}</span>
             <select
               value={settings.captureScope}
               disabled={saving}
@@ -352,8 +352,8 @@ function ChronicleSettingsPanel() {
                 void persist({ captureScope: event.target.value as ChronicleCaptureScope })
               }
             >
-              <option value="frontmost_display">Frontmost display</option>
-              <option value="all_displays">All displays</option>
+              <option value="frontmost_display">{t("zl9.chronicle.scopeFrontmost", "Frontmost display")}</option>
+              <option value="all_displays">{t("zl9.chronicle.scopeAll", "All displays")}</option>
             </select>
           </label>
         </div>
@@ -368,7 +368,7 @@ function ChronicleSettingsPanel() {
                 void persist({ backgroundGenerationEnabled: event.target.checked })
               }
             />
-            <span>Generate Chronicle-backed memories in the background</span>
+            <span>{t("zl9.chronicle.bgMemories", "Generate Chronicle-backed memories in the background")}</span>
           </label>
 
           <label className="settings-checkbox">
@@ -378,7 +378,7 @@ function ChronicleSettingsPanel() {
               disabled={saving}
               onChange={(event) => void persist({ respectWorkspaceMemory: event.target.checked })}
             />
-            <span>Respect workspace memory privacy and auto-capture settings</span>
+            <span>{t("zl9.chronicle.workspacePrivacy", "Respect workspace memory privacy and auto-capture settings")}</span>
           </label>
         </div>
 
@@ -408,9 +408,9 @@ function ChronicleSettingsPanel() {
 
       {consentPatch ? (
         <ConfirmDialog
-          title="Turn on Chronicle?"
-          message="Chronicle captures recent on-screen context on this desktop. Keep it off before opening sensitive content you do not want used as context. Screen-derived text is untrusted and can contain prompt-injection attempts."
-          confirmLabel="Turn on Chronicle"
+          title={t("zl9.chronicle.consentTitle", "Turn on Chronicle?")}
+          message={t("zl9.chronicle.consentMsg", "Chronicle captures recent on-screen context on this desktop. Keep it off before opening sensitive content you do not want used as context. Screen-derived text is untrusted and can contain prompt-injection attempts.")}
+          confirmLabel={t("zl9.chronicle.consentConfirm", "Turn on Chronicle")}
           onConfirm={acceptConsent}
           onCancel={() => setConsentPatch(null)}
         />

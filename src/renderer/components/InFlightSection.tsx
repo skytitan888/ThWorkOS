@@ -1,5 +1,6 @@
 import { memo, useCallback, useState } from "react";
 import { ChevronDown, CircleAlert, Hourglass, LoaderCircle, User } from "lucide-react";
+import { tr, useI18n } from "../i18n";
 import { resolveBotMascot } from "../../shared/bot-mascots";
 import { BotMascot } from "./bot-mascot/BotMascot";
 import type { InFlightGroup, InFlightItem, InFlightModel, InFlightState } from "../utils/in-flight";
@@ -23,20 +24,26 @@ function writeOpen(open: boolean): void {
   }
 }
 
-const STATE_LABEL: Record<InFlightState, string> = {
-  "needs-you": "Needs you",
-  blocked: "Waiting",
-  running: "Running",
-};
+function stateLabel(state: InFlightState): string {
+  switch (state) {
+    case "needs-you":
+      return tr("zl8.inflight.needsYou", "Needs you");
+    case "blocked":
+      return tr("zl8.inflight.waiting", "Waiting");
+    case "running":
+      return tr("zl8.inflight.running", "Running");
+  }
+}
 
 function StateGlyph({ state }: { state: InFlightState }) {
   const Icon = state === "needs-you" ? CircleAlert : state === "blocked" ? Hourglass : LoaderCircle;
+  const label = stateLabel(state);
   return (
     <span
       className={`in-flight-state in-flight-state--${state}`}
       role="img"
-      aria-label={STATE_LABEL[state]}
-      title={STATE_LABEL[state]}
+      aria-label={label}
+      title={label}
     >
       <Icon size={12} strokeWidth={2.25} aria-hidden="true" />
     </span>
@@ -54,6 +61,7 @@ function InFlightRow({
   onSelectTask: (taskId: string) => void;
   nested?: boolean;
 }) {
+  const { t } = useI18n();
   const current = item.taskId === currentTaskId;
   return (
     <li className="in-flight-item">
@@ -77,7 +85,7 @@ function InFlightRow({
         </span>
       </button>
       {item.children.length > 0 ? (
-        <ul className="in-flight-children" aria-label="Sub-agents">
+        <ul className="in-flight-children" aria-label={t("zl8.inflight.subAgents", "Sub-agents")}>
           {item.children.map((child) => (
             <InFlightRow
               key={child.taskId}
@@ -126,6 +134,7 @@ export const InFlightSection = memo(function InFlightSection({
   currentTaskId?: string;
   onSelectTask: (taskId: string) => void;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(readOpen);
   const toggle = useCallback(() => {
     setOpen((value) => {
@@ -139,8 +148,8 @@ export const InFlightSection = memo(function InFlightSection({
       <button type="button" className="cli-section-header" onClick={toggle} aria-expanded={open}>
         <span className="cli-section-prompt">&gt;</span>
         <span className="cli-section-title">
-          <span className="terminal-only">IN FLIGHT</span>
-          <span className="modern-only">In flight</span>
+          <span className="terminal-only">{t("zl8.inflight.badge", "IN FLIGHT")}</span>
+          <span className="modern-only">{t("zl8.inflight.title", "In flight")}</span>
         </span>
         <span className="cli-active-context-badge in-flight-total">{model.total}</span>
         <span className="cli-section-toggle">
@@ -156,7 +165,10 @@ export const InFlightSection = memo(function InFlightSection({
             <section
               key={group.id}
               className="in-flight-group"
-              aria-label={`${group.name}, ${group.count} in flight`}
+              aria-label={t("zl8.inflight.groupAria", "{name}, {count} in flight", {
+                name: group.name,
+                count: group.count,
+              })}
               data-group-id={group.id}
             >
               <div className="in-flight-group-header">

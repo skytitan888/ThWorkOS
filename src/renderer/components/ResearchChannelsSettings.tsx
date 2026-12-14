@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useI18n } from "../i18n";
 
 type AgentRoleOption = {
   id: string;
@@ -19,6 +20,7 @@ export function ResearchChannelsSettings({
   onConfigChange,
   channelType,
 }: ResearchChannelsSettingsProps) {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const [researchChatIds, setResearchChatIds] = useState("");
   const [researchAgentRoleId, setResearchAgentRoleId] = useState("");
@@ -68,18 +70,21 @@ export function ResearchChannelsSettings({
         onClick={() => setExpanded(!expanded)}
         style={{ cursor: "pointer", userSelect: "none" }}
       >
-        Research Channels
+        {t("zl8.researchchannels.title", "Research Channels")}
         <span className="collapsible-arrow">{expanded ? "▼" : "▶"}</span>
       </h4>
       {expanded && (
         <>
           <p className="settings-description">
-            Chat IDs where messages are treated as link research. Post links to these chats and the
-            agent will build a findings report with classification. Use{" "}
-            <code>channel_list_chats</code> to discover chat IDs.
+            {t(
+              "zl8.researchchannels.descA",
+              "Chat IDs where messages are treated as link research. Post links to these chats and the agent will build a findings report with classification. Use ",
+            )}
+            <code>channel_list_chats</code>
+            {t("zl8.researchchannels.descB", " to discover chat IDs.")}
           </p>
           <div className="settings-field">
-            <label>Research Chat IDs</label>
+            <label>{t("zl8.researchchannels.chatIdsLabel", "Research Chat IDs")}</label>
             <textarea
               className="settings-input"
               placeholder={
@@ -93,19 +98,24 @@ export function ResearchChannelsSettings({
               style={{ fontFamily: "monospace", fontSize: "12px" }}
             />
             <p className="settings-hint">
-              One chat ID per line or comma-separated. Telegram groups: negative numbers (e.g.{" "}
-              <code>-1001234567890</code>). WhatsApp groups: JID format (e.g.{" "}
-              <code>120363012345678@g.us</code>).
+              {t(
+                "zl8.researchchannels.hintA",
+                "One chat ID per line or comma-separated. Telegram groups: negative numbers (e.g. ",
+              )}
+              <code>-1001234567890</code>
+              {t("zl8.researchchannels.hintB", "). WhatsApp groups: JID format (e.g. ")}
+              <code>120363012345678@g.us</code>
+              {t("zl8.researchchannels.hintC", ").")}
             </p>
           </div>
           <div className="settings-field">
-            <label>Research Agent (optional)</label>
+            <label>{t("zl8.researchchannels.agentLabel", "Research Agent (optional)")}</label>
             <select
               className="settings-select"
               value={researchAgentRoleId}
               onChange={(e) => setResearchAgentRoleId(e.target.value)}
             >
-              <option value="">Default agent</option>
+              <option value="">{t("zl8.researchchannels.defaultAgent", "Default agent")}</option>
               {agentRoles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.displayName || role.name}
@@ -113,12 +123,17 @@ export function ResearchChannelsSettings({
               ))}
             </select>
             <p className="settings-hint">
-              Agent role for research tasks. Leave as default to use the channel default.
+              {t(
+                "zl8.researchchannels.agentHint",
+                "Agent role for research tasks. Leave as default to use the channel default.",
+              )}
             </p>
           </div>
           {hasChanges && (
             <button className="button-primary" onClick={handleSave} disabled={saving}>
-              {saving ? "Saving..." : "Save Research Settings"}
+              {saving
+                ? t("zl8.researchchannels.saving", "Saving...")
+                : t("zl8.researchchannels.save", "Save Research Settings")}
             </button>
           )}
         </>

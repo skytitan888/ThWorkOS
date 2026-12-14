@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Download, RefreshCw, Send, Trash2 } from "lucide-react";
+import { useI18n } from "../../i18n";
 
 type DiagnosticsKind = "console" | "network" | "downloads" | "storage" | "trace";
 
@@ -57,6 +58,14 @@ export function DiagnosticsDrawer({
 }: DiagnosticsDrawerProps) {
   const [kind, setKind] = useState<DiagnosticsKind>("console");
   const [entries, setEntries] = useState<DiagnosticsEntry[]>([]);
+  const { t } = useI18n();
+  const kindLabels: Record<string, string> = {
+    console: t("zl7.diag.kConsole", "Console"),
+    network: t("zl7.diag.kNetwork", "Network"),
+    downloads: t("zl7.diag.kDownloads", "Downloads"),
+    storage: t("zl7.diag.kStorage", "Storage"),
+    trace: t("zl7.diag.kTrace", "Trace"),
+  };
   const [storage, setStorage] = useState<unknown>(null);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
@@ -72,7 +81,7 @@ export function DiagnosticsDrawer({
       try {
         const result = await getDiagnostics({ taskId, sessionId, tabId, kind, clear });
         if (!result?.success) {
-          setError(result?.error || "Diagnostics are unavailable for this tab.");
+          setError(result?.error || t("zl7.diag.unavailable", "Diagnostics are unavailable for this tab."));
           return;
         }
         setError("");
@@ -80,7 +89,7 @@ export function DiagnosticsDrawer({
         if (kind === "storage") setStorage(result.storage ?? null);
         else setEntries(result.entries || []);
       } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : "Diagnostics failed.");
+        setError(loadError instanceof Error ? loadError.message : t("zl7.diag.diagFailed", "Diagnostics failed."));
       }
     },
     [kind, sessionId, tabId, taskId],
@@ -129,11 +138,11 @@ export function DiagnosticsDrawer({
       action: traceActive ? "stop" : "start",
     });
     if (!result?.success) {
-      setTraceMessage(result?.error || "Trace failed.");
+      setTraceMessage(result?.error || t("zl7.diag.traceFailed", "Trace failed."));
       return;
     }
     setTraceActive(!traceActive);
-    setTraceMessage(result.message || (traceActive ? "Trace stopped." : "Recording a trace…"));
+    setTraceMessage(result.message || (traceActive ? t("zl7.diag.traceStopped", "Trace stopped.") : t("zl7.diag.traceRecording", "Recording a trace\u2026")));
   };
 
   return (
@@ -149,7 +158,7 @@ export function DiagnosticsDrawer({
             onClick={() => setKind(entry.id)}
           >
             {entry.id === "downloads" && <Download size={13} aria-hidden="true" />}
-            {entry.label}
+            {kindLabels[entry.id] ?? entry.label}
           </button>
         ))}
         <span className="browser-workbench-diagnostics-spacer" />
@@ -158,18 +167,18 @@ export function DiagnosticsDrawer({
             <input
               className="browser-workbench-diagnostics-filter"
               value={filter}
-              placeholder="Filter"
-              aria-label="Filter diagnostics"
+              placeholder={t("zl7.diag.filterPlaceholder", "Filter")}
+              aria-label={t("zl7.diag.filterAria", "Filter diagnostics")}
               onChange={(event) => setFilter(event.target.value)}
             />
             {kind === "console" ? (
               <select
                 value={level}
-                aria-label="Console level"
+                aria-label={t("zl7.diag.consoleLevelAria", "Console level")}
                 onChange={(event) => setLevel(event.target.value === "errors" ? "errors" : "all")}
               >
-                <option value="all">All levels</option>
-                <option value="errors">Errors</option>
+                <option value="all">{t("zl7.diag.allLevels", "All levels")}</option>
+                <option value="errors">{t("zl7.diag.errors", "Errors")}</option>
               </select>
             ) : (
               <label className="browser-workbench-diagnostics-check">
@@ -178,26 +187,26 @@ export function DiagnosticsDrawer({
                   checked={failedOnly}
                   onChange={(event) => setFailedOnly(event.target.checked)}
                 />
-                Failed only
+                {t("zl7.diag.failedOnly", "Failed only")}
               </label>
             )}
-            <button type="button" title="Clear" onClick={() => void load(true)}>
+            <button type="button" title={t("zl7.diag.clearTitle", "Clear")} onClick={() => void load(true)}>
               <Trash2 size={13} aria-hidden="true" />
             </button>
           </>
         )}
         {kind === "storage" && (
-          <button type="button" title="Refresh" onClick={() => void load()}>
+          <button type="button" title={t("zl7.diag.refreshTitle", "Refresh")} onClick={() => void load()}>
             <RefreshCw size={13} aria-hidden="true" />
           </button>
         )}
         {kind === "console" && errors.length > 0 && onSendToAgent && (
           <button
             type="button"
-            title="Send console errors to CoWork"
+            title={t("zl7.diag.sendTitle", "Send console errors to CoWork")}
             onClick={() =>
               onSendToAgent(
-                `The page in the browser logged these console errors. Please look into them:\n\n${errors
+                `${t("zl7.diag.sendIntro", "The page in the browser logged these console errors. Please look into them:")}\n\n${errors
                   .slice(-20)
                   .map((entry) => `- ${entry.text || ""}`)
                   .join("\n")}`,
@@ -205,7 +214,7 @@ export function DiagnosticsDrawer({
             }
           >
             <Send size={13} aria-hidden="true" />
-            Send errors
+            {t("zl7.diag.sendErrors", "Send errors")}
           </button>
         )}
       </div>
@@ -215,17 +224,17 @@ export function DiagnosticsDrawer({
         ) : kind === "trace" ? (
           <div className="browser-workbench-diagnostics-trace">
             <button type="button" onClick={() => void toggleTrace()}>
-              {traceActive ? "Stop trace" : "Start trace"}
+              {traceActive ? t("zl7.diag.stopTrace", "Stop trace") : t("zl7.diag.startTrace", "Start trace")}
             </button>
             {traceMessage && <span>{traceMessage}</span>}
           </div>
         ) : kind === "storage" ? (
           <pre className="browser-workbench-diagnostics-storage">
-            {storage ? JSON.stringify(storage, null, 2) : "Loading…"}
+            {storage ? JSON.stringify(storage, null, 2) : t("zl7.diag.loading", "Loading\u2026")}
           </pre>
         ) : visible.length === 0 ? (
           <div className="browser-workbench-diagnostics-empty">
-            {kind === "downloads" ? "No downloads in this tab." : "Nothing recorded yet."}
+            {kind === "downloads" ? t("zl7.diag.noDownloads", "No downloads in this tab.") : t("zl7.diag.nothingRecorded", "Nothing recorded yet.")}
           </div>
         ) : (
           <ul className={`browser-workbench-diagnostics-list kind-${kind}`}>
@@ -247,7 +256,7 @@ export function DiagnosticsDrawer({
                 ) : (
                   <>
                     <span className="browser-workbench-diagnostics-level">
-                      {entry.failed ? "failed" : entry.status || entry.method || ""}
+                      {entry.failed ? t("zl7.diag.failedLevel", "failed") : entry.status || entry.method || ""}
                     </span>
                     <span className="browser-workbench-diagnostics-text" title={entry.url}>
                       {entry.resourceType ? `[${entry.resourceType}] ` : ""}

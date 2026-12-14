@@ -1,5 +1,16 @@
+import { classifyRunOutcome } from "../../shared/run-outcome";
 import { useEffect, useMemo, useState } from "react";
 import type { Task } from "../../shared/types";
+import { useI18n } from "../i18n";
+
+export function isPulseFirstSuccess(task: Task): boolean {
+  return (
+    !task.parentTaskId &&
+    !task.evalCaseId &&
+    String(task.source) !== "sample" &&
+    classifyRunOutcome(task).successful
+  );
+}
 
 /**
  * Ask for CoWork Pulse consent once, right after the user's first successful real task,
@@ -7,23 +18,12 @@ import type { Task } from "../../shared/types";
  * while consent is still "unset"; either answer is recorded so it never appears again.
  */
 export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
+  const { t } = useI18n();
   const [consentUnset, setConsentUnset] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const hasFirstSuccess = useMemo(
-    () =>
-      tasks.some(
-        (task) =>
-          task.status === "completed" &&
-          !task.parentTaskId &&
-          (task.terminalStatus === undefined ||
-            task.terminalStatus === null ||
-            task.terminalStatus === "ok" ||
-            task.terminalStatus === "partial_success"),
-      ),
-    [tasks],
-  );
+  const hasFirstSuccess = useMemo(() => tasks.some(isPulseFirstSuccess), [tasks]);
 
   useEffect(() => {
     if (!hasFirstSuccess || dismissed) return;
@@ -57,7 +57,7 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
   return (
     <div
       role="dialog"
-      aria-label="Help improve CoWork"
+      aria-label={t("zl8.pulseconsent.aria", "Help improve CoWork")}
       // Top right, where app toasts appear: at the bottom it covered the composer's Send button.
       style={{
         position: "fixed",
@@ -74,12 +74,11 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
       }}
     >
       <strong style={{ display: "block", marginBottom: 6, fontSize: 13 }}>
-        Nice, your first task is done. Help improve CoWork?
+        {t("zl8.pulseconsent.title", "Nice, your first task is done. Help improve CoWork?")}
       </strong>
       <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--color-text-secondary)" }}>
-        Share content-free daily counts (tasks started and completed, tool categories, errors).
-        Never prompts, responses, files, commands, URLs or account data. You can change this any
-        time in Settings → CoWork Pulse.
+        {t("zl8.pulseconsent.desc",
+          "Share content-free daily counts (tasks started and completed, tool categories, errors). Never prompts, responses, files, commands, URLs or account data. You can change this any time in Settings → CoWork Pulse.")}
       </p>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button
@@ -88,7 +87,7 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
           disabled={saving}
           onClick={() => void answer(false)}
         >
-          No thanks
+          {t("zl8.pulseconsent.decline", "No thanks")}
         </button>
         <button
           type="button"
@@ -96,7 +95,7 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
           disabled={saving}
           onClick={() => void answer(true)}
         >
-          Share counts
+          {t("zl8.pulseconsent.share", "Share counts")}
         </button>
       </div>
     </div>

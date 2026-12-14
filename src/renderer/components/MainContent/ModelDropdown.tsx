@@ -1,5 +1,6 @@
 import { usePositionUpdates } from "../../hooks/usePositionUpdates";
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, useMemo } from "react";
+import { tr, useI18n } from "../../i18n";
 import type {
   LLMModelInfo,
   LLMProviderInfo,
@@ -21,15 +22,24 @@ import type { SettingsTab } from "./main-content-types";
 type ModelPickerView = "quick" | "advanced";
 type ReasoningEffortOption = ReturnType<typeof getLlmReasoningEffortOptions>[number];
 
-const REASONING_EFFORT_DESCRIPTIONS: Partial<Record<LLMReasoningEffort, string>> = {
-  low: "Quick responses for straightforward tasks",
-  medium: "A balanced default for most tasks",
-  high: "More deliberate analysis for harder work",
-  extra_high: "Maximum depth on supported models",
-  xhigh: "Maximum depth on supported models",
-  max: "Maximum depth on supported models",
-  ultra: "Deepest reasoning, with longer responses",
-};
+function effortDescription(value: LLMReasoningEffort | undefined): string | undefined {
+  switch (value) {
+    case "low":
+      return tr("zl8.modeldropdown.low", "Quick responses for straightforward tasks");
+    case "medium":
+      return tr("zl8.modeldropdown.medium", "A balanced default for most tasks");
+    case "high":
+      return tr("zl8.modeldropdown.high", "More deliberate analysis for harder work");
+    case "extra_high":
+    case "xhigh":
+    case "max":
+      return tr("zl8.modeldropdown.maxDepth", "Maximum depth on supported models");
+    case "ultra":
+      return tr("zl8.modeldropdown.ultra", "Deepest reasoning, with longer responses");
+    default:
+      return undefined;
+  }
+}
 
 interface QuickModelPickerProps {
   providerType: LLMProviderType;
@@ -54,6 +64,7 @@ function QuickModelPicker({
   onReasoningEffortChange,
   onOpenAdvanced,
 }: QuickModelPickerProps) {
+  const { t } = useI18n();
   const isCalm = useIsCalmTheme();
   const effortRef = useRef<HTMLInputElement>(null);
   const customRef = useRef<HTMLButtonElement>(null);
@@ -76,18 +87,22 @@ function QuickModelPicker({
   const isEffortLocked = reasoningEffortOptions.length < 2;
   const modelDescription =
     selectedModelInfo?.description?.trim() ||
-    REASONING_EFFORT_DESCRIPTIONS[selectedOption?.value || "medium"] ||
-    "Choose how much reasoning to use for the next response.";
+    effortDescription(selectedOption?.value || "medium") ||
+    t("zl8.modeldropdown.chooseHint", "Choose how much reasoning to use for the next response.");
   const modelDetail =
     (modelDescription.toLowerCase().startsWith(selectedModelLabel.toLowerCase())
       ? modelDescription.slice(selectedModelLabel.length).trim()
-      : modelDescription) || "Choose how much reasoning to use for the next response.";
+      : modelDescription) ||
+    t("zl8.modeldropdown.chooseHint2", "Choose how much reasoning to use for the next response.");
 
   return (
     <div
       className="model-dropdown-panel model-quick-panel"
       role="dialog"
-      aria-label={`${providerLabel} model and reasoning controls (${accessLabel})`}
+      aria-label={t("zl8.modeldropdown.aria", "{provider} model and reasoning controls ({access})", {
+        provider: providerLabel,
+        access: accessLabel,
+      })}
     >
       <p className="model-quick-model-copy">
         <span className="model-quick-model-icon" aria-hidden="true">
@@ -98,7 +113,10 @@ function QuickModelPicker({
       </p>
 
       {reasoningEffortOptions.length > 0 ? (
-        <div className="model-quick-effort-control" aria-label="Reasoning effort">
+        <div
+          className="model-quick-effort-control"
+          aria-label={t("zl8.modeldropdown.effort", "Reasoning effort")}
+        >
           <div
             className={`model-quick-effort-shell ${isEffortLocked ? "disabled" : ""}`}
             style={
@@ -131,8 +149,8 @@ function QuickModelPicker({
               step={1}
               value={sliderIndex}
               disabled={isEffortLocked}
-              aria-label="Reasoning effort"
-              aria-valuetext={selectedOption?.label || "Default"}
+              aria-label={t("zl8.modeldropdown.effortAria", "Reasoning effort")}
+              aria-valuetext={selectedOption?.label || t("zl8.modeldropdown.default", "Default")}
               onChange={(event) => {
                 const nextOption = reasoningEffortOptions[Number(event.currentTarget.value)];
                 if (nextOption) onReasoningEffortChange(nextOption.value);
@@ -143,15 +161,15 @@ function QuickModelPicker({
             <p className="model-quick-effort-caption" aria-hidden="true">
               <strong>{selectedOption.label}</strong>
               <span>
-                {REASONING_EFFORT_DESCRIPTIONS[selectedOption.value] ||
-                  "Reasoning depth for the next response"}
+                {effortDescription(selectedOption.value) ||
+                  t("zl8.modeldropdown.depthHint", "Reasoning depth for the next response")}
               </span>
             </p>
           )}
         </div>
       ) : (
         <div className="model-quick-empty-state">
-          This model does not expose a reasoning-effort control.
+          {t("zl8.modeldropdown.noControl", "This model does not expose a reasoning-effort control.")}
         </div>
       )}
 
@@ -160,9 +178,9 @@ function QuickModelPicker({
         type="button"
         className="model-quick-custom"
         onClick={onOpenAdvanced}
-        aria-label="Open custom model picker"
+        aria-label={t("zl8.modeldropdown.openCustom", "Open custom model picker")}
       >
-        <strong>Custom</strong>
+        <strong>{t("zl8.modeldropdown.custom", "Custom")}</strong>
         <ChevronRight size={16} aria-hidden="true" />
       </button>
     </div>
@@ -197,6 +215,7 @@ export function ModelDropdown({
   onModelChange,
   onOpenSettings,
 }: ModelDropdownProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [pickerView, setPickerView] = useState<ModelPickerView>("quick");
   const [providerModelCache, setProviderModelCache] = useState<Record<string, LLMModelInfo[]>>({});
@@ -288,7 +307,8 @@ export function ModelDropdown({
   const selectedModelInfo =
     currentProviderModels.find((model) => model.key === selectedModel) ||
     models.find((model) => model.key === selectedModel);
-  const selectedModelLabel = selectedModelInfo?.displayName || selectedModel || "Select Model";
+  const selectedModelLabel =
+    selectedModelInfo?.displayName || selectedModel || t("zl8.modeldropdown.selectModel", "Select Model");
   const currentProviderLabel =
     configuredProviders.find((provider) => provider.type === selectedProvider)?.name ||
     selectedProvider;
@@ -383,8 +403,15 @@ export function ModelDropdown({
         ref={triggerRef}
         type="button"
         className={`${variant === "label" ? "model-label-subtle" : "model-selector"} ${isOpen ? "open" : ""}`}
-        title={`${currentProviderLabel}: ${selectedModelLabel} (${currentAccess.label})`}
-        aria-label={`Change model source, currently ${currentProviderLabel}, ${selectedModelLabel}`}
+        title={t("zl8.modeldropdown.title", "{provider}: {model} ({access})", {
+          provider: currentProviderLabel,
+          model: selectedModelLabel,
+          access: currentAccess.label,
+        })}
+        aria-label={t("zl8.modeldropdown.ariaLabel", "Change model source, currently {provider}, {model}", {
+          provider: currentProviderLabel,
+          model: selectedModelLabel,
+        })}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => {

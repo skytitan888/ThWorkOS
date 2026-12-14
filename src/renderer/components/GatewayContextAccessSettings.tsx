@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { useI18n } from "../i18n";
 import type { ChannelUserData, ContextType } from "../../shared/types";
 import { PairingCodeDisplay } from "./PairingCodeDisplay";
 
 /** Context grants are independent of the channel's open/configured-allowlist policy. */
 export function GatewayContextAccessSettings({ channelId }: { channelId: string }) {
+  const { t } = useI18n();
   const [context, setContext] = useState<ContextType>("dm");
   const [users, setUsers] = useState<ChannelUserData[]>([]);
   const [code, setCode] = useState<{ value: string; expiresAt: number; context: ContextType }>();
@@ -20,7 +22,7 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
         if (active) setUsers(value);
       })
       .catch(() => {
-        if (active) setError("Could not load users.");
+        if (active) setError(t("zl7.gwctx.loadError", "Could not load users."));
       });
     return () => {
       active = false;
@@ -38,7 +40,7 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
       );
       setCode({ value, expiresAt: Date.now() + 300_000, context });
     } catch {
-      setError("Could not generate pairing code.");
+      setError(t("zl7.gwctx.genError", "Could not generate pairing code."));
     } finally {
       setBusy(false);
     }
@@ -57,37 +59,36 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
       else await window.electronAPI.revokeGatewayAccess(channelId, user.channelUserId, context);
       setUsers(await window.electronAPI.getGatewayUsers(channelId));
     } catch {
-      setError("Could not update access.");
+      setError(t("zl7.gwctx.updateError", "Could not update access."));
     } finally {
       setBusy(false);
     }
   };
   return (
     <div className="settings-section">
-      <h4>Access by Context</h4>
+      <h4>{t("zl7.gwctx.title", "Access by Context")}</h4>
       <p className="settings-description">
-        Approve users separately for direct messages and groups. Existing unscoped approvals require
-        re-pairing. Open mode and configured allowlists still apply.
+        {t("zl7.gwctx.desc", "Approve users separately for direct messages and groups. Existing unscoped approvals require re-pairing. Open mode and configured allowlists still apply.")}
       </p>
       <select
-        aria-label="Access context"
+        aria-label={t("zl7.gwctx.contextAria", "Access context")}
         className="settings-select"
         value={context}
         disabled={busy}
         onChange={(event) => setContext(event.target.value as ContextType)}
       >
-        <option value="dm">Direct messages</option>
-        <option value="group">Group chats</option>
+        <option value="dm">{t("zl7.gwctx.dmOption", "Direct messages")}</option>
+        <option value="group">{t("zl7.gwctx.groupOption", "Group chats")}</option>
       </select>
       {/* DM codes come from the channel's own pairing section; generating one here
           would void that code because only the newest code per context is kept. */}
       {context === "group" ? (
         <button className="button-secondary" disabled={busy} onClick={generate}>
-          Generate Group Pairing Code
+          {t("zl7.gwctx.genGroupCode", "Generate Group Pairing Code")}
         </button>
       ) : (
         <p className="settings-hint">
-          Generate DM pairing codes in this channel's pairing section.
+          {t("zl7.gwctx.dmCodeHint", "Generate DM pairing codes in this channel's pairing section.")}
         </p>
       )}
       {context === "group" && code?.context === context && (
@@ -105,15 +106,21 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
           return (
             <div className="user-item" key={user.id}>
               <span>
-                {user.displayName} — {granted ? "Approved" : "No approval"} for{" "}
-                {context === "dm" ? "DMs" : "groups"}
+                {user.displayName}{" \u2014 "}
+                {context === "dm"
+                  ? granted
+                    ? t("zl7.gwctx.dmGranted", "Approved for DMs")
+                    : t("zl7.gwctx.dmNotGranted", "No approval for DMs")
+                  : granted
+                    ? t("zl7.gwctx.groupGranted", "Approved for groups")
+                    : t("zl7.gwctx.groupNotGranted", "No approval for groups")}
               </span>
               <button
                 className="button-small button-secondary"
                 disabled={busy}
                 onClick={() => changeGrant(user, !granted)}
               >
-                {granted ? "Revoke" : "Approve"} {context === "dm" ? "DMs" : "Groups"}
+                {granted ? t("zl7.gwctx.revoke", "Revoke") : t("zl7.gwctx.approve", "Approve")} {context === "dm" ? t("zl7.gwctx.dms", "DMs") : t("zl7.gwctx.groupsCap", "Groups")}
               </button>
             </div>
           );

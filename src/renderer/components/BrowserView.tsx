@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
+import { useI18n } from "../i18n";
 const webviewPopupProps = { allowpopups: "true" } as Any;
 
 interface BrowserViewProps {
@@ -8,6 +8,7 @@ interface BrowserViewProps {
 }
 
 export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
+  const { t } = useI18n();
   const [url, setUrl] = useState(initialUrl || "");
   const [activeUrl, setActiveUrl] = useState(initialUrl || "");
   const webviewRef = useRef<Any>(null);
@@ -63,8 +64,8 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
           type="button"
           className="browser-toolbar-btn"
           onClick={onBack}
-          title="Back to app"
-          aria-label="Back to app"
+          title={t("zl6.browserView.backToApp", "Back to app")}
+          aria-label={t("zl6.browserView.backToApp", "Back to app")}
         >
           <svg
             aria-hidden="true"
@@ -77,14 +78,14 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
           >
             <polyline points="15 18 9 12 15 6" />
           </svg>
-          Back
+          {t("zl6.browserView.back", "Back")}
         </button>
         <button
           type="button"
           className="browser-toolbar-btn"
           onClick={() => webviewRef.current?.goBack()}
-          title="Back"
-          aria-label="Go back in browser history"
+          title={t("zl6.browserView.goBack", "Go back")}
+          aria-label={t("zl6.browserView.goBackAria", "Go back in browser history")}
         >
           <svg
             aria-hidden="true"
@@ -102,8 +103,8 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
           type="button"
           className="browser-toolbar-btn"
           onClick={() => webviewRef.current?.goForward()}
-          title="Forward"
-          aria-label="Go forward in browser history"
+          title={t("zl6.browserView.forward", "Forward")}
+          aria-label={t("zl6.browserView.goForwardAria", "Go forward in browser history")}
         >
           <svg
             aria-hidden="true"
@@ -121,8 +122,8 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
           type="button"
           className="browser-toolbar-btn"
           onClick={() => webviewRef.current?.reload()}
-          title="Reload"
-          aria-label="Reload page"
+          title={t("zl6.browserView.reload", "Reload")}
+          aria-label={t("zl6.browserView.reloadPage", "Reload page")}
         >
           <svg
             aria-hidden="true"
@@ -143,16 +144,16 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
             value={url}
             onChange={(event) => setUrl(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Enter a URL..."
+            placeholder={t("zl6.browserView.enterUrl", "Enter a URL...")}
           />
           <button
             type="button"
             className="browser-toolbar-btn primary"
             onClick={() => navigate()}
-            title="Go"
-            aria-label="Navigate to URL"
+            title={t("zl6.browserView.go", "Go")}
+            aria-label={t("zl6.browserView.navigate", "Navigate to URL")}
           >
-            Go
+            {t("zl6.browserView.go", "Go")}
           </button>
         </div>
       </div>
@@ -168,7 +169,7 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
             webpreferences="contextIsolation=yes, nodeIntegration=no"
           />
         ) : (
-          <div className="browser-empty">Enter a URL above to start browsing.</div>
+          <div className="browser-empty">{t("zl6.browserView.enterUrlAbove", "Enter a URL above to start browsing.")}</div>
         )}
       </div>
     </div>

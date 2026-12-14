@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { BookOpen, Undo2, X } from "lucide-react";
+import { tr, useI18n } from "../i18n";
 import { useBotMemory } from "../hooks/useBotMemory";
 import type { MemoryRepoBotChange } from "../../shared/memory-repo-types";
 
@@ -9,12 +10,17 @@ function changeLabel(change: MemoryRepoBotChange): string {
   const added = change.added.length;
   const removed = change.removed.length;
   if (change.message.startsWith("Undo:")) {
-    if (added) return `Restored: ${change.added[0]}`;
-    if (removed) return `Undid: ${change.removed[0]}`;
+    if (added)
+      return tr("zl8.botmemory.restored", "Restored: {item}", { item: change.added[0] });
+    if (removed)
+      return tr("zl8.botmemory.undid", "Undid: {item}", { item: change.removed[0] });
   }
-  if (added && !removed) return `Saved: ${change.added[0]}`;
-  if (removed && !added) return `Removed: ${change.removed[0]}`;
-  if (added && removed) return `Changed: ${change.added[0]}`;
+  if (added && !removed)
+    return tr("zl8.botmemory.saved", "Saved: {item}", { item: change.added[0] });
+  if (removed && !added)
+    return tr("zl8.botmemory.removed", "Removed: {item}", { item: change.removed[0] });
+  if (added && removed)
+    return tr("zl8.botmemory.changed", "Changed: {item}", { item: change.added[0] });
   return change.message;
 }
 
@@ -36,6 +42,7 @@ export function BotMemorySection({
   /** The number of saved entries whenever it is read, for the panel's summary. */
   onCountChange?: (count: number) => void;
 }) {
+  const { t } = useI18n();
   const { report, loading, error, busy, forget, undo } = useBotMemory(botId, refreshKey);
   const [showAll, setShowAll] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -50,16 +57,19 @@ export function BotMemorySection({
   const history = report?.history ?? [];
 
   return (
-    <section className="bot-details-section" aria-label="Bot memory">
+    <section className="bot-details-section" aria-label={t("zl8.botmemory.aria", "Bot memory")}>
       <h3 className="bot-details-section-heading">
         <BookOpen size={13} />
-        <span>Memory</span>
+        <span>{t("zl8.botmemory.title", "Memory")}</span>
       </h3>
       {entries.length === 0 ? (
         <p className="bot-details-hint">
           {loading
-            ? "Loading…"
-            : "Nothing saved yet. The bot saves what it learns about its job here."}
+            ? t("zl8.botmemory.loading", "Loading…")
+            : t(
+                "zl8.botmemory.empty",
+                "Nothing saved yet. The bot saves what it learns about its job here.",
+              )}
         </p>
       ) : (
         <ul className="bot-memory-list">
@@ -67,14 +77,20 @@ export function BotMemorySection({
             <li key={entry.ref} className="bot-memory-entry">
               <span className="bot-memory-text">
                 {entry.text}
-                {entry.until ? <small> · until {entry.until}</small> : null}
+                {entry.until ? (
+                  <small>
+                    {t("zl8.botmemory.until", " · until {when}", { when: entry.until })}
+                  </small>
+                ) : null}
               </span>
               {report?.writable ? (
                 <button
                   type="button"
                   className="bot-details-icon-button"
-                  aria-label={`Forget: ${entry.text}`}
-                  title="Forget"
+                  aria-label={t("zl8.botmemory.forgetAria", "Forget: {text}", {
+                    text: entry.text,
+                  })}
+                  title={t("zl8.botmemory.forget", "Forget")}
                   disabled={busy}
                   onClick={() => void forget(entry.ref, entry.hash)}
                 >
@@ -87,7 +103,9 @@ export function BotMemorySection({
       )}
       {entries.length > ENTRIES_SHOWN ? (
         <button type="button" className="bot-details-link" onClick={() => setShowAll((v) => !v)}>
-          {showAll ? "Show less" : `Show all ${entries.length}`}
+          {showAll
+            ? t("zl8.botmemory.showLess", "Show less")
+            : t("zl8.botmemory.showAll", "Show all {count}", { count: entries.length })}
         </button>
       ) : null}
       {history.length > 0 ? (
@@ -97,7 +115,9 @@ export function BotMemorySection({
           aria-expanded={showHistory}
           onClick={() => setShowHistory((open) => !open)}
         >
-          {showHistory ? "Hide changes" : "Recent changes"}
+          {showHistory
+            ? t("zl8.botmemory.hideChanges", "Hide changes")
+            : t("zl8.botmemory.recentChanges", "Recent changes")}
         </button>
       ) : null}
       {showHistory ? (
@@ -112,8 +132,10 @@ export function BotMemorySection({
                 <button
                   type="button"
                   className="bot-details-icon-button"
-                  aria-label={`Undo: ${changeLabel(change)}`}
-                  title="Undo this change"
+                  aria-label={t("zl8.botmemory.undoAria", "Undo: {label}", {
+                    label: changeLabel(change),
+                  })}
+                  title={t("zl8.botmemory.undoTitle", "Undo this change")}
                   disabled={busy}
                   onClick={() => void undo(change.commit)}
                 >

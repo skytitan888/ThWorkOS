@@ -1,5 +1,6 @@
 import { Camera, Globe2, MapPin, Mic, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 
 export type BrowserPermissionPromptRequest = {
   requestId: string;
@@ -29,33 +30,55 @@ export function livePermissionRequests<T extends BrowserPermissionPromptRequest>
   );
 }
 
-const PERMISSION_LABELS: Record<string, string> = {
-  camera: "use your camera",
-  microphone: "use your microphone",
-  geolocation: "know your location",
-  notifications: "show notifications",
-  "clipboard-read": "see text and images copied to the clipboard",
-  midi: "use your MIDI devices",
-  midiSysex: "control and reprogram your MIDI devices",
-  hid: "connect to HID devices",
-  serial: "connect to serial ports",
-  usb: "connect to USB devices",
-  pointerLock: "lock and use your mouse pointer",
-  keyboardLock: "capture your keyboard",
-  openExternal: "open an external application",
-  fileSystem: "edit files on your device",
-};
-
 const PERMISSION_ICONS: Record<string, LucideIcon> = {
   camera: Camera,
   microphone: Mic,
   geolocation: MapPin,
 };
 
+function permissionLabel(permission: string): string {
+  switch (permission) {
+    case "camera":
+      return tr("zl8.permissionprompt.camera", "use your camera");
+    case "microphone":
+      return tr("zl8.permissionprompt.microphone", "use your microphone");
+    case "geolocation":
+      return tr("zl8.permissionprompt.geolocation", "know your location");
+    case "notifications":
+      return tr("zl8.permissionprompt.notifications", "show notifications");
+    case "clipboard-read":
+      return tr("zl8.permissionprompt.clipboardRead", "see text and images copied to the clipboard");
+    case "midi":
+      return tr("zl8.permissionprompt.midi", "use your MIDI devices");
+    case "midiSysex":
+      return tr("zl8.permissionprompt.midiSysex", "control and reprogram your MIDI devices");
+    case "hid":
+      return tr("zl8.permissionprompt.hid", "connect to HID devices");
+    case "serial":
+      return tr("zl8.permissionprompt.serial", "connect to serial ports");
+    case "usb":
+      return tr("zl8.permissionprompt.usb", "connect to USB devices");
+    case "pointerLock":
+      return tr("zl8.permissionprompt.pointerLock", "lock and use your mouse pointer");
+    case "keyboardLock":
+      return tr("zl8.permissionprompt.keyboardLock", "capture your keyboard");
+    case "openExternal":
+      return tr("zl8.permissionprompt.openExternal", "open an external application");
+    case "fileSystem":
+      return tr("zl8.permissionprompt.fileSystem", "edit files on your device");
+    default:
+      return permission;
+  }
+}
+
 function describePermissionRequest(permissions: string[]): string {
-  const labels = permissions.map((permission) => PERMISSION_LABELS[permission] || permission);
-  if (labels.length <= 1) return labels[0] || "use a device permission";
-  return `${labels.slice(0, -1).join(", ")} and ${labels[labels.length - 1]}`;
+  const labels = permissions.map((permission) => permissionLabel(permission));
+  if (labels.length <= 1)
+    return labels[0] || tr("zl8.permissionprompt.devicePermission", "use a device permission");
+  return `${labels.slice(0, -1).join(", ")} ${tr(
+    "zl8.permissionprompt.andJoin",
+    "and",
+  )} ${labels[labels.length - 1]}`;
 }
 
 function originLabel(origin: string): string {
@@ -77,16 +100,18 @@ export function PermissionPrompt({
   /** Native tab engine: shown in the strip above the page instead of floating over it. */
   docked?: boolean;
 }) {
+  const { t } = useI18n();
   const Icon = PERMISSION_ICONS[request.permissions[0]] || Globe2;
   return (
     <div
       className={`browser-workbench-permission ${docked ? "is-docked" : ""}`}
       role="dialog"
-      aria-label="Site permission request"
+      aria-label={t("zl8.permissionprompt.aria", "Site permission request")}
     >
       <Icon className="browser-workbench-permission-icon" size={16} aria-hidden="true" />
       <div className="browser-workbench-permission-text">
-        <strong>{originLabel(request.origin)}</strong> wants to{" "}
+        <strong>{originLabel(request.origin)}</strong>{" "}
+        {t("zl8.permissionprompt.wantsTo", "wants to")}{" "}
         {describePermissionRequest(request.permissions)}
         {request.externalUrl ? (
           <span className="browser-workbench-permission-detail" title={request.externalUrl}>
@@ -96,23 +121,23 @@ export function PermissionPrompt({
       </div>
       <div className="browser-workbench-permission-actions">
         <button type="button" onClick={() => onRespond(request.requestId, "block")}>
-          Never allow
+          {t("zl8.permissionprompt.never", "Never allow")}
         </button>
         <button type="button" onClick={() => onRespond(request.requestId, "allow-once")}>
-          Allow this time
+          {t("zl8.permissionprompt.allowOnce", "Allow this time")}
         </button>
         <button
           type="button"
           className="is-primary"
           onClick={() => onRespond(request.requestId, "allow-always")}
         >
-          Always allow
+          {t("zl8.permissionprompt.allowAlways", "Always allow")}
         </button>
       </div>
       <button
         type="button"
         className="browser-workbench-permission-close"
-        aria-label="Dismiss permission request"
+        aria-label={t("zl8.permissionprompt.dismiss", "Dismiss permission request")}
         onClick={() => onRespond(request.requestId, "dismiss")}
       >
         <X size={13} aria-hidden="true" />

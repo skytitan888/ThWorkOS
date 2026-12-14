@@ -6,10 +6,12 @@ import {
   retryReplyMessage,
   type RetryChoice,
 } from "../../utils/reply-versions";
+import { useI18n } from "../../i18n";
 import "./reply-versions.css";
 
 /** Retry under the last reply: redo it as is, shorter, more detailed, or with a typed change. */
 export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId: string }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [change, setChange] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "failed">("idle");
@@ -57,8 +59,8 @@ export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId:
       <button
         type="button"
         className={`message-action-btn${open ? " active" : ""}`}
-        aria-label="Retry"
-        title="Retry"
+        aria-label={t("zl6.replyVersions.retry", "Retry")}
+        title={t("zl6.replyVersions.retry", "Retry")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
@@ -91,8 +93,8 @@ export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId:
             <input
               type="text"
               className="reply-retry-input"
-              aria-label="Ask for a change"
-              placeholder="Ask for a change…"
+              aria-label={t("zl6.replyVersions.askChange", "Ask for a change")}
+              placeholder={t("zl6.replyVersions.askChangePlaceholder", "Ask for a change…")}
               maxLength={500}
               value={change}
               onChange={(event) => setChange(event.target.value)}
@@ -102,10 +104,10 @@ export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId:
               className="reply-retry-send"
               disabled={state === "sending" || !cleanRetryChange(change)}
             >
-              Retry
+              {t("zl6.replyVersions.retryBtn", "Retry")}
             </button>
           </form>
-          {state === "failed" && <p className="reply-retry-error">Couldn't send. Try again.</p>}
+          {state === "failed" && <p className="reply-retry-error">{t("zl6.replyVersions.sendFailed", "Couldn't send. Try again.")}</p>}
         </div>
       )}
     </div>
@@ -122,12 +124,13 @@ export function ReplyVersionSwitcher({
   count: number;
   onChange: (index: number) => void;
 }) {
+  const { t } = useI18n();
   return (
-    <div className="reply-version-switcher" role="group" aria-label="Reply versions">
+    <div className="reply-version-switcher" role="group" aria-label={t("zl6.replyVersions.versionsAria", "Reply versions")}>
       <button
         type="button"
         className="message-action-btn"
-        aria-label="Previous version"
+        aria-label={t("zl6.replyVersions.prevVersion", "Previous version")}
         disabled={index <= 0}
         onClick={() => onChange(index - 1)}
       >
@@ -139,7 +142,7 @@ export function ReplyVersionSwitcher({
       <button
         type="button"
         className="message-action-btn"
-        aria-label="Next version"
+        aria-label={t("zl6.replyVersions.nextVersion", "Next version")}
         disabled={index >= count - 1}
         onClick={() => onChange(index + 1)}
       >
@@ -151,18 +154,20 @@ export function ReplyVersionSwitcher({
 
 /** Stands in for a retry message: what was asked for. */
 export function RetryNote({ label }: { label: string }) {
+  const { t } = useI18n();
   return (
     <div className="reply-retry-note" role="note">
-      <RotateCcw size={12} aria-hidden="true" /> Retried: {label}
+      <RotateCcw size={12} aria-hidden="true" /> {t("zl6.replyVersions.retried", "Retried: {name}", { name: label })}
     </div>
   );
 }
 
 /** Stands in for an earlier version of a reply; the newest one has the version switcher. */
 export function ReplacedVersionNote() {
+  const { t } = useI18n();
   return (
     <div className="reply-replaced-note" role="note">
-      Earlier version of the reply below
+      {t("zl6.replyVersions.earlierVersion", "Earlier version of the reply below")}
     </div>
   );
 }

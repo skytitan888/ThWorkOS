@@ -1,5 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useSyncExternalStore, type ComponentType } from "react";
 import { Globe, MessageSquare, Plus, Settings, X } from "lucide-react";
+import { useI18n } from "../../i18n";
 import type { Task } from "../../../shared/types";
 import type { SessionTabsStore } from "../../hooks/useSessionTabs";
 import { withAttentionOverlay } from "../../utils/sidebar-session-state";
@@ -26,22 +27,23 @@ const VIEW_DESTINATIONS: Readonly<Record<string, SidebarDestinationId>> = {
 };
 
 const OTHER_PAGES: Readonly<
-  Record<string, { label: string; icon: ComponentType<{ size?: number }> }>
+  Record<string, { labelKey: string; icon: ComponentType<{ size?: number }> }>
 > = {
-  settings: { label: "Settings", icon: Settings },
-  browser: { label: "Browser", icon: Globe },
+  settings: { labelKey: "zl8.sessiontabstrip.settings", icon: Settings },
+  browser: { labelKey: "zl8.sessiontabstrip.browser", icon: Globe },
 };
 
 function describePage(view: string): {
-  label: string;
+  labelKey: string;
   icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 } {
   const destinationId = VIEW_DESTINATIONS[view];
   if (destinationId) {
     const { label, icon } = getSidebarDestination(destinationId);
-    return { label, icon };
+    return { labelKey: label, icon };
   }
-  return OTHER_PAGES[view] ?? { label: "Page", icon: MessageSquare };
+  const other = OTHER_PAGES[view];
+  return other ?? { labelKey: "zl8.sessiontabstrip.page", icon: MessageSquare };
 }
 
 export interface SessionTabStripProps {
@@ -69,6 +71,7 @@ function SessionTabStripImpl({
   onCloseTab,
   onNewTab,
 }: SessionTabStripProps) {
+  const { t } = useI18n();
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const listRef = useRef<HTMLDivElement>(null);
   const tasksById = useMemo(() => {
@@ -110,7 +113,7 @@ function SessionTabStripImpl({
         ref={listRef}
         className="session-tab-list"
         role="tablist"
-        aria-label="Open tabs"
+        aria-label={t("zl8.sessiontabstrip.openTabs", "Open tabs")}
         onWheel={(event) => {
           // A mouse wheel scrolls the row sideways.
           if (event.deltaX === 0 && event.deltaY !== 0)
@@ -123,12 +126,14 @@ function SessionTabStripImpl({
           const task = taskId ? tasksById.get(taskId) : undefined;
           const activity = task ? activityOf(task) : null;
           const page = taskId ? null : describePage(view);
-          const title = taskId ? task?.title?.trim() || tab.title || "Session" : page!.label;
+          const title = taskId
+            ? task?.title?.trim() || tab.title || t("zl8.sessiontabstrip.session", "Session")
+            : t(page!.labelKey, page!.labelKey);
           const PageIcon = page?.icon;
           const stateLabel = activity
             ? activity.category === "needs-you"
-              ? "Needs you"
-              : "Running"
+              ? t("zl8.sessiontabstrip.needsYou", "Needs you")
+              : t("zl8.sessiontabstrip.running", "Running")
             : null;
           return (
             <div
@@ -186,8 +191,8 @@ function SessionTabStripImpl({
                   type="button"
                   className="session-tab-close"
                   tabIndex={-1}
-                  aria-label={`Close ${title}`}
-                  title="Close tab"
+                  aria-label={t("zl8.sessiontabstrip.close", "Close {title}", { title })}
+                  title={t("zl8.sessiontabstrip.closeTab", "Close tab")}
                   onClick={() => onCloseTab(tab.id)}
                 >
                   <X size={13} strokeWidth={2} aria-hidden="true" />
@@ -200,8 +205,8 @@ function SessionTabStripImpl({
       <button
         type="button"
         className="session-tab-new"
-        aria-label="New tab"
-        title="New tab"
+        aria-label={t("zl8.sessiontabstrip.newTab", "New tab")}
+        title={t("zl8.sessiontabstrip.newTabTitle", "New tab")}
         onClick={onNewTab}
       >
         <Plus size={15} strokeWidth={2} aria-hidden="true" />

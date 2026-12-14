@@ -352,8 +352,8 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
         apiKey: elevenLabsApiKey,
         success: result.success,
         message: result.success
-          ? `Connected! Found ${result.voiceCount} voices.`
-          : result.error || "Connection failed",
+          ? t("zl4.voice.connectedFound", "Connected! Found {count} voices.", { count: result.voiceCount ?? 0 })
+          : result.error || t("zl4.voice.connectionFailed", "Connection failed"),
       });
     } catch (error: Any) {
       setElevenLabsTestResult({
@@ -373,12 +373,12 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       const result = await window.electronAPI.testOpenAIVoiceConnection();
       setOpenAITestResult({
         success: result.success,
-        message: result.success ? "Connected!" : result.error || "Connection failed",
+        message: result.success ? t("zl4.voice.connected", "Connected!") : result.error || t("zl4.voice.connectionFailed", "Connection failed"),
       });
     } catch (error: Any) {
       setOpenAITestResult({
         success: false,
-        message: error.message || "Connection failed",
+        message: error.message || t("zl4.voice.connectionFailed", "Connection failed"),
       });
     } finally {
       setTestingOpenAI(false);
@@ -392,12 +392,12 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       const result = await window.electronAPI.testAzureVoiceConnection();
       setAzureTestResult({
         success: result.success,
-        message: result.success ? "Connected!" : result.error || "Connection failed",
+        message: result.success ? t("zl4.voice.connected", "Connected!") : result.error || t("zl4.voice.connectionFailed", "Connection failed"),
       });
     } catch (error: Any) {
       setAzureTestResult({
         success: false,
-        message: error.message || "Connection failed",
+        message: error.message || t("zl4.voice.connectionFailed", "Connection failed"),
       });
     } finally {
       setTestingAzure(false);
@@ -408,7 +408,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
     setTestingSpeech(true);
     try {
       const result = await window.electronAPI.voiceSpeak(
-        "Hello! This is a test of the text to speech system.",
+        t("zl4.voice.testUtterance", "Hello! This is a test of the text to speech system."),
       );
       if (result.success && result.audioData) {
         // Play audio in renderer process
@@ -525,7 +525,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             disabled={saving || !capabilities?.systemTts.available}
             title={capabilities?.systemTts.reason}
           >
-            <span className="llm-provider-tab-label">System</span>
+            <span className="llm-provider-tab-label">{t("zl4.voice.systemTab", "System")}</span>
             {capabilities?.systemTts.available && <span className="llm-provider-tab-status" />}
           </button>
           <button
@@ -583,12 +583,12 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           <h4>{t("intg.voice.elevenLabsConfig", "ElevenLabs Configuration")}</h4>
 
           <div className="settings-field">
-            <label>API Key</label>
+            <label>{t("zl4.voice.apiKey", "API Key")}</label>
             <div className="input-with-button">
               <input
                 type="password"
                 className="settings-input"
-                placeholder="Enter your ElevenLabs API key"
+                placeholder={t("zl4.voice.elevenLabsKeyPlaceholder", "Enter your ElevenLabs API key")}
                 value={elevenLabsApiKey}
                 onChange={(e) => handleElevenLabsApiKeyChange(e.target.value)}
               />
@@ -597,17 +597,17 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
                 onClick={handleTestElevenLabs}
                 disabled={testingElevenLabs || !canLoadElevenLabs}
               >
-                {testingElevenLabs ? "Testing..." : "Test"}
+                {testingElevenLabs ? t("zl4.voice.testing", "Testing...") : t("zl4.voice.test", "Test")}
               </button>
             </div>
             <p className="settings-hint">
-              Get your API key from{" "}
+              {t("zl4.voice.getApiKeyFrom", "Get your API key from")}{" "}
               <a
                 href="https://elevenlabs.io/app/settings/api-keys"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                ElevenLabs Dashboard
+                {t("zl4.voice.elevenLabsDashboard", "ElevenLabs Dashboard")}
               </a>
             </p>
             {canLoadElevenLabs && elevenLabsTestResult?.apiKey === elevenLabsApiKey && (
@@ -627,16 +627,16 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             >
               <option value="">
                 {!elevenLabsApiKey
-                  ? "Enter API key to load voices"
+                  ? t("zl4.voice.enterKeyToLoad", "Enter API key to load voices")
                   : !canLoadElevenLabs
                     ? saveFailed
-                      ? "Save API key to load voices"
-                      : "Saving API key..."
+                      ? t("zl4.voice.saveKeyToLoad", "Save API key to load voices")
+                      : t("zl4.voice.savingApiKey", "Saving API key...")
                     : !elevenLabsVoices
-                      ? "Loading voices..."
+                      ? t("zl4.voice.loadingVoices", "Loading voices...")
                       : !elevenLabsVoices.length
-                        ? "No voices available"
-                        : "Select a voice"}
+                        ? t("zl4.voice.noVoices", "No voices available")
+                        : t("zl4.voice.selectVoice", "Select a voice")}
               </option>
               {elevenLabsVoices?.map((voice) => (
                 <option key={voice.voice_id} value={voice.voice_id}>
@@ -657,33 +657,32 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
         </p>
 
         <div className="settings-field">
-          <label>Agents API Key</label>
+          <label>{t("zl4.voice.agentsApiKey", "Agents API Key")}</label>
           <input
             type="password"
             className="settings-input"
-            placeholder="Enter your ElevenLabs Agents API key"
+            placeholder={t("zl4.voice.agentsKeyPlaceholder", "Enter your ElevenLabs Agents API key")}
             value={settings.elevenLabsAgentsApiKey || ""}
             onChange={(e) => handleElevenLabsAgentsApiKeyChange(e.target.value)}
           />
           <p className="settings-hint">
-            Recommended: create an API key scoped to <code>agents-write</code> with a reasonable
-            spend limit. If left blank, the app will fall back to the ElevenLabs API key from the
-            TTS configuration (if set).
+            {t("zl4.voice.agentsKeyHintA", "Recommended: create an API key scoped to ")}<code>agents-write</code>
+            {t("zl4.voice.agentsKeyHintB", " with a reasonable spend limit. If left blank, the app will fall back to the ElevenLabs API key from the TTS configuration (if set).")}
           </p>
           <p className="settings-hint">
-            Get your API key from{" "}
+            {t("zl4.voice.getApiKeyFrom", "Get your API key from")}{" "}
             <a
               href="https://elevenlabs.io/app/settings/api-keys"
               target="_blank"
               rel="noopener noreferrer"
             >
-              ElevenLabs Dashboard
+              {t("zl4.voice.elevenLabsDashboard", "ElevenLabs Dashboard")}
             </a>
           </p>
         </div>
 
         <div className="settings-field">
-          <label>Agent ID</label>
+          <label>{t("zl4.voice.agentId", "Agent ID")}</label>
           <input
             type="text"
             className="settings-input"
@@ -692,12 +691,12 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             onChange={(e) => handleElevenLabsAgentIdChange(e.target.value)}
           />
           <p className="settings-hint">
-            Used as the default agent for outbound calls. You can also pass an agent ID per call.
+            {t("zl4.voice.agentIdHint", "Used as the default agent for outbound calls. You can also pass an agent ID per call.")}
           </p>
         </div>
 
         <div className="settings-field">
-          <label>Outbound Phone Number ID</label>
+          <label>{t("zl4.voice.outboundPhoneId", "Outbound Phone Number ID")}</label>
           <input
             type="text"
             className="settings-input"
@@ -706,8 +705,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             onChange={(e) => handleElevenLabsAgentPhoneNumberIdChange(e.target.value)}
           />
           <p className="settings-hint">
-            The outbound phone number ID associated with your agent. Phone numbers should be
-            configured in ElevenLabs.
+            {t("zl4.voice.phoneNumberHint", "The outbound phone number ID associated with your agent. Phone numbers should be configured in ElevenLabs.")}
           </p>
         </div>
       </div>
@@ -718,12 +716,12 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           <h4>{t("intg.voice.openaiConfig", "OpenAI Configuration")}</h4>
 
           <div className="settings-field">
-            <label>API Key</label>
+            <label>{t("zl4.voice.apiKey", "API Key")}</label>
             <div className="input-with-button">
               <input
                 type="password"
                 className="settings-input"
-                placeholder="Enter your OpenAI API key"
+                placeholder={t("zl4.voice.openAiKeyPlaceholder", "Enter your OpenAI API key")}
                 value={settings.openaiApiKey || ""}
                 onChange={(e) => handleOpenAIApiKeyChange(e.target.value)}
               />
@@ -732,16 +730,16 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
                 onClick={handleTestOpenAI}
                 disabled={testingOpenAI}
               >
-                {testingOpenAI ? "Testing..." : "Test"}
+                {testingOpenAI ? t("zl4.voice.testing", "Testing...") : t("zl4.voice.test", "Test")}
               </button>
             </div>
             <p className="settings-hint">
-              Required for{" "}
+              {t("zl4.voice.requiredFor", "Required for")}{" "}
               {settings.ttsProvider === "openai" && settings.sttProvider === "openai"
-                ? "TTS and STT"
+                ? t("zl4.voice.ttsAndStt", "TTS and STT")
                 : settings.ttsProvider === "openai"
-                  ? "TTS"
-                  : "STT (Whisper)"}
+                  ? t("zl4.voice.tts", "TTS")
+                  : t("zl4.voice.sttWhisper", "STT (Whisper)")}
               .
             </p>
             {openAITestResult && (
@@ -754,7 +752,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           {/* Voice selection only when using OpenAI for TTS */}
           {settings.ttsProvider === "openai" && (
             <div className="settings-field">
-              <label>Voice</label>
+              <label>{t("zl4.voice.voice", "Voice")}</label>
               <div className="voice-grid">
                 {OPENAI_VOICES.map((voice) => (
                   <button
@@ -779,7 +777,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           <h4>{t("intg.voice.azureConfig", "Azure OpenAI Configuration")}</h4>
 
           <div className="settings-field">
-            <label>Endpoint URL</label>
+            <label>{t("zl4.voice.endpointUrl", "Endpoint URL")}</label>
             <input
               type="text"
               className="settings-input"
@@ -788,7 +786,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
               onChange={(e) => handleAzureEndpointChange(e.target.value)}
             />
             <p className="settings-hint">
-              Your Azure OpenAI resource endpoint (e.g., https://your-resource.openai.azure.com)
+              {t("zl4.voice.azureEndpointHint", "Your Azure OpenAI resource endpoint (e.g., https://your-resource.openai.azure.com)")}
             </p>
           </div>
 
@@ -798,7 +796,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
               <input
                 type="password"
                 className="settings-input"
-                placeholder="Enter your Azure OpenAI API key"
+                placeholder={t("zl4.voice.azureKeyPlaceholder", "Enter your Azure OpenAI API key")}
                 value={settings.azureApiKey || ""}
                 onChange={(e) => handleAzureApiKeyChange(e.target.value)}
               />
@@ -807,15 +805,15 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
                 onClick={handleTestAzure}
                 disabled={testingAzure || !settings.azureApiKey || !settings.azureEndpoint}
               >
-                {testingAzure ? "Testing..." : "Test"}
+                {testingAzure ? t("zl4.voice.testing", "Testing...") : t("zl4.voice.test", "Test")}
               </button>
             </div>
             <p className="settings-hint">
-              Get your API key from the{" "}
+              {t("zl4.voice.getApiKeyFromThe", "Get your API key from the")}{" "}
               <a href="https://portal.azure.com" target="_blank" rel="noopener noreferrer">
-                Azure Portal
+                {t("zl4.voice.azurePortal", "Azure Portal")}
               </a>{" "}
-              under your OpenAI resource �?Keys and Endpoint.
+              {t("zl4.voice.azureKeysA", "under your OpenAI resource ")}?{t("zl4.voice.azureKeysB", "Keys and Endpoint.")}
             </p>
             {azureTestResult && (
               <div className={`test-result ${azureTestResult.success ? "success" : "error"}`}>
@@ -827,7 +825,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           {/* TTS Deployment Name - only show when using Azure for TTS */}
           {settings.ttsProvider === "azure" && (
             <div className="settings-field">
-              <label>TTS Deployment Name</label>
+              <label>{t("zl4.voice.ttsDeployment", "TTS Deployment Name")}</label>
               <input
                 type="text"
                 className="settings-input"
@@ -836,7 +834,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
                 onChange={(e) => handleAzureTtsDeploymentChange(e.target.value)}
               />
               <p className="settings-hint">
-                The deployment name for your TTS model in Azure OpenAI.
+                {t("zl4.voice.ttsDeploymentHint", "The deployment name for your TTS model in Azure OpenAI.")}
               </p>
             </div>
           )}
@@ -844,7 +842,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           {/* STT Deployment Name - only show when using Azure for STT */}
           {settings.sttProvider === "azure" && (
             <div className="settings-field">
-              <label>STT (Whisper) Deployment Name</label>
+              <label>{t("zl4.voice.sttDeployment", "STT (Whisper) Deployment Name")}</label>
               <input
                 type="text"
                 className="settings-input"
@@ -853,7 +851,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
                 onChange={(e) => handleAzureSttDeploymentChange(e.target.value)}
               />
               <p className="settings-hint">
-                The deployment name for your Whisper model in Azure OpenAI.
+                {t("zl4.voice.sttDeploymentHint", "The deployment name for your Whisper model in Azure OpenAI.")}
               </p>
             </div>
           )}
@@ -909,7 +907,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             disabled={saving || !capabilities?.systemStt.available}
             title={capabilities?.systemStt.reason}
           >
-            <span className="llm-provider-tab-label">System</span>
+            <span className="llm-provider-tab-label">{t("zl4.voice.systemTab", "System")}</span>
             {capabilities?.systemStt.available && <span className="llm-provider-tab-status" />}
           </button>
           <button
@@ -940,29 +938,29 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             onClick={() => handleInputModeChange("push_to_talk")}
             disabled={saving}
           >
-            <span className="llm-provider-tab-label">Push to Talk</span>
+            <span className="llm-provider-tab-label">{t("zl4.voice.pushToTalk", "Push to Talk")}</span>
           </button>
           <button
             className={`llm-provider-tab ${settings.inputMode === "voice_activity" ? "active" : ""}`}
             onClick={() => handleInputModeChange("voice_activity")}
             disabled={saving}
           >
-            <span className="llm-provider-tab-label">Voice Activity</span>
+            <span className="llm-provider-tab-label">{t("zl4.voice.voiceActivity", "Voice Activity")}</span>
           </button>
           <button
             className={`llm-provider-tab ${settings.inputMode === "disabled" ? "active" : ""}`}
             onClick={() => handleInputModeChange("disabled")}
             disabled={saving}
           >
-            <span className="llm-provider-tab-label">Disabled</span>
+            <span className="llm-provider-tab-label">{t("zl4.voice.inputDisabled", "Disabled")}</span>
           </button>
         </div>
         <p className="settings-hint">
           {settings.inputMode === "push_to_talk"
-            ? `Hold ${settings.pushToTalkKey} to speak`
+            ? `${t("zl4.voice.holdToSpeak", "Hold {key} to speak", { key: settings.pushToTalkKey })}`
             : settings.inputMode === "voice_activity"
-              ? "Automatically detects when you speak"
-              : "Voice input is disabled"}
+              ? t("zl4.voice.autoDetects", "Automatically detects when you speak")
+              : t("zl4.voice.inputDisabledMsg", "Voice input is disabled")}
         </p>
       </div>
 
@@ -976,9 +974,9 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           onChange={(e) => handleResponseModeChange(e.target.value as VoiceResponseMode)}
           disabled={saving}
         >
-          <option value="auto">Auto - All responses</option>
-          <option value="smart">Smart - Only important responses</option>
-          <option value="manual">Manual - Only when requested</option>
+          <option value="auto">{t("zl4.voice.responseAuto", "Auto - All responses")}</option>
+          <option value="smart">{t("zl4.voice.responseSmart", "Smart - Only important responses")}</option>
+          <option value="manual">{t("zl4.voice.responseManual", "Manual - Only when requested")}</option>
         </select>
       </div>
 
@@ -987,7 +985,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
         <h4>{t("intg.voice.voiceSettings", "Voice Settings")}</h4>
 
         <div className="settings-field">
-          <label>Volume: {settings.volume}%</label>
+          <label>{t("zl4.voice.volume", "Volume: {value}%", { value: settings.volume })}</label>
           <input
             type="range"
             min="0"
@@ -999,7 +997,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
         </div>
 
         <div className="settings-field">
-          <label>Speech Rate: {settings.speechRate}x</label>
+          <label>{t("zl4.voice.speechRate", "Speech Rate: {rate}x", { rate: settings.speechRate })}</label>
           <input
             type="range"
             min="0.5"
@@ -1031,11 +1029,10 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
 
       {/* Vocabulary */}
       <div className="settings-section">
-        <h4>Vocabulary</h4>
+        <h4>{t("zl4.voice.vocabulary", "Vocabulary")}</h4>
         <p className="settings-description">
-          Names and words speech-to-text should get right: people, products, places, jargon. One per
-          line, up to {VOCABULARY_MAX_ENTRIES}. Used by OpenAI and Azure Whisper for the message
-          box, dictation, voice tasks and the meeting recorder.
+          {t("zl4.voice.vocabularyHintA", "Names and words speech-to-text should get right: people, products, places, jargon. One per line, up to ")}{VOCABULARY_MAX_ENTRIES}
+          {t("zl4.voice.vocabularyHintB", ". Used by OpenAI and Azure Whisper for the message box, dictation, voice tasks and the meeting recorder.")}
         </p>
         <VocabularyField
           words={settings.vocabulary ?? []}

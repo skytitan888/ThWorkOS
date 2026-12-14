@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ExternalLink, GitPullRequest, RefreshCw, Wrench } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 import {
   describeBlocker,
   pullRequestHeadline,
@@ -15,33 +16,44 @@ import {
 import { usePullRequestStatus } from "../../hooks/usePullRequestStatus";
 import "./pull-request-follow-up.css";
 
-const REVIEW_TEXT: Record<NonNullable<PullRequestStatus["review"]>, string> = {
-  approved: "Approved",
-  changes_requested: "Changes requested",
-  review_required: "Waiting for review",
-};
+function reviewText(review: NonNullable<PullRequestStatus["review"]>): string {
+  switch (review) {
+    case "approved":
+      return tr("zl8.prchips.reviewApproved", "Approved");
+    case "changes_requested":
+      return tr("zl8.prchips.reviewChanges", "Changes requested");
+    case "review_required":
+      return tr("zl8.prchips.reviewRequired", "Waiting for review");
+  }
+}
 
 /** "3 passed, 1 failing, 1 cancelled, 2 running", or "No checks". */
 export function describeChecks(checks: PullRequestStatus["checks"]): string {
   const parts: string[] = [];
-  if (checks.passed) parts.push(`${checks.passed} passed`);
-  if (checks.failed) parts.push(`${checks.failed} failing`);
-  if (checks.cancelled) parts.push(`${checks.cancelled} cancelled`);
-  if (checks.pending) parts.push(`${checks.pending} running`);
-  return parts.length ? parts.join(", ") : "No checks";
+  if (checks.passed)
+    parts.push(tr("zl8.prchips.passed", "{count} passed", { count: checks.passed }));
+  if (checks.failed)
+    parts.push(tr("zl8.prchips.failing", "{count} failing", { count: checks.failed }));
+  if (checks.cancelled)
+    parts.push(tr("zl8.prchips.cancelled", "{count} cancelled", { count: checks.cancelled }));
+  if (checks.pending)
+    parts.push(tr("zl8.prchips.running", "{count} running", { count: checks.pending }));
+  return parts.length ? parts.join(", ") : tr("zl8.prchips.noChecks", "No checks");
 }
 
 function ago(at: number, now: number): string {
   const seconds = Math.max(0, Math.round((now - at) / 1000));
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return tr("zl8.prchips.justNow", "just now");
   const minutes = Math.round(seconds / 60);
-  return minutes === 1 ? "1 minute ago" : `${minutes} minutes ago`;
+  return minutes === 1
+    ? tr("zl8.prchips.oneMinuteAgo", "1 minute ago")
+    : tr("zl8.prchips.minutesAgo", "{minutes} minutes ago", { minutes });
 }
 
 function chipText(result: PullRequestStatusResult | null, loading: boolean): string {
   if (result?.ok) return pullRequestHeadline(result.status);
-  if (result && !result.ok) return "Status unavailable";
-  return loading ? "Checking…" : "";
+  if (result && !result.ok) return tr("zl8.prchips.statusUnavailable", "Status unavailable");
+  return loading ? tr("zl8.prchips.checking", "Checking…") : "";
 }
 
 function chipTone(result: PullRequestStatusResult | null): string {
@@ -63,6 +75,7 @@ export function PullRequestDetails({
   onRefresh: () => void;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [sent, setSent] = useState<PullRequestRepairKind | null>(null);
   const [failed, setFailed] = useState(false);
   const status = result?.ok ? result.status : null;
@@ -80,7 +93,11 @@ export function PullRequestDetails({
   };
 
   return (
-    <div className="prfu-popover" role="dialog" aria-label={`Pull request #${pr.number}`}>
+    <div
+      className="prfu-popover"
+      role="dialog"
+      aria-label={t("zl8.prchips.aria", "Pull request #{number}", { number: pr.number })}
+    >
       <div className="prfu-popover-head">
         <span className="prfu-popover-repo">
           {pr.owner}/{pr.repo} #{pr.number}
@@ -97,32 +114,38 @@ export function PullRequestDetails({
 
       {status && (
         <dl className="prfu-facts">
-          <dt>State</dt>
+          <dt>{t("zl8.prchips.state", "State")}</dt>
           <dd>{pullRequestHeadline(status)}</dd>
-          <dt>Checks</dt>
+          <dt>{t("zl8.prchips.checks", "Checks")}</dt>
           <dd>
             {describeChecks(status.checks)}
             {status.checks.failingNames.length > 0 && (
               <span className="prfu-check-names prfu-failing">
-                Failing: {status.checks.failingNames.join(", ")}
+                {t("zl8.prchips.failingNames", "Failing: {names}", {
+                  names: status.checks.failingNames.join(", "),
+                })}
               </span>
             )}
             {status.checks.cancelledNames.length > 0 && (
               <span className="prfu-check-names prfu-cancelled">
-                Cancelled: {status.checks.cancelledNames.join(", ")}
+                {t("zl8.prchips.cancelledNames", "Cancelled: {names}", {
+                  names: status.checks.cancelledNames.join(", "),
+                })}
               </span>
             )}
           </dd>
-          <dt>Review</dt>
-          <dd>{status.review ? REVIEW_TEXT[status.review] : "No review yet"}</dd>
-          <dt>Comments</dt>
+          <dt>{t("zl8.prchips.review", "Review")}</dt>
+          <dd>{status.review ? reviewText(status.review) : t("zl8.prchips.noReview", "No review yet")}</dd>
+          <dt>{t("zl8.prchips.comments", "Comments")}</dt>
           <dd>{status.comments}</dd>
         </dl>
       )}
 
       {status && status.blockers.length > 0 && (
         <div className="prfu-blockers">
-          <span className="prfu-section-label">Before it can merge</span>
+          <span className="prfu-section-label">
+            {t("zl8.prchips.beforeMerge", "Before it can merge")}
+          </span>
           <ul>
             {status.blockers.map((blocker) => (
               <li key={blocker}>{describeBlocker(blocker)}</li>
@@ -132,9 +155,9 @@ export function PullRequestDetails({
       )}
 
       {canSend && choices.length > 0 && (
-        <div className="prfu-repair" role="group" aria-label="Repair">
+        <div className="prfu-repair" role="group" aria-label={t("zl8.prchips.repair", "Repair")}>
           <span className="prfu-section-label">
-            <Wrench size={12} aria-hidden="true" /> Repair
+            <Wrench size={12} aria-hidden="true" /> {t("zl8.prchips.repairLabel", "Repair")}
           </span>
           {choices.map((kind) => (
             <button
@@ -147,7 +170,11 @@ export function PullRequestDetails({
               {REPAIR_LABELS[kind]}
             </button>
           ))}
-          {failed && <span className="prfu-popover-note">Couldn't send. Try again.</span>}
+          {failed && (
+            <span className="prfu-popover-note">
+              {t("zl8.prchips.sendFailed", "Couldn't send. Try again.")}
+            </span>
+          )}
         </div>
       )}
 
@@ -157,14 +184,16 @@ export function PullRequestDetails({
           className="prfu-link"
           onClick={() => void window.electronAPI?.openExternal?.(pr.url)}
         >
-          <ExternalLink size={12} aria-hidden="true" /> Open on GitHub
+          <ExternalLink size={12} aria-hidden="true" /> {t("zl8.prchips.openGithub", "Open on GitHub")}
         </button>
         <button type="button" className="prfu-link" disabled={loading} onClick={onRefresh}>
           <RefreshCw size={12} aria-hidden="true" className={loading ? "prfu-spin" : undefined} />{" "}
-          Refresh
+          {t("zl8.prchips.refresh", "Refresh")}
         </button>
         {status && (
-          <span className="prfu-updated">Updated {ago(status.fetchedAt, Date.now())}</span>
+          <span className="prfu-updated">
+            {t("zl8.prchips.updated", "Updated {time}", { time: ago(status.fetchedAt, Date.now()) })}
+          </span>
         )}
       </div>
     </div>
@@ -184,6 +213,7 @@ function PullRequestChip({
   loading: boolean;
   onRefresh: () => void;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -215,7 +245,10 @@ function PullRequestChip({
         className={`prfu-chip prfu-tone-${chipTone(result)}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title={`Pull request #${pr.number}${text ? `: ${text}` : ""}`}
+        title={t("zl8.prchips.title", "Pull request #{number}{suffix}", {
+          number: pr.number,
+          suffix: text ? `: ${text}` : "",
+        })}
         onClick={() => setOpen((value) => !value)}
       >
         <GitPullRequest size={13} aria-hidden="true" />
@@ -244,10 +277,11 @@ export function PullRequestChips({
   taskId: string;
   pullRequests: readonly PullRequestRef[];
 }) {
+  const { t } = useI18n();
   const { entries, refresh } = usePullRequestStatus(taskId, pullRequests);
   if (pullRequests.length === 0) return null;
   return (
-    <div className="prfu-chips" aria-label="Pull requests this session opened">
+    <div className="prfu-chips" aria-label={t("zl8.prchips.listAria", "Pull requests this session opened")}>
       {pullRequests.map((pr) => (
         <PullRequestChip
           key={pr.url}

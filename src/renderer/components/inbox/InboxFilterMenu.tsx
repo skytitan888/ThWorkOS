@@ -1,5 +1,6 @@
 import { ListFilter, Sparkles } from "lucide-react";
 import { MenuItem, Popover } from "./InboxMenu";
+import { useI18n } from "../../i18n";
 import {
   INBOX_CATEGORY_OPTIONS,
   INBOX_DOMAIN_OPTIONS,
@@ -39,6 +40,7 @@ export function InboxFilterMenu({
   onReclassifyBacklog: () => void;
   reclassifyDisabled?: boolean;
 }) {
+  const { t } = useI18n();
   const activeCount = activeFilterCount(filters);
   return (
     <Popover
@@ -56,7 +58,7 @@ export function InboxFilterMenu({
           data-active-filters={activeCount}
         >
           <ListFilter size={14} />
-          <span>Filter</span>
+          <span>{t("zl6.inboxFilterMenu.filter", "Filter")}</span>
           {activeCount > 0 && <span className="ibx-filter-badge">{activeCount}</span>}
         </button>
       )}
@@ -65,10 +67,10 @@ export function InboxFilterMenu({
         <>
           <div className="ibx-pop-section">
             <div className="ibx-pop-head">
-              <div className="ibx-pop-title">Category</div>
+              <div className="ibx-pop-title">{t("zl6.inboxFilterMenu.category", "Category")}</div>
               {activeCount > 0 && (
                 <button type="button" className="ibx-pop-clear" onClick={onClearFilters}>
-                  Clear filters
+                  {t("zl6.inboxFilterMenu.clearFilters", "Clear filters")}
                 </button>
               )}
             </div>
@@ -89,7 +91,7 @@ export function InboxFilterMenu({
             </div>
           </div>
           <div className="ibx-pop-section" role="group" aria-label="Focus">
-            <div className="ibx-pop-title">Focus</div>
+            <div className="ibx-pop-title">{t("zl6.inboxFilterMenu.focus", "Focus")}</div>
             {INBOX_FOCUS_OPTIONS.map((option) => (
               <MenuItem
                 key={option.id}
@@ -106,7 +108,7 @@ export function InboxFilterMenu({
             ))}
           </div>
           <div className="ibx-pop-section">
-            <div className="ibx-pop-title">Topic</div>
+            <div className="ibx-pop-title">{t("zl6.inboxFilterMenu.topic", "Topic")}</div>
             <div className="ibx-pop-body">
               <div className="ibx-chip-row" role="group" aria-label="Filter by topic">
                 {INBOX_DOMAIN_OPTIONS.map((option) => (
@@ -124,7 +126,7 @@ export function InboxFilterMenu({
             </div>
           </div>
           <div className="ibx-pop-section">
-            <div className="ibx-pop-title">Sort and layout</div>
+            <div className="ibx-pop-title">{t("zl6.inboxFilterMenu.sortAndLayout", "Sort and layout")}</div>
             <div className="ibx-pop-body ibx-pop-stack">
               <div className="ibx-segmented ibx-segmented--block" role="group" aria-label="Sort">
                 {(
@@ -169,11 +171,11 @@ export function InboxFilterMenu({
           </div>
           <div className="ibx-pop-section">
             <MenuItem
-              label="Reclassify backlog"
+              label={t("zl6.inboxFilterMenu.reclassify", "Reclassify backlog")}
               icon={<Sparkles size={14} />}
               onSelect={onReclassifyBacklog}
               disabled={reclassifyDisabled}
-              title="Re-run AI triage on threads already in the mailbox"
+              title={t("zl6.inboxFilterMenu.reclassifyTitle", "Re-run AI triage on threads already in the mailbox")}
             />
           </div>
         </>

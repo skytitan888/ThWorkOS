@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, useCallback, useMemo } from "react";
 import { Check, ChevronDown, ChevronRight, Copy, SquareTerminal, X } from "lucide-react";
 import type { CommandOutputStyle } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 const DIR_NAME_MAX_LEN = 12;
 const DEFAULT_VISIBLE_OUTPUT_LINES = 300;
@@ -19,6 +20,7 @@ function truncateDirName(name: string): string {
 
 /** Icon button that copies text, with a tooltip naming what it copies. */
 function CopyTextButton({ text, label }: { text: string; label: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -32,7 +34,7 @@ function CopyTextButton({ text, label }: { text: string; label: string }) {
       type="button"
       className={`command-shell-copy${copied ? " copied" : ""}`}
       aria-label={label}
-      data-tooltip={copied ? "Copied" : label}
+      data-tooltip={copied ? t("zl6.commandOutput.copied", "Copied") : label}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -73,6 +75,7 @@ export function CommandOutput({
   onClose,
   variant = "terminal",
 }: CommandOutputProps) {
+  const { t } = useI18n();
   const outputRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [autoScroll, setAutoScroll] = useState(true);
@@ -207,13 +210,13 @@ export function CommandOutput({
 
   const getStatusIndicator = () => {
     if (isRunning) {
-      return <span className="command-status running">Running...</span>;
+      return <span className="command-status running">{t("zl6.commandOutput.running", "Running...")}</span>;
     }
     if (exitCode === 0) {
-      return <span className="command-status success">Exit: 0</span>;
+      return <span className="command-status success">{t("zl6.commandOutput.exitZero", "Exit: 0")}</span>;
     }
     if (exitCode !== null && exitCode !== undefined) {
-      return <span className="command-status error">Exit: {exitCode}</span>;
+      return <span className="command-status error">{t("zl6.commandOutput.exitCode", "Exit: {code}", { code: exitCode })}</span>;
     }
     return null;
   };
@@ -237,7 +240,7 @@ export function CommandOutput({
         >
           <SquareTerminal size={15} strokeWidth={1.8} aria-hidden="true" />
           <span className="command-shell-summary-text">
-            {isRunning ? "Running" : "Ran"}{" "}
+            {isRunning ? t("zl6.commandOutput.runningShort", "Running") : t("zl6.commandOutput.ran", "Ran")}{" "}
             <span className="command-shell-summary-command">{commandLine}</span>
           </span>
           {shellCollapsed ? (
@@ -250,7 +253,7 @@ export function CommandOutput({
         {!shellCollapsed && (
           <div className="command-shell-card">
             <div className="command-shell-header">
-              <span className="command-shell-label">Shell</span>
+              <span className="command-shell-label">{t("zl6.commandOutput.shell", "Shell")}</span>
               {cwd && (
                 <span className="command-shell-cwd" title={cwd}>
                   {dirName}
@@ -262,9 +265,9 @@ export function CommandOutput({
                     type="button"
                     className="command-shell-action"
                     onClick={killCommand}
-                    title="Stop command (Ctrl+C)"
+                    title={t("zl6.commandOutput.stopCommand", "Stop command (Ctrl+C)")}
                   >
-                    Stop
+                    {t("zl6.commandOutput.stop", "Stop")}
                   </button>
                 )}
                 {isRunning && taskId && stopClicked && (
@@ -272,9 +275,9 @@ export function CommandOutput({
                     type="button"
                     className="command-shell-action"
                     onClick={forceKillCommand}
-                    title="Force kill (SIGKILL) - immediate termination"
+                    title={t("zl6.commandOutput.forceKillTitle", "Force kill (SIGKILL) - immediate termination")}
                   >
-                    Force kill
+                    {t("zl6.commandOutput.forceKill", "Force kill")}
                   </button>
                 )}
                 {!isRunning && onClose && (
@@ -282,8 +285,8 @@ export function CommandOutput({
                     type="button"
                     className="command-shell-action command-shell-close"
                     onClick={onClose}
-                    title="Close output"
-                    aria-label="Close output"
+                    title={t("zl6.commandOutput.closeOutput", "Close output")}
+                    aria-label={t("zl6.commandOutput.closeOutput", "Close output")}
                   >
                     <X size={13} strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -299,7 +302,7 @@ export function CommandOutput({
                 </span>
                 {command}
               </pre>
-              <CopyTextButton text={command} label="Copy command" />
+              <CopyTextButton text={command} label={t("zl6.commandOutput.copyCommand", "Copy command")} />
             </div>
 
             {(hasOutput || isRunning) && (
@@ -309,9 +312,9 @@ export function CommandOutput({
                   className={`command-shell-scroll${shellScroll.overflowing && !shellScroll.atBottom ? " has-more" : ""}`}
                   onScroll={handleScroll}
                 >
-                  <pre>{hasOutput ? shell.text : "Waiting for output…"}</pre>
+                  <pre>{hasOutput ? shell.text : t("zl6.commandOutput.waitingOutput", "Waiting for output…")}</pre>
                 </div>
-                {hasOutput && <CopyTextButton text={shell.text} label="Copy output" />}
+                {hasOutput && <CopyTextButton text={shell.text} label={t("zl6.commandOutput.copyOutput", "Copy output")} />}
               </div>
             )}
 
@@ -320,17 +323,17 @@ export function CommandOutput({
                 {isRunning ? (
                   <>
                     <span className="command-shell-status-dot" aria-hidden="true" />
-                    Running
+                    {t("zl6.commandOutput.runningStatus", "Running")}
                   </>
                 ) : failed ? (
                   <>
                     <X size={13} strokeWidth={2} aria-hidden="true" />
-                    Exit {exitCode}
+                    {t("zl6.commandOutput.exitCode", "Exit: {code}", { code: exitCode })}
                   </>
                 ) : (
                   <>
                     <Check size={13} strokeWidth={2} aria-hidden="true" />
-                    Success
+                    {t("zl6.commandOutput.success", "Success")}
                   </>
                 )}
               </div>
@@ -345,7 +348,7 @@ export function CommandOutput({
                   ref={inputRef}
                   type="text"
                   className="command-shell-stdin-input"
-                  placeholder="Type input and press Enter..."
+                  placeholder={t("zl6.commandOutput.stdinPlaceholder", "Type input and press Enter...")}
                   value={stdinInput}
                   onChange={(e) => setStdinInput(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -384,7 +387,7 @@ export function CommandOutput({
             <button
               className="command-stop-btn"
               onClick={killCommand}
-              title="Stop command (Ctrl+C)"
+              title={t("zl6.commandOutput.stopCommand", "Stop command (Ctrl+C)")}
             >
               <svg
                 width="12"
@@ -396,16 +399,16 @@ export function CommandOutput({
               >
                 <rect x="3" y="3" width="18" height="18" rx="2" />
               </svg>
-              Stop
+              {t("zl6.commandOutput.stop", "Stop")}
             </button>
           )}
           {isRunning && taskId && stopClicked && (
             <>
-              <span className="command-stopping">Stopping...</span>
+              <span className="command-stopping">{t("zl6.commandOutput.stopping", "Stopping...")}</span>
               <button
                 className="command-force-kill-btn"
                 onClick={forceKillCommand}
-                title="Force kill (SIGKILL) - immediate termination"
+                title={t("zl6.commandOutput.forceKillTitle", "Force kill (SIGKILL) - immediate termination")}
               >
                 <svg
                   width="12"
@@ -418,14 +421,14 @@ export function CommandOutput({
                   <line x1="18" y1="6" x2="6" y2="18" />
                   <line x1="6" y1="6" x2="18" y2="18" />
                 </svg>
-                Force Kill
+                {t("zl6.commandOutput.forceKill", "Force kill")}
               </button>
             </>
           )}
           {getStatusIndicator()}
           {/* Close button - only show when not running */}
           {!isRunning && onClose && (
-            <button className="command-close-btn" onClick={onClose} title="Close output">
+            <button className="command-close-btn" onClick={onClose} title={t("zl6.commandOutput.closeOutput", "Close output")}>
               <svg
                 width="12"
                 height="12"
@@ -437,7 +440,7 @@ export function CommandOutput({
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
-              Close output
+              {t("zl6.commandOutput.closeOutput", "Close output")}
             </button>
           )}
         </div>
@@ -445,7 +448,7 @@ export function CommandOutput({
       <div ref={outputRef} className="command-output-content" onScroll={handleScroll}>
         <pre>
           {isRunning
-            ? visibleOutput || "Waiting for output..."
+            ? visibleOutput || t("zl6.commandOutput.waitingOutput", "Waiting for output...")
             : (visibleOutput || "") +
               (visibleOutput.endsWith("\n") ? "" : "\n") +
               `$ ${dirName ? dirName + " " : ""}%`}
@@ -461,7 +464,7 @@ export function CommandOutput({
             }
           }}
         >
-          Scroll to bottom
+          {t("zl6.commandOutput.scrollBottom", "Scroll to bottom")}
         </button>
       )}
       {/* Input field for interactive commands */}
@@ -472,7 +475,7 @@ export function CommandOutput({
             ref={inputRef}
             type="text"
             className="command-stdin-input"
-            placeholder="Type input and press Enter..."
+            placeholder={t("zl6.commandOutput.stdinPlaceholder", "Type input and press Enter...")}
             value={stdinInput}
             onChange={(e) => setStdinInput(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -481,7 +484,7 @@ export function CommandOutput({
             className="command-stdin-send"
             onClick={sendInput}
             disabled={!stdinInput}
-            title="Send input (Enter)"
+            title={t("zl6.commandOutput.sendInputTitle", "Send input (Enter)")}
           >
             <svg
               width="14"

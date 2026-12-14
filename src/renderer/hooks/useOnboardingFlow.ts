@@ -596,6 +596,10 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
 
   const invalidateAsyncMutations = useCallback(() => {
     asyncMutationTokenRef.current += 1;
+    if (preparingFirstResultRef.current) {
+      preparingFirstResultRef.current = false;
+      setPreparingFirstResult(false);
+    }
   }, []);
 
   const isActiveAsyncMutation = useCallback((token: number) => {
@@ -1084,8 +1088,9 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
           (provider) => provider.type === config.currentProvider && provider.configured,
         )
       ) {
-        setState("completion");
-        setCurrentText(tr("onboarding.startTask", "Starting your task…"));
+         setState("completion");
+         setCurrentText(tr("onboarding.startTask", "Starting your task…"));
+         return config;
       } else {
         setState("transition_setup");
         setCurrentText(tr("onboarding.connectReady", "Connect AI access to run your task. Your request is ready to continue."));
@@ -1095,10 +1100,12 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
       setState("transition_setup");
       setCurrentText(tr("onboarding.chooseAiFirstTask", "Choose AI access for your first task. Your request is ready to continue."));
     } finally {
-      preparingFirstResultRef.current = false;
-      setPreparingFirstResult(false);
+      if (isActiveAsyncMutation(token)) {
+        preparingFirstResultRef.current = false;
+        setPreparingFirstResult(false);
+      }
     }
-  }, [preparingFirstResult, clearPendingTransition, beginAsyncMutation, isActiveAsyncMutation]);
+  }, [clearPendingTransition, beginAsyncMutation, isActiveAsyncMutation]);
 
   const personalizeFirst = useCallback(() => {
     firstResultModeRef.current = false;
@@ -1118,13 +1125,13 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     resetViewState();
     clearResumeSnapshot();
     setState("transitioning");
-    timeoutRef.current = setTimeout(() => {
-      void Promise.resolve(onComplete(true)).catch((error) => {
-        resetViewState();
-        setState("recap");
-        setCurrentText(error instanceof Error ? error.message : SCRIPT.save_error);
-      });
-    }, 250);
+    // Skip must invalidate a pending submit synchronously. An animation delay here lets
+    // a slow settings save finish and dispatch the abandoned task before the exit.
+    void Promise.resolve(onComplete(true)).catch((error) => {
+      resetViewState();
+      setState(firstResultModeRef.current ? "first_result" : "recap");
+      setCurrentText(error instanceof Error ? error.message : SCRIPT.save_error);
+    });
   }, [
     clearPendingTransition,
     clearStyleCountdownInterval,

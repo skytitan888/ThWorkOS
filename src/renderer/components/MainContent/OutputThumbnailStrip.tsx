@@ -3,6 +3,7 @@ import { createVideoObjectUrl } from "../../utils/videoPlayback";
 import type { GeneratedImageCard } from "./artifact-logic";
 import { getOutputTileLabel, getVisibleOutputStripItems } from "./output-strip-logic";
 import "./output-thumbnail-strip.css";
+import { useI18n } from "../../i18n";
 
 type ThumbnailState =
   | { status: "loading" }
@@ -80,6 +81,7 @@ function OutputStripTile({
   workspacePath: string;
   onOpen: (path: string) => void;
 }) {
+  const { t } = useI18n();
   const kind = item.kind === "video" ? "video" : "image";
   const [thumbnail, markFailed] = useOutputThumbnail(item.path, workspacePath, kind);
   const label = getOutputTileLabel(item.path);
@@ -92,7 +94,7 @@ function OutputStripTile({
         data-status={thumbnail.status}
         data-kind={kind}
         title={item.path}
-        aria-label={`Open ${label}`}
+        aria-label={t("zl8.outputstrip.openAria", "Open {label}", { label })}
         onClick={() => onOpen(item.path)}
       >
         <span className="output-strip-thumb">
@@ -118,7 +120,7 @@ function OutputStripTile({
             />
           )}
           {thumbnail.status === "failed" && (
-            <span className="output-strip-failed">Preview unavailable</span>
+            <span className="output-strip-failed">{t("zl8.outputstrip.previewUnavailable", "Preview unavailable")}</span>
           )}
           {kind === "video" && <PlayGlyph />}
         </span>
@@ -147,11 +149,12 @@ export function OutputThumbnailStrip({
   onExpand,
   onOpen,
 }: OutputThumbnailStripProps) {
+  const { t } = useI18n();
   const { visible, hiddenCount } = getVisibleOutputStripItems(items, expanded);
-  const outputNoun = items.length === 1 ? "output" : "outputs";
+    const outputNoun = items.length === 1 ? t("zl8.outputstrip.outputOne", "output") : t("zl8.outputstrip.outputMany", "outputs");
 
   return (
-    <ul className="output-strip" aria-label={`${items.length} generated ${outputNoun}`}>
+    <ul className="output-strip" aria-label={t("zl8.outputstrip.aria", "{count} generated {noun}", { count: items.length, noun: outputNoun })}>
       {visible.map((item) => (
         <OutputStripTile
           key={item.path}
@@ -165,13 +168,16 @@ export function OutputThumbnailStrip({
           <button
             type="button"
             className="output-strip-tile output-strip-more"
-            aria-label={`Show ${hiddenCount} more generated ${hiddenCount === 1 ? "output" : "outputs"}`}
+            aria-label={t("zl8.outputstrip.showMoreAria", "Show {count} more generated {noun}", {
+              count: hiddenCount,
+              noun: hiddenCount === 1 ? t("zl8.outputstrip.outputOne", "output") : t("zl8.outputstrip.outputMany", "outputs"),
+            })}
             onClick={onExpand}
           >
             <span className="output-strip-thumb">
               <span className="output-strip-more-count">+{hiddenCount}</span>
             </span>
-            <span className="output-strip-label">more</span>
+              <span className="output-strip-label">{t("zl8.outputstrip.more", "more")}</span>
           </button>
         </li>
       )}

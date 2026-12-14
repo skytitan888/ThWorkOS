@@ -1,3 +1,5 @@
+import { classifyRunOutcome } from "../../shared/run-outcome";
+import { describeOutcomeFollowUp } from "../../shared/run-outcome-presentation";
 import { BotNotificationPanel } from "./BotNotificationPanel";
 import { BotWorkResultCard } from "./BotWorkResultCard";
 import { BotResponsibilityPanel } from "./BotResponsibilityPanel";
@@ -109,12 +111,16 @@ function controlNotice(control: BotWorkControlState): string | null {
 }
 
 function itemState(item: BotWorkItem): string {
-  if (item.schedulePaused === "bot")
-    return tr("bots.work.pausedWithBot", "Paused with the bot — won't run until resumed");
-  if (item.schedulePaused === "responsibility")
-    return tr("bots.work.pausedUntilResumed", "Paused — won't run until resumed");
-  if (item.waitingKind === "approval") return tr("bots.work.waitingApproval", "Waiting for your approval");
-  if (item.waitingKind === "input") return tr("bots.work.hasQuestion", "Has a question for you");
+   if (item.schedulePaused === "bot")
+     return tr("bots.work.pausedWithBot", "Paused with the bot — won't run until resumed");
+   if (item.schedulePaused === "responsibility")
+     return tr("bots.work.pausedUntilResumed", "Paused — won't run until resumed");
+   const outcome = classifyRunOutcome(item);
+   if (outcome.exitCode !== null || item.terminalStatus === "awaiting_verification")
+     return [outcome.label, describeOutcomeFollowUp(item, outcome)].filter(Boolean).join(" · ");
+   if (item.waitingKind === "approval")
+     return tr("bots.work.waitingApproval", "Waiting for your approval");
+   if (item.waitingKind === "input") return tr("bots.work.hasQuestion", "Has a question for you");
   if (item.waitingReason) return item.waitingReason;
   if (item.waitingKind === "child") return tr("bots.work.waitingTeammate", "Waiting on a teammate");
   if (item.waitingKind === "external") return tr("bots.work.waitingDependency", "Waiting on a dependency");

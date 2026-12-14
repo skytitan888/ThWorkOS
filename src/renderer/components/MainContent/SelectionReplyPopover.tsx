@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowUp } from "lucide-react";
 import type { QuotedAssistantMessage } from "../../../shared/types";
 import { createSelectionQuote, getSelectionReplySource } from "./selection-reply";
+import { useI18n } from "../../i18n";
 
 const POPOVER_WIDTH = 360;
 const POPOVER_GAP = 8;
@@ -49,6 +50,7 @@ export function SelectionReplyPopover({
   agentName,
   onReply,
 }: SelectionReplyPopoverProps) {
+  const { t } = useI18n();
   const [state, setState] = useState<SelectionReplyState | null>(null);
   const [position, setPosition] = useState<PopoverPosition | null>(null);
   const [reply, setReply] = useState("");
@@ -153,10 +155,10 @@ export function SelectionReplyPopover({
         window.getSelection()?.removeAllRanges();
         close();
       } else {
-        setError("Couldn't send the reply. Try again.");
+        setError(t("zl8.selectionreply.sendFailed", "Couldn't send the reply. Try again."));
       }
     } catch {
-      setError("Couldn't send the reply. Try again.");
+      setError(t("zl8.selectionreply.sendFailed2", "Couldn't send the reply. Try again."));
     } finally {
       setIsSending(false);
     }
@@ -169,7 +171,7 @@ export function SelectionReplyPopover({
       className={`selection-reply-popover placement-${position.placement}`}
       style={{ top: position.top, left: position.left, width: POPOVER_WIDTH }}
       role="dialog"
-      aria-label={`Reply to ${agentName} about the selected text`}
+      aria-label={t("zl8.selectionreply.aria", "Reply to {agent} about the selected text", { agent: agentName })}
     >
       <blockquote className="selection-reply-quote" title={state.quote.message}>
         {state.quote.message}
@@ -180,8 +182,8 @@ export function SelectionReplyPopover({
           className="selection-reply-input"
           rows={1}
           value={reply}
-          placeholder={`Reply to ${agentName}`}
-          aria-label={`Reply to ${agentName}`}
+          placeholder={t("zl8.selectionreply.placeholder", "Reply to {agent}", { agent: agentName })}
+          aria-label={t("zl8.selectionreply.replyAria", "Reply to {agent}", { agent: agentName })}
           disabled={isSending}
           onChange={(event) => setReply(event.target.value)}
           onKeyDown={(event) => {
@@ -196,8 +198,8 @@ export function SelectionReplyPopover({
           className="selection-reply-send"
           onClick={() => void submit()}
           disabled={isSending || reply.trim().length === 0}
-          aria-label="Send reply"
-          title="Send reply"
+          aria-label={t("zl8.selectionreply.sendAria", "Send reply")}
+          title={t("zl8.selectionreply.sendTitle", "Send reply")}
         >
           <ArrowUp size={14} strokeWidth={2.2} aria-hidden="true" />
         </button>

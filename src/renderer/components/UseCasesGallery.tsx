@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import "./use-cases-gallery.css";
+import { useI18n } from "../i18n";
 
 export type UseCaseCategory = "cowork" | "build" | "bots";
 
@@ -583,6 +584,7 @@ export function UseCasesGallery({
   onSelect,
   contained = false,
 }: UseCasesGalleryProps) {
+  const { t } = useI18n();
   const [category, setCategory] = useState<UseCaseCategory>(initialCategory);
 
   useEffect(() => {
@@ -620,8 +622,8 @@ export function UseCasesGallery({
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="use-cases-header">
-          <h2 id="use-cases-title">See how people use CoWork OS</h2>
-          <button type="button" className="use-cases-close" onClick={onClose} aria-label="Close">
+          <h2 id="use-cases-title">{t("zl8.usecases.title", "See how people use CoWork OS")}</h2>
+          <button type="button" className="use-cases-close" onClick={onClose} aria-label={t("zl8.usecases.close", "Close")}>
             <X size={20} />
           </button>
         </div>
@@ -633,7 +635,7 @@ export function UseCasesGallery({
             className={category === "cowork" ? "active" : ""}
             onClick={() => setCategory("cowork")}
           >
-            Tasks
+            {t("zl8.usecases.tasks", "Tasks")}
           </button>
           <button
             type="button"
@@ -642,7 +644,7 @@ export function UseCasesGallery({
             className={category === "build" ? "active" : ""}
             onClick={() => setCategory("build")}
           >
-            Build
+            {t("zl8.usecases.build", "Build")}
           </button>
           <button
             type="button"
@@ -651,7 +653,7 @@ export function UseCasesGallery({
             className={category === "bots" ? "active" : ""}
             onClick={() => setCategory("bots")}
           >
-            Bots
+            {t("zl8.usecases.bots", "Bots")}
           </button>
         </div>
         <div className="use-cases-grid">

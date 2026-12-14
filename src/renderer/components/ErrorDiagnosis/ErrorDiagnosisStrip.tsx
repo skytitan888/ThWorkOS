@@ -6,16 +6,25 @@ import {
   type ErrorNextStep,
 } from "../../../shared/error-diagnosis";
 import { requestTaskDiagnostics } from "../../utils/task-diagnostics";
+import { tr, useI18n } from "../../i18n";
 import "./error-diagnosis.css";
 
-const STEP_LABEL: Record<ErrorNextStep, string> = {
-  open_providers: "Open AI settings",
-  switch_model: "Switch model",
-  retry: "Try again",
-  status_page: "Provider status",
-  open_permissions: "Open permissions",
-  diagnostics: "Diagnostics",
-};
+function stepLabel(step: ErrorNextStep): string {
+  switch (step) {
+    case "open_providers":
+      return tr("zl8.errordiag.openProviders", "Open AI settings");
+    case "switch_model":
+      return tr("zl8.errordiag.switchModel", "Switch model");
+    case "retry":
+      return tr("zl8.errordiag.retry", "Try again");
+    case "status_page":
+      return tr("zl8.errordiag.statusPage", "Provider status");
+    case "open_permissions":
+      return tr("zl8.errordiag.openPermissions", "Open permissions");
+    case "diagnostics":
+      return tr("zl8.errordiag.diagnostics", "Diagnostics");
+  }
+}
 
 function openSettings(tab: "llm" | "system") {
   window.dispatchEvent(new CustomEvent("open-settings", { detail: { tab } }));
@@ -35,6 +44,7 @@ export function ErrorDiagnosisStrip({
   /** Only the newest error, on a session that isn't working, offers Try again. */
   canRetry?: boolean;
 }) {
+  const { t } = useI18n();
   const diagnosis = diagnoseError(facts);
   const [retry, setRetry] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const canSend =
@@ -66,7 +76,7 @@ export function ErrorDiagnosisStrip({
 
   const steps = diagnosis.steps.filter((step) => step !== "retry" || canSend);
   return (
-    <div className="error-diagnosis" role="group" aria-label="What happened">
+    <div className="error-diagnosis" role="group" aria-label={t("zl8.errordiag.aria", "What happened")}>
       <div className="error-diagnosis-title">{diagnosis.title}</div>
       <div className="error-diagnosis-detail">{diagnosis.detail}</div>
       <div className="error-diagnosis-steps">
@@ -79,10 +89,10 @@ export function ErrorDiagnosisStrip({
             onClick={() => run(step)}
           >
             {step === "retry" && retry === "sent"
-              ? "Asked to try again"
+              ? t("zl8.errordiag.askedRetry", "Asked to try again")
               : step === "retry" && retry === "failed"
-                ? "Couldn't send. Try again"
-                : STEP_LABEL[step]}
+                ? t("zl8.errordiag.retryFailed", "Couldn't send. Try again")
+                : stepLabel(step)}
           </button>
         ))}
       </div>

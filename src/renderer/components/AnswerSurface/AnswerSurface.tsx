@@ -54,6 +54,7 @@ import {
 } from "../../hooks/useAnswerImages";
 import "./answer-surface.css";
 import { AskToFixButton } from "./AskToFixButton";
+import { useI18n } from "../../i18n";
 
 const LazyAnswerSurfaceChart = lazy(() =>
   import("./AnswerSurfaceChart").then((module) => ({ default: module.AnswerSurfaceChart })),
@@ -89,6 +90,7 @@ export function AnswerSurfaceBlock({
   taskId,
   persist = false,
 }: AnswerSurfaceBlockProps) {
+  const { t } = useI18n();
   const parsed = useMemo(
     () => (closed ? parseAnswerSurfaceSource(source) : null),
     [closed, source],
@@ -100,11 +102,11 @@ export function AnswerSurfaceBlock({
           <div className="as-skeleton" role="status" aria-live="polite">
             <span className="as-skeleton-bar" />
             <span className="as-skeleton-bar as-skeleton-bar-short" />
-            <span className="as-skeleton-label">Building interactive answer…</span>
+            <span className="as-skeleton-label">{t("zl8.answersurface.building", "Building interactive answer…")}</span>
           </div>
         ) : (
           <p className="as-notice">
-            This interactive part of the answer did not finish.
+            {t("zl8.answersurface.didNotFinish", "This interactive part of the answer did not finish.")}
             {persist && taskId && <AskToFixButton taskId={taskId} />}
           </p>
         )}
@@ -115,7 +117,7 @@ export function AnswerSurfaceBlock({
     return (
       <div className="answer-surface">
         <p className="as-notice" title={parsed.error}>
-          This interactive part of the answer could not be shown.
+          {t("zl8.answersurface.couldNotShown", "This interactive part of the answer could not be shown.")}
           {persist && !streaming && taskId && <AskToFixButton taskId={taskId} />}
         </p>
       </div>
@@ -160,6 +162,7 @@ function AnswerSurfaceView({
   taskId?: string;
   persist: boolean;
 }) {
+  const { t } = useI18n();
   const [state, setValue] = useAnswerSurfaceState(spec, { taskId, surfaceKey, persist });
   const dataState = useSurfaceData(spec.data, taskId);
   // Logic runs on complete data only: a missing file must not turn into silent zeros.
@@ -188,12 +191,13 @@ function AnswerSurfaceView({
       <SurfaceNode node={spec.root} context={context} />
       {logic.status === "error" && (
         <p className="as-notice" role="status">
-          This answer's calculation stopped: {logic.error}
+          {t("zl8.answersurface.calcStopped", "This answer's calculation stopped: ")}
+          {logic.error}
           {persist && taskId && <AskToFixButton taskId={taskId} />}
         </p>
       )}
       {logic.status === "unavailable" && (
-        <p className="as-notice">Some values in this answer are calculated in the desktop app.</p>
+        <p className="as-notice">{t("zl8.answersurface.calcNote", "Some values in this answer are calculated in the desktop app.")}</p>
       )}
       {spec.data && <SurfaceDataSource state={dataState} />}
     </div>
@@ -205,9 +209,10 @@ function AnswerSurfaceView({
  * cannot be faked: the files, their row counts, and whether any were cut or unreadable.
  */
 function SurfaceDataSource({ state }: { state: SurfaceDataState }) {
+  const { t } = useI18n();
   if (state.status === "none") return null;
   if (state.status === "loading") {
-    return <p className="as-data-source as-data-loading">Reading data…</p>;
+    return <p className="as-data-source as-data-loading">{t("zl8.answersurface.readingData", "Reading data…")}</p>;
   }
   if (state.status === "unavailable") {
     return <p className="as-data-source as-data-problem">{state.reason}</p>;
@@ -215,15 +220,18 @@ function SurfaceDataSource({ state }: { state: SurfaceDataState }) {
   if (state.errors.length > 0) {
     return (
       <p className="as-data-source as-data-problem" role="status">
-        Couldn't read {state.errors.map((item) => `${item.file} (${item.error})`).join(", ")}, so
-        the values from it are not shown.
+        {t("zl8.answersurface.readFailed", "Couldn't read {files}, so the values from it are not shown.", {
+          files: state.errors.map((item) => `${item.file} (${item.error})`).join(", "),
+        })}
       </p>
     );
   }
   return (
     <p className="as-data-source">
       <SurfaceIcon name="layers" className="as-icon" />
-      Calculated from {Object.values(state.tables).map(describeAnswerData).join(", ")}
+      {t("zl8.answersurface.calculatedFrom", "Calculated from {sources}", {
+        sources: Object.values(state.tables).map(describeAnswerData).join(", "),
+      })}
     </p>
   );
 }
@@ -1019,6 +1027,7 @@ function SurfaceChecklist({
   node: Extract<AnswerSurfaceNode, { type: "checklist" }>;
   context: SurfaceContext;
 }) {
+  const { t } = useI18n();
   const text = (value: string) => interpolateText(value, context.scope);
   const checked = new Set(
     Array.isArray(context.state[node.id]) ? (context.state[node.id] as string[]) : [],
@@ -1033,7 +1042,7 @@ function SurfaceChecklist({
       <div className="as-checklist-header">
         {node.title && <span className="as-checklist-title">{text(node.title)}</span>}
         <span className="as-checklist-progress" aria-live="polite">
-          {done} of {node.items.length} done
+          {t("zl8.answersurface.checklistDone", "{done} of {total} done", { done, total: node.items.length })}
         </span>
       </div>
       <div className="as-checklist-meter" aria-hidden="true">
@@ -1075,6 +1084,7 @@ function SurfaceStepper({
   node: Extract<AnswerSurfaceNode, { type: "stepper" }>;
   context: SurfaceContext;
 }) {
+  const { t } = useI18n();
   const value =
     typeof context.state[node.id] === "number" ? (context.state[node.id] as number) : node.default;
   const step = node.step ?? 1;
@@ -1089,7 +1099,7 @@ function SurfaceStepper({
         <button
           type="button"
           className="as-stepper-button"
-          aria-label={`Decrease ${node.label}`}
+          aria-label={t("zl8.answersurface.decreaseAria", "Decrease {label}", { label: node.label })}
           disabled={value <= node.min}
           onClick={() => context.setValue(node.id, clamp(value - step))}
         >
@@ -1102,7 +1112,7 @@ function SurfaceStepper({
         <button
           type="button"
           className="as-stepper-button"
-          aria-label={`Increase ${node.label}`}
+          aria-label={t("zl8.answersurface.increaseAria", "Increase {label}", { label: node.label })}
           disabled={value >= node.max}
           onClick={() => context.setValue(node.id, clamp(value + step))}
         >
@@ -1236,6 +1246,7 @@ function SurfaceActionButton({
   style: "primary" | "secondary";
   icon?: string;
 }) {
+  const { t } = useI18n();
   const actions = useSurfaceActions();
   const request = toSurfaceActionRequest(action);
   const available = Boolean(actions && request);
@@ -1244,7 +1255,7 @@ function SurfaceActionButton({
       type="button"
       className={`as-action-button as-action-button-${style}`}
       disabled={!available}
-      title={available ? undefined : "Available in the conversation"}
+      title={available ? undefined : t("zl8.answersurface.availableInConversation", "Available in the conversation")}
       onClick={() => {
         if (actions && request) void actions(request, "answer");
       }}
@@ -1257,6 +1268,7 @@ function SurfaceActionButton({
 }
 
 function SurfaceCopyButton({ label, text }: { label: string; text: string }) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -1280,7 +1292,7 @@ function SurfaceCopyButton({ label, text }: { label: string; text: string }) {
           .catch(() => {});
       }}
     >
-      {copied ? "Copied" : label}
+      {copied ? t("zl8.answersurface.copied", "Copied") : label}
     </button>
   );
 }

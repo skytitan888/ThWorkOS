@@ -6,6 +6,7 @@ import { useComputerView } from "../hooks/useComputerView";
 import { formatFileSize, useBotDesktopFiles } from "../hooks/useBotDesktopFiles";
 import { formatTaughtTaskLength, useTaughtTasks } from "../hooks/useTaughtTasks";
 import { TAUGHT_TASK_NAME_MAX_LENGTH } from "../../shared/bot-computer";
+import { useI18n } from "../i18n";
 
 export interface BotComputerSectionProps {
   taskId: string;
@@ -25,6 +26,7 @@ export function BotComputerSection({
   desktopHost,
   desktopGroup,
 }: BotComputerSectionProps) {
+  const { t } = useI18n();
   const off = worksOn === "off";
   const ownDesktop = worksOn === "own_desktop";
   const { state, busy, error, takeOver, handBack, openDesktop, stopDesktop } = useComputerView(
@@ -60,16 +62,20 @@ export function BotComputerSection({
   };
 
   return (
-    <section className="bot-details-section bot-computer" aria-label="Computer">
+    <section className="bot-details-section bot-computer" aria-label={t("zl7.botcomputer.computer", "Computer")}>
       <h3 className="bot-details-section-heading">
         <Monitor size={13} />
-        <span>Computer</span>
+        <span>{t("zl7.botcomputer.computer", "Computer")}</span>
       </h3>
       <div className="bot-computer-summary">
         <span>
-          Works on {worksOnLabel ?? "Auto"}
-          {worksOn === "own_desktop" && desktopGroup ? ` (shared: ${desktopGroup})` : ""}
-          {worksOn === "own_desktop" && desktopHost ? ` on ${desktopHost}` : ""}
+          {t("zl7.botcomputer.worksOn", "Works on {label}", { label: worksOnLabel ?? t("zl7.botcomputer.auto", "Auto") })}
+          {worksOn === "own_desktop" && desktopGroup
+            ? t("zl7.botcomputer.shared", " (shared: {group})", { group: desktopGroup })
+            : ""}
+          {worksOn === "own_desktop" && desktopHost
+            ? t("zl7.botcomputer.host", " on {host}", { host: desktopHost })
+            : ""}
         </span>
         {!off ? (
           <span className={`bot-details-status${held || request ? " busy" : ""}`}>
@@ -80,28 +86,30 @@ export function BotComputerSection({
 
       {environment ? (
         <p className="bot-computer-note" role="status">
-          {environment.backend === "cua" ? "Cua Space" : "Dedicated Linux computer"} ·{" "}
-          {environment.lifetime === "task" ? "Fresh for this task" : "Kept for this bot"} ·{" "}
+          {environment.backend === "cua" ? "Cua Space" : t("zl7.botcomputer.envDedicated", "Dedicated Linux computer")} ·{" "}
+          {environment.lifetime === "task"
+            ? t("zl7.botcomputer.lifetimeTask", "Fresh for this task")
+            : t("zl7.botcomputer.lifetimeBot", "Kept for this bot")}{" "}
           {environment.state}
           {environment.error ? ` — ${environment.error}` : ""}
         </p>
       ) : null}
       {request ? (
         <div className="bot-computer-request" role="status">
-          <strong>{botName} needs you</strong>
+          <strong>{t("zl7.botcomputer.needsYou", "{botName} needs you", { botName })}</strong>
           <span>{request.reason}</span>
         </div>
       ) : null}
 
       {held ? (
         <p className="bot-computer-note">
-          {botName} won't use the computer or browser until you hand it back.
+          {t("zl7.botcomputer.heldNote", "{botName} won't use the computer or browser until you hand it back.", { botName })}
         </p>
       ) : null}
 
       {frame && !held ? (
         <figure className="bot-computer-frame">
-          <img src={frame.dataUrl} alt={frame.label || "What the bot sees"} />
+          <img src={frame.dataUrl} alt={frame.label || t("zl7.botcomputer.seesAlt", "What the bot sees")} />
           {frame.label ? <figcaption title={frame.label}>{frame.label}</figcaption> : null}
         </figure>
       ) : null}
@@ -114,9 +122,9 @@ export function BotComputerSection({
               className="bot-computer-button"
               onClick={() => void handBackNow()}
               disabled={busy || teaching.recording}
-              title={teaching.recording ? "Save or discard the recording first" : undefined}
+              title={teaching.recording ? t("zl7.botcomputer.saveFirst", "Save or discard the recording first") : undefined}
             >
-              Hand back
+              {t("zl7.botcomputer.handBack", "Hand back")}
             </button>
           ) : (
             <button
@@ -126,7 +134,7 @@ export function BotComputerSection({
               disabled={busy}
             >
               <Hand size={13} />
-              Take over
+              {t("zl7.botcomputer.takeOver", "Take over")}
             </button>
           )}
           {ownDesktop ? (
@@ -136,7 +144,7 @@ export function BotComputerSection({
               onClick={() => void openDesktop()}
               disabled={busy}
             >
-              Open desktop
+              {t("zl7.botcomputer.openDesktop", "Open desktop")}
             </button>
           ) : null}
           {ownDesktop && !environment && held && !teaching.recording ? (
@@ -147,7 +155,7 @@ export function BotComputerSection({
               disabled={busy || teaching.busy}
             >
               <Circle size={11} />
-              Record a task
+              {t("zl7.botcomputer.recordTask", "Record a task")}
             </button>
           ) : null}
           {ownDesktop && !environment && desktopRunning && !held ? (
@@ -157,7 +165,7 @@ export function BotComputerSection({
               onClick={() => void stopDesktop()}
               disabled={busy}
             >
-              Stop desktop
+              {t("zl7.botcomputer.stopDesktop", "Stop desktop")}
             </button>
           ) : null}
         </div>
@@ -172,17 +180,16 @@ export function BotComputerSection({
             }
           }}
         >
-          <strong>Recording</strong>
+          <strong>{t("zl7.botcomputer.recording", "Recording")}</strong>
           <span>
-            Do the task once on {botName}'s desktop. Everything you type is recorded, so don't type
-            passwords.
+            {t("zl7.botcomputer.recordHint", "Do the task once on {botName}\u2019s desktop. Everything you type is recorded, so don't type passwords.", { botName })}
           </span>
           <input
             type="text"
             value={taskName}
             maxLength={TAUGHT_TASK_NAME_MAX_LENGTH}
-            placeholder="Name this task, like Download the invoice"
-            aria-label="Task name"
+            placeholder={t("zl7.botcomputer.taskPlaceholder", "Name this task, like Download the invoice")}
+            aria-label={t("zl7.botcomputer.taskNameAria", "Task name")}
             onChange={(event) => setTaskName(event.target.value)}
           />
           <div className="bot-computer-actions">
@@ -191,7 +198,7 @@ export function BotComputerSection({
               className="bot-computer-button primary"
               disabled={teaching.busy || !taskName.trim()}
             >
-              Stop and save
+              {t("zl7.botcomputer.stopSave", "Stop and save")}
             </button>
             <button
               type="button"
@@ -199,14 +206,14 @@ export function BotComputerSection({
               disabled={teaching.busy}
               onClick={() => void teaching.finishRecording(null).then(() => setTaskName(""))}
             >
-              Discard
+              {t("zl7.botcomputer.discard", "Discard")}
             </button>
           </div>
         </form>
       ) : null}
       {ownDesktop && teaching.tasks.length > 0 ? (
         <div className="bot-computer-files">
-          <span className="bot-computer-files-heading">Taught tasks</span>
+          <span className="bot-computer-files-heading">{t("zl7.botcomputer.taughtHeading", "Taught tasks")}</span>
           <ul>
             {teaching.tasks.map((task) => (
               <li key={task.id}>
@@ -222,7 +229,7 @@ export function BotComputerSection({
                   disabled={teaching.busy}
                   onClick={() => void teaching.deleteTask(task.id)}
                 >
-                  Delete
+                  {t("zl7.botcomputer.delete", "Delete")}
                 </button>
               </li>
             ))}
@@ -231,7 +238,7 @@ export function BotComputerSection({
       ) : null}
       {ownDesktop && files.length > 0 ? (
         <div className="bot-computer-files">
-          <span className="bot-computer-files-heading">Files on its desktop</span>
+          <span className="bot-computer-files-heading">{t("zl7.botcomputer.filesHeading", "Files on its desktop")}</span>
           <ul>
             {files.slice(0, 6).map((file) => (
               <li key={file.path}>
@@ -245,7 +252,7 @@ export function BotComputerSection({
                     className="bot-details-link"
                     onClick={() => reveal(file.path)}
                   >
-                    Show
+                    {t("zl7.botcomputer.show", "Show")}
                   </button>
                 ) : null}
               </li>

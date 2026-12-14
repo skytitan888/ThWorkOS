@@ -4,7 +4,7 @@ import remarkGfm from "remark-gfm";
 import { Download, CheckCircle, XCircle } from "lucide-react";
 import { transformReleaseNotesUrl } from "../utils/release-notes-markdown";
 import type { UpdateInfo, UpdatePreferences, UpdateProgress } from "../../shared/types";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 interface VersionInfo {
   version: string;
@@ -32,12 +32,12 @@ function describeUpdateCheck(info: UpdateInfo): string {
   const checked = new Date(info.provenance.checkedAt).toLocaleString();
   if (info.provenance.source === "unavailable") {
     const reason = info.provenance.networkError ? ` (${info.provenance.networkError})` : "";
-    return `Couldn't verify origin/main at ${checked}${reason}. Check your Git connection and try again.`;
+    return tr("zl9.update.couldntVerify", "Couldn't verify origin/main at {checked}{reason}. Check your Git connection and try again.", { checked, reason });
   }
   if (info.sourceUpdateStatus === "current" || info.sourceUpdateStatus === "new_target") {
-    return `Checked ${checked} against origin/main.`;
+    return tr("zl9.update.checkedAgainst", "Checked {checked} against origin/main.", { checked });
   }
-  return `Checked ${checked}.`;
+  return tr("zl9.update.checkedAt", "Checked {checked}.", { checked });
 }
 
 export function UpdateSettings() {
@@ -182,7 +182,7 @@ export function UpdateSettings() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            View source
+            {t("zl9.update.viewSource", "View source")}
           </a>
           <a
             className="button-secondary"
@@ -190,7 +190,7 @@ export function UpdateSettings() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read documentation
+            {t("zl9.update.readDocs", "Read documentation")}
           </a>
           <a
             className="button-secondary"
@@ -198,7 +198,7 @@ export function UpdateSettings() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            MIT license
+            {t("zl9.update.mitLicense", "MIT license")}
           </a>
         </div>
       </div>
@@ -206,9 +206,9 @@ export function UpdateSettings() {
       <div className="settings-section">
         <h3>{t("settingsx.update.currentVersion", "Current Version")}</h3>
         <div className="version-info">
-          <div className="version-number">v{versionInfo?.version || "Unknown"}</div>
-          {versionInfo?.isDev && <span className="version-badge dev">Development Mode</span>}
-          {versionInfo?.isNpmGlobal && <span className="version-badge npm">Installed via npm</span>}
+          <div className="version-number">v{versionInfo?.version || t("zl9.update.unknown", "Unknown")}</div>
+          {versionInfo?.isDev && <span className="version-badge dev">{t("zl9.update.devMode", "Development Mode")}</span>}
+          {versionInfo?.isNpmGlobal && <span className="version-badge npm">{t("zl9.update.npmInstalled", "Installed via npm")}</span>}
           {versionInfo?.isGitRepo && (
             <div className="git-info">
               <span className="git-branch">{versionInfo.gitBranch}</span>
@@ -246,19 +246,19 @@ export function UpdateSettings() {
               <>
                 <div className="update-header">
                   <Download size={20} strokeWidth={2} />
-                  <span>Update Available!</span>
+                  <span>{t("zl9.update.availableTitle", "Update Available!")}</span>
                 </div>
                 <div className="update-versions">
-                  <span className="current">Current: {updateInfo.currentVersion}</span>
+                  <span className="current">{t("zl9.update.current", "Current: {version}", { version: updateInfo.currentVersion })}</span>
                   <span className="arrow">→</span>
-                  <span className="latest">Latest: {updateInfo.latestVersion}</span>
+                  <span className="latest">{t("zl9.update.latest", "Latest: {version}", { version: updateInfo.latestVersion })}</span>
                 </div>
                 {updateInfo.supported === false && (
                   <div className="update-error" role="alert">
                     <XCircle size={16} strokeWidth={2} />
                     <div>
                       <strong>
-                        This update requires {updateInfo.minimumSystemLabel || "a newer macOS"}.
+                        {t("zl9.update.requiresSystem", "This update requires {label}.", { label: updateInfo.minimumSystemLabel || t("zl9.update.newerMacOS", "a newer macOS") })}
                       </strong>
                       <div>{updateInfo.unsupportedReason}</div>
                       {updateInfo.recoveryCommand && (
@@ -271,12 +271,12 @@ export function UpdateSettings() {
                 )}
                 {updateInfo.publishedAt && (
                   <div className="update-date">
-                    Released: {new Date(updateInfo.publishedAt).toLocaleDateString()}
+                    {t("zl9.update.released", "Released: {date}", { date: new Date(updateInfo.publishedAt).toLocaleDateString() })}
                   </div>
                 )}
                 {updateInfo.releaseNotes && (
                   <div className="release-notes">
-                    <h4>Release Notes</h4>
+                    <h4>{t("zl9.update.releaseNotes", "Release Notes")}</h4>
                     <div className="release-notes-content markdown-content">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
@@ -295,34 +295,34 @@ export function UpdateSettings() {
                     rel="noopener noreferrer"
                     className="release-link"
                   >
-                    View on GitHub →
+                    {t("zl9.update.viewOnGitHub", "View on GitHub →")}
                   </a>
                 )}
                 <div className="update-mode">
-                  Update method:{" "}
+                  {t("zl9.update.updateMethod", "Update method:")}{" "}
                   <strong>
                     {updateInfo.updateMode === "npm"
-                      ? "npm update"
+                      ? t("zl9.update.methodNpm", "npm update")
                       : updateInfo.updateMode === "git"
-                        ? "Git Pull + Rebuild"
-                        : "Auto-download"}
+                        ? t("zl9.update.methodGit", "Git Pull + Rebuild")
+                        : t("zl9.update.methodAuto", "Auto-download")}
                   </strong>
                 </div>
               </>
             ) : updateInfo.provenance.source === "unavailable" ? (
               <div className="update-header">
                 <XCircle size={20} strokeWidth={2} />
-                <span>Could not confirm you're up to date.</span>
+                <span>{t("zl9.update.cantConfirm", "Could not confirm you're up to date.")}</span>
               </div>
             ) : updateInfo.provenance.source === "no_release" ? (
               <div className="update-header up-to-date">
                 <CheckCircle size={20} strokeWidth={2} />
-                <span>No published release found.</span>
+                <span>{t("zl9.update.noRelease", "No published release found.")}</span>
               </div>
             ) : (
               <div className="update-header up-to-date">
                 <CheckCircle size={20} strokeWidth={2} />
-                <span>You're up to date!</span>
+                <span>{t("zl9.update.upToDate", "You're up to date!")}</span>
               </div>
             )}
             <div className="update-date">{describeUpdateCheck(updateInfo)}</div>
@@ -378,7 +378,7 @@ export function UpdateSettings() {
           <h3>{t("settingsx.update.automatic", "Automatic Updates")}</h3>
           <div className="settings-field">
             <div className="settings-checkbox-label">
-              <span>Automatically download updates</span>
+              <span>{t("zl9.update.autoDownload", "Automatically download updates")}</span>
               <label className="settings-toggle">
                 <input
                   type="checkbox"
@@ -389,13 +389,13 @@ export function UpdateSettings() {
               </label>
             </div>
             <p className="settings-hint">
-              New versions download and are verified in the background. You choose when to relaunch.
+              {t("zl9.update.autoDownloadHint", "New versions download and are verified in the background. You choose when to relaunch.")}
             </p>
           </div>
           {preferences.skippedVersion && (
             <div className="settings-field">
               <div className="settings-checkbox-label">
-                <span>Skipping version {preferences.skippedVersion}</span>
+                <span>{t("zl9.update.skippingVersion", "Skipping version {version}", { version: preferences.skippedVersion })}</span>
                 <button
                   className="button-secondary"
                   onClick={() => void savePreferences({ skippedVersion: null })}
@@ -411,8 +411,8 @@ export function UpdateSettings() {
       <div className="settings-section">
         <h3>{t("settingsx.update.manual", "Manual Update")}</h3>
         <p className="settings-description">
-          You can also manually update by running{" "}
-          {versionInfo?.isNpmGlobal ? "this command" : "these commands"} in the terminal:
+          {t("zl9.update.manualA", "You can also manually update by running")}{" "}
+          {versionInfo?.isNpmGlobal ? t("zl9.update.thisCommand", "this command") : t("zl9.update.theseCommands", "these commands")} {t("zl9.update.inTerminal", "in the terminal:")}
         </p>
         <div className="manual-update-commands">
           {versionInfo?.isNpmGlobal ? (
@@ -426,7 +426,7 @@ export function UpdateSettings() {
             </code>
           )}
         </div>
-        <p className="settings-hint">After updating, restart the application to apply changes.</p>
+        <p className="settings-hint">{t("zl9.update.restartHint", "After updating, restart the application to apply changes.")}</p>
       </div>
     </div>
   );

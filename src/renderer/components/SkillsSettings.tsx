@@ -35,7 +35,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       setExternalSkillDirectories(settings.externalSkillDirectories || []);
       setError(null);
     } catch (err) {
-      setError("Failed to load skills");
+      setError(t("zl9.skills.loadFailed", "Failed to load skills"));
       console.error("Failed to load skills:", err);
     } finally {
       setLoading(false);
@@ -49,7 +49,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       announceMessageShortcutsChanged();
       setError(null);
     } catch {
-      setError("Failed to reload skills");
+      setError(t("zl9.skills.reloadFailed", "Failed to reload skills"));
     }
   };
 
@@ -70,7 +70,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       setExternalSkillDirectoryInput("");
       await loadSkills();
     } catch (err: Any) {
-      setError(err?.message || "Failed to add external skill directory");
+      setError(err?.message || t("zl9.skills.addDirFailed", "Failed to add external skill directory"));
     }
   };
 
@@ -82,7 +82,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       setExternalSkillDirectories(settings.externalSkillDirectories || []);
       await loadSkills();
     } catch (err: Any) {
-      setError(err?.message || "Failed to remove external skill directory");
+      setError(err?.message || t("zl9.skills.removeDirFailed", "Failed to remove external skill directory"));
     }
   };
 
@@ -90,19 +90,19 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
     try {
       await window.electronAPI.openExternalSkillFolder(dir);
     } catch (err: Any) {
-      setError(err?.message || "Failed to open external skill directory");
+      setError(err?.message || t("zl9.skills.openDirFailed", "Failed to open external skill directory"));
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this skill?")) return;
+    if (!confirm(t("zl9.skills.confirmDelete", "Are you sure you want to delete this skill?"))) return;
 
     try {
       await window.electronAPI.deleteCustomSkill(id);
       setSkills((prev) => prev.filter((s) => s.id !== id));
       announceMessageShortcutsChanged();
     } catch {
-      setError("Failed to delete skill");
+      setError(t("zl9.skills.deleteFailed", "Failed to delete skill"));
     }
   };
 
@@ -141,7 +141,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       setIsCreating(false);
       setError(null);
     } catch (err: Any) {
-      setError(err.message || "Failed to save skill");
+      setError(err.message || t("zl9.skills.saveFailed", "Failed to save skill"));
     }
   };
 
@@ -153,7 +153,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
   // Group skills by category
   const groupedSkills = skills.reduce(
     (acc, skill) => {
-      const category = skill.category || "Uncategorized";
+      const category = skill.category || t("zl9.skills.uncategorized", "Uncategorized");
       if (!acc[category]) acc[category] = [];
       acc[category].push(skill);
       return acc;
@@ -203,7 +203,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
           {t("settingsx.skills.customDesc", "Create custom prompt templates for things we do often. Skills are stored as JSON files and can be shared or version controlled.")}
         </p>
         <div className="form-group">
-          <label>External Skill Directories</label>
+          <label>{t("zl9.skills.extDirs", "External Skill Directories")}</label>
           <div className="settings-section-actions">
             <input
               type="text"
@@ -212,12 +212,11 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
               placeholder="/absolute/path/to/shared/skills"
             />
             <button className="btn-secondary btn-sm" onClick={handleAddExternalDirectory}>
-              Add Directory
+              {t("zl9.skills.addDirectory", "Add Directory")}
             </button>
           </div>
           <p className="form-hint">
-            External directories are loaded read-only. Managed installs still go to the main CoWork
-            skills folder and take precedence over these shared paths.
+            {t("zl9.skills.extDirsHint", "External directories are loaded read-only. Managed installs still go to the main CoWork skills folder and take precedence over these shared paths.")}
           </p>
           {externalSkillDirectories.length > 0 && (
             <div className="parameters-list">
@@ -233,13 +232,13 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
                       className="btn-secondary btn-xs"
                       onClick={() => handleOpenExternalDirectory(dir)}
                     >
-                      Open
+                      {t("zl9.skills.open", "Open")}
                     </button>
                     <button
                       className="btn-danger btn-xs"
                       onClick={() => handleRemoveExternalDirectory(dir)}
                     >
-                      Remove
+                      {t("zl9.skills.remove", "Remove")}
                     </button>
                   </div>
                 </div>
@@ -253,10 +252,9 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
 
       {skills.length === 0 ? (
         <div className="skills-empty">
-          <p>No custom skills found.</p>
+          <p>{t("zl9.skills.none", "No custom skills found.")}</p>
           <p>
-            Click "New Skill" to create your first skill, or "Open Folder" to add skill JSON files
-            manually.
+            {t("zl9.skills.noneHint", 'Click "New Skill" to create your first skill, or "Open Folder" to add skill JSON files manually.')}
           </p>
         </div>
       ) : (
@@ -282,7 +280,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
                           {skill.name}
                           {skill.source && <span className="skill-type-badge">{skill.source}</span>}
                           {skill.type === "guideline" && (
-                            <span className="skill-type-badge">Behavior</span>
+                            <span className="skill-type-badge">{t("zl9.skills.behavior", "Behavior")}</span>
                           )}
                         </span>
                         <span className="skill-description">{skill.description}</span>
@@ -316,12 +314,12 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
                     <div className="skill-card-actions">
                       {onSkillSelect && skill.type !== "guideline" && (
                         <button className="btn-primary btn-xs" onClick={() => onSkillSelect(skill)}>
-                          Use
+                          {t("zl9.skills.use", "Use")}
                         </button>
                       )}
                       {skill.source !== "bundled" && skill.source !== "external" && (
                         <button className="btn-secondary btn-xs" onClick={() => handleEdit(skill)}>
-                          Edit
+                          {t("zl9.skills.edit", "Edit")}
                         </button>
                       )}
                       {skill.source !== "bundled" && skill.source !== "external" && (
@@ -329,7 +327,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
                           className="btn-danger btn-xs"
                           onClick={() => handleDelete(skill.id)}
                         >
-                          Delete
+                          {t("zl9.skills.delete", "Delete")}
                         </button>
                       )}
                     </div>
@@ -355,6 +353,7 @@ interface SkillEditorProps {
 }
 
 function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: SkillEditorProps) {
+  const { t } = useI18n();
   const updateField = <K extends keyof CustomSkill>(field: K, value: CustomSkill[K]) => {
     onChange({ ...skill, [field]: value });
   };
@@ -384,7 +383,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
   return (
     <div className="skill-editor">
       <div className="settings-section">
-        <h3>{isCreating ? "Create New Skill" : "Edit Skill"}</h3>
+        <h3>{isCreating ? t("zl9.skills.createNew", "Create New Skill") : t("zl9.skills.editSkill", "Edit Skill")}</h3>
       </div>
 
       {error && <div className="settings-error">{error}</div>}
@@ -392,7 +391,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
       <div className="skill-editor-form">
         <div className="form-row">
           <div className="form-group form-group-icon">
-            <label>Icon</label>
+            <label>{t("zl9.skills.iconLabel", "Icon")}</label>
             <input
               type="text"
               value={skill.icon}
@@ -402,7 +401,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
             />
           </div>
           <div className="form-group form-group-flex">
-            <label>Name *</label>
+            <label>{t("zl9.skills.nameLabel", "Name *")}</label>
             <input
               type="text"
               value={skill.name}
@@ -414,7 +413,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
 
         <div className="form-row">
           <div className="form-group form-group-flex">
-            <label>Category</label>
+            <label>{t("zl9.skills.categoryLabel", "Category")}</label>
             <input
               type="text"
               value={skill.category || ""}
@@ -425,7 +424,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
         </div>
 
         <div className="form-group">
-          <label>Description *</label>
+          <label>{t("zl9.skills.descriptionLabel", "Description *")}</label>
           <input
             type="text"
             value={skill.description}
@@ -435,7 +434,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
         </div>
 
         <div className="form-group">
-          <label>Prompt Template *</label>
+          <label>{t("zl9.skills.promptLabel", "Prompt Template *")}</label>
           <textarea
             value={skill.prompt}
             onChange={(e) => updateField("prompt", e.target.value)}
@@ -449,15 +448,15 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
 
         <div className="form-section">
           <div className="form-section-header">
-            <h4>Parameters</h4>
+            <h4>{t("zl9.skills.parameters", "Parameters")}</h4>
             <button className="btn-secondary btn-xs" onClick={addParameter}>
-              + Add Parameter
+              {t("zl9.skills.addParameter", "+ Add Parameter")}
             </button>
           </div>
 
           {(skill.parameters || []).length === 0 ? (
             <p className="form-hint">
-              No parameters defined. Add parameters to make your skill configurable.
+              {t("zl9.skills.noParams", "No parameters defined. Add parameters to make your skill configurable.")}
             </p>
           ) : (
             <div className="parameters-list">
@@ -465,7 +464,7 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
                 <div key={index} className="parameter-item">
                   <div className="parameter-row">
                     <div className="form-group form-group-sm">
-                      <label>Name</label>
+                      <label>{t("zl9.skills.paramName", "Name")}</label>
                       <input
                         type="text"
                         value={param.name}
@@ -474,21 +473,21 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
                       />
                     </div>
                     <div className="form-group form-group-sm">
-                      <label>Type</label>
+                      <label>{t("zl9.skills.typeLabel", "Type")}</label>
                       <select
                         value={param.type}
                         onChange={(e) =>
                           updateParameter(index, { type: e.target.value as SkillParameter["type"] })
                         }
                       >
-                        <option value="string">String</option>
-                        <option value="number">Number</option>
-                        <option value="boolean">Boolean</option>
-                        <option value="select">Select</option>
+                        <option value="string">{t("zl9.skills.optString", "String")}</option>
+                        <option value="number">{t("zl9.skills.optNumber", "Number")}</option>
+                        <option value="boolean">{t("zl9.skills.optBoolean", "Boolean")}</option>
+                        <option value="select">{t("zl9.skills.optSelect", "Select")}</option>
                       </select>
                     </div>
                     <div className="form-group form-group-sm">
-                      <label>Required</label>
+                      <label>{t("zl9.skills.requiredLabel", "Required")}</label>
                       <input
                         type="checkbox"
                         checked={param.required || false}
@@ -496,12 +495,12 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
                       />
                     </div>
                     <button className="btn-danger btn-xs" onClick={() => removeParameter(index)}>
-                      Remove
+                      {t("zl9.skills.remove", "Remove")}
                     </button>
                   </div>
                   <div className="parameter-row">
                     <div className="form-group form-group-flex">
-                      <label>Description</label>
+                      <label>{t("zl9.skills.paramDesc", "Description")}</label>
                       <input
                         type="text"
                         value={param.description}
@@ -510,19 +509,19 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
                       />
                     </div>
                     <div className="form-group form-group-sm">
-                      <label>Default</label>
+                      <label>{t("zl9.skills.defaultLabel", "Default")}</label>
                       <input
                         type="text"
                         value={String(param.default || "")}
                         onChange={(e) => updateParameter(index, { default: e.target.value })}
-                        placeholder="Default value"
+                        placeholder={t("zl9.skills.defaultValuePh", "Default value")}
                       />
                     </div>
                   </div>
                   {param.type === "select" && (
                     <div className="parameter-row">
                       <div className="form-group form-group-flex">
-                        <label>Options (comma-separated)</label>
+                        <label>{t("zl9.skills.optionsLabel", "Options (comma-separated)")}</label>
                         <input
                           type="text"
                           value={(param.options || []).join(", ")}
@@ -548,14 +547,14 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
 
       <div className="skill-editor-actions">
         <button className="btn-secondary" onClick={onCancel}>
-          Cancel
+          {t("zl9.skills.cancel", "Cancel")}
         </button>
         <button
           className="btn-primary"
           onClick={onSave}
           disabled={!skill.name || !skill.description || !skill.prompt}
         >
-          {isCreating ? "Create Skill" : "Save Changes"}
+          {isCreating ? t("zl9.skills.createSkill", "Create Skill") : t("zl9.skills.saveChanges", "Save Changes")}
         </button>
       </div>
     </div>

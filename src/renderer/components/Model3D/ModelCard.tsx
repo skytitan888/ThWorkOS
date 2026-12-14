@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Box, KeyRound, Maximize2, Play } from "lucide-react";
+import { useI18n } from "../../i18n";
 import type { MeshyTaskInfo } from "../../../shared/meshy";
 import { useLiveFrameSlot } from "../../hooks/useLiveFrameSlot";
 import { MeshyFormatMenu, MeshyNextMenu } from "./MeshyMenus";
@@ -12,7 +13,7 @@ const RUNNING = new Set(["PENDING", "IN_PROGRESS"]);
 const POLL_MS = 3000;
 
 function fileName(filePath: string): string {
-  return filePath.split(/[\\/]/).filter(Boolean).pop() || filePath;
+  return filePath.split(/[\/]/).filter(Boolean).pop() || filePath;
 }
 
 function errorText(error: unknown): string {
@@ -32,6 +33,7 @@ function SlottedViewer({
   poster?: string | null;
   onStats: (stats: ModelStats) => void;
 }) {
+  const { t } = useI18n();
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const { live, activate } = useLiveFrameSlot(element, MODEL_VIEWER_SLOTS);
   return (
@@ -39,7 +41,7 @@ function SlottedViewer({
       {live ? (
         <ModelViewer source={{ path, workspacePath }} showStats={false} onStats={onStats} />
       ) : (
-        <Poster image={poster} label="View in 3D" onClick={activate} />
+        <Poster image={poster} label={t("zl8.modelcard.view3d", "View in 3D")} onClick={activate} />
       )}
     </div>
   );
@@ -73,6 +75,7 @@ const RING_RADIUS = 22;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 function TaskProgress({ info, thumbnail }: { info: MeshyTaskInfo; thumbnail: string | null }) {
+  const { t } = useI18n();
   const queued = info.status === "PENDING" && info.progress === 0;
   return (
     <div className="model-card-body model-card-progress">
@@ -91,7 +94,9 @@ function TaskProgress({ info, thumbnail }: { info: MeshyTaskInfo; thumbnail: str
         </svg>
         <span className="model-card-progress-value">{queued ? "…" : `${info.progress}%`}</span>
         <span className="model-card-progress-stage">
-          {queued ? "Queued at Meshy" : `Meshy is ${info.stage}`}
+          {queued
+            ? t("zl8.modelcard.queued", "Queued at Meshy")
+            : t("zl8.modelcard.meshyStage", "Meshy is {stage}", { stage: info.stage })}
         </span>
       </div>
       <div className="model-card-progress-bar" aria-hidden="true">
@@ -204,6 +209,7 @@ export function ModelCard({
   chatTaskId?: string;
   streaming?: boolean;
 }) {
+  const { t } = useI18n();
   const { info, error } = useMeshyTask(path ? undefined : taskId);
   const thumbnail = useMeshyImage(path ? null : info?.thumbnailUrl);
   const [savedPath, setSavedPath] = useState<string | null>(null);
@@ -213,14 +219,18 @@ export function ModelCard({
   const modelPath = path ?? savedPath;
   // Files Meshy saved are known by their absolute path; a workspace path is joined first.
   const absoluteModelPath =
-    modelPath && (modelPath.startsWith("/") || /^[A-Za-z]:[\\/]/.test(modelPath))
+    modelPath && (modelPath.startsWith("/") || /^[A-Za-z]:[\/]/.test(modelPath))
       ? modelPath
       : modelPath && workspacePath
-        ? `${workspacePath.replace(/[\\/]+$/, "")}/${modelPath.replace(/^\.?[\\/]/, "")}`
+        ? `${workspacePath.replace(/[\\\/]+$/, "")}/${modelPath.replace(/^\.?[\\\/]/, "")}`
         : undefined;
   const done = info?.status === "SUCCEEDED";
   const name =
-    title || info?.prompt || (path ? fileName(path) : `Meshy task ${taskId?.slice(0, 8)}`);
+    title ||
+    info?.prompt ||
+    (path
+      ? fileName(path)
+      : t("zl8.modelcard.taskFallback", "Meshy task {id}", { id: taskId?.slice(0, 8) ?? "" }));
 
   const fetchModel = useCallback(async (): Promise<string | null> => {
     if (modelPath) return modelPath;
@@ -236,7 +246,11 @@ export function ModelCard({
       setSavedPath(saved.path);
       return saved.path;
     } catch (err) {
-      setOpenError(`Could not download the model: ${errorText(err)}`);
+      setOpenError(
+        t("zl8.modelcard.downloadFailed", "Could not download the model: {error}", {
+          error: errorText(err),
+        }),
+      );
       return null;
     } finally {
       setOpening(false);
@@ -248,7 +262,7 @@ export function ModelCard({
       return (
         <CompactCard
           name={name}
-          message="This 3D card needs a path or a Meshy task."
+          message={t("zl8.modelcard.needsPath", "This 3D card needs a path or a Meshy task.")}
           tone="error"
         />
       );
@@ -261,20 +275,32 @@ export function ModelCard({
           tone={/API key/i.test(error) ? "setup" : "error"}
         />
       ) : (
-        <CompactCard name={name} message="Checking the Meshy task…" tone="busy" />
+        <CompactCard
+          name={name}
+          message={t("zl8.modelcard.checking", "Checking the Meshy task…")}
+          tone="busy"
+        />
       );
     }
     if (info.error) {
       return (
         <CompactCard
           name={name}
-          message={`Meshy task ${info.status.toLowerCase()}: ${info.error}`}
+          message={t("zl8.modelcard.taskError", "Meshy task {status}: {error}", {
+            status: info.status.toLowerCase(),
+            error: info.error,
+          })}
           tone="error"
         />
       );
     }
     if (done && !info.hasModel && !thumbnail) {
-      return <CompactCard name={name} message="Done. This task has no 3D file." />;
+      return (
+        <CompactCard
+          name={name}
+          message={t("zl8.modelcard.noFile", "Done. This task has no 3D file.")}
+        />
+      );
     }
   }
 
@@ -299,10 +325,10 @@ export function ModelCard({
           onClick={() => void fetchModel()}
           label={
             opening
-              ? "Downloading the model…"
+              ? t("zl8.modelcard.downloading", "Downloading the model…")
               : streaming
-                ? "Waiting for the reply to finish…"
-                : (openError ?? "View in 3D")
+                ? t("zl8.modelcard.waitingReply", "Waiting for the reply to finish…")
+                : (openError ?? t("zl8.modelcard.view3d", "View in 3D"))
           }
         />
       </div>
@@ -318,7 +344,9 @@ export function ModelCard({
   const showTaskMenus = Boolean(taskId) && (Boolean(path) || done) && !streaming;
   const meta = [
     subtitle,
-    done && typeof info?.credits === "number" ? `${info.credits} credits` : null,
+    done && typeof info?.credits === "number"
+      ? t("zl8.modelcard.credits", "{count} credits", { count: info.credits })
+      : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -352,8 +380,8 @@ export function ModelCard({
             <button
               type="button"
               className="model-glass-btn is-icon"
-              title="Open in the 3D gallery"
-              aria-label="Open in the 3D gallery"
+              title={t("zl8.modelcard.openGallery", "Open in the 3D gallery")}
+              aria-label={t("zl8.modelcard.openGalleryAria", "Open in the 3D gallery")}
               disabled={opening}
               onClick={() => {
                 void fetchModel().then((resolved) =>

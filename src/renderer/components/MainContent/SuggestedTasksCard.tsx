@@ -1,5 +1,6 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 import type { Task, TaskStatus } from "../../../shared/types";
 import type { TaskProposal, TaskProposalStartOptions } from "../../../shared/task-proposals";
 import type { TaskProposalAction } from "../../hooks/useTaskProposals";
@@ -84,21 +85,21 @@ function useStartedTaskStatuses(taskIds: string[]): Record<string, TaskStatus | 
 function describeStartedStatus(status: TaskStatus | undefined): { label: string; tone: string } {
   switch (status) {
     case "completed":
-      return { label: "Done", tone: "done" };
+      return { label: tr("zl8.suggestedtasks.done", "Done"), tone: "done" };
     case "failed":
-      return { label: "Failed", tone: "failed" };
+      return { label: tr("zl8.suggestedtasks.failed", "Failed"), tone: "failed" };
     case "cancelled":
-      return { label: "Stopped", tone: "muted" };
+      return { label: tr("zl8.suggestedtasks.stopped", "Stopped"), tone: "muted" };
     case "paused":
     case "blocked":
-      return { label: "Needs you", tone: "attention" };
+      return { label: tr("zl8.suggestedtasks.needsYou", "Needs you"), tone: "attention" };
     case "pending":
     case "queued":
-      return { label: "Queued", tone: "muted" };
+      return { label: tr("zl8.suggestedtasks.queued", "Queued"), tone: "muted" };
     case undefined:
-      return { label: "Started", tone: "muted" };
+      return { label: tr("zl8.suggestedtasks.started", "Started"), tone: "muted" };
     default:
-      return { label: "Running", tone: "running" };
+      return { label: tr("zl8.suggestedtasks.running", "Running"), tone: "running" };
   }
 }
 
@@ -153,6 +154,7 @@ export function SuggestedTasksCard({
   onDismiss,
   onOpenTask,
 }: SuggestedTasksCardProps) {
+  const { t } = useI18n();
   const visible = useMemo(
     () =>
       proposals.filter(
@@ -173,10 +175,12 @@ export function SuggestedTasksCard({
   if (visible.length === 0) return null;
 
   return (
-    <section className="suggested-tasks" aria-label="Suggested tasks">
+    <section className="suggested-tasks" aria-label={t("zl8.suggestedtasks.aria", "Suggested tasks")}>
       <header className="suggested-tasks-header">
         <span className="suggested-tasks-heading">
-          {visible.length === 1 ? "Suggested task" : `${visible.length} suggested tasks`}
+          {visible.length === 1
+            ? t("zl8.suggestedtasks.one", "Suggested task")
+            : t("zl8.suggestedtasks.many", "{count} suggested tasks", { count: visible.length })}
         </span>
         {pending.length >= 2 && (
           <button
@@ -185,7 +189,7 @@ export function SuggestedTasksCard({
             disabled={anyBusy}
             onClick={() => onStartAll(pending.map((proposal) => proposal.id))}
           >
-            Start all
+            {t("zl8.suggestedtasks.startAll", "Start all")}
           </button>
         )}
       </header>
@@ -263,6 +267,7 @@ function PendingRow({
   onDoHere: () => void;
   onDismiss: () => void;
 }) {
+  const { t } = useI18n();
   const optionsButtonRef = useRef<HTMLButtonElement>(null);
   const isBusy = Boolean(busy);
   return (
@@ -272,8 +277,10 @@ function PendingRow({
         <button
           type="button"
           className="suggested-task-dismiss"
-          aria-label={`Dismiss suggestion: ${proposal.title}`}
-          title="Dismiss"
+          aria-label={t("zl8.suggestedtasks.dismissAria", "Dismiss suggestion: {title}", {
+            title: proposal.title,
+          })}
+          title={t("zl8.suggestedtasks.dismiss", "Dismiss")}
           disabled={isBusy}
           onClick={onDismiss}
         >
@@ -284,13 +291,17 @@ function PendingRow({
         type="button"
         className={`suggested-task-summary ${expanded ? "expanded" : ""}`}
         aria-expanded={expanded}
-        title={expanded ? "Hide the full task" : "Show the full task"}
+        title={
+          expanded
+            ? t("zl8.suggestedtasks.hideFull", "Hide the full task")
+            : t("zl8.suggestedtasks.showFull", "Show the full task")
+        }
         onClick={onToggleExpanded}
       >
         <span className="suggested-task-summary-text">{proposal.summary}</span>
       </button>
       {expanded && (
-        <div className="suggested-task-brief" role="region" aria-label="Full task">
+        <div className="suggested-task-brief" role="region" aria-label={t("zl8.suggestedtasks.fullTask", "Full task")}>
           {proposal.brief}
         </div>
       )}
@@ -310,7 +321,7 @@ function PendingRow({
             disabled={isBusy}
             onClick={onToggleOptions}
           >
-            Options
+            {t("zl8.suggestedtasks.options", "Options")}
           </button>
           {optionsOpen && (
             <SuggestedTaskOptionsPopover
@@ -330,7 +341,9 @@ function PendingRow({
             disabled={isBusy}
             onClick={onDoHere}
           >
-            {busy === "here" ? "Sending…" : "Do it here"}
+            {busy === "here"
+              ? t("zl8.suggestedtasks.sending", "Sending…")
+              : t("zl8.suggestedtasks.doHere", "Do it here")}
           </button>
           <button
             type="button"
@@ -338,7 +351,9 @@ function PendingRow({
             disabled={isBusy}
             onClick={onStart}
           >
-            {busy === "start" ? "Starting…" : "Start"}
+            {busy === "start"
+              ? t("zl8.suggestedtasks.starting", "Starting…")
+              : t("zl8.suggestedtasks.start", "Start")}
           </button>
         </div>
       </div>
@@ -355,6 +370,7 @@ function StartedRow({
   status: TaskStatus | undefined;
   onOpenTask?: (taskId: string) => void;
 }) {
+  const { t } = useI18n();
   const { label, tone } = describeStartedStatus(status);
   const taskId = proposal.startedTaskId;
   return (
@@ -364,7 +380,7 @@ function StartedRow({
       <span className={`suggested-task-status ${tone}`}>{label}</span>
       {taskId && onOpenTask && (
         <button type="button" className="suggested-task-open" onClick={() => onOpenTask(taskId)}>
-          Open
+          {t("zl8.suggestedtasks.open", "Open")}
         </button>
       )}
     </li>

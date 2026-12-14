@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useI18n } from "../i18n";
 
 interface QuickTaskFABProps {
   onCreateTask: (prompt: string) => void;
@@ -6,6 +7,7 @@ interface QuickTaskFABProps {
 }
 
 export function QuickTaskFAB({ onCreateTask, disabled }: QuickTaskFABProps) {
+  const { t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [prompt, setPrompt] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -42,7 +44,7 @@ export function QuickTaskFAB({ onCreateTask, disabled }: QuickTaskFABProps) {
             ref={inputRef}
             type="text"
             className="quick-task-input"
-            placeholder="What should we do?"
+            placeholder={t("zl8.quicktaskfab.placeholder", "What should we do?")}
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -56,7 +58,7 @@ export function QuickTaskFAB({ onCreateTask, disabled }: QuickTaskFABProps) {
         className={`quick-task-fab ${isOpen ? "open" : ""}`}
         onClick={() => setIsOpen(!isOpen)}
         disabled={disabled}
-        title="Quick start"
+        title={t("zl8.quicktaskfab.title", "Quick start")}
       >
         <span className="fab-icon">{isOpen ? "x" : "+"}</span>
       </button>

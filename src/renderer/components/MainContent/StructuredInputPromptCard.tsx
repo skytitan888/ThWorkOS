@@ -9,6 +9,7 @@ import {
   ASSISTANT_APPROVAL_QUESTION_ID,
   RESPONSIBILITY_ACTION_REVIEW_DECISION_QUESTION_ID,
 } from "../../../shared/approval-draft-presentation";
+import { useI18n } from "../../i18n";
 import type { InputRequest } from "../../../shared/types";
 
 export type InputRequestAnswers = Record<string, { optionLabel?: string; otherText?: string }>;
@@ -110,6 +111,7 @@ export function StructuredInputPromptCard({
   onSubmit,
   onDismiss,
 }: StructuredInputPromptCardProps) {
+  const { t } = useI18n();
   const questions = Array.isArray(request.questions) ? request.questions : [];
   const [selectedOptionByQuestion, setSelectedOptionByQuestion] = useState<Record<string, number>>(
     {},
@@ -385,8 +387,9 @@ export function StructuredInputPromptCard({
       </pre>
       {activeQuestion.preview.omittedChars ? (
         <p className="input-request-preview-note">
-          {activeQuestion.preview.omittedChars.toLocaleString()} more characters are not shown. Deny
-          if you need to see all of it.
+          {t("zl7.structuredprompt.omittedNote", "{count} more characters are not shown. Deny if you need to see all of it.", {
+            count: activeQuestion.preview.omittedChars.toLocaleString(),
+          })}
         </p>
       ) : null}
     </figure>
@@ -395,8 +398,8 @@ export function StructuredInputPromptCard({
   const otherField = activeOtherSelected ? (
     <textarea
       className="input-request-other"
-      placeholder="Type your answer…"
-      aria-label="Your answer"
+      placeholder={t("zl7.structuredprompt.otherPlaceholder", "Type your answer\u2026")}
+      aria-label={t("zl7.structuredprompt.otherAria", "Your answer")}
       rows={2}
       autoFocus
       value={otherTextByQuestion[activeQuestion.id] || ""}
@@ -431,9 +434,13 @@ export function StructuredInputPromptCard({
         : "";
     const summary = command
       ? [
-          "Shell command",
-          /\bnetwork\b/i.test(activeQuestion.question) ? "may use the network" : "",
-          /\bin the background\b/i.test(activeQuestion.question) ? "keeps running" : "",
+          t("zl7.structuredprompt.shellCommand", "Shell command"),
+          /\bnetwork\b/i.test(activeQuestion.question)
+            ? t("zl7.structuredprompt.mayNetwork", "may use the network")
+            : "",
+          /\bin the background\b/i.test(activeQuestion.question)
+            ? t("zl7.structuredprompt.keepsRunning", "keeps running")
+            : "",
         ]
           .filter(Boolean)
           .join(" · ")
@@ -456,7 +463,7 @@ export function StructuredInputPromptCard({
             className="input-request-link"
             onClick={() => updateSelection(activeQuestion.id, activeOptions.length)}
           >
-            Reply instead
+            {t("zl7.structuredprompt.replyInstead", "Reply instead")}
           </button>
         )}
       </div>
@@ -468,7 +475,7 @@ export function StructuredInputPromptCard({
           className="input-request-dismiss"
           onClick={() => updateSelection(activeQuestion.id, visibleOptions[0]?.optionIndex ?? 0)}
         >
-          Back
+          {t("zl7.structuredprompt.back", "Back")}
         </button>
         <button
           type="button"
@@ -476,7 +483,7 @@ export function StructuredInputPromptCard({
           onClick={submitIfAllowed}
           disabled={!canSubmit}
         >
-          Send
+          {t("zl7.structuredprompt.send", "Send")}
         </button>
       </>
     );
@@ -484,7 +491,7 @@ export function StructuredInputPromptCard({
     // buttons still answer with the approval's own option labels.
     if (actionCard) {
       return (
-        <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+        <div className="input-request-composer-shell" role="region" aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}>
           <div className="input-request-card input-request-card-inline input-request-card-approval">
             <ApprovalActionCard
               card={actionCard}
@@ -522,7 +529,7 @@ export function StructuredInputPromptCard({
                       aria-expanded={approvalDetailsOpen}
                       onClick={() => setApprovalDetailsOpen((open) => !open)}
                     >
-                      {approvalDetailsOpen ? "Hide details" : "Details"}
+                      {approvalDetailsOpen ? t("zl7.structuredprompt.hideDetails", "Hide details") : t("zl7.structuredprompt.details", "Details")}
                     </button>
                     {!activeOtherSelected && (
                       <button
@@ -530,7 +537,7 @@ export function StructuredInputPromptCard({
                         className="input-request-link"
                         onClick={() => updateSelection(activeQuestion.id, activeOptions.length)}
                       >
-                        Suggest a change
+                        {t("zl7.structuredprompt.suggestChange", "Suggest a change")}
                       </button>
                     )}
                   </div>
@@ -544,7 +551,7 @@ export function StructuredInputPromptCard({
       );
     }
     return (
-      <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+      <div className="input-request-composer-shell" role="region" aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}>
         <div className="input-request-card input-request-card-inline input-request-card-approval">
           <InlineApprovalDraftReview
             request={request}
@@ -567,7 +574,7 @@ export function StructuredInputPromptCard({
                   aria-expanded={approvalDetailsOpen}
                   onClick={() => setApprovalDetailsOpen((open) => !open)}
                 >
-                  {approvalDetailsOpen ? "Hide details" : "Details"}
+                  {approvalDetailsOpen ? t("zl7.structuredprompt.hideDetails", "Hide details") : t("zl7.structuredprompt.details", "Details")}
                 </button>
               </div>
             </div>
@@ -605,14 +612,14 @@ export function StructuredInputPromptCard({
   }
 
   return (
-    <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+    <div className="input-request-composer-shell" role="region" aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}>
       <div className="input-request-card input-request-card-inline">
         <div className="input-request-progress">
-          <span className="input-request-header">{activeQuestion.header || "Question"}</span>
+          <span className="input-request-header">{activeQuestion.header || t("zl7.structuredprompt.questionFallback", "Question")}</span>
           {questions.length > 1 && (
             <span
               className="input-request-steps"
-              aria-label={`Question ${activeQuestionIndex + 1} of ${questions.length}`}
+              aria-label={t("zl7.structuredprompt.questionAria", "Question {index} of {count}", { index: activeQuestionIndex + 1, count: questions.length })}
             >
               {questions.map((question, index) => (
                 <span
@@ -677,8 +684,8 @@ export function StructuredInputPromptCard({
                 {visibleOptions.length + 1}
               </span>
               <span className="input-request-option-copy">
-                <span className="input-request-option-label">Other</span>
-                <span className="input-request-option-description">Type a custom response</span>
+                <span className="input-request-option-label">{t("zl7.structuredprompt.other", "Other")}</span>
+                <span className="input-request-option-description">{t("zl7.structuredprompt.typeCustom", "Type a custom response")}</span>
               </span>
             </button>
           )}
@@ -686,16 +693,16 @@ export function StructuredInputPromptCard({
         </div>
         <div className="input-request-actions">
           <span className="input-request-keys" aria-hidden="true">
-            <kbd>1–{optionShortcutCount}</kbd> choose
-            <kbd>↵</kbd> {isLastQuestion ? "submit" : "next"}
-            <kbd>esc</kbd> dismiss
+            <kbd>1\u2013{optionShortcutCount}</kbd> {t("zl7.structuredprompt.hintChoose", "choose")}
+            <kbd>\u21b5</kbd> {isLastQuestion ? t("zl7.structuredprompt.hintSubmit", "submit") : t("zl7.structuredprompt.hintNext", "next")}
+            <kbd>esc</kbd> {t("zl7.structuredprompt.hintDismiss", "dismiss")}
           </span>
           <button type="button" className="input-request-dismiss" onClick={onDismiss}>
-            Dismiss
+            {t("zl7.structuredprompt.dismiss", "Dismiss")}
           </button>
           {activeQuestionIndex > 0 && (
             <button type="button" className="input-request-dismiss" onClick={goToPreviousQuestion}>
-              Back
+              {t("zl7.structuredprompt.back", "Back")}
             </button>
           )}
           {isLastQuestion ? (
@@ -705,7 +712,7 @@ export function StructuredInputPromptCard({
               onClick={submitIfAllowed}
               disabled={!canSubmit}
             >
-              Submit
+              {t("zl7.structuredprompt.submit", "Submit")}
             </button>
           ) : (
             <button
@@ -714,7 +721,7 @@ export function StructuredInputPromptCard({
               onClick={goToNextQuestion}
               disabled={!currentQuestionAnswered}
             >
-              Next
+              {t("zl7.structuredprompt.next", "Next")}
             </button>
           )}
         </div>

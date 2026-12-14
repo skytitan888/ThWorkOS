@@ -8,13 +8,20 @@ import { hasHostMethods } from "../../host/browser-capabilities";
 import { recordingClock, useMeetingRecorder } from "../../hooks/useMeetingRecorder";
 import "./meeting-recorder.css";
 import { MicrophonePicker } from "../MicrophonePicker/MicrophonePicker";
+import { tr, useI18n } from "../../i18n";
 
-const CALL_AUDIO_LABELS: Record<MeetingCallAudio, string> = {
-  on: "Microphone and the computer's sound",
-  off: "Microphone only",
-  unavailable: "Microphone only: the computer's sound isn't available",
-  lost: "The computer's sound stopped; still recording the microphone",
-};
+function callAudioLabel(value: MeetingCallAudio): string {
+  switch (value) {
+    case "on":
+      return tr("zl6.meetingRecorder.audioOn", "Microphone and the computer's sound");
+    case "off":
+      return tr("zl6.meetingRecorder.audioOff", "Microphone only");
+    case "unavailable":
+      return tr("zl6.meetingRecorder.audioUnavailable", "Microphone only: the computer's sound isn't available");
+    case "lost":
+      return tr("zl6.meetingRecorder.audioLost", "The computer's sound stopped; still recording the microphone");
+  }
+}
 
 function durationLabel(artifact: MeetingArtifactSummary): string {
   if (!artifact.startTime || !artifact.endTime) return "";
@@ -27,15 +34,16 @@ function durationLabel(artifact: MeetingArtifactSummary): string {
 
 /** Why recording can't start yet, or null when it can. */
 export function meetingRecorderBlocker(status: MeetingRecorderStatus): string | null {
-  if (!status.transcriptionReady) return "Set up speech-to-text in Settings > Voice first.";
+  if (!status.transcriptionReady) return tr("zl6.meetingRecorder.sttNotReady", "Set up speech-to-text in Settings > Voice first.");
   if (status.microphone === "denied" || status.microphone === "restricted") {
-    return "CoWork can't use the microphone. Allow it in System Settings > Privacy & Security > Microphone.";
+    return tr("zl6.meetingRecorder.micDenied", "CoWork can't use the microphone. Allow it in System Settings > Privacy & Security > Microphone.");
   }
   return null;
 }
 
 /** Settings > Integrations > Meeting recorder: start and stop, the setting, saved meetings. */
 export function MeetingRecorderSettings() {
+  const { t } = useI18n();
   const { available, status } = useMeetingRecorder();
   const [now, setNow] = useState(() => Date.now());
   const [callAudio, setCallAudio] = useState(true);
@@ -87,12 +95,12 @@ export function MeetingRecorderSettings() {
   if (!available) {
     return (
       <div className="settings-section">
-        <h3>Meeting recorder</h3>
-        <p className="settings-description">The meeting recorder is only in the desktop app.</p>
+        <h3>{t("zl6.meetingRecorder.title", "Meeting recorder")}</h3>
+        <p className="settings-description">{t("zl6.meetingRecorder.desktopOnly", "The meeting recorder is only in the desktop app.")}</p>
       </div>
     );
   }
-  if (!status) return <div className="settings-loading">Loading the meeting recorder...</div>;
+  if (!status) return <div className="settings-loading">{t("zl6.meetingRecorder.loading", "Loading the meeting recorder...")}</div>;
 
   const blocker = meetingRecorderBlocker(status);
 
@@ -120,7 +128,7 @@ export function MeetingRecorderSettings() {
                 })
               }
             >
-              {status.state === "starting" ? "Starting…" : "Start recording"}
+              {status.state === "starting" ? t("zl6.meetingRecorder.starting", "Starting…") : t("zl6.meetingRecorder.startRecording", "Start recording")}
             </button>
             {blocker && <span className="settings-hint">{blocker}</span>}
           </div>
@@ -133,7 +141,7 @@ export function MeetingRecorderSettings() {
                 : `Writing it down… ${Math.min(status.partsWritten, status.parts)} of ${status.parts} parts`}
             </span>
             {status.callAudio && (
-              <span className="settings-hint">{CALL_AUDIO_LABELS[status.callAudio]}</span>
+              <span className="settings-hint">{callAudioLabel(status.callAudio)}</span>
             )}
             {status.state === "recording" && (
               <button
@@ -142,7 +150,7 @@ export function MeetingRecorderSettings() {
                 disabled={busy !== null}
                 onClick={() => void run("stop", () => window.electronAPI.stopMeetingRecording())}
               >
-                Stop and save
+                {t("zl6.meetingRecorder.stopAndSave", "Stop and save")}
               </button>
             )}
           </div>
@@ -162,7 +170,7 @@ export function MeetingRecorderSettings() {
             }}
           />
           <span>
-            <span className="meeting-recorder-option-title">Record the computer's sound too</span>
+            <span className="meeting-recorder-option-title">{t("zl6.meetingRecorder.recordComputerSound", "Record the computer's sound too")}</span>
             <span className="settings-hint">
               To hear the other people on a call. The system asks for screen and audio recording
               permission the first time; CoWork keeps only the sound. Off records the microphone
@@ -180,7 +188,7 @@ export function MeetingRecorderSettings() {
 
       {meetings.length > 0 && (
         <div className="settings-section">
-          <h3>Recorded meetings</h3>
+          <h3>{t("zl6.meetingRecorder.recordedMeetings", "Recorded meetings")}</h3>
           <div className="settings-list">
             {meetings.map((meeting) => (
               <div key={meeting.id} className="settings-list-item">
@@ -202,14 +210,14 @@ export function MeetingRecorderSettings() {
                       )
                     }
                   >
-                    {busy === `notes-${meeting.id}` ? "Starting…" : "Write notes"}
+                    {busy === `notes-${meeting.id}` ? t("zl6.meetingRecorder.notesStarting", "Starting…") : t("zl6.meetingRecorder.writeNotes", "Write notes")}
                   </button>
                   <button
                     type="button"
                     className="settings-button"
                     onClick={() => void window.electronAPI.revealMeetingArtifact(meeting.id)}
                   >
-                    Show file
+                    {t("zl6.meetingRecorder.showFile", "Show file")}
                   </button>
                   <button
                     type="button"
@@ -229,7 +237,7 @@ export function MeetingRecorderSettings() {
                       setConfirmDelete((current) => (current === meeting.id ? null : current))
                     }
                   >
-                    {confirmDelete === meeting.id ? "Delete for good" : "Delete"}
+                    {confirmDelete === meeting.id ? t("zl6.meetingRecorder.deleteForGood", "Delete for good") : t("zl6.meetingRecorder.delete", "Delete")}
                   </button>
                 </div>
               </div>

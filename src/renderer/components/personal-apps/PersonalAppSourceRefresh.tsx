@@ -12,6 +12,7 @@ import {
 import { PERSONAL_APP_SOURCE_CHARACTER_LIMIT } from "../../../shared/personal-app-source";
 import { AppError, FieldInput, useAppOperation } from "./PersonalAppForms";
 import { readPersonalAppSource } from "./personal-app-source";
+import { useI18n } from "../../i18n";
 
 export type SourceRefreshAPI = Pick<
   PersonalAppsAPI,
@@ -33,6 +34,7 @@ export function PersonalAppSourceRefresh({
   onSaved: (row: PersonalAppRow) => void;
   formatValue: (value: PersonalAppValue | undefined, field: PersonalAppField) => string;
 }) {
+  const { t } = useI18n();
   const { busy, error, run, clearError } = useAppOperation();
   const { collectionId } = useContext(PersonalAppCollectionContext);
   const [text, setText] = useState("");
@@ -63,19 +65,19 @@ export function PersonalAppSourceRefresh({
   }
 
   return (
-    <section className="pa-box pa-stack" aria-label="Refresh record from source">
+    <section className="pa-box pa-stack" aria-label={t("zl6.paSourceRefresh.refreshAria", "Refresh record from source")}>
       <div className="pa-heading">
-        <h3>Refresh from source</h3>
+        <h3>{t("zl6.paSourceRefresh.refreshTitle", "Refresh from source")}</h3>
         <button disabled={busy} onClick={onClose}>
-          Cancel refresh
+          {t("zl6.paSourceRefresh.cancelRefresh", "Cancel refresh")}
         </button>
       </div>
-      {row.sourceName && <p>Current source · {row.sourceName}</p>}
+      {row.sourceName && <p>{t("zl6.paSourceRefresh.currentSource", "Current source · {name}", { name: row.sourceName })}</p>}
       <p>
-        Choose an updated file or paste text. Select the fields you want to replace on this record.
+        {t("zl6.paSourceRefresh.chooseFile", "Choose an updated file or paste text. Select the fields you want to replace on this record.")}
       </p>
       <label className="pa-label">
-        Updated source file
+        {t("zl6.paSourceRefresh.updatedFile", "Updated source file")}
         <input
           type="file"
           accept=".pdf,.txt,.md,.markdown,.csv"
@@ -93,7 +95,7 @@ export function PersonalAppSourceRefresh({
       </label>
       {name && <p>{name}</p>}
       <label className="pa-label">
-        Updated source text
+        {t("zl6.paSourceRefresh.updatedText", "Updated source text")}
         <textarea
           disabled={busy}
           rows={4}
@@ -111,14 +113,14 @@ export function PersonalAppSourceRefresh({
             })
           }
         >
-          Check source
+          {t("zl6.paSourceRefresh.checkSource", "Check source")}
         </button>
       </div>
       {status === "unchanged" && (
-        <p role="status">This matches the current source. There are no changes to apply.</p>
+        <p role="status">{t("zl6.paSourceRefresh.unchanged", "This matches the current source. There are no changes to apply.")}</p>
       )}
       {status === "already_imported" && (
-        <p role="status">This source belongs to another record in this app.</p>
+        <p role="status">{t("zl6.paSourceRefresh.alreadyImported", "This source belongs to another record in this app.")}</p>
       )}
       {status === "changed" && !proposal && (
         <>
@@ -147,7 +149,7 @@ export function PersonalAppSourceRefresh({
                 })
               }
             >
-              Extract with configured model
+              {t("zl6.paSourceRefresh.extractModel", "Extract with configured model")}
             </button>
             <button
               disabled={busy}
@@ -156,7 +158,7 @@ export function PersonalAppSourceRefresh({
                 setProposal({ values: {}, evidence: {} });
               }}
             >
-              Enter changes manually
+              {t("zl6.paSourceRefresh.enterManually", "Enter changes manually")}
             </button>
           </div>
         </>
@@ -178,7 +180,7 @@ export function PersonalAppSourceRefresh({
             );
           }}
         >
-          <h4>Review field changes</h4>
+          <h4>{t("zl6.paSourceRefresh.reviewChanges", "Review field changes")}</h4>
           <p>Select fields to update. The other fields keep their current values.</p>
           <div className="pa-form-fields">
             {app.definition.fields
@@ -202,7 +204,7 @@ export function PersonalAppSourceRefresh({
                           );
                         }}
                       />{" "}
-                      Update {field.label}
+                      {t("zl6.paSourceRefresh.updateField", "Update {name}", { name: field.label })}
                     </label>
                     <small>
                       Current · {row.relationLabels?.[field.id] ?? formatValue(current, field)}
@@ -237,7 +239,7 @@ export function PersonalAppSourceRefresh({
           </div>
           <div>
             <button className="pa-primary" type="submit" disabled={busy || !selected.length}>
-              Apply selected changes
+              {t("zl6.paSourceRefresh.applyChanges", "Apply selected changes")}
             </button>
           </div>
         </form>

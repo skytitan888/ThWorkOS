@@ -9,6 +9,7 @@ import type {
 import { getModelAccessDescriptor } from "../../../shared/model-access";
 import { getLLMProviderIcon } from "../llm-provider-icons";
 import { getModelDetail } from "../../utils/model-detail";
+import { useI18n } from "../../i18n";
 import "./model-source-picker.css";
 
 interface ReasoningOption {
@@ -53,6 +54,7 @@ export function ModelSourcePicker({
   onClose,
   onManageSources,
 }: ModelSourcePickerProps) {
+  const { t } = useI18n();
   const [browsingProvider, setBrowsingProvider] = useState<LLMProviderType>(selectedProvider);
   const [search, setSearch] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -89,31 +91,31 @@ export function ModelSourcePicker({
   };
 
   return (
-    <div className="model-dropdown-panel msp" role="dialog" aria-label="Choose a model">
+    <div className="model-dropdown-panel msp" role="dialog" aria-label={t("zl6.modelSourcePicker.chooseModel", "Choose a model")}>
       <div className="msp-header">
         <button
           type="button"
           className="msp-icon-btn"
           onClick={onBack}
-          aria-label="Back to quick controls"
-          title="Back"
+          aria-label={t("zl6.modelSourcePicker.backToControls", "Back to quick controls")}
+          title={t("zl6.modelSourcePicker.back", "Back")}
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
-        <span className="msp-title">Choose a model</span>
+        <span className="msp-title">{t("zl6.modelSourcePicker.chooseModel", "Choose a model")}</span>
         <button
           type="button"
           className="msp-icon-btn msp-manage"
           onClick={onManageSources}
-          aria-label="Connect or manage model sources"
-          title="Connect or manage model sources"
+          aria-label={t("zl6.modelSourcePicker.manageSources", "Connect or manage model sources")}
+          title={t("zl6.modelSourcePicker.manageSources", "Connect or manage model sources")}
         >
           <Settings2 size={15} aria-hidden="true" />
         </button>
       </div>
 
       {providers.length > 1 && (
-        <div className="msp-sources" role="tablist" aria-label="Model sources">
+        <div className="msp-sources" role="tablist" aria-label={t("zl6.modelSourcePicker.modelSources", "Model sources")}>
           {orderedProviders.map((provider) => {
             const active = provider.type === browsingProvider;
             return (
@@ -131,7 +133,7 @@ export function ModelSourcePicker({
                 </span>
                 <span>{provider.name}</span>
                 {provider.type === selectedProvider && (
-                  <span className="msp-source-dot" aria-label="in use" />
+                  <span className="msp-source-dot" aria-label={t("zl6.modelSourcePicker.inUse", "in use")} />
                 )}
               </button>
             );
@@ -156,8 +158,8 @@ export function ModelSourcePicker({
               onClose();
             }
           }}
-          placeholder={`Search ${browsingLabel} models`}
-          aria-label={`Search ${browsingLabel} models`}
+          placeholder={t("zl6.modelSourcePicker.searchModels", "Search {name} models", { name: browsingLabel })}
+          aria-label={t("zl6.modelSourcePicker.searchModelsAria", "Search {name} models", { name: browsingLabel })}
         />
         <span className="msp-search-count">{filteredModels.length}</span>
       </label>
@@ -169,22 +171,22 @@ export function ModelSourcePicker({
       >
         {loadState === "loading" ? (
           <div className="msp-empty" role="status">
-            Loading models…
+            {t("zl6.modelSourcePicker.loadingModels", "Loading models…")}
           </div>
         ) : loadState === "error" ? (
           <div className="msp-empty">
-            <p role="alert">Could not load models.</p>
+            <p role="alert">{t("zl6.modelSourcePicker.loadFailed", "Could not load models.")}</p>
             <button
               type="button"
               className="button-secondary"
               onClick={() => onLoadProvider(browsingProvider)}
             >
-              Retry
+              {t("zl6.modelSourcePicker.retry", "Retry")}
             </button>
           </div>
         ) : filteredModels.length === 0 ? (
           <div className="msp-empty">
-            {query ? `No models match “${search.trim()}”` : "No models available"}
+            {query ? t("zl6.modelSourcePicker.noMatch", "No models match “{query}”", { query: search.trim() }) : t("zl6.modelSourcePicker.noModels", "No models available")}
           </div>
         ) : (
           filteredModels.map((model) => {
@@ -214,7 +216,7 @@ export function ModelSourcePicker({
       {isBrowsingCurrent && reasoningOptions.length > 1 && (
         <div className="msp-footer">
           <span className="msp-reasoning-label" id="msp-reasoning-label">
-            Reasoning depth
+            {t("zl6.modelSourcePicker.reasoningDepth", "Reasoning depth")}
           </span>
           <div
             className="msp-reasoning-options"

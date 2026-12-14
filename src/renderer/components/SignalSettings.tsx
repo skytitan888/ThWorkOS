@@ -165,7 +165,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
   const handleRemoveChannel = async () => {
     if (!channel) return;
 
-    if (!confirm("Are you sure you want to remove the Signal channel?")) {
+    if (!confirm(t("zl9.signal.removeConfirm", "Are you sure you want to remove the Signal channel?"))) {
       return;
     }
 
@@ -272,7 +272,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
                   brew install signal-cli
                 </code>
                 <span style={{ fontSize: "13px", display: "block", marginTop: "4px" }}>
-                  Or download from{" "}
+                  {t("zl9.signal.downloadFrom", "Or download from")}{" "}
                   <a
                     href="https://github.com/AsamK/signal-cli"
                     target="_blank"
@@ -283,7 +283,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
                 </span>
               </li>
               <li style={{ marginBottom: "8px" }}>
-                <strong>Register your phone number:</strong>
+                <strong>{t("zl9.signal.registerPhone", "Register your phone number:")}</strong>
                 <br />
                 <code style={{ display: "inline-block", marginTop: "4px" }}>
                   signal-cli -u +1YOURNUMBER register
@@ -294,13 +294,13 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
                 </code>
               </li>
               <li style={{ marginBottom: "8px" }}>
-                <strong>Or link to existing device:</strong>
+                <strong>{t("zl9.signal.linkDevice", "Or link to existing device:")}</strong>
                 <br />
                 <code style={{ display: "inline-block", marginTop: "4px" }}>
                   signal-cli link -n "ThWork OS"
                 </code>
                 <br />
-                <span style={{ fontSize: "13px" }}>Scan the QR code with your Signal app</span>
+                <span style={{ fontSize: "13px" }}>{t("zl9.signal.scanQr", "Scan the QR code with your Signal app")}</span>
               </li>
             </ol>
           </div>
@@ -310,7 +310,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             <input
               type="text"
               className="settings-input"
-              placeholder="My Signal"
+              placeholder={t("zl9.signal.phChannelName", "My Signal")}
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
@@ -353,7 +353,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             >
               <option value="open">{t("intg.signal.opt.openShort", "Open")}</option>
               <option value="allowlist">{t("intg.signal.opt.allowlistShort", "Allowlist")}</option>
-              <option value="pairing">Pairing (default)</option>
+              <option value="pairing">{t("zl9.signal.pairingDefault", "Pairing (default)")}</option>
               <option value="disabled">{t("intg.signal.opt.disabled", "Disabled")}</option>
             </select>
             <p className="settings-hint">{t("intg.signal.hint.dm", "How to handle direct messages")}</p>
@@ -367,7 +367,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
               onChange={(e) => setGroupPolicy(e.target.value as GroupPolicy)}
             >
               <option value="open">{t("intg.signal.opt.openShort", "Open")}</option>
-              <option value="allowlist">Allowlist (default)</option>
+              <option value="allowlist">{t("zl9.signal.allowlistDefault", "Allowlist (default)")}</option>
               <option value="disabled">{t("intg.signal.opt.disabled", "Disabled")}</option>
             </select>
             <p className="settings-hint">{t("intg.signal.hint.group", "How to handle group messages")}</p>
@@ -386,7 +386,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
                 onChange={(e) => setAllowedNumbers(e.target.value)}
               />
               <p className="settings-hint">
-                Comma-separated phone numbers in E.164 format (with + prefix)
+                {t("zl9.signal.hintNumbersFull", "Comma-separated phone numbers in E.164 format (with + prefix)")}
               </p>
             </div>
           )}
@@ -398,7 +398,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
               value={trustMode}
               onChange={(e) => setTrustMode(e.target.value as TrustMode)}
             >
-              <option value="tofu">Trust on first use (default)</option>
+              <option value="tofu">{t("zl9.signal.trustTofuDefault", "Trust on first use (default)")}</option>
               <option value="always">{t("intg.signal.opt.trustAlways", "Always trust")}</option>
               <option value="manual">{t("intg.signal.opt.trustManual", "Manual verification")}</option>
             </select>
@@ -451,12 +451,12 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             <input
               type="text"
               className="settings-input"
-              placeholder="signal-cli (default)"
+              placeholder={t("zl9.signal.phCliPath", "signal-cli (default)")}
               value={cliPath}
               onChange={(e) => setCliPath(e.target.value)}
             />
             <p className="settings-hint">
-              Path to the signal-cli executable. Leave empty to use default.
+              {t("zl9.signal.hintCliPath", "Path to the signal-cli executable. Leave empty to use default.")}
             </p>
           </div>
 
@@ -470,7 +470,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
               onChange={(e) => setDataDir(e.target.value)}
             />
             <p className="settings-hint">
-              signal-cli data directory. Leave empty for default location.
+              {t("zl9.signal.hintDataDir", "signal-cli data directory. Leave empty for default location.")}
             </p>
           </div>
 
@@ -563,9 +563,9 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             value={securityMode}
             onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
           >
-            <option value="open">Open (anyone can message)</option>
-            <option value="allowlist">Allowlist (specific numbers only)</option>
-            <option value="pairing">Pairing (require code to connect)</option>
+            <option value="open">{t("intg.signal.opt.open", "Open (anyone can message)")}</option>
+            <option value="allowlist">{t("intg.signal.opt.allowlist", "Allowlist (specific numbers only)")}</option>
+            <option value="pairing">{t("intg.signal.opt.pairing", "Pairing (require code to connect)")}</option>
           </select>
         </div>
 
@@ -576,7 +576,7 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
               <div className="pairing-code">
                 <code>{pairingCode}</code>
                 <p className="settings-hint">
-                  Share this code with users who want to connect. It expires in 5 minutes.
+                  {t("zl9.signal.pairingShare", "Share this code with users who want to connect. It expires in 5 minutes.")}
                 </p>
               </div>
             ) : (
@@ -598,10 +598,10 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             value={dmPolicy}
             onChange={(e) => setDmPolicy(e.target.value as DmPolicy)}
           >
-            <option value="open">Open</option>
-            <option value="allowlist">Allowlist</option>
-            <option value="pairing">Pairing</option>
-            <option value="disabled">Disabled</option>
+            <option value="open">{t("intg.signal.opt.openShort", "Open")}</option>
+            <option value="allowlist">{t("intg.signal.opt.allowlistShort", "Allowlist")}</option>
+            <option value="pairing">{t("zl9.signal.pairing", "Pairing")}</option>
+            <option value="disabled">{t("intg.signal.opt.disabled", "Disabled")}</option>
           </select>
         </div>
 
@@ -612,9 +612,9 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             value={groupPolicy}
             onChange={(e) => setGroupPolicy(e.target.value as GroupPolicy)}
           >
-            <option value="open">Open</option>
-            <option value="allowlist">Allowlist</option>
-            <option value="disabled">Disabled</option>
+            <option value="open">{t("intg.signal.opt.openShort", "Open")}</option>
+            <option value="allowlist">{t("intg.signal.opt.allowlistShort", "Allowlist")}</option>
+            <option value="disabled">{t("intg.signal.opt.disabled", "Disabled")}</option>
           </select>
         </div>
 
@@ -639,9 +639,9 @@ export function SignalSettings({ onStatusChange }: SignalSettingsProps) {
             value={trustMode}
             onChange={(e) => setTrustMode(e.target.value as TrustMode)}
           >
-            <option value="tofu">Trust on first use</option>
-            <option value="always">Always trust</option>
-            <option value="manual">Manual verification</option>
+            <option value="tofu">{t("zl9.signal.trustTofu", "Trust on first use")}</option>
+            <option value="always">{t("intg.signal.opt.trustAlways", "Always trust")}</option>
+            <option value="manual">{t("intg.signal.opt.trustManual", "Manual verification")}</option>
           </select>
         </div>
 

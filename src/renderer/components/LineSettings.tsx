@@ -106,7 +106,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
     if (!channelAccessToken.trim() || !channelSecret.trim()) {
       setTestResult({
         success: false,
-        error: "Channel access token and channel secret are required",
+        error: t("zl9.line.tokensRequired", "Channel access token and channel secret are required"),
       });
       return;
     }
@@ -169,7 +169,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
   const handleRemoveChannel = async () => {
     if (!channel) return;
 
-    if (!confirm("Are you sure you want to remove the LINE channel?")) {
+    if (!confirm(t("zl9.line.removeConfirm", "Are you sure you want to remove the LINE channel?"))) {
       return;
     }
 
@@ -267,7 +267,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
             <input
               type="text"
               className="settings-input"
-              placeholder="My LINE Bot"
+              placeholder={t("zl9.line.phBotName", "My LINE Bot")}
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
@@ -278,7 +278,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
             <input
               type="password"
               className="settings-input"
-              placeholder="Your long-lived channel access token"
+              placeholder={t("zl9.line.phAccessToken", "Your long-lived channel access token")}
               value={channelAccessToken}
               onChange={(e) => setChannelAccessToken(e.target.value)}
             />
@@ -290,7 +290,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
             <input
               type="password"
               className="settings-input"
-              placeholder="Your channel secret"
+              placeholder={t("zl9.line.phSecret", "Your channel secret")}
               value={channelSecret}
               onChange={(e) => setChannelSecret(e.target.value)}
             />
@@ -323,7 +323,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
             <p className="settings-hint">
               {securityMode === "pairing" &&
                 t("intg.line.hint.pairing", "Users must enter a code generated in this app to use the bot")}
-              {securityMode === "allowlist" && "Only pre-approved LINE user IDs can use the bot"}
+              {securityMode === "allowlist" && t("zl9.line.hintAllowlist", "Only pre-approved LINE user IDs can use the bot")}
               {securityMode === "open" &&
                 t("intg.line.hint.open", "Anyone who messages the bot can use it (not recommended)")}
             </p>
@@ -332,7 +332,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓Connected as {testResult.botUsername}</>
+                <>{t("zl9.line.connectedAs", "✓Connected as {name}", { name: testResult.botUsername ?? "" })}</>
               ) : (
                 <>✗{testResult.error}</>
               )}
@@ -352,16 +352,16 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
           <h4>{t("intg.line.setupInstructions", "Setup Instructions")}</h4>
           <ol className="setup-instructions">
             <li>
-              Go to{" "}
+              {t("zl9.line.goTo", "Go to")}{" "}
               <a href="https://developers.line.biz/" target="_blank" rel="noopener noreferrer">
-                LINE Developers Console
+                {t("zl9.line.console", "LINE Developers Console")}
               </a>
             </li>
             <li>{t("intg.line.step2", "Create a Messaging API channel")}</li>
             <li>{t("intg.line.step3", "Copy the Channel Access Token and Channel Secret")}</li>
             <li>{t("intg.line.step4", "Configure your webhook URL in the console")}</li>
             <li>
-              Use ngrok for development: <code>ngrok http 3100</code>
+              {t("zl9.line.ngrokIntro", "Use ngrok for development:")} <code>ngrok http 3100</code>
             </li>
           </ol>
         </div>
@@ -369,10 +369,10 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
         <div className="settings-section">
           <h4>{t("intg.line.lineFeatures", "LINE Features")}</h4>
           <ul className="setup-instructions">
-            <li>Real-time messaging via webhooks</li>
-            <li>Support for text, stickers, and rich messages</li>
-            <li>Reply tokens for fast, free responses</li>
-            <li>Group and room support</li>
+            <li>{t("zl9.line.featWebhooks", "Real-time messaging via webhooks")}</li>
+            <li>{t("zl9.line.featRich", "Support for text, stickers, and rich messages")}</li>
+            <li>{t("zl9.line.featReply", "Reply tokens for fast, free responses")}</li>
+            <li>{t("zl9.line.featGroup", "Group and room support")}</li>
           </ul>
         </div>
       </div>
@@ -390,10 +390,10 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               {channel.botUsername && <span className="bot-username">{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "○●Connected"}
-              {channel.status === "connecting" && "○●Connecting..."}
-              {channel.status === "disconnected" && "○●Disconnected"}
-              {channel.status === "error" && "○●Error"}
+              {channel.status === "connected" && t("zl9.line.stConnected", "○●Connected")}
+              {channel.status === "connecting" && t("zl9.line.stConnecting", "○●Connecting...")}
+              {channel.status === "disconnected" && t("zl9.line.stDisconnected", "○●Disconnected")}
+              {channel.status === "error" && t("zl9.line.stError", "○●Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -419,7 +419,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>✓Connection successful</> : <>✗{testResult.error}</>}
+            {testResult.success ? <>{t("zl9.line.connSuccess", "✓Connection successful")}</> : <>✗{testResult.error}</>}
           </div>
         )}
       </div>
@@ -495,7 +495,7 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "✓Allowed" : "○●Pending"}
+                    {user.allowed ? t("zl9.line.stAllowed", "✓Allowed") : t("zl9.line.stPending", "○●Pending")}
                   </span>
                 </div>
                 {user.allowed && (

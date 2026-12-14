@@ -19,8 +19,17 @@ import { zhFragOnboarding } from "./zh-frag-onboarding";
 import { zhFragMc } from "./zh-frag-mc";
 import { zhFragBuild } from "./zh-frag-build";
 import { zhFragMisc } from "./zh-frag-misc";
-import { zhFragScreens } from "./zh-frag-screens";
-
+ import { zhFragScreens } from "./zh-frag-screens";
+ import { zhFragZl1 } from "./zh-frag-zl1";
+ import { zhFragZl2 } from "./zh-frag-zl2";
+ import { zhFragZl3 } from "./zh-frag-zl3";
+ import { zhFragZl4 } from "./zh-frag-zl4";
+ import { zhFragZl5 } from "./zh-frag-zl5";
+ import { zhFragZl6 } from "./zh-frag-zl6";
+ import { zhFragZl7 } from "./zh-frag-zl7";
+ import { zhFragZl8 } from "./zh-frag-zl8";
+ import { zhFragZl9 } from "./zh-frag-zl9";
+ import { zhFragZl10 } from "./zh-frag-zl10";
 type LocaleMessages = Record<string, string>;
 
 const zhFragments: readonly LocaleMessages[] = [
@@ -37,7 +46,17 @@ const zhFragments: readonly LocaleMessages[] = [
   zhFragMc,
   zhFragBuild,
   zhFragMisc,
-  zhFragScreens,
-];
+   zhFragScreens,
+   zhFragZl1,
+   zhFragZl2,
+   zhFragZl3,
+   zhFragZl4,
+   zhFragZl5,
+   zhFragZl6,
+   zhFragZl7,
+   zhFragZl8,
+   zhFragZl9,
+   zhFragZl10,
+ ];
 
 export const zhFragmentsMerged: LocaleMessages = Object.assign({}, ...zhFragments);

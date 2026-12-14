@@ -13,7 +13,7 @@ import {
   User,
   Zap,
 } from "lucide-react";
-import { BOARD_COLUMNS, TASK_PRIORITY_OPTIONS } from "./useMissionControlData";
+import { BOARD_COLUMNS, TASK_PRIORITY_OPTIONS, missionTaskStatus } from "./useMissionControlData";
 import type { MissionControlData } from "./useMissionControlData";
 import { resolveBotMascot } from "../../../shared/bot-mascots";
 import { BotMascot } from "../bot-mascot/BotMascot";
@@ -82,7 +82,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
   );
 
   const statusOptions = useMemo(
-    () => Array.from(new Set(tasks.map((task) => task.status))).sort(),
+    () => Array.from(new Set(tasks.map((task) => missionTaskStatus(task).label))).sort(),
     [tasks],
   );
 
@@ -94,7 +94,8 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
       const workspaceName = getWorkspaceName(task.workspaceId).toLowerCase();
 
       if (task.agentConfig?.missionBoardStage) return false;
-      if (viewMode === "active" && !showHistory && isTaskTerminal(task)) return false;
+      if (viewMode === "active" && !showHistory && isTaskTerminal(task) && !attentionReason)
+        return false;
       if (
         viewMode === "attention" &&
         task.status !== "failed" &&
@@ -108,7 +109,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
       if (agentFilter !== "all" && task.assignedAgentRoleId !== agentFilter) return false;
       if (labelFilter !== "all" && !task.labels?.includes(labelFilter)) return false;
       if (priorityFilter !== "all" && String(task.priority ?? 0) !== priorityFilter) return false;
-      if (statusFilter !== "all" && task.status !== statusFilter) return false;
+      if (statusFilter !== "all" && missionTaskStatus(task).label !== statusFilter) return false;
       if (workspaceFilter !== "all" && task.workspaceId !== workspaceFilter) return false;
       if (!query) return true;
 
@@ -450,9 +451,12 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                   const hasBadges = Boolean(task.priority) || labels.length > 0;
                   const taskUpdatedAt = formatRelativeTime(task.updatedAt || task.createdAt);
                   const workflow = task.agentConfig?.missionBoardWorkflow;
+                  const result = missionTaskStatus(task);
                   const workflowLabel =
-                    !workflow || isTaskTerminal(task)
-                      ? task.status
+                    !workflow ||
+                    isTaskTerminal(task) ||
+                    task.terminalStatus === "awaiting_verification"
+                      ? result.label
                       : task.status === "paused"
                          ? t("mc.board.wfNeedsReview", "Needs review")
                         : task.boardColumn === "review"
@@ -565,7 +569,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                       </div>
                       <div className="mc-v2-task-title">{task.title}</div>
                       <div className="mc-v2-task-meta">
-                        <span className={`mc-v2-status-pill status-${task.status}`}>
+                        <span className={`mc-v2-status-pill status-${result.tone}`}>
                           {workflowLabel}
                         </span>
                         {taskUpdatedAt && (

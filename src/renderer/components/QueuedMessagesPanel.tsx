@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "../i18n";
 import type { QueuedTaskInput } from "../../shared/queued-task-input";
 import "./queued-messages.css";
 
@@ -15,6 +16,7 @@ export function QueuedMessagesPanel({
   const [saving, setSaving] = useState(false);
   const [readError, setReadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const { t } = useI18n();
   const generation = useRef(0);
   const mounted = useRef(true);
   const refresh = useCallback(async () => {
@@ -27,7 +29,7 @@ export function QueuedMessagesPanel({
       }
     } catch (cause) {
       if (mounted.current && request === generation.current) {
-        setReadError(cause instanceof Error ? cause.message : "Unable to read queued messages.");
+        setReadError(cause instanceof Error ? cause.message : t("zl7.queuedmsgs.readFailed", "Unable to read queued messages."));
       }
     }
   }, [taskId]);
@@ -71,9 +73,9 @@ export function QueuedMessagesPanel({
     : undefined;
   const editConflict = edit
     ? !queuedVersion
-      ? "This message is no longer queued."
+      ? t("zl7.queuedmsgs.noLongerQueued", "This message is no longer queued.")
       : queuedVersion.revision !== edit.item.revision || queuedVersion.message !== edit.item.message
-        ? "This queued message changed while you were editing."
+        ? t("zl7.queuedmsgs.changedWhileEditing", "This queued message changed while you were editing.")
         : null
     : null;
 
@@ -98,7 +100,7 @@ export function QueuedMessagesPanel({
     } catch (cause) {
       if (mounted.current) {
         setSaveError(
-          cause instanceof Error ? cause.message : "Unable to save this queued message.",
+          cause instanceof Error ? cause.message : t("zl7.queuedmsgs.saveFailed", "Unable to save this queued message."),
         );
         await refresh();
       }
@@ -108,17 +110,17 @@ export function QueuedMessagesPanel({
   };
   if (!items.length && !edit && !readError && !saveError) return null;
   return (
-    <section className="queued-messages-panel" aria-label="Queued messages">
-      <strong>Queued messages</strong>
+    <section className="queued-messages-panel" aria-label={t("zl7.queuedmsgs.title", "Queued messages")}>
+      <strong>{t("zl7.queuedmsgs.title", "Queued messages")}</strong>
       {items.length > 0 && (
         <span className="queued-messages-hint">
-          Changes reach the agent before this message starts.
+          {t("zl7.queuedmsgs.hint", "Changes reach the agent before this message starts.")}
         </span>
       )}
       {items.map((item) => (
         <div className="queued-messages-row" key={`${item.kind}:${item.id}`}>
           <span>{item.message}</span>
-          {item.waitsForTurn && <em className="queued-messages-when">After this run</em>}
+          {item.waitsForTurn && <em className="queued-messages-when">{t("zl7.queuedmsgs.afterRun", "After this run")}</em>}
           <button
             type="button"
             disabled={saving || Boolean(edit)}
@@ -127,20 +129,20 @@ export function QueuedMessagesPanel({
               setSaveError(null);
             }}
           >
-            Edit
+            {t("zl7.queuedmsgs.edit", "Edit")}
           </button>
         </div>
       ))}
       {edit && (
         <div className="queued-message-edit">
           <textarea
-            aria-label="Edit queued message"
+            aria-label={t("zl7.queuedmsgs.editAria", "Edit queued message")}
             value={edit.text}
             disabled={saving}
             onChange={(event) => setEdit({ ...edit, text: event.target.value })}
           />
           {editConflict && !saving && (
-            <div role="status">{editConflict} Copy your draft before closing this editor.</div>
+            <div role="status">{editConflict} {t("zl7.queuedmsgs.copyDraftHint", "Copy your draft before closing this editor.")}</div>
           )}
           <div>
             <button
@@ -148,7 +150,7 @@ export function QueuedMessagesPanel({
               disabled={saving || Boolean(editConflict) || !edit.text.trim()}
               onClick={() => void save()}
             >
-              {saving ? "Saving…" : "Save queued message"}
+              {saving ? t("zl7.queuedmsgs.saving", "Saving\u2026") : t("zl7.queuedmsgs.saveMsg", "Save queued message")}
             </button>
             <button
               type="button"
@@ -158,7 +160,7 @@ export function QueuedMessagesPanel({
                 setSaveError(null);
               }}
             >
-              Cancel edit
+              {t("zl7.queuedmsgs.cancelEdit", "Cancel edit")}
             </button>
           </div>
         </div>
@@ -167,13 +169,13 @@ export function QueuedMessagesPanel({
         <div role="alert">
           {readError}{" "}
           <button type="button" onClick={() => void refresh()}>
-            Refresh queue
+            {t("zl7.queuedmsgs.refresh", "Refresh queue")}
           </button>
         </div>
       )}
       {saveError && (
         <div role="alert">
-          {saveError} {edit && "Your draft is preserved here."}
+          {saveError} {edit && t("zl7.queuedmsgs.draftPreserved", "Your draft is preserved here.")}
         </div>
       )}
     </section>

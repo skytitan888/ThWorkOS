@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { DocumentEditorDocxBlock, DocxBlockSelection } from "../../shared/types";
+import { useI18n } from "../i18n";
 
 type DOCXDocumentSurfaceProps = {
   blocks: DocumentEditorDocxBlock[];
@@ -12,6 +13,7 @@ export function DOCXDocumentSurface({
   selection,
   onSelectionChange,
 }: DOCXDocumentSurfaceProps) {
+  const { t } = useI18n();
   const [anchorIndex, setAnchorIndex] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
 
@@ -36,7 +38,7 @@ export function DOCXDocumentSurface({
   };
 
   if (blocks.length === 0) {
-    return <div className="document-editor-empty">No structured DOCX blocks were extracted.</div>;
+    return <div className="document-editor-empty">{t("zl8.docxsurface.empty", "No structured DOCX blocks were extracted.")}</div>;
   }
 
   return (

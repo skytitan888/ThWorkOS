@@ -42,14 +42,14 @@ export function WorktreeSettings() {
     try {
       const result = await window.electronAPI.saveWorktreeSettings(updated);
       if (!result?.success) {
-        throw new Error(result?.error || "Failed to save settings");
+        throw new Error(result?.error || t("zl9.worktree.saveFailed", "Failed to save settings"));
       }
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
       setSettings(previous);
       setSaved(false);
-      const message = error instanceof Error ? error.message : "Failed to save settings";
+      const message = error instanceof Error ? error.message : t("zl9.worktree.saveFailed", "Failed to save settings");
       setSaveError(message);
     }
   };
@@ -74,9 +74,9 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>Enable Worktree Isolation</label>
+            <label>{t("zl9.worktree.enable", "Enable Worktree Isolation")}</label>
             <p className="settings-field-description">
-              Each new task in a git repository will automatically get its own branch and worktree.
+              {t("zl9.worktree.enableDesc", "Each new task in a git repository will automatically get its own branch and worktree.")}
             </p>
           </div>
           <label className="toggle-switch">
@@ -91,9 +91,9 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>Auto-Commit on Completion</label>
+            <label>{t("zl9.worktree.autoCommit", "Auto-Commit on Completion")}</label>
             <p className="settings-field-description">
-              Automatically commit all changes when a task completes successfully.
+              {t("zl9.worktree.autoCommitDesc", "Automatically commit all changes when a task completes successfully.")}
             </p>
           </div>
           <label className="toggle-switch">
@@ -109,9 +109,9 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>Auto-Cleanup After Merge</label>
+            <label>{t("zl9.worktree.autoClean", "Auto-Cleanup After Merge")}</label>
             <p className="settings-field-description">
-              Remove the worktree directory and branch after a successful merge.
+              {t("zl9.worktree.autoCleanDesc", "Remove the worktree directory and branch after a successful merge.")}
             </p>
           </div>
           <label className="toggle-switch">
@@ -127,10 +127,9 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>Branch Prefix</label>
+            <label>{t("zl9.worktree.branchPrefix", "Branch Prefix")}</label>
             <p className="settings-field-description">
-              Prefix for auto-generated branch names (e.g., "cowork/" creates branches like
-              "cowork/fix-login-abc123").
+              {t('zl9.worktree.branchPrefixDesc', 'Prefix for auto-generated branch names (e.g., "cowork/" creates branches like "cowork/fix-login-abc123").')}
             </p>
           </div>
           <input
@@ -145,8 +144,8 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>Commit Message Prefix</label>
-            <p className="settings-field-description">Prefix for auto-generated commit messages.</p>
+            <label>{t("zl9.worktree.commitPrefix", "Commit Message Prefix")}</label>
+            <p className="settings-field-description">{t("zl9.worktree.commitPrefixDesc", "Prefix for auto-generated commit messages.")}</p>
           </div>
           <input
             type="text"
@@ -170,7 +169,7 @@ export function WorktreeSettings() {
         />
       </div>
 
-      {saved && <div className="settings-save-indicator">Settings saved</div>}
+      {saved && <div className="settings-save-indicator">{t("zl9.worktree.saved", "Settings saved")}</div>}
       {saveError && <div className="settings-save-indicator error">{saveError}</div>}
     </div>
   );

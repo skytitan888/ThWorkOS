@@ -1,5 +1,6 @@
 import { CheckSquare, ClipboardPlus, Clock, MoreHorizontal, Undo2 } from "lucide-react";
 import type { MailboxTriageTab } from "../../../shared/mailbox";
+import { useI18n } from "../../i18n";
 import { MenuItem, Popover } from "./InboxMenu";
 
 export type InboxRowMove = "later" | "archived" | "primary";
@@ -18,6 +19,7 @@ export function InboxRowMenu({
   onCreateTask?: () => void;
   onMove: (move: InboxRowMove) => void;
 }) {
+  const { t } = useI18n();
   return (
     // The row opens its thread on click; nothing in this menu should do that.
     <div
@@ -34,8 +36,8 @@ export function InboxRowMenu({
             onClick={toggle}
             aria-haspopup="menu"
             aria-expanded={open}
-            aria-label="Thread actions"
-            title="Thread actions"
+            aria-label={t("zl7.inboxmenu.threadActions", "Thread actions")}
+            title={t("zl7.inboxmenu.threadActions", "Thread actions")}
           >
             <MoreHorizontal size={14} />
           </button>
@@ -50,7 +52,7 @@ export function InboxRowMenu({
             <div className="ibx-pop-section" role="menu">
               {onCreateTask && (
                 <MenuItem
-                  label="Create task"
+                  label={t("zl7.inboxmenu.createTask", "Create task")}
                   icon={<ClipboardPlus size={14} />}
                   disabled={disabled}
                   onSelect={pick(onCreateTask)}
@@ -58,7 +60,7 @@ export function InboxRowMenu({
               )}
               {tab === "primary" && (
                 <MenuItem
-                  label="Snooze until tomorrow"
+                  label={t("zl7.inboxmenu.snoozeTomorrow", "Snooze until tomorrow")}
                   icon={<Clock size={14} />}
                   disabled={disabled}
                   onSelect={pick(() => onMove("later"))}
@@ -66,7 +68,7 @@ export function InboxRowMenu({
               )}
               {(tab === "primary" || tab === "later") && (
                 <MenuItem
-                  label="Mark done"
+                  label={t("zl7.inboxmenu.markDone", "Mark done")}
                   icon={<CheckSquare size={14} />}
                   disabled={disabled}
                   onSelect={pick(() => onMove("archived"))}
@@ -74,7 +76,7 @@ export function InboxRowMenu({
               )}
               {(tab === "later" || tab === "archived") && (
                 <MenuItem
-                  label="Move to Primary"
+                  label={t("zl7.inboxmenu.movePrimary", "Move to Primary")}
                   icon={<Undo2 size={14} />}
                   disabled={disabled}
                   onSelect={pick(() => onMove("primary"))}

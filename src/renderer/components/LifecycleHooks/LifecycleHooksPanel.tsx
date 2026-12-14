@@ -4,6 +4,7 @@ import {
   type LifecycleHookEntry,
   type LifecycleHooksStatus,
 } from "../../../shared/lifecycle-hooks";
+import { useI18n } from "../../i18n";
 import "./lifecycle-hooks.css";
 
 interface WorkspaceOption {
@@ -28,26 +29,35 @@ function HookRow({
   busy: boolean;
   onApprove: (approved: boolean) => void;
 }) {
+  const { t } = useI18n();
   return (
     <li className={`lifecycle-hook${hook.approved ? " approved" : ""}`}>
       <div className="lifecycle-hook-head">
         <span className="lifecycle-hook-event">{LIFECYCLE_HOOK_EVENT_LABEL[hook.event]}</span>
         {hook.match && <span className="lifecycle-hook-match">{hook.match}</span>}
         <span className={`lifecycle-hook-state${hook.approved ? " on" : ""}`}>
-          {hook.approved ? "Approved" : "Not approved"}
+          {hook.approved
+            ? t("zl8.lifecyclehooks.approved", "Approved")
+            : t("zl8.lifecyclehooks.notApproved", "Not approved")}
         </span>
       </div>
       {hook.description && <div className="lifecycle-hook-description">{hook.description}</div>}
       <code className="lifecycle-hook-command">{hook.command}</code>
       <div className="lifecycle-hook-foot">
-        <span className="lifecycle-hook-timeout">Stops after {hook.timeoutSeconds} s</span>
+        <span className="lifecycle-hook-timeout">
+          {t("zl8.lifecyclehooks.stopsAfter", "Stops after {seconds} s", {
+            seconds: hook.timeoutSeconds,
+          })}
+        </span>
         <button
           type="button"
           className={`button-small ${hook.approved ? "button-secondary" : "button-primary"}`}
           disabled={busy}
           onClick={() => onApprove(!hook.approved)}
         >
-          {hook.approved ? "Revoke" : "Approve"}
+          {hook.approved
+            ? t("zl8.lifecyclehooks.revoke", "Revoke")
+            : t("zl8.lifecyclehooks.approve", "Approve")}
         </button>
       </div>
     </li>
@@ -60,6 +70,7 @@ function HookRow({
  * entry changes needs approval again.
  */
 export function LifecycleHooksPanel() {
+  const { t } = useI18n();
   const [workspaces, setWorkspaces] = useState<WorkspaceOption[]>([]);
   const [workspaceId, setWorkspaceId] = useState("");
   const [status, setStatus] = useState<LifecycleHooksStatus | null>(null);
@@ -87,15 +98,23 @@ export function LifecycleHooksPanel() {
       setStatus(await window.electronAPI.getLifecycleHooks(workspaceId));
     } catch (loadError) {
       setStatus(null);
-      setError(loadError instanceof Error ? loadError.message : "Couldn't read the hooks.");
+      setError(
+        loadError instanceof Error ? loadError.message : t("zl8.lifecyclehooks.readFailed", "Couldn't read the hooks."),
+      );
     }
-  }, [workspaceId, available]);
+  }, [workspaceId, available, t]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  if (!available) return <p className="settings-description">Not available in this app.</p>;
+  if (!available) {
+    return (
+      <p className="settings-description">
+        {t("zl8.lifecyclehooks.notAvailable", "Not available in this app.")}
+      </p>
+    );
+  }
 
   const approve = async (hook: LifecycleHookEntry, approved: boolean) => {
     setBusy(true);
@@ -105,7 +124,11 @@ export function LifecycleHooksPanel() {
         await window.electronAPI.setLifecycleHookApproval(workspaceId, hook.fingerprint, approved),
       );
     } catch (approveError) {
-      setError(approveError instanceof Error ? approveError.message : "Couldn't change that hook.");
+      setError(
+        approveError instanceof Error
+          ? approveError.message
+          : t("zl8.lifecyclehooks.changeFailed", "Couldn't change that hook."),
+      );
       await load();
     } finally {
       setBusy(false);
@@ -115,17 +138,17 @@ export function LifecycleHooksPanel() {
   return (
     <div className="lifecycle-hooks">
       <p className="settings-description">
-        Commands a workspace runs before or after the agent's tools, after it edits a file, or when
-        a session finishes. They come from <code>.cowork/policy/hooks.json</code> in the workspace,
-        which the agent can't change. A hook runs only after you approve it here, in the OS sandbox
-        without network, and only where the workspace allows shell commands. A hook that runs before
-        a tool can stop it.
+        {t("zl8.lifecyclehooks.descriptionA",
+          "Commands a workspace runs before or after the agent's tools, after it edits a file, or when a session finishes. They come from ")}
+        <code>.cowork/policy/hooks.json</code>
+        {t("zl8.lifecyclehooks.descriptionB",
+          " in the workspace, which the agent can't change. A hook runs only after you approve it here, in the OS sandbox without network, and only where the workspace allows shell commands. A hook that runs before a tool can stop it.")}
       </p>
       {workspaces.length > 0 && (
         <div className="lifecycle-hooks-toolbar">
           <select
             className="settings-select"
-            aria-label="Workspace"
+            aria-label={t("zl8.lifecyclehooks.workspaceAria", "Workspace")}
             value={workspaceId}
             onChange={(event) => setWorkspaceId(event.target.value)}
           >
@@ -140,7 +163,7 @@ export function LifecycleHooksPanel() {
             className="button-small button-secondary"
             onClick={() => void load()}
           >
-            Read the file again
+            {t("zl8.lifecyclehooks.readAgain", "Read the file again")}
           </button>
         </div>
       )}
@@ -152,21 +175,22 @@ export function LifecycleHooksPanel() {
       {status && !status.exists && (
         <div className="lifecycle-hooks-empty">
           <p className="settings-description">
-            This workspace has no hooks file. To add hooks, create <code>{status.file}</code>, for
-            example:
+            {t("zl8.lifecyclehooks.noFileA", "This workspace has no hooks file. To add hooks, create ")}
+            <code>{status.file}</code>
+            {t("zl8.lifecyclehooks.noFileB", ", for example:")}
           </p>
           <pre className="lifecycle-hooks-example">{EXAMPLE}</pre>
           <p className="settings-description">
-            In a command, $1 is the event, $2 the tool, $3 the edited file and $4 the command a
-            run_command call would run or the path a file tool works on.
+            {t("zl8.lifecyclehooks.varsNote",
+              "In a command, $1 is the event, $2 the tool, $3 the edited file and $4 the command a run_command call would run or the path a file tool works on.")}
           </p>
         </div>
       )}
       {status?.exists && status.error && <p className="settings-description">{status.error}</p>}
       {status?.exists && !status.shellAllowed && status.hooks.length > 0 && (
         <p className="settings-description">
-          This workspace doesn't allow shell commands, so its hooks don't run; one that runs before
-          a tool stops that tool.
+          {t("zl8.lifecyclehooks.noShell",
+            "This workspace doesn't allow shell commands, so its hooks don't run; one that runs before a tool stops that tool.")}
         </p>
       )}
       {status && status.hooks.length > 0 && (

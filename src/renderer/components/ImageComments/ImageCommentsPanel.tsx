@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Send, Trash2 } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 import {
   MAX_IMAGE_PIN_TEXT,
   type ImagePin,
@@ -23,7 +24,9 @@ type ImageCommentsPanelProps = {
 };
 
 function versionLabel(version: ImageVersion): string {
-  return version.version === 1 ? "Original" : `v${version.version}`;
+  return version.version === 1
+    ? tr("zl8.imagecomments.original", "Original")
+    : `v${version.version}`;
 }
 
 /** A version's thumbnail, read the same way the viewer reads the image. */
@@ -38,6 +41,7 @@ function VersionThumb({
   current: boolean;
   onSelect: (src: string) => void;
 }) {
+  const { t } = useI18n();
   const [src, setSrc] = useState("");
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +65,7 @@ function VersionThumb({
       type="button"
       className={`image-version-thumb${current ? " current" : ""}`}
       aria-current={current ? "true" : undefined}
-      aria-label={`Show ${versionLabel(version)}`}
+      aria-label={t("zl8.imagecomments.showAria", "Show {label}", { label: versionLabel(version) })}
       title={version.name}
       disabled={!src}
       onClick={(event) => {
@@ -90,6 +94,7 @@ export function ImageCommentsPanel({
   workspacePath,
   onSelectVersion,
 }: ImageCommentsPanelProps) {
+  const { t } = useI18n();
   const inputRefs = useRef(new Map<string, HTMLTextAreaElement>());
   useEffect(() => {
     if (activePinId) inputRefs.current.get(activePinId)?.focus();
@@ -99,14 +104,16 @@ export function ImageCommentsPanel({
   return (
     <aside
       className="image-comments-panel"
-      aria-label="Comments on this image"
+      aria-label={t("zl8.imagecomments.aria", "Comments on this image")}
       onClick={(event) => event.stopPropagation()}
     >
-      <div className="image-comments-title">Comments</div>
+      <div className="image-comments-title">{t("zl8.imagecomments.comments", "Comments")}</div>
       {pins.length === 0 ? (
         <p className="image-comments-hint">
-          Click the image where you want something changed, then say what. All your comments are
-          asked for as one edit, saved as a new version.
+          {t(
+            "zl8.imagecomments.hint",
+            "Click the image where you want something changed, then say what. All your comments are asked for as one edit, saved as a new version.",
+          )}
         </p>
       ) : (
         <ol className="image-comments-list">
@@ -125,8 +132,10 @@ export function ImageCommentsPanel({
                   else inputRefs.current.delete(pin.id);
                 }}
                 className="image-comment-input"
-                aria-label={`Comment ${index + 1}`}
-                placeholder="What should change here?"
+                aria-label={t("zl8.imagecomments.commentAria", "Comment {index}", {
+                  index: index + 1,
+                })}
+                placeholder={t("zl8.imagecomments.placeholder", "What should change here?")}
                 rows={2}
                 maxLength={MAX_IMAGE_PIN_TEXT}
                 value={pin.text}
@@ -142,8 +151,10 @@ export function ImageCommentsPanel({
               <button
                 type="button"
                 className="image-comment-remove"
-                aria-label={`Remove comment ${index + 1}`}
-                title="Remove"
+                aria-label={t("zl8.imagecomments.removeAria", "Remove comment {index}", {
+                  index: index + 1,
+                })}
+                title={t("zl8.imagecomments.remove", "Remove")}
                 disabled={sending}
                 onClick={(event) => {
                   event.stopPropagation();
@@ -163,7 +174,9 @@ export function ImageCommentsPanel({
         onClick={onSend}
       >
         <Send size={14} aria-hidden="true" />
-        {sending ? "Asking…" : "Ask for these changes"}
+        {sending
+          ? t("zl8.imagecomments.asking", "Asking…")
+          : t("zl8.imagecomments.ask", "Ask for these changes")}
       </button>
       {status && (
         <p className="image-comments-status" role="status">
@@ -171,8 +184,10 @@ export function ImageCommentsPanel({
         </p>
       )}
       {versions.length > 1 && (
-        <div className="image-versions" aria-label="Versions">
-          <div className="image-comments-title">Versions</div>
+        <div className="image-versions" aria-label={t("zl8.imagecomments.versionsAria", "Versions")}>
+          <div className="image-comments-title">
+            {t("zl8.imagecomments.versions", "Versions")}
+          </div>
           <div className="image-versions-strip">
             {versions.map((version) => (
               <VersionThumb

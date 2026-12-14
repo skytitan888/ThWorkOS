@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Download, Paperclip } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 import {
   PERSONAL_APP_ATTACHMENT_MAX_BYTES,
   PERSONAL_APP_ATTACHMENT_MAX_PER_RECORD,
@@ -17,11 +18,11 @@ export type AttachmentAPI = Pick<
 
 function encodeFile(file: File): Promise<string> {
   if (file.size > PERSONAL_APP_ATTACHMENT_MAX_BYTES)
-    return Promise.reject(new Error("Choose a file of 2 MiB or less."));
+    return Promise.reject(new Error(tr("zl7.appattach.fileTooLarge", "Choose a file of 2 MiB or less.")));
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-    reader.onerror = reader.onabort = () => reject(new Error("Could not read the selected file."));
+    reader.onerror = reader.onabort = () => reject(new Error(tr("zl7.appattach.readFailed", "Could not read the selected file.")));
     reader.readAsDataURL(file);
   });
 }
@@ -46,6 +47,7 @@ export function PersonalAppAttachments({
 }: PersonalAppRecordScope & {
   api: AttachmentAPI;
 }) {
+  const { t } = useI18n();
   const [items, setItems] = useState<PersonalAppAttachment[]>([]);
   const [version, setVersion] = useState(0);
   const [loadError, setLoadError] = useState("");
@@ -70,16 +72,16 @@ export function PersonalAppAttachments({
   }, [api, workspaceId, appId, rowId, version]);
   const scope = { workspaceId, appId, rowId };
   return (
-    <section className="pa-box pa-stack" aria-label="Record attachments">
+    <section className="pa-box pa-stack" aria-label={t("zl7.appattach.sectionAria", "Record attachments")}>
       <div className="pa-heading">
-        <h3>Attachments</h3>
+        <h3>{t("zl7.appattach.heading", "Attachments")}</h3>
         <label className="pa-attachment-picker">
           <span>
-            <Paperclip size={14} /> Attach a file
+            <Paperclip size={14} /> {t("zl7.appattach.attachLabel", "Attach a file")}
           </span>
           <input
             type="file"
-            aria-label="Attach a file"
+            aria-label={t("zl7.appattach.attachLabel", "Attach a file")}
             disabled={busy || items.length >= PERSONAL_APP_ATTACHMENT_MAX_PER_RECORD}
             onChange={(event) => {
               const file = event.target.files?.[0];
@@ -93,20 +95,20 @@ export function PersonalAppAttachments({
                     content: await encodeFile(file),
                   });
                   refresh();
-                  setNotice("Attachment saved.");
+                  setNotice(t("zl7.appattach.saved", "Attachment saved."));
                 });
             }}
           />
         </label>
       </div>
       <p>
-        {items.length} of {PERSONAL_APP_ATTACHMENT_MAX_PER_RECORD} files · up to 2 MiB each
+        {t("zl7.appattach.countLine", "{count} of {max} files \u00b7 up to 2 MiB each", { count: items.length, max: PERSONAL_APP_ATTACHMENT_MAX_PER_RECORD })}
       </p>
       {notice && <p role="status">{notice}</p>}
       <AppError>{loadError || error}</AppError>
       {loadError && (
         <div>
-          <button onClick={refresh}>Retry attachments</button>
+          <button onClick={refresh}>{t("zl7.appattach.retry", "Retry attachments")}</button>
         </div>
       )}
       {items.length > 0 && (
@@ -119,7 +121,7 @@ export function PersonalAppAttachments({
               <div className="pa-actions">
                 <button
                   disabled={busy}
-                  aria-label={`Download ${item.name}`}
+                  aria-label={t("zl7.appattach.downloadAria", "Download {name}", { name: item.name })}
                   onClick={() =>
                     void run(async () => {
                       downloadAttachment(
@@ -128,14 +130,14 @@ export function PersonalAppAttachments({
                     })
                   }
                 >
-                  <Download size={14} /> Download
+                  <Download size={14} /> {t("zl7.appattach.download", "Download")}
                 </button>
                 <button
                   disabled={busy}
-                  aria-label={`Remove ${item.name}`}
+                  aria-label={t("zl7.appattach.removeAria", "Remove {name}", { name: item.name })}
                   onClick={() => setRemoving(item)}
                 >
-                  Remove
+                  {t("zl7.appattach.remove", "Remove")}
                 </button>
               </div>
             </li>
@@ -144,9 +146,9 @@ export function PersonalAppAttachments({
       )}
       {removing && (
         <ConfirmDialog
-          title="Remove this attachment?"
-          message={`Remove the saved copy of ${removing.name} from this record?`}
-          confirmLabel="Remove attachment"
+          title={t("zl7.appattach.confirmTitle", "Remove this attachment?")}
+          message={t("zl7.appattach.confirmMsg", "Remove the saved copy of {name} from this record?", { name: removing.name })}
+          confirmLabel={t("zl7.appattach.confirmLabel", "Remove attachment")}
           danger
           onCancel={() => setRemoving(undefined)}
           onConfirm={() => {
@@ -155,7 +157,7 @@ export function PersonalAppAttachments({
             void run(async () => {
               await api.removeAttachment({ ...scope, attachmentId });
               refresh();
-              setNotice("Attachment removed.");
+              setNotice(t("zl7.appattach.removed", "Attachment removed."));
             });
           }}
         />

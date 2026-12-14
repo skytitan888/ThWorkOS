@@ -9,6 +9,7 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
+import { useI18n } from "../i18n";
 
 interface PairingCodeDisplayProps {
   /** The pairing code to display */
@@ -40,6 +41,7 @@ export function PairingCodeDisplay({
   isRegenerating = false,
   className = "",
 }: PairingCodeDisplayProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [secondsRemaining, setSecondsRemaining] = useState(0);
 
@@ -88,7 +90,7 @@ export function PairingCodeDisplay({
             className="copy-button"
             onClick={handleCopy}
             disabled={isExpired}
-            title={copied ? "Copied!" : "Copy to clipboard"}
+            title={copied ? t("zl8.pairingcode.copied", "Copied!") : t("zl8.pairingcode.copy", "Copy to clipboard")}
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
           </button>
@@ -98,10 +100,10 @@ export function PairingCodeDisplay({
       {/* Timer and Status */}
       <div className="code-status">
         {isExpired ? (
-          <span className="status-expired">Code expired</span>
+          <span className="status-expired">{t("zl8.pairingcode.expired", "Code expired")}</span>
         ) : (
           <span className={`status-timer ${isExpiringSoon ? "warning" : ""}`}>
-            Expires in {formatTime(secondsRemaining)}
+            {t("zl8.pairingcode.expiresIn", "Expires in {time}", { time: formatTime(secondsRemaining) })}
           </span>
         )}
       </div>
@@ -111,12 +113,12 @@ export function PairingCodeDisplay({
         {isRegenerating ? (
           <>
             <SpinnerIcon />
-            Generating...
+            {t("zl8.pairingcode.generating", "Generating...")}
           </>
         ) : (
           <>
             <RefreshIcon />
-            {isExpired ? "Generate New Code" : "Regenerate"}
+            {isExpired ? t("zl8.pairingcode.generateNew", "Generate New Code") : t("zl8.pairingcode.regenerate", "Regenerate")}
           </>
         )}
       </button>
@@ -124,8 +126,8 @@ export function PairingCodeDisplay({
       {/* Instructions */}
       <div className="pairing-instructions">
         <p>
-          Share this code with the user who wants to connect. They should send this code as a
-          message to pair their account.
+          {t("zl8.pairingcode.instructions",
+            "Share this code with the user who wants to connect. They should send this code as a message to pair their account.")}
         </p>
       </div>
 

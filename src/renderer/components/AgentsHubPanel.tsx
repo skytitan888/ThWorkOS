@@ -78,7 +78,7 @@ import { resolveBotMascot } from "../../shared/bot-mascots";
 import { hasHostMethod, hasHostMethods } from "../host/browser-capabilities";
 import { scrollBehavior } from "../utils/motion";
 import "./agents-hub-dark.css";
-import { useI18n } from "../i18n";
+import { useI18n, tr } from "../i18n";
 
 type SkillLite = {
   id: string;
@@ -182,14 +182,14 @@ interface AgentsHubPanelProps {
 }
 
 const TOOL_FAMILY_OPTIONS: Array<{ id: ManagedAgentToolFamily; label: string }> = [
-  { id: "communication", label: "Communication" },
-  { id: "search", label: "Search" },
-  { id: "files", label: "Files" },
-  { id: "documents", label: "Documents" },
-  { id: "memory", label: "Memory" },
-  { id: "browser", label: "Browser" },
-  { id: "computer-use", label: "Computer Use" },
-  { id: "images", label: "Images" },
+  { id: "communication", label: tr("zl2.agentsHub.tlCommunication", "Communication") },
+  { id: "search", label: tr("zl2.agentsHub.tlSearch", "Search") },
+  { id: "files", label: tr("zl2.agentsHub.tlFiles", "Files") },
+  { id: "documents", label: tr("zl2.agentsHub.tlDocuments", "Documents") },
+  { id: "memory", label: tr("zl2.agentsHub.tlMemory", "Memory") },
+  { id: "browser", label: tr("zl2.agentsHub.tlBrowser", "Browser") },
+  { id: "computer-use", label: tr("zl2.agentsHub.tlComputerUse", "Computer Use") },
+  { id: "images", label: tr("zl2.agentsHub.tlImages", "Images") },
 ];
 
 const APPROVAL_ACTION_OPTIONS = [
@@ -292,6 +292,8 @@ function getStudioConfig(version?: ManagedAgentVersion): ManagedAgentStudioConfi
 }
 
 function sessionStatusLabel(session: ManagedSession): string {
+  if (session.status === "partial_success") return tr("zl2.agentsHub.sessPartlyDone", "Partly done");
+  if (session.status === "needs_user_action") return tr("zl2.agentsHub.sessNeedsAttention", "Needs attention");
   return session.status.replace(/_/g, " ");
 }
 
@@ -299,11 +301,11 @@ function formatRelative(timestamp?: number): string {
   if (!timestamp) return "";
   const diffMs = Date.now() - timestamp;
   const diffMinutes = Math.max(1, Math.round(diffMs / 60000));
-  if (diffMinutes < 60) return `${diffMinutes}m ago`;
+  if (diffMinutes < 60) return tr("zl2.agentsHub.relMinutesAgo", "{count}m ago", { count: diffMinutes });
   const diffHours = Math.round(diffMinutes / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffHours < 24) return tr("zl2.agentsHub.relHoursAgo", "{count}h ago", { count: diffHours });
   const diffDays = Math.round(diffHours / 24);
-  return `${diffDays}d ago`;
+  return tr("zl2.agentsHub.relDaysAgo", "{count}d ago", { count: diffDays });
 }
 
 function formatCountLabel(count: number, singular: string, plural = `${singular}s`): string {
@@ -313,7 +315,7 @@ function formatCountLabel(count: number, singular: string, plural = `${singular}
 function formatSharingLabel(sharing?: ManagedAgentSharingConfig): string {
   if (sharing?.ownerLabel) return sharing.ownerLabel;
   if (sharing?.visibility) return sharing.visibility;
-  return "Sharing not configured";
+  return tr("zl2.agentsHub.sharingNotConfigured", "Sharing not configured");
 }
 
 function parseNumberedInstructionList(
@@ -431,7 +433,18 @@ export function applyBuilderSelectionRequirement(
 }
 
 function isTerminalManagedSessionStatus(status?: ManagedSession["status"]): boolean {
-  return status === "completed" || status === "failed" || status === "cancelled";
+  return (
+    !!status &&
+    [
+      "completed",
+      "failed",
+      "cancelled",
+      "verification_failed",
+      "partial_success",
+      "needs_user_action",
+      "unverified",
+    ].includes(status)
+  );
 }
 
 function parseAgentRoleSoul(soul?: string): Record<string, unknown> | null {
@@ -471,7 +484,7 @@ function extractManagedSessionContentText(content: unknown): string | undefined 
       const record = item as Record<string, unknown>;
       if (record.type === "text" && typeof record.text === "string") return record.text;
       if (record.type === "file" && typeof record.artifactId === "string") {
-        return `Attached file ${record.artifactId}`;
+        return tr("zl2.agentsHub.attachedFile", "Attached file {id}", { id: record.artifactId });
       }
       return "";
     })
@@ -630,8 +643,8 @@ export function buildDraftFromAgent(
 export function makeBlankDraft(workspaces: Workspace[]): AgentDraft {
   return {
     workflowBrief: "",
-    name: "New Agent",
-    subtitle: "Private in ThWork OS",
+    name: tr("zl2.agentsHub.newAgent", "New Agent"),
+    subtitle: tr("zl2.agentsHub.draftPrivateInThwork", "Private in ThWork OS"),
     description: "",
     icon: "🤖",
     color: "#1570ef",
@@ -730,7 +743,7 @@ export function buildDraftFromBuilderPlan(
     channelTargets: [],
     audioSummaryEnabled: false,
     audioSummaryStyle: "executive-briefing",
-    sharing: { visibility: "private", ownerLabel: "You" },
+    sharing: { visibility: "private", ownerLabel: tr("zl2.agentsHub.you", "You") },
     approvalPolicy: plan.approvalPolicy || {
       autoApproveReadOnly: true,
       requireApprovalFor: [],
@@ -804,28 +817,28 @@ export function getEffectiveApprovalPreview(
   const autoApproveReadOnly = approvalPolicy?.autoApproveReadOnly !== false;
   const requiredActions = approvalPolicy?.requireApprovalFor || [];
   const surfaces = deployment?.surfaces || ["chatgpt"];
-  const autoApproved = autoApproveReadOnly ? ["read-only web and knowledge lookups"] : [];
+  const autoApproved = autoApproveReadOnly ? [tr("zl2.agentsHub.readOnlyLookups", "read-only web and knowledge lookups")] : [];
   const gatedActions =
     requiredActions.length > 0
       ? requiredActions
       : ["send email", "post message", "edit spreadsheet", "create calendar event"];
 
   const sharedSummary = autoApproveReadOnly
-    ? "Read-only lookup work can keep moving without a prompt."
-    : "Even read-only lookup work will wait when the runtime marks it as approval-worthy.";
+    ? tr("zl2.agentsHub.postureAuto", "Read-only lookup work can keep moving without a prompt.")
+    : tr("zl2.agentsHub.postureGated", "Even read-only lookup work will wait when the runtime marks it as approval-worthy.");
 
   return {
     autoApproved,
     gatedActions,
     sharedSummary,
     chatgptSummary: autoApproveReadOnly
-      ? "In ThWork OS, the agent can research and gather context on its own, then pause for sensitive follow-through."
-      : "In ThWork OS, the agent will pause more often and rely on explicit approvals before continuing.",
+      ? tr("zl2.agentsHub.osSummaryAuto", "In ThWork OS, the agent can research and gather context on its own, then pause for sensitive follow-through.")
+      : tr("zl2.agentsHub.osSummaryGated", "In ThWork OS, the agent will pause more often and rely on explicit approvals before continuing."),
     slackSummary: surfaces.includes("slack")
       ? autoApproveReadOnly
-        ? "In Slack, the agent can answer quickly from trusted context, but sensitive follow-through still pauses for approval."
-        : "In Slack, the agent can respond, but actions remain tightly gated and will pause for approval."
-      : "Slack deployment is off, so approvals only affect direct managed runs for now.",
+        ? tr("zl2.agentsHub.slackSummaryAuto", "In Slack, the agent can answer quickly from trusted context, but sensitive follow-through still pauses for approval.")
+        : tr("zl2.agentsHub.slackSummaryGated", "In Slack, the agent can respond, but actions remain tightly gated and will pause for approval.")
+      : tr("zl2.agentsHub.slackSummaryOff", "Slack deployment is off, so approvals only affect direct managed runs for now."),
   };
 }
 
@@ -845,7 +858,7 @@ export function getApprovalRuntimeMatrix(approvalPolicy?: ManagedAgentApprovalPo
   const autoApproveReadOnly = approvalPolicy?.autoApproveReadOnly !== false;
 
   rows.push({
-    semanticAction: "Read-only research and documentation lookup",
+    semanticAction: tr("zl2.agentsHub.readOnlyResearch", "Read-only research and documentation lookup"),
     runtimeType: "network_access",
     runtimeLabel: APPROVAL_TYPE_LABELS.network_access,
     behavior: autoApproveReadOnly ? "auto_approve" : "require_approval",
@@ -1013,6 +1026,7 @@ export function AgentTestActionButton({
   onTest: () => void | Promise<void>;
   disabled: boolean;
 }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -1021,7 +1035,7 @@ export function AgentTestActionButton({
       disabled={disabled}
     >
       <Play size={16} />
-      Test this agent
+      {t("zl2.agentsHub.testThisAgent", "Test this agent")}
     </button>
   );
 }
@@ -1107,9 +1121,9 @@ export function AgentsHubPanel({
     (workspace) => workspace.id === studioDraft?.workspaceId,
   );
   const agentFileUploadUnavailableReason = !hasAgentFileUpload
-    ? "File attachments are unavailable on this host."
+    ? t("zl2.agentsHub.fileUnavailableHost", "File attachments are unavailable on this host.")
     : window.coworkBrowserHost === true && selectedDraftWorkspace?.permissions?.write !== true
-      ? "Choose a project where you can add files."
+      ? t("zl2.agentsHub.chooseProjectForFiles", "Choose a project where you can add files.")
       : undefined;
   const canImportAgentFiles = !agentFileUploadUnavailableReason;
   const canCreateImageProfile = hasHostMethod("createImageGenProfile");
@@ -1125,7 +1139,7 @@ export function AgentsHubPanel({
       onOpenSettings(targetTab);
       return;
     }
-    const message = `Connect ${connection.label} from Settings or Integrations.`;
+    const message = t("zl2.agentsHub.connectFromSettings", "Connect {name} from Settings or Integrations.", { name: connection.label });
     if (isCreateComposerOpen) {
       setBuilderError(message);
     } else {
@@ -1253,7 +1267,7 @@ export function AgentsHubPanel({
       }
       setError(null);
     } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : "Failed to load agents");
+      setError(loadError instanceof Error ? loadError.message : t("zl2.agentsHub.failedLoadAgents", "Failed to load agents"));
     } finally {
       setLoading(false);
     }
@@ -1290,7 +1304,7 @@ export function AgentsHubPanel({
         setRuntimeCatalogErrors((current) => ({
           ...current,
           [selectedAgentId]:
-            catalogError instanceof Error ? catalogError.message : "Failed to load runtime tools",
+            catalogError instanceof Error ? catalogError.message : t("zl2.agentsHub.failedLoadRuntimeTools", "Failed to load runtime tools"),
         }));
       })
       .finally(() => {
@@ -1543,7 +1557,7 @@ export function AgentsHubPanel({
       });
       setError(null);
     } catch (fileError) {
-      setError(fileError instanceof Error ? fileError.message : "Could not add files.");
+      setError(fileError instanceof Error ? fileError.message : t("zl2.agentsHub.couldNotAddFiles", "Could not add files."));
     }
   };
 
@@ -1571,7 +1585,7 @@ export function AgentsHubPanel({
   const handleCreateImageProfile = async () => {
     if (!newProfileName.trim()) return;
     if (!hasHostMethod("createImageGenProfile")) {
-      setError("Image profile creation is available in the desktop app.");
+      setError(t("zl2.agentsHub.imageProfileDesktopOnly", "Image profile creation is available in the desktop app."));
       return;
     }
     try {
@@ -1594,7 +1608,7 @@ export function AgentsHubPanel({
       setError(null);
     } catch (profileError) {
       setError(
-        profileError instanceof Error ? profileError.message : "Could not add image profile.",
+        profileError instanceof Error ? profileError.message : t("zl2.agentsHub.couldNotAddImageProfile", "Could not add image profile."),
       );
     }
   };
@@ -1630,7 +1644,7 @@ export function AgentsHubPanel({
       setBuilderStage("plan");
     } catch (planError) {
       setBuilderError(
-        planError instanceof Error ? planError.message : "Failed to generate agent plan",
+        planError instanceof Error ? planError.message : t("zl2.agentsHub.failedGeneratePlan", "Failed to generate agent plan"),
       );
       setBuilderStage("idle");
     }
@@ -1654,7 +1668,7 @@ export function AgentsHubPanel({
       setBuilderPlan(null);
     } catch (createError) {
       setBuilderError(
-        createError instanceof Error ? createError.message : "Failed to create agent",
+        createError instanceof Error ? createError.message : t("zl2.agentsHub.failedCreateAgent", "Failed to create agent"),
       );
       setBuilderStage("plan");
     }
@@ -1696,7 +1710,7 @@ export function AgentsHubPanel({
           ...environmentPayload,
         })
       : await window.electronAPI.createManagedEnvironment(environmentPayload);
-    if (!environment) throw new Error("Failed to save managed environment");
+    if (!environment) throw new Error(t("zl2.agentsHub.failedSaveEnvironment", "Failed to save managed environment"));
 
     const studioMetadata: ManagedAgentStudioConfig = {
       templateId: studioDraft.templateId,
@@ -1804,7 +1818,7 @@ export function AgentsHubPanel({
     }
 
     if (!savedAgentId) {
-      throw new Error("Failed to save managed agent");
+      throw new Error(t("zl2.agentsHub.failedSaveManagedAgent", "Failed to save managed agent"));
     }
 
     const [detail, refreshedRoutines, refreshedEnvironments, refreshedWorkspaces] =
@@ -1841,7 +1855,7 @@ export function AgentsHubPanel({
       await persistStudioDraft();
       setStudioDraft(null);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Failed to save agent");
+      setError(saveError instanceof Error ? saveError.message : t("zl2.agentsHub.failedSaveAgent", "Failed to save agent"));
     } finally {
       setSaving(false);
     }
@@ -1850,13 +1864,13 @@ export function AgentsHubPanel({
   const handleTestDraft = async () => {
     if (!studioDraft) return;
     const prompt =
-      studioTestPrompt.trim() || `Run the configured workflow for ${studioDraft.name}.`;
+      studioTestPrompt.trim() || t("zl2.agentsHub.runConfiguredWorkflow", "Run the configured workflow for {name}.", { name: studioDraft.name });
     try {
       setSaving(true);
       setStudioTestRunning(true);
       setStudioTestError(null);
       const persisted = await persistStudioDraft();
-      if (!persisted) throw new Error("Failed to save the agent before testing");
+      if (!persisted) throw new Error(t("zl2.agentsHub.failedSaveBeforeTest", "Failed to save the agent before testing"));
       const session = await window.electronAPI.createManagedSession({
         agentId: persisted.agentId,
         environmentId: persisted.environmentId,
@@ -1878,7 +1892,7 @@ export function AgentsHubPanel({
       setStudioSessionEvents((current) => ({ ...current, [session.id]: events }));
       setSessionWorkpapers((current) => ({ ...current, [session.id]: workpaper }));
     } catch (testError) {
-      setStudioTestError(testError instanceof Error ? testError.message : "Failed to test agent");
+      setStudioTestError(testError instanceof Error ? testError.message : t("zl2.agentsHub.failedTestAgent", "Failed to test agent"));
       setStudioTestRunning(false);
     } finally {
       setSaving(false);
@@ -1889,7 +1903,7 @@ export function AgentsHubPanel({
     const trimmedPrompt = prompt.trim();
     if (!trimmedPrompt) return;
     if (agent.status === "suspended") {
-      setAgentRunError("This agent is suspended. Publish it again before running it.");
+      setAgentRunError(t("zl2.agentsHub.agentSuspended", "This agent is suspended. Publish it again before running it."));
       return;
     }
 
@@ -1900,7 +1914,7 @@ export function AgentsHubPanel({
       const environmentId = studio?.defaultEnvironmentId;
       if (!environmentId) {
         throw new Error(
-          "This agent does not have a default environment yet. Edit it and save first.",
+          t("zl2.agentsHub.noDefaultEnvironment", "This agent does not have a default environment yet. Edit it and save first."),
         );
       }
 
@@ -1922,11 +1936,11 @@ export function AgentsHubPanel({
       if (session.backingTaskId) {
         onOpenTask?.(session.backingTaskId);
       } else {
-        setAgentRunError("The agent run started, but no backing task was returned.");
+        setAgentRunError(t("zl2.agentsHub.runNoBackingTask", "The agent run started, but no backing task was returned."));
       }
     } catch (panelError) {
       setAgentRunError(
-        panelError instanceof Error ? panelError.message : "Failed to run this agent",
+        panelError instanceof Error ? panelError.message : t("zl2.agentsHub.failedRunAgent", "Failed to run this agent"),
       );
     } finally {
       setAgentRunSubmitting(false);
@@ -1935,7 +1949,7 @@ export function AgentsHubPanel({
 
   const handleConvertAgentRole = async (agentRoleId: string) => {
     if (!hasHostMethod("convertAgentRoleToManagedAgent")) {
-      setError("Agent persona conversion is available in the desktop app.");
+      setError(t("zl2.agentsHub.personaConversionDesktopOnly", "Agent persona conversion is available in the desktop app."));
       return;
     }
     try {
@@ -1947,14 +1961,14 @@ export function AgentsHubPanel({
       setError(
         conversionError instanceof Error
           ? conversionError.message
-          : "Failed to convert agent persona",
+          : t("zl2.agentsHub.failedConvertPersona", "Failed to convert agent persona"),
       );
     }
   };
 
   const handleConvertAutomationProfile = async (automationProfileId: string) => {
     if (!hasHostMethod("convertAutomationProfileToManagedAgent")) {
-      setError("Automation profile conversion is available in the desktop app.");
+      setError(t("zl2.agentsHub.automationConversionDesktopOnly", "Automation profile conversion is available in the desktop app."));
       return;
     }
     try {
@@ -1968,7 +1982,7 @@ export function AgentsHubPanel({
       setError(
         conversionError instanceof Error
           ? conversionError.message
-          : "Failed to convert automation profile",
+          : t("zl2.agentsHub.failedConvertAutomation", "Failed to convert automation profile"),
       );
     }
   };
@@ -2028,7 +2042,7 @@ export function AgentsHubPanel({
           </button>
           <button className="agents-primary-btn" onClick={handleSaveDraft} disabled={saving}>
             <Save size={16} />
-            {saving ? "Saving..." : "Save Agent"}
+            {saving ? t("zl2.agentsHub.saving", "Saving...") : t("zl2.agentsHub.saveAgent", "Save Agent")}
           </button>
         </div>
         {error ? (
@@ -2038,8 +2052,7 @@ export function AgentsHubPanel({
         ) : null}
         {draftPermissions ? (
           <div className="agents-inline-permission-note">
-            Your workspace role is <strong>{draftPermissions.role}</strong>. Builders can edit
-            drafts and environments; publishers can publish and manage triggers.
+            {t("zl2.agentsHub.workspaceRoleNote", "Your workspace role is {role}. Builders can edit drafts and environments; publishers can publish and manage triggers.", { role: draftPermissions.role })}
           </div>
         ) : null}
 
@@ -2047,8 +2060,8 @@ export function AgentsHubPanel({
           <section className="agents-section-card agents-studio-test-surface">
             <div className="agents-section-head">
               <div>
-                <h3>Preview & Test</h3>
-                <span>Run the agent from the studio before you publish it.</span>
+                <h3>{t("zl2.agentsHub.previewTest", "Preview & Test")}</h3>
+                <span>{t("zl2.agentsHub.previewTestDesc", "Run the agent from the studio before you publish it.")}</span>
               </div>
               {studioTestSession ? (
                 <span>
@@ -2056,7 +2069,7 @@ export function AgentsHubPanel({
                   {formatRelative(studioTestSession.updatedAt)}
                 </span>
               ) : (
-                <span>Save-once preview from the current draft</span>
+                <span>{t("zl2.agentsHub.previewFromDraft", "Save-once preview from the current draft")}</span>
               )}
             </div>
             <div className="agents-studio-test-grid">
@@ -2082,9 +2095,9 @@ export function AgentsHubPanel({
                         >
                           <span className="agents-studio-test-bubble-role">
                             {isAssistant
-                              ? "Agent"
+                              ? t("zl2.agentsHub.agentRoleWord", "Agent")
                               : isUser
-                                ? "You"
+                                ? t("zl2.agentsHub.you", "You")
                                 : event.type.replace(/\./g, " ")}
                           </span>
                           <p>{getManagedSessionEventText(event)}</p>
@@ -2093,10 +2106,9 @@ export function AgentsHubPanel({
                     })
                   ) : (
                     <div className="agents-studio-test-empty">
-                      <strong>Test the current draft</strong>
+                      <strong>{t("zl2.agentsHub.testCurrentDraft", "Test the current draft")}</strong>
                       <p>
-                        Save the agent and run a prompt here to verify instructions, tools,
-                        approvals, and deployment posture before publishing.
+                        {t("zl2.agentsHub.testCurrentDraftDesc", "Save the agent and run a prompt here to verify instructions, tools, approvals, and deployment posture before publishing.")}
                       </p>
                     </div>
                   )}
@@ -2105,7 +2117,7 @@ export function AgentsHubPanel({
                   <textarea
                     rows={3}
                     value={studioTestPrompt}
-                    placeholder="Ask the agent to handle a realistic request, for example: Review this software request, check policy, and draft the next step."
+                    placeholder={t("zl2.agentsHub.askAgentPlaceholder", "Ask the agent to handle a realistic request, for example: Review this software request, check policy, and draft the next step.")}
                     onChange={(event) => setStudioTestPrompt(event.target.value)}
                   />
                   <button
@@ -2114,7 +2126,7 @@ export function AgentsHubPanel({
                     disabled={saving || studioTestRunning}
                   >
                     <Play size={16} />
-                    {studioTestRunning ? "Running..." : "Run preview"}
+                    {studioTestRunning ? t("zl2.agentsHub.running", "Running...") : t("zl2.agentsHub.runPreview", "Run preview")}
                   </button>
                 </div>
                 {studioTestError ? (
@@ -2123,7 +2135,7 @@ export function AgentsHubPanel({
               </div>
               <div className="agents-studio-test-summary">
                 <div className="agents-studio-test-summary-card">
-                  <span>Channels</span>
+                  <span>{t("zl2.agentsHub.channels", "Channels")}</span>
                   <strong>
                     {(studioDraft.deployment.surfaces || ["chatgpt"])
                       .map((surface) => (surface === "chatgpt" ? "ThWork OS" : "Slack"))
@@ -2131,26 +2143,26 @@ export function AgentsHubPanel({
                   </strong>
                   <p>
                     {studioDraft.channelTargets.length > 0
-                      ? `${studioDraft.channelTargets.length} Slack deployment target(s) configured.`
-                      : "No Slack deployment configured yet."}
+                      ? t("zl2.agentsHub.slackTargetsCount", "{count} Slack deployment target(s) configured.", { count: studioDraft.channelTargets.length })
+                      : t("zl2.agentsHub.noSlackDeployYet", "No Slack deployment configured yet.")}
                   </p>
                 </div>
                 <div className="agents-studio-test-summary-card">
-                  <span>Tools & skills</span>
+                  <span>{t("zl2.agentsHub.toolsSkills", "Tools & skills")}</span>
                   <strong>
-                    {studioDraft.selectedToolFamilies.length} tool families ·{" "}
-                    {studioDraft.selectedSkills.length} skills
+                    {t("zl2.agentsHub.toolFamiliesCount", "{count} tool families", { count: studioDraft.selectedToolFamilies.length })} ·{" "}
+                    {t("zl2.agentsHub.skillsCount", "{count} skills", { count: studioDraft.selectedSkills.length })}
                   </strong>
                   <p>
                     {studioDraft.selectedToolFamilies.length > 0
                       ? studioDraft.selectedToolFamilies.join(", ")
-                      : "No built-in tool families selected yet."}
+                      : t("zl2.agentsHub.noToolFamiliesYet", "No built-in tool families selected yet.")}
                   </p>
                 </div>
                 <div className="agents-studio-test-summary-card">
-                  <span>Memory & files</span>
+                  <span>{t("zl2.agentsHub.memoryFiles", "Memory & files")}</span>
                   <strong>
-                    {studioDraft.memoryConfig.mode} memory · {studioDraft.fileRefs.length} files
+                    {studioDraft.memoryConfig.mode} {t("zl2.agentsHub.memoryWord", "memory")} · {studioDraft.fileRefs.length} {t("zl2.agentsHub.filesWord", "files")}
                   </strong>
                   <p>
                     {studioDraft.fileRefs.length > 0
@@ -2158,21 +2170,21 @@ export function AgentsHubPanel({
                           .map((file) => file.name)
                           .slice(0, 3)
                           .join(", ")
-                      : "No reference files attached yet."}
+                      : t("zl2.agentsHub.noRefFilesYet", "No reference files attached yet.")}
                   </p>
                 </div>
                 <div className="agents-studio-test-summary-card">
-                  <span>Instructions</span>
-                  <strong>{studioDraft.name || "Untitled agent"}</strong>
-                  <p>{studioDraft.description || studioDraft.workflowBrief || "No summary yet."}</p>
+                  <span>{t("zl2.agentsHub.instructions", "Instructions")}</span>
+                  <strong>{studioDraft.name || t("zl2.agentsHub.untitledAgent", "Untitled agent")}</strong>
+                  <p>{studioDraft.description || studioDraft.workflowBrief || t("zl2.agentsHub.noSummaryYet", "No summary yet.")}</p>
                 </div>
                 {studioTestWorkpaper ? (
                   <div className="agents-studio-test-workpaper">
-                    <strong>Latest preview summary</strong>
+                    <strong>{t("zl2.agentsHub.latestPreviewSummary", "Latest preview summary")}</strong>
                     <p>{studioTestWorkpaper.summary}</p>
                     <span>
-                      {studioTestWorkpaper.approvals.length} approvals ·{" "}
-                      {studioTestWorkpaper.artifacts.length} artifacts
+                      {t("zl2.agentsHub.approvalsCount", "{count} approvals", { count: studioTestWorkpaper.approvals.length })} ·{" "}
+                      {t("zl2.agentsHub.artifactsCount", "{count} artifacts", { count: studioTestWorkpaper.artifacts.length })}
                     </span>
                   </div>
                 ) : null}
@@ -2181,23 +2193,21 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card agents-hero-card">
-            <div className="agents-studio-badge">Agent Studio</div>
-            <h2>Turn a team workflow into a shared operator</h2>
+            <div className="agents-studio-badge">{t("zl2.agentsHub.agentStudio", "Agent Studio")}</div>
+            <h2>{t("zl2.agentsHub.studioHeroTitle", "Turn a team workflow into a shared operator")}</h2>
             <p>
-              Start from the workflow itself, then shape tools, approvals, deployment surfaces,
-              memory, and governance in one place. Mission Control remains available in parallel as
-              a legacy ops surface.
+              {t("zl2.agentsHub.studioHeroDesc", "Start from the workflow itself, then shape tools, approvals, deployment surfaces, memory, and governance in one place. Mission Control remains available in parallel as a legacy ops surface.")}
             </p>
           </section>
 
           <section className="agents-section-card">
-            <h3>Workflow</h3>
+            <h3>{t("zl2.agentsHub.workflow", "Workflow")}</h3>
             <label>
-              <span>What job should this agent handle?</span>
+              <span>{t("zl2.agentsHub.workflowJob", "What job should this agent handle?")}</span>
               <textarea
                 rows={5}
                 value={studioDraft.workflowBrief}
-                placeholder="Example: Triage software requests from Slack, check policy, ask for approval for paid tools, and file an IT ticket with next steps."
+                placeholder={t("zl2.agentsHub.workflowExample", "Example: Triage software requests from Slack, check policy, ask for approval for paid tools, and file an IT ticket with next steps.")}
                 onChange={(event) =>
                   setStudioDraft({ ...studioDraft, workflowBrief: event.target.value })
                 }
@@ -2206,17 +2216,17 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card">
-            <h3>Identity</h3>
+            <h3>{t("zl2.agentsHub.identity", "Identity")}</h3>
             <div className="agents-field-grid">
               <label>
-                <span>Name</span>
+                <span>{t("zl2.agentsHub.name", "Name")}</span>
                 <input
                   value={studioDraft.name}
                   onChange={(event) => setStudioDraft({ ...studioDraft, name: event.target.value })}
                 />
               </label>
               <label>
-                <span>Icon</span>
+                <span>{t("zl2.agentsHub.icon", "Icon")}</span>
                 <input
                   value={studioDraft.icon}
                   onChange={(event) => setStudioDraft({ ...studioDraft, icon: event.target.value })}
@@ -2224,7 +2234,7 @@ export function AgentsHubPanel({
               </label>
             </div>
             <label>
-              <span>Description</span>
+              <span>{t("zl2.agentsHub.description", "Description")}</span>
               <input
                 value={studioDraft.description}
                 onChange={(event) =>
@@ -2235,9 +2245,9 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card">
-            <h3>Instructions</h3>
+            <h3>{t("zl2.agentsHub.instructions", "Instructions")}</h3>
             <label>
-              <span>System prompt</span>
+              <span>{t("zl2.agentsHub.systemPrompt", "System prompt")}</span>
               <textarea
                 rows={8}
                 value={studioDraft.systemPrompt}
@@ -2247,7 +2257,7 @@ export function AgentsHubPanel({
               />
             </label>
             <label>
-              <span>Operating notes</span>
+              <span>{t("zl2.agentsHub.operatingNotes", "Operating notes")}</span>
               <textarea
                 rows={4}
                 value={studioDraft.operatingNotes}
@@ -2259,7 +2269,7 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card" id="agent-skills-section">
-            <h3>Skills</h3>
+            <h3>{t("zl2.agentsHub.skills", "Skills")}</h3>
             <div className="agents-chip-grid">
               {skills.slice(0, 24).map((skill) => (
                 <button
@@ -2277,9 +2287,9 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card" id="agent-tools-section">
-            <h3>Apps & Tools</h3>
+            <h3>{t("zl2.agentsHub.appsTools", "Apps & Tools")}</h3>
             <label>
-              <span>MCP servers</span>
+              <span>{t("zl2.agentsHub.mcpServers", "MCP servers")}</span>
               <div className="agents-chip-grid">
                 {mcpServerIds.map((server) => (
                   <button
@@ -2304,7 +2314,7 @@ export function AgentsHubPanel({
               </div>
             </label>
             <label>
-              <span>Built-in tool families</span>
+              <span>{t("zl2.agentsHub.builtinToolFamilies", "Built-in tool families")}</span>
               <div className="agents-chip-grid">
                 {TOOL_FAMILY_OPTIONS.map((option) => (
                   <button
@@ -2323,7 +2333,7 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card" id="agent-files-section">
-            <h3>Files</h3>
+            <h3>{t("zl2.agentsHub.files", "Files")}</h3>
             <button
               className="agents-secondary-btn"
               onClick={() => void handleSelectFiles()}
@@ -2331,7 +2341,7 @@ export function AgentsHubPanel({
               title={agentFileUploadUnavailableReason}
             >
               <FileText size={16} />
-              {canImportAgentFiles ? "Add files" : "Files unavailable"}
+              {canImportAgentFiles ? t("zl2.agentsHub.addFiles", "Add files") : t("zl2.agentsHub.filesUnavailable", "Files unavailable")}
             </button>
             <div className="agents-list">
               {studioDraft.fileRefs.map((file) => (
@@ -2346,20 +2356,20 @@ export function AgentsHubPanel({
                       })
                     }
                   >
-                    Remove
+                    {t("zl2.agentsHub.remove", "Remove")}
                   </button>
                 </div>
               ))}
               {studioDraft.fileRefs.length === 0 && (
-                <span className="agents-empty-note">No files attached yet.</span>
+                <span className="agents-empty-note">{t("zl2.agentsHub.noFilesAttachedYet", "No files attached yet.")}</span>
               )}
             </div>
           </section>
 
           <section className="agents-section-card">
-            <h3>Memory</h3>
+            <h3>{t("zl2.agentsHub.memory", "Memory")}</h3>
             <label>
-              <span>Memory mode</span>
+              <span>{t("zl2.agentsHub.memoryMode", "Memory mode")}</span>
               <select
                 value={studioDraft.memoryConfig.mode}
                 onChange={(event) =>
@@ -2372,13 +2382,13 @@ export function AgentsHubPanel({
                   })
                 }
               >
-                <option value="default">Default</option>
-                <option value="focused">Focused</option>
-                <option value="disabled">Disabled</option>
+                <option value="default">{t("zl2.agentsHub.memDefault", "Default")}</option>
+                <option value="focused">{t("zl2.agentsHub.memFocused", "Focused")}</option>
+                <option value="disabled">{t("zl2.agentsHub.memDisabled", "Disabled")}</option>
               </select>
             </label>
             <label>
-              <span>Scoped sources (comma separated)</span>
+              <span>{t("zl2.agentsHub.scopedSources", "Scoped sources (comma separated)")}</span>
               <input
                 value={(studioDraft.memoryConfig.sources || []).join(", ")}
                 onChange={(event) =>
@@ -2398,16 +2408,16 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card" id="agent-triggers-schedule">
-            <h3>Triggers & Schedule</h3>
+            <h3>{t("zl2.agentsHub.triggersSchedule", "Triggers & Schedule")}</h3>
             <div className="agents-chip-grid">
               {[
-                ["manual", "Manual"],
-                ["schedule", "Schedule"],
+                ["manual", t("zl2.agentsHub.trigManual", "Manual")],
+                ["schedule", t("zl2.agentsHub.trigSchedule", "Schedule")],
                 ["api", "API"],
-                ["channel_event", "Channel"],
-                ["mailbox_event", "Mailbox"],
+                ["channel_event", t("zl2.agentsHub.trigChannel", "Channel")],
+                ["mailbox_event", t("zl2.agentsHub.trigMailbox", "Mailbox")],
                 ["github_event", "GitHub"],
-                ["connector_event", "Connector"],
+                ["connector_event", t("zl2.agentsHub.trigConnector", "Connector")],
               ].map(([id, label]) => (
                 <button
                   key={id}
@@ -2435,7 +2445,7 @@ export function AgentsHubPanel({
                 >
                   <div className="agents-field-grid">
                     <label>
-                      <span>Name</span>
+                      <span>{t("zl2.agentsHub.name", "Name")}</span>
                       <input
                         value={routine.name}
                         onChange={(event) =>
@@ -2449,7 +2459,7 @@ export function AgentsHubPanel({
                       />
                     </label>
                     <label>
-                      <span>Trigger type</span>
+                      <span>{t("zl2.agentsHub.triggerType", "Trigger type")}</span>
                       <select
                         value={routine.trigger.type}
                         onChange={(event) =>
@@ -2470,20 +2480,20 @@ export function AgentsHubPanel({
                           })
                         }
                       >
-                        <option value="manual">Manual</option>
-                        <option value="schedule">Schedule</option>
+                        <option value="manual">{t("zl2.agentsHub.trigManual", "Manual")}</option>
+                        <option value="schedule">{t("zl2.agentsHub.trigSchedule", "Schedule")}</option>
                         <option value="api">API</option>
-                        <option value="channel_event">Channel event</option>
-                        <option value="mailbox_event">Mailbox event</option>
-                        <option value="github_event">GitHub event</option>
-                        <option value="connector_event">Connector event</option>
+                        <option value="channel_event">{t("zl2.agentsHub.trigChannelEvent", "Channel event")}</option>
+                        <option value="mailbox_event">{t("zl2.agentsHub.trigMailboxEvent", "Mailbox event")}</option>
+                        <option value="github_event">{t("zl2.agentsHub.trigGithubEvent", "GitHub event")}</option>
+                        <option value="connector_event">{t("zl2.agentsHub.trigConnectorEvent", "Connector event")}</option>
                       </select>
                     </label>
                   </div>
                   <div className="agents-field-grid">
                     {routine.trigger.type === "schedule" ? (
                       <label>
-                        <span>Cadence minutes</span>
+                        <span>{t("zl2.agentsHub.cadenceMinutes", "Cadence minutes")}</span>
                         <input
                           type="number"
                           min={15}
@@ -2509,7 +2519,7 @@ export function AgentsHubPanel({
                     ) : null}
                     {routine.trigger.type === "api" ? (
                       <label>
-                        <span>Path</span>
+                        <span>{t("zl2.agentsHub.path", "Path")}</span>
                         <input
                           value={routine.trigger.path || ""}
                           onChange={(event) =>
@@ -2530,7 +2540,7 @@ export function AgentsHubPanel({
                     ) : null}
                     {routine.trigger.type === "channel_event" ? (
                       <label>
-                        <span>Channel type</span>
+                        <span>{t("zl2.agentsHub.channelType", "Channel type")}</span>
                         <select
                           value={routine.trigger.channelType || "slack"}
                           onChange={(event) =>
@@ -2557,7 +2567,7 @@ export function AgentsHubPanel({
                     ) : null}
                     {routine.trigger.type === "mailbox_event" ? (
                       <label>
-                        <span>Provider</span>
+                        <span>{t("zl2.agentsHub.provider", "Provider")}</span>
                         <input
                           value={routine.trigger.provider || ""}
                           onChange={(event) =>
@@ -2578,7 +2588,7 @@ export function AgentsHubPanel({
                     ) : null}
                     {routine.trigger.type === "github_event" ? (
                       <label>
-                        <span>Repository</span>
+                        <span>{t("zl2.agentsHub.repository", "Repository")}</span>
                         <input
                           value={routine.trigger.repository || ""}
                           onChange={(event) =>
@@ -2599,7 +2609,7 @@ export function AgentsHubPanel({
                     ) : null}
                     {routine.trigger.type === "connector_event" ? (
                       <label>
-                        <span>Connector</span>
+                        <span>{t("zl2.agentsHub.connector", "Connector")}</span>
                         <input
                           value={routine.trigger.connectorId || ""}
                           onChange={(event) =>
@@ -2642,7 +2652,7 @@ export function AgentsHubPanel({
                           })
                         }
                       />
-                      <span>Enabled</span>
+                      <span>{t("zl2.agentsHub.enabled", "Enabled")}</span>
                     </label>
                     <button
                       className="agents-link-btn"
@@ -2655,7 +2665,7 @@ export function AgentsHubPanel({
                         })
                       }
                     >
-                      Remove
+                      {t("zl2.agentsHub.remove", "Remove")}
                     </button>
                   </div>
                 </div>
@@ -2664,7 +2674,7 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card">
-            <h3>Deploy</h3>
+            <h3>{t("zl2.agentsHub.deploy", "Deploy")}</h3>
             <div className="agents-chip-grid">
               {[
                 { id: "chatgpt", label: "ThWork OS" },
@@ -2747,9 +2757,9 @@ export function AgentsHubPanel({
                       })
                     }
                   >
-                    <option value="pairing">Pairing</option>
-                    <option value="allowlist">Allowlist</option>
-                    <option value="open">Open</option>
+                    <option value="pairing">{t("zl2.agentsHub.secPairing", "Pairing")}</option>
+                    <option value="allowlist">{t("zl2.agentsHub.secAllowlist", "Allowlist")}</option>
+                    <option value="open">{t("zl2.agentsHub.secOpen", "Open")}</option>
                   </select>
                   <select
                     value={target.progressRelayMode || "minimal"}
@@ -2767,8 +2777,8 @@ export function AgentsHubPanel({
                       })
                     }
                   >
-                    <option value="minimal">Minimal</option>
-                    <option value="curated">Curated</option>
+                    <option value="minimal">{t("zl2.agentsHub.relayMinimal", "Minimal")}</option>
+                    <option value="curated">{t("zl2.agentsHub.relayCurated", "Curated")}</option>
                   </select>
                   <button
                     className="agents-link-btn"
@@ -2781,7 +2791,7 @@ export function AgentsHubPanel({
                       })
                     }
                   >
-                    Remove
+                    {t("zl2.agentsHub.remove", "Remove")}
                   </button>
                 </div>
               ))}
@@ -2792,14 +2802,12 @@ export function AgentsHubPanel({
               )}
             </div>
             <div className="agents-inline-permission-note">
-              Slack health: {draftSlackHealth.connectedCount} connected,{" "}
-              {draftSlackHealth.misconfiguredCount} misconfigured. Use Slack settings for advanced
-              connection tests and channel diagnostics.
+              {t("zl2.agentsHub.slackHealthNote", "Slack health: {connected} connected, {misconfigured} misconfigured. Use Slack settings for advanced connection tests and channel diagnostics.", { connected: draftSlackHealth.connectedCount, misconfigured: draftSlackHealth.misconfiguredCount })}
             </div>
           </section>
 
           <section className="agents-section-card">
-            <h3>Approvals</h3>
+            <h3>{t("zl2.agentsHub.approvals", "Approvals")}</h3>
             <label className="agents-checkbox">
               <input
                 type="checkbox"
@@ -2814,7 +2822,7 @@ export function AgentsHubPanel({
                   })
                 }
               />
-              <span>Auto-approve read-only and search actions</span>
+              <span>{t("zl2.agentsHub.autoApproveReadOnly", "Auto-approve read-only and search actions")}</span>
             </label>
             <div className="agents-chip-grid">
               {APPROVAL_ACTION_OPTIONS.map((action) => (
@@ -2847,10 +2855,10 @@ export function AgentsHubPanel({
               ))}
             </div>
             <label>
-              <span>Escalation channel or owner</span>
+              <span>{t("zl2.agentsHub.escalationChannel", "Escalation channel or owner")}</span>
               <input
                 value={studioDraft.approvalPolicy.escalationChannel || ""}
-                placeholder="e.g. #ops-approvals or Finance lead"
+                placeholder={t("zl2.agentsHub.escalationPlaceholder", "e.g. #ops-approvals or Finance lead")}
                 onChange={(event) =>
                   setStudioDraft({
                     ...studioDraft,
@@ -2864,21 +2872,21 @@ export function AgentsHubPanel({
             </label>
             <div className="agents-approval-preview">
               <div className="agents-approval-preview-card">
-                <strong>Effective posture</strong>
+                <strong>{t("zl2.agentsHub.effectivePosture", "Effective posture")}</strong>
                 <p>{approvalPreview.sharedSummary}</p>
                 <div className="agents-approval-columns">
                   <div>
-                    <span>Auto-approved</span>
+                    <span>{t("zl2.agentsHub.autoApproved", "Auto-approved")}</span>
                     <ul>
                       {approvalPreview.autoApproved.length > 0 ? (
                         approvalPreview.autoApproved.map((item) => <li key={item}>{item}</li>)
                       ) : (
-                        <li>Nothing auto-approves by policy</li>
+                        <li>{t("zl2.agentsHub.nothingAutoApproved", "Nothing auto-approves by policy")}</li>
                       )}
                     </ul>
                   </div>
                   <div>
-                    <span>Approval-gated</span>
+                    <span>{t("zl2.agentsHub.approvalGated", "Approval-gated")}</span>
                     <ul>
                       {approvalPreview.gatedActions.map((item) => (
                         <li key={item}>{item}</li>
@@ -2888,21 +2896,21 @@ export function AgentsHubPanel({
                 </div>
               </div>
               <div className="agents-approval-preview-card agents-approval-matrix-card">
-                <strong>Runtime approval mapping</strong>
+                <strong>{t("zl2.agentsHub.runtimeApprovalMapping", "Runtime approval mapping")}</strong>
                 <div className="agents-approval-matrix">
                   <div className="agents-approval-matrix-header">
-                    <div className="agents-approval-matrix-head">Action</div>
-                    <div className="agents-approval-matrix-head">Runtime class</div>
-                    <div className="agents-approval-matrix-head">Behavior</div>
+                    <div className="agents-approval-matrix-head">{t("zl2.agentsHub.action", "Action")}</div>
+                    <div className="agents-approval-matrix-head">{t("zl2.agentsHub.runtimeClass", "Runtime class")}</div>
+                    <div className="agents-approval-matrix-head">{t("zl2.agentsHub.behavior", "Behavior")}</div>
                   </div>
                   {approvalRuntimeMatrix.map((row) => (
                     <div key={row.semanticAction} className="agents-approval-matrix-row">
                       <div className="agents-approval-matrix-cell">
-                        <span className="agents-approval-matrix-label">Action</span>
+                        <span className="agents-approval-matrix-label">{t("zl2.agentsHub.action", "Action")}</span>
                         <span>{row.semanticAction}</span>
                       </div>
                       <div className="agents-approval-matrix-cell">
-                        <span className="agents-approval-matrix-label">Runtime class</span>
+                        <span className="agents-approval-matrix-label">{t("zl2.agentsHub.runtimeClass", "Runtime class")}</span>
                         <code className="agents-approval-runtime-code">{row.runtimeType}</code>
                       </div>
                       <div
@@ -2910,15 +2918,15 @@ export function AgentsHubPanel({
                           row.behavior === "require_approval" ? "danger" : "safe"
                         }`}
                       >
-                        <span className="agents-approval-matrix-label">Behavior</span>
+                        <span className="agents-approval-matrix-label">{t("zl2.agentsHub.behavior", "Behavior")}</span>
                         <span
                           className={`agents-approval-behavior-pill ${
                             row.behavior === "require_approval" ? "danger" : "safe"
                           }`}
                         >
                           {row.behavior === "require_approval"
-                            ? "Requires approval"
-                            : "Auto-approves"}
+                            ? t("zl2.agentsHub.requiresApproval", "Requires approval")
+                            : t("zl2.agentsHub.autoApproves", "Auto-approves")}
                         </span>
                       </div>
                     </div>
@@ -2929,9 +2937,9 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-section-card">
-            <h3>Sharing & Governance</h3>
+            <h3>{t("zl2.agentsHub.sharingGovernance", "Sharing & Governance")}</h3>
             <label>
-              <span>Visibility</span>
+              <span>{t("zl2.agentsHub.visibility", "Visibility")}</span>
               <select
                 value={studioDraft.sharing.visibility || "team"}
                 onChange={(event) =>
@@ -2944,16 +2952,16 @@ export function AgentsHubPanel({
                   })
                 }
               >
-                <option value="private">Private draft</option>
-                <option value="team">Shared with team</option>
-                <option value="workspace">Workspace directory</option>
+                <option value="private">{t("zl2.agentsHub.visPrivate", "Private draft")}</option>
+                <option value="team">{t("zl2.agentsHub.visTeam", "Shared with team")}</option>
+                <option value="workspace">{t("zl2.agentsHub.visWorkspace", "Workspace directory")}</option>
               </select>
             </label>
             <label>
-              <span>Owner label</span>
+              <span>{t("zl2.agentsHub.ownerLabel", "Owner label")}</span>
               <input
                 value={studioDraft.sharing.ownerLabel || ""}
-                placeholder="Revenue Ops, Engineering, Founder Office..."
+                placeholder={t("zl2.agentsHub.ownerExample", "Revenue Ops, Engineering, Founder Office...")}
                 onChange={(event) =>
                   setStudioDraft({
                     ...studioDraft,
@@ -2967,18 +2975,18 @@ export function AgentsHubPanel({
             </label>
             <div className="agents-surface-preview-grid">
               <div className="agents-surface-preview-card">
-                <strong>ThWork OS behavior</strong>
+                <strong>{t("zl2.agentsHub.osBehavior", "ThWork OS behavior")}</strong>
                 <p>{approvalPreview.chatgptSummary}</p>
               </div>
               <div className="agents-surface-preview-card">
-                <strong>Slack behavior</strong>
+                <strong>{t("zl2.agentsHub.slackBehavior", "Slack behavior")}</strong>
                 <p>{approvalPreview.slackSummary}</p>
               </div>
             </div>
           </section>
 
           <section className="agents-section-card">
-            <h3>Audio Summary</h3>
+            <h3>{t("zl2.agentsHub.audioSummary", "Audio Summary")}</h3>
             <label className="agents-checkbox">
               <input
                 type="checkbox"
@@ -2990,10 +2998,10 @@ export function AgentsHubPanel({
                   })
                 }
               />
-              <span>Enable audio summaries</span>
+              <span>{t("zl2.agentsHub.enableAudioSummaries", "Enable audio summaries")}</span>
             </label>
             <label>
-              <span>Style</span>
+              <span>{t("zl2.agentsHub.style", "Style")}</span>
               <select
                 value={studioDraft.audioSummaryStyle}
                 onChange={(event) =>
@@ -3003,18 +3011,18 @@ export function AgentsHubPanel({
                   })
                 }
               >
-                <option value="public-radio">Public-radio recap</option>
-                <option value="executive-briefing">Executive briefing</option>
-                <option value="study-guide">Study guide</option>
+                <option value="public-radio">{t("zl2.agentsHub.audioPublicRadio", "Public-radio recap")}</option>
+                <option value="executive-briefing">{t("zl2.agentsHub.audioExecutive", "Executive briefing")}</option>
+                <option value="study-guide">{t("zl2.agentsHub.audioStudyGuide", "Study guide")}</option>
               </select>
             </label>
           </section>
 
           <section className="agents-section-card">
-            <h3>ImageGen likeness</h3>
+            <h3>{t("zl2.agentsHub.imageGenLikeness", "ImageGen likeness")}</h3>
             <div className="agents-field-grid">
               <label>
-                <span>Reference profile</span>
+                <span>{t("zl2.agentsHub.referenceProfile", "Reference profile")}</span>
                 <select
                   value={studioDraft.imageGenProfileId || ""}
                   onChange={(event) =>
@@ -3024,11 +3032,11 @@ export function AgentsHubPanel({
                     })
                   }
                 >
-                  <option value="">None</option>
+                  <option value="">{t("zl2.agentsHub.none", "None")}</option>
                   {imageProfiles.map((profile) => (
                     <option key={profile.id} value={profile.id}>
                       {profile.name}
-                      {profile.isDefault ? " (Default)" : ""}
+                      {profile.isDefault ? t("zl2.agentsHub.defaultSuffix", " (Default)") : ""}
                     </option>
                   ))}
                 </select>
@@ -3036,12 +3044,12 @@ export function AgentsHubPanel({
             </div>
             <div className="agents-inline-create">
               <input
-                placeholder="New profile name"
+                placeholder={t("zl2.agentsHub.newProfileName", "New profile name")}
                 value={newProfileName}
                 onChange={(event) => setNewProfileName(event.target.value)}
               />
               <input
-                placeholder="Description"
+                placeholder={t("zl2.agentsHub.description", "Description")}
                 value={newProfileDescription}
                 onChange={(event) => setNewProfileDescription(event.target.value)}
               />
@@ -3052,7 +3060,7 @@ export function AgentsHubPanel({
                 title={
                   canCreateImageProfile
                     ? undefined
-                    : "Image profile creation is available in the desktop app."
+                    : t("zl2.agentsHub.imageProfileDesktopOnly", "Image profile creation is available in the desktop app.")
                 }
               >
                 <ImageIcon size={16} />
@@ -3061,15 +3069,15 @@ export function AgentsHubPanel({
             </div>
             {!canCreateImageProfile ? (
               <p className="agents-inline-note">
-                Image profile creation is available in the desktop app.
+                {t("zl2.agentsHub.imageProfileDesktopOnly", "Image profile creation is available in the desktop app.")}
               </p>
             ) : null}
           </section>
 
           <section className="agents-section-card">
-            <h3>Runtime</h3>
+            <h3>{t("zl2.agentsHub.runtime", "Runtime")}</h3>
             <label>
-              <span>Workspace</span>
+              <span>{t("zl2.agentsHub.workspace", "Workspace")}</span>
               <select
                 value={studioDraft.workspaceId}
                 onChange={(event) =>
@@ -3087,7 +3095,7 @@ export function AgentsHubPanel({
               </select>
             </label>
             <label>
-              <span>Access profile</span>
+              <span>{t("zl2.agentsHub.accessProfile", "Access profile")}</span>
               <select
                 value={selectedAccessProfileId}
                 onChange={(event) =>
@@ -3104,7 +3112,7 @@ export function AgentsHubPanel({
                 ))}
               </select>
               <small className="agents-inline-permission-note">
-                Command tools, filesystem access, network access, and approvals follow this profile.
+                {t("zl2.agentsHub.accessProfileNote", "Command tools, filesystem access, network access, and approvals follow this profile.")}
               </small>
             </label>
             <div className="agents-checkbox-row">
@@ -3116,7 +3124,7 @@ export function AgentsHubPanel({
                     setStudioDraft({ ...studioDraft, enableBrowser: event.target.checked })
                   }
                 />
-                <span>Browser</span>
+                <span>{t("zl2.agentsHub.browser", "Browser")}</span>
               </label>
               <label className="agents-checkbox">
                 <input
@@ -3126,7 +3134,7 @@ export function AgentsHubPanel({
                     setStudioDraft({ ...studioDraft, enableComputerUse: event.target.checked })
                   }
                 />
-                <span>Computer Use</span>
+                <span>{t("zl2.agentsHub.computerUse", "Computer Use")}</span>
               </label>
             </div>
           </section>
@@ -3145,7 +3153,7 @@ export function AgentsHubPanel({
             onClick={() => setIsCreateComposerOpen(false)}
           >
             <ArrowLeft size={18} />
-            Back
+            {t("zl2.agentsHub.back", "Back")}
           </button>
           <div className="agents-create-screen-actions">
             <button
@@ -3177,14 +3185,14 @@ export function AgentsHubPanel({
           <div className="agents-create-screen-icon">
             <Sparkles size={34} />
           </div>
-          <h1>What should your agent do?</h1>
+          <h1>{t("zl2.agentsHub.createHeroTitle", "What should your agent do?")}</h1>
           <div className="agents-create-screen-input">
             <div className="agents-create-screen-input-leading">
               <Plus size={18} />
             </div>
             <input
               value={workflowComposer}
-              placeholder="Describe what it should do"
+              placeholder={t("zl2.agentsHub.createPlaceholder", "Describe what it should do")}
               onChange={(event) => setWorkflowComposer(event.target.value)}
               disabled={builderStage === "thinking" || builderStage === "creating"}
               onKeyDown={(event) => {
@@ -3202,7 +3210,7 @@ export function AgentsHubPanel({
                 builderStage === "thinking" ||
                 builderStage === "creating"
               }
-              aria-label="Generate agent plan"
+              aria-label={t("zl2.agentsHub.generatePlanAria", "Generate agent plan")}
             >
               <ArrowUp size={18} />
             </button>
@@ -3215,16 +3223,16 @@ export function AgentsHubPanel({
               <div className="agents-builder-progress-heading">
                 <Sparkles size={20} />
                 <strong>
-                  {builderStage === "creating" ? "Creating your agent" : "Designing your agent"}
+                  {builderStage === "creating" ? t("zl2.agentsHub.creatingAgent", "Creating your agent") : t("zl2.agentsHub.designingAgent", "Designing your agent")}
                 </strong>
               </div>
               {[
-                "Reading the request",
-                "Checking available tools, skills, and integrations",
-                "Choosing approval and privacy defaults",
+                t("zl2.agentsHub.stepReading", "Reading the request"),
+                t("zl2.agentsHub.stepChecking", "Checking available tools, skills, and integrations"),
+                t("zl2.agentsHub.stepChoosing", "Choosing approval and privacy defaults"),
                 builderStage === "creating"
-                  ? "Saving the runnable agent"
-                  : "Preparing the build plan",
+                  ? t("zl2.agentsHub.stepSaving", "Saving the runnable agent")
+                  : t("zl2.agentsHub.stepPreparing", "Preparing the build plan"),
               ].map((step, index) => (
                 <div key={step} className="agents-builder-progress-row">
                   {builderStage === "creating" || index < 3 ? (
@@ -3248,7 +3256,7 @@ export function AgentsHubPanel({
                   <BotGlyph size={28} />
                 </div>
                 <div>
-                  <span>{builderPlan.subtitle || "Private in ThWork OS"}</span>
+                  <span>{builderPlan.subtitle || t("zl2.agentsHub.draftPrivateInThwork", "Private in ThWork OS")}</span>
                   <h2>{builderPlan.name}</h2>
                   <p>{builderPlan.description}</p>
                 </div>
@@ -3261,13 +3269,13 @@ export function AgentsHubPanel({
                   </span>
                 ))}
                 {builderPlan.selectedMcpServers.map((serverId) => (
-                  <span key={serverId}>Connected: {serverId}</span>
+                  <span key={serverId}>{t("zl2.agentsHub.connectedServer", "Connected: {server}", { server: serverId })}</span>
                 ))}
               </div>
 
               <div className="agents-builder-plan-grid">
                 <section>
-                  <h3>Capabilities</h3>
+                  <h3>{t("zl2.agentsHub.capabilities", "Capabilities")}</h3>
                   {builderPlan.capabilities.slice(0, 5).map((capability) => (
                     <div key={capability} className="agents-builder-plan-check">
                       <CheckCircle2 size={16} />
@@ -3276,14 +3284,14 @@ export function AgentsHubPanel({
                   ))}
                 </section>
                 <section>
-                  <h3>Approval defaults</h3>
+                  <h3>{t("zl2.agentsHub.approvalDefaults", "Approval defaults")}</h3>
                   <div className="agents-builder-plan-check">
                     <ShieldCheck size={16} />
-                    <span>Read-only and search work auto-approved</span>
+                    <span>{t("zl2.agentsHub.readOnlyAutoApproved", "Read-only and search work auto-approved")}</span>
                   </div>
                   <div className="agents-builder-plan-check">
                     <ShieldCheck size={16} />
-                    <span>Write actions ask before running</span>
+                    <span>{t("zl2.agentsHub.writeActionsAsk", "Write actions ask before running")}</span>
                   </div>
                   {builderPlan.scheduleSuggestion ? (
                     <div className="agents-builder-plan-check">
@@ -3296,7 +3304,7 @@ export function AgentsHubPanel({
 
               {builderPlan.selectionRequirements?.length > 0 ? (
                 <section className="agents-builder-choice-list">
-                  <h3>Choose before creating</h3>
+                  <h3>{t("zl2.agentsHub.chooseOptionsHeading", "Choose before creating")}</h3>
                   {builderPlan.selectionRequirements.map((requirement) => (
                     <div key={requirement.id} className="agents-builder-choice-group">
                       <div>
@@ -3330,7 +3338,7 @@ export function AgentsHubPanel({
 
               {builderPlan.missingConnections.length > 0 ? (
                 <section className="agents-builder-connect-list">
-                  <h3>Connect next</h3>
+                  <h3>{t("zl2.agentsHub.connectNext", "Connect next")}</h3>
                   {builderPlan.missingConnections.map((connection) => (
                     <div
                       key={`${connection.kind}:${connection.id}`}
@@ -3341,7 +3349,7 @@ export function AgentsHubPanel({
                         <span>{connection.reason}</span>
                       </div>
                       <button onClick={() => handleConnectionRequirementAction(connection)}>
-                        {connection.connectAction?.label || "Connect"}
+                        {connection.connectAction?.label || t("zl2.agentsHub.connect", "Connect")}
                       </button>
                     </div>
                   ))}
@@ -3349,7 +3357,7 @@ export function AgentsHubPanel({
               ) : null}
 
               <section className="agents-builder-starters">
-                <h3>Starter prompts</h3>
+                <h3>{t("zl2.agentsHub.starterPrompts", "Starter prompts")}</h3>
                 <div>
                   {builderPlan.starterPrompts.slice(0, 3).map((starter) => (
                     <button
@@ -3372,12 +3380,12 @@ export function AgentsHubPanel({
                   onClick={() => void handleCreateFromBuilderPlan()}
                   disabled={unresolvedBuilderSelections.length > 0}
                 >
-                  Create
+                  {t("zl2.agentsHub.create", "Create")}
                 </button>
               </div>
               {unresolvedBuilderSelections.length > 0 ? (
                 <p className="agents-builder-plan-blocked">
-                  {unresolvedBuilderSelections[0]?.title || "Choose an option"} before creating.
+                  {t("zl2.agentsHub.chooseBeforeCreating", "{title} before creating.", { title: unresolvedBuilderSelections[0]?.title || t("zl2.agentsHub.chooseAnOption", "Choose an option") })}
                 </p>
               ) : null}
             </div>
@@ -3462,9 +3470,9 @@ export function AgentsHubPanel({
     const toolStatusNote = runtimeCatalogError
       ? runtimeCatalogError
       : runtimeCatalog === undefined
-        ? "Loading real runtime tools..."
+        ? t("zl2.agentsHub.loadingRuntimeTools", "Loading real runtime tools...")
         : runtimeToolLabels.length === 0
-          ? "No runtime tools available."
+          ? t("zl2.agentsHub.noRuntimeTools", "No runtime tools available.")
           : null;
     const deploymentHealth = normalizeSlackDeploymentHealth(
       slackHealth[selectedAgent.id],
@@ -3479,7 +3487,7 @@ export function AgentsHubPanel({
         .split(/\n{2,}/)
         .map((paragraph) => paragraph.trim())
         .filter(Boolean) || [];
-    const runAgentPrompt = `Run the configured workflow for ${selectedAgent.name}.`;
+    const runAgentPrompt = t("zl2.agentsHub.runConfiguredWorkflow", "Run the configured workflow for {name}.", { name: selectedAgent.name });
     const canRunSelectedAgent =
       selectedAgent.status !== "suspended" && !(permissions ? !permissions.canRunAgents : false);
     const canEditSelectedAgent = !(permissions ? !permissions.canEditDrafts : false);
@@ -3510,13 +3518,13 @@ export function AgentsHubPanel({
           <div className="agents-agent-editor-bar">
             <button className="agents-agent-back" onClick={() => setSelectedAgentId(null)}>
               <ArrowLeft size={18} />
-              Agents
+              {t("zl2.agentsHub.agents", "Agents")}
             </button>
             <div className="agents-agent-editor-bar-actions">
               <span>
                 {latestAgentSession
-                  ? `Updated ${formatRelative(latestAgentSession.updatedAt)}`
-                  : "No runs recorded"}
+                  ? t("zl2.agentsHub.updatedX", "Updated {time}", { time: formatRelative(latestAgentSession.updatedAt) })
+                  : t("zl2.agentsHub.noRunsRecorded", "No runs recorded")}
               </span>
               <button
                 onClick={() => {
@@ -3535,7 +3543,7 @@ export function AgentsHubPanel({
                   (permissions ? !permissions.canPublishAgents : false)
                 }
               >
-                Publish
+                {t("zl2.agentsHub.publish", "Publish")}
               </button>
               <button
                 onClick={() => void handleSuspendAgent(selectedAgent.id)}
@@ -3544,7 +3552,7 @@ export function AgentsHubPanel({
                   (permissions ? !permissions.canPublishAgents : false)
                 }
               >
-                Suspend
+                {t("zl2.agentsHub.suspend", "Suspend")}
               </button>
               <button
                 onClick={() =>
@@ -3557,10 +3565,10 @@ export function AgentsHubPanel({
                 disabled={!canRunSelectedAgent || agentRunSubmitting}
               >
                 <Play size={16} />
-                Preview
+                {t("zl2.agentsHub.preview", "Preview")}
               </button>
               <button
-                aria-label="More agent actions"
+                aria-label={t("zl2.agentsHub.moreAgentActions", "More agent actions")}
                 aria-haspopup="menu"
                 aria-expanded={isAgentActionMenuOpen}
                 onClick={() => setIsAgentActionMenuOpen((open) => !open)}
@@ -3614,7 +3622,7 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-agent-action-strip" aria-label="Agent actions">
-            <h2>Actions</h2>
+            <h2>{t("zl2.agentsHub.actions", "Actions")}</h2>
             <div className="agents-agent-action-buttons">
               <AgentTestActionButton
                 variant="detail"
@@ -3640,7 +3648,7 @@ export function AgentsHubPanel({
           </section>
 
           <section className="agents-agent-section">
-            <h2>Channels</h2>
+            <h2>{t("zl2.agentsHub.channels", "Channels")}</h2>
             <div className="agents-agent-channel-grid">
               <button
                 className="agents-agent-channel-card"
@@ -3649,7 +3657,7 @@ export function AgentsHubPanel({
               >
                 <MessageSquare size={20} />
                 <strong>ThWork OS</strong>
-                <span>Edit this agent</span>
+                <span>{t("zl2.agentsHub.editThisAgent", "Edit this agent")}</span>
               </button>
               {(studio?.deployment?.surfaces || []).includes("slack") && slackTargets[0] ? (
                 <button
@@ -3660,7 +3668,7 @@ export function AgentsHubPanel({
                   <MessageSquare size={20} />
                   <strong>{slackTargets[0].channelName}</strong>
                   <span>
-                    {slackTargets[0].misconfigured ? "Needs attention" : "Responds to messages"}
+                    {slackTargets[0].misconfigured ? t("zl2.agentsHub.needsAttention", "Needs attention") : t("zl2.agentsHub.respondsToMessages", "Responds to messages")}
                   </span>
                 </button>
               ) : (
@@ -3673,8 +3681,8 @@ export function AgentsHubPanel({
                   <strong>Slack</strong>
                   <span>
                     {(studio?.deployment?.surfaces || []).includes("slack")
-                      ? "No channel selected"
-                      : "Deployment off"}
+                      ? t("zl2.agentsHub.noChannelSelected", "No channel selected")
+                      : t("zl2.agentsHub.deploymentOff", "Deployment off")}
                   </span>
                 </button>
               )}
@@ -3689,15 +3697,15 @@ export function AgentsHubPanel({
                 title={
                   hasHostMethod("addGatewayChannel")
                     ? undefined
-                    : "Channel setup is available in the desktop app."
+                    : t("zl2.agentsHub.channelSetupDesktopOnly", "Channel setup is available in the desktop app.")
                 }
               >
                 <Plus size={20} />
-                <strong>Add channel</strong>
+                <strong>{t("zl2.agentsHub.addChannel", "Add channel")}</strong>
                 <span>
                   {hasHostMethod("addGatewayChannel")
-                    ? "Use your agent in Slack"
-                    : "Set up channels in the desktop app"}
+                    ? t("zl2.agentsHub.useAgentInSlack", "Use your agent in Slack")
+                    : t("zl2.agentsHub.setupChannelsDesktop", "Set up channels in the desktop app")}
                 </span>
               </button>
             </div>
@@ -3705,7 +3713,7 @@ export function AgentsHubPanel({
 
           {starterPrompts.length > 0 ? (
             <section className="agents-agent-section">
-              <h2>Starter prompts</h2>
+              <h2>{t("zl2.agentsHub.starterPrompts", "Starter prompts")}</h2>
               <div className="agents-agent-starter-grid">
                 {starterPrompts.slice(0, 4).map((starter) => (
                   <button
@@ -3730,7 +3738,7 @@ export function AgentsHubPanel({
 
           {missingConnections.length > 0 ? (
             <section className="agents-agent-section">
-              <h2>Connect next</h2>
+              <h2>{t("zl2.agentsHub.connectNext", "Connect next")}</h2>
               <div className="agents-agent-connect-list">
                 {missingConnections.map((connection) => (
                   <div
@@ -3742,7 +3750,7 @@ export function AgentsHubPanel({
                       <span>{connection.reason}</span>
                     </div>
                     <button onClick={() => handleConnectionRequirementAction(connection)}>
-                      {connection.connectAction?.label || "Connect"}
+                      {connection.connectAction?.label || t("zl2.agentsHub.connect", "Connect")}
                     </button>
                   </div>
                 ))}
@@ -3752,7 +3760,7 @@ export function AgentsHubPanel({
 
           <section className="agents-agent-resource-list">
             <div className="agents-agent-resource-row">
-              <span>Tools</span>
+              <span>{t("zl2.agentsHub.tools", "Tools")}</span>
               <div>
                 {toolLabels.length > 0
                   ? toolLabels.map((tool) => (
@@ -3776,7 +3784,7 @@ export function AgentsHubPanel({
               </div>
             </div>
             <div className="agents-agent-resource-row">
-              <span>Skills</span>
+              <span>{t("zl2.agentsHub.skills", "Skills")}</span>
               <div>
                 {selectedSkillLabels.length > 0 ? (
                   selectedSkillLabels.map((skill) => (
@@ -3786,7 +3794,7 @@ export function AgentsHubPanel({
                     </span>
                   ))
                 ) : (
-                  <span className="agents-agent-pill muted">No skills selected</span>
+                  <span className="agents-agent-pill muted">{t("zl2.agentsHub.noSkillsSelected", "No skills selected")}</span>
                 )}
                 <button
                   className="agents-agent-add"
@@ -3799,7 +3807,7 @@ export function AgentsHubPanel({
               </div>
             </div>
             <div className="agents-agent-resource-row">
-              <span>Files</span>
+              <span>{t("zl2.agentsHub.files", "Files")}</span>
               <div>
                 {fileRefs.map((file) => (
                   <span key={file.id} className="agents-agent-pill">
@@ -3810,13 +3818,13 @@ export function AgentsHubPanel({
                 {memoryMode ? (
                   <span className="agents-agent-pill">
                     <FileText size={15} />
-                    Memory: {memoryMode}
+                    {t("zl2.agentsHub.memoryModeLabel", "Memory: {mode}", { mode: memoryMode })}
                   </span>
                 ) : null}
                 {auditEntries.length > 0 ? (
                   <span className="agents-agent-pill">
                     <Clock3 size={15} />
-                    {auditEntries.length} audit updates
+                    {t("zl2.agentsHub.auditUpdatesCount", "{count} audit updates", { count: auditEntries.length })}
                   </span>
                 ) : null}
                 <button
@@ -3825,27 +3833,27 @@ export function AgentsHubPanel({
                   disabled={!canEditSelectedAgent}
                 >
                   <Plus size={15} />
-                  Add
+                  {t("zl2.agentsHub.add", "Add")}
                 </button>
                 {fileRefs.length === 0 && !memoryMode ? (
-                  <span className="agents-agent-inline-note">No files or memory configured.</span>
+                  <span className="agents-agent-inline-note">{t("zl2.agentsHub.noFilesOrMemory", "No files or memory configured.")}</span>
                 ) : null}
               </div>
             </div>
           </section>
 
           <section className="agents-agent-instructions">
-            <span>Instructions</span>
-            <h2>Role</h2>
+            <span>{t("zl2.agentsHub.instructions", "Instructions")}</span>
+            <h2>{t("zl2.agentsHub.role", "Role")}</h2>
             {selectedAgent.description || studio?.workflowBrief ? (
               <p>{selectedAgent.description || studio?.workflowBrief}</p>
             ) : (
-              <p className="agents-agent-empty">No role description configured.</p>
+              <p className="agents-agent-empty">{t("zl2.agentsHub.noRoleDescription", "No role description configured.")}</p>
             )}
             {instructionParagraphs[0] ? <p>{instructionParagraphs[0]}</p> : null}
             {instructionParagraphs.slice(1, 4).length > 0 ? (
               <>
-                <h2>What you handle</h2>
+                <h2>{t("zl2.agentsHub.whatYouHandle", "What you handle")}</h2>
                 {instructionParagraphs.slice(1, 4).map((paragraph) => {
                   const numberedList = parseNumberedInstructionList(paragraph);
                   if (!numberedList) return <p key={paragraph}>{paragraph}</p>;
@@ -3864,7 +3872,7 @@ export function AgentsHubPanel({
                 })}
               </>
             ) : (
-              <p className="agents-agent-empty">No additional handling instructions configured.</p>
+              <p className="agents-agent-empty">{t("zl2.agentsHub.noHandlingInstructions", "No additional handling instructions configured.")}</p>
             )}
           </section>
         </main>
@@ -3900,11 +3908,11 @@ export function AgentsHubPanel({
                 <div className="agents-section-head">
                   <h2>
                     {conversionPanel === "agent-role"
-                      ? "Convert Agent Persona"
-                      : "Convert automation/profile"}
+                      ? t("zl2.agentsHub.convertPersonaTitle", "Convert Agent Persona")
+                      : t("zl2.agentsHub.convertAutomationTitle", "Convert automation/profile")}
                   </h2>
                   <span>
-                    Bring legacy assets into the managed-agent model without deleting the originals.
+                    {t("zl2.agentsHub.conversionCardDesc", "Bring legacy assets into the managed-agent model without deleting the originals.")}
                   </span>
                 </div>
                 <div className="agents-list">
@@ -3915,7 +3923,7 @@ export function AgentsHubPanel({
                         <div>
                           <strong>{entry.displayName || entry.id}</strong>
                           <span>
-                            {entry.description || entry.profile || "No description configured."}
+                            {entry.description || entry.profile || t("zl2.agentsHub.noDescriptionConfigured", "No description configured.")}
                           </span>
                         </div>
                         <button
@@ -3932,18 +3940,18 @@ export function AgentsHubPanel({
                           }
                           title={
                             window.coworkBrowserHost === true
-                              ? "Conversion is available in the desktop app."
+                              ? t("zl2.agentsHub.conversionDesktopOnly", "Conversion is available in the desktop app.")
                               : undefined
                           }
                         >
-                          Convert
+                          {t("zl2.agentsHub.convert", "Convert")}
                         </button>
                       </div>
                     ))}
                 </div>
                 <div className="agents-row-actions">
                   <button className="agents-link-btn" onClick={() => setConversionPanel(null)}>
-                    Close
+                    {t("zl2.agentsHub.close", "Close")}
                   </button>
                 </div>
               </section>
@@ -3960,10 +3968,10 @@ export function AgentsHubPanel({
                 </div>
                 <div className="agents-tab-row agents-tab-row-primary agents-directory-tabs">
                   {[
-                    ["recent", "Recently used"],
-                    ["mine", "Built by me"],
-                    ["all", "All agents"],
-                    ["templates", "Templates"],
+                    ["recent", t("zl2.agentsHub.tabRecentlyUsed", "Recently used")],
+                    ["mine", t("zl2.agentsHub.tabBuiltByMe", "Built by me")],
+                    ["all", t("zl2.agentsHub.tabAllAgents", "All agents")],
+                    ["templates", t("zl2.agentsHub.tabTemplates", "Templates")],
                   ].map(([id, label]) => (
                     <button
                       key={id}
@@ -4009,7 +4017,7 @@ export function AgentsHubPanel({
                               <span key={artifact}>{artifact}</span>
                             ))}
                             {(template.requiredConnectorIds || []).length > 0 ? (
-                              <span>{template.requiredConnectorIds?.length || 0} connectors</span>
+                              <span>{t("zl2.agentsHub.connectorsCount", "{count} connectors", { count: template.requiredConnectorIds?.length || 0 })}</span>
                             ) : null}
                             {missingPacks.length > 0 || missingConnectors.length > 0 ? (
                               <span className="agents-template-warning">
@@ -4023,7 +4031,7 @@ export function AgentsHubPanel({
                   })}
                 </div>
               ) : loading ? (
-                <div className="agents-panel-loading">Loading agents...</div>
+                <div className="agents-panel-loading">{t("zl2.agentsHub.loadingAgents", "Loading agents...")}</div>
               ) : visibleLibraryAgents.length > 0 || visibleMissionControlAgentRoles.length > 0 ? (
                 <div className="agents-library-grid">
                   {visibleLibraryAgents.map((agent) => {
@@ -4058,7 +4066,7 @@ export function AgentsHubPanel({
                         <div className="agents-library-card-copy">
                           <strong>{agent.name}</strong>
                           <p>
-                            {agent.description || studio?.workflowBrief || "No description yet."}
+                            {agent.description || studio?.workflowBrief || t("zl2.agentsHub.noDescriptionYet", "No description yet.")}
                           </p>
                         </div>
                         <div className="agents-library-card-meta">
@@ -4066,13 +4074,13 @@ export function AgentsHubPanel({
                           {insights ? (
                             <span className="agents-library-card-count">
                               <Play size={18} />
-                              {formatCountLabel(insights.totalRuns, "run")}
+                              {formatCountLabel(insights.totalRuns, t("zl2.agentsHub.runOne", "run"), t("zl2.agentsHub.runMany", "runs"))}
                             </span>
                           ) : (
                             <span className="agents-library-card-count muted">
                               {t("bots.hub.statsUnavailable", "Stats unavailable")}
                             </span>
-                          )}
+                        )}
                         </div>
                       </button>
                     );
@@ -4095,13 +4103,15 @@ export function AgentsHubPanel({
                         </div>
                         <div className="agents-library-card-copy">
                           <strong>{agentRole.displayName}</strong>
-                          <p>{agentRole.description || "No description configured."}</p>
+                          <p>{agentRole.description || t("zl2.agentsHub.noDescriptionConfigured", "No description configured.")}</p>
                         </div>
                         <div className="agents-library-card-meta">
-                          <span>Agent Persona</span>
+                          <span>{t("zl2.agentsHub.agentPersona", "Agent Persona")}</span>
                           <span className="agents-library-card-count">
                             <Clock3 size={18} />
-                            {cadence ? `Every ${cadence}m` : "Heartbeat enabled"}
+                            {cadence
+                              ? t("zl2.agentsHub.everyXMinutes", "Every {count}m", { count: cadence })
+                              : t("zl2.agentsHub.heartbeatEnabled", "Heartbeat enabled")}
                           </span>
                         </div>
                       </button>
@@ -4109,22 +4119,22 @@ export function AgentsHubPanel({
                   })}
                 </div>
               ) : (
-                <div className="agents-empty-state">No agents in this view yet.</div>
+                <div className="agents-empty-state">{t("zl2.agentsHub.noAgentsInView", "No agents in this view yet.")}</div>
               )}
             </section>
 
             <section className="agents-governance-strip">
               <div className="agents-governance-item">
                 <ShieldCheck size={16} />
-                <span>Approval rules for sensitive actions</span>
+                <span>{t("zl2.agentsHub.governanceApprovals", "Approval rules for sensitive actions")}</span>
               </div>
               <div className="agents-governance-item">
                 <Library size={16} />
-                <span>Share privately, with a team, or workspace-wide</span>
+                <span>{t("zl2.agentsHub.governanceSharing", "Share privately, with a team, or workspace-wide")}</span>
               </div>
               <div className="agents-governance-item">
                 <Send size={16} />
-                <span>Deploy into Slack without a separate bot flow</span>
+                <span>{t("zl2.agentsHub.governanceSlackDeploy", "Deploy into Slack without a separate bot flow")}</span>
               </div>
             </section>
           </div>

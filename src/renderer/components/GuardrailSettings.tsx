@@ -174,7 +174,7 @@ export function GuardrailSettings() {
           {t("settingsx.guardrail.tokenBudgetDesc", "Limit the tokens (input + output) a task can use for each message you send. Automatic continuations within that turn share the same budget; the cost budget below caps spend across the whole task.")}
         </p>
         <div className="settings-inline-input">
-          <label>Max tokens per turn:</label>
+          <label>{t("zl3.guardrail.maxTokensPerTurn", "Max tokens per turn:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -192,9 +192,9 @@ export function GuardrailSettings() {
           />
         </div>
         <p className="settings-hint">
-          Models without prompt caching (most local models) count the whole prompt on every call, so
-          long coding turns can use over a million tokens. Default:{" "}
-          {DEFAULTS.maxTokensPerTask.toLocaleString()}
+          {t("zl3.guardrail.tokenBudgetHint", "Models without prompt caching (most local models) count the whole prompt on every call, so long coding turns can use over a million tokens. Default: {default}", {
+            default: DEFAULTS.maxTokensPerTask.toLocaleString(),
+          })}
         </p>
       </div>
 
@@ -215,7 +215,7 @@ export function GuardrailSettings() {
           {t("settingsx.guardrail.costBudgetDesc", "Stop a task when its estimated cost (USD) reaches this limit. A budget set on the task itself always applies. Subscription routes (ChatGPT sign-in, Copilot, coding plans) are not stopped by this limit, because their cost is only an API-price estimate.")}
         </p>
         <div className="settings-inline-input">
-          <label>Max cost per task: $</label>
+          <label>{t("zl3.guardrail.maxCostPerTask", "Max cost per task: $")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -233,8 +233,7 @@ export function GuardrailSettings() {
           />
         </div>
         <p className="settings-hint">
-          Cost is estimated from the model price list. Models without a known price are not counted.
-          Default: on, $10.00
+          {t("zl3.guardrail.costHint", "Cost is estimated from the model price list. Models without a known price are not counted. Default: on, $10.00")}
         </p>
       </div>
 
@@ -257,7 +256,7 @@ export function GuardrailSettings() {
           {t("settingsx.guardrail.iterationLimitDesc", "Limit the LLM calls in each continuation window to prevent infinite loops. When the limit is reached, the task continues automatically if Execution Continuation allows it; otherwise it stops.")}
         </p>
         <div className="settings-inline-input">
-          <label>Max iterations per window:</label>
+          <label>{t("zl3.guardrail.maxIterations", "Max iterations per window:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -275,8 +274,9 @@ export function GuardrailSettings() {
           />
         </div>
         <p className="settings-hint">
-          Each tool call and follow-up message counts as an iteration. Default:{" "}
-          {DEFAULTS.maxIterationsPerTask}
+          {t("zl3.guardrail.iterationHint", "Each tool call and follow-up message counts as an iteration. Default: {default}", {
+            default: DEFAULTS.maxIterationsPerTask,
+          })}
         </p>
       </div>
 
@@ -299,7 +299,7 @@ export function GuardrailSettings() {
           {t("settingsx.guardrail.executionContinuationDesc", "Automatically continue a task after turn-window exhaustion when recent progress is strong and loop risk is low.")}
         </p>
         <div className="settings-inline-input">
-          <label>Max auto continuations:</label>
+          <label>{t("zl3.guardrail.maxAutoContinuations", "Max auto continuations:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -317,7 +317,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-inline-input">
-          <label>Min progress score:</label>
+          <label>{t("zl3.guardrail.minProgressScore", "Min progress score:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -335,7 +335,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-section-header">
-          <h4>Continuation Compaction</h4>
+          <h4>{t("zl3.guardrail.continuationCompaction", "Continuation Compaction")}</h4>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -349,7 +349,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <div className="settings-inline-input">
-          <label>Compaction threshold ratio:</label>
+          <label>{t("zl3.guardrail.compactionThreshold", "Compaction threshold ratio:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -367,7 +367,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-inline-input">
-          <label>Loop warning threshold:</label>
+          <label>{t("zl3.guardrail.loopWarningThreshold", "Loop warning threshold:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -385,7 +385,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-inline-input">
-          <label>Loop critical threshold:</label>
+          <label>{t("zl3.guardrail.loopCriticalThreshold", "Loop critical threshold:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -404,7 +404,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-inline-input">
-          <label>No-progress breaker:</label>
+          <label>{t("zl3.guardrail.noProgressBreaker", "No-progress breaker:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -423,7 +423,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-inline-input">
-          <label>Side-channel during execution:</label>
+          <label>{t("zl3.guardrail.sideChannelLabel", "Side-channel during execution:")}</label>
           <select
             className="settings-input"
             value={settings.sideChannelDuringExecution}
@@ -434,13 +434,13 @@ export function GuardrailSettings() {
               })
             }
           >
-            <option value="paused">Paused</option>
-            <option value="limited">Limited</option>
-            <option value="enabled">Enabled</option>
+            <option value="paused">{t("zl3.guardrail.optPaused", "Paused")}</option>
+            <option value="limited">{t("zl3.guardrail.optLimited", "Limited")}</option>
+            <option value="enabled">{t("zl3.guardrail.optEnabled", "Enabled")}</option>
           </select>
         </div>
         <div className="settings-inline-input">
-          <label>Side-channel max calls/window:</label>
+          <label>{t("zl3.guardrail.sideChannelMaxCalls", "Side-channel max calls/window:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -458,7 +458,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-section-header">
-          <h4>Lifetime Turn Cap</h4>
+          <h4>{t("zl3.guardrail.lifetimeTurnCap", "Lifetime Turn Cap")}</h4>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -471,7 +471,7 @@ export function GuardrailSettings() {
           </label>
         </div>
         <div className="settings-inline-input">
-          <label>Default lifetime turn cap:</label>
+          <label>{t("zl3.guardrail.defaultLifetimeTurnCap", "Default lifetime turn cap:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -489,9 +489,11 @@ export function GuardrailSettings() {
           />
         </div>
         <p className="settings-hint">
-          Defaults: auto continuation on, max {DEFAULTS.defaultMaxAutoContinuations} windows, min
-          score {DEFAULTS.defaultMinProgressScore}, lifetime cap {DEFAULTS.defaultLifetimeTurnCap}{" "}
-          turns.
+          {t("zl3.guardrail.defaultsHint", "Defaults: auto continuation on, max {maxWindows} windows, min score {minScore}, lifetime cap {lifetimeCap} turns.", {
+            maxWindows: DEFAULTS.defaultMaxAutoContinuations,
+            minScore: DEFAULTS.defaultMinProgressScore,
+            lifetimeCap: DEFAULTS.defaultLifetimeTurnCap,
+          })}
         </p>
       </div>
 
@@ -515,7 +517,7 @@ export function GuardrailSettings() {
         </p>
 
         <div className="settings-subsection">
-          <h4>Built-in Blocked Patterns</h4>
+          <h4>{t("zl3.guardrail.builtinBlockedPatterns", "Built-in Blocked Patterns")}</h4>
           <div className="pattern-list">
             {DEFAULT_BLOCKED_COMMAND_RULES.map((rule, index) => (
               <span key={index} className="pattern-tag builtin" title={rule.pattern}>
@@ -526,9 +528,9 @@ export function GuardrailSettings() {
         </div>
 
         <div className="settings-subsection">
-          <h4>Custom Blocked Patterns</h4>
+          <h4>{t("zl3.guardrail.customBlockedPatterns", "Custom Blocked Patterns")}</h4>
           <p className="settings-description">
-            Add your own regex patterns to block specific commands.
+            {t("zl3.guardrail.customBlockedDesc", "Add your own regex patterns to block specific commands.")}
           </p>
           <div className="settings-input-group">
             <input
@@ -545,7 +547,7 @@ export function GuardrailSettings() {
               onClick={addCustomPattern}
               disabled={!settings.blockDangerousCommands || !newPattern.trim()}
             >
-              Add
+              {t("zl3.guardrail.add", "Add")}
             </button>
           </div>
           {settings.customBlockedPatterns.length > 0 ? (
@@ -556,7 +558,7 @@ export function GuardrailSettings() {
                   <button
                     className="pattern-remove"
                     onClick={() => removeCustomPattern(pattern)}
-                    title="Remove pattern"
+                    title={t("zl3.guardrail.removePattern", "Remove pattern")}
                   >
                     x
                   </button>
@@ -564,7 +566,7 @@ export function GuardrailSettings() {
               ))}
             </div>
           ) : (
-            <p className="settings-hint">No custom patterns added.</p>
+            <p className="settings-hint">{t("zl3.guardrail.noCustomPatterns", "No custom patterns added.")}</p>
           )}
         </div>
       </div>
@@ -591,9 +593,9 @@ export function GuardrailSettings() {
         {settings.autoApproveTrustedCommands && (
           <>
             <div className="settings-subsection">
-              <h4>Built-in Trusted Patterns</h4>
+              <h4>{t("zl3.guardrail.builtinTrustedPatterns", "Built-in Trusted Patterns")}</h4>
               <p className="settings-description">
-                Common safe commands that are auto-approved by default.
+                {t("zl3.guardrail.builtinTrustedDesc", "Common safe commands that are auto-approved by default.")}
               </p>
               <div className="pattern-list">
                 {DEFAULT_TRUSTED_COMMAND_PATTERNS.slice(0, 15).map((pattern, index) => (
@@ -603,16 +605,18 @@ export function GuardrailSettings() {
                 ))}
                 {DEFAULT_TRUSTED_COMMAND_PATTERNS.length > 15 && (
                   <span className="pattern-tag builtin trusted">
-                    +{DEFAULT_TRUSTED_COMMAND_PATTERNS.length - 15} more
+                    {t("zl3.guardrail.morePatterns", "+{count} more", {
+                      count: DEFAULT_TRUSTED_COMMAND_PATTERNS.length - 15,
+                    })}
                   </span>
                 )}
               </div>
             </div>
 
             <div className="settings-subsection">
-              <h4>Custom Trusted Patterns</h4>
+              <h4>{t("zl3.guardrail.customTrustedPatterns", "Custom Trusted Patterns")}</h4>
               <p className="settings-description">
-                Add your own glob patterns for commands to auto-approve. Use * as wildcard.
+                {t("zl3.guardrail.customTrustedDesc", "Add your own glob patterns for commands to auto-approve. Use * as wildcard.")}
               </p>
               <div className="settings-input-group">
                 <input
@@ -628,7 +632,7 @@ export function GuardrailSettings() {
                   onClick={addTrustedPattern}
                   disabled={!newTrustedPattern.trim()}
                 >
-                  Add
+                  {t("zl3.guardrail.add", "Add")}
                 </button>
               </div>
               {settings.trustedCommandPatterns.length > 0 ? (
@@ -639,7 +643,7 @@ export function GuardrailSettings() {
                       <button
                         className="pattern-remove"
                         onClick={() => removeTrustedPattern(pattern)}
-                        title="Remove pattern"
+                        title={t("zl3.guardrail.removePattern", "Remove pattern")}
                       >
                         x
                       </button>
@@ -647,14 +651,14 @@ export function GuardrailSettings() {
                   ))}
                 </div>
               ) : (
-                <p className="settings-hint">No custom trusted patterns added.</p>
+                <p className="settings-hint">{t("zl3.guardrail.noCustomTrustedPatterns", "No custom trusted patterns added.")}</p>
               )}
             </div>
           </>
         )}
 
         <p className="settings-hint warning">
-          Blocked patterns always take priority over trusted patterns for safety.
+          {t("zl3.guardrail.blockedPriorityHint", "Blocked patterns always take priority over trusted patterns for safety.")}
         </p>
       </div>
 
@@ -675,7 +679,7 @@ export function GuardrailSettings() {
           {t("settingsx.guardrail.fileSizeLimitDesc", "Limit the size of files the agent can write to prevent disk space abuse.")}
         </p>
         <div className="settings-inline-input">
-          <label>Max file size (MB):</label>
+          <label>{t("zl3.guardrail.maxFileSize", "Max file size (MB):")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -693,7 +697,7 @@ export function GuardrailSettings() {
           />
         </div>
         <p className="settings-hint">
-          Default: 50MB. Increase for projects that generate large assets.
+          {t("zl3.guardrail.fileSizeHint", "Default: 50MB. Increase for projects that generate large assets.")}
         </p>
       </div>
 
@@ -706,7 +710,7 @@ export function GuardrailSettings() {
           {t("settingsx.guardrail.webSearchPolicyDesc", "Control web_search mode, usage caps, and domain filtering for search results.")}
         </p>
         <div className="settings-inline-input">
-          <label>Mode:</label>
+          <label>{t("zl3.guardrail.mode", "Mode:")}</label>
           <select
             className="settings-input"
             value={settings.webSearchMode}
@@ -717,13 +721,13 @@ export function GuardrailSettings() {
               })
             }
           >
-            <option value="disabled">Disabled</option>
-            <option value="cached">Cached</option>
-            <option value="live">Live</option>
+            <option value="disabled">{t("zl3.guardrail.optDisabled", "Disabled")}</option>
+            <option value="cached">{t("zl3.guardrail.optCached", "Cached")}</option>
+            <option value="live">{t("zl3.guardrail.optLive", "Live")}</option>
           </select>
         </div>
         <div className="settings-inline-input">
-          <label>Max uses per task:</label>
+          <label>{t("zl3.guardrail.maxUsesPerTask", "Max uses per task:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -740,7 +744,7 @@ export function GuardrailSettings() {
           />
         </div>
         <div className="settings-inline-input">
-          <label>Max uses per step:</label>
+          <label>{t("zl3.guardrail.maxUsesPerStep", "Max uses per step:")}</label>
           <input
             type="number"
             className="settings-input settings-input-number"
@@ -757,15 +761,15 @@ export function GuardrailSettings() {
           />
         </div>
         <p className="settings-hint">
-          Defaults: {DEFAULTS.webSearchMaxUsesPerTask} per task, {DEFAULTS.webSearchMaxUsesPerStep}{" "}
-          per step. Left at its default, the per-task cap scales with the task's budget profile
-          (lower for strict tasks, higher for long-running ones).
+          {t("zl3.guardrail.webSearchDefaultsHint", "Defaults: {perTask} per task, {perStep} per step. Left at its default, the per-task cap scales with the task's budget profile (lower for strict tasks, higher for long-running ones).", {
+            perTask: DEFAULTS.webSearchMaxUsesPerTask,
+            perStep: DEFAULTS.webSearchMaxUsesPerStep,
+          })}
         </p>
         <div className="settings-subsection">
-          <h4>Allowed Domains (optional)</h4>
+          <h4>{t("zl3.guardrail.allowedDomains", "Allowed Domains (optional)")}</h4>
           <p className="settings-description">
-            If set, only search results from these domains are returned after blocked-domain
-            filtering.
+            {t("zl3.guardrail.allowedDomainsDesc", "If set, only search results from these domains are returned after blocked-domain filtering.")}
           </p>
           <div className="settings-input-group">
             <input
@@ -781,7 +785,7 @@ export function GuardrailSettings() {
               onClick={addWebSearchAllowedDomain}
               disabled={!newWebSearchAllowedDomain.trim()}
             >
-              Add
+              {t("zl3.guardrail.add", "Add")}
             </button>
           </div>
           {settings.webSearchAllowedDomains.length > 0 ? (
@@ -792,7 +796,7 @@ export function GuardrailSettings() {
                   <button
                     className="pattern-remove"
                     onClick={() => removeWebSearchAllowedDomain(domain)}
-                    title="Remove domain"
+                    title={t("zl3.guardrail.removeDomain", "Remove domain")}
                   >
                     x
                   </button>
@@ -801,14 +805,14 @@ export function GuardrailSettings() {
             </div>
           ) : (
             <p className="settings-hint">
-              No allowlist configured. All domains are eligible unless blocked.
+              {t("zl3.guardrail.noAllowlist", "No allowlist configured. All domains are eligible unless blocked.")}
             </p>
           )}
         </div>
         <div className="settings-subsection">
-          <h4>Blocked Domains</h4>
+          <h4>{t("zl3.guardrail.blockedDomains", "Blocked Domains")}</h4>
           <p className="settings-description">
-            Results from blocked domains are always removed first.
+            {t("zl3.guardrail.blockedDomainsDesc", "Results from blocked domains are always removed first.")}
           </p>
           <div className="settings-input-group">
             <input
@@ -824,7 +828,7 @@ export function GuardrailSettings() {
               onClick={addWebSearchBlockedDomain}
               disabled={!newWebSearchBlockedDomain.trim()}
             >
-              Add
+              {t("zl3.guardrail.add", "Add")}
             </button>
           </div>
           {settings.webSearchBlockedDomains.length > 0 ? (
@@ -835,7 +839,7 @@ export function GuardrailSettings() {
                   <button
                     className="pattern-remove"
                     onClick={() => removeWebSearchBlockedDomain(domain)}
-                    title="Remove domain"
+                    title={t("zl3.guardrail.removeDomain", "Remove domain")}
                   >
                     x
                   </button>
@@ -843,11 +847,11 @@ export function GuardrailSettings() {
               ))}
             </div>
           ) : (
-            <p className="settings-hint">No blocked domains configured.</p>
+            <p className="settings-hint">{t("zl3.guardrail.noBlockedDomains", "No blocked domains configured.")}</p>
           )}
         </div>
         <p className="settings-hint">
-          Domain precedence: blocked domains are applied first, then allowed-domain allowlist.
+          {t("zl3.guardrail.domainPrecedence", "Domain precedence: blocked domains are applied first, then allowed-domain allowlist.")}
         </p>
       </div>
 
@@ -886,7 +890,7 @@ export function GuardrailSettings() {
                 onClick={addDomain}
                 disabled={!newDomain.trim()}
               >
-                Add
+                {t("zl3.guardrail.add", "Add")}
               </button>
             </div>
             {settings.allowedDomains.length > 0 ? (
@@ -897,7 +901,7 @@ export function GuardrailSettings() {
                     <button
                       className="pattern-remove"
                       onClick={() => removeDomain(domain)}
-                      title="Remove domain"
+                      title={t("zl3.guardrail.removeDomain", "Remove domain")}
                     >
                       x
                     </button>
@@ -906,12 +910,11 @@ export function GuardrailSettings() {
               </div>
             ) : (
               <p className="settings-hint warning">
-                No domains configured. All browser navigation will be blocked!
+                {t("zl3.guardrail.noDomainsConfigured", "No domains configured. All browser navigation will be blocked!")}
               </p>
             )}
             <p className="settings-hint">
-              Use *.example.com to allow all subdomains. Without any domains, all navigation is
-              blocked.
+              {t("zl3.guardrail.domainHint", "Use *.example.com to allow all subdomains. Without any domains, all navigation is blocked.")}
             </p>
           </div>
         )}
@@ -928,7 +931,7 @@ export function GuardrailSettings() {
 
         <div className="settings-form-group">
           <div className="settings-section-header">
-            <label>Adaptive Style</label>
+            <label>{t("zl3.guardrail.adaptiveStyle", "Adaptive Style")}</label>
             <label className="settings-toggle">
               <input
                 type="checkbox"
@@ -941,11 +944,11 @@ export function GuardrailSettings() {
             </label>
           </div>
           <p className="settings-hint">
-            Lets the assistant gradually learn communication preferences from messages and feedback.
+            {t("zl3.guardrail.adaptiveStyleHint", "Lets the assistant gradually learn communication preferences from messages and feedback.")}
           </p>
 
           <div className="settings-inline-input">
-            <label>Max style drift per week:</label>
+            <label>{t("zl3.guardrail.maxStyleDrift", "Max style drift per week:")}</label>
             <input
               type="number"
               className="settings-input settings-input-number"
@@ -975,14 +978,14 @@ export function GuardrailSettings() {
               }}
               disabled={!settings.adaptiveStyleEnabled}
             >
-              Reset learned style
+              {t("zl3.guardrail.resetStyle", "Reset learned style")}
             </button>
           </div>
         </div>
 
         <div className="settings-form-group">
           <div className="settings-section-header">
-            <label>Channel Persona</label>
+            <label>{t("zl3.guardrail.channelPersona", "Channel Persona")}</label>
             <label className="settings-toggle">
               <input
                 type="checkbox"
@@ -995,8 +998,7 @@ export function GuardrailSettings() {
             </label>
           </div>
           <p className="settings-hint">
-            Keeps the same core persona while adapting response delivery to Slack, Telegram,
-            WhatsApp, desktop, and other channels.
+            {t("zl3.guardrail.channelPersonaHint", "Keeps the same core persona while adapting response delivery to Slack, Telegram, WhatsApp, desktop, and other channels.")}
           </p>
         </div>
       </div>

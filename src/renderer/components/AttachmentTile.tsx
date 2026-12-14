@@ -4,6 +4,7 @@ import { ImageLightbox } from "./ImageLightbox";
 import { formatFileSize } from "./MainContent/attachments";
 import "./attachment-tile.css";
 import { TruncatedText } from "./TruncatedText";
+import { useI18n } from "../i18n";
 
 export type AttachmentTileFile = {
   name: string;
@@ -115,6 +116,7 @@ async function renderPdfFirstPage(dataBase64: string): Promise<string | null> {
  * is available, or a colored file-type badge otherwise.
  */
 export function AttachmentTile({ attachment, onRemove, disabled }: AttachmentTileProps) {
+  const { t } = useI18n();
   const { name, size, mimeType, dataBase64, thumbnailDataUrl } = attachment;
   const kind = getFileKind(name, mimeType);
   const ext = getExtension(name);
@@ -156,8 +158,8 @@ export function AttachmentTile({ attachment, onRemove, disabled }: AttachmentTil
         onRemove();
       }}
       disabled={disabled}
-      title="Remove attachment"
-      aria-label={`Remove ${name}`}
+      title={t("zl8.attachmenttile.removeTitle", "Remove attachment")}
+      aria-label={t("zl8.attachmenttile.removeAria", "Remove {name}", { name })}
     >
       <X size={11} strokeWidth={2.5} aria-hidden="true" />
     </button>
@@ -172,7 +174,7 @@ export function AttachmentTile({ attachment, onRemove, disabled }: AttachmentTil
           className="attachment-tile-image-button"
           onClick={() => canExpand && setLightboxOpen(true)}
           disabled={!canExpand}
-          aria-label={canExpand ? `Preview ${name}` : name}
+          aria-label={canExpand ? t("zl8.attachmenttile.previewAria", "Preview {name}", { name }) : name}
         >
           <img src={previewSrc} alt={name} draggable={false} />
         </button>

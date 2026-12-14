@@ -7,7 +7,7 @@ import {
   MICROSOFT_EMAIL_OAUTH_DEFAULT_SCOPES,
   normalizeMicrosoftEmailReadScopes,
 } from "../../shared/microsoft-email";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 interface EmailSettingsProps {
   onStatusChange?: (connected: boolean) => void;
@@ -44,7 +44,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "gmail",
     label: "Gmail",
-    description: "Google personal accounts",
+    description: tr("zl4.email.gmailDesc", "Google personal accounts"),
     protocol: "imap-smtp",
     presets: {
       imapHost: "imap.gmail.com",
@@ -52,7 +52,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
       smtpHost: "smtp.gmail.com",
       smtpPort: 587,
     },
-    appPasswordHint: "Use an App Password — requires 2FA to be enabled in your Google account",
+    appPasswordHint: tr("zl4.email.gmailHint", "Use an App Password — requires 2FA to be enabled in your Google account"),
     icon: (
       <svg
         width="20"
@@ -70,7 +70,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "microsoft365",
     label: "Microsoft 365",
-    description: "Office 365 / Work accounts",
+    description: tr("zl4.email.m365Desc", "Office 365 / Work accounts"),
     protocol: "imap-smtp",
     presets: {
       imapHost: "outlook.office365.com",
@@ -78,7 +78,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
       smtpHost: "smtp.office365.com",
       smtpPort: 587,
     },
-    appPasswordHint: "You may need an App Password if your org requires MFA",
+    appPasswordHint: tr("zl4.email.m365Hint", "You may need an App Password if your org requires MFA"),
     icon: (
       <svg
         width="20"
@@ -98,7 +98,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "outlook",
     label: "Outlook.com",
-    description: "Hotmail · Live · MSN",
+    description: tr("zl4.email.outlookDesc", "Hotmail · Live · MSN"),
     protocol: "imap-smtp",
     presets: {
       imapHost: "imap-mail.outlook.com",
@@ -126,7 +126,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "yahoo",
     label: "Yahoo Mail",
-    description: "Yahoo personal accounts",
+    description: tr("zl4.email.yahooDesc", "Yahoo personal accounts"),
     protocol: "imap-smtp",
     presets: {
       imapHost: "imap.mail.yahoo.com",
@@ -134,7 +134,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
       smtpHost: "smtp.mail.yahoo.com",
       smtpPort: 465,
     },
-    appPasswordHint: "Yahoo requires an App Password — enable it under Account Security settings",
+    appPasswordHint: tr("zl4.email.yahooHint", "Yahoo requires an App Password — enable it under Account Security settings"),
     icon: (
       <svg
         width="20"
@@ -151,7 +151,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "icloud",
     label: "iCloud Mail",
-    description: "Apple iCloud accounts",
+    description: tr("zl4.email.icloudDesc", "Apple iCloud accounts"),
     protocol: "imap-smtp",
     presets: {
       imapHost: "imap.mail.me.com",
@@ -159,7 +159,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
       smtpHost: "smtp.mail.me.com",
       smtpPort: 587,
     },
-    appPasswordHint: "Use an App-Specific Password generated at appleid.apple.com",
+    appPasswordHint: tr("zl4.email.icloudHint", "Use an App-Specific Password generated at appleid.apple.com"),
     icon: (
       <svg
         width="20"
@@ -176,7 +176,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "fastmail",
     label: "Fastmail",
-    description: "Fastmail personal/team",
+    description: tr("zl4.email.fastmailDesc", "Fastmail personal/team"),
     protocol: "imap-smtp",
     presets: {
       imapHost: "imap.fastmail.com",
@@ -184,7 +184,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
       smtpHost: "smtp.fastmail.com",
       smtpPort: 587,
     },
-    appPasswordHint: "Generate an App Password in Fastmail → Settings → Password & Security",
+    appPasswordHint: tr("zl4.email.fastmailHint", "Generate an App Password in Fastmail → Settings → Password & Security"),
     icon: (
       <svg
         width="20"
@@ -201,7 +201,7 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   {
     id: "protonmail",
     label: "Proton Mail",
-    description: "Via Proton Mail Bridge",
+    description: tr("zl4.email.protonDesc", "Via Proton Mail Bridge"),
     protocol: "imap-smtp",
     presets: { imapHost: "127.0.0.1", imapPort: 1143, smtpHost: "127.0.0.1", smtpPort: 1025 },
     appPasswordHint: null,
@@ -220,8 +220,8 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   },
   {
     id: "custom",
-    label: "Custom IMAP",
-    description: "Any IMAP / SMTP provider",
+    label: tr("zl4.email.customImapLabel", "Custom IMAP"),
+    description: tr("zl4.email.customImapDesc", "Any IMAP / SMTP provider"),
     protocol: "imap-smtp",
     presets: undefined,
     appPasswordHint: null,
@@ -241,8 +241,8 @@ const EMAIL_PROVIDER_DEFS: readonly EmailProviderDef[] = [
   },
   {
     id: "loom",
-    label: "LOOM Protocol",
-    description: "Agent-native email node",
+    label: tr("zl4.email.loomLabel", "LOOM Protocol"),
+    description: tr("zl4.email.loomDesc", "Agent-native email node"),
     protocol: "loom",
     presets: undefined,
     appPasswordHint: null,
@@ -321,7 +321,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
   const [testResult, setTestResult] = useState<EmailTestResult | null>(null);
 
   // Form state
-  const [channelName, setChannelName] = useState("Email");
+  const [channelName, setChannelName] = useState(t("zl4.email.defaultChannelName", "Email"));
   const [emailProtocol, setEmailProtocol] = useState<"imap-smtp" | "loom">("imap-smtp");
   const [email, setEmail] = useState("");
   const [emailAuthMethod, setEmailAuthMethod] = useState<EmailAuthMethod>("password");
@@ -417,7 +417,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
   const handleAddChannel = async () => {
     if (emailProtocol === "loom") {
       if (!loomBaseUrl.trim() || !loomAccessToken.trim()) {
-        setTestResult({ success: false, error: "LOOM base URL and access token are required" });
+        setTestResult({ success: false, error: t("zl4.email.loomFieldsRequired", "LOOM base URL and access token are required") });
         return;
       }
     } else if (
@@ -430,8 +430,8 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
         success: false,
         error:
           emailAuthMethod === "oauth"
-            ? "Email, OAuth client ID, and OAuth tokens are required"
-            : "Email, password, IMAP host, and SMTP host are required",
+            ? t("zl4.email.oauthFieldsRequired", "Email, OAuth client ID, and OAuth tokens are required")
+            : t("zl4.email.passwordFieldsRequired", "Email, password, IMAP host, and SMTP host are required"),
       });
       return;
     }
@@ -511,7 +511,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
   const handleMicrosoftOAuthConnect = async (options?: { persistToChannel?: boolean }) => {
     try {
       if (!emailOauthClientId.trim()) {
-        setOauthError("Client ID is required to start Microsoft OAuth.");
+        setOauthError(t("zl4.email.clientIdRequired", "Client ID is required to start Microsoft OAuth."));
         return;
       }
 
@@ -565,19 +565,19 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
         await loadChannel();
         const test = await window.electronAPI.testGatewayChannel(channel.id);
         if (!test.success) {
-          throw new Error(test.error || "Microsoft Graph validation failed");
+          throw new Error(test.error || t("zl4.email.graphValidationFailed", "Microsoft Graph validation failed"));
         }
         setTestResult({
           success: true,
           message: refreshToken
-            ? "Microsoft account reauthenticated"
-            : "Microsoft account reauthenticated for this session",
+            ? t("zl4.email.reauthenticated", "Microsoft account reauthenticated")
+            : t("zl4.email.reauthenticatedSession", "Microsoft account reauthenticated for this session"),
         });
       }
     } catch (error: Any) {
-      setOauthError(error.message || "Microsoft OAuth failed");
+      setOauthError(error.message || t("zl4.email.oauthFailed", "Microsoft OAuth failed"));
       if (options?.persistToChannel) {
-        setTestResult({ success: false, error: error.message || "Microsoft OAuth failed" });
+        setTestResult({ success: false, error: error.message || t("zl4.email.oauthFailed", "Microsoft OAuth failed") });
       }
     } finally {
       setOauthBusy(false);
@@ -621,7 +621,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
   const handleRemoveChannel = async () => {
     if (!channel) return;
 
-    if (!confirm("Are you sure you want to remove the Email channel?")) {
+    if (!confirm(t("zl4.email.removeChannelConfirm", "Are you sure you want to remove the Email channel?"))) {
       return;
     }
 
@@ -790,10 +790,10 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
               )}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "● Connected"}
-              {channel.status === "connecting" && "○ Connecting..."}
-              {channel.status === "disconnected" && "○ Disconnected"}
-              {channel.status === "error" && "● Error"}
+              {channel.status === "connected" && t("zl4.email.statusConnected", "● Connected")}
+              {channel.status === "connecting" && t("zl4.email.statusConnecting", "○ Connecting...")}
+              {channel.status === "disconnected" && t("zl4.email.statusDisconnected", "○ Disconnected")}
+              {channel.status === "error" && t("zl4.email.statusError", "● Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -829,7 +829,7 @@ export function EmailSettings({ onStatusChange }: EmailSettingsProps) {
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
             {testResult.success ? (
-              <>✓ {testResult.message || "Connection successful"}</>
+              <>✓ {testResult.message || t("zl4.email.connectionSuccessful", "Connection successful")}</>
             ) : (
               <>✗ {testResult.error}</>
             )}
@@ -902,7 +902,7 @@ function EmailProviderModal({
     <div className="mcp-modal-overlay" onClick={onClose}>
       <ModalDialog
         onClose={onClose}
-        aria-label="Email provider settings"
+        aria-label={t("zl4.email.emailProviderAria", "Email provider settings")}
         className="mcp-modal email-provider-modal"
         onClick={(e) => e.stopPropagation()}
       >
@@ -911,7 +911,7 @@ function EmailProviderModal({
             <div className="email-modal-header-icon">{def.icon}</div>
             <h3>{def.label}</h3>
           </div>
-          <button className="mcp-modal-close" onClick={onClose} aria-label="Close">
+          <button className="mcp-modal-close" onClick={onClose} aria-label={t("zl4.email.close", "Close")}>
             <svg
               width="16"
               height="16"
@@ -928,7 +928,7 @@ function EmailProviderModal({
         <div className="mcp-modal-content">
           {/* Channel name */}
           <div className="settings-field">
-            <label>Channel Name</label>
+            <label>{t("zl4.email.channelName", "Channel Name")}</label>
             <input
               type="text"
               className="settings-input"
@@ -942,7 +942,7 @@ function EmailProviderModal({
           {!isLoom && (
             <>
               <div className="settings-field">
-                <label>Email Address *</label>
+                <label>{t("zl4.email.emailAddress", "Email Address *")}</label>
                 <input
                   type="email"
                   className="settings-input"
@@ -956,63 +956,60 @@ function EmailProviderModal({
               <div className="settings-field">
                 {isMicrosoftOAuth ? (
                   <>
-                    <label>Microsoft OAuth Client ID *</label>
+                    <label>{t("zl4.email.oauthClientId", "Microsoft OAuth Client ID *")}</label>
                     <input
                       type="text"
                       className="settings-input"
-                      placeholder="Microsoft Entra app client ID"
+                      placeholder={t("zl4.email.entraClientIdPlaceholder", "Microsoft Entra app client ID")}
                       value={emailOauthClientId}
                       onChange={(e) => setEmailOauthClientId(e.target.value)}
                     />
                     <p className="settings-hint">
-                      Outlook.com, Hotmail, Live, and MSN accounts need your own Microsoft Entra app
-                      registration before OAuth can work.
+                      {t("zl4.email.entraAppHint", "Outlook.com, Hotmail, Live, and MSN accounts need your own Microsoft Entra app registration before OAuth can work.")}
                     </p>
                     <details style={{ marginTop: "8px" }}>
-                      <summary>Outlook.com setup checklist</summary>
+                      <summary>{t("zl4.email.setupChecklist", "Outlook.com setup checklist")}</summary>
                       <ol className="settings-hint">
-                        <li>Create a Microsoft Entra app registration in Azure.</li>
-                        <li>Under Supported account types, allow personal Microsoft accounts.</li>
+                        <li>{t("zl4.email.checklistEntraApp", "Create a Microsoft Entra app registration in Azure.")}</li>
+                        <li>{t("zl4.email.checklistAccountTypes", "Under Supported account types, allow personal Microsoft accounts.")}</li>
                         <li>
-                          Under Authentication, add the{" "}
-                          <strong>Mobile and desktop applications</strong> platform with redirect
-                          URI <code>http://localhost</code>.
+                          {t("zl4.email.checklistAuthA", "Under Authentication, add the")}{" "}
+                          <strong>{t("zl4.email.mobileDesktop", "Mobile and desktop applications")}</strong>{" "}
+                          {t("zl4.email.checklistAuthC", "platform with redirect")} <code>http://localhost</code>.
                         </li>
                         <li>
-                          If Azure shows <strong>Allow public client flows</strong>, enable it for a
-                          native/public client PKCE app.
+                          {t("zl4.email.checklistAzureA", "If Azure shows ")}<strong>{t("zl4.email.allowPublicClientFlows", "Allow public client flows")}</strong>
+                          {t("zl4.email.checklistAzureB", ", enable it for a native/public client PKCE app.")}
                         </li>
                         <li>
-                          Under API permissions, grant delegated Microsoft Graph{" "}
+                          {t("zl4.email.checklistApiPerms", "Under API permissions, grant delegated Microsoft Graph")}{" "}
                           <code>Mail.ReadWrite</code>.
                         </li>
                         <li>
-                          Paste the Application (client) ID here, keep tenant{" "}
-                          <code>{MICROSOFT_EMAIL_DEFAULT_TENANT}</code> for personal accounts, then
-                          click <strong>Connect Microsoft Account</strong>.
+                          {t("zl4.email.checklistPasteA", "Paste the Application (client) ID here, keep tenant")}{" "}
+                          <code>{MICROSOFT_EMAIL_DEFAULT_TENANT}</code>{" "}
+                          {t("zl4.email.checklistPasteB", "for personal accounts, then click ")}<strong>{t("zl4.email.connectMsStrong", "Connect Microsoft Account")}</strong>.
                         </li>
                       </ol>
                       <p className="settings-hint">
-                        Client secret is optional. Leave it empty for a public/native desktop app
-                        that uses PKCE.
+                        {t("zl4.email.clientSecretHint", "Client secret is optional. Leave it empty for a public/native desktop app that uses PKCE.")}
                       </p>
                     </details>
                   </>
                 ) : (
                   <>
-                    <label>Password *</label>
+                    <label>{t("zl4.email.password", "Password *")}</label>
                     <input
                       type="password"
                       className="settings-input"
-                      placeholder="Your password or app password"
+                      placeholder={t("zl4.email.passwordPlaceholder", "Your password or app password")}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                     />
                     {def.appPasswordHint && <p className="settings-hint">{def.appPasswordHint}</p>}
                     {def.id === "protonmail" && (
                       <p className="settings-hint">
-                        Requires Proton Mail Bridge to be installed and running locally. Use the
-                        Bridge password shown in the Bridge app.
+                        {t("zl4.email.protonBridgeHint", "Requires Proton Mail Bridge to be installed and running locally. Use the Bridge password shown in the Bridge app.")}
                       </p>
                     )}
                   </>
@@ -1022,21 +1019,21 @@ function EmailProviderModal({
               {isMicrosoftOAuth && (
                 <>
                   <div className="settings-field">
-                    <label>Client Secret (optional)</label>
+                    <label>{t("zl4.email.clientSecretOptional", "Client Secret (optional)")}</label>
                     <input
                       type="password"
                       className="settings-input"
-                      placeholder="Microsoft client secret"
+                      placeholder={t("zl4.email.clientSecretPlaceholder", "Microsoft client secret")}
                       value={emailOauthClientSecret}
                       onChange={(e) => setEmailOauthClientSecret(e.target.value)}
                     />
                     <p className="settings-hint">
-                      Leave empty when using a public/native client registration with PKCE.
+                      {t("zl4.email.leaveEmptyPkce", "Leave empty when using a public/native client registration with PKCE.")}
                     </p>
                   </div>
 
                   <div className="settings-field">
-                    <label>Tenant</label>
+                    <label>{t("zl4.email.tenant", "Tenant")}</label>
                     <input
                       type="text"
                       className="settings-input"
@@ -1045,8 +1042,8 @@ function EmailProviderModal({
                       onChange={(e) => setEmailOauthTenant(e.target.value)}
                     />
                     <p className="settings-hint">
-                      Use <code>{MICROSOFT_EMAIL_DEFAULT_TENANT}</code> for Outlook.com, Hotmail,
-                      Live, and MSN accounts.
+                      {t("zl4.email.tenantUseA", "Use")} <code>{MICROSOFT_EMAIL_DEFAULT_TENANT}</code>
+                      {t("zl4.email.tenantUseB", "for Outlook.com, Hotmail, Live, and MSN accounts.")}
                     </p>
                   </div>
 
@@ -1064,14 +1061,13 @@ function EmailProviderModal({
                           : t("settingsx.email.connectMs", "Connect Microsoft Account")}
                     </button>
                     <p className="settings-hint">
-                      CoWork opens the Microsoft sign-in flow in your browser and stores the refresh
-                      token for Microsoft Graph mail access.
+                      {t("zl4.email.msFlowHint", "CoWork opens the Microsoft sign-in flow in your browser and stores the refresh token for Microsoft Graph mail access.")}
                     </p>
                     {oauthConnected && (
-                      <p className="settings-hint">Microsoft account authorized successfully.</p>
+                      <p className="settings-hint">{t("zl4.email.authorized", "Microsoft account authorized successfully.")}</p>
                     )}
                     {oauthError && (
-                      <p className="settings-hint warning">OAuth error: {oauthError}</p>
+                      <p className="settings-hint warning">{t("zl4.email.oauthError", "OAuth error: {error}", { error: oauthError })}</p>
                     )}
                   </div>
                 </>
@@ -1080,7 +1076,7 @@ function EmailProviderModal({
               {!isMicrosoftOAuth && (
                 <div className="email-modal-host-grid">
                   <div className="settings-field">
-                    <label>IMAP Host *</label>
+                    <label>{t("zl4.email.imapHost", "IMAP Host *")}</label>
                     <input
                       type="text"
                       className="settings-input"
@@ -1090,7 +1086,7 @@ function EmailProviderModal({
                     />
                   </div>
                   <div className="settings-field">
-                    <label>IMAP Port</label>
+                    <label>{t("zl4.email.imapPort", "IMAP Port")}</label>
                     <input
                       type="number"
                       className="settings-input"
@@ -1100,7 +1096,7 @@ function EmailProviderModal({
                     />
                   </div>
                   <div className="settings-field">
-                    <label>SMTP Host *</label>
+                    <label>{t("zl4.email.smtpHost", "SMTP Host *")}</label>
                     <input
                       type="text"
                       className="settings-input"
@@ -1110,7 +1106,7 @@ function EmailProviderModal({
                     />
                   </div>
                   <div className="settings-field">
-                    <label>SMTP Port</label>
+                    <label>{t("zl4.email.smtpPort", "SMTP Port")}</label>
                     <input
                       type="number"
                       className="settings-input"
@@ -1123,7 +1119,7 @@ function EmailProviderModal({
               )}
 
               <div className="settings-field">
-                <label>Subject Filter (optional)</label>
+                <label>{t("zl4.email.subjectFilter", "Subject Filter (optional)")}</label>
                 <input
                   type="text"
                   className="settings-input"
@@ -1132,7 +1128,7 @@ function EmailProviderModal({
                   onChange={(e) => setSubjectFilter(e.target.value)}
                 />
                 <p className="settings-hint">
-                  Only process emails containing this text in the subject
+                  {t("zl4.email.subjectFilterHint", "Only process emails containing this text in the subject")}
                 </p>
               </div>
             </>
@@ -1142,7 +1138,7 @@ function EmailProviderModal({
           {isLoom && (
             <>
               <div className="settings-field">
-                <label>LOOM Base URL *</label>
+                <label>{t("zl4.email.loomBaseUrl", "LOOM Base URL *")}</label>
                 <input
                   type="url"
                   className="settings-input"
@@ -1154,18 +1150,18 @@ function EmailProviderModal({
               </div>
 
               <div className="settings-field">
-                <label>LOOM Access Token *</label>
+                <label>{t("zl4.email.loomToken", "LOOM Access Token *")}</label>
                 <input
                   type="password"
                   className="settings-input"
-                  placeholder="Bearer access token"
+                  placeholder={t("zl4.email.loomTokenPlaceholder", "Bearer access token")}
                   value={loomAccessToken}
                   onChange={(e) => setLoomAccessToken(e.target.value)}
                 />
               </div>
 
               <div className="settings-field">
-                <label>LOOM Identity (optional)</label>
+                <label>{t("zl4.email.loomIdentity", "LOOM Identity (optional)")}</label>
                 <input
                   type="text"
                   className="settings-input"
@@ -1177,7 +1173,7 @@ function EmailProviderModal({
 
               <div className="email-modal-host-grid">
                 <div className="settings-field">
-                  <label>Mailbox Folder</label>
+                  <label>{t("zl4.email.mailboxFolder", "Mailbox Folder")}</label>
                   <input
                     type="text"
                     className="settings-input"
@@ -1187,7 +1183,7 @@ function EmailProviderModal({
                   />
                 </div>
                 <div className="settings-field">
-                  <label>Poll Interval (ms)</label>
+                  <label>{t("zl4.email.pollInterval", "Poll Interval (ms)")}</label>
                   <input
                     type="number"
                     className="settings-input"
@@ -1202,7 +1198,7 @@ function EmailProviderModal({
 
           {/* Shared optional fields */}
           <div className="settings-field">
-            <label>Display Name (optional)</label>
+            <label>{t("zl4.email.displayName", "Display Name (optional)")}</label>
             <input
               type="text"
               className="settings-input"
@@ -1210,13 +1206,13 @@ function EmailProviderModal({
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
             />
-            <p className="settings-hint">Name shown in outgoing messages</p>
+            <p className="settings-hint">{t("zl4.email.displayNameHint", "Name shown in outgoing messages")}</p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓ {testResult.message || "Channel added successfully"}</>
+                <>✓ {testResult.message || t("zl4.email.channelAdded", "Channel added successfully")}</>
               ) : (
                 <>✗ {testResult.error}</>
               )}

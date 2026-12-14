@@ -16,6 +16,7 @@ import {
   type SpreadsheetHorizontalAlignment,
 } from "../../../shared/spreadsheet-format";
 import "./spreadsheet-format-bar.css";
+import { useI18n } from "../../i18n";
 
 type SpreadsheetFormatBarProps = {
   disabled: boolean;
@@ -51,15 +52,21 @@ export function SpreadsheetFormatBar({
   backgroundColor,
   onApply,
 }: SpreadsheetFormatBarProps) {
+  const { t } = useI18n();
+  const alignLabels: Record<string, string> = {
+    left: t("zl7.sformat.alignLeft", "Align left"),
+    center: t("zl7.sformat.alignCenter", "Align center"),
+    right: t("zl7.sformat.alignRight", "Align right"),
+  };
   const knownFormat = SPREADSHEET_NUMBER_FORMATS.some((choice) => choice.numFmt === numFmt);
   return (
-    <div className="spreadsheet-format-bar" role="toolbar" aria-label="Cell formatting">
+    <div className="spreadsheet-format-bar" role="toolbar" aria-label={t("zl7.sformat.toolbarAria", "Cell formatting")}>
       <button
         type="button"
         className={`spreadsheet-format-btn${bold ? " active" : ""}`}
         aria-pressed={bold}
-        aria-label="Bold"
-        title="Bold (⌘B)"
+        aria-label={t("zl7.sformat.boldAria", "Bold")}
+        title={t("zl7.sformat.boldTitle", "Bold (⌘B)")}
         disabled={disabled}
         onClick={() => onApply({ bold: !bold })}
       >
@@ -69,8 +76,8 @@ export function SpreadsheetFormatBar({
         type="button"
         className={`spreadsheet-format-btn${italic ? " active" : ""}`}
         aria-pressed={italic}
-        aria-label="Italic"
-        title="Italic (⌘I)"
+        aria-label={t("zl7.sformat.italicAria", "Italic")}
+        title={t("zl7.sformat.italicTitle", "Italic (⌘I)")}
         disabled={disabled}
         onClick={() => onApply({ italic: !italic })}
       >
@@ -78,13 +85,13 @@ export function SpreadsheetFormatBar({
       </button>
       <label
         className="spreadsheet-format-color"
-        title="Text colour"
+        title={t("zl7.sformat.textColour", "Text colour")}
         aria-disabled={disabled || undefined}
       >
         <Type size={15} aria-hidden="true" />
         <input
           type="color"
-          aria-label="Text colour"
+          aria-label={t("zl7.sformat.textColour", "Text colour")}
           disabled={disabled}
           value={fontColor || "#111827"}
           onChange={(event) => onApply({ fontColor: event.target.value })}
@@ -92,13 +99,13 @@ export function SpreadsheetFormatBar({
       </label>
       <label
         className="spreadsheet-format-color"
-        title="Fill colour"
+        title={t("zl7.sformat.fillColour", "Fill colour")}
         aria-disabled={disabled || undefined}
       >
         <PaintBucket size={15} aria-hidden="true" />
         <input
           type="color"
-          aria-label="Fill colour"
+          aria-label={t("zl7.sformat.fillColour", "Fill colour")}
           disabled={disabled}
           value={backgroundColor || "#ffffff"}
           onChange={(event) => onApply({ backgroundColor: event.target.value })}
@@ -111,8 +118,8 @@ export function SpreadsheetFormatBar({
           type="button"
           className={`spreadsheet-format-btn${alignment === value ? " active" : ""}`}
           aria-pressed={alignment === value}
-          aria-label={label}
-          title={label}
+          aria-label={alignLabels[value] ?? label}
+          title={alignLabels[value] ?? label}
           disabled={disabled}
           onClick={() => onApply({ horizontalAlignment: alignment === value ? null : value })}
         >
@@ -122,7 +129,7 @@ export function SpreadsheetFormatBar({
       <span className="spreadsheet-format-divider" aria-hidden="true" />
       <select
         className="spreadsheet-format-number"
-        aria-label="Number format"
+        aria-label={t("zl7.sformat.numFormatAria", "Number format")}
         disabled={disabled}
         value={knownFormat ? numFmt : numFmt ? "custom" : GENERAL_NUMBER_FORMAT}
         onChange={(event) => {
@@ -134,13 +141,15 @@ export function SpreadsheetFormatBar({
             {choice.label}
           </option>
         ))}
-        {!knownFormat && numFmt && <option value="custom">Custom ({numFmt})</option>}
+        {!knownFormat && numFmt && (
+          <option value="custom">{t("zl7.sformat.custom", "Custom ({numFmt})", { numFmt })}</option>
+        )}
       </select>
       <button
         type="button"
         className="spreadsheet-format-btn"
-        aria-label="Clear formatting"
-        title="Clear formatting"
+        aria-label={t("zl7.sformat.clear", "Clear formatting")}
+        title={t("zl7.sformat.clear", "Clear formatting")}
         disabled={disabled}
         onClick={() => onApply(CLEAR_SPREADSHEET_FORMAT)}
       >

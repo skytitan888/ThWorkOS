@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Hand, Maximize2, Minus, Monitor, X } from "lucide-react";
+import { useI18n } from "../i18n";
 import type { ComputerViewFrame, ComputerViewState } from "../../shared/computer-view";
 import { useComputerView } from "../hooks/useComputerView";
 import { usePageVisible } from "../hooks/usePageVisible";
@@ -86,18 +87,19 @@ export function ComputerUseLiveCardView({
   onTakeOver,
   onHandBack,
 }: ComputerUseLiveCardViewProps) {
+  const { t } = useI18n();
   const held = state.status === "held";
   const waiting = state.status === "waiting";
   const request = !held ? state.takeoverRequest : undefined;
   const frame = state.frame;
-  const where = frame?.label || "this computer";
+  const where = frame?.label || t("zl8.culive.thisComputer", "this computer");
   const tone = held || request ? "attention" : waiting ? "waiting" : live ? "live" : "quiet";
   const status = held
-    ? "You have control"
+    ? t("zl8.culive.youControl", "You have control")
     : request
-      ? `${agentName} needs you`
+      ? t("zl8.culive.needsYou", "{agent} needs you", { agent: agentName })
       : waiting
-        ? "Waiting for this computer"
+        ? t("zl8.culive.waiting", "Waiting for this computer")
         : where;
   const dot = <span className={`computer-use-live-dot is-${tone}`} aria-hidden="true" />;
   const control = held ? (
@@ -107,7 +109,7 @@ export function ComputerUseLiveCardView({
       onClick={onHandBack}
       disabled={busy}
     >
-      Hand back
+      {t("zl8.culive.handBack", "Hand back")}
     </button>
   ) : (
     <button
@@ -115,8 +117,10 @@ export function ComputerUseLiveCardView({
       className={`computer-use-live-icon-button${request ? " is-primary" : ""}`}
       onClick={onTakeOver}
       disabled={busy || waiting}
-      title={`Take over: ${agentName} stops using this computer until you hand it back`}
-      aria-label="Take over"
+      title={t("zl8.culive.takeOverTitle", "Take over: {agent} stops using this computer until you hand it back", {
+        agent: agentName,
+      })}
+      aria-label={t("zl8.culive.takeOver", "Take over")}
     >
       <Hand size={13} />
     </button>
@@ -128,7 +132,7 @@ export function ComputerUseLiveCardView({
         type="button"
         className="computer-use-live-trigger"
         onClick={() => onCollapse(false)}
-        title={`Show what ${agentName} is doing`}
+        title={t("zl8.culive.showTitle", "Show what {agent} is doing", { agent: agentName })}
       >
         {dot}
         <Monitor size={12} aria-hidden="true" />
@@ -142,7 +146,9 @@ export function ComputerUseLiveCardView({
       className={["computer-use-live", held && "is-held", frame && behind.length > 0 && "has-stack"]
         .filter(Boolean)
         .join(" ")}
-      aria-label={`What ${agentName} is doing on this computer`}
+      aria-label={t("zl8.culive.aria", "What {agent} is doing on this computer", {
+        agent: agentName,
+      })}
     >
       <div className="computer-use-live-bar">
         {dot}
@@ -156,8 +162,8 @@ export function ComputerUseLiveCardView({
               type="button"
               className="computer-use-live-icon-button"
               onClick={() => onEnlarge(true)}
-              title="Make larger"
-              aria-label="Make larger"
+              title={t("zl8.culive.makeLarger", "Make larger")}
+              aria-label={t("zl8.culive.makeLargerAria", "Make larger")}
             >
               <Maximize2 size={13} />
             </button>
@@ -166,8 +172,8 @@ export function ComputerUseLiveCardView({
             type="button"
             className="computer-use-live-icon-button"
             onClick={() => onCollapse(true)}
-            title="Minimize"
-            aria-label="Minimize"
+            title={t("zl8.culive.minimize", "Minimize")}
+            aria-label={t("zl8.culive.minimizeAria", "Minimize")}
           >
             <Minus size={13} />
           </button>
@@ -188,9 +194,12 @@ export function ComputerUseLiveCardView({
             type="button"
             className="computer-use-live-screen"
             onClick={() => onEnlarge(true)}
-            title="Make larger"
+            title={t("zl8.culive.makeLarger", "Make larger")}
           >
-            <img src={frame.dataUrl} alt={`Live view of ${where}`} />
+            <img
+              src={frame.dataUrl}
+              alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
+            />
           </button>
         </div>
       ) : null}
@@ -204,7 +213,7 @@ export function ComputerUseLiveCardView({
         ? createPortal(
             <ModalDialog
               className="computer-use-live-overlay"
-              aria-label={`Live view of ${where}`}
+              aria-label={t("zl8.culive.liveViewAria", "Live view of {where}", { where })}
               onClose={() => onEnlarge(false)}
               onClick={(event) => {
                 if (event.target === event.currentTarget) onEnlarge(false);
@@ -222,8 +231,8 @@ export function ComputerUseLiveCardView({
                       type="button"
                       className="computer-use-live-icon-button"
                       onClick={() => onEnlarge(false)}
-                      title="Close"
-                      aria-label="Close"
+                      title={t("zl8.culive.close", "Close")}
+                      aria-label={t("zl8.culive.closeAria", "Close")}
                     >
                       <X size={14} />
                     </button>
@@ -232,7 +241,7 @@ export function ComputerUseLiveCardView({
                 <img
                   className="computer-use-live-overlay-image"
                   src={frame.dataUrl}
-                  alt={`Live view of ${where}`}
+                  alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
                 />
               </div>
             </ModalDialog>,

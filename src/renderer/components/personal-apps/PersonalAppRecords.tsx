@@ -27,10 +27,11 @@ import { AppError, AppRecordForm, useAppOperation } from "./PersonalAppForms";
 import { PersonalAppCollectionContext } from "./PersonalAppRelations";
 import { PersonalAppBoard, PersonalAppCalendar, PersonalAppChart } from "./PersonalAppLayouts";
 import { PersonalAppAttachments, type AttachmentAPI } from "./PersonalAppAttachments";
+import { tr, useI18n } from "../../i18n";
 
 function formatValue(value: PersonalAppValue | undefined, field?: PersonalAppField): string {
   if (value == null || value === "") return "—";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (typeof value === "boolean") return value ? tr("zl6.paRecords.yes", "Yes") : tr("zl6.paRecords.no", "No");
   if (typeof value === "number") {
     if (field?.type === "currency" && field.currency) {
       return value.toLocaleString(undefined, { style: "currency", currency: field.currency });
@@ -51,6 +52,7 @@ function RecordActions({
   app: InstalledPersonalApp;
   gmailApi?: PersonalAppGmailAPI;
 }) {
+  const { t } = useI18n();
   const actions = app.definition.actions.filter((action) => action.type !== "reminder");
   const [gmailAction, setGmailAction] = useState<PersonalAppGmailDraftAction | null>(null);
   const [text, setText] = useState<string | null>(null);
@@ -91,7 +93,7 @@ function RecordActions({
       {text !== null && (
         <div className="pa-box pa-stack">
           <label className="pa-label">
-            Local draft
+            {t("zl6.paRecords.localDraft", "Local draft")}
             <textarea
               rows={5}
               value={text}
@@ -112,9 +114,9 @@ function RecordActions({
               }
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? "Copied" : "Copy draft"}
+              {copied ? t("zl6.paRecords.copied", "Copied") : t("zl6.paRecords.copyDraft", "Copy draft")}
             </button>
-            <button onClick={() => setText(null)}>Close draft</button>
+            <button onClick={() => setText(null)}>{t("zl6.paRecords.closeDraft", "Close draft")}</button>
           </div>
           <AppError>{error}</AppError>
         </div>
@@ -139,6 +141,7 @@ function LinkedRecords({
   rowId: string;
   onOpen: (rowId: string) => void;
 }) {
+  const { t } = useI18n();
   const [results, setResults] = useState<PersonalAppLinkedRecord[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -157,8 +160,8 @@ function LinkedRecords({
   }, [api, workspaceId, appId, rowId]);
   if (!results.length && !error) return null;
   return (
-    <section className="pa-box pa-stack" aria-label="Linked records">
-      <h3>Linked records</h3>
+    <section className="pa-box pa-stack" aria-label={t("zl6.paRecords.linkedRecordsAria", "Linked records")}>
+      <h3>{t("zl6.paRecords.linkedRecords", "Linked records")}</h3>
       <AppError>{error}</AppError>
       <ul className="pa-stack">
         {results.map((item) => (
@@ -171,7 +174,7 @@ function LinkedRecords({
         ))}
       </ul>
       {results.length === 100 && (
-        <p>Showing up to 100 links. Search the related collection for more.</p>
+        <p>{t("zl6.paRecords.showingLinks", "Showing up to 100 links. Search the related collection for more.")}</p>
       )}
     </section>
   );
@@ -228,7 +231,7 @@ export function PersonalAppRecords(props: PersonalAppRecordsProps) {
       active = false;
     };
   }, [getRow, workspaceId, appId, initialRowId]);
-  if (loadingRecord) return <p role="status">Opening record…</p>;
+  if (loadingRecord) return <p role="status">{tr("zl6.paRecords.openingRecord", "Opening record…")}</p>;
   const scopeId = collectionId === PRIMARY_PERSONAL_APP_COLLECTION ? undefined : collectionId;
   const viewApp = scopeId
     ? { ...app, definition: { ...definition, ...active, name: definition.name } }
@@ -429,8 +432,8 @@ function CollectionRecords({
           setDetail(saved);
           setNotice(
             saved.alreadyImported
-              ? "This source was already imported. Opened the existing record."
-              : "Record saved.",
+              ? tr("zl6.paRecords.alreadyImported", "This source was already imported. Opened the existing record.")
+              : tr("zl6.paRecords.recordSaved", "Record saved."),
           );
         }}
       />
@@ -448,7 +451,7 @@ function CollectionRecords({
           setDetail(saved);
           setRefreshingSource(false);
           setReload((count) => count + 1);
-          setNotice("Record refreshed from source.");
+          setNotice(tr("zl6.paRecords.recordRefreshed", "Record refreshed from source."));
         }}
       />
     );
@@ -464,30 +467,30 @@ function CollectionRecords({
               setReload((count) => count + 1);
             }}
           >
-            Back to records
+            {tr("zl6.paRecords.backToRecords", "Back to records")}
           </button>
           {notice && <p role="status">{notice}</p>}
         </div>
         <div className="pa-box pa-stack">
           <div className="pa-heading">
-            <h3>Record details</h3>
+            <h3>{tr("zl6.paRecords.recordDetails", "Record details")}</h3>
             <div className="pa-actions">
               {!preview && sourceRefreshApi && (detail.hasSource || detail.sourceName) && (
                 <button disabled={busy} onClick={() => setRefreshingSource(true)}>
-                  Refresh from source
+                  {tr("zl6.paRecords.refreshSource", "Refresh from source")}
                 </button>
               )}
               <button disabled={busy} onClick={() => setEdit(detail)}>
                 <Pencil size={14} />
-                Edit
+                {tr("zl6.paRecords.edit", "Edit")}
               </button>
               <button disabled={busy} onClick={() => setDeleting(detail)}>
                 <Trash2 size={14} />
-                Delete
+                {tr("zl6.paRecords.delete", "Delete")}
               </button>
             </div>
           </div>
-          {detail.sourceName && <p>Source file · {detail.sourceName}</p>}
+          {detail.sourceName && <p>{tr("zl6.paRecords.sourceFile", "Source file · {name}", { name: detail.sourceName })}</p>}
           <dl className="pa-record-detail">
             {definition.fields.map((field) => (
               <div key={field.id}>
@@ -500,7 +503,7 @@ function CollectionRecords({
                       className="pa-quiet"
                       onClick={() => onOpenLink(String(detail.values[field.id]))}
                     >
-                      {detail.relationLabels?.[field.id] ?? "Open linked record"}
+                      {detail.relationLabels?.[field.id] ?? tr("zl6.paRecords.openLinked", "Open linked record")}
                     </button>
                   ) : (
                     (detail.relationLabels?.[field.id] ??
@@ -545,9 +548,9 @@ function CollectionRecords({
         <AppError>{error}</AppError>
         {deleting && (
           <ConfirmDialog
-            title="Delete this record?"
-            message="This removes the record from this app."
-            confirmLabel="Delete record"
+            title={tr("zl6.paRecords.deleteTitle", "Delete this record?")}
+            message={tr("zl6.paRecords.deleteMsg", "This removes the record from this app.")}
+            confirmLabel={tr("zl6.paRecords.deleteConfirm", "Delete record")}
             danger
             onCancel={() => setDeleting(null)}
             onConfirm={() => {
@@ -573,7 +576,7 @@ function CollectionRecords({
     <section className="pa-stack">
       <div className="pa-heading">
         <label className="pa-view">
-          <span className="pa-sr">View</span>
+          <span className="pa-sr">{tr("zl6.paRecords.view", "View")}</span>
           <select
             value={view.id}
             onChange={(event) => {
@@ -593,10 +596,10 @@ function CollectionRecords({
           <label className="pa-search">
             <Search size={15} />
             <input
-              aria-label="Search records"
+              aria-label={tr("zl6.paRecords.searchAria", "Search records")}
               type="search"
               value={search}
-              placeholder="Search records"
+              placeholder={tr("zl6.paRecords.searchPlaceholder", "Search records")}
               onChange={(event) => {
                 setSearch(event.target.value);
                 setPage(0);
@@ -606,7 +609,7 @@ function CollectionRecords({
           {!preview && folderApi && (
             <button disabled={busy} onClick={() => void chooseFolder()}>
               <FolderOpen size={15} />
-              Import folder
+              {tr("zl6.paRecords.importFolder", "Import folder")}
             </button>
           )}
           <button
@@ -618,17 +621,17 @@ function CollectionRecords({
             }}
           >
             <Plus size={16} />
-            Add record
+            {tr("zl6.paRecords.addRecord", "Add record")}
           </button>
         </div>
       </div>
       <div className="pa-heading">
         <div className="pa-stats">
           <strong>{result ? total.toLocaleString() : "…"}</strong>{" "}
-          {total === 1 ? "record" : "records"}
+          {total === 1 ? tr("zl6.paRecords.recordOne", "record") : tr("zl6.paRecords.recordMany", "records")}
           {sum !== null && (
             <span className="pa-total">
-              {summaryField?.label} total <b>{formatValue(sum, summaryField)}</b>
+              {summaryField?.label} {tr("zl6.paRecords.total", "total")} <b>{formatValue(sum, summaryField)}</b>
             </span>
           )}
         </div>
@@ -637,7 +640,7 @@ function CollectionRecords({
       {loadError ? (
         <>
           <AppError>{loadError}</AppError>
-          <button onClick={() => setReload((count) => count + 1)}>Retry</button>
+          <button onClick={() => setReload((count) => count + 1)}>{tr("zl6.paRecords.retry", "Retry")}</button>
         </>
       ) : calendar && layoutField ? (
         <PersonalAppCalendar
@@ -665,7 +668,7 @@ function CollectionRecords({
           }}
         />
       ) : !result ? (
-        <p role="status">Loading records…</p>
+        <p role="status">{tr("zl6.paRecords.loadingRecords", "Loading records…")}</p>
       ) : chartLayout && layoutField ? (
         <PersonalAppChart
           points={result.chart ?? []}
@@ -719,12 +722,12 @@ function CollectionRecords({
                 <tr>
                   <td className="pa-table-empty" colSpan={fields.length + 1}>
                     <h3>
-                      {result.totalUnfiltered ? "No matching records" : "Add your first record"}
+                      {result.totalUnfiltered ? tr("zl6.paRecords.noMatching", "No matching records") : tr("zl6.paRecords.addFirst", "Add your first record")}
                     </h3>
                     <p>
                       {result.totalUnfiltered
-                        ? "Try another view or search."
-                        : "Use Add record to enter details or fill them from a source."}
+                        ? tr("zl6.paRecords.tryAnother", "Try another view or search.")
+                        : tr("zl6.paRecords.useAddRecord", "Use Add record to enter details or fill them from a source.")}
                     </p>
                   </td>
                 </tr>
@@ -746,7 +749,7 @@ function CollectionRecords({
                         setNotice("");
                       }}
                     >
-                      Open
+                      {tr("zl6.paRecords.open", "Open")}
                     </button>
                   </td>
                 </tr>
@@ -758,13 +761,13 @@ function CollectionRecords({
       {!chartLayout && lastPage > 0 && (
         <div className="pa-actions">
           <button disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>
-            Previous
+            {tr("zl6.paRecords.previous", "Previous")}
           </button>
           <span>
-            Page {visiblePage + 1} of {lastPage + 1}
+            {tr("zl6.paRecords.pageOf", "Page {current} of {total}", { current: visiblePage + 1, total: lastPage + 1 })}
           </span>
           <button disabled={visiblePage >= lastPage} onClick={() => setPage(visiblePage + 1)}>
-            Next
+            {tr("zl6.paRecords.next", "Next")}
           </button>
         </div>
       )}

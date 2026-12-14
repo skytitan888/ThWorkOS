@@ -1,5 +1,6 @@
 import { Code2, ExternalLink, FileDiff } from "lucide-react";
 import type { FileInfo } from "../../utils/task-event-derived";
+import { useI18n } from "../../i18n";
 
 /** The page to preview: the latest written index.html, else any HTML file. */
 export function pickBuildPreviewPath(
@@ -24,10 +25,11 @@ export function pickBuildPreviewPath(
 
 /** Marks a run in the status strip as a build. */
 export function BuildStripBadge() {
+  const { t } = useI18n();
   return (
     <span className="build-strip-badge">
       <Code2 size={12} aria-hidden="true" />
-      build
+      {t("zl8.buildtaskbar.badge", "build")}
     </span>
   );
 }
@@ -40,31 +42,33 @@ export function BuildPreviewButton({
   path: string;
   onOpen: (path: string) => void;
 }) {
+  const { t } = useI18n();
   const name = path.split(/[\\/]/).pop() || path;
   return (
     <button
       type="button"
       className="build-strip-preview"
       onClick={() => onOpen(path)}
-      title={`Preview ${name}`}
+      title={t("zl8.buildtaskbar.previewTitle", "Preview {name}", { name })}
     >
       <ExternalLink size={12} aria-hidden="true" />
-      Preview
+      {t("zl8.buildtaskbar.preview", "Preview")}
     </button>
   );
 }
 
 /** Opens the build's Changes pane. */
 export function BuildChangesButton({ count, onOpen }: { count: number; onOpen: () => void }) {
+  const { t } = useI18n();
   return (
     <button
       type="button"
       className="build-strip-preview"
       onClick={onOpen}
-      title="Review the files this build changed"
+      title={t("zl8.buildtaskbar.changesTitle", "Review the files this build changed")}
     >
       <FileDiff size={12} aria-hidden="true" />
-      Changes
+      {t("zl8.buildtaskbar.changes", "Changes")}
       <span className="build-strip-count">{count}</span>
     </button>
   );

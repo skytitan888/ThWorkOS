@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import "./image-lightbox.css";
+import { useI18n } from "../i18n";
 import { ImagePinLayer } from "./ImageComments/ImagePinLayer";
 import { ImageCommentsPanel } from "./ImageComments/ImageCommentsPanel";
 import { useImageVersions } from "./ImageComments/useImageVersions";
@@ -106,6 +107,7 @@ export function ImageLightbox({
   onOpenExternal,
   comments,
 }: ImageLightboxProps) {
+  const { t } = useI18n();
   const [commentMode, setCommentMode] = useState(false);
   const [pins, setPins] = useState<ImagePin[]>([]);
   const [activePinId, setActivePinId] = useState<string | null>(null);
@@ -215,7 +217,7 @@ export function ImageLightbox({
     if (usable.length === 0) return;
     const family = imageVersionOf(fileNameOf(currentImagePath));
     if (!family) {
-      setCommentStatus("This kind of image can't be edited here.");
+      setCommentStatus(t("zl5.lightbox.cantEdit", "This kind of image can't be edited here."));
       return;
     }
     setSendingComments(true);
@@ -243,10 +245,10 @@ export function ImageLightbox({
       await window.electronAPI.sendMessage(comments.taskId, request);
       setPins([]);
       setActivePinId(null);
-      setCommentStatus("Asked for the change. The new version shows here when it's saved.");
+      setCommentStatus(t("zl5.lightbox.askedForChange", "Asked for the change. The new version shows here when it's saved."));
       imageVersions.watchForNewVersion();
     } catch {
-      setCommentStatus("Couldn't send your comments. Try again.");
+      setCommentStatus(t("zl5.lightbox.couldntSend", "Couldn't send your comments. Try again."));
     } finally {
       setSendingComments(false);
     }
@@ -425,8 +427,8 @@ export function ImageLightbox({
               className={`image-lightbox-btn${commentMode ? " active" : ""}`}
               onClick={toggleCommentMode}
               aria-pressed={commentMode}
-              title={commentMode ? "Hide comments" : "Comment on this image"}
-              aria-label="Comment on this image"
+              title={commentMode ? t("zl5.lightbox.hideComments", "Hide comments") : t("zl5.lightbox.commentOnImage", "Comment on this image")}
+              aria-label={t("zl5.lightbox.commentOnImage", "Comment on this image")}
             >
               <MessageSquarePlus size={16} />
             </button>
@@ -436,8 +438,8 @@ export function ImageLightbox({
               type="button"
               className="image-lightbox-btn"
               onClick={handleCopyImage}
-              title={copied ? "Copied" : "Copy image"}
-              aria-label="Copy image"
+              title={copied ? t("zl5.lightbox.copied", "Copied") : t("zl5.lightbox.copyImage", "Copy image")}
+              aria-label={t("zl5.lightbox.copyImage", "Copy image")}
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
             </button>
@@ -447,8 +449,8 @@ export function ImageLightbox({
               className="image-lightbox-btn"
               href={displaySrc}
               download={shownVersion?.name || fileName || "image.png"}
-              title="Download"
-              aria-label={`Download ${label}`}
+              title={t("zl5.lightbox.download", "Download")}
+              aria-label={t("zl5.lightbox.downloadLabel", "Download {label}", { label })}
             >
               <Download size={16} />
             </a>
@@ -458,8 +460,8 @@ export function ImageLightbox({
               type="button"
               className="image-lightbox-btn"
               onClick={onShowInFinder}
-              title="Show in Finder"
-              aria-label="Show in Finder"
+              title={t("zl5.lightbox.showInFinder", "Show in Finder")}
+              aria-label={t("zl5.lightbox.showInFinder", "Show in Finder")}
             >
               <FolderOpen size={16} />
             </button>
@@ -469,8 +471,8 @@ export function ImageLightbox({
               type="button"
               className="image-lightbox-btn"
               onClick={onOpenExternal}
-              title="Open in default app"
-              aria-label="Open in default app"
+              title={t("zl5.lightbox.openInDefaultApp", "Open in default app")}
+              aria-label={t("zl5.lightbox.openInDefaultApp", "Open in default app")}
             >
               <ExternalLink size={16} />
             </button>
@@ -480,8 +482,8 @@ export function ImageLightbox({
             type="button"
             className="image-lightbox-btn"
             onClick={onClose}
-            title="Close (Esc)"
-            aria-label="Close image viewer"
+            title={t("zl5.lightbox.close", "Close (Esc)")}
+            aria-label={t("zl5.lightbox.closeViewer", "Close image viewer")}
           >
             <X size={18} />
           </button>
@@ -513,7 +515,7 @@ export function ImageLightbox({
             onPointerCancel={endDrag}
           />
         ) : (
-          <div className="image-lightbox-spinner" aria-label="Loading image" />
+          <div className="image-lightbox-spinner" aria-label={t("zl5.lightbox.loadingImage", "Loading image")} />
         )}
         {comments && commentMode && displaySrc && imageBox && (
           <ImagePinLayer
@@ -556,8 +558,8 @@ export function ImageLightbox({
             className="image-lightbox-btn"
             onClick={() => zoomTo(scale / ZOOM_STEP)}
             disabled={scale <= MIN_SCALE}
-            title="Zoom out (-)"
-            aria-label="Zoom out"
+            title={t("zl5.lightbox.zoomOut", "Zoom out (-)")}
+            aria-label={t("zl5.lightbox.zoomOutLabel", "Zoom out")}
           >
             <Minus size={15} />
           </button>
@@ -565,8 +567,8 @@ export function ImageLightbox({
             type="button"
             className="image-lightbox-zoom-label"
             onClick={resetView}
-            title="Fit to screen (0)"
-            aria-label="Fit to screen"
+            title={t("zl5.lightbox.fitToScreen", "Fit to screen (0)")}
+            aria-label={t("zl5.lightbox.fitToScreenLabel", "Fit to screen")}
           >
             {zoomPercent}%
           </button>
@@ -575,8 +577,8 @@ export function ImageLightbox({
             className="image-lightbox-btn"
             onClick={() => zoomTo(scale * ZOOM_STEP)}
             disabled={scale >= MAX_SCALE}
-            title="Zoom in (+)"
-            aria-label="Zoom in"
+            title={t("zl5.lightbox.zoomIn", "Zoom in (+)")}
+            aria-label={t("zl5.lightbox.zoomInLabel", "Zoom in")}
           >
             <Plus size={15} />
           </button>
@@ -588,8 +590,8 @@ export function ImageLightbox({
               const actual = actualSizeScale();
               if (actual > 1.05) zoomTo(actual);
             }}
-            title="Actual size"
-            aria-label="Actual size"
+            title={t("zl5.lightbox.actualSize", "Actual size")}
+            aria-label={t("zl5.lightbox.actualSize", "Actual size")}
           >
             <ScanSearch size={15} />
           </button>

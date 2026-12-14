@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "../i18n";
 import { buildElementContextLines, type PickedWebElement } from "../../shared/web-element-picker";
 
 interface WebElementEditPanelProps {
@@ -25,6 +26,7 @@ export function WebElementEditPanel({
   onPickAgain,
   onCancel,
 }: WebElementEditPanelProps) {
+  const { t } = useI18n();
   const [request, setRequest] = useState("");
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {
@@ -36,22 +38,26 @@ export function WebElementEditPanel({
   const label = element.text ? `“${element.text.slice(0, 80)}”` : element.selector;
 
   return (
-    <div className="web-element-edit-panel" role="dialog" aria-label="Change this element">
+    <div
+      className="web-element-edit-panel"
+      role="dialog"
+      aria-label={t("zl8.webelementedit.aria", "Change this element")}
+    >
       <div className="web-element-edit-target">
         <code className="web-element-edit-tag">{`<${element.tag}>`}</code>
         <span className="web-element-edit-label" title={element.selector}>
           {label}
         </span>
         <button type="button" className="web-element-edit-link" onClick={onPickAgain}>
-          Pick another
+          {t("zl8.webelementedit.pickAnother", "Pick another")}
         </button>
       </div>
       <textarea
         ref={inputRef}
         className="web-element-edit-input"
         value={request}
-        placeholder="What should change here?"
-        aria-label="What should change here?"
+        placeholder={t("zl8.webelementedit.placeholder", "What should change here?")}
+        aria-label={t("zl8.webelementedit.ariaPlaceholder", "What should change here?")}
         rows={2}
         onChange={(event) => setRequest(event.target.value)}
         onKeyDown={(event) => {
@@ -65,7 +71,7 @@ export function WebElementEditPanel({
         }}
       />
       <details className="web-element-edit-context">
-        <summary>Sent with your request</summary>
+        <summary>{t("zl8.webelementedit.sentWith", "Sent with your request")}</summary>
         <pre>{buildElementContextLines(fileName, element, builtPageNote).join("\n")}</pre>
       </details>
       {error && (
@@ -75,7 +81,7 @@ export function WebElementEditPanel({
       )}
       <div className="web-element-edit-actions">
         <button type="button" className="web-element-edit-cancel" onClick={onCancel}>
-          Cancel
+          {t("zl8.webelementedit.cancel", "Cancel")}
         </button>
         <button
           type="button"
@@ -83,7 +89,7 @@ export function WebElementEditPanel({
           disabled={!canSend}
           onClick={() => onSend(request)}
         >
-          {sending ? "Sending…" : "Send"}
+          {sending ? t("zl8.webelementedit.sending", "Sending…") : t("zl8.webelementedit.send", "Send")}
         </button>
       </div>
     </div>

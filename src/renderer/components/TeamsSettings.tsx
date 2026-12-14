@@ -162,7 +162,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
   const handleRemoveChannel = async () => {
     if (!channel) return;
 
-    if (!confirm("Are you sure you want to remove the Microsoft Teams channel?")) {
+    if (!confirm(t("zl9.teams.removeConfirm", "Are you sure you want to remove the Microsoft Teams channel?"))) {
       return;
     }
 
@@ -260,7 +260,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
             <input
               type="text"
               className="settings-input"
-              placeholder="My ThWork Bot"
+              placeholder={t("zl9.teams.phBotName", "My ThWork Bot")}
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
@@ -285,7 +285,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
             <input
               type="password"
               className="settings-input"
-              placeholder="Client Secret"
+              placeholder={t("zl9.teams.phClientSecret", "Client Secret")}
               value={appPassword}
               onChange={(e) => setAppPassword(e.target.value)}
             />
@@ -299,7 +299,7 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
             <input
               type="text"
               className="settings-input"
-              placeholder="Leave empty for multi-tenant"
+              placeholder={t("zl9.teams.phTenantEmpty", "Leave empty for multi-tenant")}
               value={tenantId}
               onChange={(e) => setTenantId(e.target.value)}
             />
@@ -361,41 +361,41 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
         </div>
 
         <div className="settings-section">
-          <h4>Setup Instructions</h4>
+          <h4>{t("zl9.teams.setupTitle", "Setup Instructions")}</h4>
           <ol className="setup-instructions">
             <li>
-              Go to{" "}
+              {t("zl9.teams.goTo", "Go to")}{" "}
               <a
                 href="https://portal.azure.com/#create/Microsoft.AzureBot"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Azure Portal - Create Bot
+                {t("zl9.teams.azureLink", "Azure Portal - Create Bot")}
               </a>
             </li>
-            <li>Create a new Azure Bot resource with Multi-tenant or Single-tenant type</li>
+            <li>{t("zl9.teams.stepBotResource", "Create a new Azure Bot resource with Multi-tenant or Single-tenant type")}</li>
             <li>
-              In the Bot resource, go to <strong>Configuration</strong> to find the Microsoft App ID
+              {t("zl9.teams.stepConfA", "In the Bot resource, go to")} <strong>{t("zl9.teams.confBold", "Configuration")}</strong> {t("zl9.teams.stepConfB", "to find the Microsoft App ID")}
             </li>
             <li>
-              Click "Manage Password" to go to App Registration, then create a new client secret
+              {t('zl9.teams.stepPwd', 'Click "Manage Password" to go to App Registration, then create a new client secret')}
             </li>
             <li>
-              In <strong>Channels</strong>, add Microsoft Teams as a channel
+              {t("zl9.teams.stepChA", "In")} <strong>{t("zl9.teams.channelsBold", "Channels")}</strong>{t("zl9.teams.stepChB", ", add Microsoft Teams as a channel")}
             </li>
             <li>
-              Set up ngrok or a tunnel to expose your local webhook:
+              {t("zl9.teams.stepNgrokIntro", "Set up ngrok or a tunnel to expose your local webhook:")}
               <ul>
                 <li>
                   <code>ngrok http 3978</code>
                 </li>
                 <li>
-                  Set messaging endpoint to: <code>https://your-ngrok-url/api/messages</code>
+                  {t("zl9.teams.stepEp", "Set messaging endpoint to:")} <code>https://your-ngrok-url/api/messages</code>
                 </li>
               </ul>
             </li>
             <li>
-              In Azure Bot &gt; Configuration, set the Messaging endpoint to your public URL +{" "}
+              {t("zl9.teams.stepMsgEp", "In Azure Bot &gt; Configuration, set the Messaging endpoint to your public URL +")}{" "}
               <code>/api/messages</code>
             </li>
           </ol>
@@ -408,13 +408,13 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
           </p>
           <ul className="permissions-list">
             <li>
-              <code>User.Read</code> - Read user profile
+              <code>User.Read</code> {t("zl9.teams.permUserRead", "- Read user profile")}
             </li>
             <li>
-              <code>ChannelMessage.Send</code> - Send messages in channels
+              <code>ChannelMessage.Send</code> {t("zl9.teams.permSend", "- Send messages in channels")}
             </li>
             <li>
-              <code>Chat.ReadWrite</code> - Read and write chats
+              <code>Chat.ReadWrite</code> {t("zl9.teams.permChats", "- Read and write chats")}
             </li>
           </ul>
         </div>
@@ -580,28 +580,28 @@ export function TeamsSettings({ onStatusChange }: TeamsSettingsProps) {
             {t("settingsx.teams.usageHint", "Direct message the bot or mention it (@BotName) in a Teams channel to start a task.")}
           </p>
           <div className="command-item">
-            <code>/start</code> - Start the bot and get help
+            <code>/start</code> {t("zl9.teams.cmdStart", "- Start the bot and get help")}
           </div>
           <div className="command-item">
-            <code>/help</code> - Show available commands
+            <code>/help</code> {t("zl9.teams.cmdHelp", "- Show available commands")}
           </div>
           <div className="command-item">
-            <code>/workspaces</code> - List available workspaces
+            <code>/workspaces</code> {t("zl9.teams.cmdWorkspaces", "- List available workspaces")}
           </div>
           <div className="command-item">
-            <code>/workspace</code> - Select or show current workspace
+            <code>/workspace</code> {t("zl9.teams.cmdWorkspace", "- Select or show current workspace")}
           </div>
           <div className="command-item">
-            <code>/newtask</code> - Start a fresh task/conversation
+            <code>/newtask</code> {t("zl9.teams.cmdNewTask", "- Start a fresh task/conversation")}
           </div>
           <div className="command-item">
-            <code>/status</code> - Check bot status
+            <code>/status</code> {t("zl9.teams.cmdStatus", "- Check bot status")}
           </div>
           <div className="command-item">
-            <code>/cancel</code> - Cancel current task
+            <code>/cancel</code> {t("zl9.teams.cmdCancel", "- Cancel current task")}
           </div>
           <div className="command-item">
-            <code>/pair</code> - Pair with a pairing code
+            <code>/pair</code> {t("zl9.teams.cmdPair", "- Pair with a pairing code")}
           </div>
         </div>
       </div>

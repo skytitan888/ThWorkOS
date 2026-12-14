@@ -452,8 +452,8 @@ interface ModelOption {
 }
 
 const OPENROUTER_PARETO_CODE_MODEL = "openrouter/pareto-code";
-const OPENROUTER_PARETO_SCORE_ERROR =
-  "Pareto minimum coding score must be a decimal number from 0 to 1.";
+const getOpenRouterParetoScoreError = () =>
+  tr("zl1.settings.paretoScoreError", "Pareto minimum coding score must be a decimal number from 0 to 1.");
 
 function isOpenRouterParetoCodeModel(model: string): boolean {
   return model.trim().toLowerCase().split(":")[0] === OPENROUTER_PARETO_CODE_MODEL;
@@ -479,67 +479,87 @@ const AZURE_REASONING_EFFORT_OPTIONS: Array<{
   value: AzureReasoningEffort;
   label: string;
   description: string;
+  i18nKey: string;
 }> = [
-  { value: "none", label: "None (GPT-6)", description: "GPT-6 without reasoning tokens." },
+  { value: "none", label: "None (GPT-6)", description: "GPT-6 without reasoning tokens.", i18nKey: "zl1.settings.azEffortNone" },
   {
     value: "low",
     label: "Low",
     description: "Faster responses with less reasoning.",
+    i18nKey: "zl1.settings.azEffortLow",
   },
   {
     value: "medium",
     label: "Medium",
     description: "Balanced quality and latency.",
+    i18nKey: "zl1.settings.azEffortMedium",
   },
-  { value: "high", label: "High", description: "More thorough reasoning." },
+  { value: "high", label: "High", description: "More thorough reasoning.", i18nKey: "zl1.settings.azEffortHigh" },
   {
     value: "extra_high",
     label: "Extra High",
     description: "Maximum effort. Azure maps this to High on the request.",
+    i18nKey: "zl1.settings.azEffortExtraHigh",
   },
-  { value: "xhigh", label: "Extra High (GPT-6)", description: "GPT-6 extra high reasoning." },
-  { value: "max", label: "Max (GPT-6)", description: "GPT-6 maximum reasoning." },
+  { value: "xhigh", label: "Extra High (GPT-6)", description: "GPT-6 extra high reasoning.", i18nKey: "zl1.settings.azEffortXhigh" },
+  { value: "max", label: "Max (GPT-6)", description: "GPT-6 maximum reasoning.", i18nKey: "zl1.settings.azEffortMax" },
 ];
 
 const OPENAI_REASONING_EFFORT_OPTIONS: Array<{
   value: OpenAIReasoningEffort;
   label: string;
   description: string;
+  i18nKey: string;
+  descriptionI18nKey: string;
 }> = [
   {
     value: "none",
     label: "None",
     description: "Skip reasoning tokens for faster direct API requests.",
+    i18nKey: "zl1.settings.openaiEffortNone",
+    descriptionI18nKey: "zl1.settings.openaiEffortNoneDesc",
   },
   {
     value: "low",
     label: "Low",
     description: "Faster reasoning for routine tool work.",
+    i18nKey: "zl1.settings.openaiEffortLow",
+    descriptionI18nKey: "zl1.settings.openaiEffortLowDesc",
   },
   {
     value: "medium",
     label: "Medium",
     description: "Balanced quality, latency, and cost.",
+    i18nKey: "zl1.settings.openaiEffortMedium",
+    descriptionI18nKey: "zl1.settings.openaiEffortMediumDesc",
   },
   {
     value: "high",
     label: "High",
     description: "More thorough reasoning for complex work.",
+    i18nKey: "zl1.settings.openaiEffortHigh",
+    descriptionI18nKey: "zl1.settings.openaiEffortHighDesc",
   },
   {
     value: "xhigh",
     label: "Extra High",
     description: "Maximum effort for the hardest asynchronous tasks.",
+    i18nKey: "zl1.settings.openaiEffortXhigh",
+    descriptionI18nKey: "zl1.settings.openaiEffortXhighDesc",
   },
   {
     value: "max",
     label: "Max",
     description: "Maximum reasoning depth for the hardest problems.",
+    i18nKey: "zl1.settings.openaiEffortMax",
+    descriptionI18nKey: "zl1.settings.openaiEffortMaxDesc",
   },
   {
     value: "ultra",
     label: "Ultra",
     description: "Maximum reasoning with automatic task delegation.",
+    i18nKey: "zl1.settings.openaiEffortUltra",
+    descriptionI18nKey: "zl1.settings.openaiEffortUltraDesc",
   },
 ];
 
@@ -566,21 +586,29 @@ const OPENAI_TEXT_VERBOSITY_OPTIONS: Array<{
   value: LLMTextVerbosity;
   label: string;
   description: string;
+  i18nKey: string;
+  descriptionI18nKey: string;
 }> = [
   {
     value: "low",
     label: "Low",
     description: "Shorter final answers.",
+    i18nKey: "zl1.settings.verbosityLow",
+    descriptionI18nKey: "zl1.settings.verbosityLowDesc",
   },
   {
     value: "medium",
     label: "Medium",
     description: "Balanced final answer detail.",
+    i18nKey: "zl1.settings.verbosityMedium",
+    descriptionI18nKey: "zl1.settings.verbosityMediumDesc",
   },
   {
     value: "high",
     label: "High",
     description: "More detailed final answers.",
+    i18nKey: "zl1.settings.verbosityHigh",
+    descriptionI18nKey: "zl1.settings.verbosityHighDesc",
   },
 ];
 
@@ -614,10 +642,11 @@ function SearchableSelect({
   options,
   value,
   onChange,
-  placeholder = "Select...",
+  placeholder = tr("zl1.settings.selectPlaceholder", "Select..."),
   className = "",
   allowCustomValue = false,
 }: SearchableSelectProps) {
+  const { t: ts } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -744,7 +773,7 @@ function SearchableSelect({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Search models..."
+              placeholder={ts("zl1.settings.searchModels", "Search models...")}
               autoFocus
             />
           </div>
@@ -759,10 +788,10 @@ function SearchableSelect({
                   onMouseEnter={() => setHighlightedIndex(0)}
                 >
                   <span className="searchable-select-option-label">{customValue}</span>
-                  <span className="searchable-select-option-desc">Use custom model ID</span>
+                  <span className="searchable-select-option-desc">{ts("zl1.settings.useCustomModelId", "Use custom model ID")}</span>
                 </div>
               ) : (
-                <div className="searchable-select-no-results">No models found</div>
+                <div className="searchable-select-no-results">{ts("zl1.settings.noModelsFound", "No models found")}</div>
               )
             ) : (
               filteredOptions.map((opt, index) => (
@@ -1038,6 +1067,22 @@ const secondaryChannelItems: Array<{
   { key: "matrix", label: "Matrix", icon: <LayoutGrid {...S} /> },
   { key: "bluebubbles", label: "BlueBubbles", icon: <Smile {...S} /> },
 ];
+const SECONDARY_CHANNEL_I18N: Record<string, string> = {
+  teams: "zl1.settings.channel.teams",
+  discord: "zl1.settings.channel.discord",
+  imessage: "zl1.settings.channel.imessage",
+  signal: "zl1.settings.channel.signal",
+  line: "zl1.settings.channel.line",
+  email: "zl1.settings.channel.email",
+  googlechat: "zl1.settings.channel.googlechat",
+  feishu: "zl1.settings.channel.feishu-lark",
+  wecom: "zl1.settings.channel.wecom",
+  whatsapp_cloud: "zl1.settings.channel.whatsapp-business",
+  twilio_sms: "zl1.settings.channel.sms-twilio",
+  mattermost: "zl1.settings.channel.mattermost",
+  matrix: "zl1.settings.channel.matrix",
+  bluebubbles: "zl1.settings.channel.bluebubbles",
+};
 
 const secondaryChannelSearchTerms: Partial<Record<SecondaryChannel, string[]>> = {
   teams: ["microsoft teams", "teams"],
@@ -1872,7 +1917,7 @@ export function Settings({
     () =>
       getOpenAIReasoningEffortOptions(openaiModel, openaiAuthMethod).map((option) =>
         openaiAuthMethod === "oauth" && option.value === "low"
-          ? { ...option, label: "Light" }
+          ? { ...option, label: tr("zl1.settings.lightLabel", "Light"), i18nKey: "zl1.settings.lightLabel" }
           : option,
       ),
     [openaiModel, openaiAuthMethod],
@@ -1941,14 +1986,14 @@ export function Settings({
         if (!disposed) {
           setTestResult({
             success: false,
-            error: error instanceof Error ? error.message : "Account sign-in could not be checked.",
+            error: error instanceof Error ? error.message : tr("zl1.settings.signInCheckFailed", "Account sign-in could not be checked."),
           });
           if (Date.now() >= browserSignIn.expiresAt) {
             sessionStorage.removeItem("cowork-openai-sign-in");
             setBrowserSignIn({
               ...browserSignIn,
               state: "failed",
-              error: "Sign-in expired. Start again.",
+              error: tr("zl1.settings.signInExpired", "Sign-in expired. Start again."),
             });
           } else timer = setTimeout(poll, 2500);
         }
@@ -2736,7 +2781,7 @@ export function Settings({
     const id = `mixture-${Date.now().toString(36)}`;
     const preset: MoaPreset = {
       id,
-      name: "New mixture",
+      name: tr("zl1.settings.moaNewPresetName", "New mixture"),
       enabled: true,
       referenceModels: [createDefaultMoaSlot(referenceProvider)],
       aggregator: createDefaultMoaSlot(aggregatorProvider),
@@ -3685,20 +3730,20 @@ export function Settings({
         models = discovery.models.map((model) => ({
           key: model.id,
           displayName: model.name || model.id,
-          description: customEntry.description || "Atomic Chat model",
+          description: customEntry.description || tr("zl1.settings.atomicChatModel", "Atomic Chat model"),
         }));
         discoverySuccess = discovery.status === "success" && models.length > 0;
         if (!discoverySuccess) {
           const messages: Record<string, string> = {
-            valid_empty: "Atomic Chat is reachable, but no loaded model is available.",
-            unreachable: "Atomic Chat is unavailable at the configured endpoint.",
-            authentication_rejected: "Atomic Chat rejected the configured authentication.",
-            invalid_response: "Atomic Chat returned an incompatible model response.",
-            cancelled: "Atomic Chat model discovery was cancelled.",
-            timeout: "Atomic Chat model discovery timed out.",
+            valid_empty: tr("zl1.settings.atomicValidEmpty", "Atomic Chat is reachable, but no loaded model is available."),
+            unreachable: tr("zl1.settings.atomicUnreachable", "Atomic Chat is unavailable at the configured endpoint."),
+            authentication_rejected: tr("zl1.settings.atomicAuthRejected", "Atomic Chat rejected the configured authentication."),
+            invalid_response: tr("zl1.settings.atomicInvalidResponse", "Atomic Chat returned an incompatible model response."),
+            cancelled: tr("zl1.settings.atomicCancelled", "Atomic Chat model discovery was cancelled."),
+            timeout: tr("zl1.settings.atomicTimeout", "Atomic Chat model discovery timed out."),
           };
           discoveryMessage =
-            messages[discovery.status] || "Atomic Chat model discovery failed unexpectedly.";
+            messages[discovery.status] || tr("zl1.settings.atomicFailedUnexpected", "Atomic Chat model discovery failed unexpectedly.");
         }
       } else {
         models = await window.electronAPI.refreshCustomProviderModels(resolvedType, {
@@ -3730,7 +3775,7 @@ export function Settings({
           discoveryMessage ||
           (models.length > 0
             ? undefined
-            : `No models returned for ${customEntry.name}. Keeping the current/default model list.`),
+            : tr("zl1.settings.noModelsReturned", "No models returned for {name}. Keeping the current/default model list.", { name: customEntry.name })),
       });
       onSettingsChanged?.();
     } catch (error) {
@@ -3739,7 +3784,7 @@ export function Settings({
       const message =
         error instanceof Error
           ? error.message.replace(/^Error invoking remote method '[^']+': (?:\w*Error: )?/, "")
-          : `Failed to load models for ${customEntry.name}`;
+          : tr("zl1.settings.failedLoadModelsFor", "Failed to load models for {name}", { name: customEntry.name });
       setCustomModelDiscoveryError({ providerType: resolvedType, message });
       setTestResult({ success: false, error: message });
     } finally {
@@ -3865,12 +3910,12 @@ export function Settings({
       } else {
         setTestResult({
           success: false,
-          error: result.error || "OAuth failed",
+          error: result.error || tr("zl1.settings.oauthFailed", "OAuth failed"),
         });
       }
     } catch (error: Any) {
       console.error("OpenAI OAuth error:", error);
-      setTestResult({ success: false, error: error.message || "OAuth failed" });
+      setTestResult({ success: false, error: error.message || tr("zl1.settings.oauthFailed", "OAuth failed") });
     } finally {
       setOpenaiOAuthLoading(false);
     }
@@ -3884,7 +3929,7 @@ export function Settings({
     } catch (err: Any) {
       setHfHardwareOutput({
         models: [],
-        output: err.message || "Detection failed",
+        output: err.message || tr("zl1.settings.detectionFailed", "Detection failed"),
       });
     } finally {
       setDetectingHardware(false);
@@ -3928,7 +3973,7 @@ export function Settings({
       setTimeout(poll, 2000);
     } catch (err: Any) {
       setServerLog({
-        lines: [`Error: ${(err as Any)?.message || "Unknown error"}`],
+        lines: [`Error: ${(err as Any)?.message || tr("zl1.settings.unknownError", "Unknown error")}`],
         state: "error",
       });
       setStartingServer(false);
@@ -3969,10 +4014,10 @@ export function Settings({
         onSettingsChanged?.();
         loadOpenAIModels();
       } else {
-        setTestResult({ success: false, error: result.error || "Sign in with ChatGPT failed" });
+      setTestResult({ success: false, error: result.error || tr("zl1.settings.chatgptSignInFailed", "Sign in with ChatGPT failed") });
       }
     } catch (error: Any) {
-      setTestResult({ success: false, error: error.message || "Sign in with ChatGPT failed" });
+      setTestResult({ success: false, error: error.message || tr("zl1.settings.chatgptSignInFailed", "Sign in with ChatGPT failed") });
     } finally {
       setOpenaiSiwcLoading(false);
     }
@@ -4000,7 +4045,7 @@ export function Settings({
       const result = await window.electronAPI.openrouterOAuthStart();
       if (!result.success) {
         setOpenrouterSignIn("idle");
-        setTestResult({ success: false, error: result.error || "OpenRouter sign-in failed" });
+        setTestResult({ success: false, error: result.error || tr("zl1.settings.openrouterSignInFailed", "OpenRouter sign-in failed") });
         return;
       }
       const latest = await window.electronAPI.getLLMSettings();
@@ -4017,7 +4062,7 @@ export function Settings({
       onSettingsChanged?.();
     } catch (error: Any) {
       setOpenrouterSignIn("idle");
-      setTestResult({ success: false, error: error?.message || "OpenRouter sign-in failed" });
+      setTestResult({ success: false, error: error?.message || tr("zl1.settings.openrouterSignInFailed", "OpenRouter sign-in failed") });
     }
   };
 
@@ -4046,14 +4091,14 @@ export function Settings({
       } else {
         setTestResult({
           success: false,
-          error: result.error || "xAI OAuth failed",
+          error: result.error || tr("zl1.settings.xaiOAuthFailed", "xAI OAuth failed"),
         });
       }
     } catch (error: Any) {
       console.error("xAI OAuth error:", error);
       setTestResult({
         success: false,
-        error: error.message || "xAI OAuth failed",
+        error: error.message || tr("zl1.settings.xaiOAuthFailed", "xAI OAuth failed"),
       });
     } finally {
       setXaiOAuthLoading(false);
@@ -4095,8 +4140,8 @@ export function Settings({
           {
             id: currentModel,
             name: currentModel,
-            provider: "Custom",
-            description: "Currently selected (custom)",
+            provider: tr("zl1.settings.bedrockProviderCustom", "Custom"),
+            description: tr("zl1.settings.bedrockDescCustom", "Currently selected (custom)"),
           },
           ...normalizedModels,
         ];
@@ -4116,12 +4161,12 @@ export function Settings({
         setTestResult({
           success: false,
           error:
-            "Bedrock credentials were cleared. Configure AWS credentials via default chain (~/.aws/credentials, env vars, or IAM role) or enter access key + secret key, then refresh models.",
+            tr("zl1.settings.bedrockCredsCleared", "Bedrock credentials were cleared. Configure AWS credentials via default chain (~/.aws/credentials, env vars, or IAM role) or enter access key + secret key, then refresh models."),
         });
       } else {
         setTestResult({
           success: false,
-          error: rawMessage || "Failed to load Bedrock models.",
+          error: rawMessage || tr("zl1.settings.bedrockLoadFailed", "Failed to load Bedrock models."),
         });
       }
     } finally {
@@ -4253,7 +4298,7 @@ export function Settings({
       console.error("Failed to reset provider credentials:", error);
       setTestResult({
         success: false,
-        error: error?.message || "Failed to reset provider credentials",
+        error: error?.message || tr("zl1.settings.resetCredsFailed", "Failed to reset provider credentials"),
       });
     } finally {
       setResettingCredentials(false);
@@ -4272,7 +4317,7 @@ export function Settings({
     if (!trimmed) return { shouldSave: true };
     const parsed = Number(trimmed);
     if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
-      return { error: OPENROUTER_PARETO_SCORE_ERROR, shouldSave: true };
+      return { error: getOpenRouterParetoScoreError(), shouldSave: true };
     }
     return { value: parsed, shouldSave: true };
   };
@@ -4887,20 +4932,20 @@ export function Settings({
       <p className="settings-description">
         {t("settingsx.shell.jevSupportDesc", "Configure Jev for typed decisions in CoWork's collaboration path. Jev can choose an agent team; your configured chat model still runs the agents and writes the response.")}
       </p>
-      <div className="jev-settings-overview" aria-label="Jev use cases">
-        <div className="jev-settings-overview-title">Available in ThWork today</div>
+      <div className="jev-settings-overview" aria-label={t("zl1.settings.jevUseCasesAria", "Jev use cases")}>
+        <div className="jev-settings-overview-title">{t("zl1.settings.jevAvailableTitle", "Available in ThWork today")}</div>
         <div className="jev-settings-use-cases">
           <div className="jev-settings-use-case">
-            <strong>Team composition</strong>
-            <span>Choose complementary agents for collaborative tasks.</span>
+            <strong>{t("zl1.settings.jevTeamComposition", "Team composition")}</strong>
+            <span>{t("zl1.settings.jevTeamCompositionDesc", "Choose complementary agents for collaborative tasks.")}</span>
           </div>
           <div className="jev-settings-use-case">
-            <strong>Typed choices</strong>
-            <span>Return structured decisions instead of free-form planning text.</span>
+            <strong>{t("zl1.settings.jevTypedChoices", "Typed choices")}</strong>
+            <span>{t("zl1.settings.jevTypedChoicesDesc", "Return structured decisions instead of free-form planning text.")}</span>
           </div>
           <div className="jev-settings-use-case">
-            <strong>Separate from chat</strong>
-            <span>Use Jev for routing decisions while the chat model does the work.</span>
+            <strong>{t("zl1.settings.jevSeparateFromChat", "Separate from chat")}</strong>
+            <span>{t("zl1.settings.jevSeparateFromChatDesc", "Use Jev for routing decisions while the chat model does the work.")}</span>
           </div>
         </div>
       </div>
@@ -4918,7 +4963,7 @@ export function Settings({
             }
           }}
         />
-        Enable Jev decision support
+        {t("zl1.settings.jevEnable", "Enable Jev decision support")}
       </label>
 
       <div
@@ -4930,18 +4975,18 @@ export function Settings({
         }}
       >
         <div>
-          <label className="settings-label">Provider route</label>
+          <label className="settings-label">{t("zl1.settings.jevProviderRoute", "Provider route")}</label>
           <select
             className="settings-select"
             value={jevProvider}
             onChange={(event) => setJevProvider(event.target.value as JevDecisionProvider)}
           >
-            <option value="typesafe">TypeSafe API</option>
+            <option value="typesafe">{t("zl1.settings.jevTypeSafeApi", "TypeSafe API")}</option>
             <option value="openrouter">OpenRouter</option>
           </select>
         </div>
         <div className={!jevEnabled ? "jev-settings-control-disabled" : undefined}>
-          <label className="settings-label">Team selection</label>
+          <label className="settings-label">{t("zl1.settings.jevTeamSelection", "Team selection")}</label>
           <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
             <input
               type="checkbox"
@@ -4949,14 +4994,14 @@ export function Settings({
               disabled={!jevEnabled}
               onChange={(event) => setJevTeamSelectionEnabled(event.target.checked)}
             />
-            Use Jev for automatic agent-team selection
+            {t("zl1.settings.jevTeamSelectionEnable", "Use Jev for automatic agent-team selection")}
           </label>
           <p className="settings-hint jev-settings-control-hint">
             {jevEnabled
               ? jevToolReviewMode === "active"
-                ? "Active harness mode also lets Jev choose bounded single-agent, team, multitask, verification, and lane decisions for eligible tasks."
-                : "Used when CoWork starts a collaborative task with multiple agents."
-              : "Enable Jev decision support to turn on automatic team selection."}
+                ? t("zl1.settings.jevTeamHintActive", "Jev can suggest a team. After you select Collab or /multitask, Jev can choose roles and divide the work.")
+                : t("zl1.settings.jevTeamHint", "Used when CoWork starts a collaborative task with multiple agents.")
+              : t("zl1.settings.jevTeamHintDisabled", "Enable Jev decision support to turn on automatic team selection.")}
           </p>
         </div>
       </div>
@@ -4976,7 +5021,7 @@ export function Settings({
               setJevToolReviewMode(enabled ? "observe" : "off");
             }}
           />
-          Enable optional JEV harness
+          {t("zl1.settings.jevHarnessEnable", "Enable optional JEV harness")}
         </label>
         <div
           style={{
@@ -4988,7 +5033,7 @@ export function Settings({
         >
           <div>
             <label className="settings-label" htmlFor="jev-tool-review-mode">
-              Contextual tool review
+              {t("zl1.settings.jevToolReviewLabel", "Contextual tool review")}
             </label>
             <select
               id="jev-tool-review-mode"
@@ -4997,15 +5042,15 @@ export function Settings({
               disabled={!jevEnabled || !jevHarnessEnabled}
               onChange={(event) => setJevToolReviewMode(event.target.value as JevToolReviewMode)}
             >
-              <option value="off">Off</option>
-              <option value="observe">Observe</option>
-              <option value="active">Active</option>
+              <option value="off">{t("zl1.settings.jevOff", "Off")}</option>
+              <option value="observe">{t("zl1.settings.jevObserve", "Observe")}</option>
+              <option value="active">{t("zl1.settings.jevActive", "Active")}</option>
             </select>
           </div>
           <p className="settings-hint jev-settings-control-hint" style={{ marginTop: "22px" }}>
             {jevToolReviewMode === "active"
-              ? "Use Jev for bounded harness decisions. A concerning review can request approval; uncertain or unavailable reviews stay advisory while hard policy, permissions, and security remain authoritative."
-              : "Observe selected higher-risk tool calls with bounded, redacted context. Observation never changes permissions, approvals, security decisions, or tool execution."}
+              ? t("zl1.settings.jevToolReviewActive", "Use Jev for bounded harness decisions. A concerning review can request approval; uncertain or unavailable reviews stay advisory while hard policy, permissions, and security remain authoritative.")
+              : t("zl1.settings.jevToolReviewObserve", "Observe selected higher-risk tool calls with bounded, redacted context. Observation never changes permissions, approvals, security decisions, or tool execution.")}
           </p>
         </div>
       </div>
@@ -5014,7 +5059,7 @@ export function Settings({
         className={!jevEnabled || !jevHarnessEnabled ? "jev-settings-control-disabled" : undefined}
         style={{ marginTop: "12px" }}
       >
-        <label className="settings-label">Active harness decisions</label>
+        <label className="settings-label">{t("zl1.settings.jevActiveDecisions", "Active harness decisions")}</label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
             type="checkbox"
@@ -5022,7 +5067,7 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevModelRoutingEnabled(event.target.checked)}
           />
-          Adaptive model routing
+          {t("zl1.settings.jevAdaptiveRouting", "Adaptive model routing")}
         </label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
@@ -5031,7 +5076,7 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevAdaptiveStrategyEnabled(event.target.checked)}
           />
-          Adaptive task strategy (single-agent, team, multitask, or verification)
+          {t("zl1.settings.jevAdaptiveStrategy", "Adaptive task strategy (single-agent, verification, and team suggestions)")}
         </label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
@@ -5040,7 +5085,7 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevBrowserActionSelectionEnabled(event.target.checked)}
           />
-          Snapshot-bound browser action selection
+          {t("zl1.settings.jevBrowserActionSelection", "Snapshot-bound browser action selection")}
         </label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
@@ -5049,7 +5094,7 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevLoopControlEnabled(event.target.checked)}
           />
-          Goal and stuck-loop checks
+          {t("zl1.settings.jevLoopChecks", "Goal and stuck-loop checks")}
         </label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
@@ -5058,7 +5103,7 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevContextCompactionEnabled(event.target.checked)}
           />
-          Context compaction retention advice
+          {t("zl1.settings.jevContextCompaction", "Context compaction retention advice")}
         </label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
@@ -5067,7 +5112,7 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevSkillToolSelectionEnabled(event.target.checked)}
           />
-          Eligible skill/tool reranking
+          {t("zl1.settings.jevReranking", "Eligible skill/tool reranking")}
         </label>
         <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
           <input
@@ -5076,27 +5121,25 @@ export function Settings({
             disabled={!jevEnabled || !jevHarnessEnabled}
             onChange={(event) => setJevOutputGuardrailsEnabled(event.target.checked)}
           />
-          Output and trace guardrails
+          {t("zl1.settings.jevOutputGuardrails", "Output and trace guardrails")}
         </label>
         <p className="settings-hint jev-settings-control-hint">
-          These recommendations are bounded and fail closed. CoWork policies, permissions,
-          approvals, execution caps, and verification remain authoritative. Compaction decisions are
-          replayable and never remove pinned or active tool-pair context.
+          {t("zl1.settings.jevRecommendationsHint", "These recommendations are bounded and fail closed. CoWork policies, permissions, approvals, execution caps, and verification remain authoritative. Compaction decisions are replayable and never remove pinned or active tool-pair context.")}
         </p>
       </div>
 
       {jevProvider === "typesafe" ? (
         <div style={{ marginTop: "12px" }}>
           <div className="settings-field">
-            <label htmlFor="jev-typesafe-api-key">TypeSafe API key</label>
+            <label htmlFor="jev-typesafe-api-key">{t("zl1.settings.jevTypesafeKeyLabel", "TypeSafe API key")}</label>
             <input
               id="jev-typesafe-api-key"
               type={secretFieldInputType(jevTypesafeApiKey)}
               className="settings-input"
               placeholder={
                 jevTypesafeKeyConfigured
-                  ? "Stored TypeSafe key configured; enter a replacement"
-                  : "TypeSafe API key"
+                  ? t("zl1.settings.jevKeyStored", "Stored TypeSafe key configured; enter a replacement")
+                  : t("zl1.settings.jevKeyPlaceholder", "TypeSafe API key")
               }
               value={jevTypesafeApiKey}
               onChange={(event) => {
@@ -5118,34 +5161,34 @@ export function Settings({
                   setJevTypesafeClearKey(true);
                 }}
               >
-                Clear saved TypeSafe key
+                {t("zl1.settings.jevClearKey", "Clear saved TypeSafe key")}
               </button>
             )}
           </div>
           <div className="settings-field">
-            <label htmlFor="jev-typesafe-base-url">TypeSafe base URL</label>
+            <label htmlFor="jev-typesafe-base-url">{t("zl1.settings.jevBaseUrlLabel", "TypeSafe base URL")}</label>
             <input
               id="jev-typesafe-base-url"
               className="settings-input"
-              placeholder="https://api.typesafe.ai"
+              placeholder={t("zl1.settings.jevBaseUrlPlaceholder", "https://api.typesafe.ai")}
               value={jevTypesafeBaseUrl}
               onChange={(event) => setJevTypesafeBaseUrl(event.target.value)}
             />
           </div>
           <div className="settings-field">
-            <label htmlFor="jev-typesafe-model">Jev model</label>
+            <label htmlFor="jev-typesafe-model">{t("zl1.settings.jevModelLabel", "Jev model")}</label>
             <input
               id="jev-typesafe-model"
               className="settings-input"
-              placeholder="jev-latest"
+              placeholder={t("zl1.settings.jevModelPlaceholder", "jev-latest")}
               value={jevTypesafeModel}
               onChange={(event) => setJevTypesafeModel(event.target.value)}
             />
           </div>
           <p className="settings-hint">
-            See the{" "}
+            {t("zl1.settings.jevSeeDocs", "See the")}{" "}
             <a href="https://docs.typesafe.ai/api" target="_blank" rel="noopener noreferrer">
-              TypeSafe API docs
+              {t("zl1.settings.jevDocsLink", "TypeSafe API docs")}
             </a>
             .
           </p>
@@ -5153,8 +5196,7 @@ export function Settings({
       ) : (
         <div style={{ marginTop: "12px" }}>
           <p className="settings-description">
-            Jev reuses the OpenRouter API key from AI &amp; Models, so you only need to enter it
-            once.
+            {t("zl1.settings.jevReusesKey", "Jev reuses the OpenRouter API key from AI & Models, so you only need to enter it once.")}
           </p>
           <label className="settings-label" style={{ display: "flex", gap: "8px" }}>
             <input
@@ -5162,38 +5204,38 @@ export function Settings({
               checked={jevReuseOpenRouterKey}
               onChange={(event) => setJevReuseOpenRouterKey(event.target.checked)}
             />
-            Reuse the OpenRouter API key from OpenRouter settings for Jev
+            {t("zl1.settings.jevReuseKey", "Reuse the OpenRouter API key from OpenRouter settings for Jev")}
           </label>
           <p className="settings-hint">
-            Disable this only if you already have a separate legacy Jev key saved.
+            {t("zl1.settings.jevReuseKeyHint", "Disable this only if you already have a separate legacy Jev key saved.")}
           </p>
-          <label className="settings-label settings-label--spaced">OpenRouter base URL</label>
+          <label className="settings-label settings-label--spaced">{t("zl1.settings.jevOpenRouterBaseUrl", "OpenRouter base URL")}</label>
           <input
             className="settings-input"
-            placeholder="https://openrouter.ai"
+            placeholder={t("zl1.settings.jevOpenRouterBaseUrlPlaceholder", "https://openrouter.ai")}
             value={jevOpenRouterBaseUrl}
             onChange={(event) => setJevOpenRouterBaseUrl(event.target.value)}
           />
-          <label className="settings-label settings-label--spaced">Jev model</label>
+          <label className="settings-label settings-label--spaced">{t("zl1.settings.jevOpenRouterModelLabel", "Jev model")}</label>
           <input
             list="jev-openrouter-model-options"
             className="settings-input"
-            placeholder="~typesafe/jev-latest"
+            placeholder={t("zl1.settings.jevOpenRouterModelPlaceholder", "~typesafe/jev-latest")}
             value={jevOpenRouterModel}
             onChange={(event) => setJevOpenRouterModel(event.target.value)}
           />
           <datalist id="jev-openrouter-model-options">
-            <option value="~typesafe/jev-latest">Recommended latest Jev model</option>
+            <option value="~typesafe/jev-latest">{t("zl1.settings.jevRecommendedModel", "Recommended latest Jev model")}</option>
           </datalist>
           <p className="settings-hint">
-            Recommended: <code>~typesafe/jev-latest</code>. Uses OpenRouter&apos;s
-            structured-decisions endpoint for{" "}
+            {t("zl1.settings.jevRecommendedHintA", "Recommended:")} <code>~typesafe/jev-latest</code>
+            {t("zl1.settings.jevRecommendedHintB", ". Uses OpenRouter's structured-decisions endpoint for")}{" "}
             <a
               href="https://openrouter.ai/~typesafe/jev-latest"
               target="_blank"
               rel="noopener noreferrer"
             >
-              Jev Latest
+              {t("zl1.settings.jevLatest", "Jev Latest")}
             </a>
             .
           </p>
@@ -5207,7 +5249,7 @@ export function Settings({
           onClick={handleTestJevConnection}
           disabled={jevTesting || saving}
         >
-          {jevTesting ? "Testing Jev..." : "Test Jev Connection"}
+          {jevTesting ? t("zl1.settings.jevTesting", "Testing Jev...") : t("zl1.settings.jevTestButton", "Test Jev Connection")}
         </button>
         {jevTestResult && (
           <span
@@ -5217,10 +5259,10 @@ export function Settings({
           >
             {jevTestResult.success ? (
               <>
-                <strong>Connection succeeded</strong>
+                <strong>{t("zl1.settings.jevConnSucceeded", "Connection succeeded")}</strong>
                 <span className="jev-test-result-meta">
                   {[
-                    jevTestResult.provider === "openrouter" ? "OpenRouter" : "TypeSafe API",
+                    jevTestResult.provider === "openrouter" ? "OpenRouter" : t("zl1.settings.jevTypeSafeApi", "TypeSafe API"),
                     jevTestResult.model,
                     typeof jevTestResult.latencyMs === "number"
                       ? `${jevTestResult.latencyMs} ms`
@@ -5231,7 +5273,7 @@ export function Settings({
                 </span>
               </>
             ) : (
-              jevTestResult.error || "Connection failed"
+              jevTestResult.error || t("zl1.settings.jevConnFailed", "Connection failed")
             )}
           </span>
         )}
@@ -5252,14 +5294,14 @@ export function Settings({
             onClick={handleTestConnection}
             disabled={loading || testing || resettingCredentials}
           >
-            {testing ? "Testing..." : "Test Connection"}
+            {testing ? t("zl1.settings.actionsTesting", "Testing...") : t("zl1.settings.actionsTestConnection", "Test Connection")}
           </button>
           <button
             className="button-secondary"
             onClick={handleResetProviderCredentials}
             disabled={loading || saving || testing || resettingCredentials}
           >
-            {resettingCredentials ? "Resetting..." : "Reset Provider Credentials"}
+            {resettingCredentials ? t("zl1.settings.actionsResetting", "Resetting...") : t("zl1.settings.actionsResetCredentials", "Reset Provider Credentials")}
           </button>
         </>
       )}
@@ -5268,7 +5310,7 @@ export function Settings({
         onClick={handleSave}
         disabled={loading || saving || resettingCredentials}
       >
-        {saving ? "Saving..." : "Save Settings"}
+        {saving ? t("zl1.settings.actionsSaving", "Saving...") : t("zl1.settings.actionsSave", "Save Settings")}
       </button>
       {settingsSaveError && (
         <span className="settings-save-error" role="alert">
@@ -5370,19 +5412,19 @@ export function Settings({
   const imageProviders = [
     {
       type: "openai" as const,
-      name: "OpenAI Image",
+      name: t("zl1.settings.imageProviderOpenai", "OpenAI Image"),
       icon: <CircleDot {...S} />,
     },
-    { type: "azure" as const, name: "Azure Image", icon: <Cloud {...S} /> },
-    { type: "gemini" as const, name: "Gemini Image", icon: <Star {...S} /> },
+    { type: "azure" as const, name: t("zl1.settings.imageProviderAzure", "Azure Image"), icon: <Cloud {...S} /> },
+    { type: "gemini" as const, name: t("zl1.settings.imageProviderGemini", "Gemini Image"), icon: <Star {...S} /> },
     {
       type: "openrouter" as const,
-      name: "OpenRouter",
+      name: t("zl1.settings.imageProviderOpenrouter", "OpenRouter"),
       icon: <Globe {...S} />,
     },
     {
       type: "openai-codex" as const,
-      name: "ChatGPT Subscription",
+      name: t("zl1.settings.imageProviderCodex", "ChatGPT Subscription"),
       icon: <Sparkles {...S} />,
     },
   ];
@@ -5393,7 +5435,7 @@ export function Settings({
   }> = [
     {
       type: "auto",
-      name: "Automatic",
+      name: t("zl1.settings.imageProviderAutomatic", "Automatic"),
       icon: <Sparkles {...S} />,
     },
     ...imageProviders,
@@ -5401,19 +5443,19 @@ export function Settings({
 
   const automaticImageRoutingDescription =
     currentProviderType === "openai" && openaiAuthMethod === "oauth"
-      ? "With ChatGPT selected in AI Model, automatic image generation uses your ChatGPT subscription by default."
-      : "Uses the best configured image provider. If AI Model is signed in with ChatGPT, automatic image generation will use that subscription first.";
+      ? t("zl1.settings.imageRoutingOauth", "With ChatGPT selected in AI Model, automatic image generation uses your ChatGPT subscription by default.")
+      : t("zl1.settings.imageRoutingAuto", "Uses the best configured image provider. If AI Model is signed in with ChatGPT, automatic image generation will use that subscription first.");
 
   const getImageProviderModel = (provider: ImageGenProvider): ImageGenModel =>
     provider === "gemini" ? "nano-banana-2" : "gpt-image-2";
 
   const getImageModelLabel = (model: ImageGenModel): string =>
-    model === "nano-banana-2" ? "nano-banana-2 (Gemini 3.1 Flash Image)" : model;
+    model === "nano-banana-2" ? t("zl1.settings.imageModelGeminiLabel", "nano-banana-2 (Gemini 3.1 Flash Image)") : model;
 
   const renderImageTimeoutField = (value: string, onChange: (value: string) => void) => (
     <>
       <label className="settings-label settings-label--spaced">
-        Timeout before fallback (seconds)
+        {t("zl1.settings.imageTimeoutLabel", "Timeout before fallback (seconds)")}
       </label>
       <input
         className="settings-input"
@@ -5425,7 +5467,7 @@ export function Settings({
         onChange={(e) => onChange(e.target.value)}
       />
       <p className="settings-hint">
-        The next image provider or deployment is tried only after this timeout.
+        {t("zl1.settings.imageTimeoutHint", "The next image provider or deployment is tried only after this timeout.")}
       </p>
     </>
   );
@@ -5461,17 +5503,17 @@ export function Settings({
   const videoProviders = [
     {
       type: "openai-compatible" as const,
-      name: "OpenAI-compatible",
+      name: t("zl1.settings.videoProviderOpenaiCompat", "OpenAI-compatible"),
       icon: <CircleDot {...S} />,
     },
-    { type: "gemini" as const, name: "Gemini Veo", icon: <Star {...S} /> },
+    { type: "gemini" as const, name: t("zl1.settings.videoProviderGeminiVeo", "Gemini Veo"), icon: <Star {...S} /> },
     {
       type: "vertex" as const,
-      name: "Vertex AI Veo",
+      name: t("zl1.settings.videoProviderVertexVeo", "Vertex AI Veo"),
       icon: <Hexagon {...S} />,
     },
-    { type: "kling" as const, name: "Kling", icon: <Zap {...S} /> },
-    { type: "local" as const, name: "Local model", icon: <Monitor {...S} /> },
+    { type: "kling" as const, name: t("zl1.settings.videoProviderKling", "Kling"), icon: <Zap {...S} /> },
+    { type: "local" as const, name: t("zl1.settings.videoProviderLocal", "Local model"), icon: <Monitor {...S} /> },
   ];
 
   const renderImagePanel = () => (
@@ -5498,34 +5540,32 @@ export function Settings({
       <div className="llm-provider-content">
         {activeImageTab === "auto" && (
           <div className="settings-section">
-            <h3>Automatic Image Routing</h3>
+            <h3>{t("zl1.settings.imageAutoRoutingTitle", "Automatic Image Routing")}</h3>
             <p className="settings-hint">{automaticImageRoutingDescription}</p>
             {currentProviderType === "openai" && openaiAuthMethod === "oauth" && (
-              <p className="settings-hint">Current route: ChatGPT Subscription with gpt-image-2.</p>
+              <p className="settings-hint">{t("zl1.settings.imageCurrentRoute", "Current route: ChatGPT Subscription with gpt-image-2.")}</p>
             )}
             <p className="settings-hint">
-              Pick a specific provider tab only when you want image generation to ignore the AI
-              Model provider.
+              {t("zl1.settings.imagePickProviderHint", "Pick a specific provider tab only when you want image generation to ignore the AI Model provider.")}
             </p>
           </div>
         )}
 
         {activeImageTab === "openai" && (
           <div className="settings-section">
-            <h3>OpenAI GPT Image</h3>
+            <h3>{t("zl1.settings.imageOpenaiTitle", "OpenAI GPT Image")}</h3>
             <p className="settings-hint">
-              Optionally use a dedicated API key for image generation. Leave blank to reuse the
-              OpenAI API key from AI Model.
+              {t("zl1.settings.imageOpenaiHint", "Optionally use a dedicated API key for image generation. Leave blank to reuse the OpenAI API key from AI Model.")}
             </p>
-            <label className="settings-label">API Key (image-specific, optional)</label>
+            <label className="settings-label">{t("zl1.settings.imageApiKeyLabel", "API Key (image-specific, optional)")}</label>
             <input
               className="settings-input"
               type={secretFieldInputType(imageOpenAIApiKey)}
-              placeholder="Leave blank to use the OpenAI API key"
+              placeholder={t("zl1.settings.imageOpenaiKeyPlaceholder", "Leave blank to use the OpenAI API key")}
               value={imageOpenAIApiKey}
               onChange={(e) => setImageOpenAIApiKey(e.target.value)}
             />
-            <label className="settings-label">Default model</label>
+            <label className="settings-label">{t("zl1.settings.imageDefaultModel", "Default model")}</label>
             <select
               className="settings-select"
               value={imageOpenAIModel}
@@ -5548,34 +5588,33 @@ export function Settings({
 
         {activeImageTab === "azure" && (
           <div className="settings-section">
-            <h3>Azure OpenAI Image</h3>
+            <h3>{t("zl1.settings.imageAzureTitle", "Azure OpenAI Image")}</h3>
             <p className="settings-hint">
-              Optionally use a dedicated Azure resource for image generation. Leave credentials
-              blank to reuse the Azure chat credentials from AI Model.
+              {t("zl1.settings.imageAzureHint", "Optionally use a dedicated Azure resource for image generation. Leave credentials blank to reuse the Azure chat credentials from AI Model.")}
             </p>
-            <label className="settings-label">API Key (image-specific, optional)</label>
+            <label className="settings-label">{t("zl1.settings.imageApiKeyLabel", "API Key (image-specific, optional)")}</label>
             <input
               className="settings-input"
               type={secretFieldInputType(imageAzureApiKey)}
-              placeholder="Leave blank to use the Azure chat API key"
+              placeholder={t("zl1.settings.imageAzureKeyPlaceholder", "Leave blank to use the Azure chat API key")}
               value={imageAzureApiKey}
               onChange={(e) => setImageAzureApiKey(e.target.value)}
             />
             <label className="settings-label settings-label--spaced">
-              Endpoint (image-specific, optional)
+              {t("zl1.settings.imageAzureEndpoint", "Endpoint (image-specific, optional)")}
             </label>
             <input
               className="settings-input"
               type="text"
-              placeholder="Leave blank to use the Azure chat endpoint"
+              placeholder={t("zl1.settings.imageAzureEndpointPlaceholder", "Leave blank to use the Azure chat endpoint")}
               value={imageAzureEndpoint}
               onChange={(e) => setImageAzureEndpoint(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Image deployment name</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.imageAzureDeploymentLabel", "Image deployment name")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="e.g. gpt-image-2"
+              placeholder={t("zl1.settings.imageAzureDeploymentPlaceholder", "e.g. gpt-image-2")}
               value={imageAzureDeployment}
               onChange={(e) => {
                 setImageAzureDeployment(e.target.value);
@@ -5586,11 +5625,11 @@ export function Settings({
                 );
               }}
             />
-            <label className="settings-label settings-label--spaced">API version</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.imageAzureApiVersion", "API version")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="2024-02-15-preview"
+              placeholder={t("zl1.settings.imageAzureApiVersionPlaceholder", "2024-02-15-preview")}
               value={imageAzureApiVersion}
               onChange={(e) => setImageAzureApiVersion(e.target.value)}
             />
@@ -5600,20 +5639,19 @@ export function Settings({
 
         {activeImageTab === "gemini" && (
           <div className="settings-section">
-            <h3>Gemini Image</h3>
+            <h3>{t("zl1.settings.imageGeminiTitle", "Gemini Image")}</h3>
             <p className="settings-hint">
-              Optionally use a dedicated Gemini API key for image generation. Leave blank to reuse
-              the Gemini API key from AI Model.
+              {t("zl1.settings.imageGeminiHint", "Optionally use a dedicated Gemini API key for image generation. Leave blank to reuse the Gemini API key from AI Model.")}
             </p>
-            <label className="settings-label">API Key (image-specific, optional)</label>
+            <label className="settings-label">{t("zl1.settings.imageApiKeyLabel", "API Key (image-specific, optional)")}</label>
             <input
               className="settings-input"
               type={secretFieldInputType(imageGeminiApiKey)}
-              placeholder="Leave blank to use the Gemini API key"
+              placeholder={t("zl1.settings.imageApiKeyPlaceholder", "Leave blank to use the Gemini API key")}
               value={imageGeminiApiKey}
               onChange={(e) => setImageGeminiApiKey(e.target.value)}
             />
-            <label className="settings-label">Default model</label>
+            <label className="settings-label">{t("zl1.settings.imageDefaultModel", "Default model")}</label>
             <select
               className="settings-select"
               value={imageGeminiModel}
@@ -5622,7 +5660,7 @@ export function Settings({
                 setImageGenDefaultModel("nano-banana-2");
               }}
             >
-              <option value="nano-banana-2">nano-banana-2 (Gemini 3.1 Flash Image)</option>
+              <option value="nano-banana-2">{t("zl1.settings.imageModelGeminiLabel", "nano-banana-2 (Gemini 3.1 Flash Image)")}</option>
             </select>
             {renderImageTimeoutField(imageGeminiTimeoutSeconds, setImageGeminiTimeoutSeconds)}
           </div>
@@ -5630,24 +5668,23 @@ export function Settings({
 
         {activeImageTab === "openrouter" && (
           <div className="settings-section">
-            <h3>OpenRouter Image</h3>
+            <h3>{t("zl1.settings.imageOpenrouterTitle", "OpenRouter Image")}</h3>
             <p className="settings-hint">
-              Optionally use dedicated OpenRouter credentials for image generation. Leave blank to
-              reuse OpenRouter settings from AI Model.
+              {t("zl1.settings.imageOpenrouterHint", "Optionally use dedicated OpenRouter credentials for image generation. Leave blank to reuse OpenRouter settings from AI Model.")}
             </p>
-            <label className="settings-label">API Key (image-specific, optional)</label>
+            <label className="settings-label">{t("zl1.settings.imageApiKeyLabel", "API Key (image-specific, optional)")}</label>
             <input
               className="settings-input"
               type={secretFieldInputType(imageOpenRouterApiKey)}
-              placeholder="Leave blank to use the OpenRouter API key"
+              placeholder={t("zl1.settings.imageOpenrouterKeyPlaceholder", "Leave blank to use the OpenRouter API key")}
               value={imageOpenRouterApiKey}
               onChange={(e) => setImageOpenRouterApiKey(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Base URL</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.imageOpenrouterBaseUrl", "Base URL")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="https://openrouter.ai/api/v1"
+              placeholder={t("zl1.settings.imageOpenrouterBaseUrlPlaceholder", "https://openrouter.ai/api/v1")}
               value={imageOpenRouterBaseUrl}
               onChange={(e) => setImageOpenRouterBaseUrl(e.target.value)}
             />
@@ -5658,9 +5695,9 @@ export function Settings({
               onClick={() => loadOpenRouterImageModels()}
               disabled={loadingOpenRouterImageModels}
             >
-              {loadingOpenRouterImageModels ? "Loading..." : "Refresh Image Models"}
+              {loadingOpenRouterImageModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.imageRefreshModels", "Refresh Image Models")}
             </button>
-            <label className="settings-label">Default model</label>
+            <label className="settings-label">{t("zl1.settings.imageDefaultModel", "Default model")}</label>
             {openrouterImageModels.length > 0 ? (
               <SearchableSelect
                 options={openrouterImageModels.map((model) => ({
@@ -5675,14 +5712,14 @@ export function Settings({
                     value.toLowerCase().includes("nano-banana") ? "nano-banana-2" : "gpt-image-2",
                   );
                 }}
-                placeholder="Select an image model..."
+                placeholder={t("zl1.settings.imageSelectModel", "Select an image model...")}
                 allowCustomValue
               />
             ) : (
               <input
                 className="settings-input"
                 type="text"
-                placeholder="meta/muse-image"
+                placeholder={t("zl1.settings.imageOpenrouterModelPlaceholder", "meta/muse-image")}
                 value={imageOpenRouterModel}
                 onChange={(e) => {
                   setImageOpenRouterModel(e.target.value);
@@ -5695,8 +5732,7 @@ export function Settings({
               />
             )}
             <p className="settings-hint">
-              Refresh to load every image-generation model currently available on OpenRouter,
-              including Meta Muse Image. Custom model IDs are also accepted.
+              {t("zl1.settings.imageRefreshHint", "Refresh to load every image-generation model currently available on OpenRouter, including Meta Muse Image. Custom model IDs are also accepted.")}
             </p>
             {renderImageTimeoutField(
               imageOpenRouterTimeoutSeconds,
@@ -5707,9 +5743,9 @@ export function Settings({
 
         {activeImageTab === "openai-codex" && (
           <div className="settings-section">
-            <h3>ChatGPT Subscription Image</h3>
-            <p className="settings-hint">Uses the ChatGPT sign-in configured in AI Model.</p>
-            <label className="settings-label">Default model</label>
+            <h3>{t("zl1.settings.imageCodexTitle", "ChatGPT Subscription Image")}</h3>
+            <p className="settings-hint">{t("zl1.settings.imageCodexHint", "Uses the ChatGPT sign-in configured in AI Model.")}</p>
+            <label className="settings-label">{t("zl1.settings.imageDefaultModel", "Default model")}</label>
             <select
               className="settings-select"
               value={imageOpenAICodexModel}
@@ -5728,8 +5764,8 @@ export function Settings({
         )}
 
         <div className="settings-section" style={{ marginTop: "16px" }}>
-          <label className="settings-label">Fallback provider</label>
-          <p className="settings-hint">If the selected provider fails, fall back to this one.</p>
+          <label className="settings-label">{t("zl1.settings.imageFallbackLabel", "Fallback provider")}</label>
+          <p className="settings-hint">{t("zl1.settings.imageFallbackHint", "If the selected provider fails, fall back to this one.")}</p>
           <select
             className="settings-select"
             value={imageGenBackupProvider}
@@ -5737,7 +5773,7 @@ export function Settings({
               selectImageBackupProvider((e.target.value || "") as ImageGenProvider | "")
             }
           >
-            <option value="">None</option>
+            <option value="">{t("zl1.settings.imageNone", "None")}</option>
             {imageProviders.map((provider) => (
               <option key={provider.type} value={provider.type}>
                 {provider.name}
@@ -5746,7 +5782,7 @@ export function Settings({
           </select>
           {imageGenBackupProvider && (
             <>
-              <label className="settings-label settings-label--spaced">Fallback model</label>
+              <label className="settings-label settings-label--spaced">{t("zl1.settings.imageFallbackModel", "Fallback model")}</label>
               <select
                 className="settings-select"
                 value={
@@ -5758,7 +5794,7 @@ export function Settings({
                   setImageGenBackupModel((e.target.value || "") as ImageGenModel | "")
                 }
               >
-                <option value="">Auto (recommended)</option>
+                <option value="">{t("zl1.settings.imageFallbackAuto", "Auto (recommended)")}</option>
                 <option value={getImageProviderModel(imageGenBackupProvider)}>
                   {getImageModelLabel(getImageProviderModel(imageGenBackupProvider))}
                 </option>
@@ -5796,38 +5832,36 @@ export function Settings({
       <div className="llm-provider-content">
         {activeVideoTab === "openai-compatible" && (
           <div className="settings-section">
-            <h3>OpenAI-compatible</h3>
+            <h3>{t("zl1.settings.videoOpenaiCompatTitle", "OpenAI-compatible")}</h3>
             <p className="settings-hint">
-              Any service that speaks the OpenAI Videos API (POST /videos). Enter its API root, the
-              model name it documents and a dedicated API key. Supports text-to-video and
-              image-to-video.
+              {t("zl1.settings.videoOpenaiCompatHint", "Any service that speaks the OpenAI Videos API (POST /videos). Enter its API root, the model name it documents and a dedicated API key. Supports text-to-video and image-to-video.")}
             </p>
-            <label className="settings-label">API Key</label>
+            <label className="settings-label">{t("zl1.settings.videoApiKeyLabel", "API Key")}</label>
             <input
               className="settings-input"
               type={secretFieldInputType(videoOpenAICompatApiKey)}
-              placeholder="Enter the service's API key"
+              placeholder={t("zl1.settings.videoApiKeyPlaceholder", "Enter the service's API key")}
               value={videoOpenAICompatApiKey}
               onChange={(e) => setVideoOpenAICompatApiKey(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Base URL</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoBaseUrl", "Base URL")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="https://api.example.com/v1"
+              placeholder={t("zl1.settings.videoBaseUrlPlaceholder", "https://api.example.com/v1")}
               value={videoOpenAICompatBaseUrl}
               onChange={(e) => setVideoOpenAICompatBaseUrl(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Model</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoModelLabel", "Model")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="Model name, as the service documents it"
+              placeholder={t("zl1.settings.videoModelPlaceholder", "Model name, as the service documents it")}
               value={videoOpenAICompatModel}
               onChange={(e) => setVideoOpenAICompatModel(e.target.value)}
             />
             <label className="settings-label settings-label--spaced">
-              Default duration (seconds)
+              {t("zl1.settings.videoDurationLabel", "Default duration (seconds)")}
             </label>
             <input
               className="settings-input"
@@ -5837,17 +5871,17 @@ export function Settings({
               value={videoOpenAICompatDuration}
               onChange={(e) => setVideoOpenAICompatDuration(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Default aspect ratio</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoAspectRatioLabel", "Default aspect ratio")}</label>
             <select
               className="settings-select"
               value={videoOpenAICompatAspectRatio}
               onChange={(e) => setVideoOpenAICompatAspectRatio(e.target.value)}
             >
-              <option value="16:9">16:9 (landscape)</option>
-              <option value="9:16">9:16 (portrait)</option>
-              <option value="1:1">1:1 (square)</option>
+              <option value="16:9">{t("zl1.settings.videoRatio169", "16:9 (landscape)")}</option>
+              <option value="9:16">{t("zl1.settings.videoRatio916", "9:16 (portrait)")}</option>
+              <option value="1:1">{t("zl1.settings.videoRatio11", "1:1 (square)")}</option>
             </select>
-            <label className="settings-label settings-label--spaced">Default resolution</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoResolutionLabel", "Default resolution")}</label>
             <select
               className="settings-select"
               value={videoOpenAICompatResolution}
@@ -5862,12 +5896,11 @@ export function Settings({
 
         {activeVideoTab === "gemini" && (
           <div className="settings-section">
-            <h3>Gemini Veo 3.1</h3>
+            <h3>{t("zl1.settings.videoGeminiTitle", "Gemini Veo 3.1")}</h3>
             <p className="settings-hint">
-              Uses the Gemini API key configured in AI Model. Supports text-to-video and
-              image-to-video via long-running operations.
+              {t("zl1.settings.videoGeminiHint", "Uses the Gemini API key configured in AI Model. Supports text-to-video and image-to-video via long-running operations.")}
             </p>
-            <label className="settings-label">Default model</label>
+            <label className="settings-label">{t("zl1.settings.videoDefaultModelLabel", "Default model")}</label>
             <select
               className="settings-select"
               value={videoGeminiModel}
@@ -5877,12 +5910,12 @@ export function Settings({
                 )
               }
             >
-              <option value="veo-3.1">Veo 3.1 (standard)</option>
-              <option value="veo-3.1-fast-preview">Veo 3.1 Fast Preview</option>
+              <option value="veo-3.1">{t("zl1.settings.videoVeo31", "Veo 3.1 (standard)")}</option>
+              <option value="veo-3.1-fast-preview">{t("zl1.settings.videoVeo31Fast", "Veo 3.1 Fast Preview")}</option>
               <option value="veo-3.0">Veo 3.0</option>
             </select>
             <label className="settings-label settings-label--spaced">
-              Default duration (seconds)
+              {t("zl1.settings.videoDurationLabel", "Default duration (seconds)")}
             </label>
             <input
               className="settings-input"
@@ -5892,62 +5925,61 @@ export function Settings({
               value={videoGeminiDuration}
               onChange={(e) => setVideoGeminiDuration(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Default aspect ratio</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoAspectRatioLabel", "Default aspect ratio")}</label>
             <select
               className="settings-select"
               value={videoGeminiAspectRatio}
               onChange={(e) => setVideoGeminiAspectRatio(e.target.value)}
             >
-              <option value="16:9">16:9 (landscape)</option>
-              <option value="9:16">9:16 (portrait)</option>
-              <option value="1:1">1:1 (square)</option>
+              <option value="16:9">{t("zl1.settings.videoRatio169", "16:9 (landscape)")}</option>
+              <option value="9:16">{t("zl1.settings.videoRatio916", "9:16 (portrait)")}</option>
+              <option value="1:1">{t("zl1.settings.videoRatio11", "1:1 (square)")}</option>
             </select>
           </div>
         )}
 
         {activeVideoTab === "vertex" && (
           <div className="settings-section">
-            <h3>Vertex AI Veo 3 / 3.1</h3>
+            <h3>{t("zl1.settings.videoVertexTitle", "Vertex AI Veo 3 / 3.1")}</h3>
             <p className="settings-hint">
-              Requires a Google Cloud project, location, and an access token. Output can be saved to
-              a GCS bucket.
+              {t("zl1.settings.videoVertexHint", "Requires a Google Cloud project, location, and an access token. Output can be saved to a GCS bucket.")}
             </p>
-            <label className="settings-label">Model</label>
+            <label className="settings-label">{t("zl1.settings.videoModelLabel", "Model")}</label>
             <select
               className="settings-select"
               value={videoVertexModel}
               onChange={(e) => setVideoVertexModel(e.target.value as "veo-3" | "veo-3.1")}
             >
-              <option value="veo-3">Veo 3</option>
-              <option value="veo-3.1">Veo 3.1</option>
+              <option value="veo-3">{t("zl1.settings.videoVeo3", "Veo 3")}</option>
+              <option value="veo-3.1">{t("zl1.settings.videoVeo31", "Veo 3.1")}</option>
             </select>
-            <label className="settings-label settings-label--spaced">GCP Project ID</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoGcpProjectId", "GCP Project ID")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="my-project-id"
+              placeholder={t("zl1.settings.videoGcpProjectIdPlaceholder", "my-project-id")}
               value={videoVertexProjectId}
               onChange={(e) => setVideoVertexProjectId(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Location</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoLocation", "Location")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="us-central1"
+              placeholder={t("zl1.settings.videoLocationPlaceholder", "us-central1")}
               value={videoVertexLocation}
               onChange={(e) => setVideoVertexLocation(e.target.value)}
             />
             <label className="settings-label settings-label--spaced">
-              Output GCS URI (optional)
+              {t("zl1.settings.videoGcsUri", "Output GCS URI (optional)")}
             </label>
             <input
               className="settings-input"
               type="text"
-              placeholder="gs://my-bucket/videos/"
+              placeholder={t("zl1.settings.videoGcsUriPlaceholder", "gs://my-bucket/videos/")}
               value={videoVertexOutputGcsUri}
               onChange={(e) => setVideoVertexOutputGcsUri(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Access Token</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoAccessToken", "Access Token")}</label>
             <p
               className="settings-hint"
               style={{
@@ -5955,18 +5987,17 @@ export function Settings({
                 color: "var(--color-warning, #b45309)",
               }}
             >
-              OAuth access tokens expire in ~1 hour. Re-paste a fresh token when generation fails.
-              For long-running use, consider a service account key instead.
+              {t("zl1.settings.videoTokenHint", "OAuth access tokens expire in ~1 hour. Re-paste a fresh token when generation fails. For long-running use, consider a service account key instead.")}
             </p>
             <input
               className="settings-input"
               type={secretFieldInputType(videoVertexAccessToken)}
-              placeholder="ya29...."
+              placeholder={t("zl1.settings.videoTokenPlaceholder", "ya29....")}
               value={videoVertexAccessToken}
               onChange={(e) => setVideoVertexAccessToken(e.target.value)}
             />
             <label className="settings-label settings-label--spaced">
-              Default duration (seconds)
+              {t("zl1.settings.videoDurationLabel", "Default duration (seconds)")}
             </label>
             <input
               className="settings-input"
@@ -5976,15 +6007,15 @@ export function Settings({
               value={videoVertexDuration}
               onChange={(e) => setVideoVertexDuration(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Default aspect ratio</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoAspectRatioLabel", "Default aspect ratio")}</label>
             <select
               className="settings-select"
               value={videoVertexAspectRatio}
               onChange={(e) => setVideoVertexAspectRatio(e.target.value)}
             >
-              <option value="16:9">16:9 (landscape)</option>
-              <option value="9:16">9:16 (portrait)</option>
-              <option value="1:1">1:1 (square)</option>
+              <option value="16:9">{t("zl1.settings.videoRatio169", "16:9 (landscape)")}</option>
+              <option value="9:16">{t("zl1.settings.videoRatio916", "9:16 (portrait)")}</option>
+              <option value="1:1">{t("zl1.settings.videoRatio11", "1:1 (square)")}</option>
             </select>
           </div>
         )}
@@ -5993,34 +6024,34 @@ export function Settings({
           <div className="settings-section">
             <h3>Kling</h3>
             <p className="settings-hint">
-              Dedicated Kling API key. Supports text-to-video and image-to-video.
+              {t("zl1.settings.videoKlingHint", "Dedicated Kling API key. Supports text-to-video and image-to-video.")}
             </p>
-            <label className="settings-label">API Key</label>
+            <label className="settings-label">{t("zl1.settings.videoApiKeyLabel", "API Key")}</label>
             <input
               className="settings-input"
               type={secretFieldInputType(videoKlingApiKey)}
-              placeholder="Enter Kling API key"
+              placeholder={t("zl1.settings.videoKlingKeyPlaceholder", "Enter Kling API key")}
               value={videoKlingApiKey}
               onChange={(e) => setVideoKlingApiKey(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Base URL</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoBaseUrl", "Base URL")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="https://api.klingai.com"
+              placeholder={t("zl1.settings.videoKlingBaseUrlPlaceholder", "https://api.klingai.com")}
               value={videoKlingBaseUrl}
               onChange={(e) => setVideoKlingBaseUrl(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Model</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoModelLabel", "Model")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="kling-v2"
+              placeholder={t("zl1.settings.videoKlingModelPlaceholder", "kling-v2")}
               value={videoKlingModel}
               onChange={(e) => setVideoKlingModel(e.target.value)}
             />
             <label className="settings-label settings-label--spaced">
-              Default duration (seconds)
+              {t("zl1.settings.videoDurationLabel", "Default duration (seconds)")}
             </label>
             <input
               className="settings-input"
@@ -6030,65 +6061,63 @@ export function Settings({
               value={videoKlingDuration}
               onChange={(e) => setVideoKlingDuration(e.target.value)}
             />
-            <label className="settings-label settings-label--spaced">Default aspect ratio</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoAspectRatioLabel", "Default aspect ratio")}</label>
             <select
               className="settings-select"
               value={videoKlingAspectRatio}
               onChange={(e) => setVideoKlingAspectRatio(e.target.value)}
             >
-              <option value="16:9">16:9 (landscape)</option>
-              <option value="9:16">9:16 (portrait)</option>
-              <option value="1:1">1:1 (square)</option>
+              <option value="16:9">{t("zl1.settings.videoRatio169", "16:9 (landscape)")}</option>
+              <option value="9:16">{t("zl1.settings.videoRatio916", "9:16 (portrait)")}</option>
+              <option value="1:1">{t("zl1.settings.videoRatio11", "1:1 (square)")}</option>
             </select>
           </div>
         )}
 
         {activeVideoTab === "local" && (
           <div className="settings-section">
-            <h3>Local model</h3>
+            <h3>{t("zl1.settings.videoLocalTitle", "Local model")}</h3>
             <p className="settings-hint">
-              Runs an open video model on this computer (Wan 2.2 via mlx-video on Apple Silicon). No
-              API key and no per-clip cost; a short clip takes several minutes. Supports
-              text-to-video and image-to-video.
+              {t("zl1.settings.videoLocalHint", "Runs an open video model on this computer (Wan 2.2 via mlx-video on Apple Silicon). No API key and no per-clip cost; a short clip takes several minutes. Supports text-to-video and image-to-video.")}
             </p>
-            <label className="settings-label">Python interpreter</label>
+            <label className="settings-label">{t("zl1.settings.videoLocalPython", "Python interpreter")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="/path/to/venv/bin/python"
+              placeholder={t("zl1.settings.videoLocalPythonPlaceholder", "/path/to/venv/bin/python")}
               value={videoLocalPythonPath}
               onChange={(e) => setVideoLocalPythonPath(e.target.value)}
             />
-            <p className="settings-hint">The environment where mlx-video is installed.</p>
-            <label className="settings-label settings-label--spaced">Model folder</label>
+            <p className="settings-hint">{t("zl1.settings.videoLocalPythonHint", "The environment where mlx-video is installed.")}</p>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoLocalModelDir", "Model folder")}</label>
             <input
               className="settings-input"
               type="text"
-              placeholder="/path/to/wan2.2-ti2v-5b-mlx"
+              placeholder={t("zl1.settings.videoLocalModelDirPlaceholder", "/path/to/wan2.2-ti2v-5b-mlx")}
               value={videoLocalModelDir}
               onChange={(e) => setVideoLocalModelDir(e.target.value)}
             />
             <p className="settings-hint">
-              The converted MLX model, with the google/umt5-xxl tokenizer folder copied inside it.
+              {t("zl1.settings.videoLocalModelDirHint", "The converted MLX model, with the google/umt5-xxl tokenizer folder copied inside it.")}
             </p>
-            <label className="settings-label settings-label--spaced">Sampling steps</label>
+            <label className="settings-label settings-label--spaced">{t("zl1.settings.videoLocalStepsLabel", "Sampling steps")}</label>
             <input
               className="settings-input"
               type="number"
               min={1}
               max={100}
-              placeholder="Model default"
+              placeholder={t("zl1.settings.videoLocalStepsPlaceholder", "Model default")}
               value={videoLocalSteps}
               onChange={(e) => setVideoLocalSteps(e.target.value)}
             />
-            <p className="settings-hint">Fewer steps render faster with less detail.</p>
+            <p className="settings-hint">{t("zl1.settings.videoLocalStepsHint", "Fewer steps render faster with less detail.")}</p>
           </div>
         )}
 
         {/* Fallback provider */}
         <div className="settings-section" style={{ marginTop: "16px" }}>
-          <label className="settings-label">Fallback provider</label>
-          <p className="settings-hint">If the selected provider fails, fall back to this one.</p>
+          <label className="settings-label">{t("zl1.settings.videoFallbackLabel", "Fallback provider")}</label>
+          <p className="settings-hint">{t("zl1.settings.videoFallbackHint", "If the selected provider fails, fall back to this one.")}</p>
           <select
             className="settings-select"
             value={videoFallbackProvider}
@@ -6096,12 +6125,12 @@ export function Settings({
               setVideoFallbackProvider((e.target.value || "") as VideoProviderId | "")
             }
           >
-            <option value="">None</option>
-            <option value="openai-compatible">OpenAI-compatible</option>
-            <option value="gemini">Gemini Veo 3.1</option>
-            <option value="vertex">Vertex AI Veo</option>
-            <option value="kling">Kling</option>
-            <option value="local">Local model</option>
+            <option value="">{t("zl1.settings.videoNone", "None")}</option>
+            <option value="openai-compatible">{t("zl1.settings.videoFallbackOpenaiCompat", "OpenAI-compatible")}</option>
+            <option value="gemini">{t("zl1.settings.videoFallbackGemini", "Gemini Veo 3.1")}</option>
+            <option value="vertex">{t("zl1.settings.videoFallbackVertex", "Vertex AI Veo")}</option>
+            <option value="kling">{t("zl1.settings.videoFallbackKling", "Kling")}</option>
+            <option value="local">{t("zl1.settings.videoFallbackLocal", "Local model")}</option>
           </select>
         </div>
 
@@ -6138,7 +6167,7 @@ export function Settings({
           }}
         >
           <div>
-            <label className="settings-label">Provider</label>
+            <label className="settings-label">{t("zl1.settings.moaProviderLabel", "Provider")}</label>
             <select
               className="settings-select"
               value={slot.providerType}
@@ -6154,48 +6183,47 @@ export function Settings({
               {moaProviderOptions.map((provider) => (
                 <option key={provider.type} value={provider.type}>
                   {provider.name}
-                  {provider.configured ? "" : " (not configured)"}
+                  {provider.configured ? "" : t("zl1.settings.moaNotConfigured", " (not configured)")}
                 </option>
               ))}
             </select>
           </div>
           <div>
-            <label className="settings-label">Model</label>
+            <label className="settings-label">{t("zl1.settings.moaModelLabel", "Model")}</label>
             {modelOptions.length > 0 ? (
               <SearchableSelect
+                value={slot.modelKey}
                 options={modelOptions.map((model) => ({
                   value: model.key,
                   label: model.displayName,
                 }))}
-                value={slot.modelKey}
                 onChange={(modelKey) => updateSlot({ modelKey })}
-                placeholder="Select a model..."
+                placeholder={t("zl1.settings.selectModel", "Select a model...")}
               />
             ) : (
               <input
                 className="settings-input"
                 value={slot.modelKey}
                 onChange={(event) => updateSlot({ modelKey: event.target.value })}
-                placeholder="model-id"
+                placeholder={t("zl1.settings.selectModel", "Select a model...")}
               />
             )}
           </div>
         </div>
-        <label className="settings-label settings-label--spaced">Role instruction</label>
+        <label className="settings-label settings-label--spaced">{t("zl1.settings.moaRoleInstruction", "Role instruction")}</label>
         <textarea
-          className="settings-input"
           rows={2}
           value={slot.roleInstruction || ""}
           onChange={(event) => updateSlot({ roleInstruction: event.target.value })}
           placeholder={
-            slotKind === "aggregator" ? "Optional aggregation guidance" : "Optional advisor focus"
-          }
+            slotKind === "aggregator"
+              ? t("zl1.settings.moaAggregatorPlaceholder", "Optional aggregation guidance")
+              : t("zl1.settings.moaAdvisorPlaceholder", "Optional advisor focus")}
         />
         {slotKind === "reference" && (
           <div style={{ marginTop: "10px", maxWidth: "220px" }}>
-            <label className="settings-label">Max advisor tokens</label>
+            <label className="settings-label">{t("zl1.settings.moaMaxTokens", "Max advisor tokens")}</label>
             <input
-              className="settings-input"
               type="number"
               min={64}
               max={8192}
@@ -6205,14 +6233,13 @@ export function Settings({
                   maxTokens: event.target.value ? Number(event.target.value) : undefined,
                 })
               }
-              placeholder="Preset default"
+              placeholder={t("zl1.settings.moaPresetDefault", "Preset default")}
             />
           </div>
         )}
       </div>
     );
   };
-
   const renderLLMPanel = () => (
     <div className="llm-provider-panel">
       <div className="llm-provider-header">
@@ -6226,8 +6253,8 @@ export function Settings({
         <input
           type="search"
           className="settings-input"
-          aria-label="Search providers"
-          placeholder="Search providers..."
+          aria-label={t("zl1.settings.searchProvidersAria", "Search providers")}
+          placeholder={t("zl1.settings.searchProvidersPlaceholder", "Search providers...")}
           value={providerSearch}
           onChange={(event) => setProviderSearch(event.target.value)}
           onKeyDown={(event) => {
@@ -6238,10 +6265,10 @@ export function Settings({
           }}
         />
       </div>
-      <div className="llm-provider-groups" aria-label="Model access routes">
+      <div className="llm-provider-groups" aria-label={t("zl1.settings.modelAccessRoutesAria", "Model access routes")}>
         {providerSearchTerms.length > 0 && matchingProviders.length === 0 && (
           <p className="settings-description" role="status">
-            No providers match “{providerSearch.trim()}”.
+            {t("zl1.settings.noProvidersMatch", "No providers match “{query}”.", { query: providerSearch.trim() })}
           </p>
         )}
         {MODEL_ACCESS_GROUP_ORDER.map((group) => {
@@ -6279,7 +6306,7 @@ export function Settings({
                       <span className="llm-provider-tab-label">{provider.name}</span>
                       <span className="llm-provider-access-label">{access.label}</span>
                       {provider.configured && (
-                        <span className="llm-provider-tab-status" title="Configured" />
+                        <span className="llm-provider-tab-status" title={t("zl1.settings.configuredTitle", "Configured")} />
                       )}
                     </button>
                   );
@@ -6303,23 +6330,23 @@ export function Settings({
               onClick={() => setShowAllProviders((value) => !value)}
               aria-expanded={showAllProviders}
             >
-              {showAllProviders ? "Show fewer providers" : `More providers (${hiddenCount})`}
+              {showAllProviders ? t("zl1.settings.showFewerProviders", "Show fewer providers") : t("zl1.settings.moreProviders", "More providers ({count})", { count: hiddenCount })}
             </button>
           );
         })()}
       </div>
       <div className="llm-provider-content">
         <p className="settings-description">
-          API key fields also accept a password manager reference, such as{" "}
-          <code>op://Private/OpenAI/credential</code>. Set that up in System &amp; Security &gt;
-          Password Managers.
+          {t("zl1.settings.apiKeyManagerHintA", "API key fields also accept a password manager reference, such as")}{" "}
+          <code>op://Private/OpenAI/credential</code>
+          {t("zl1.settings.apiKeyManagerHintB", ". Set that up in System & Security > Password Managers.")}
         </p>
         {settings.providerType === "anthropic" && (
           <>
             <div className="settings-section">
               <h3>Claude</h3>
               <p className="settings-description">
-                Choose between direct Claude API access and a Claude subscription token.
+                {t("zl1.settings.claudeAuthDesc", "Choose between direct Claude API access and a Claude subscription token.")}
               </p>
               <div className="auth-method-tabs" style={{ marginBottom: "1rem" }}>
                 <button
@@ -6327,23 +6354,23 @@ export function Settings({
                   className={`auth-method-tab ${anthropicAuthMethod === "api_key" ? "active" : ""}`}
                   onClick={() => setAnthropicAuthMethod("api_key")}
                 >
-                  Claude API
+                  {t("zl1.settings.claudeApiTab", "Claude API")}
                 </button>
                 <button
                   type="button"
                   className={`auth-method-tab ${anthropicAuthMethod === "subscription" ? "active" : ""}`}
                   onClick={() => setAnthropicAuthMethod("subscription")}
                 >
-                  Claude Subscription
+                  {t("zl1.settings.claudeSubTab", "Claude Subscription")}
                 </button>
               </div>
             </div>
 
             {anthropicAuthMethod === "api_key" ? (
               <div className="settings-section">
-                <h3>Claude API Key</h3>
+                <h3>{t("zl1.settings.claudeApiKeyTitle", "Claude API Key")}</h3>
                 <p className="settings-description">
-                  Enter your API key from{" "}
+                  {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                   <a
                     href="https://console.anthropic.com/"
                     target="_blank"
@@ -6355,30 +6382,30 @@ export function Settings({
                 <input
                   type={secretFieldInputType(anthropicApiKey)}
                   className="settings-input"
-                  placeholder="sk-ant-..."
+                  placeholder={t("zl1.settings.claudeKeyPlaceholder", "sk-ant-...")}
                   value={anthropicApiKey}
                   onChange={(e) => setAnthropicApiKey(e.target.value)}
                 />
               </div>
             ) : (
               <div className="settings-section">
-                <h3>Claude Subscription Token</h3>
+                <h3>{t("zl1.settings.claudeSubTokenTitle", "Claude Subscription Token")}</h3>
                 <p className="settings-description">
-                  Paste your Claude subscription token (for example, <code>sk-ant-oat...</code>).
+                  {t("zl1.settings.pasteSubTokenA", "Paste your Claude subscription token (for example,")} <code>sk-ant-oat...</code>
+                  {t("zl1.settings.pasteSubTokenB", ").")}
                 </p>
                 <p className="settings-description">
-                  To get one, install Claude Code, sign in by running <code>claude</code>, then run{" "}
-                  <code>claude setup-token</code> locally and paste the generated token here.
+                  {t("zl1.settings.getSubTokenA", "To get one, install Claude Code, sign in by running")} <code>claude</code>
+                  {t("zl1.settings.getSubTokenB", ", then run")} <code>claude setup-token</code>
+                  {t("zl1.settings.getSubTokenC", " locally and paste the generated token here.")}
                 </p>
                 <p className="settings-description">
-                  Provider notice: third-party harness usage may draw from provider-controlled extra
-                  usage rather than your included subscription allowance. Verify current Anthropic
-                  eligibility, limits, and billing terms before using this route.
+                  {t("zl1.settings.claudeSubNotice", "Provider notice: third-party harness usage may draw from provider-controlled extra usage rather than your included subscription allowance. Verify current Anthropic eligibility, limits, and billing terms before using this route.")}
                 </p>
                 <input
                   type={secretFieldInputType(anthropicSubscriptionToken)}
                   className="settings-input"
-                  placeholder="sk-ant-oat..."
+                  placeholder={t("zl1.settings.claudeSubTokenPlaceholder", "sk-ant-oat...")}
                   value={anthropicSubscriptionToken}
                   onChange={(e) => setAnthropicSubscriptionToken(e.target.value)}
                 />
@@ -6386,10 +6413,9 @@ export function Settings({
             )}
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Refresh the Claude model list if this selector is showing a stale model from another
-                provider.
+                {t("zl1.settings.claudeModelDesc", "Refresh the Claude model list if this selector is showing a stale model from another provider.")}
               </p>
               <div className="settings-input-group">
                 <select
@@ -6413,7 +6439,7 @@ export function Settings({
                   onClick={() => loadClaudeModels()}
                   disabled={loadingClaudeModels}
                 >
-                  {loadingClaudeModels ? "Loading..." : "Refresh Models"}
+                  {loadingClaudeModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
@@ -6423,9 +6449,9 @@ export function Settings({
         {settings.providerType === "gemini" && (
           <>
             <div className="settings-section">
-              <h3>Gemini API Key</h3>
+              <h3>{t("zl1.settings.geminiApiKeyTitle", "Gemini API Key")}</h3>
               <p className="settings-description">
-                Enter your API key from{" "}
+                {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                 <a
                   href="https://aistudio.google.com/apikey"
                   target="_blank"
@@ -6447,16 +6473,15 @@ export function Settings({
                   onClick={() => loadGeminiModels(geminiApiKey)}
                   disabled={loadingGeminiModels}
                 >
-                  {loadingGeminiModels ? "Loading..." : "Refresh Models"}
+                  {loadingGeminiModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a Gemini model. Enter your API key and click "Refresh Models" to load
-                available models.
+                {t("zl1.settings.geminiModelDesc", "Select a Gemini model. Enter your API key and click \"Refresh Models\" to load available models.")}
               </p>
               <SearchableSelect
                 options={[
@@ -6471,7 +6496,7 @@ export function Settings({
                 }))}
                 value={geminiModel}
                 onChange={setGeminiModel}
-                placeholder="Select a model..."
+                placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 allowCustomValue
               />
             </div>
@@ -6481,10 +6506,9 @@ export function Settings({
         {settings.providerType === "openrouter" && (
           <>
             <div className="settings-section">
-              <h3>OpenRouter Account</h3>
+              <h3>{t("zl1.settings.openrouterAccountTitle", "OpenRouter Account")}</h3>
               <p className="settings-description">
-                Sign in through OpenRouter in your browser and CoWork OS saves a key for your
-                account. No key to copy. A first sign-in starts on free models.
+                {t("zl1.settings.openrouterAccountDesc", "Sign in through OpenRouter in your browser and CoWork OS saves a key for your account. No key to copy. A first sign-in starts on free models.")}
               </p>
               <button
                 className="button-primary oauth-login-btn"
@@ -6492,19 +6516,19 @@ export function Settings({
                 disabled={openrouterSignIn === "waiting" || !hasHostMethods("openrouterOAuthStart")}
                 title={
                   !hasHostMethods("openrouterOAuthStart")
-                    ? "OAuth sign-in is available in the desktop app."
+                    ? t("zl1.settings.oauthDesktopOnly", "OAuth sign-in is available in the desktop app.")
                     : undefined
                 }
               >
                 {openrouterSignIn === "waiting"
-                  ? "Waiting for OpenRouter..."
+                  ? t("zl1.settings.orWaiting", "Waiting for OpenRouter...")
                   : openrouterApiKey
-                    ? "Sign in again with OpenRouter"
-                    : "Sign in with OpenRouter"}
+                    ? t("zl1.settings.orSignInAgain", "Sign in again with OpenRouter")
+                    : t("zl1.settings.orSignIn", "Sign in with OpenRouter")}
               </button>
               {openrouterSignIn === "signed_in" ? (
                 <p className="settings-hint" role="status">
-                  Signed in. The key below was created for CoWork OS; manage it at{" "}
+                  {t("zl1.settings.orSignedIn", "Signed in. The key below was created for CoWork OS; manage it at")}{" "}
                   <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">
                     openrouter.ai/keys
                   </a>
@@ -6512,16 +6536,15 @@ export function Settings({
                 </p>
               ) : window.coworkBrowserHost === true && !hasHostMethods("openrouterOAuthStart") ? (
                 <p className="settings-hint" role="status">
-                  OAuth sign-in is available in the desktop app. You can enter an API key below
-                  instead.
+                  {t("zl1.settings.oauthDesktopEnterKey", "OAuth sign-in is available in the desktop app. You can enter an API key below instead.")}
                 </p>
               ) : null}
             </div>
 
             <div className="settings-section">
-              <h3>OpenRouter API Key</h3>
+              <h3>{t("zl1.settings.orApiKeyTitle", "OpenRouter API Key")}</h3>
               <p className="settings-description">
-                Enter your API key from{" "}
+                {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                 <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">
                   OpenRouter
                 </a>
@@ -6530,7 +6553,7 @@ export function Settings({
                 <input
                   type={secretFieldInputType(openrouterApiKey)}
                   className="settings-input"
-                  placeholder="sk-or-..."
+                  placeholder={t("zl1.settings.orPlaceholder", "sk-or-...")}
                   value={openrouterApiKey}
                   onChange={(e) => setOpenrouterApiKey(e.target.value)}
                 />
@@ -6539,30 +6562,29 @@ export function Settings({
                   onClick={() => loadOpenRouterModels(openrouterApiKey)}
                   disabled={loadingOpenRouterModels}
                 >
-                  {loadingOpenRouterModels ? "Loading..." : "Refresh Models"}
+                  {loadingOpenRouterModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Base URL</h3>
+              <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
               <p className="settings-description">
-                Optional override for the OpenRouter API endpoint.
+                {t("zl1.settings.orBaseUrlDesc", "Optional override for the OpenRouter API endpoint.")}
               </p>
               <input
                 type="text"
                 className="settings-input"
-                placeholder="https://openrouter.ai/api/v1"
+                placeholder={t("zl1.settings.orBaseUrlPlaceholder", "https://openrouter.ai/api/v1")}
                 value={openrouterBaseUrl}
                 onChange={(e) => setOpenrouterBaseUrl(e.target.value)}
               />
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a model from OpenRouter's catalog. Enter your API key and click "Refresh
-                Models" to load available models.
+                {t("zl1.settings.orModelDesc", "Select a model from OpenRouter's catalog. Enter your API key and click \"Refresh Models\" to load available models.")}
               </p>
               <SearchableSelect
                 options={[
@@ -6585,22 +6607,20 @@ export function Settings({
                 }))}
                 value={openrouterModel}
                 onChange={setOpenrouterModel}
-                placeholder="Select a model..."
+                placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 allowCustomValue
               />
 
               <p className="settings-hint">
-                OpenRouter provides access to many models from different providers (Claude, GPT-4,
-                Llama, etc.) through a unified API.
+                {t("zl1.settings.orUnifiedApiHint", "OpenRouter provides access to many models from different providers (Claude, GPT-4, Llama, etc.) through a unified API.")}
               </p>
             </div>
 
             {openrouterParetoSelected && (
               <div className="settings-section">
-                <h3>Pareto Router</h3>
+                <h3>{t("zl1.settings.paretoTitle", "Pareto Router")}</h3>
                 <p className="settings-description">
-                  Optional minimum coding score for OpenRouter's Pareto Code router. Leave blank to
-                  use OpenRouter's default high tier.
+                  {t("zl1.settings.paretoDesc", "Optional minimum coding score for OpenRouter's Pareto Code router. Leave blank to use OpenRouter's default high tier.")}
                 </p>
                 <input
                   type="number"
@@ -6619,8 +6639,7 @@ export function Settings({
                   </p>
                 )}
                 <p className="settings-hint">
-                  Use 0.66 or higher for the high tier, 0.33 to 0.65 for the medium tier, and below
-                  0.33 for cheaper low-tier routing.
+                  {t("zl1.settings.paretoTierHint", "Use 0.66 or higher for the high tier, 0.33 to 0.65 for the medium tier, and below 0.33 for cheaper low-tier routing.")}
                 </p>
               </div>
             )}
@@ -6630,8 +6649,8 @@ export function Settings({
         {settings.providerType === "openai" && (
           <>
             <div className="settings-section">
-              <h3>Authentication Method</h3>
-              <p className="settings-description">Choose how to authenticate with OpenAI</p>
+              <h3>{t("zl1.settings.openaiAuthTitle", "Authentication Method")}</h3>
+              <p className="settings-description">{t("zl1.settings.openaiAuthDesc", "Choose how to authenticate with OpenAI")}</p>
               <div className="auth-method-tabs">
                 <button
                   className={`auth-method-tab ${openaiAuthMethod === "oauth" ? "active" : ""}`}
@@ -6649,8 +6668,8 @@ export function Settings({
                     <circle cx="12" cy="7" r="4" />
                   </svg>
                   {hasHostMethods("openaiSiwcStart")
-                    ? "Sign in with ChatGPT"
-                    : "Sign in with ChatGPT (unofficial)"}
+                    ? t("zl1.settings.siwcButton", "Sign in with ChatGPT")
+                    : t("zl1.settings.siwcButtonUnofficial", "Sign in with ChatGPT (unofficial)")}
                 </button>
                 <button
                   className={`auth-method-tab ${openaiAuthMethod === "api_key" ? "active" : ""}`}
@@ -6666,14 +6685,14 @@ export function Settings({
                   >
                     <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
                   </svg>
-                  API Key
+                  {t("zl1.settings.openaiApiKeyTab", "API Key")}
                 </button>
               </div>
             </div>
 
             {openaiAuthMethod === "oauth" && (
               <div className="settings-section">
-                <h3>ChatGPT Account</h3>
+                <h3>{t("zl1.settings.chatgptAccountTitle", "ChatGPT Account")}</h3>
                 {openaiOAuthConnected ? (
                   <div className="oauth-connected">
                     <div className="oauth-status">
@@ -6688,28 +6707,24 @@ export function Settings({
                         <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
                         <path d="M22 4L12 14.01l-3-3" />
                       </svg>
-                      <span>Connected to ChatGPT</span>
+                      <span>{t("zl1.settings.connectedChatgpt", "Connected to ChatGPT")}</span>
                     </div>
                     {openaiOAuthVariant === "siwc" ? (
                       <>
                         <p className="settings-description">
-                          Connected with Sign in with ChatGPT. Requests use the usage included in
-                          your ChatGPT plan.
+                          {t("zl1.settings.siwcConnectedDesc", "Connected with Sign in with ChatGPT. Requests use the usage included in your ChatGPT plan.")}
                         </p>
                         <p className="settings-hint">
-                          You can set a weekly CoWork OS usage cap or revoke access in ChatGPT
-                          settings. Image generation is not available with this sign-in.
+                          {t("zl1.settings.siwcUsageHint", "You can set a weekly CoWork OS usage cap or revoke access in ChatGPT settings. Image generation is not available with this sign-in.")}
                         </p>
                       </>
                     ) : (
                       <>
                         <p className="settings-description">
-                          Your ChatGPT account is connected. You can use Codex GPT models with your
-                          subscription.
+                          {t("zl1.settings.codexConnectedDesc", "Your ChatGPT account is connected. You can use Codex GPT models with your subscription.")}
                         </p>
                         <p className="settings-hint">
-                          Legacy Codex sign-in: this unofficial route may stop working at any time.
-                          Disconnect and use Sign in with ChatGPT instead.
+                          {t("zl1.settings.codexLegacyHint", "Legacy Codex sign-in: this unofficial route may stop working at any time. Disconnect and use Sign in with ChatGPT instead.")}
                         </p>
                       </>
                     )}
@@ -6719,11 +6734,11 @@ export function Settings({
                       disabled={openaiOAuthLoading || !hasHostMethods("openaiOAuthLogout")}
                       title={
                         !hasHostMethods("openaiOAuthLogout")
-                          ? "OAuth account changes are available in the desktop app."
+                          ? t("zl1.settings.oauthAccountChanges", "OAuth account changes are available in the desktop app.")
                           : undefined
                       }
                     >
-                      {openaiOAuthLoading ? "Disconnecting..." : "Disconnect Account"}
+                      {openaiOAuthLoading ? t("zl1.settings.disconnecting", "Disconnecting...") : t("zl1.settings.disconnectAccount", "Disconnect Account")}
                     </button>
                   </div>
                 ) : (
@@ -6731,8 +6746,7 @@ export function Settings({
                     {hasHostMethods("openaiSiwcStart") ? (
                       <>
                         <p className="settings-description">
-                          Sign in with your ChatGPT account to use the usage included in your
-                          ChatGPT Plus or Pro plan. No API key needed.
+                          {t("zl1.settings.siwcSignInDesc", "Sign in with your ChatGPT account to use the usage included in your ChatGPT Plus or Pro plan. No API key needed.")}
                         </p>
                         <button
                           className="button-primary oauth-login-btn"
@@ -6740,24 +6754,20 @@ export function Settings({
                           disabled={openaiSiwcLoading || openaiOAuthLoading}
                         >
                           {openaiSiwcLoading
-                            ? "Waiting for ChatGPT sign-in..."
-                            : "Sign in with ChatGPT"}
+                            ? t("zl1.settings.waitingChatgpt", "Waiting for ChatGPT sign-in...")
+                            : t("zl1.settings.signInChatgpt", "Sign in with ChatGPT")}
                         </button>
                         <p className="settings-hint">
-                          Legacy option: the unofficial Codex sign-in below may stop working at any
-                          time.
+                          {t("zl1.settings.legacyCodexOptionHint", "Legacy option: the unofficial Codex sign-in below may stop working at any time.")}
                         </p>
                       </>
                     ) : (
                       <>
                         <p className="settings-description">
-                          Sign in with your ChatGPT account to use Codex GPT models with your
-                          subscription.
+                          {t("zl1.settings.codexSignInDesc", "Sign in with your ChatGPT account to use Codex GPT models with your subscription.")}
                         </p>
                         <p className="settings-hint">
-                          Unofficial: OpenAI does not support this ChatGPT sign-in in third-party
-                          apps, so it may stop working at any time. An OpenAI API key is the
-                          supported route.
+                          {t("zl1.settings.codexUnofficialHint", "Unofficial: OpenAI does not support this ChatGPT sign-in in third-party apps, so it may stop working at any time. An OpenAI API key is the supported route.")}
                         </p>
                       </>
                     )}
@@ -6776,7 +6786,7 @@ export function Settings({
                       }
                       title={
                         !browserAuthAvailable && !hasHostMethods("openaiOAuthStart")
-                          ? "OAuth sign-in is available in the desktop app."
+                          ? t("zl1.settings.oauthDesktopOnly", "OAuth sign-in is available in the desktop app.")
                           : undefined
                       }
                     >
@@ -6793,7 +6803,7 @@ export function Settings({
                           >
                             <path d="M21 12a9 9 0 11-6.219-8.56" />
                           </svg>
-                          Connecting...
+                          {t("zl1.settings.connecting", "Connecting...")}
                         </>
                       ) : (
                         <>
@@ -6810,16 +6820,15 @@ export function Settings({
                             <line x1="15" y1="12" x2="3" y2="12" />
                           </svg>
                           {hasHostMethods("openaiSiwcStart")
-                            ? "Use legacy Codex sign-in"
-                            : "Sign in with ChatGPT"}
+                            ? t("zl1.settings.useLegacyCodex", "Use legacy Codex sign-in")
+                            : t("zl1.settings.signInChatgpt", "Sign in with ChatGPT")}
                         </>
                       )}
                     </button>
                     {browserSignIn?.state === "pending" && (
                       <div className="settings-section" role="status">
                         <p>
-                          Complete ChatGPT sign-in, then return here. This request expires after
-                          fifteen minutes.
+                          {t("zl1.settings.completeChatgptSignIn", "Complete ChatGPT sign-in, then return here. This request expires after fifteen minutes.")}
                         </p>
                         {browserSignIn.authorizationUrl && (
                           <a
@@ -6827,19 +6836,18 @@ export function Settings({
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            Continue ChatGPT sign-in
+                            {t("zl1.settings.continueChatgptSignIn", "Continue ChatGPT sign-in")}
                           </a>
                         )}
                         <p className="settings-hint">
-                          If your browser finishes on a localhost callback page but this screen
-                          stays pending, paste that page’s complete address below.
+                          {t("zl1.settings.callbackPendingHint", "If your browser finishes on a localhost callback page but this screen stays pending, paste that page’s complete address below.")}
                         </p>
                         <input
                           className="settings-input"
-                          aria-label="ChatGPT callback URL"
+                          aria-label={t("zl1.settings.callbackUrlAria", "ChatGPT callback URL")}
                           value={browserCallbackUrl}
                           onChange={(event) => setBrowserCallbackUrl(event.target.value)}
-                          placeholder="http://localhost:1455/auth/callback?..."
+                          placeholder={t("zl1.settings.callbackUrlPlaceholder", "http://localhost:1455/auth/callback?...")}
                           autoComplete="off"
                         />
                         <button
@@ -6855,12 +6863,12 @@ export function Settings({
                                   error:
                                     error instanceof Error
                                       ? error.message
-                                      : "Callback could not be submitted.",
+                                      : tr("zl1.settings.callbackNotSubmitted", "Callback could not be submitted."),
                                 }),
                               );
                           }}
                         >
-                          Finish sign-in
+                          {t("zl1.settings.finishSignIn", "Finish sign-in")}
                         </button>
                         <button
                           className="settings-button"
@@ -6878,12 +6886,12 @@ export function Settings({
                                   error:
                                     error instanceof Error
                                       ? error.message
-                                      : "Sign-in could not be cancelled.",
+                                      : tr("zl1.settings.signInNotCancelled", "Sign-in could not be cancelled."),
                                 }),
                               );
                           }}
                         >
-                          Cancel sign-in
+                          {t("zl1.settings.cancelSignIn", "Cancel sign-in")}
                         </button>
                       </div>
                     )}
@@ -6891,8 +6899,7 @@ export function Settings({
                     !browserAuthAvailable &&
                     !hasHostMethods("openaiOAuthStart") ? (
                       <p className="settings-hint" role="status">
-                        OAuth sign-in is available in the desktop app. You can configure an API key
-                        here instead.
+                        {t("zl1.settings.oauthDesktopConfigKey", "OAuth sign-in is available in the desktop app. You can configure an API key here instead.")}
                       </p>
                     ) : null}
                   </div>
@@ -6902,9 +6909,9 @@ export function Settings({
 
             {openaiAuthMethod === "api_key" && (
               <div className="settings-section">
-                <h3>OpenAI API Key</h3>
+                <h3>{t("zl1.settings.openaiApiKeyTitle", "OpenAI API Key")}</h3>
                 <p className="settings-description">
-                  Enter your API key from{" "}
+                  {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                   <a
                     href="https://platform.openai.com/api-keys"
                     target="_blank"
@@ -6917,7 +6924,7 @@ export function Settings({
                   <input
                     type={secretFieldInputType(openaiApiKey)}
                     className="settings-input"
-                    placeholder="sk-..."
+                    placeholder={t("zl1.settings.skPlaceholder", "sk-...")}
                     value={openaiApiKey}
                     onChange={(e) => setOpenaiApiKey(e.target.value)}
                   />
@@ -6926,22 +6933,22 @@ export function Settings({
                     onClick={() => loadOpenAIModels(openaiApiKey)}
                     disabled={loadingOpenAIModels}
                   >
-                    {loadingOpenAIModels ? "Loading..." : "Refresh Models"}
+                    {loadingOpenAIModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                   </button>
                 </div>
               </div>
             )}
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
                 {openaiAuthMethod === "oauth"
                   ? openaiOAuthConnected
                     ? openaiOAuthVariant === "siwc"
-                      ? 'Select a model included with your ChatGPT plan. Click "Refresh Models" to reload the list from OpenAI.'
-                      : "Select a GPT model to use with your ChatGPT subscription."
-                    : "Sign in with ChatGPT above to load the models included in your plan."
-                  : 'Select a GPT model. Enter your API key and click "Refresh Models" to load available models.'}
+                      ? t("zl1.settings.openaiModelDescSiwc", 'Select a model included with your ChatGPT plan. Click "Refresh Models" to reload the list from OpenAI.')
+                      : t("zl1.settings.openaiModelDescCodex", "Select a GPT model to use with your ChatGPT subscription.")
+                    : t("zl1.settings.openaiModelDescNotSignedIn", "Sign in with ChatGPT above to load the models included in your plan.")
+                  : t("zl1.settings.openaiModelDescApiKey", 'Select a GPT model. Enter your API key and click "Refresh Models" to load available models.')}
               </p>
               <div className="openai-model-picker">
                 {openaiModels.length > 0 ? (
@@ -6959,7 +6966,7 @@ export function Settings({
                             {
                               id: "gpt-6.1-terra",
                               name: "GPT-6.1 Terra",
-                              description: "Visual reasoning, computer use, and writing",
+                              description: t("zl1.settings.gpt61TerraDesc", "Visual reasoning, computer use, and writing"),
                             },
                           ]),
                     ].map((model) => ({
@@ -6969,14 +6976,14 @@ export function Settings({
                     }))}
                     value={openaiModel}
                     onChange={setOpenaiModel}
-                    placeholder="Select a model..."
+                    placeholder={t("zl1.settings.selectModel", "Select a model...")}
                     allowCustomValue
                   />
                 ) : (
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="gpt-6-astra"
+                    placeholder={t("zl1.settings.openaiModelPlaceholder", "gpt-6-astra")}
                     value={openaiModel}
                     onChange={(e) => setOpenaiModel(e.target.value)}
                   />
@@ -6987,21 +6994,20 @@ export function Settings({
                     onClick={() => loadOpenAIModels()}
                     disabled={loadingOpenAIModels}
                   >
-                    {loadingOpenAIModels ? "Loading..." : "Refresh Models"}
+                    {loadingOpenAIModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                   </button>
                 )}
               </div>
             </div>
 
             <div className="settings-section openai-request-controls">
-              <h3>OpenAI Request Controls</h3>
+              <h3>{t("zl1.settings.openaiRequestControls", "OpenAI Request Controls")}</h3>
               <p className="settings-description">
-                Applies to OpenAI models that support reasoning effort and response verbosity.
-                Unsupported models keep their existing request behavior.
+                {t("zl1.settings.openaiRequestControlsDesc", "Applies to OpenAI models that support reasoning effort and response verbosity. Unsupported models keep their existing request behavior.")}
               </p>
               <div className="settings-form-grid two-columns">
                 <label className="settings-field">
-                  <span>Reasoning effort</span>
+                  <span>{t("zl1.settings.reasoningEffortLabel", "Reasoning effort")}</span>
                   <select
                     className="settings-select"
                     value={openaiReasoningEffort}
@@ -7011,7 +7017,7 @@ export function Settings({
                   >
                     {openaiReasoningEffortOptions.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {t(option.i18nKey, option.label)}
                       </option>
                     ))}
                   </select>
@@ -7024,7 +7030,7 @@ export function Settings({
                   </small>
                 </label>
                 <label className="settings-field">
-                  <span>Response verbosity</span>
+                  <span>{t("zl1.settings.verbosityLabel", "Response verbosity")}</span>
                   <select
                     className="settings-select"
                     value={openaiTextVerbosity}
@@ -7032,16 +7038,14 @@ export function Settings({
                   >
                     {OPENAI_TEXT_VERBOSITY_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {t(option.i18nKey, option.label)}
                       </option>
                     ))}
                   </select>
                   <small>
-                    {
-                      OPENAI_TEXT_VERBOSITY_OPTIONS.find(
-                        (option) => option.value === openaiTextVerbosity,
-                      )?.description
-                    }
+                    {OPENAI_TEXT_VERBOSITY_OPTIONS.find(
+                      (option) => option.value === openaiTextVerbosity,
+                    )?.description}
                   </small>
                 </label>
               </div>
@@ -7052,9 +7056,13 @@ export function Settings({
         {(settings.providerType === "azure" || settings.providerType === "azure-anthropic") && (
           <>
             <div className="settings-section">
-              <h3>Azure</h3>
+              <h3>
+                {settings.providerType === "azure"
+                  ? t("zl1.settings.azureOpenaiTab", "Azure OpenAI")
+                  : t("zl1.settings.azureAnthropicTab", "Azure Anthropic")}
+              </h3>
               <p className="settings-description">
-                Configure Azure OpenAI (GPT models) or Azure Anthropic (Claude models).
+                {t("zl1.settings.azureDesc", "Configure Azure OpenAI (GPT models) or Azure Anthropic (Claude models).")}
               </p>
               <div className="auth-method-tabs" style={{ marginBottom: "1rem" }}>
                 <button
@@ -7062,54 +7070,54 @@ export function Settings({
                   className={`auth-method-tab ${settings.providerType === "azure" ? "active" : ""}`}
                   onClick={() => handleProviderSelect("azure")}
                 >
-                  Azure OpenAI
+                  {t("zl1.settings.azureOpenaiTab", "Azure OpenAI")}
                 </button>
                 <button
                   type="button"
                   className={`auth-method-tab ${settings.providerType === "azure-anthropic" ? "active" : ""}`}
                   onClick={() => handleProviderSelect("azure-anthropic")}
                 >
-                  Azure Anthropic
+                  {t("zl1.settings.azureAnthropicTab", "Azure Anthropic")}
                 </button>
               </div>
-            </div>
+              </div>
 
             {settings.providerType === "azure" && (
               <>
                 <div className="settings-section">
-                  <h3>Azure OpenAI Endpoint</h3>
+                  <h3>{t("zl1.settings.azureEndpointTitle", "Azure OpenAI Endpoint")}</h3>
                   <p className="settings-description">
-                    Enter your Azure OpenAI resource endpoint (for example,{" "}
-                    <code>https://your-resource.openai.azure.com</code>).
+                    {t("zl1.settings.azureEndpointDescA", "Enter your Azure OpenAI resource endpoint (for example,")}{" "}
+                    <code>https://your-resource.openai.azure.com</code>
+                    {t("zl1.settings.azureEndpointDescB", ").")}
                   </p>
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="https://your-resource.openai.azure.com"
+                    placeholder={t("zl1.settings.azureEndpointPlaceholder", "https://your-resource.openai.azure.com")}
                     value={azureEndpoint}
                     onChange={(e) => setAzureEndpoint(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>Azure OpenAI API Key</h3>
+                  <h3>{t("zl1.settings.azureApiKeyTitle", "Azure OpenAI API Key")}</h3>
                   <p className="settings-description">
-                    Enter the API key for your Azure OpenAI resource.
+                    {t("zl1.settings.azureApiKeyDesc", "Enter the API key for your Azure OpenAI resource.")}
                   </p>
                   <input
                     type={secretFieldInputType(azureApiKey)}
                     className="settings-input"
-                    placeholder="Azure API key"
+                    placeholder={t("zl1.settings.azureApiKeyPlaceholder", "Azure API key")}
                     value={azureApiKey}
                     onChange={(e) => setAzureApiKey(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>Deployment Names</h3>
+                  <h3>{t("zl1.settings.azureDeploymentsTitle", "Deployment Names")}</h3>
                   <p className="settings-description">
-                    Enter your Azure deployment names, one per line. Use the model ID as the
-                    deployment name to enable model-specific controls.
+                    {t("zl1.settings.azureDeploymentsDesc", "Enter your Azure deployment names, one per line. Use the model ID as the deployment name to enable model-specific controls.")}
                   </p>
                   <textarea
                     className="settings-input"
@@ -7121,38 +7129,37 @@ export function Settings({
                 </div>
 
                 <div className="settings-section">
-                  <h3>Default Deployment</h3>
+                  <h3>{t("zl1.settings.azureDefaultDeploymentTitle", "Default Deployment")}</h3>
                   <p className="settings-description">
-                    Optional. Used for connection tests and initial selection. You can switch models
-                    in the main view.
+                    {t("zl1.settings.azureDefaultDeploymentDesc", "Optional. Used for connection tests and initial selection. You can switch models in the main view.")}
                   </p>
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="gpt-4o-mini"
+                    placeholder={t("zl1.settings.azureDefaultDeploymentPlaceholder", "gpt-4o-mini")}
                     value={azureDeployment}
                     onChange={(e) => setAzureDeployment(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>API Version</h3>
+                  <h3>{t("zl1.settings.azureApiVersionTitle", "API Version")}</h3>
                   <p className="settings-description">
-                    Optional override for the Azure OpenAI API version.
+                    {t("zl1.settings.azureApiVersionDesc", "Optional override for the Azure OpenAI API version.")}
                   </p>
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="2024-02-15-preview"
+                    placeholder={t("zl1.settings.azureApiVersionPlaceholder", "2024-02-15-preview")}
                     value={azureApiVersion}
                     onChange={(e) => setAzureApiVersion(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>Reasoning Effort</h3>
+                  <h3>{t("zl1.settings.azureReasoningTitle", "Reasoning Effort")}</h3>
                   <p className="settings-description">
-                    Choose the reasoning effort supported by your Azure deployment.
+                    {t("zl1.settings.azureReasoningDesc", "Choose the reasoning effort supported by your Azure deployment.")}
                   </p>
                   <select
                     className="settings-input"
@@ -7167,7 +7174,7 @@ export function Settings({
                         (option.value !== "none" && option.value !== "extra_high"),
                     ).map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {t(option.i18nKey, option.label)}
                       </option>
                     ))}
                   </select>
@@ -7178,41 +7185,39 @@ export function Settings({
             {settings.providerType === "azure-anthropic" && (
               <>
                 <div className="settings-section">
-                  <h3>Azure Anthropic Endpoint</h3>
+                  <h3>{t("zl1.settings.azureAnthropicEndpointTitle", "Azure Anthropic Endpoint")}</h3>
                   <p className="settings-description">
-                    Enter your Azure resource endpoint with the Anthropic path (for example,{" "}
+                    {t("zl1.settings.azureAnthropicEndpointDescA", "Enter your Azure resource endpoint with the Anthropic path (for example,")}{" "}
                     <code>https://your-resource.openai.azure.com/anthropic</code>
-                    ). The API uses the Anthropic Messages format with x-api-key and
-                    anthropic-version headers.
+                    {t("zl1.settings.azureAnthropicEndpointDescB", "). The API uses the Anthropic Messages format with x-api-key and anthropic-version headers.")}
                   </p>
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="https://your-resource.openai.azure.com/anthropic"
+                    placeholder={t("zl1.settings.azureAnthropicEndpointPlaceholder", "https://your-resource.openai.azure.com/anthropic")}
                     value={azureAnthropicEndpoint}
                     onChange={(e) => setAzureAnthropicEndpoint(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>Azure Anthropic API Key</h3>
+                  <h3>{t("zl1.settings.azureAnthropicApiKeyTitle", "Azure Anthropic API Key")}</h3>
                   <p className="settings-description">
-                    Enter the API key for your Azure OpenAI resource (same key as Azure OpenAI).
+                    {t("zl1.settings.azureAnthropicApiKeyDesc", "Enter the API key for your Azure OpenAI resource (same key as Azure OpenAI).")}
                   </p>
                   <input
                     type={secretFieldInputType(azureAnthropicApiKey)}
                     className="settings-input"
-                    placeholder="Azure API key"
+                    placeholder={t("zl1.settings.azureApiKeyPlaceholder", "Azure API key")}
                     value={azureAnthropicApiKey}
                     onChange={(e) => setAzureAnthropicApiKey(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>Deployment Names</h3>
+                  <h3>{t("zl1.settings.azureDeploymentsTitle", "Deployment Names")}</h3>
                   <p className="settings-description">
-                    Enter one or more deployment names (one per line), e.g. claude-opus-4-6,
-                    claude-sonnet-4-6.
+                    {t("zl1.settings.azureAnthropicDeploymentsDesc", "Enter one or more deployment names (one per line), e.g. claude-opus-4-6, claude-sonnet-4-6.")}
                   </p>
                   <textarea
                     className="settings-input"
@@ -7224,23 +7229,23 @@ export function Settings({
                 </div>
 
                 <div className="settings-section">
-                  <h3>Default Deployment</h3>
+                  <h3>{t("zl1.settings.azureDefaultDeploymentTitle", "Default Deployment")}</h3>
                   <p className="settings-description">
-                    The deployment name to use (e.g. claude-opus-4-6).
+                    {t("zl1.settings.azureAnthropicDefaultDeploymentDesc", "The deployment name to use (e.g. claude-opus-4-6).")}
                   </p>
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="claude-opus-4-6"
+                    placeholder={t("zl1.settings.azureAnthropicDeploymentPlaceholder", "claude-opus-4-6")}
                     value={azureAnthropicDeployment}
                     onChange={(e) => setAzureAnthropicDeployment(e.target.value)}
                   />
                 </div>
 
                 <div className="settings-section">
-                  <h3>API Version</h3>
+                  <h3>{t("zl1.settings.azureApiVersionTitle", "API Version")}</h3>
                   <p className="settings-description">
-                    Anthropic API version (default 2023-06-01).
+                    {t("zl1.settings.azureAnthropicApiVersionDesc", "Anthropic API version (default 2023-06-01).")}
                   </p>
                   <input
                     type="text"
@@ -7258,9 +7263,9 @@ export function Settings({
         {settings.providerType === "groq" && (
           <>
             <div className="settings-section">
-              <h3>Groq API Key</h3>
+              <h3>{t("zl1.settings.groqApiKeyTitle", "Groq API Key")}</h3>
               <p className="settings-description">
-                Enter your API key from{" "}
+                {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                 <a href="https://console.groq.com/keys" target="_blank" rel="noopener noreferrer">
                   Groq Console
                 </a>
@@ -7269,7 +7274,7 @@ export function Settings({
                 <input
                   type={secretFieldInputType(groqApiKey)}
                   className="settings-input"
-                  placeholder="gsk_..."
+                  placeholder={t("zl1.settings.groqPlaceholder", "gsk_...")}
                   value={groqApiKey}
                   onChange={(e) => setGroqApiKey(e.target.value)}
                 />
@@ -7278,28 +7283,27 @@ export function Settings({
                   onClick={() => loadGroqModels(groqApiKey)}
                   disabled={loadingGroqModels}
                 >
-                  {loadingGroqModels ? "Loading..." : "Refresh Models"}
+                  {loadingGroqModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Base URL</h3>
-              <p className="settings-description">Optional override for the Groq API endpoint.</p>
+              <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
+              <p className="settings-description">{t("zl1.settings.groqBaseUrlDesc", "Optional override for the Groq API endpoint.")}</p>
               <input
                 type="text"
                 className="settings-input"
-                placeholder="https://api.groq.com/openai/v1"
+                placeholder={t("zl1.settings.groqBaseUrlPlaceholder", "https://api.groq.com/openai/v1")}
                 value={groqBaseUrl}
                 onChange={(e) => setGroqBaseUrl(e.target.value)}
               />
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a Groq model. Enter your API key and click "Refresh Models" to load available
-                models.
+                {t("zl1.settings.groqModelDesc", "Select a Groq model. Enter your API key and click \"Refresh Models\" to load available models.")}
               </p>
               {groqModels.length > 0 ? (
                 <SearchableSelect
@@ -7309,13 +7313,13 @@ export function Settings({
                   }))}
                   value={groqModel}
                   onChange={setGroqModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder="llama-3.1-8b-instant"
+                  placeholder={t("zl1.settings.groqModelPlaceholder", "llama-3.1-8b-instant")}
                   value={groqModel}
                   onChange={(e) => setGroqModel(e.target.value)}
                 />
@@ -7327,9 +7331,9 @@ export function Settings({
         {(settings.providerType === "xai" || settings.providerType === "xai-oauth") && (
           <>
             <div className="settings-section">
-              <h3>Grok Authentication</h3>
+              <h3>{t("zl1.settings.grokAuthTitle", "Grok Authentication")}</h3>
               <p className="settings-description">
-                Use your SuperGrok subscription with browser OAuth, or use a direct xAI API key.
+                {t("zl1.settings.grokAuthDesc", "Use your SuperGrok subscription with browser OAuth, or use a direct xAI API key.")}
               </p>
               <div className="auth-method-tabs">
                 <button
@@ -7337,29 +7341,28 @@ export function Settings({
                   className={`auth-method-tab ${settings.providerType === "xai-oauth" ? "active" : ""}`}
                   onClick={() => handleProviderSelect("xai-oauth")}
                 >
-                  SuperGrok Subscription
+                  {t("zl1.settings.supergrokSubTab", "SuperGrok Subscription")}
                 </button>
                 <button
                   type="button"
                   className={`auth-method-tab ${settings.providerType === "xai" ? "active" : ""}`}
                   onClick={() => handleProviderSelect("xai")}
                 >
-                  xAI API Key
+                  {t("zl1.settings.xaiApiKeyTab", "xAI API Key")}
                 </button>
               </div>
             </div>
 
             {settings.providerType === "xai-oauth" ? (
               <div className="settings-section">
-                <h3>Grok Account</h3>
+                <h3>{t("zl1.settings.grokAccountTitle", "Grok Account")}</h3>
                 {xaiOAuthConnected ? (
                   <div className="oauth-connected">
                     <div className="oauth-status">
-                      <span>Connected to Grok</span>
+                      <span>{t("zl1.settings.connectedGrok", "Connected to Grok")}</span>
                     </div>
                     <p className="settings-description">
-                      Your Grok account is connected. CoWork OS will refresh the OAuth session
-                      automatically before model calls.
+                      {t("zl1.settings.grokConnectedDesc", "Your Grok account is connected. CoWork OS will refresh the OAuth session automatically before model calls.")}
                     </p>
                     <button
                       className="button-small button-secondary"
@@ -7367,18 +7370,17 @@ export function Settings({
                       disabled={xaiOAuthLoading || !hasHostMethods("xaiOAuthLogout")}
                       title={
                         !hasHostMethods("xaiOAuthLogout")
-                          ? "OAuth account changes are available in the desktop app."
+                          ? t("zl1.settings.oauthAccountChanges", "OAuth account changes are available in the desktop app.")
                           : undefined
                       }
                     >
-                      {xaiOAuthLoading ? "Disconnecting..." : "Disconnect Account"}
+                      {xaiOAuthLoading ? t("zl1.settings.disconnecting", "Disconnecting...") : t("zl1.settings.disconnectAccount", "Disconnect Account")}
                     </button>
                   </div>
                 ) : (
                   <div className="oauth-login">
                     <p className="settings-description">
-                      Sign in through xAI to use Grok 4.3 and related subscription models without an
-                      API key.
+                      {t("zl1.settings.grokSignInDesc", "Sign in through xAI to use Grok 4.3 and related subscription models without an API key.")}
                     </p>
                     <button
                       className="button-primary oauth-login-btn"
@@ -7386,16 +7388,15 @@ export function Settings({
                       disabled={xaiOAuthLoading || !hasHostMethods("xaiOAuthStart")}
                       title={
                         !hasHostMethods("xaiOAuthStart")
-                          ? "OAuth sign-in is available in the desktop app."
+                          ? t("zl1.settings.oauthDesktopOnly", "OAuth sign-in is available in the desktop app.")
                           : undefined
                       }
                     >
-                      {xaiOAuthLoading ? "Connecting..." : "Sign in with Grok"}
+                      {xaiOAuthLoading ? t("zl1.settings.connecting", "Connecting...") : t("zl1.settings.signInGrok", "Sign in with Grok")}
                     </button>
                     {window.coworkBrowserHost === true && !hasHostMethods("xaiOAuthStart") ? (
                       <p className="settings-hint" role="status">
-                        OAuth sign-in is available in the desktop app. You can configure an API key
-                        here instead.
+                        {t("zl1.settings.oauthDesktopConfigKey", "OAuth sign-in is available in the desktop app. You can configure an API key here instead.")}
                       </p>
                     ) : null}
                   </div>
@@ -7403,9 +7404,9 @@ export function Settings({
               </div>
             ) : (
               <div className="settings-section">
-                <h3>xAI API Key</h3>
+                <h3>{t("zl1.settings.xaiApiKeyTitle", "xAI API Key")}</h3>
                 <p className="settings-description">
-                  Enter your API key from{" "}
+                {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                   <a href="https://console.x.ai/" target="_blank" rel="noopener noreferrer">
                     xAI Console
                   </a>
@@ -7414,7 +7415,7 @@ export function Settings({
                   <input
                     type={secretFieldInputType(xaiApiKey)}
                     className="settings-input"
-                    placeholder="xai-..."
+                  placeholder={t("zl1.settings.xaiPlaceholder", "xai-...")}
                     value={xaiApiKey}
                     onChange={(e) => setXaiApiKey(e.target.value)}
                   />
@@ -7423,31 +7424,30 @@ export function Settings({
                     onClick={() => loadXAIModels(xaiApiKey)}
                     disabled={loadingXaiModels}
                   >
-                    {loadingXaiModels ? "Loading..." : "Refresh Models"}
+                  {loadingXaiModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                   </button>
                 </div>
               </div>
             )}
 
             <div className="settings-section">
-              <h3>Base URL</h3>
+              <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
               <p className="settings-description">
-                Optional override for the xAI API endpoint. OAuth defaults to the same
-                Responses-compatible endpoint used by Hermes.
+                {t("zl1.settings.xaiBaseUrlDesc", "Optional override for the xAI API endpoint. OAuth defaults to the same Responses-compatible endpoint used by Hermes.")}
               </p>
               <input
                 type="text"
                 className="settings-input"
-                placeholder="https://api.x.ai/v1"
+                placeholder={t("zl1.settings.xaiBaseUrlPlaceholder", "https://api.x.ai/v1")}
                 value={xaiBaseUrl}
                 onChange={(e) => setXaiBaseUrl(e.target.value)}
               />
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a Grok model. OAuth defaults to Grok 4.3.
+                {t("zl1.settings.xaiModelDesc", "Select a Grok model. OAuth defaults to Grok 4.3.")}
               </p>
               {xaiModels.length > 0 ? (
                 <SearchableSelect
@@ -7457,13 +7457,13 @@ export function Settings({
                   }))}
                   value={xaiModel}
                   onChange={setXaiModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder="grok-4.3"
+                  placeholder={t("zl1.settings.xaiModelPlaceholder", "grok-4.3")}
                   value={xaiModel}
                   onChange={(e) => setXaiModel(e.target.value)}
                 />
@@ -7475,9 +7475,9 @@ export function Settings({
         {settings.providerType === "deepseek" && (
           <>
             <div className="settings-section">
-              <h3>DeepSeek API Key</h3>
+              <h3>{t("zl1.settings.deepseekApiKeyTitle", "DeepSeek API Key")}</h3>
               <p className="settings-description">
-                Enter your API key from{" "}
+                {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                 <a
                   href="https://platform.deepseek.com/api_keys"
                   target="_blank"
@@ -7499,30 +7499,29 @@ export function Settings({
                   onClick={() => loadDeepSeekModels(deepseekApiKey)}
                   disabled={loadingDeepseekModels}
                 >
-                  {loadingDeepseekModels ? "Loading..." : "Refresh Models"}
+                  {loadingDeepseekModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Base URL</h3>
+              <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
               <p className="settings-description">
-                Optional override for the DeepSeek API endpoint.
+                {t("zl1.settings.deepseekBaseUrlDesc", "Optional override for the DeepSeek API endpoint.")}
               </p>
               <input
                 type="text"
                 className="settings-input"
-                placeholder="https://api.deepseek.com"
+                placeholder={t("zl1.settings.deepseekBaseUrlPlaceholder", "https://api.deepseek.com")}
                 value={deepseekBaseUrl}
                 onChange={(e) => setDeepseekBaseUrl(e.target.value)}
               />
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                DeepSeek Chat is enabled for agentic tool use. DeepSeek Reasoner is hidden until
-                thinking-mode tool continuation is supported.
+                {t("zl1.settings.deepseekModelDesc", "DeepSeek Chat is enabled for agentic tool use. DeepSeek Reasoner is hidden until thinking-mode tool continuation is supported.")}
               </p>
               {deepseekModels.length > 0 ? (
                 <SearchableSelect
@@ -7532,13 +7531,13 @@ export function Settings({
                   }))}
                   value={deepseekModel}
                   onChange={setDeepseekModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder="deepseek-chat"
+                  placeholder={t("zl1.settings.deepseekModelPlaceholder", "deepseek-chat")}
                   value={deepseekModel}
                   onChange={(e) => setDeepseekModel(e.target.value)}
                 />
@@ -7550,9 +7549,9 @@ export function Settings({
         {settings.providerType === "kimi" && (
           <>
             <div className="settings-section">
-              <h3>Kimi API Key</h3>
+              <h3>{t("zl1.settings.kimiApiKeyTitle", "Kimi API Key")}</h3>
               <p className="settings-description">
-                Enter your API key from{" "}
+                {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                 <a href="https://platform.moonshot.ai/" target="_blank" rel="noopener noreferrer">
                   Moonshot Platform
                 </a>
@@ -7561,7 +7560,7 @@ export function Settings({
                 <input
                   type={secretFieldInputType(kimiApiKey)}
                   className="settings-input"
-                  placeholder="sk-..."
+                  placeholder={t("zl1.settings.skPlaceholder", "sk-...")}
                   value={kimiApiKey}
                   onChange={(e) => setKimiApiKey(e.target.value)}
                 />
@@ -7570,14 +7569,14 @@ export function Settings({
                   onClick={() => loadKimiModels(kimiApiKey)}
                   disabled={loadingKimiModels}
                 >
-                  {loadingKimiModels ? "Loading..." : "Refresh Models"}
+                  {loadingKimiModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Base URL</h3>
-              <p className="settings-description">Optional override for the Kimi API endpoint.</p>
+              <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
+              <p className="settings-description">{t("zl1.settings.kimiBaseUrlDesc", "Optional override for the Kimi API endpoint.")}</p>
               <input
                 type="text"
                 className="settings-input"
@@ -7588,10 +7587,9 @@ export function Settings({
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a Kimi model. Enter your API key and click "Refresh Models" to load available
-                models.
+                {t("zl1.settings.kimiModelDesc", "Select a Kimi model. Enter your API key and click \"Refresh Models\" to load available models.")}
               </p>
               {kimiModels.length > 0 ? (
                 <SearchableSelect
@@ -7601,7 +7599,7 @@ export function Settings({
                   }))}
                   value={kimiModel}
                   onChange={setKimiModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
@@ -7619,9 +7617,9 @@ export function Settings({
         {settings.providerType === "pi" && (
           <>
             <div className="settings-section">
-              <h3>Pi Backend Provider</h3>
+              <h3>{t("zl1.settings.piBackendTitle", "Pi Backend Provider")}</h3>
               <p className="settings-description">
-                Select which LLM provider to route through{" "}
+                {t("zl1.settings.piBackendDescA", "Select which LLM provider to route through")}{" "}
                 <a
                   href="https://github.com/badlogic/pi-mono"
                   target="_blank"
@@ -7629,7 +7627,7 @@ export function Settings({
                 >
                   Pi
                 </a>
-                's unified API.
+                {t("zl1.settings.piUnifiedApi", "'s unified API.")}
               </p>
               <select
                 className="settings-select"
@@ -7667,15 +7665,15 @@ export function Settings({
             </div>
 
             <div className="settings-section">
-              <h3>API Key</h3>
+              <h3>{t("zl1.settings.piApiKeyTitle", "API Key")}</h3>
               <p className="settings-description">
-                Enter the API key for the selected backend provider.
+                {t("zl1.settings.piApiKeyDesc", "Enter the API key for the selected backend provider.")}
               </p>
               <div className="settings-input-group">
                 <input
                   type={secretFieldInputType(piApiKey)}
                   className="settings-input"
-                  placeholder="Enter API key..."
+                  placeholder={t("zl1.settings.piApiKeyPlaceholder", "Enter API key...")}
                   value={piApiKey}
                   onChange={(e) => setPiApiKey(e.target.value)}
                 />
@@ -7684,14 +7682,14 @@ export function Settings({
                   onClick={() => loadPiModels(piProvider)}
                   disabled={loadingPiModels}
                 >
-                  {loadingPiModels ? "Loading..." : "Refresh Models"}
+                  {loadingPiModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
-              <p className="settings-description">Select a model from Pi's model registry.</p>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
+              <p className="settings-description">{t("zl1.settings.piModelDesc", "Select a model from Pi's model registry.")}</p>
               {piModels.length > 0 ? (
                 <SearchableSelect
                   options={piModels.map((model) => ({
@@ -7701,13 +7699,13 @@ export function Settings({
                   }))}
                   value={piModel}
                   onChange={setPiModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder="claude-sonnet-4-5-20250514"
+                  placeholder={t("zl1.settings.piModelPlaceholder", "claude-sonnet-4-5-20250514")}
                   value={piModel}
                   onChange={(e) => setPiModel(e.target.value)}
                 />
@@ -7719,16 +7717,15 @@ export function Settings({
         {settings.providerType === "openai-compatible" && (
           <>
             <div className="settings-section">
-              <h3>Base URL</h3>
+              <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
               <p className="settings-description">
-                Enter the base URL of your OpenAI-compatible API endpoint (e.g. vLLM, LM Studio,
-                LocalAI, text-generation-webui).
+                {t("zl1.settings.openaiCompatBaseUrlDesc", "Enter the base URL of your OpenAI-compatible API endpoint (e.g. vLLM, LM Studio, LocalAI, text-generation-webui).")}
               </p>
               <div className="settings-input-group">
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder="http://localhost:1234/v1"
+                  placeholder={t("zl1.settings.openaiCompatBaseUrlPlaceholder", "http://localhost:1234/v1")}
                   value={openaiCompatBaseUrl}
                   onChange={(e) => setOpenaiCompatBaseUrl(e.target.value)}
                 />
@@ -7739,31 +7736,29 @@ export function Settings({
                   }
                   disabled={loadingOpenAICompatModels || !openaiCompatBaseUrl}
                 >
-                  {loadingOpenAICompatModels ? "Loading..." : "Fetch Models"}
+                  {loadingOpenAICompatModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.fetchModels", "Fetch Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>API Key (Optional)</h3>
+              <h3>{t("zl1.settings.apiKeyOptionalHeading", "API Key (Optional)")}</h3>
               <p className="settings-description">
-                API key is optional for local servers. Required for remote endpoints that need
-                authentication.
+                {t("zl1.settings.openaiCompatApiKeyDesc", "API key is optional for local servers. Required for remote endpoints that need authentication.")}
               </p>
               <input
                 type={secretFieldInputType(openaiCompatApiKey)}
                 className="settings-input"
-                placeholder="sk-..."
+                placeholder={t("zl1.settings.skPlaceholder", "sk-...")}
                 value={openaiCompatApiKey}
                 onChange={(e) => setOpenaiCompatApiKey(e.target.value)}
               />
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a model or enter a model ID. Click "Fetch Models" to load available models
-                from the endpoint.
+                {t("zl1.settings.openaiCompatModelDesc", "Select a model or enter a model ID. Click \"Fetch Models\" to load available models from the endpoint.")}
               </p>
               {openaiCompatModels.length > 0 ? (
                 <SearchableSelect
@@ -7774,13 +7769,13 @@ export function Settings({
                   }))}
                   value={openaiCompatModel}
                   onChange={setOpenaiCompatModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder="model-name"
+                  placeholder={t("zl1.settings.modelNamePlaceholder", "model-name")}
                   value={openaiCompatModel}
                   onChange={(e) => setOpenaiCompatModel(e.target.value)}
                 />
@@ -7801,10 +7796,9 @@ export function Settings({
                 }}
               >
                 <div>
-                  <h3>Mixture of Agents Presets</h3>
+                  <h3>{t("zl1.settings.moaTitle", "Mixture of Agents Presets")}</h3>
                   <p className="settings-description">
-                    Presets appear as virtual models. Advisors run without tools; the aggregator
-                    acts with the normal CoWork tool loop.
+                    {t("zl1.settings.moaDesc", "Presets appear as virtual models. Advisors run without tools; the aggregator acts with the normal CoWork tool loop.")}
                   </p>
                 </div>
                 <button
@@ -7812,13 +7806,13 @@ export function Settings({
                   type="button"
                   onClick={handleAddMoaPreset}
                 >
-                  Add Preset
+                  {t("zl1.settings.moaAddPreset", "Add Preset")}
                 </button>
               </div>
 
               {moaPresetList.length > 0 ? (
                 <div style={{ marginTop: "12px" }}>
-                  <label className="settings-label">Selected preset</label>
+                  <label className="settings-label">{t("zl1.settings.moaSelectedPreset", "Selected preset")}</label>
                   <select
                     className="settings-select"
                     value={selectedMoaPresetId}
@@ -7836,14 +7830,14 @@ export function Settings({
                     {moaPresetList.map((preset) => (
                       <option key={preset.id} value={preset.id}>
                         {preset.name || preset.id}
-                        {preset.enabled === false ? " (disabled)" : ""}
+                        {preset.enabled === false ? t("zl1.settings.moaDisabled", " (disabled)") : ""}
                       </option>
                     ))}
                   </select>
                 </div>
               ) : (
                 <p className="settings-description" style={{ marginTop: "12px" }}>
-                  No presets configured.
+                  {t("zl1.settings.moaNoPresets", "No presets configured.")}
                 </p>
               )}
             </div>
@@ -7858,17 +7852,17 @@ export function Settings({
                     gap: "12px",
                   }}
                 >
-                  <h3>Preset Details</h3>
+                  <h3>{t("zl1.settings.moaDetails", "Preset Details")}</h3>
                   <button
                     className="button-small button-secondary"
                     type="button"
                     onClick={() => handleDeleteMoaPreset(selectedMoaPreset.id)}
                   >
-                    Delete
+                    {t("zl1.settings.moaDelete", "Delete")}
                   </button>
                 </div>
 
-                <label className="settings-label">Name</label>
+                <label className="settings-label">{t("zl1.settings.moaName", "Name")}</label>
                 <input
                   className="settings-input"
                   value={selectedMoaPreset.name}
@@ -7880,7 +7874,7 @@ export function Settings({
                   }
                 />
 
-                <label className="settings-label settings-label--spaced">Description</label>
+                <label className="settings-label settings-label--spaced">{t("zl1.settings.moaDescription", "Description")}</label>
                 <input
                   className="settings-input"
                   value={selectedMoaPreset.description || ""}
@@ -7890,7 +7884,7 @@ export function Settings({
                       description: event.target.value,
                     }))
                   }
-                  placeholder="Optional"
+                  placeholder={t("zl1.settings.moaOptional", "Optional")}
                 />
 
                 <label
@@ -7912,7 +7906,7 @@ export function Settings({
                       }))
                     }
                   />
-                  Enabled
+                  {t("zl1.settings.moaEnabled", "Enabled")}
                 </label>
 
                 <div
@@ -7924,7 +7918,7 @@ export function Settings({
                   }}
                 >
                   <div>
-                    <label className="settings-label">Advisor tokens</label>
+                    <label className="settings-label">{t("zl1.settings.moaAdvisorTokens", "Advisor tokens")}</label>
                     <input
                       className="settings-input"
                       type="number"
@@ -7940,7 +7934,7 @@ export function Settings({
                     />
                   </div>
                   <div>
-                    <label className="settings-label">Advisor chars</label>
+                    <label className="settings-label">{t("zl1.settings.moaAdvisorChars", "Advisor chars")}</label>
                     <input
                       className="settings-input"
                       type="number"
@@ -7956,7 +7950,7 @@ export function Settings({
                     />
                   </div>
                   <div>
-                    <label className="settings-label">Concurrency</label>
+                    <label className="settings-label">{t("zl1.settings.moaConcurrency", "Concurrency")}</label>
                     <input
                       className="settings-input"
                       type="number"
@@ -7977,9 +7971,9 @@ export function Settings({
 
             {selectedMoaPreset && (
               <div className="settings-section">
-                <h3>Aggregator</h3>
+                <h3>{t("zl1.settings.moaAggregator", "Aggregator")}</h3>
                 <p className="settings-description">
-                  The aggregator is the acting model and receives tools.
+                  {t("zl1.settings.moaAggregatorDesc", "The aggregator is the acting model and receives tools.")}
                 </p>
                 {renderMoaSlotEditor(
                   selectedMoaPreset.id,
@@ -8000,9 +7994,9 @@ export function Settings({
                   }}
                 >
                   <div>
-                    <h3>Advisors</h3>
+                    <h3>{t("zl1.settings.moaAdvisors", "Advisors")}</h3>
                     <p className="settings-description">
-                      Advisors analyze the transcript in parallel without tools.
+                      {t("zl1.settings.moaAdvisorsDesc", "Advisors analyze the transcript in parallel without tools.")}
                     </p>
                   </div>
                   <button
@@ -8016,7 +8010,7 @@ export function Settings({
                       }))
                     }
                   >
-                    Add Advisor
+                    {t("zl1.settings.moaAddAdvisor", "Add Advisor")}
                   </button>
                 </div>
 
@@ -8030,7 +8024,7 @@ export function Settings({
                         marginTop: "12px",
                       }}
                     >
-                      <strong>Advisor {index + 1}</strong>
+                      <strong>{t("zl1.settings.moaAdvisorLabel", "Advisor {index}", { index: index + 1 })}</strong>
                       <button
                         className="button-small button-secondary"
                         type="button"
@@ -8044,7 +8038,7 @@ export function Settings({
                           }))
                         }
                       >
-                        Remove
+                        {t("zl1.settings.moaRemove", "Remove")}
                       </button>
                     </div>
                     {renderMoaSlotEditor(selectedMoaPreset.id, slot, "reference", index)}
@@ -8061,7 +8055,7 @@ export function Settings({
               <h3>{selectedCustomProvider.apiKeyLabel}</h3>
               {selectedCustomProvider.apiKeyUrl ? (
                 <p className="settings-description">
-                  Enter your API key from{" "}
+                  {t("zl1.settings.enterKeyFrom", "Enter your API key from")}{" "}
                   <a
                     href={selectedCustomProvider.apiKeyUrl}
                     target="_blank"
@@ -8085,17 +8079,17 @@ export function Settings({
                 }
               />
               {selectedCustomProvider.apiKeyOptional && (
-                <p className="settings-hint">API key is optional for this provider.</p>
+                <p className="settings-hint">{t("zl1.settings.customApiKeyOptional", "API key is optional for this provider.")}</p>
               )}
             </div>
 
             {(selectedCustomProvider.requiresBaseUrl || selectedCustomProvider.baseUrl) && (
               <div className="settings-section">
-                <h3>Base URL</h3>
+                <h3>{t("zl1.settings.baseUrlHeading", "Base URL")}</h3>
                 <p className="settings-description">
                   {selectedCustomProvider.requiresBaseUrl
-                    ? "Base URL is required for this provider."
-                    : "Override the default base URL if needed."}
+                    ? t("zl1.settings.customBaseUrlRequired", "Base URL is required for this provider.")
+                    : t("zl1.settings.customBaseUrlOptional", "Override the default base URL if needed.")}
                 </p>
                 <input
                   type="text"
@@ -8112,9 +8106,9 @@ export function Settings({
             )}
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a model for {selectedCustomProvider.name}.{" "}
+                {t("zl1.settings.customModelDesc", "Select a model for {name}.", { name: selectedCustomProvider.name })}{" "}
                 <button
                   className="button-small button-secondary"
                   onClick={() => loadCustomProviderModels(resolvedProviderType)}
@@ -8125,7 +8119,7 @@ export function Settings({
                   }
                   style={{ marginLeft: "8px" }}
                 >
-                  {loadingCustomProviderModels ? "Loading..." : "Refresh Models"}
+                  {loadingCustomProviderModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </p>
               {selectedCustomModels.length > 0 ? (
@@ -8137,14 +8131,14 @@ export function Settings({
                   }))}
                   value={selectedCustomConfig.model || ""}
                   onChange={(value) => updateCustomProvider(resolvedProviderType, { model: value })}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                   allowCustomValue={bundledCustomModels.length > 0}
                 />
               ) : (
                 <input
                   type="text"
                   className="settings-input"
-                  placeholder={selectedCustomProvider.defaultModel || "model-id"}
+                  placeholder={selectedCustomProvider.defaultModel || t("zl1.settings.modelIdPlaceholder", "model-id")}
                   value={selectedCustomConfig.model || ""}
                   onChange={(e) =>
                     updateCustomProvider(resolvedProviderType, {
@@ -8170,20 +8164,22 @@ export function Settings({
           <>
             {/* Installation status */}
             <div className="settings-section">
-              <h3>Local AI Status</h3>
+              <h3>{t("zl1.settings.localAiStatus", "Local AI Status")}</h3>
               {!canManageLocalAiRuntime ? (
                 <p className="settings-description" role="status">
-                  Runtime status is unavailable in this browser session. Check local model status in
-                  the desktop app.
+                  {t(
+                    "zl1.settings.localAiRuntimeUnavailable",
+                    "Runtime status is unavailable in this browser session. Check local model status in the desktop app.",
+                  )}
                 </p>
               ) : hfStatus === null ? (
-                <p className="settings-description">Checking hf-agents installation...</p>
+                <p className="settings-description">{t("zl1.settings.checkingHfInstall", "Checking hf-agents installation...")}</p>
               ) : hfStatus.installed ? (
                 <p
                   className="settings-description"
                   style={{ color: "var(--color-success, #16a34a)" }}
                 >
-                  hf-agents {hfStatus.version} installed
+                  {t("zl1.settings.hfInstalled", "hf-agents {version} installed", { version: hfStatus.version ?? "" })}
                 </p>
               ) : (
                 <div>
@@ -8241,12 +8237,12 @@ export function Settings({
                 />
                 <span className="settings-description" style={{ margin: 0 }}>
                   {!canManageLocalAiRuntime
-                    ? "Local server status is unavailable in this browser session."
+                    ? t("zl1.settings.localServerUnavailable", "Local server status is unavailable in this browser session.")
                     : hfServerStatus?.serverRunning
-                      ? `Server running on :8080${hfServerStatus.models?.length ? ` · ${hfServerStatus.models[0]}` : ""}`
+                      ? `${t("zl1.settings.serverRunningOn", "Server running on :8080")}${hfServerStatus.models?.length ? ` · ${hfServerStatus.models[0]}` : ""}`
                       : hfServerStatus?.processAlive
-                        ? "Starting… (model may be downloading)"
-                        : "Server not running"}
+                        ? t("zl1.settings.serverStarting", "Starting… (model may be downloading)")
+                        : t("zl1.settings.serverNotRunning", "Server not running")}
                 </span>
               </div>
               {/* Live server log panel — shown while starting or after error */}
@@ -8293,12 +8289,12 @@ export function Settings({
                     )}
                     <span style={{ fontSize: "12px", fontWeight: 500 }}>
                       {serverLog.state === "downloading"
-                        ? `Downloading${serverLog.downloadingFile ? ` ${serverLog.downloadingFile}` : " model"}…`
+                        ? `${t("zl1.settings.downloading", "Downloading")}${serverLog.downloadingFile ? ` ${serverLog.downloadingFile}` : t("zl1.settings.modelWord", " model")}…`
                         : serverLog.state === "loading"
-                          ? "Loading model into memory…"
+                          ? t("zl1.settings.loadingModelMemory", "Loading model into memory…")
                           : serverLog.state === "error"
-                            ? "Server failed to start"
-                            : "Starting server…"}
+                            ? t("zl1.settings.serverFailedStart", "Server failed to start")
+                            : t("zl1.settings.startingServerDots", "Starting server…")}
                     </span>
                   </div>
                   {/* Log lines */}
@@ -8325,15 +8321,17 @@ export function Settings({
 
             {/* Hardware detection */}
             <div className="settings-section">
-              <h3>Detect Hardware</h3>
+              <h3>{t("zl1.settings.detectHardwareTitle", "Detect Hardware")}</h3>
               <p className="settings-description">
-                Run <code>hf agents fit</code> to detect your hardware and get model
-                recommendations. The best model will be selected automatically.
+                {t("zl1.settings.detectRun", "Run")} <code>hf agents fit</code>{" "}
+                {t("zl1.settings.detectHardwareDesc", "to detect your hardware and get model recommendations. The best model will be selected automatically.")}
               </p>
               {window.coworkBrowserHost === true && !canManageLocalAiRuntime && (
                 <p className="settings-description" role="status">
-                  Local model runtime controls are unavailable in this browser session. Use the
-                  desktop app to detect hardware or start and stop a local model server.
+                  {t(
+                    "zl1.settings.localControlsUnavailable",
+                    "Local model runtime controls are unavailable in this browser session. Use the desktop app to detect hardware or start and stop a local model server.",
+                  )}
                 </p>
               )}
               <button
@@ -8341,7 +8339,7 @@ export function Settings({
                 onClick={handleHfDetectHardware}
                 disabled={!canManageLocalAiRuntime || detectingHardware || !hfStatus?.installed}
               >
-                {detectingHardware ? "Detecting..." : "Detect Hardware"}
+                {detectingHardware ? t("zl1.settings.detecting", "Detecting...") : t("zl1.settings.detectHardwareBtn", "Detect Hardware")}
               </button>
               {hfHardwareOutput &&
                 (hfHardwareOutput.modelDetails?.length ?? hfHardwareOutput.models?.length ?? 0) >
@@ -8351,13 +8349,13 @@ export function Settings({
                     {(hfHardwareOutput.modelDetails ?? []).length > 0 ? (
                       <>
                         <p className="settings-description" style={{ marginBottom: "8px" }}>
-                          Recommended models for your hardware. Click a model to select it.{" "}
-                          <span style={{ color: "var(--color-success, #16a34a)" }}>GGUF</span> runs
-                          via llama-server.{" "}
+                          {t("zl1.settings.hwRecommended", "Recommended models for your hardware. Click a model to select it.")}{" "}
+                          <span style={{ color: "var(--color-success, #16a34a)" }}>GGUF</span>
+                          {t("zl1.settings.hwGgufRuns", " runs via llama-server.")}{" "}
                           {hfStatus?.mlxInstalled === "ok" ? (
                             <>
-                              <span style={{ color: "var(--color-accent)" }}>MLX</span> runs
-                              natively on Apple Silicon via mlx_lm — fastest on your M-series Mac.
+                              <span style={{ color: "var(--color-accent)" }}>MLX</span>
+                              {t("zl1.settings.hwMlxRuns", " runs natively on Apple Silicon via mlx_lm — fastest on your M-series Mac.")}
                             </>
                           ) : hfStatus?.isAppleSilicon ? (
                             <>
@@ -8368,7 +8366,7 @@ export function Settings({
                               >
                                 MLX
                               </span>{" "}
-                              models require mlx_lm (see below).
+                              {t("zl1.settings.hwMlxRequire", "models require mlx_lm (see below).")}
                             </>
                           ) : (
                             <>
@@ -8379,7 +8377,7 @@ export function Settings({
                               >
                                 MLX
                               </span>{" "}
-                              requires Apple Silicon.
+                              {t("zl1.settings.hwMlxSilicon", "requires Apple Silicon.")}
                             </>
                           )}
                         </p>
@@ -8396,14 +8394,14 @@ export function Settings({
                             <span style={{ fontSize: "12px" }}>
                               {hfStatus.mlxInstalled === "broken" ? (
                                 <>
-                                  {hfStatus.mlxMessage || "MLX installed but broken."}{" "}
+                                  {hfStatus.mlxMessage || t("zl1.settings.hwMlxBroken", "MLX installed but broken.")}{" "}
                                   <code style={{ fontSize: "11px" }}>
                                     pip install mlx mlx-metal --force-reinstall --no-cache-dir
                                   </code>
                                 </>
                               ) : (
                                 <>
-                                  MLX not installed. To use MLX models:{" "}
+                                  {t("zl1.settings.hwMlxNotInstalled", "MLX not installed. To use MLX models:")}{" "}
                                   <code style={{ fontSize: "11px" }}>pip install mlx-lm</code>
                                 </>
                               )}
@@ -8490,7 +8488,7 @@ export function Settings({
                                       color: "var(--color-text-muted, #888)",
                                     }}
                                   >
-                                    ★ best
+                                    ★ {t("zl1.settings.hwBest", "best")}
                                   </span>
                                 )}
                               </span>
@@ -8522,7 +8520,7 @@ export function Settings({
                             className="settings-description"
                             style={{ margin: "0 0 8px 0", fontSize: "11px" }}
                           >
-                            Smaller models (faster download, great for most tasks):
+                            {t("zl1.settings.hwSmallerModels", "Smaller models (faster download, great for most tasks):")}
                           </p>
                           {hfStatus?.mlxInstalled === "ok" && (
                             <div style={{ marginBottom: "6px" }}>
@@ -8538,15 +8536,15 @@ export function Settings({
                               </span>
                               {[
                                 {
-                                  label: "Qwen3-8B · ~5GB · fast",
+                                label: t("zl1.settings.hwSmallQwen38B", "Qwen3-8B · ~5GB · fast"),
                                   spec: "mlx://mlx-community/Qwen3-8B-4bit",
                                 },
                                 {
-                                  label: "Qwen3-14B · ~9GB",
+                                label: t("zl1.settings.hwSmallQwen314B", "Qwen3-14B · ~9GB"),
                                   spec: "mlx://mlx-community/Qwen3-14B-4bit",
                                 },
                                 {
-                                  label: "Qwen3-30B-A3B · ~19GB",
+                                label: t("zl1.settings.hwSmallQwen330B", "Qwen3-30B-A3B · ~19GB"),
                                   spec: "mlx://mlx-community/Qwen3-30B-A3B-4bit",
                                 },
                               ].map(({ label, spec }) => (
@@ -8579,15 +8577,15 @@ export function Settings({
                             </span>
                             {[
                               {
-                                label: "Qwen3-8B · ~5GB · fast",
+                                label: t("zl1.settings.hwSmallQwen38B", "Qwen3-8B · ~5GB · fast"),
                                 spec: "unsloth/Qwen3-8B-GGUF:Q4_K_M",
                               },
                               {
-                                label: "Qwen3-14B · ~9GB",
+                                label: t("zl1.settings.hwSmallQwen314B", "Qwen3-14B · ~9GB"),
                                 spec: "unsloth/Qwen3-14B-GGUF:Q4_K_M",
                               },
                               {
-                                label: "Qwen3-32B · ~20GB",
+                                label: t("zl1.settings.hwSmallQwen332B", "Qwen3-32B · ~20GB"),
                                 spec: "unsloth/Qwen3-32B-GGUF:Q4_K_M",
                               },
                             ].map(({ label, spec }) => (
@@ -8635,7 +8633,7 @@ export function Settings({
                             });
                         }}
                       >
-                        Use
+                        {t("zl1.settings.useBtn", "Use")}
                       </button>
                     </div>
                   </div>
@@ -8649,7 +8647,7 @@ export function Settings({
                       color: "var(--color-text-secondary, #888)",
                     }}
                   >
-                    Raw output
+                    {t("zl1.settings.rawOutput", "Raw output")}
                   </summary>
                   <pre
                     style={{
@@ -8670,15 +8668,17 @@ export function Settings({
 
             {/* Start / Stop server */}
             <div className="settings-section">
-              <h3>Server Control</h3>
+              <h3>{t("zl1.settings.serverControl", "Server Control")}</h3>
               <p className="settings-description">
-                Start the llama.cpp server with your selected model. The server exposes an
-                OpenAI-compatible API at <code>http://localhost:8080/v1</code>.
+                {t("zl1.settings.serverControlDescA", "Start the llama.cpp server with your selected model. The server exposes an OpenAI-compatible API at")}{" "}
+                <code>http://localhost:8080/v1</code>.
               </p>
               {window.coworkBrowserHost === true && !canManageLocalAiRuntime && (
                 <p className="settings-description" role="status">
-                  Server controls are unavailable in this browser session. Use the desktop app to
-                  start or stop the local model server.
+                  {t(
+                    "zl1.settings.serverControlsUnavailable",
+                    "Server controls are unavailable in this browser session. Use the desktop app to start or stop the local model server.",
+                  )}
                 </p>
               )}
               <div style={{ display: "flex", gap: "8px" }}>
@@ -8692,7 +8692,7 @@ export function Settings({
                     hfServerStatus?.serverRunning
                   }
                 >
-                  {startingServer ? "Starting..." : "Start Server"}
+                  {startingServer ? t("zl1.settings.startingDots", "Starting...") : t("zl1.settings.startServer", "Start Server")}
                 </button>
                 <button
                   className="button-small button-secondary"
@@ -8701,7 +8701,7 @@ export function Settings({
                     !canManageLocalAiRuntime || stoppingServer || !hfServerStatus?.processAlive
                   }
                 >
-                  {stoppingServer ? "Stopping..." : "Stop Server"}
+                  {stoppingServer ? t("zl1.settings.stoppingDots", "Stopping...") : t("zl1.settings.stopServer", "Stop Server")}
                 </button>
               </div>
             </div>
@@ -8711,27 +8711,29 @@ export function Settings({
         {resolvedProviderType === "mlx" && (
           <>
             <div className="settings-section">
-              <h3>MLX-LM Status</h3>
+              <h3>{t("zl1.settings.mlxStatus", "MLX-LM Status")}</h3>
               {!canManageLocalAiRuntime ? (
                 <p className="settings-description" role="status">
-                  Runtime status is unavailable in this browser session. Check MLX-LM status in the
-                  desktop app.
+                  {t(
+                    "zl1.settings.mlxRuntimeUnavailable",
+                    "Runtime status is unavailable in this browser session. Check MLX-LM status in the desktop app.",
+                  )}
                 </p>
               ) : hfStatus === null ? (
-                <p className="settings-description">Checking MLX-LM installation...</p>
+                <p className="settings-description">{t("zl1.settings.checkingMlxInstall", "Checking MLX-LM installation...")}</p>
               ) : !hfStatus.isAppleSilicon ? (
                 <p
                   className="settings-description"
                   style={{ color: "var(--color-warning, #d97706)" }}
                 >
-                  MLX-LM requires an Apple Silicon Mac running macOS arm64.
+                  {t("zl1.settings.mlxNeedsSilicon", "MLX-LM requires an Apple Silicon Mac running macOS arm64.")}
                 </p>
               ) : hfStatus.mlxInstalled === "ok" ? (
                 <p
                   className="settings-description"
                   style={{ color: "var(--color-success, #16a34a)" }}
                 >
-                  MLX-LM is installed and ready for native Metal inference.
+                  {t("zl1.settings.mlxReady", "MLX-LM is installed and ready for native Metal inference.")}
                 </p>
               ) : (
                 <div>
@@ -8739,7 +8741,7 @@ export function Settings({
                     className="settings-description"
                     style={{ color: "var(--color-warning, #d97706)" }}
                   >
-                    {hfStatus.mlxMessage || "MLX-LM is not installed."}
+                    {hfStatus.mlxMessage || t("zl1.settings.mlxNotInstalled", "MLX-LM is not installed.")}
                   </p>
                   <code
                     style={{
@@ -8756,27 +8758,27 @@ export function Settings({
                 </div>
               )}
               <p className="settings-hint">
-                MLX-LM runs the model locally on Apple Silicon and does not require an API key.
+                {t("zl1.settings.mlxHint", "MLX-LM runs the model locally on Apple Silicon and does not require an API key.")}
               </p>
             </div>
 
             <div className="settings-section">
-              <h3>Recommended MLX Models</h3>
+              <h3>{t("zl1.settings.mlxRecommendedTitle", "Recommended MLX Models")}</h3>
               <p className="settings-description">
-                Choose a quantized MLX model, or enter any compatible Hugging Face model ID above.
+                {t("zl1.settings.mlxRecommendedDesc", "Choose a quantized MLX model, or enter any compatible Hugging Face model ID above.")}
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                 {[
                   {
-                    label: "Qwen3 8B · ~5 GB",
+                    label: t("zl1.settings.mlxModelQwen38B", "Qwen3 8B · ~5 GB"),
                     model: "mlx-community/Qwen3-8B-4bit",
                   },
                   {
-                    label: "Qwen3 14B · ~9 GB",
+                    label: t("zl1.settings.mlxModelQwen314B", "Qwen3 14B · ~9 GB"),
                     model: "mlx-community/Qwen3-14B-4bit",
                   },
                   {
-                    label: "Qwen3.6 35B A3B · ~21 GB",
+                    label: t("zl1.settings.mlxModelQwen36", "Qwen3.6 35B A3B · ~21 GB"),
                     model: "mlx-community/Qwen3.6-35B-A3B-4bit-DWQ",
                   },
                 ].map(({ label, model }) => (
@@ -8794,16 +8796,18 @@ export function Settings({
             </div>
 
             <div className="settings-section">
-              <h3>Server Control</h3>
+              <h3>{t("zl1.settings.serverControl", "Server Control")}</h3>
               <p className="settings-description">
-                Start MLX-LM with the selected model. CoWork connects to its local OpenAI-compatible
-                API at <code>http://localhost:8080/v1</code>. This server is shared with HuggingFace
-                Local AI, so stop one runtime before starting the other.
+                {t("zl1.settings.mlxServerDescA", "Start MLX-LM with the selected model. CoWork connects to its local OpenAI-compatible API at")}{" "}
+                <code>http://localhost:8080/v1</code>
+                {t("zl1.settings.mlxServerDescB", ". This server is shared with HuggingFace Local AI, so stop one runtime before starting the other.")}
               </p>
               {window.coworkBrowserHost === true && !canManageLocalAiRuntime && (
                 <p className="settings-description" role="status">
-                  Server controls are unavailable in this browser session. Use the desktop app to
-                  start or stop the local model server.
+                  {t(
+                    "zl1.settings.serverControlsUnavailable",
+                    "Server controls are unavailable in this browser session. Use the desktop app to start or stop the local model server.",
+                  )}
                 </p>
               )}
               <div
@@ -8829,12 +8833,12 @@ export function Settings({
                 />
                 <span className="settings-description" style={{ margin: 0 }}>
                   {!canManageLocalAiRuntime
-                    ? "Local server status is unavailable in this browser session."
+                    ? t("zl1.settings.localServerUnavailable", "Local server status is unavailable in this browser session.")
                     : hfServerStatus?.serverRunning
-                      ? `Server running${hfServerStatus.models?.length ? ` · ${hfServerStatus.models[0]}` : ""}`
+                      ? `${t("zl1.settings.serverRunning", "Server running")}${hfServerStatus.models?.length ? ` · ${hfServerStatus.models[0]}` : ""}`
                       : hfServerStatus?.processAlive
-                        ? "Starting… (model may be downloading)"
-                        : "Server not running"}
+                        ? t("zl1.settings.serverStarting", "Starting… (model may be downloading)")
+                        : t("zl1.settings.serverNotRunning", "Server not running")}
                 </span>
               </div>
               <div style={{ display: "flex", gap: "8px" }}>
@@ -8849,7 +8853,7 @@ export function Settings({
                     hfServerStatus?.serverRunning
                   }
                 >
-                  {startingServer ? "Starting..." : "Start MLX Server"}
+                  {startingServer ? t("zl1.settings.startingDots", "Starting...") : t("zl1.settings.startMlxServer", "Start MLX Server")}
                 </button>
                 <button
                   type="button"
@@ -8859,7 +8863,7 @@ export function Settings({
                     !canManageLocalAiRuntime || stoppingServer || !hfServerStatus?.processAlive
                   }
                 >
-                  {stoppingServer ? "Stopping..." : "Stop Server"}
+                  {stoppingServer ? t("zl1.settings.stoppingDots", "Stopping...") : t("zl1.settings.stopServer", "Stop Server")}
                 </button>
               </div>
               {serverLog && !hfServerStatus?.serverRunning && (
@@ -8890,24 +8894,24 @@ export function Settings({
         {settings.providerType === "bedrock" && (
           <>
             <div className="settings-section">
-              <h3>AWS Region</h3>
+              <h3>{t("zl1.settings.awsRegionTitle", "AWS Region")}</h3>
               <select
                 className="settings-select"
                 value={awsRegion}
                 onChange={(e) => setAwsRegion(e.target.value)}
               >
-                <option value="us-east-1">US East (N. Virginia)</option>
-                <option value="us-west-2">US West (Oregon)</option>
-                <option value="eu-west-1">Europe (Ireland)</option>
-                <option value="eu-central-1">Europe (Frankfurt)</option>
-                <option value="ap-northeast-1">Asia Pacific (Tokyo)</option>
-                <option value="ap-southeast-1">Asia Pacific (Singapore)</option>
-                <option value="ap-southeast-2">Asia Pacific (Sydney)</option>
+                <option value="us-east-1">{t("zl1.settings.awsRegionUsEast", "US East (N. Virginia)")}</option>
+                <option value="us-west-2">{t("zl1.settings.awsRegionUsWest", "US West (Oregon)")}</option>
+                <option value="eu-west-1">{t("zl1.settings.awsRegionEuIreland", "Europe (Ireland)")}</option>
+                <option value="eu-central-1">{t("zl1.settings.awsRegionEuFrankfurt", "Europe (Frankfurt)")}</option>
+                <option value="ap-northeast-1">{t("zl1.settings.awsRegionApTokyo", "Asia Pacific (Tokyo)")}</option>
+                <option value="ap-southeast-1">{t("zl1.settings.awsRegionApSingapore", "Asia Pacific (Singapore)")}</option>
+                <option value="ap-southeast-2">{t("zl1.settings.awsRegionApSydney", "Asia Pacific (Sydney)")}</option>
               </select>
             </div>
 
             <div className="settings-section">
-              <h3>AWS Credentials</h3>
+              <h3>{t("zl1.settings.awsCredsTitle", "AWS Credentials")}</h3>
 
               <label className="settings-checkbox">
                 <input
@@ -8915,19 +8919,21 @@ export function Settings({
                   checked={useDefaultCredentials}
                   onChange={(e) => setUseDefaultCredentials(e.target.checked)}
                 />
-                <span>Use default credential chain (recommended)</span>
+                <span>{t("zl1.settings.awsDefaultChain", "Use default credential chain (recommended)")}</span>
               </label>
 
               {useDefaultCredentials ? (
                 <div className="settings-subsection">
                   <p className="settings-description">
-                    Uses AWS credentials from environment variables, shared credentials file
-                    (~/.aws/credentials), or IAM role.
+                    {t(
+                      "zl1.settings.awsDefaultChainDesc",
+                      "Uses AWS credentials from environment variables, shared credentials file (~/.aws/credentials), or IAM role.",
+                    )}
                   </p>
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="AWS Profile (optional, e.g., 'default')"
+                    placeholder={t("zl1.settings.awsProfilePlaceholder", "AWS Profile (optional, e.g., 'default')")}
                     value={awsProfile}
                     onChange={(e) => setAwsProfile(e.target.value)}
                   />
@@ -8937,14 +8943,14 @@ export function Settings({
                   <input
                     type="text"
                     className="settings-input"
-                    placeholder="AWS Access Key ID"
+                    placeholder={t("zl1.settings.awsAccessKeyIdPlaceholder", "AWS Access Key ID")}
                     value={awsAccessKeyId}
                     onChange={(e) => setAwsAccessKeyId(e.target.value)}
                   />
                   <input
                     type={secretFieldInputType(awsSecretAccessKey)}
                     className="settings-input"
-                    placeholder="AWS Secret Access Key"
+                    placeholder={t("zl1.settings.awsSecretKeyPlaceholder", "AWS Secret Access Key")}
                     value={awsSecretAccessKey}
                     onChange={(e) => setAwsSecretAccessKey(e.target.value)}
                   />
@@ -8953,16 +8959,16 @@ export function Settings({
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select a Claude model from AWS Bedrock.{" "}
+                {t("zl1.settings.bedrockModelDesc", "Select a Claude model from AWS Bedrock.")}{" "}
                 <button
                   className="button-small button-secondary"
                   onClick={loadBedrockModels}
                   disabled={loadingBedrockModels}
                   style={{ marginLeft: "8px" }}
                 >
-                  {loadingBedrockModels ? "Loading..." : "Refresh Models"}
+                  {loadingBedrockModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </p>
               {bedrockModels.length > 0 ? (
@@ -8974,7 +8980,7 @@ export function Settings({
                   }))}
                   value={bedrockModel}
                   onChange={setBedrockModel}
-                  placeholder="Select a model..."
+                  placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <select
@@ -8996,10 +9002,9 @@ export function Settings({
         {settings.providerType === "ollama" && (
           <>
             <div className="settings-section">
-              <h3>Ollama Server URL</h3>
+              <h3>{t("zl1.settings.ollamaServerUrl", "Ollama Server URL")}</h3>
               <p className="settings-description">
-                URL of your Ollama server. Default is http://localhost:11434 for local
-                installations.
+                {t("zl1.settings.ollamaServerUrlDesc", "URL of your Ollama server. Default is http://localhost:11434 for local installations.")}
               </p>
               <div className="settings-input-group">
                 <input
@@ -9014,15 +9019,15 @@ export function Settings({
                   onClick={() => loadOllamaModels(ollamaBaseUrl)}
                   disabled={loadingOllamaModels}
                 >
-                  {loadingOllamaModels ? "Loading..." : "Refresh Models"}
+                {loadingOllamaModels ? t("zl1.settings.loadingDots", "Loading...") : t("zl1.settings.refreshModels", "Refresh Models")}
                 </button>
               </div>
             </div>
 
             <div className="settings-section">
-              <h3>Model</h3>
+              <h3>{t("zl1.settings.modelHeading", "Model")}</h3>
               <p className="settings-description">
-                Select from models available on your Ollama server, or enter a custom model name.
+                {t("zl1.settings.ollamaModelDesc", "Select from models available on your Ollama server, or enter a custom model name.")}
               </p>
               {ollamaModels.length > 0 ? (
                 <SearchableSelect
@@ -9033,7 +9038,7 @@ export function Settings({
                   }))}
                   value={ollamaModel}
                   onChange={setOllamaModel}
-                  placeholder="Select a model..."
+                placeholder={t("zl1.settings.selectModel", "Select a model...")}
                 />
               ) : (
                 <input
@@ -9045,19 +9050,20 @@ export function Settings({
                 />
               )}
               <p className="settings-hint">
-                Don't have models? Run <code>ollama pull llama3.2</code> to download a model.
+                {t("zl1.settings.ollamaNoModelsA", "Don't have models? Run")} <code>ollama pull llama3.2</code>{" "}
+                {t("zl1.settings.ollamaNoModelsB", "to download a model.")}
               </p>
             </div>
 
             <div className="settings-section">
-              <h3>API Key (Optional)</h3>
+              <h3>{t("zl1.settings.apiKeyOptionalHeading", "API Key (Optional)")}</h3>
               <p className="settings-description">
-                Only needed if connecting to a remote Ollama server that requires authentication.
+                {t("zl1.settings.ollamaApiKeyDesc", "Only needed if connecting to a remote Ollama server that requires authentication.")}
               </p>
               <input
                 type={secretFieldInputType(ollamaApiKey)}
                 className="settings-input"
-                placeholder="Optional API key for remote servers"
+                placeholder={t("zl1.settings.ollamaApiKeyPlaceholder", "Optional API key for remote servers")}
                 value={ollamaApiKey}
                 onChange={(e) => setOllamaApiKey(e.target.value)}
               />
@@ -9066,10 +9072,9 @@ export function Settings({
         )}
 
         <div className="settings-section profile-routing-section">
-          <h3>Profile-Based Routing</h3>
+          <h3>{t("zl1.settings.rtTitle", "Profile-Based Routing")}</h3>
           <p className="settings-description">
-            Route strong tasks (planning/verification) and cheap execution tasks to different models
-            for this provider.
+            {t("zl1.settings.rtDesc", "Route strong tasks (planning/verification) and cheap execution tasks to different models for this provider.")}
           </p>
           <label className="settings-checkbox profile-routing-enable">
             <input
@@ -9093,14 +9098,14 @@ export function Settings({
                 });
               }}
             />
-            <span>Enable profile-based routing</span>
+            <span>{t("zl1.settings.rtEnable", "Enable profile-based routing")}</span>
           </label>
 
           {routingEnabled && (
             <div className="profile-routing-content">
               <div className="profile-routing-models">
                 <div className="settings-subsection">
-                  <h4>Strong / Planning Model</h4>
+                  <h4>{t("zl1.settings.rtStrongModel", "Strong / Planning Model")}</h4>
                   <select
                     className="settings-select"
                     value={strongRoutingModel || ""}
@@ -9119,7 +9124,7 @@ export function Settings({
                 </div>
 
                 <div className="settings-subsection">
-                  <h4>Cheap / Execution Model</h4>
+                  <h4>{t("zl1.settings.rtCheapModel", "Cheap / Execution Model")}</h4>
                   <select
                     className="settings-select"
                     value={cheapRoutingModel || ""}
@@ -9138,11 +9143,12 @@ export function Settings({
                 </div>
 
                 <div className="settings-subsection">
-                  <h4>Automated Tasks Model</h4>
+                  <h4>{t("zl1.settings.rtAutoTaskModel", "Automated Tasks Model")}</h4>
                   <p className="settings-hint">
-                    Optional. Dedicated model for cron, scheduled, and improvement tasks. When set,
-                    uses faster/cheaper models (e.g. gpt-4o-mini, nano). Leave empty to use the
-                    execution model above.
+                    {t(
+                      "zl1.settings.rtAutoTaskHint",
+                      "Optional. Dedicated model for cron, scheduled, and improvement tasks. When set, uses faster/cheaper models (e.g. gpt-4o-mini, nano). Leave empty to use the execution model above.",
+                    )}
                   </p>
                   <select
                     className="settings-select"
@@ -9153,7 +9159,7 @@ export function Settings({
                       })
                     }
                   >
-                    <option value="">Use execution model</option>
+                    <option value="">{t("zl1.settings.rtUseExecutionModel", "Use execution model")}</option>
                     {routingModelOptions.map((model) => (
                       <option key={model.key} value={model.key}>
                         {model.displayName}
@@ -9174,7 +9180,7 @@ export function Settings({
                     })
                   }
                 >
-                  Use same model for both
+                  {t("zl1.settings.rtSameModel", "Use same model for both")}
                 </button>
               </div>
 
@@ -9188,19 +9194,18 @@ export function Settings({
                     })
                   }
                 />
-                <span>Prefer strong model for verification tasks</span>
+                <span>{t("zl1.settings.rtPreferStrong", "Prefer strong model for verification tasks")}</span>
               </label>
 
               {routingModelsIdentical && (
                 <p className="settings-hint">
-                  Strong and cheap models are identical, so routing will not change model
-                  cost/quality.
+                  {t("zl1.settings.rtIdentical", "Strong and cheap models are identical, so routing will not change model cost/quality.")}
                 </p>
               )}
 
               <div className="settings-subsection routing-runtime-panel">
                 <div className="routing-runtime-header">
-                  <h4>Live routing</h4>
+                  <h4>{t("zl1.settings.rtLiveRouting", "Live routing")}</h4>
                   <button
                     className="button-small button-secondary"
                     type="button"
@@ -9213,42 +9218,42 @@ export function Settings({
                         })
                     }
                   >
-                    Refresh
+                    {t("zl1.settings.rtRefresh", "Refresh")}
                   </button>
                 </div>
                 {routingRuntime ? (
                   <>
                     <div className="routing-runtime-grid">
                       <div className="routing-runtime-item">
-                        <span>Active provider</span>
+                        <span>{t("zl1.settings.rtActiveProvider", "Active provider")}</span>
                         <strong>{routingRuntime.activeProvider}</strong>
                       </div>
                       <div className="routing-runtime-item">
-                        <span>Active model</span>
+                        <span>{t("zl1.settings.rtActiveModel", "Active model")}</span>
                         <strong>{routingRuntime.activeModel}</strong>
                       </div>
                       <div className="routing-runtime-item">
-                        <span>Route reason</span>
+                        <span>{t("zl1.settings.rtRouteReason", "Route reason")}</span>
                         <strong>{routingRuntime.routeReason.replace("_", " ")}</strong>
                       </div>
                       <div className="routing-runtime-item">
-                        <span>Fallback</span>
-                        <strong>{routingRuntime.fallbackOccurred ? "Used" : "Not used"}</strong>
+                        <span>{t("zl1.settings.rtFallback", "Fallback")}</span>
+                        <strong>{routingRuntime.fallbackOccurred ? t("zl1.settings.rtUsed", "Used") : t("zl1.settings.rtNotUsed", "Not used")}</strong>
                       </div>
                     </div>
                     <p className="settings-hint">
-                      Current provider/model: {routingRuntime.currentProvider} /{" "}
+                      {t("zl1.settings.rtCurrentProvider", "Current provider/model: ")}{routingRuntime.currentProvider} /{" "}
                       {routingRuntime.currentModel}
                       {routingRuntime.manualOverride
-                        ? " Manual override is active."
-                        : " Automatic routing is active."}
+                        ? t("zl1.settings.rtManual", " Manual override is active.")
+                        : t("zl1.settings.rtAuto", " Automatic routing is active.")}
                     </p>
                     {routingRuntime.fallbackChain.length > 0 && (
                       <ul className="routing-runtime-fallbacks">
                         {routingRuntime.fallbackChain.map((step, index) => (
                           <li key={`${step.providerType}:${step.modelKey}:${index}`}>
                             <strong>{step.providerType}</strong> / {step.modelKey} - {step.reason}
-                            {step.success ? " (success)" : " (failed)"}
+                            {step.success ? t("zl1.settings.rtStepSuccess", " (success)") : t("zl1.settings.rtStepFailed", " (failed)")}
                           </li>
                         ))}
                       </ul>
@@ -9256,7 +9261,7 @@ export function Settings({
                   </>
                 ) : (
                   <p className="settings-hint">
-                    No live routing snapshot yet. Open a task or refresh after a route change.
+                    {t("zl1.settings.rtNoSnapshot", "No live routing snapshot yet. Open a task or refresh after a route change.")}
                   </p>
                 )}
               </div>
@@ -9267,13 +9272,13 @@ export function Settings({
         <div className="settings-section">
           <h3>Provider Failover</h3>
           <p className="settings-description">
-            Configure ordered fallback providers/models for {currentProviderLabel}. Each LLM
-            provider keeps its own failover chain and retry cooldown. Task-level provider or model
-            overrides skip automatic failover.
+            {t("zl1.settings.failoverDesc", "Configure ordered fallback providers/models for {name}. Each LLM provider keeps its own failover chain and retry cooldown. Task-level provider or model overrides skip automatic failover.", {
+              name: currentProviderLabel,
+            })}
           </p>
 
           <div className="settings-subsection" style={{ marginBottom: "12px" }}>
-            <label className="settings-label">Retry primary after (seconds)</label>
+            <label className="settings-label">{t("zl1.settings.retryAfterLabel", "Retry primary after (seconds)")}</label>
             <input
               className="settings-input"
               type="number"
@@ -9292,9 +9297,10 @@ export function Settings({
               }
             />
             <p className="settings-hint">
-              How long to stay on a fallback route before trying this provider&apos;s primary route
-              again. Leave blank for the default of 60 seconds. Set to 0 to retry the primary on the
-              next route refresh.
+              {t(
+                "zl1.settings.retryAfterHint",
+                "How long to stay on a fallback route before trying this provider's primary route again. Leave blank for the default of 60 seconds. Set to 0 to retry the primary on the next route refresh.",
+              )}
             </p>
           </div>
 
@@ -9312,7 +9318,7 @@ export function Settings({
                   }}
                 >
                   <div>
-                    <label className="settings-label">Backup provider #{index + 1}</label>
+                    <label className="settings-label">{t("zl1.settings.backupProviderLabel", "Backup provider {index}", { index: index + 1 })}</label>
                     <select
                       className="settings-select"
                       value={entry.providerType}
@@ -9340,10 +9346,10 @@ export function Settings({
                   </div>
 
                   <div>
-                    <label className="settings-label">Fallback model</label>
+                    <label className="settings-label">{t("zl1.settings.failoverFallbackModel", "Fallback model")}</label>
                     <SearchableSelect
                       options={[
-                        { value: "", label: "Use provider default" },
+                        { value: "", label: t("zl1.settings.useProviderDefault", "Use provider default") },
                         ...getFailoverModelOptions(entry.providerType, entry.modelKey),
                       ]}
                       value={entry.modelKey || ""}
@@ -9359,7 +9365,7 @@ export function Settings({
                           ),
                         )
                       }
-                      placeholder="Use provider default"
+                      placeholder={t("zl1.settings.useProviderDefault", "Use provider default")}
                       allowCustomValue
                     />
                   </div>
@@ -9385,7 +9391,7 @@ export function Settings({
                       }
                       disabled={index === 0}
                     >
-                      Up
+                      {t("zl1.settings.moveUp", "Up")}
                     </button>
                     <button
                       className="button-small button-secondary"
@@ -9400,7 +9406,7 @@ export function Settings({
                       }
                       disabled={index >= currentFailoverProviders.length - 1}
                     >
-                      Down
+                      {t("zl1.settings.moveDown", "Down")}
                     </button>
                     <button
                       className="button-small button-secondary"
@@ -9411,7 +9417,7 @@ export function Settings({
                         )
                       }
                     >
-                      Remove
+                      {t("zl1.settings.removeEntry", "Remove")}
                     </button>
                   </div>
                 </div>
@@ -9419,8 +9425,9 @@ export function Settings({
             </div>
           ) : (
             <p className="settings-hint">
-              No backup providers configured yet for {currentProviderLabel}. Add at least one to
-              enable ordered failover for this provider.
+              {t("zl1.settings.noBackupProviders", "No backup providers configured yet for {name}. Add at least one to enable ordered failover for this provider.", {
+                name: currentProviderLabel,
+              })}
             </p>
           )}
 
@@ -9454,12 +9461,12 @@ export function Settings({
               }}
               title={
                 currentFailoverProviders.length >= 5
-                  ? "You can configure up to five backup providers."
+                  ? t("zl1.settings.backupMaxFive", "You can configure up to five backup providers.")
                   : configuredFallbackProviderOptions.some(
                         (provider) => provider.type !== currentProviderType,
                       )
                     ? undefined
-                    : "Configure another provider before adding a backup."
+                    : t("zl1.settings.backupNeedOther", "Configure another provider before adding a backup.")
               }
               disabled={
                 configuredFallbackProviderOptions.filter(
@@ -9467,11 +9474,10 @@ export function Settings({
                 ).length === 0 || currentFailoverProviders.length >= 5
               }
             >
-              Add backup provider
+              {t("zl1.settings.addBackupProvider", "Add backup provider")}
             </button>
             <p className="settings-hint">
-              Backups run in order from top to bottom. Leave the model blank to use that
-              provider&apos;s default model.
+              {t("zl1.settings.backupOrderHint", "Backups run in order from top to bottom. Leave the model blank to use that provider's default model.")}
             </p>
           </div>
         </div>
@@ -9491,7 +9497,7 @@ export function Settings({
                   <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
                   <path d="M22 4L12 14.01l-3-3" />
                 </svg>
-                Connection successful!
+                {t("zl1.settings.connSuccess", "Connection successful!")}
               </>
             ) : (
               <>
@@ -9509,7 +9515,7 @@ export function Settings({
                 </svg>
                 <span title={testResult.error}>
                   {(() => {
-                    const error = testResult.error || "Connection failed";
+                    const error = testResult.error || tr("zl1.settings.connFailed", "Connection failed");
                     // Extract meaningful part before JSON details
                     const jsonStart = error.indexOf(" [{");
                     const truncated = jsonStart > 0 ? error.slice(0, jsonStart) : error;
@@ -9531,12 +9537,13 @@ export function Settings({
                 setSettings((prev) => ({ ...prev, modelMetadataAutoRefresh: enabled }));
               }}
             />
-            Refresh model prices and context limits daily
+            {t("zl1.settings.modelMetadataAutoRefresh", "Refresh model prices and context limits daily")}
           </label>
           <p className="settings-hint">
-            Off by default. CoWork ships with a price list that is updated with each release. When
-            on, CoWork downloads the public models.dev catalogue once a day (one anonymous request,
-            no prompts, usage or identifiers) so cost estimates stay current between releases.
+            {t(
+              "zl1.settings.modelMetadataAutoRefreshHint",
+              "Off by default. CoWork ships with a price list that is updated with each release. When on, CoWork downloads the public models.dev catalogue once a day (one anonymous request, no prompts, usage or identifiers) so cost estimates stay current between releases.",
+            )}
           </p>
         </div>
 
@@ -9682,8 +9689,8 @@ export function Settings({
                   </SystemSettingsSection>
                   <SystemSettingsSection
                     icon={<ShieldCheckIcon {...S} />}
-                    title="Lifecycle hooks"
-                    description="Approve the commands a workspace runs before or after the agent's tools, after file edits, and when a session finishes."
+                    title={t("zl1.settings.lifecycleTitle", "Lifecycle hooks")}
+                    description={t("zl1.settings.lifecycleDesc", "Approve the commands a workspace runs before or after the agent's tools, after file edits, and when a session finishes.")}
                   >
                     <LifecycleHooksPanel />
                   </SystemSettingsSection>
@@ -9719,7 +9726,7 @@ export function Settings({
                             }}
                           >
                             {item.icon}
-                            <span>{item.label}</span>
+                            <span>{t(`zl1.settings.channel.${SECONDARY_CHANNEL_I18N[item.key] ?? item.key}`, item.label)}</span>
                           </button>
                         ))}
                       </div>
@@ -9906,7 +9913,7 @@ export function Settings({
                       disabled={!hasHostMethods("listCustomSkills", "getCustomSkillSettings")}
                       title={
                         !hasHostMethods("listCustomSkills", "getCustomSkillSettings")
-                          ? "Manage custom skill files in the desktop app"
+                          ? t("zl1.settings.skillsCustomAppOnly", "Manage custom skill files in the desktop app")
                           : undefined
                       }
                     >

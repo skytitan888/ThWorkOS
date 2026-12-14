@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
+import { useI18n } from "../i18n";
 import type { BotCapabilitySummary } from "../../shared/bot-capabilities";
 import { botCapabilityRows, type BotCapabilityRowId } from "../utils/bot-capabilities-copy";
 
@@ -38,28 +39,32 @@ export function BotCapabilitySection({
   memorySaved?: number;
   now?: number;
 }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState<BotCapabilityRowId | null>(null);
   const baseId = useId();
   if (!summary) {
     if (!failed) return null;
     return (
-      <section className="bot-details-section" aria-label="What it can do">
+      <section
+        className="bot-details-section"
+        aria-label={t("zl8.botcapability.aria", "What it can do")}
+      >
         <h3 className="bot-details-section-heading">
           <ListChecks size={13} />
-          <span>What it can do</span>
+          <span>{t("zl8.botcapability.title", "What it can do")}</span>
         </h3>
         <p className="bot-details-hint" role="status">
-          Couldn't read this bot's setup.
+          {t("zl8.botcapability.readFailed", "Couldn't read this bot's setup.")}
         </p>
       </section>
     );
   }
   const rows = botCapabilityRows(summary, { memorySaved, now });
   return (
-    <section className="bot-details-section" aria-label="What it can do">
+    <section className="bot-details-section" aria-label={t("zl8.botcapability.aria", "What it can do")}>
       <h3 className="bot-details-section-heading">
         <ListChecks size={13} />
-        <span>What it can do</span>
+        <span>{t("zl8.botcapability.title", "What it can do")}</span>
       </h3>
       <ul className="bot-capability-list">
         {rows.map((row) => {
@@ -81,7 +86,9 @@ export function BotCapabilitySection({
                 <span className="bot-capability-text">
                   <span className="bot-capability-label">{row.label}</span>
                   <span className="bot-capability-summary">
-                    {row.unavailable ? "Couldn't read this right now" : row.summary}
+                    {row.unavailable
+                      ? t("zl8.botcapability.unavailable", "Couldn't read this right now")
+                      : row.summary}
                   </span>
                 </span>
                 {hasDetails && (

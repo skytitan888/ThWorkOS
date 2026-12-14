@@ -341,7 +341,7 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
             <p className="settings-hint">
               {securityMode === "pairing" &&
                 t("intg.gc.hint.pairing", "Users must enter a code generated in this app to use the bot")}
-              {securityMode === "allowlist" && "Only pre-approved Google user IDs can use the bot"}
+              {securityMode === "allowlist" && t("zl9.gc.allowlistHint", "Only pre-approved Google user IDs can use the bot")}
               {securityMode === "open" &&
                 t("intg.gc.hint.open", "Anyone who messages the bot can use it (not recommended)")}
             </p>
@@ -350,7 +350,7 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓Connected as {testResult.botUsername}</>
+                <>{t("zl9.gc.connectedAs", "✓Connected as {name}", { name: testResult.botUsername ?? "" })}</>
               ) : (
                 <>✗{testResult.error}</>
               )}
@@ -370,61 +370,61 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
           <h4>{t("intg.gc.setupInstructions", "Setup Instructions")}</h4>
           <ol className="setup-instructions">
             <li>
-              Go to{" "}
+              {t("zl9.gc.goTo", "Go to")}{" "}
               <a
                 href="https://console.cloud.google.com/apis/library/chat.googleapis.com"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Google Cloud Console
+                {t("zl9.gc.gcloudConsole", "Google Cloud Console")}
               </a>{" "}
-              and enable the Google Chat API
+              {t("zl9.gc.enableChatApi", "and enable the Google Chat API")}
             </li>
             <li>
-              Create a service account:
+              {t("zl9.gc.createSvcAccount", "Create a service account:")}
               <ul>
                 <li>
-                  Go to <strong>IAM & Admin &gt; Service Accounts</strong>
+                  {t("zl9.gc.goTo", "Go to")} <strong>{t("zl9.gc.iamSvcAccounts", "IAM & Admin > Service Accounts")}</strong>
                 </li>
                 <li>
-                  Click <strong>Create Service Account</strong>
+                  {t("zl9.gc.click", "Click")} <strong>{t("zl9.gc.createSvcAccountBtn", "Create Service Account")}</strong>
                 </li>
-                <li>Create a JSON key and download it</li>
+                <li>{t("zl9.gc.createJsonKey", "Create a JSON key and download it")}</li>
               </ul>
             </li>
             <li>
-              Configure the Chat App:
+              {t("zl9.gc.configureChatApp", "Configure the Chat App:")}
               <ul>
                 <li>
-                  Go to{" "}
+                  {t("zl9.gc.goTo", "Go to")}{" "}
                   <a
                     href="https://console.cloud.google.com/apis/api/chat.googleapis.com/hangouts-chat"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Chat API Configuration
+                    {t("zl9.gc.chatApiConfig", "Chat API Configuration")}
                   </a>
                 </li>
                 <li>
-                  Set <strong>App Status</strong> to "Live"
+                  {t("zl9.gc.set", "Set")} <strong>{t("zl9.gc.appStatus", "App Status")}</strong> {t("zl9.gc.toLive", 'to "Live"')}
                 </li>
                 <li>
-                  Under <strong>Connection settings</strong>, select "HTTP endpoint URL"
+                  {t("zl9.gc.under", "Under")} <strong>{t("zl9.gc.connectionSettings", "Connection settings")}</strong>, {t("zl9.gc.selectHttpEndpoint", 'select "HTTP endpoint URL"')}
                 </li>
-                <li>Enter your public webhook URL (use ngrok for testing)</li>
+                <li>{t("zl9.gc.enterWebhookUrl", "Enter your public webhook URL (use ngrok for testing)")}</li>
               </ul>
             </li>
             <li>
-              Set up ngrok or a tunnel to expose your local webhook:
+              {t("zl9.gc.setNgrok", "Set up ngrok or a tunnel to expose your local webhook:")}
               <ul>
                 <li>
                   <code>ngrok http 3979</code>
                 </li>
-                <li>Use the HTTPS URL as your webhook endpoint</li>
+                <li>{t("zl9.gc.useHttpsUrl", "Use the HTTPS URL as your webhook endpoint")}</li>
               </ul>
             </li>
             <li>
-              In Google Admin Console, approve the app for your organization (if using Workspace)
+              {t("zl9.gc.approveAdmin", "In Google Admin Console, approve the app for your organization (if using Workspace)")}
             </li>
           </ol>
         </div>
@@ -434,10 +434,10 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
           <p className="settings-description">{t("settingsx.googlechat.apis", "Enable these APIs in Google Cloud Console:")}</p>
           <ul className="permissions-list">
             <li>
-              <code>Google Chat API</code> - Core messaging functionality
+              <code>Google Chat API</code> - {t("zl9.gc.chatApiCore", "Core messaging functionality")}
             </li>
             <li>
-              <code>Cloud Pub/Sub API</code> - Optional, for Pub/Sub mode
+              <code>Cloud Pub/Sub API</code> - {t("zl9.gc.pubsubOptional", "Optional, for Pub/Sub mode")}
             </li>
           </ul>
           <p className="settings-description" style={{ marginTop: "12px" }}>
@@ -445,10 +445,10 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
           </p>
           <ul className="permissions-list">
             <li>
-              <code>Chat Bots Viewer</code> - Read chat spaces
+              <code>Chat Bots Viewer</code> - {t("zl9.gc.viewerRole", "Read chat spaces")}
             </li>
             <li>
-              <code>Chat Bots Admin</code> - Send messages
+              <code>Chat Bots Admin</code> - {t("zl9.gc.adminRole", "Send messages")}
             </li>
           </ul>
         </div>
@@ -467,10 +467,10 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
               {channel.botUsername && <span className="bot-username">@{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "○●Connected"}
-              {channel.status === "connecting" && "○●Connecting..."}
-              {channel.status === "disconnected" && "○●Disconnected"}
-              {channel.status === "error" && "○●Error"}
+              {channel.status === "connected" && t("zl9.gc.statusConnected", "○●Connected")}
+              {channel.status === "connecting" && t("zl9.gc.statusConnecting", "○●Connecting...")}
+              {channel.status === "disconnected" && t("zl9.gc.statusDisconnected", "○●Disconnected")}
+              {channel.status === "error" && t("zl9.gc.statusError", "○●Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -496,7 +496,7 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>✓Connection successful</> : <>✗{testResult.error}</>}
+            {testResult.success ? t("zl9.gc.connSuccess", "✓Connection successful") : <>✗{testResult.error}</>}
           </div>
         )}
       </div>
@@ -572,7 +572,7 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">@{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "✓Allowed" : "○●Pending"}
+                    {user.allowed ? t("zl9.gc.allowed", "✓Allowed") : t("zl9.gc.pending", "○●Pending")}
                   </span>
                 </div>
                 {user.allowed && (
@@ -596,28 +596,28 @@ export function GoogleChatSettings({ onStatusChange }: GoogleChatSettingsProps) 
             {t("settingsx.googlechat.usageHint", "Add the bot to a Google Chat space or send a direct message to start a task.")}
           </p>
           <div className="command-item">
-            <code>/start</code> - Start the bot and get help
+            <code>/start</code> - {t("zl9.gc.cmdStart", "Start the bot and get help")}
           </div>
           <div className="command-item">
-            <code>/help</code> - Show available commands
+            <code>/help</code> - {t("zl9.gc.cmdHelp", "Show available commands")}
           </div>
           <div className="command-item">
-            <code>/workspaces</code> - List available workspaces
+            <code>/workspaces</code> - {t("zl9.gc.cmdWorkspaces", "List available workspaces")}
           </div>
           <div className="command-item">
-            <code>/workspace</code> - Select or show current workspace
+            <code>/workspace</code> - {t("zl9.gc.cmdWorkspace", "Select or show current workspace")}
           </div>
           <div className="command-item">
-            <code>/newtask</code> - Start a fresh task/conversation
+            <code>/newtask</code> - {t("zl9.gc.cmdNewtask", "Start a fresh task/conversation")}
           </div>
           <div className="command-item">
-            <code>/status</code> - Check bot status
+            <code>/status</code> - {t("zl9.gc.cmdStatus", "Check bot status")}
           </div>
           <div className="command-item">
-            <code>/cancel</code> - Cancel current task
+            <code>/cancel</code> - {t("zl9.gc.cmdCancel", "Cancel current task")}
           </div>
           <div className="command-item">
-            <code>/pair</code> - Pair with a pairing code
+            <code>/pair</code> - {t("zl9.gc.cmdPair", "Pair with a pairing code")}
           </div>
         </div>
       </div>

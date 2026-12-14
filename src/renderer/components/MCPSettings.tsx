@@ -387,7 +387,7 @@ export function MCPSettings({
       await loadData();
     } catch (error: Any) {
       console.error("Failed to add server:", error);
-      alert(`Failed to add server: ${error.message}`);
+      alert(t("zl2.mcp.failedAddServer", "Failed to add server: {msg}", { msg: error.message }));
     } finally {
       setSaving(false);
     }
@@ -420,7 +420,7 @@ export function MCPSettings({
       setNewTunnelCallerToken("");
       await loadData();
     } catch (error: Any) {
-      alert(`Failed to add tunnel: ${error.message}`);
+      alert(t("zl2.mcp.failedAddTunnel", "Failed to add tunnel: {msg}", { msg: error.message }));
     } finally {
       setSaving(false);
     }
@@ -432,7 +432,7 @@ export function MCPSettings({
       await window.electronAPI.startSecureMcpTunnel(tunnelId);
       await loadData();
     } catch (error: Any) {
-      alert(`Failed to start tunnel: ${error.message}`);
+      alert(t("zl2.mcp.failedStartTunnel", "Failed to start tunnel: {msg}", { msg: error.message }));
     } finally {
       setSaving(false);
     }
@@ -444,31 +444,31 @@ export function MCPSettings({
       await window.electronAPI.stopSecureMcpTunnel(tunnelId);
       await loadData();
     } catch (error: Any) {
-      alert(`Failed to stop tunnel: ${error.message}`);
+      alert(t("zl2.mcp.failedStopTunnel", "Failed to stop tunnel: {msg}", { msg: error.message }));
     } finally {
       setSaving(false);
     }
   };
 
   const handleRemoveTunnel = async (tunnelId: string) => {
-    if (!confirm("Remove this secure MCP tunnel?")) return;
+    if (!confirm(t("zl2.mcp.confirmRemoveTunnel", "Remove this secure MCP tunnel?"))) return;
     try {
       await window.electronAPI.deleteSecureMcpTunnel(tunnelId);
       await loadData();
     } catch (error: Any) {
-      alert(`Failed to remove tunnel: ${error.message}`);
+      alert(t("zl2.mcp.failedRemoveTunnel", "Failed to remove tunnel: {msg}", { msg: error.message }));
     }
   };
 
   const handleRemoveServer = async (serverId: string) => {
-    if (!confirm("Are you sure you want to remove this server?")) return;
+    if (!confirm(t("zl2.mcp.confirmRemoveServer", "Are you sure you want to remove this server?"))) return;
 
     try {
       await invokeMcpApi("removeMCPServer", serverId);
       await loadData();
     } catch (error: Any) {
       console.error("Failed to remove server:", error);
-      alert(`Failed to remove server: ${error.message}`);
+      alert(t("zl2.mcp.failedRemoveServer", "Failed to remove server: {msg}", { msg: error.message }));
     }
   };
 
@@ -485,7 +485,7 @@ export function MCPSettings({
     } catch (error: Any) {
       setConnectionErrors((prev) => ({
         ...prev,
-        [serverId]: mcpErrorMessage(error, "Sign-in failed"),
+        [serverId]: mcpErrorMessage(error, t("zl2.mcp.signInFailed", "Sign-in failed")),
       }));
     } finally {
       setAuthorizingServers((prev) => {
@@ -555,7 +555,7 @@ export function MCPSettings({
         serverId = (await invokeMcpApi<{ id: string }>("addRemoteOAuthMCPServer", request)).id;
       }
     } catch (error: Any) {
-      alert(`Failed to ${editingRemoteId ? "save" : "add"} server: ${error.message}`);
+      alert(t("zl2.mcp.failedServerOp", "Failed to {verb} server: {msg}", { verb: editingRemoteId ? t("zl2.mcp.saveVerb", "save") : t("zl2.mcp.addVerb", "add"), msg: error.message }));
       return;
     } finally {
       setSaving(false);
@@ -581,7 +581,7 @@ export function MCPSettings({
       // Store error in state for inline display
       setConnectionErrors((prev) => ({
         ...prev,
-        [serverId]: mcpErrorMessage(error, "Connection failed"),
+        [serverId]: mcpErrorMessage(error, t("zl2.mcp.connectionFailed", "Connection failed")),
       }));
     } finally {
       setConnectingServer(null);
@@ -602,7 +602,7 @@ export function MCPSettings({
       console.error("Failed to disconnect server:", error);
       setConnectionErrors((prev) => ({
         ...prev,
-        [serverId]: mcpErrorMessage(error, "Disconnect failed"),
+        [serverId]: mcpErrorMessage(error, t("zl2.mcp.disconnectFailed", "Disconnect failed")),
       }));
     } finally {
       setConnectingServer(null);
@@ -636,7 +636,7 @@ export function MCPSettings({
       result = {
         server,
         status: "error",
-        message: mcpErrorMessage(error, "Could not load tools for this server."),
+        message: mcpErrorMessage(error, t("zl2.mcp.couldNotLoadTools", "Could not load tools for this server.")),
       };
     }
     setToolsDialog((current) => (current === request ? result : current));
@@ -669,7 +669,7 @@ export function MCPSettings({
           : current,
       );
     } catch (error) {
-      setToolsNotice(mcpErrorMessage(error, "Could not change that tool."));
+      setToolsNotice(mcpErrorMessage(error, t("zl2.mcp.couldNotChangeTool", "Could not change that tool.")));
     } finally {
       setToolToggleBusy(null);
     }
@@ -690,7 +690,7 @@ export function MCPSettings({
           : current,
       );
     } catch (error) {
-      setToolsNotice(mcpErrorMessage(error, "Could not save the rules."));
+      setToolsNotice(mcpErrorMessage(error, t("zl2.mcp.couldNotSaveRules", "Could not save the rules.")));
     }
   };
 
@@ -699,9 +699,9 @@ export function MCPSettings({
     try {
       const tools = await invokeMcpApi<MCPTool[]>("refreshMCPServerTools", server.id);
       setToolsDialog({ server, status: "ready", tools });
-      setToolsNotice(`Asked ${server.name} again: ${tools.length} tools.`);
+      setToolsNotice(t("zl2.mcp.askedAgain", "Asked {name} again: {count} tools.", { name: server.name, count: tools.length }));
     } catch (error) {
-      setToolsNotice(mcpErrorMessage(error, "Could not refresh the tools."));
+      setToolsNotice(mcpErrorMessage(error, t("zl2.mcp.couldNotRefreshTools", "Could not refresh the tools.")));
     }
   };
 
@@ -824,7 +824,7 @@ export function MCPSettings({
       await loadData();
     } catch (error: Any) {
       console.error("Failed to update server:", error);
-      alert(`Failed to update server: ${error.message}`);
+      alert(t("zl2.mcp.failedUpdateServer", "Failed to update server: {msg}", { msg: error.message }));
     }
   };
 
@@ -851,7 +851,7 @@ export function MCPSettings({
       await invokeMcpApi("saveMCPSettings", settings);
     } catch (error: Any) {
       console.error("Failed to save settings:", error);
-      alert(`Failed to save settings: ${error.message}`);
+      alert(t("zl2.mcp.failedSaveSettings", "Failed to save settings: {msg}", { msg: error.message }));
     } finally {
       setSaving(false);
     }
@@ -882,11 +882,11 @@ export function MCPSettings({
       const updates = await invokeMcpApi<MCPUpdateInfo[]>("checkMCPUpdates");
       setAvailableUpdates(updates);
       if (updates.length === 0) {
-        alert("All MCP servers are up to date!");
+        alert(t("zl2.mcp.allUpToDate", "All MCP servers are up to date!"));
       }
     } catch (error: Any) {
       console.error("Failed to check for updates:", error);
-      alert(`Failed to check for updates: ${error.message}`);
+      alert(t("zl2.mcp.failedCheckUpdates", "Failed to check for updates: {msg}", { msg: error.message }));
     } finally {
       setCheckingUpdates(false);
     }
@@ -908,10 +908,10 @@ export function MCPSettings({
       setAvailableUpdates((prev) => prev.filter((u) => u.serverId !== serverId));
       // Reload data
       await loadData();
-      alert("Server updated successfully!");
+      alert(t("zl2.mcp.serverUpdated", "Server updated successfully!"));
     } catch (error: Any) {
       console.error("Failed to update server:", error);
-      alert(`Failed to update server: ${error.message}`);
+      alert(t("zl2.mcp.failedUpdateServer", "Failed to update server: {msg}", { msg: error.message }));
     } finally {
       setUpdatingServer(null);
     }
@@ -926,7 +926,7 @@ export function MCPSettings({
       setPendingUpdate(null);
       setAvailableUpdates((prev) => prev.filter((update) => update.serverId !== serverId));
       await loadData();
-      alert("Server updated successfully!");
+      alert(t("zl2.mcp.serverUpdated", "Server updated successfully!"));
     } catch (error: Any) {
       setPendingUpdate(null);
       alert(`Failed to update server: ${error.message}`);
@@ -956,15 +956,15 @@ export function MCPSettings({
   const getStatusText = (status: MCPConnectionStatus): string => {
     switch (status) {
       case "connected":
-        return "Connected";
+        return t("zl2.mcp.stConnected", "Connected");
       case "connecting":
-        return "Connecting...";
+        return t("zl2.mcp.stConnecting", "Connecting...");
       case "reconnecting":
-        return "Reconnecting...";
+        return t("zl2.mcp.stReconnecting", "Reconnecting...");
       case "error":
-        return "Error";
+        return t("zl2.mcp.stError", "Error");
       default:
-        return "Disconnected";
+        return t("zl2.mcp.stDisconnected", "Disconnected");
     }
   };
 
@@ -998,34 +998,34 @@ export function MCPSettings({
           className={`mcp-nav-button ${activeView === "servers" ? "active" : ""}`}
           onClick={() => setActiveView("servers")}
         >
-          Installed
+          {t("zl2.mcp.installed", "Installed")}
         </button>
         <button
           className={`mcp-nav-button ${activeView === "registry" ? "active" : ""}`}
           onClick={() => setActiveView("registry")}
         >
-          Browse Registry
+          {t("zl2.mcp.browseRegistry", "Browse Registry")}
         </button>
         {!isBrowserHost && (
           <button
             className={`mcp-nav-button ${activeView === "tunnels" ? "active" : ""}`}
             onClick={() => setActiveView("tunnels")}
           >
-            Secure Tunnels
+            {t("zl2.mcp.secureTunnels", "Secure Tunnels")}
           </button>
         )}
         <button
           className={`mcp-nav-button ${activeView === "settings" ? "active" : ""}`}
           onClick={() => setActiveView("settings")}
         >
-          Settings
+          {t("zl2.mcp.settingsTab", "Settings")}
         </button>
       </div>
 
       {mcpSettingsUnreadable && (
         <p className="settings-hint warning" role="alert">
-          MCP server settings could not be read safely. Existing encrypted data is preserved; server
-          changes are paused until access is restored or settings are recovered.
+          {t("zl2.mcp.settingsUnreadable",
+            "MCP server settings could not be read safely. Existing encrypted data is preserved; server changes are paused until access is restored or settings are recovered.")}
         </p>
       )}
 
@@ -1059,15 +1059,15 @@ export function MCPSettings({
 
             {isBrowserHost && (
               <p className="settings-hint">
-                Add custom local servers and configure their credentials in the desktop app. You can
-                install servers here after reviewing their registry launch plan.
+                {t("zl2.mcp.browserAddHintA", "Add custom local servers and configure their credentials in the desktop app.")}
+                {t("zl2.mcp.browserAddHintB", "You can install servers here after reviewing their registry launch plan.")}
               </p>
             )}
 
             {!isBrowserHost && showAddForm && (
               <div className="mcp-add-form" ref={addFormRef}>
                 <h4>
-                  {editingRemoteId ? `Edit ${remote.name || "server"}` : "Add New MCP Server"}
+                  {editingRemoteId ? `${t("zl2.mcp.edit", "Edit")} ${remote.name || t("zl2.mcp.serverWord", "server")}` : t("zl2.mcp.addNewServer", "Add New MCP Server")}
                 </h4>
                 {!editingRemoteId && (
                   <div className="mcp-add-mode" role="radiogroup" aria-label="Server type">
@@ -1080,7 +1080,7 @@ export function MCPSettings({
                         className={`button-small ${addMode === mode ? "button-primary" : "button-secondary"}`}
                         onClick={() => setAddMode(mode)}
                       >
-                        {mode === "local" ? "Local command" : "Remote (OAuth)"}
+                        {mode === "local" ? t("zl2.mcp.localCommand", "Local command") : t("zl2.mcp.remoteOauth", "Remote (OAuth)")}
                       </button>
                     ))}
                   </div>
@@ -1088,7 +1088,7 @@ export function MCPSettings({
                 {addMode === "remote" ? (
                   <>
                     <div className="settings-field">
-                      <label>Provider</label>
+                      <label>{t("zl2.mcp.provider", "Provider")}</label>
                       <select
                         className="settings-select"
                         value={remote.kind}
@@ -1099,12 +1099,12 @@ export function MCPSettings({
                           })
                         }
                       >
-                        <option value="workday">Workday Agent-Ready Tools</option>
-                        <option value="custom">Other OAuth 2.1 MCP server</option>
+                        <option value="workday">{t("zl2.mcp.providerWorkday", "Workday Agent-Ready Tools")}</option>
+                        <option value="custom">{t("zl2.mcp.providerCustom", "Other OAuth 2.1 MCP server")}</option>
                       </select>
                     </div>
                     <div className="settings-field">
-                      <label>Server Name</label>
+                      <label>{t("zl2.mcp.serverName", "Server Name")}</label>
                       <input
                         type="text"
                         className="settings-input"
@@ -1115,7 +1115,7 @@ export function MCPSettings({
                     {remote.kind === "workday" ? (
                       <>
                         <div className="settings-field">
-                          <label>Agent gateway region</label>
+                          <label>{t("zl2.mcp.gatewayRegion", "Agent gateway region")}</label>
                           <input
                             type="text"
                             className="settings-input"
@@ -1124,12 +1124,12 @@ export function MCPSettings({
                             onChange={(e) => updateRemote({ region: e.target.value })}
                           />
                           <p className="settings-hint">
-                            The subdomain of your agent gateway, e.g. us for us.agent.workday.com.
-                            Workday Developer tenants use odp.
+                            {t("zl2.mcp.gatewayRegionHint", "The subdomain of your agent gateway, e.g. us for us.agent.workday.com.")}
+                            {t("zl2.mcp.gatewayOdpHint", "Workday Developer tenants use odp.")}
                           </p>
                         </div>
                         <div className="settings-field">
-                          <label>Tenant name</label>
+                          <label>{t("zl2.mcp.tenantName", "Tenant name")}</label>
                           <input
                             type="text"
                             className="settings-input"
@@ -1142,7 +1142,7 @@ export function MCPSettings({
                     ) : (
                       <>
                         <div className="settings-field">
-                          <label>MCP URL</label>
+                          <label>{t("zl2.mcp.mcpUrl", "MCP URL")}</label>
                           <input
                             type="url"
                             className="settings-input"
@@ -1152,7 +1152,7 @@ export function MCPSettings({
                           />
                         </div>
                         <div className="settings-field">
-                          <label>Authorization URL</label>
+                          <label>{t("zl2.mcp.authorizationUrl", "Authorization URL")}</label>
                           <input
                             type="url"
                             className="settings-input"
@@ -1161,7 +1161,7 @@ export function MCPSettings({
                           />
                         </div>
                         <div className="settings-field">
-                          <label>Token URL</label>
+                          <label>{t("zl2.mcp.tokenUrl", "Token URL")}</label>
                           <input
                             type="url"
                             className="settings-input"
@@ -1180,7 +1180,7 @@ export function MCPSettings({
                                   scopes?: string[];
                                 }>("discoverMCPOAuth", remote.url.trim());
                                 if (!found.tokenUrl)
-                                  alert("The server publishes no OAuth metadata.");
+                                  alert(t("zl2.mcp.noOAuthMetadata", "The server publishes no OAuth metadata."));
                                 updateRemote({
                                   authorizationUrl:
                                     found.authorizationUrl || remote.authorizationUrl,
@@ -1188,17 +1188,17 @@ export function MCPSettings({
                                   scopes: found.scopes?.join(" ") || remote.scopes,
                                 });
                               } catch (error: Any) {
-                                alert(`Discovery failed: ${error.message}`);
+                                alert(t("zl2.mcp.discoveryFailed", "Discovery failed: {msg}", { msg: error.message }));
                               }
                             }}
                           >
-                            Discover from server
+                            {t("zl2.mcp.discoverFromServer", "Discover from server")}
                           </button>
                         </div>
                       </>
                     )}
                     <div className="settings-field">
-                      <label>Identity</label>
+                      <label>{t("zl2.mcp.identity", "Identity")}</label>
                       <select
                         className="settings-select"
                         value={remote.grant}
@@ -1209,15 +1209,15 @@ export function MCPSettings({
                         }
                       >
                         <option value="authorization_code">
-                          Sign in as a person (delegate; acts with that user's permissions)
+                          {t("zl2.mcp.delegateOption", "Sign in as a person (delegate; acts with that user's permissions)")}
                         </option>
                         <option value="jwt_bearer">
-                          Agent key (ambient; JWT bearer, runs fully headless)
+                          {t("zl2.mcp.jwtOption", "Agent key (ambient; JWT bearer, runs fully headless)")}
                         </option>
                       </select>
                     </div>
                     <div className="settings-field">
-                      <label>Client ID</label>
+                      <label>{t("zl2.mcp.clientId", "Client ID")}</label>
                       <input
                         type="text"
                         className="settings-input"
@@ -1226,26 +1226,26 @@ export function MCPSettings({
                       />
                     </div>
                     <div className="settings-field">
-                      <label>Client secret (optional for public clients)</label>
+                      <label>{t("zl2.mcp.clientSecret", "Client secret (optional for public clients)")}</label>
                       <input
                         type="password"
                         className="settings-input"
                         autoComplete="off"
                         placeholder={
                           editingRemoteId && storedRemoteSecrets.clientSecret
-                            ? "Saved secret"
+                            ? t("zl2.mcp.savedSecret", "Saved secret")
                             : undefined
                         }
                         value={remote.clientSecret}
                         onChange={(e) => updateRemote({ clientSecret: e.target.value })}
                       />
                       {editingRemoteId && storedRemoteSecrets.clientSecret && (
-                        <p className="settings-hint">Leave blank to keep the saved secret.</p>
+                        <p className="settings-hint">{t("zl2.mcp.keepSavedSecretHint", "Leave blank to keep the saved secret.")}</p>
                       )}
                     </div>
                     {remote.grant === "authorization_code" ? (
                       <div className="settings-field">
-                        <label>Redirect URI</label>
+                        <label>{t("zl2.mcp.redirectUri", "Redirect URI")}</label>
                         <input
                           type="url"
                           className="settings-input"
@@ -1254,17 +1254,17 @@ export function MCPSettings({
                           onChange={(e) => updateRemote({ redirectUri: e.target.value })}
                         />
                         <p className="settings-hint">
-                          Register exactly this address with the provider. Leave empty for{" "}
-                          {remote.kind === "workday" ? "https" : "http"}
-                          ://127.0.0.1:18768/oauth/callback. An https loopback address is supported
-                          and Workday requires it; your browser then shows a certificate warning for
-                          127.0.0.1 once per sign-in, which you accept to finish signing in.
+                          {t("zl2.mcp.redirectHintA",
+                            "Register exactly this address with the provider. Leave empty for {proto}://127.0.0.1:18768/oauth/callback.",
+                            { proto: remote.kind === "workday" ? "https" : "http" })}
+                          {t("zl2.mcp.redirectHintB",
+                            "An https loopback address is supported and Workday requires it; your browser then shows a certificate warning for 127.0.0.1 once per sign-in, which you accept to finish signing in.")}
                         </p>
                       </div>
                     ) : (
                       <>
                         <div className="settings-field">
-                          <label>Agent user (JWT subject)</label>
+                          <label>{t("zl2.mcp.agentUser", "Agent user (JWT subject)")}</label>
                           <input
                             type="text"
                             className="settings-input"
@@ -1273,7 +1273,7 @@ export function MCPSettings({
                           />
                         </div>
                         <div className="settings-field">
-                          <label>Private key (PEM)</label>
+                          <label>{t("zl2.mcp.privateKey", "Private key (PEM)")}</label>
                           <textarea
                             className="settings-textarea"
                             rows={4}
@@ -1283,14 +1283,14 @@ export function MCPSettings({
                           />
                           <p className="settings-hint">
                             {editingRemoteId && storedRemoteSecrets.privateKey
-                              ? "Leave blank to keep the saved key. Stored encrypted on this device."
-                              : "Stored encrypted on this device."}
+                              ? t("zl2.mcp.keepSavedKeyHint", "Leave blank to keep the saved key. Stored encrypted on this device.")
+                              : t("zl2.mcp.storedEncryptedHint", "Stored encrypted on this device.")}
                           </p>
                         </div>
                       </>
                     )}
                     <div className="settings-field">
-                      <label>Scopes (space-separated, optional)</label>
+                      <label>{t("zl2.mcp.scopes", "Scopes (space-separated, optional)")}</label>
                       <input
                         type="text"
                         className="settings-input"
@@ -1300,8 +1300,8 @@ export function MCPSettings({
                     </div>
                     {editingRemoteId && (
                       <p className="settings-hint">
-                        Changing the identity, endpoints or client signs this server out; sign in
-                        again to use the new settings.
+                        {t("zl2.mcp.identityChangeSignOutHint",
+                          "Changing the identity, endpoints or client signs this server out; sign in again to use the new settings.")}
                       </p>
                     )}
                     <div className="mcp-form-actions">
@@ -1312,17 +1312,17 @@ export function MCPSettings({
                             onClick={() => handleSubmitRemoteServer(false)}
                             disabled={!remoteFormReady || saving || mcpSettingsUnreadable}
                           >
-                            {saving ? "Saving..." : "Save"}
+                            {saving ? t("zl2.mcp.saving", "Saving...") : t("zl2.mcp.save", "Save")}
                           </button>
                           <button
                             className="button-primary"
                             onClick={() => handleSubmitRemoteServer(true)}
                             disabled={!remoteFormReady || saving || mcpSettingsUnreadable}
                           >
-                            Save and sign in
+                            {t("zl2.mcp.saveAndSignIn", "Save and sign in")}
                           </button>
                           <button className="button-secondary" onClick={handleToggleAddForm}>
-                            Cancel
+                            {t("zl2.mcp.cancel", "Cancel")}
                           </button>
                         </>
                       ) : (
@@ -1331,7 +1331,7 @@ export function MCPSettings({
                           onClick={() => handleSubmitRemoteServer(true)}
                           disabled={!remoteFormReady || saving || mcpSettingsUnreadable}
                         >
-                          {saving ? "Adding..." : "Add and sign in"}
+                          {saving ? t("zl2.mcp.adding", "Adding...") : t("zl2.mcp.addAndSignIn", "Add and sign in")}
                         </button>
                       )}
                     </div>
@@ -1339,7 +1339,7 @@ export function MCPSettings({
                 ) : (
                   <>
                     <div className="settings-field">
-                      <label>Server Name</label>
+                      <label>{t("zl2.mcp.serverName", "Server Name")}</label>
                       <input
                         type="text"
                         className="settings-input"
@@ -1349,7 +1349,7 @@ export function MCPSettings({
                       />
                     </div>
                     <div className="settings-field">
-                      <label>Command</label>
+                      <label>{t("zl2.mcp.command", "Command")}</label>
                       <input
                         type="text"
                         className="settings-input"
@@ -1357,10 +1357,10 @@ export function MCPSettings({
                         value={newServerCommand}
                         onChange={(e) => setNewServerCommand(e.target.value)}
                       />
-                      <p className="settings-hint">The command to start the MCP server</p>
+                      <p className="settings-hint">{t("zl2.mcp.commandHint", "The command to start the MCP server")}</p>
                     </div>
                     <div className="settings-field">
-                      <label>Arguments</label>
+                      <label>{t("zl2.mcp.arguments", "Arguments")}</label>
                       <input
                         type="text"
                         className="settings-input"
@@ -1369,11 +1369,11 @@ export function MCPSettings({
                         onChange={(e) => setNewServerArgs(e.target.value)}
                       />
                       <p className="settings-hint">
-                        Separate arguments with spaces. Put one that contains spaces in quotes.
+                        {t("zl2.mcp.argsHint", "Separate arguments with spaces. Put one that contains spaces in quotes.")}
                       </p>
                     </div>
                     <div className="settings-field">
-                      <label>Environment Variables (KEY=value, one per line)</label>
+                      <label>{t("zl2.mcp.envVarsLabel", "Environment Variables (KEY=value, one per line)")}</label>
                       <textarea
                         className="settings-textarea"
                         placeholder="API_KEY=xxx&#10;DEBUG=true"
@@ -1402,12 +1402,12 @@ export function MCPSettings({
               <div className="mcp-empty-state">
                 <p>
                   {mcpSettingsUnreadable
-                    ? "Saved MCP server list is unavailable."
+                    ? t("zl2.mcp.savedListUnavailable", "Saved MCP server list is unavailable.")
                     : agentContext.getUiCopy("mcpEmptyTitle")}
                 </p>
                 <p className="settings-hint">
                   {mcpSettingsUnreadable
-                    ? "The encrypted configuration is preserved but cannot be read in this app session."
+                    ? t("zl2.mcp.encryptedConfigUnreadable", "The encrypted configuration is preserved but cannot be read in this app session.")
                     : agentContext.getUiCopy("mcpEmptyHint")}
                 </p>
               </div>
@@ -1434,9 +1434,9 @@ export function MCPSettings({
                             {updateInfo && (
                               <span
                                 className="mcp-update-badge"
-                                title={`Update available: ${updateInfo.currentVersion} → ${updateInfo.latestVersion}`}
+                                title={t("zl2.mcp.updateAvailable", "Update available: {from} → {to}", { from: updateInfo.currentVersion, to: updateInfo.latestVersion })}
                               >
-                                Update
+                                {t("zl2.mcp.update", "Update")}
                               </span>
                             )}
                             <span
@@ -1456,7 +1456,7 @@ export function MCPSettings({
                                 }}
                               />
                               {serverStatus.blockedByPolicy
-                                ? "Blocked by administrator"
+                                ? t("zl2.mcp.blockedByAdmin", "Blocked by administrator")
                                 : getStatusText(serverStatus.status)}
                             </span>
                           </div>
@@ -1501,7 +1501,7 @@ export function MCPSettings({
                                   return rest;
                                 })
                               }
-                              title="Dismiss"
+                              title={t("zl2.mcp.dismiss", "Dismiss")}
                             >
                               ×
                             </button>
@@ -1510,8 +1510,8 @@ export function MCPSettings({
                       )}
 
                       <div className="mcp-server-tools-count">
-                        {serverStatus.tools.length} tool{serverStatus.tools.length !== 1 ? "s" : ""}{" "}
-                        available
+                        {t("zl2.mcp.toolsAvailable",
+                          "{count} tools available", { count: serverStatus.tools.length })}
                       </div>
 
                       <div className="mcp-server-actions">
@@ -1521,7 +1521,7 @@ export function MCPSettings({
                             onClick={() => handleDisconnectServer(serverStatus.id)}
                             disabled={isConnecting}
                           >
-                            {isConnecting ? "Disconnecting..." : "Disconnect"}
+                            {isConnecting ? t("zl2.mcp.disconnecting", "Disconnecting...") : t("zl2.mcp.disconnect", "Disconnect")}
                           </button>
                         ) : (
                           <button
@@ -1533,7 +1533,7 @@ export function MCPSettings({
                               serverStatus.blockedByPolicy === true
                             }
                           >
-                            {isConnecting ? "Connecting..." : "Connect"}
+                            {isConnecting ? t("zl2.mcp.connecting", "Connecting...") : t("zl2.mcp.connect", "Connect")}
                           </button>
                         )}
 
@@ -1548,15 +1548,15 @@ export function MCPSettings({
                             disabled={authorizingServers.has(serverStatus.id) || !config?.enabled}
                             title={
                               serverStatus.status === "connected"
-                                ? "Sign in again, for example after the server's tools change"
+                                ? t("zl2.mcp.signInAgainTitle", "Sign in again, for example after the server's tools change")
                                 : undefined
                             }
                           >
                             {authorizingServers.has(serverStatus.id)
-                              ? "Signing in..."
+                              ? t("zl2.mcp.signingIn", "Signing in...")
                               : serverStatus.status === "connected"
-                                ? "Sign in again"
-                                : "Sign in"}
+                                ? t("zl2.mcp.signInAgain", "Sign in again")
+                                : t("zl2.mcp.signIn", "Sign in")}
                           </button>
                         )}
 
@@ -1567,7 +1567,7 @@ export function MCPSettings({
                               className="button-small button-secondary"
                               onClick={() => handleCancelSignIn(serverStatus.id)}
                             >
-                              Cancel
+                              {t("zl2.mcp.cancel", "Cancel")}
                             </button>
                           )}
 
@@ -1578,9 +1578,9 @@ export function MCPSettings({
                             <button
                               className="button-small button-secondary"
                               onClick={() => handleOpenEditRemote(serverStatus.id)}
-                              title="Edit the server's sign-in settings"
+                            title={t("zl2.mcp.editSignInTitle", "Edit the server's sign-in settings")}
                             >
-                              Edit
+                              {t("zl2.mcp.edit", "Edit")}
                             </button>
                           )}
 
@@ -1588,9 +1588,9 @@ export function MCPSettings({
                           <button
                             className="button-small button-secondary"
                             onClick={() => setAgentSetupFor(serverStatus.id)}
-                            title="Manage the Workday agent's skills and tools"
+                            title={t("zl2.mcp.agentSetupTitle", "Manage the Workday agent's skills and tools")}
                           >
-                            Agent setup
+                            {t("zl2.mcp.agentSetup", "Agent setup")}
                           </button>
                         )}
 
@@ -1606,7 +1606,7 @@ export function MCPSettings({
                               )
                             }
                           >
-                            Setup
+                            {t("zl2.mcp.setup", "Setup")}
                           </button>
                         )}
 
@@ -1615,16 +1615,16 @@ export function MCPSettings({
                           onClick={() => void handleViewTools(serverStatus)}
                           disabled={serverStatus.status !== "connected"}
                         >
-                          View Tools
+                          {t("zl2.mcp.viewTools", "View Tools")}
                         </button>
 
                         {!isBrowserHost && (
                           <button
                             className="button-small button-secondary"
                             onClick={() => handleOpenEditServer(serverStatus.id)}
-                            title="Configure tool approvals, arguments and environment variables"
+                            title={t("zl2.mcp.configureTitle", "Configure tool approvals, arguments and environment variables")}
                           >
-                            Configure
+                            {t("zl2.mcp.configure", "Configure")}
                           </button>
                         )}
 
@@ -1633,7 +1633,7 @@ export function MCPSettings({
                           onClick={() => handleTestServer(serverStatus.id)}
                           disabled={isTesting}
                         >
-                          {isTesting ? "Testing..." : "Test"}
+                          {isTesting ? t("zl2.mcp.testing", "Testing...") : t("zl2.mcp.test", "Test")}
                         </button>
 
                         {updateInfo && (
@@ -1641,9 +1641,9 @@ export function MCPSettings({
                             className="button-small button-success"
                             onClick={() => handleUpdateServer(serverStatus.id)}
                             disabled={isUpdating}
-                            title={`Update from ${updateInfo.currentVersion} to ${updateInfo.latestVersion}`}
+                            title={t("zl2.mcp.updateFromTo", "Update from {from} to {to}", { from: updateInfo.currentVersion, to: updateInfo.latestVersion })}
                           >
-                            {isUpdating ? "Updating..." : `Update to ${updateInfo.latestVersion}`}
+                            {isUpdating ? t("zl2.mcp.updating", "Updating...") : t("zl2.mcp.updateTo", "Update to {version}", { version: updateInfo.latestVersion })}
                           </button>
                         )}
 
@@ -1660,7 +1660,7 @@ export function MCPSettings({
                           className={`mcp-test-result ${testResult.success ? "success" : "error"}`}
                         >
                           {testResult.success
-                            ? `✓ Connection successful (${testResult.tools} tools)`
+                            ? t("zl2.mcp.testSuccess", "✓ Connection successful ({count} tools)", { count: testResult.tools || 0 })
                             : `✗ ${testResult.error}`}
                         </div>
                       )}
@@ -1708,7 +1708,7 @@ export function MCPSettings({
               className="button-small button-primary"
               onClick={() => setShowAddTunnelForm(!showAddTunnelForm)}
             >
-              {showAddTunnelForm ? "Cancel" : "+ Add Tunnel"}
+              {showAddTunnelForm ? t("zl2.mcp.cancel", "Cancel") : `+ ${t("zl2.mcp.addTunnel", "Add Tunnel")}`}
             </button>
           </div>
           <p className="settings-description">
@@ -1717,9 +1717,9 @@ export function MCPSettings({
 
           {showAddTunnelForm && (
             <div className="mcp-add-form">
-              <h4>Add Secure MCP Tunnel</h4>
+              <h4>{t("zl2.mcp.addTunnelHeading", "Add Secure MCP Tunnel")}</h4>
               <div className="settings-field">
-                <label>Tunnel Name</label>
+                <label>{t("zl2.mcp.tunnelName", "Tunnel Name")}</label>
                 <input
                   className="settings-input"
                   value={newTunnelName}
@@ -1727,7 +1727,7 @@ export function MCPSettings({
                 />
               </div>
               <div className="settings-field">
-                <label>Relay URL</label>
+                <label>{t("zl2.mcp.relayUrl", "Relay URL")}</label>
                 <input
                   className="settings-input"
                   value={newTunnelRelayUrl}
@@ -1736,7 +1736,7 @@ export function MCPSettings({
                 />
               </div>
               <div className="settings-field">
-                <label>Target</label>
+                <label>{t("zl2.mcp.target", "Target")}</label>
                 <select
                   className="settings-select"
                   value={newTunnelTargetType}
@@ -1744,13 +1744,13 @@ export function MCPSettings({
                     setNewTunnelTargetType(e.target.value as SecureMcpTunnelTargetType)
                   }
                 >
-                  <option value="cowork-host">CoWork MCP host</option>
-                  <option value="http">Private HTTP MCP URL</option>
+                  <option value="cowork-host">{t("zl2.mcp.targetCoWorkHost", "CoWork MCP host")}</option>
+                  <option value="http">{t("zl2.mcp.targetPrivateHttp", "Private HTTP MCP URL")}</option>
                 </select>
               </div>
               {newTunnelTargetType === "http" && (
                 <div className="settings-field">
-                  <label>Target URL</label>
+                  <label>{t("zl2.mcp.targetUrl", "Target URL")}</label>
                   <input
                     className="settings-input"
                     value={newTunnelTargetUrl}
@@ -1760,33 +1760,33 @@ export function MCPSettings({
                 </div>
               )}
               <div className="settings-field">
-                <label>Client Token</label>
+                <label>{t("zl2.mcp.clientToken", "Client Token")}</label>
                 <input
                   type="password"
                   className="settings-input"
                   value={newTunnelClientToken}
                   onChange={(e) => setNewTunnelClientToken(e.target.value)}
-                  placeholder="Paste the relay client token"
+                  placeholder={t("zl2.mcp.clientTokenPlaceholder", "Paste the relay client token")}
                 />
               </div>
               <div className="settings-field">
-                <label>Caller Token</label>
+                <label>{t("zl2.mcp.callerToken", "Caller Token")}</label>
                 <input
                   type="password"
                   className="settings-input"
                   value={newTunnelCallerToken}
                   onChange={(e) => setNewTunnelCallerToken(e.target.value)}
-                  placeholder="Optional: paste the relay caller token for local reference"
+                  placeholder={t("zl2.mcp.callerTokenPlaceholder", "Optional: paste the relay caller token for local reference")}
                 />
               </div>
               <div className="settings-field">
-                <label>Allowed Tools</label>
+                <label>{t("zl2.mcp.allowedTools", "Allowed Tools")}</label>
                 <textarea
                   className="settings-textarea"
                   rows={4}
                   value={newTunnelAllowedTools}
                   onChange={(e) => setNewTunnelAllowedTools(e.target.value)}
-                  placeholder="One tool name per line. Leave empty to allow all."
+                  placeholder={t("zl2.mcp.allowedToolsPlaceholder", "One tool name per line. Leave empty to allow all.")}
                 />
               </div>
               <div className="settings-field">
@@ -1796,7 +1796,7 @@ export function MCPSettings({
                     checked={newTunnelReadOnly}
                     onChange={(e) => setNewTunnelReadOnly(e.target.checked)}
                   />
-                  <span>Read-only mode</span>
+                  <span>{t("zl2.mcp.readOnlyMode", "Read-only mode")}</span>
                 </label>
               </div>
               <div className="mcp-form-actions">
@@ -1805,7 +1805,7 @@ export function MCPSettings({
                   onClick={handleAddTunnel}
                   disabled={!newTunnelName || !newTunnelRelayUrl || !newTunnelClientToken || saving}
                 >
-                  {saving ? "Adding..." : "Add Tunnel"}
+                  {saving ? t("zl2.mcp.adding", "Adding...") : t("zl2.mcp.addTunnel", "Add Tunnel")}
                 </button>
               </div>
             </div>
@@ -1813,7 +1813,7 @@ export function MCPSettings({
 
           {secureTunnels.length === 0 ? (
             <div className="mcp-empty-state">
-              <p>No secure MCP tunnels configured.</p>
+              <p>{t("zl2.mcp.noTunnelsConfigured", "No secure MCP tunnels configured.")}</p>
             </div>
           ) : (
             <div className="mcp-server-list">
@@ -1861,9 +1861,9 @@ export function MCPSettings({
 
                     <div className="mcp-server-tools-count">
                       {tunnel.policy.allowedTools.length > 0
-                        ? `${tunnel.policy.allowedTools.length} allowed tools`
-                        : "All MCP tools allowed"}
-                      {tunnel.policy.readOnly ? " · read-only" : ""}
+                        ? t("zl2.mcp.allowedToolsCount", "{count} allowed tools", { count: tunnel.policy.allowedTools.length })
+                        : t("zl2.mcp.allToolsAllowed", "All MCP tools allowed")}
+                      {tunnel.policy.readOnly ? t("zl2.mcp.readOnlyTag", " · read-only") : ""}
                     </div>
 
                     <div className="mcp-server-actions">
@@ -1875,7 +1875,7 @@ export function MCPSettings({
                           onClick={() => handleStopTunnel(tunnel.id)}
                           disabled={saving}
                         >
-                          Stop
+                          {t("zl2.mcp.stop", "Stop")}
                         </button>
                       ) : (
                         <button
@@ -1883,14 +1883,14 @@ export function MCPSettings({
                           onClick={() => handleStartTunnel(tunnel.id)}
                           disabled={saving || !tunnel.hasClientToken}
                         >
-                          Start
+                          {t("zl2.mcp.start", "Start")}
                         </button>
                       )}
                       <button
                         className="button-small button-danger"
                         onClick={() => handleRemoveTunnel(tunnel.id)}
                       >
-                        Remove
+                        {t("zl2.mcp.remove", "Remove")}
                       </button>
                     </div>
 
@@ -1928,12 +1928,12 @@ export function MCPSettings({
                 onChange={(e) => setSettings({ ...settings, autoConnect: e.target.checked })}
                 disabled={mcpSettingsUnreadable}
               />
-              <span>Auto-connect to enabled servers on startup</span>
+              <span>{t("zl2.mcp.autoConnect", "Auto-connect to enabled servers on startup")}</span>
             </label>
           </div>
 
           <div className="settings-field">
-            <label>Tool Name Prefix</label>
+            <label>{t("zl2.mcp.toolNamePrefix", "Tool Name Prefix")}</label>
             <input
               type="text"
               className="settings-input"
@@ -1943,13 +1943,13 @@ export function MCPSettings({
               disabled={mcpSettingsUnreadable}
             />
             <p className="settings-hint">
-              Prefix added to MCP tool names to avoid conflicts with built-in tools. For example, a
-              tool named "read_file" becomes "{settings.toolNamePrefix || "mcp_"}read_file".
+              {t("zl2.mcp.prefixHint",
+                "Prefix added to MCP tool names to avoid conflicts with built-in tools. For example, a tool named \"read_file\" becomes \"{prefix}read_file\".", { prefix: settings.toolNamePrefix || "mcp_" })}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Max Reconnect Attempts</label>
+            <label>{t("zl2.mcp.maxReconnect", "Max Reconnect Attempts")}</label>
             <input
               type="number"
               className="settings-input"
@@ -1962,12 +1962,12 @@ export function MCPSettings({
               }
             />
             <p className="settings-hint">
-              Number of times to attempt reconnection if a server disconnects unexpectedly.
+              {t("zl2.mcp.maxReconnectHint", "Number of times to attempt reconnection if a server disconnects unexpectedly.")}
             </p>
           </div>
 
           <div className="settings-field">
-            <label>Reconnect Delay (ms)</label>
+            <label>{t("zl2.mcp.reconnectDelay", "Reconnect Delay (ms)")}</label>
             <input
               type="number"
               className="settings-input"
@@ -1980,7 +1980,7 @@ export function MCPSettings({
               }
             />
             <p className="settings-hint">
-              Base delay between reconnection attempts (uses exponential backoff).
+              {t("zl2.mcp.reconnectDelayHint", "Base delay between reconnection attempts (uses exponential backoff).")}
             </p>
           </div>
 
@@ -2006,11 +2006,11 @@ export function MCPSettings({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mcp-modal-header">
-              <h3 id="mcp-server-tools-title">Tools from {toolsDialog.server.name}</h3>
+              <h3 id="mcp-server-tools-title">{t("zl2.mcp.toolsFrom", "Tools from {name}", { name: toolsDialog.server.name })}</h3>
               <button
                 type="button"
                 className="mcp-modal-close"
-                aria-label="Close tools"
+                aria-label={t("zl2.mcp.closeToolsAria", "Close tools")}
                 onClick={() => setToolsDialog(null)}
               >
                 <svg
@@ -2036,7 +2036,7 @@ export function MCPSettings({
               />
               {toolsDialog.status === "loading" ? (
                 <p className="mcp-no-tools" role="status">
-                  Loading tools…
+                  {t("zl2.mcp.loadingTools", "Loading tools…")}
                 </p>
               ) : toolsDialog.status === "error" ? (
                 <>
@@ -2048,11 +2048,11 @@ export function MCPSettings({
                     className="button-small button-secondary"
                     onClick={() => void handleViewTools(toolsDialog.server)}
                   >
-                    Try again
+                    {t("zl2.mcp.tryAgain", "Try again")}
                   </button>
                 </>
               ) : toolsDialog.tools.length === 0 ? (
-                <p className="mcp-no-tools">No tools available from this server.</p>
+                <p className="mcp-no-tools">{t("zl2.mcp.noToolsAvailable", "No tools available from this server.")}</p>
               ) : (
                 <McpServerToolsList
                   tools={toolsDialog.tools}
@@ -2080,7 +2080,7 @@ export function MCPSettings({
                     className="button-small button-secondary"
                     onClick={() => void handleRefreshTools(toolsDialog.server)}
                   >
-                    Refresh tools
+                    {t("zl2.mcp.refreshTools", "Refresh tools")}
                   </button>
                 </div>
               )}
@@ -2094,7 +2094,7 @@ export function MCPSettings({
         <div className="mcp-modal-overlay" onClick={() => setEditingServer(null)}>
           <ModalDialog
             onClose={() => setEditingServer(null)}
-            aria-label="Configure MCP server"
+            aria-label={t("zl2.mcp.configureAria", "Configure MCP server")}
             className="mcp-modal mcp-modal-wide"
             onClick={(e) => e.stopPropagation()}
           >
@@ -2115,7 +2115,7 @@ export function MCPSettings({
             </div>
             <div className="mcp-modal-content">
               <div className="settings-field">
-                <label htmlFor="mcp-tool-approval-mode">Tool approvals</label>
+                <label htmlFor="mcp-tool-approval-mode">{t("zl2.mcp.toolApprovals", "Tool approvals")}</label>
                 <select
                   id="mcp-tool-approval-mode"
                   className="settings-select"
@@ -2124,19 +2124,19 @@ export function MCPSettings({
                     setEditApprovalMode(event.target.value as MCPToolApprovalMode)
                   }
                 >
-                  <option value="auto">Automatic</option>
-                  <option value="writes">Ask before writes</option>
-                  <option value="prompt">Ask before every call</option>
-                  <option value="approve">Allow without asking</option>
+                  <option value="auto">{t("zl2.mcp.apprAuto", "Automatic")}</option>
+                  <option value="writes">{t("zl2.mcp.apprWrites", "Ask before writes")}</option>
+                  <option value="prompt">{t("zl2.mcp.apprPrompt", "Ask before every call")}</option>
+                  <option value="approve">{t("zl2.mcp.apprApprove", "Allow without asking")}</option>
                 </select>
                 <p className="settings-hint">
-                  Automatic allows read-only tools and follows Full access for other calls.
-                  Workspace rules and administrator restrictions still apply.
+                  {t("zl2.mcp.approvalAutoHint",
+                    "Automatic allows read-only tools and follows Full access for other calls. Workspace rules and administrator restrictions still apply.")}
                 </p>
               </div>
               <div className="settings-field">
                 <label htmlFor="mcp-reviewed-read-only-tools">
-                  Reviewed tools for Plan and Analyze
+                  {t("zl2.mcp.reviewedTools", "Reviewed tools for Plan and Analyze")}
                 </label>
                 <textarea
                   id="mcp-reviewed-read-only-tools"
@@ -2146,23 +2146,23 @@ export function MCPSettings({
                   onChange={(event) => setEditReviewedReadOnlyTools(event.target.value)}
                 />
                 <p className="settings-hint">
-                  Enter one exact server tool name per line after verifying that it only reads data.
-                  Existing tool approvals still apply. Changes to the server launch or destination
-                  clear this list, so review the tools again after saving those changes.
+                  {t("zl2.mcp.reviewedToolsHintA", "Enter one exact server tool name per line after verifying that it only reads data.")}
+                  {t("zl2.mcp.reviewedToolsHintB",
+                    "Existing tool approvals still apply. Changes to the server launch or destination clear this list, so review the tools again after saving those changes.")}
                 </p>
               </div>
               {/* Filesystem Server: Show Allowed Paths UI */}
               {isFilesystemServer(settings?.servers.find((s) => s.id === editingServer)) && (
                 <div className="settings-field">
-                  <label>Allowed Paths</label>
+                  <label>{t("zl2.mcp.allowedPaths", "Allowed Paths")}</label>
                   <p className="settings-description">
-                    The Filesystem server can only access these directories. Add folders you want to
-                    allow.
+                    {t("zl2.mcp.allowedPathsDesc",
+                      "The Filesystem server can only access these directories. Add folders you want to allow.")}
                   </p>
                   <div className="mcp-paths-list">
                     {editServerPaths.length === 0 ? (
                       <div className="mcp-paths-empty">
-                        No paths configured. Add at least one folder.
+                        {t("zl2.mcp.noPathsConfigured", "No paths configured. Add at least one folder.")}
                       </div>
                     ) : (
                       editServerPaths.map((path, index) => (
@@ -2183,7 +2183,7 @@ export function MCPSettings({
                           <button
                             className="mcp-path-remove"
                             onClick={() => handleRemovePath(path)}
-                            title="Remove path"
+                            title={t("zl2.mcp.removePath", "Remove path")}
                           >
                             <svg
                               width="16"
@@ -2214,7 +2214,7 @@ export function MCPSettings({
                     >
                       <path d="M12 5v14M5 12h14" />
                     </svg>
-                    Add Folder
+                    {t("zl2.mcp.addFolder", "Add Folder")}
                   </button>
                 </div>
               )}
@@ -2222,7 +2222,7 @@ export function MCPSettings({
               {/* Non-Filesystem Server: Show generic args */}
               {!isFilesystemServer(settings?.servers.find((s) => s.id === editingServer)) && (
                 <div className="settings-field">
-                  <label>Command Arguments</label>
+                  <label>{t("zl2.mcp.commandArguments", "Command Arguments")}</label>
                   <input
                     type="text"
                     value={editServerArgs}
@@ -2230,14 +2230,14 @@ export function MCPSettings({
                     placeholder="e.g., postgresql://user:pass@localhost/db"
                   />
                   <p className="settings-description">
-                    Arguments passed to the server command, separated by spaces. Put one that
-                    contains spaces in quotes. For PostgreSQL, enter the database URL here.
+                    {t("zl2.mcp.commandArgsDesc",
+                      "Arguments passed to the server command, separated by spaces. Put one that contains spaces in quotes. For PostgreSQL, enter the database URL here.")}
                   </p>
                 </div>
               )}
 
               <div className="settings-field">
-                <label>Environment Variables</label>
+                <label>{t("zl2.mcp.envVars", "Environment Variables")}</label>
                 <textarea
                   value={editServerEnv}
                   onChange={(e) => setEditServerEnv(e.target.value)}
@@ -2246,17 +2246,17 @@ export function MCPSettings({
                   className="mcp-env-textarea"
                 />
                 <p className="settings-description">
-                  One variable per line in KEY=value format. Examples: BRAVE_API_KEY,
-                  GITHUB_PERSONAL_ACCESS_TOKEN
+                  {t("zl2.mcp.envVarsDesc",
+                    "One variable per line in KEY=value format. Examples: BRAVE_API_KEY, GITHUB_PERSONAL_ACCESS_TOKEN")}
                 </p>
               </div>
 
               <div className="mcp-modal-actions">
                 <button className="button-secondary" onClick={() => setEditingServer(null)}>
-                  Cancel
+                  {t("zl2.mcp.cancel", "Cancel")}
                 </button>
                 <button className="button-primary" onClick={handleSaveEditServer}>
-                  Save Configuration
+                  {t("zl2.mcp.saveConfiguration", "Save Configuration")}
                 </button>
               </div>
             </div>

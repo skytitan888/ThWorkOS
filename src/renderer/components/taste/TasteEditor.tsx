@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImagePlus, Link2, Sparkles, X } from "lucide-react";
+import { useI18n } from "../../i18n";
 import {
   TASTE_INTERESTS,
   TASTE_MAX_NOTE_LENGTH,
@@ -59,6 +60,7 @@ function ReferenceTile({
   onRemove: () => void;
   onNote: (note: string) => void;
 }) {
+  const { t } = useI18n();
   const [note, setNote] = useState(reference.note ?? "");
   useEffect(() => setNote(reference.note ?? ""), [reference.note]);
   const commit = () => {
@@ -79,8 +81,8 @@ function ReferenceTile({
           type="button"
           className="taste-ref-remove"
           onClick={onRemove}
-          aria-label={`Remove ${reference.label}`}
-          title="Remove"
+          aria-label={t("zl7.taste.removeAria", "Remove {label}", { label: reference.label })}
+          title={t("zl7.taste.remove", "Remove")}
         >
           <X size={12} aria-hidden="true" />
         </button>
@@ -89,8 +91,8 @@ function ReferenceTile({
         className="taste-ref-note"
         value={note}
         maxLength={TASTE_MAX_NOTE_LENGTH}
-        placeholder="What do you like about it?"
-        aria-label={`What you like about ${reference.label}`}
+        placeholder={t("zl7.taste.notePlaceholder", "What do you like about it?")}
+        aria-label={t("zl7.taste.noteAria", "What you like about {label}", { label: reference.label })}
         onChange={(e) => setNote(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
@@ -102,6 +104,7 @@ function ReferenceTile({
 }
 
 export function TasteEditor({ taste, variant }: TasteEditorProps) {
+  const { t } = useI18n();
   const { view, save, addImages, describe, saving, describing, error, skipped } = taste;
   const [linkDraft, setLinkDraft] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -119,11 +122,11 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
   const addLink = async () => {
     const url = normalizeUrl(linkDraft);
     if (!url) {
-      setLinkError("Enter a web address, like example.com.");
+      setLinkError(t("zl7.taste.linkError", "Enter a web address, like example.com."));
       return;
     }
     if (profile.references.some((ref) => ref.url === url)) {
-      setLinkError("That link is already saved.");
+      setLinkError(t("zl7.taste.alreadySaved", "That link is already saved."));
       return;
     }
     setLinkError(null);
@@ -145,7 +148,7 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
     <div className={`taste-editor taste-editor-${variant}`}>
       <section className="taste-section" aria-labelledby="taste-interests-label">
         <h4 id="taste-interests-label" className="taste-section-title">
-          What do you make?
+          {t("zl7.taste.whatMake", "What do you make?")}
         </h4>
         <div className="taste-chips">
           {TASTE_INTERESTS.map((option) => {
@@ -169,7 +172,7 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
 
       <section className="taste-section" aria-labelledby="taste-vibes-label">
         <h4 id="taste-vibes-label" className="taste-section-title">
-          Looks you like
+          {t("zl7.taste.looksLike", "Looks you like")}
         </h4>
         <div className="taste-chips">
           {TASTE_VIBES.map((option) => {
@@ -192,17 +195,16 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
       <section className="taste-section" aria-labelledby="taste-refs-label">
         <div className="taste-section-head">
           <h4 id="taste-refs-label" className="taste-section-title">
-            References
+            {t("zl7.taste.references", "References")}
           </h4>
           <span className="taste-count" aria-live="polite">
             {refCount < TASTE_MIN_REFERENCES
-              ? `${refCount} of ${TASTE_MIN_REFERENCES} saved`
-              : `${refCount} saved`}
+              ? t("zl7.taste.countOf", "{count} of {min} saved", { count: refCount, min: TASTE_MIN_REFERENCES })
+              : t("zl7.taste.countSaved", "{count} saved", { count: refCount })}
           </span>
         </div>
         <p className="taste-hint">
-          Save at least {TASTE_MIN_REFERENCES} screenshots or sites whose look you'd like your work
-          to have.
+          {t("zl7.taste.minHint", "Save at least {min} screenshots or sites whose look you'd like your work to have.", { min: TASTE_MIN_REFERENCES })}
         </p>
 
         {refCount > 0 && (
@@ -227,7 +229,7 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
             disabled={full}
           >
             <ImagePlus size={14} aria-hidden="true" />
-            Add images
+            {t("zl7.taste.addImages", "Add images")}
           </button>
           <form
             className="taste-link-form"
@@ -239,8 +241,8 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
             <input
               className="taste-link-input"
               value={linkDraft}
-              placeholder="Paste a link"
-              aria-label="Link to a site you like"
+              placeholder={t("zl7.taste.pasteLink", "Paste a link")}
+              aria-label={t("zl7.taste.linkAria", "Link to a site you like")}
               disabled={full}
               onChange={(e) => {
                 setLinkDraft(e.target.value);
@@ -252,7 +254,7 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
               className="taste-button"
               disabled={full || !linkDraft.trim() || saving}
             >
-              Add
+              {t("zl7.taste.add", "Add")}
             </button>
           </form>
         </div>
@@ -272,7 +274,7 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
         <section className="taste-section" aria-labelledby="taste-summary-label">
           <div className="taste-section-head">
             <h4 id="taste-summary-label" className="taste-section-title">
-              Your taste in a few words
+              {t("zl7.taste.summaryTitle", "Your taste in a few words")}
             </h4>
             <button
               type="button"
@@ -281,19 +283,23 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
               disabled={describing || (refCount === 0 && profile.vibes.length === 0)}
             >
               <Sparkles size={14} aria-hidden="true" />
-              {describing ? "Describing…" : profile.summary ? "Describe again" : "Describe it"}
+              {describing
+                ? t("zl7.taste.describing", "Describing\u2026")
+                : profile.summary
+                  ? t("zl7.taste.describeAgain", "Describe again")
+                  : t("zl7.taste.describeIt", "Describe it")}
             </button>
           </div>
           <p className="taste-hint">
             {stale && profile.summary
-              ? "Your references changed since this was written."
-              : "Written from your references. Design work reads this; edit it if it's off."}
+              ? t("zl7.taste.staleHint", "Your references changed since this was written.")
+              : t("zl7.taste.freshHint", "Written from your references. Design work reads this; edit it if it's off.")}
           </p>
           <textarea
             className="taste-summary"
             rows={4}
             value={summaryDraft}
-            placeholder="Describe it from your references, or write it yourself."
+            placeholder={t("zl7.taste.summaryPlaceholder", "Describe it from your references, or write it yourself.")}
             onChange={(e) => setSummaryDraft(e.target.value)}
             onBlur={() => {
               if (summaryDraft.trim() !== (profile.summary ?? "")) {
@@ -307,7 +313,7 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
               checked={profile.enabled}
               onChange={(e) => void save({ enabled: e.target.checked })}
             />
-            Use my taste in design work
+            {t("zl7.taste.useToggle", "Use my taste in design work")}
           </label>
         </section>
       )}

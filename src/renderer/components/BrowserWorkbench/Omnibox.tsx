@@ -1,5 +1,6 @@
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { Globe2, History, Laptop, Lock, Search, ShieldAlert, ShieldOff } from "lucide-react";
+import { useI18n } from "../../i18n";
 import {
   type OmniboxSource,
   type OmniboxSuggestion,
@@ -49,6 +50,7 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
   },
   ref,
 ) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
@@ -99,13 +101,13 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
             : Globe2;
   const securityLabel =
     security === "secure"
-      ? "Connection is secure"
+      ? t("zl7.omnibox.secure", "Connection is secure")
       : security === "insecure"
-        ? "Not secure"
+        ? t("zl7.omnibox.insecure", "Not secure")
         : security === "blocked"
-          ? "Blocked by access settings"
+          ? t("zl7.omnibox.blocked", "Blocked by access settings")
           : security === "local"
-            ? "Local page"
+            ? t("zl7.omnibox.local", "Local page")
             : "";
   const zoomPercent = zoomLevelToPercent(zoomLevel);
 
@@ -121,17 +123,17 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
         <button
           type="button"
           className={`browser-workbench-security is-${security}`}
-          title={`${securityLabel ? `${securityLabel}. ` : ""}Click to copy the address`}
-          aria-label={`${securityLabel || "Page"}: copy address`}
+          title={`${securityLabel ? `${securityLabel}. ` : ""}${t("zl7.omnibox.copyClick", "Click to copy the address")}`}
+          aria-label={`${securityLabel || t("zl7.omnibox.page", "Page")}: ${t("zl7.omnibox.copyAddr", "copy address")}`}
           onClick={() => {
             void navigator.clipboard
               ?.writeText(url)
-              .then(() => onNotice("Address copied"))
-              .catch(() => onNotice("Copy failed"));
+              .then(() => onNotice(t("zl7.omnibox.addressCopied", "Address copied")))
+              .catch(() => onNotice(t("zl7.omnibox.copyFailed", "Copy failed")));
           }}
         >
           <SecurityIcon size={13} aria-hidden="true" />
-          {security === "insecure" && <span>Not secure</span>}
+          {security === "insecure" && <span>{t("zl7.omnibox.insecure", "Not secure")}</span>}
         </button>
       )}
       <input
@@ -176,8 +178,8 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
             setHighlight((current) => (current - 1 + suggestions.length) % suggestions.length);
           }
         }}
-        placeholder={`Search ${SEARCH_ENGINES[engine].label} or enter address`}
-        aria-label="Browser URL"
+        placeholder={t("zl7.omnibox.searchPlaceholder", "Search {engine} or enter address", { engine: SEARCH_ENGINES[engine].label })}
+        aria-label={t("zl7.omnibox.browserUrlAria", "Browser URL")}
         aria-autocomplete="list"
         aria-expanded={suggestions.length > 0}
         spellCheck={false}
@@ -188,7 +190,7 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
         <button
           type="button"
           className="browser-workbench-zoom-badge"
-          title="Reset zoom"
+          title={t("zl7.omnibox.resetZoom", "Reset zoom")}
           onClick={onResetZoom}
         >
           {zoomPercent}%
@@ -219,7 +221,7 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
               </span>
               <span className="browser-workbench-suggestion-label">{suggestion.label}</span>
               {suggestion.kind === "switch-tab" && (
-                <span className="browser-workbench-suggestion-detail">Switch to tab</span>
+                <span className="browser-workbench-suggestion-detail">{t("zl7.omnibox.switchTab", "Switch to tab")}</span>
               )}
               {suggestion.kind === "page" && (
                 <span className="browser-workbench-suggestion-detail">
@@ -232,7 +234,7 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
             className="browser-workbench-suggestions-footer"
             onMouseDown={(event) => event.stopPropagation()}
           >
-            Search engine
+            {t("zl7.omnibox.searchEngine", "Search engine")}
             <select
               value={engine}
               onMouseDown={(event) => event.stopPropagation()}

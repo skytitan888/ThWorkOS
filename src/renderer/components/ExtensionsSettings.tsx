@@ -2,7 +2,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { MessageCircle, Wrench, Plug, Package } from "lucide-react";
 import { BotGlyph } from "./BotGlyph";
 import { ExtensionData, TunnelStatusData } from "../../shared/types";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 type ExtensionType = "channel" | "tool" | "provider" | "integration";
 type ExtensionState = "loading" | "loaded" | "registered" | "active" | "error" | "disabled";
@@ -56,10 +56,10 @@ export function ExtensionsSettings() {
       setSaving(true);
       const result = await window.electronAPI.enableExtension(name);
       if (result.success) {
-        setMessage({ type: "success", text: `Extension "${name}" enabled` });
+        setMessage({ type: "success", text: tr('zl9.extensions.enabled', 'Extension "{name}" enabled', { name }) });
         await loadExtensions();
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to enable extension" });
+        setMessage({ type: "error", text: result.error || tr("zl9.extensions.enableFailed", "Failed to enable extension") });
       }
     } catch (error: Any) {
       setMessage({ type: "error", text: error.message });
@@ -73,10 +73,10 @@ export function ExtensionsSettings() {
       setSaving(true);
       const result = await window.electronAPI.disableExtension(name);
       if (result.success) {
-        setMessage({ type: "success", text: `Extension "${name}" disabled` });
+        setMessage({ type: "success", text: tr('zl9.extensions.disabled', 'Extension "{name}" disabled', { name }) });
         await loadExtensions();
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to disable extension" });
+        setMessage({ type: "error", text: result.error || tr("zl9.extensions.disableFailed", "Failed to disable extension") });
       }
     } catch (error: Any) {
       setMessage({ type: "error", text: error.message });
@@ -90,10 +90,10 @@ export function ExtensionsSettings() {
       setSaving(true);
       const result = await window.electronAPI.reloadExtension(name);
       if (result.success) {
-        setMessage({ type: "success", text: `Extension "${name}" reloaded` });
+        setMessage({ type: "success", text: tr('zl9.extensions.reloaded', 'Extension "{name}" reloaded', { name }) });
         await loadExtensions();
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to reload extension" });
+        setMessage({ type: "error", text: result.error || tr("zl9.extensions.reloadFailed", "Failed to reload extension") });
       }
     } catch (error: Any) {
       setMessage({ type: "error", text: error.message });
@@ -106,7 +106,7 @@ export function ExtensionsSettings() {
     try {
       setSaving(true);
       await window.electronAPI.discoverExtensions();
-      setMessage({ type: "success", text: "Extensions discovered and loaded" });
+      setMessage({ type: "success", text: tr("zl9.extensions.discovered", "Extensions discovered and loaded") });
       await loadExtensions();
     } catch (error: Any) {
       setMessage({ type: "error", text: error.message });
@@ -124,10 +124,10 @@ export function ExtensionsSettings() {
         ngrokAuthToken: ngrokAuthToken || undefined,
       });
       if (result.success) {
-        setMessage({ type: "success", text: `Tunnel started: ${result.url}` });
+        setMessage({ type: "success", text: tr("zl9.extensions.tunnelStarted", "Tunnel started: {url}", { url: result.url ?? "" }) });
         await loadTunnelStatus();
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to start tunnel" });
+        setMessage({ type: "error", text: result.error || tr("zl9.extensions.tunnelStartFailed", "Failed to start tunnel") });
       }
     } catch (error: Any) {
       setMessage({ type: "error", text: error.message });
@@ -141,10 +141,10 @@ export function ExtensionsSettings() {
       setSaving(true);
       const result = await window.electronAPI.stopTunnel();
       if (result.success) {
-        setMessage({ type: "success", text: "Tunnel stopped" });
+        setMessage({ type: "success", text: tr("zl9.extensions.tunnelStopped", "Tunnel stopped") });
         await loadTunnelStatus();
       } else {
-        setMessage({ type: "error", text: result.error || "Failed to stop tunnel" });
+        setMessage({ type: "error", text: result.error || tr("zl9.extensions.tunnelStopFailed", "Failed to stop tunnel") });
       }
     } catch (error: Any) {
       setMessage({ type: "error", text: error.message });
@@ -189,7 +189,7 @@ export function ExtensionsSettings() {
     if (typeof author !== "string") return undefined;
     const trimmed = author.trim();
     if (!trimmed) return undefined;
-    return /^cowork-oss$/i.test(trimmed) ? "CoWork OS" : trimmed;
+    return /^cowork-oss$/i.test(trimmed) ? t("zl9.extensions.authorCoWork", "CoWork OS") : trimmed;
   };
 
   if (loading) {
@@ -210,13 +210,13 @@ export function ExtensionsSettings() {
           <button className="settings-button" onClick={handleDiscoverExtensions} disabled={saving}>
             {saving ? t("settingsx.extensions.scanning", "Scanning...") : t("settingsx.extensions.scan", "Scan for Extensions")}
           </button>
-          <p className="settings-hint">Scan extension directories for new plugins</p>
+          <p className="settings-hint">{t("zl9.extensions.scanHint", "Scan extension directories for new plugins")}</p>
         </div>
 
         {extensions.length === 0 ? (
           <div className="settings-callout info">
-            <strong>No extensions installed</strong>
-            <p style={{ marginTop: "8px" }}>Extensions can be installed in:</p>
+            <strong>{t("zl9.extensions.noneInstalled", "No extensions installed")}</strong>
+            <p style={{ marginTop: "8px" }}>{t("zl9.extensions.installedIn", "Extensions can be installed in:")}</p>
             <ul style={{ margin: "8px 0 0 20px", padding: 0 }}>
               <li>
                 <code>~/.cowork/extensions/</code>
@@ -226,7 +226,7 @@ export function ExtensionsSettings() {
               </li>
             </ul>
             <p style={{ marginTop: "8px", fontSize: "13px" }}>
-              Each extension should have a <code>cowork.plugin.json</code> manifest file.
+              {t("zl9.extensions.manifestA", "Each extension should have a")} <code>cowork.plugin.json</code> {t("zl9.extensions.manifestB", "manifest file.")}
             </p>
           </div>
         ) : (
@@ -252,7 +252,7 @@ export function ExtensionsSettings() {
                       </span>
                       <span className="extension-type">{ext.type}</span>
                       {normalizedAuthor && (
-                        <span className="extension-author">by {normalizedAuthor}</span>
+                        <span className="extension-author">{t("zl9.extensions.by", "by {author}", { author: normalizedAuthor })}</span>
                       )}
                     </div>
                   </div>
@@ -266,7 +266,7 @@ export function ExtensionsSettings() {
                         }}
                         disabled={saving}
                       >
-                        Disable
+                        {t("zl9.extensions.disable", "Disable")}
                       </button>
                     ) : ext.state === "disabled" ? (
                       <button
@@ -277,7 +277,7 @@ export function ExtensionsSettings() {
                         }}
                         disabled={saving}
                       >
-                        Enable
+                        {t("zl9.extensions.enable", "Enable")}
                       </button>
                     ) : null}
                     <button
@@ -288,7 +288,7 @@ export function ExtensionsSettings() {
                       }}
                       disabled={saving}
                     >
-                      Reload
+                      {t("zl9.extensions.reload", "Reload")}
                     </button>
                   </div>
                 </div>
@@ -307,15 +307,15 @@ export function ExtensionsSettings() {
         {tunnelStatus && tunnelStatus.status !== "stopped" && (
           <div className="settings-status">
             <div className="status-row">
-              <span className="status-label">Status:</span>
+              <span className="status-label">{t("zl9.extensions.statusLabel", "Status:")}</span>
               <span className={`status-value status-${tunnelStatus.status}`}>
                 {tunnelStatus.status === "running"
-                  ? "Running"
+                  ? t("zl9.extensions.running", "Running")
                   : tunnelStatus.status === "starting"
-                    ? "Starting..."
+                    ? t("zl9.extensions.starting", "Starting...")
                     : tunnelStatus.status === "error"
-                      ? "Error"
-                      : "Stopped"}
+                      ? t("zl9.extensions.error", "Error")
+                      : t("zl9.extensions.stopped", "Stopped")}
               </span>
             </div>
             {tunnelStatus.url && (
@@ -326,13 +326,13 @@ export function ExtensionsSettings() {
             )}
             {tunnelStatus.provider && (
               <div className="status-row">
-                <span className="status-label">Provider:</span>
+                <span className="status-label">{t("zl9.extensions.providerLabel", "Provider:")}</span>
                 <span className="status-value">{tunnelStatus.provider}</span>
               </div>
             )}
             {tunnelStatus.error && (
               <div className="status-row">
-                <span className="status-label">Error:</span>
+                <span className="status-label">{t("zl9.extensions.errorLabel", "Error:")}</span>
                 <span className="status-value error">{tunnelStatus.error}</span>
               </div>
             )}
@@ -342,7 +342,7 @@ export function ExtensionsSettings() {
         {(!tunnelStatus || tunnelStatus.status === "stopped") && (
           <>
             <div className="settings-field">
-              <label>Tunnel Provider</label>
+              <label>{t("zl9.extensions.tunnelProvider", "Tunnel Provider")}</label>
               <select
                 className="settings-select"
                 value={tunnelProvider}
@@ -352,40 +352,39 @@ export function ExtensionsSettings() {
                 <option value="localtunnel">localtunnel</option>
               </select>
               <p className="settings-hint">
-                ngrok requires an account for persistent URLs. localtunnel is free but less
-                reliable.
+                {t("zl9.extensions.tunnelHint", "ngrok requires an account for persistent URLs. localtunnel is free but less reliable.")}
               </p>
             </div>
 
             <div className="settings-field">
-              <label>Local Port</label>
+              <label>{t("zl9.extensions.localPort", "Local Port")}</label>
               <input
                 type="number"
                 className="settings-input"
                 value={tunnelPort}
                 onChange={(e) => setTunnelPort(parseInt(e.target.value) || 3000)}
               />
-              <p className="settings-hint">The local port to tunnel (default: 3000)</p>
+              <p className="settings-hint">{t("zl9.extensions.localPortHint", "The local port to tunnel (default: 3000)")}</p>
             </div>
 
             {tunnelProvider === "ngrok" && (
               <div className="settings-field">
-                <label>ngrok Auth Token (optional)</label>
+                <label>{t("zl9.extensions.ngrokToken", "ngrok Auth Token (optional)")}</label>
                 <input
                   type="password"
                   className="settings-input"
                   value={ngrokAuthToken}
                   onChange={(e) => setNgrokAuthToken(e.target.value)}
-                  placeholder="Your ngrok auth token"
+                  placeholder={t("zl9.extensions.ngrokTokenPh", "Your ngrok auth token")}
                 />
                 <p className="settings-hint">
-                  Get your auth token from{" "}
+                  {t("zl9.extensions.getToken", "Get your auth token from")}{" "}
                   <a
                     href="https://dashboard.ngrok.com/get-started/your-authtoken"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    ngrok dashboard
+                    {t("zl9.extensions.ngrokDashboard", "ngrok dashboard")}
                   </a>
                 </p>
               </div>

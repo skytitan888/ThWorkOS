@@ -368,11 +368,11 @@ function OpsAutomation({
     <div className="mc-v2-ops-stack">
       <div className="mc-v2-ops-stats">
         {[
-          { label: "Runs", value: stats.total },
+          { label: t("zl9.mcops.runsLabel", "Runs"), value: stats.total },
           { label: t("mc.ops.stat.actionable", "Actionable"), value: stats.actionable },
           { label: t("mc.ops.stat.informational", "Informational"), value: stats.informational },
           { label: t("mc.ops.stat.lowValue", "Low value"), value: stats.lowValue },
-          { label: "Failed", value: stats.failed },
+          { label: t("zl9.mcops.failedLabel", "Failed"), value: stats.failed },
         ].map((stat) => (
           <div key={stat.label} className="mc-v2-ops-stat-card">
             <span className="mc-v2-ops-stat-value">{stat.value}</span>
@@ -381,11 +381,11 @@ function OpsAutomation({
         ))}
       </div>
       <div>
-        <h3 className="mc-v2-ops-heading">Recent Automation Outcomes</h3>
+        <h3 className="mc-v2-ops-heading">{t("zl9.mcops.recentOutcomes", "Recent Automation Outcomes")}</h3>
         <div className="mc-v2-ops-list">
           {outcomes.length === 0 ? (
             <div className="mc-v2-empty mc-v2-empty-compact">
-              No automation outcomes recorded yet.
+              {t("zl9.mcops.noOutcomes", "No automation outcomes recorded yet.")}
             </div>
           ) : (
             outcomes.map((outcome) => {
@@ -410,7 +410,7 @@ function OpsAutomation({
                       </div>
                       <div className="mc-v2-ops-row-subtitle">{outcome.summary}</div>
                       {outcome.nextAction && (
-                        <div className="mc-v2-ops-row-subtitle">Next: {outcome.nextAction}</div>
+                        <div className="mc-v2-ops-row-subtitle">{t("zl9.mcops.nextAction", "Next: {action}", { action: outcome.nextAction })}</div>
                       )}
                     </button>
                   ) : (
@@ -421,7 +421,7 @@ function OpsAutomation({
                       </div>
                       <div className="mc-v2-ops-row-subtitle">{outcome.summary}</div>
                       {outcome.nextAction && (
-                        <div className="mc-v2-ops-row-subtitle">Next: {outcome.nextAction}</div>
+                        <div className="mc-v2-ops-row-subtitle">{t("zl9.mcops.nextAction", "Next: {action}", { action: outcome.nextAction })}</div>
                       )}
                     </div>
                   )}
@@ -430,7 +430,7 @@ function OpsAutomation({
                       {String(outcome.usefulness).replace("_", " ")}
                     </span>
                     {outcome.notificationSkippedAt ? (
-                      <span className="mc-v2-ops-row-subtitle">Notification skipped</span>
+                      <span className="mc-v2-ops-row-subtitle">{t("zl9.mcops.notificationSkipped", "Notification skipped")}</span>
                     ) : null}
                     {canRetry ? (
                       <button
@@ -465,7 +465,7 @@ function OpsOperators({
   formatRelativeTime: (t?: number) => string;
 }) {
   const { t } = useI18n();
-  if (operators.length === 0) return <div className="mc-v2-empty">No operator agents yet.</div>;
+  if (operators.length === 0) return <div className="mc-v2-empty">{t("zl9.mcops.noOperators", "No operator agents yet.")}</div>;
   return (
     <div className="mc-v2-ops-operators">
       {operators.map((op) => (
@@ -478,18 +478,20 @@ function OpsOperators({
             </div>
             <div className="mc-v2-ops-row-subtitle">
               {(op.operatorMandate || t("mc.ops.noMandate", "No mandate set")) +
-                (op.currentBottleneck ? ` · Bottleneck: ${op.currentBottleneck}` : "")}
+                (op.currentBottleneck
+                  ? t("zl9.mcops.bottleneck", " · Bottleneck: {detail}", { detail: op.currentBottleneck })
+                  : "")}
             </div>
             <div className="mc-v2-ops-row-subtitle">
-              Last useful output{" "}
-              {op.lastUsefulOutputAt ? formatRelativeTime(op.lastUsefulOutputAt) : "never"} ·
-              heartbeat {op.heartbeatStatus || "idle"}
+              {t("zl9.mcops.lastUseful", "Last useful output")}{" "}
+              {op.lastUsefulOutputAt ? formatRelativeTime(op.lastUsefulOutputAt) : t("zl9.mcops.never", "never")}{" · "}
+              {t("zl9.mcops.heartbeat", "heartbeat")} {op.heartbeatStatus || t("zl9.mcops.idle", "idle")}
             </div>
           </div>
           <span className="mc-v2-ops-pill">
             {typeof op.operatorHealthScore === "number"
-              ? `${Math.round(op.operatorHealthScore * 100)} health`
-              : op.activeLoop || "idle"}
+              ? t("zl9.mcops.healthScore", "{pct} health", { pct: Math.round(op.operatorHealthScore * 100) })
+              : op.activeLoop || t("zl9.mcops.idle", "idle")}
           </span>
         </div>
       ))}
@@ -513,6 +515,7 @@ function OpsOutputs({
   formatRelativeTime: MissionControlData["formatRelativeTime"];
   selectedIssueId: MissionControlData["selectedIssueId"];
 }) {
+  const { t } = useI18n();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div>
@@ -526,12 +529,12 @@ function OpsOutputs({
             textTransform: "uppercase" as const,
           }}
         >
-          Operations Feed
+          {t("zl9.mcops.opsFeed", "Operations Feed")}
         </h3>
         <div className="mc-v2-ops-list">
           {outputs.length === 0 ? (
             <div className="mc-v2-empty" style={{ padding: "12px 0" }}>
-              No valuable outputs yet.
+              {t("zl9.mcops.noValuableOutputs", "No valuable outputs yet.")}
             </div>
           ) : (
             outputs.map((output) => (
@@ -565,7 +568,7 @@ function OpsOutputs({
                   )}
                 </div>
                 <span className={`mc-v2-ops-pill status-${output.status || "idle"}`}>
-                  {output.reviewRequired ? "review" : output.outputType}
+                  {output.reviewRequired ? t("zl9.mcops.reviewStatus", "review") : output.outputType}
                 </span>
               </button>
             ))
@@ -583,12 +586,12 @@ function OpsOutputs({
             textTransform: "uppercase" as const,
           }}
         >
-          Review Queue
+          {t("zl9.mcops.reviewQueue", "Review Queue")}
         </h3>
         <div className="mc-v2-ops-list">
           {reviewQueue.length === 0 ? (
             <div className="mc-v2-empty" style={{ padding: "12px 0" }}>
-              No human review gates queued.
+              {t("zl9.mcops.noReviewGates", "No human review gates queued.")}
             </div>
           ) : (
             reviewQueue.map((item) => (
@@ -639,8 +642,9 @@ function OpsExecutionMap({
   setDetailPanel: MissionControlData["setDetailPanel"];
   selectedIssueId: MissionControlData["selectedIssueId"];
 }) {
+  const { t } = useI18n();
   if (executionMap.length === 0)
-    return <div className="mc-v2-empty">No execution lineage yet.</div>;
+    return <div className="mc-v2-empty">{t("zl9.mcops.noExecutionLineage", "No execution lineage yet.")}</div>;
   return (
     <div className="mc-v2-ops-execution-map">
       {executionMap.slice(0, 20).map((entry) => (
@@ -674,7 +678,7 @@ function OpsExecutionMap({
             </div>
           </div>
           <span className={`mc-v2-ops-pill status-${entry.issueStatus}`}>
-            {entry.stale ? "stale" : entry.issueStatus}
+            {entry.stale ? t("zl9.mcops.stale", "stale") : entry.issueStatus}
           </span>
         </button>
       ))}
@@ -730,21 +734,21 @@ function OpsPlanner({
   return (
     <div className="mc-v2-planner-config">
       <div className="mc-v2-planner-status-row">
-        <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>Strategic Planner</h3>
+        <h3 style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>{t("zl9.mcops.strategicPlanner", "Strategic Planner")}</h3>
         <span className={`mc-v2-planner-status-badge ${config?.enabled ? "enabled" : "disabled"}`}>
           {config?.enabled ? t("mc.ops.enabled", "Enabled") : t("mc.ops.disabled", "Disabled")}
         </span>
         {saving && (
-          <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>Saving...</span>
+          <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{t("zl9.mcops.saving", "Saving...")}</span>
         )}
         {loading && (
-          <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>Loading...</span>
+          <span style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{t("zl9.mcops.loading", "Loading...")}</span>
         )}
       </div>
 
       {!canEditConfig && (
         <div className="mc-v2-empty" role="status">
-          Planner settings are not available in this browser session.
+          {t("zl9.mcops.plannerSettingsUnavailable", "Planner settings are not available in this browser session.")}
         </div>
       )}
 
@@ -757,7 +761,7 @@ function OpsPlanner({
               checked={config.enabled}
               onChange={(e) => void onConfigChange({ enabled: e.target.checked })}
             />
-            <span>Schedule runs</span>
+            <span>{t("zl9.mcops.scheduleRuns", "Schedule runs")}</span>
           </label>
           <label className="mc-v2-planner-field checkbox">
             <input
@@ -766,10 +770,10 @@ function OpsPlanner({
               checked={config.autoDispatch}
               onChange={(e) => void onConfigChange({ autoDispatch: e.target.checked })}
             />
-            <span>Auto-dispatch</span>
+            <span>{t("zl9.mcops.autoDispatch", "Auto-dispatch")}</span>
           </label>
           <label className="mc-v2-planner-field">
-            <span>Interval</span>
+            <span>{t("zl9.mcops.intervalLabel", "Interval")}</span>
             <input
               type="number"
               disabled={!canEditConfig || saving}
@@ -782,13 +786,13 @@ function OpsPlanner({
             />
           </label>
           <label className="mc-v2-planner-field">
-            <span>Workspace</span>
+            <span>{t("zl9.mcops.workspaceLabel", "Workspace")}</span>
             <select
               disabled={!canEditConfig || saving}
               value={config.planningWorkspaceId || ""}
               onChange={(e) => void onConfigChange({ planningWorkspaceId: e.target.value || null })}
             >
-              <option value="">None</option>
+              <option value="">{t("zl9.mcops.noneOption", "None")}</option>
               {workspaces.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name}
@@ -797,13 +801,13 @@ function OpsPlanner({
             </select>
           </label>
           <label className="mc-v2-planner-field">
-            <span>Agent</span>
+            <span>{t("zl9.mcops.agentLabel", "Agent")}</span>
             <select
               disabled={!canEditConfig || saving}
               value={config.plannerAgentRoleId || ""}
               onChange={(e) => void onConfigChange({ plannerAgentRoleId: e.target.value || null })}
             >
-              <option value="">Auto-pick</option>
+              <option value="">{t("zl9.mcops.autoPick", "Auto-pick")}</option>
               {agents
                 .filter((a) => a.isActive)
                 .map((a) => (
@@ -814,7 +818,7 @@ function OpsPlanner({
             </select>
           </label>
           <label className="mc-v2-planner-field">
-            <span>Approval</span>
+            <span>{t("zl9.mcops.approvalLabel", "Approval")}</span>
             <select
               disabled={!canEditConfig || saving}
               value={config.approvalPreset}
@@ -824,9 +828,9 @@ function OpsPlanner({
                   void onConfigChange({ approvalPreset: value });
               }}
             >
-              <option value="manual">Manual</option>
-              <option value="safe_autonomy">Safe autonomy</option>
-              <option value="founder_edge">Founder edge</option>
+              <option value="manual">{t("zl9.mcops.approvalManual", "Manual")}</option>
+              <option value="safe_autonomy">{t("zl9.mcops.approvalSafeAutonomy", "Safe autonomy")}</option>
+              <option value="founder_edge">{t("zl9.mcops.approvalFounderEdge", "Founder edge")}</option>
             </select>
           </label>
           <button
@@ -845,15 +849,15 @@ function OpsPlanner({
       )}
 
       <div className="mc-v2-detail-section">
-        <h4>Recent Runs</h4>
+        <h4>{t("zl9.mcops.recentRuns", "Recent Runs")}</h4>
         <div className="mc-v2-planner-runs">
           {!canReadRuns ? (
             <div className="mc-v2-empty" style={{ padding: "12px 0" }} role="status">
-              Planner run history is not available in this browser session.
+              {t("zl9.mcops.runHistoryUnavailable", "Planner run history is not available in this browser session.")}
             </div>
           ) : runs.length === 0 ? (
             <div className="mc-v2-empty" style={{ padding: "12px 0" }}>
-              No planner runs yet.
+              {t("zl9.mcops.noPlannerRuns", "No planner runs yet.")}
             </div>
           ) : (
             runs.map((run) => (
@@ -879,7 +883,10 @@ function OpsPlanner({
                   <span className={`mc-v2-planner-run-status ${run.status}`}>{run.status}</span>
                   <span className="mc-v2-planner-run-summary">
                     {run.summary ||
-                      `${run.createdIssueCount} created, ${run.dispatchedTaskCount} dispatched`}
+                      t("zl9.mcops.runSummary", "{created} created, {dispatched} dispatched", {
+                        created: run.createdIssueCount,
+                        dispatched: run.dispatchedTaskCount,
+                      })}
                   </span>
                 </div>
                 <span className="mc-v2-planner-run-time">
@@ -912,14 +919,14 @@ function OpsPlanner({
             </span>
           </div>
           <div className="mc-v2-planner-run-metrics">
-            <span>{selectedRun.createdIssueCount} created</span>
-            <span>{selectedRun.updatedIssueCount} updated</span>
-            <span>{selectedRun.dispatchedTaskCount} dispatched</span>
+            <span>{t("zl9.mcops.createdCount", "{count} created", { count: selectedRun.createdIssueCount })}</span>
+            <span>{t("zl9.mcops.updatedCount", "{count} updated", { count: selectedRun.updatedIssueCount })}</span>
+            <span>{t("zl9.mcops.dispatchedCount", "{count} dispatched", { count: selectedRun.dispatchedTaskCount })}</span>
           </div>
           <div className="mc-v2-ops-list">
             {runIssues.length === 0 ? (
               <div className="mc-v2-empty" style={{ padding: "8px 0" }}>
-                No issue details for this planner cycle.
+                {t("zl9.mcops.noIssueDetails", "No issue details for this planner cycle.")}
               </div>
             ) : (
               runIssues.map((issue) => (

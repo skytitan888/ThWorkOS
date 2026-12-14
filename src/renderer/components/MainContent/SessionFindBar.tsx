@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { useI18n } from "../../i18n";
 import { formatSessionFindCount } from "../../utils/session-find";
 
 interface SessionFindBarProps {
@@ -33,6 +34,7 @@ export function SessionFindBar({
   onClose,
 }: SessionFindBarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const { t } = useI18n();
   useEffect(() => {
     inputRef.current?.focus();
     inputRef.current?.select();
@@ -46,8 +48,8 @@ export function SessionFindBar({
       <input
         ref={inputRef}
         value={query}
-        placeholder="Find in session"
-        aria-label="Find in session"
+        placeholder={t("zl7.sessionfind.inSession", "Find in session")}
+        aria-label={t("zl7.sessionfind.inSession", "Find in session")}
         spellCheck={false}
         onChange={(event) => onQueryChange(event.target.value)}
         onKeyDown={(event) => {
@@ -66,8 +68,8 @@ export function SessionFindBar({
       </span>
       <button
         type="button"
-        title="Previous match"
-        aria-label="Previous match"
+        title={t("zl7.sessionfind.prevMatch", "Previous match")}
+        aria-label={t("zl7.sessionfind.prevMatch", "Previous match")}
         disabled={!canStep}
         onClick={() => onStep(false)}
       >
@@ -75,14 +77,14 @@ export function SessionFindBar({
       </button>
       <button
         type="button"
-        title="Next match"
-        aria-label="Next match"
+        title={t("zl7.sessionfind.nextMatch", "Next match")}
+        aria-label={t("zl7.sessionfind.nextMatch", "Next match")}
         disabled={!canStep}
         onClick={() => onStep(true)}
       >
         <ChevronDown size={14} aria-hidden="true" />
       </button>
-      <button type="button" title="Close" aria-label="Close find" onClick={onClose}>
+      <button type="button" title={t("zl7.sessionfind.close", "Close")} aria-label={t("zl7.sessionfind.closeFind", "Close find")} onClick={onClose}>
         <X size={14} aria-hidden="true" />
       </button>
       {hasEarlierHistory && query.trim() && (
@@ -92,7 +94,7 @@ export function SessionFindBar({
           disabled={isLoadingEarlierHistory}
           onClick={onLoadEarlierHistory}
         >
-          {isLoadingEarlierHistory ? "Loading earlier messages…" : "Search earlier messages"}
+          {isLoadingEarlierHistory ? t("zl7.sessionfind.loadingEarlier", "Loading earlier messages\u2026") : t("zl7.sessionfind.searchEarlier", "Search earlier messages")}
         </button>
       )}
     </div>

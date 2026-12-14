@@ -1,5 +1,6 @@
 import type { MouseEvent } from "react";
 import type { ImagePin } from "../../../shared/image-versions";
+import { useI18n } from "../../i18n";
 
 type ImagePinLayerProps = {
   /** Where the image sits in the stage, in pixels. */
@@ -24,6 +25,7 @@ export function ImagePinLayer({
   onAdd,
   onSelect,
 }: ImagePinLayerProps) {
+  const { t } = useI18n();
   const handleClick = (event: MouseEvent<HTMLDivElement>) => {
     event.stopPropagation();
     if (!canAdd) return;
@@ -39,7 +41,7 @@ export function ImagePinLayer({
       className={`image-pin-layer${canAdd ? " can-add" : ""}`}
       style={{ left: box.left, top: box.top, width: box.width, height: box.height }}
       onClick={handleClick}
-      aria-label="Click the image to pin a comment"
+      aria-label={t("zl8.imagepinlayer.pinHint", "Click the image to pin a comment")}
     >
       {pins.map((pin, index) => (
         <button
@@ -47,8 +49,8 @@ export function ImagePinLayer({
           type="button"
           className={`image-pin${pin.id === activePinId ? " active" : ""}`}
           style={pinStyle(pin)}
-          aria-label={`Comment ${index + 1}`}
-          title={pin.text || `Comment ${index + 1}`}
+          aria-label={t("zl8.imagepinlayer.commentAria", "Comment {index}", { index: index + 1 })}
+          title={pin.text || t("zl8.imagepinlayer.comment", "Comment {index}", { index: index + 1 })}
           onClick={(event) => {
             event.stopPropagation();
             onSelect(pin.id);

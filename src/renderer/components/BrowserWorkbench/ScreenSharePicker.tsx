@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AppWindow, Monitor } from "lucide-react";
+import { useI18n } from "../../i18n";
 
 export type BrowserScreenShareRequest = {
   requestId: string;
@@ -27,6 +28,7 @@ export function ScreenSharePicker({
   request: BrowserScreenShareRequest;
   onRespond: (requestId: string, sourceId: string | null) => void;
 }) {
+  const { t } = useI18n();
   const [selected, setSelected] = useState<string | null>(null);
   return (
     <div className="browser-workbench-page-dialog-layer">
@@ -34,7 +36,7 @@ export function ScreenSharePicker({
         className="browser-workbench-page-dialog browser-workbench-screen-share"
         role="dialog"
         aria-modal="true"
-        aria-label="Choose what to share"
+        aria-label={t("zl8.screenshare.aria", "Choose what to share")}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.preventDefault();
@@ -42,8 +44,8 @@ export function ScreenSharePicker({
           }
         }}
       >
-        <strong>{originLabel(request.origin)} wants to share your screen</strong>
-        <div className="browser-workbench-screen-share-grid" role="listbox" aria-label="Sources">
+        <strong>{t("zl8.screenshare.wantsShare", "{host} wants to share your screen", { host: originLabel(request.origin) })}</strong>
+        <div className="browser-workbench-screen-share-grid" role="listbox" aria-label={t("zl8.screenshare.sources", "Sources")}>
           {request.sources.map((source) => {
             const Icon = source.kind === "screen" ? Monitor : AppWindow;
             return (
@@ -65,7 +67,7 @@ export function ScreenSharePicker({
                 )}
                 <span className="browser-workbench-screen-share-name">
                   <Icon size={12} aria-hidden="true" />
-                  {source.name || (source.kind === "screen" ? "Screen" : "Window")}
+                  {source.name || (source.kind === "screen" ? t("zl8.screenshare.screen", "Screen") : t("zl8.screenshare.window", "Window"))}
                 </span>
               </button>
             );
@@ -73,7 +75,7 @@ export function ScreenSharePicker({
         </div>
         <div className="browser-workbench-page-dialog-actions">
           <button type="button" onClick={() => onRespond(request.requestId, null)}>
-            Cancel
+            {t("zl8.screenshare.cancel", "Cancel")}
           </button>
           <button
             type="button"
@@ -81,7 +83,7 @@ export function ScreenSharePicker({
             disabled={!selected}
             onClick={() => selected && onRespond(request.requestId, selected)}
           >
-            Share
+            {t("zl8.screenshare.share", "Share")}
           </button>
         </div>
       </div>

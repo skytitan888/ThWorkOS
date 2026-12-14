@@ -14,7 +14,7 @@ import {
   MousePointer2,
   History,
 } from "lucide-react";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 interface ToolCategoryConfig {
   enabled: boolean;
@@ -56,60 +56,60 @@ const CATEGORY_INFO: Record<
   { name: string; icon: React.ReactNode; description: string }
 > = {
   code: {
-    name: "Code & Search in Repo",
+    name: tr("zl4.builtintools.catCode", "Code & Search in Repo"),
     icon: <Code {...IC} />,
-    description: "Glob, grep, edit, and code navigation tools",
+    description: tr("zl4.builtintools.catCodeDesc", "Glob, grep, edit, and code navigation tools"),
   },
   webfetch: {
-    name: "Integrations & Web Fetch",
+    name: tr("zl4.builtintools.catWebfetch", "Integrations & Web Fetch"),
     icon: <ArrowDownToLine {...IC} />,
-    description: "Lightweight HTTP and connector actions (Drive, Gmail, calendar, etc.)",
+    description: tr("zl4.builtintools.catWebfetchDesc", "Lightweight HTTP and connector actions (Drive, Gmail, calendar, etc.)"),
   },
   file: {
-    name: "File Operations",
+    name: tr("zl4.builtintools.catFile", "File Operations"),
     icon: <FileText {...IC} />,
-    description: "Read, write, copy, delete files and directories",
+    description: tr("zl4.builtintools.catFileDesc", "Read, write, copy, delete files and directories"),
   },
   browser: {
-    name: "Browser Automation",
+    name: tr("zl4.builtintools.catBrowser", "Browser Automation"),
     icon: <Globe {...IC} />,
-    description: "Navigate websites, click, fill forms, take screenshots",
+    description: tr("zl4.builtintools.catBrowserDesc", "Navigate websites, click, fill forms, take screenshots"),
   },
   search: {
-    name: "Web Search",
+    name: tr("zl4.builtintools.catSearch", "Web Search"),
     icon: <Search {...IC} />,
-    description: "Search the web using configured providers (Brave, Tavily, etc.)",
+    description: tr("zl4.builtintools.catSearchDesc", "Search the web using configured providers (Brave, Tavily, etc.)"),
   },
   system: {
-    name: "System Tools",
+    name: tr("zl4.builtintools.catSystem", "System Tools"),
     icon: <Monitor {...IC} />,
-    description: "Clipboard, screenshots, open apps and URLs",
+    description: tr("zl4.builtintools.catSystemDesc", "Clipboard, screenshots, open apps and URLs"),
   },
   skill: {
-    name: "Document Skills",
+    name: tr("zl4.builtintools.catSkill", "Document Skills"),
     icon: <Wrench {...IC} />,
-    description: "Create spreadsheets, documents, presentations",
+    description: tr("zl4.builtintools.catSkillDesc", "Create spreadsheets, documents, presentations"),
   },
   shell: {
-    name: "Shell Commands",
+    name: tr("zl4.builtintools.catShell", "Shell Commands"),
     icon: <Terminal {...IC} />,
-    description: "Execute terminal commands (requires approval)",
+    description: tr("zl4.builtintools.catShellDesc", "Execute terminal commands (requires approval)"),
   },
   image: {
-    name: "Image Generation",
+    name: tr("zl4.builtintools.catImage", "Image Generation"),
     icon: <Image {...IC} />,
-    description: "Generate images using AI (requires Gemini API)",
+    description: tr("zl4.builtintools.catImageDesc", "Generate images using AI (requires Gemini API)"),
   },
   chronicle: {
     name: "Chronicle",
     icon: <History {...IC} />,
-    description: "Passive local screen-context disambiguation and recall",
+    description: tr("zl4.builtintools.catChronicleDesc", "Passive local screen-context disambiguation and recall"),
   },
   computer_use: {
-    name: "Computer Use (macOS)",
+    name: tr("zl4.builtintools.catComputerUse", "Computer Use (macOS)"),
     icon: <MousePointer2 {...IC} />,
     description:
-      "Native desktop control — mouse, keyboard, screenshots (last resort vs browser/shell)",
+      tr("zl4.builtintools.catComputerUseDesc", "Native desktop control — mouse, keyboard, screenshots (last resort vs browser/shell)"),
   },
 };
 
@@ -133,9 +133,9 @@ const PRIORITY_OPTIONS: Array<{
   label: string;
   description: string;
 }> = [
-  { value: "high", label: "High", description: "Prefer these tools over others" },
-  { value: "normal", label: "Normal", description: "Default priority" },
-  { value: "low", label: "Low", description: "Use only when specifically needed" },
+  { value: "high", label: tr("zl4.builtintools.priorityHigh", "High"), description: tr("zl4.builtintools.priorityHighDesc", "Prefer these tools over others") },
+  { value: "normal", label: tr("zl4.builtintools.priorityNormal", "Normal"), description: tr("zl4.builtintools.priorityNormalDesc", "Default priority") },
+  { value: "low", label: tr("zl4.builtintools.priorityLow", "Low"), description: tr("zl4.builtintools.priorityLowDesc", "Use only when specifically needed") },
 ];
 
 export function BuiltinToolsSettings() {
@@ -417,7 +417,7 @@ export function BuiltinToolsSettings() {
   }
 
   if (!settings) {
-    return <div className="settings-error">Failed to load settings</div>;
+    return <div className="settings-error">{t("zl4.builtintools.loadFailed", "Failed to load settings")}</div>;
   }
 
   return (
@@ -467,8 +467,8 @@ export function BuiltinToolsSettings() {
                       handleCategoryPriority(category, e.target.value as "high" | "normal" | "low")
                     }
                     disabled={!config.enabled}
-                    title="Tool priority"
-                    aria-label={`${info.name} tool priority`}
+                    title={t("zl4.builtintools.toolPriority", "Tool priority")}
+                    aria-label={`${info.name} ${t("zl4.builtintools.toolPrioritySuffix", "tool priority")}`}
                   >
                     {PRIORITY_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -480,7 +480,7 @@ export function BuiltinToolsSettings() {
                   <label className="builtin-tool-toggle">
                     <input
                       type="checkbox"
-                      aria-label={`Enable ${info.name}`}
+                      aria-label={`${t("zl4.builtintools.enable", "Enable")} ${info.name}`}
                       checked={config.enabled}
                       onChange={(e) => handleCategoryToggle(category, e.target.checked)}
                     />
@@ -492,9 +492,9 @@ export function BuiltinToolsSettings() {
                     onClick={() =>
                       setExpandedCategory(expandedCategory === category ? null : category)
                     }
-                    aria-label={`${expandedCategory === category ? "Hide" : "Show"} tools for ${info.name}`}
+                    aria-label={`${expandedCategory === category ? t("zl4.builtintools.hide", "Hide") : t("zl4.builtintools.show", "Show")} ${t("zl4.builtintools.toolsFor", "tools for")} ${info.name}`}
                     aria-expanded={expandedCategory === category}
-                    title={`${expandedCategory === category ? "Hide" : "Show"} tools in this category`}
+                    title={`${expandedCategory === category ? t("zl4.builtintools.hide", "Hide") : t("zl4.builtintools.show", "Show")} ${t("zl4.builtintools.toolsInCategory", "tools in this category")}`}
                   >
                     <ChevronDown
                       size={16}
@@ -512,15 +512,14 @@ export function BuiltinToolsSettings() {
                 <div className="builtin-tool-advanced">
                   <div className="builtin-tool-advanced-row">
                     <div className="builtin-tool-advanced-text">
-                      <div className="builtin-tool-advanced-label">Approval mode</div>
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.approvalMode", "Approval mode")}</div>
                       <div className="builtin-tool-advanced-hint">
-                        Single bundle is the lower-noise option. It asks once and reuses approval
-                        for safe commands in this task.
+                        {t("zl4.builtintools.approvalBundleHint", "Single bundle is the lower-noise option. It asks once and reuses approval for safe commands in this task.")}
                       </div>
                     </div>
                     <select
                       className="builtin-tool-mode-select"
-                      aria-label="Shell command approval mode"
+                      aria-label={t("zl4.builtintools.shellApprovalModeAria", "Shell command approval mode")}
                       value={runCommandApprovalMode}
                       onChange={(e) =>
                         handleRunCommandApprovalMode(
@@ -529,42 +528,41 @@ export function BuiltinToolsSettings() {
                       }
                       disabled={!config.enabled}
                     >
-                      <option value="per_command">Per command</option>
-                      <option value="single_bundle">Single approval bundle (Recommended)</option>
+                      <option value="per_command">{t("zl4.builtintools.perCommand", "Per command")}</option>
+                      <option value="single_bundle">{t("zl4.builtintools.singleBundle", "Single approval bundle (Recommended)")}</option>
                     </select>
                   </div>
 
                   <div className="builtin-tool-advanced-row">
                     <div className="builtin-tool-advanced-text">
-                      <div className="builtin-tool-advanced-label">Codex runtime</div>
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.codexRuntime", "Codex runtime")}</div>
                       <div className="builtin-tool-advanced-hint">
-                        Native uses CoWork&apos;s current shell path. ACP routes explicit Codex
-                        child tasks through acpx with structured session output.
+                        {t("zl4.builtintools.codexHint", "Native uses CoWork's current shell path. ACP routes explicit Codex child tasks through acpx with structured session output.")}
                       </div>
                     </div>
                     <select
                       className="builtin-tool-mode-select"
-                      aria-label="Codex runtime"
+                      aria-label={t("zl4.builtintools.codexRuntime", "Codex runtime")}
                       value={settings.codexRuntimeMode}
                       onChange={(e) => handleCodexRuntimeMode(e.target.value as "native" | "acpx")}
                       disabled={!config.enabled}
                     >
-                      <option value="native">Native</option>
-                      <option value="acpx">ACP via acpx</option>
+                      <option value="native">{t("zl4.builtintools.native", "Native")}</option>
+                      <option value="acpx">{t("zl4.builtintools.acpViaAcpx", "ACP via acpx")}</option>
                     </select>
                   </div>
 
                   <div className="builtin-tool-advanced-row">
                     <div className="builtin-tool-advanced-text">
-                      <div className="builtin-tool-advanced-label">Auto-approve safe commands</div>
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.autoApprove", "Auto-approve safe commands")}</div>
                       <div className="builtin-tool-advanced-hint">
-                        Skips approval prompts for non-destructive commands.
+                        {t("zl4.builtintools.autoApproveHint", "Skips approval prompts for non-destructive commands.")}
                       </div>
                     </div>
                     <label className="builtin-tool-toggle">
                       <input
                         type="checkbox"
-                        aria-label="Auto-approve safe commands"
+                        aria-label={t("zl4.builtintools.autoApprove", "Auto-approve safe commands")}
                         checked={runCommandAutoApprove}
                         onChange={(e) => handleRunCommandAutoApprove(e.target.checked)}
                         disabled={!config.enabled}
@@ -575,15 +573,15 @@ export function BuiltinToolsSettings() {
 
                   <div className="builtin-tool-advanced-row">
                     <div className="builtin-tool-advanced-text">
-                      <div className="builtin-tool-advanced-label">run_command timeout (ms)</div>
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.runCommandTimeout", "run_command timeout (ms)")}</div>
                       <div className="builtin-tool-advanced-hint">
-                        Used when the command doesn't set its own timeout.
+                        {t("zl4.builtintools.timeoutHint", "Used when the command doesn't set its own timeout.")}
                       </div>
                     </div>
                     <input
                       className="builtin-tool-timeout-input"
                       type="number"
-                      aria-label="run_command timeout (ms)"
+                      aria-label={t("zl4.builtintools.runCommandTimeout", "run_command timeout (ms)")}
                       min={1000}
                       step={1000}
                       value={runCommandTimeout}
@@ -599,15 +597,14 @@ export function BuiltinToolsSettings() {
                 <div className="builtin-tool-advanced">
                   <div className="builtin-tool-advanced-row">
                     <div className="builtin-tool-advanced-text">
-                      <div className="builtin-tool-advanced-label">Browser automation</div>
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.browserAutomation", "Browser automation")}</div>
                       <div className="builtin-tool-advanced-hint">
-                        Background uses headless browser control unless a task already has a visible
-                        browser session.
+                        {t("zl4.builtintools.browserAutoHint", "Background uses headless browser control unless a task already has a visible browser session.")}
                       </div>
                     </div>
                     <select
                       className="builtin-tool-mode-select"
-                      aria-label="Browser automation"
+                      aria-label={t("zl4.builtintools.browserAutomation", "Browser automation")}
                       value={browserAutomationMode}
                       onChange={(e) =>
                         handleBrowserAutomationMode(
@@ -616,23 +613,22 @@ export function BuiltinToolsSettings() {
                       }
                       disabled={!config.enabled}
                     >
-                      <option value="background">Background (Recommended)</option>
-                      <option value="visible">Visible workbench</option>
-                      <option value="ask">Ask</option>
+                      <option value="background">{t("zl4.builtintools.backgroundRecommended", "Background (Recommended)")}</option>
+                      <option value="visible">{t("zl4.builtintools.visibleWorkbench", "Visible workbench")}</option>
+                      <option value="ask">{t("zl4.builtintools.ask", "Ask")}</option>
                     </select>
                   </div>
 
                   <div className="builtin-tool-advanced-row">
                     <div className="builtin-tool-advanced-text">
-                      <div className="builtin-tool-advanced-label">Native desktop control</div>
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.nativeDesktopControl", "Native desktop control")}</div>
                       <div className="builtin-tool-advanced-hint">
-                        Background control preserves your active app and input. Unsupported actions
-                        stop without foreground fallback.
+                        {t("zl4.builtintools.nativeControlHint", "Background control preserves your active app and input. Unsupported actions stop without foreground fallback.")}
                       </div>
                     </div>
                     <select
                       className="builtin-tool-mode-select"
-                      aria-label="Native desktop control"
+                      aria-label={t("zl4.builtintools.nativeDesktopControl", "Native desktop control")}
                       value={nativeComputerUseMode}
                       onChange={(e) =>
                         handleNativeComputerUseMode(
@@ -641,9 +637,9 @@ export function BuiltinToolsSettings() {
                       }
                       disabled={!config.enabled}
                     >
-                      <option value="background">Background only (Recommended)</option>
-                      <option value="ask_visible">Ask before visible control</option>
-                      <option value="visible">Visible control</option>
+                      <option value="background">{t("zl4.builtintools.backgroundOnly", "Background only (Recommended)")}</option>
+                      <option value="ask_visible">{t("zl4.builtintools.askBeforeVisible", "Ask before visible control")}</option>
+                      <option value="visible">{t("zl4.builtintools.visibleControl", "Visible control")}</option>
                     </select>
                   </div>
 
@@ -663,7 +659,7 @@ export function BuiltinToolsSettings() {
                         <label className="builtin-tool-toggle">
                           <input
                             type="checkbox"
-                            aria-label={`Enable ${tool}`}
+                            aria-label={`${t("zl4.builtintools.enable", "Enable")} ${tool}`}
                             checked={toolEnabled}
                             onChange={(e) => handleToolToggle(tool, e.target.checked)}
                             disabled={!config.enabled || saving}
@@ -687,23 +683,21 @@ export function BuiltinToolsSettings() {
         </p>
         <ul className="settings-list">
           <li>
-            <strong>High:</strong> The agent will prefer these tools over alternatives
+            <strong>{t("zl4.builtintools.high", "High:")}</strong> {t("zl4.builtintools.highDesc", "The agent will prefer these tools over alternatives")}
           </li>
           <li>
-            <strong>Normal:</strong> Default behavior - tools are considered equally
+            <strong>{t("zl4.builtintools.normal", "Normal:")}</strong> {t("zl4.builtintools.normalDesc", "Default behavior - tools are considered equally")}
           </li>
           <li>
-            <strong>Low:</strong> The agent will only use these if specifically needed or no
-            alternatives exist
+            <strong>{t("zl4.builtintools.low", "Low:")}</strong> {t("zl4.builtintools.lowDesc", "The agent will only use these if specifically needed or no alternatives exist")}
           </li>
         </ul>
         <p className="settings-hint">
-          For example, if you have MCP servers that provide similar functionality to built-in tools,
-          you can set the built-in tools to "Low" priority so the agent prefers the MCP versions.
+          {t("zl4.builtintools.mcpHint", "For example, if you have MCP servers that provide similar functionality to built-in tools, you can set the built-in tools to \"Low\" priority so the agent prefers the MCP versions.")}
         </p>
       </div>
 
-      {saving && <div className="builtin-tools-saving">Saving...</div>}
+      {saving && <div className="builtin-tools-saving">{t("zl4.builtintools.saving", "Saving...")}</div>}
     </div>
   );
 }

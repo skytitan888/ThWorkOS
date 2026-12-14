@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { Workspace } from "../../../shared/types";
 import { useMenuKeyboard } from "./useMenuKeyboard";
+import { useI18n } from "../../i18n";
 import { useDismissable } from "./useDismissable";
 
 export interface CalmAccessOption {
@@ -61,6 +62,7 @@ export function getFolderActionAvailability(scope: CalmFolderMenuProps) {
 export function CalmFolderMenu({ scope }: { scope: CalmFolderMenuProps }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useI18n();
   const close = useCallback(() => setOpen(false), []);
   useDismissable(ref, open, close);
   useMenuKeyboard(ref, open, close);
@@ -77,7 +79,7 @@ export function CalmFolderMenu({ scope }: { scope: CalmFolderMenuProps }) {
         }}
         aria-haspopup="menu"
         aria-expanded={open}
-        title="Where this work happens"
+        title={t("zl7.calmtopbar.whereTitle", "Where this work happens")}
       >
         <Folder size={14} aria-hidden="true" />
         <span className="calm-topbar-button-label">{scope.label}</span>
@@ -87,7 +89,7 @@ export function CalmFolderMenu({ scope }: { scope: CalmFolderMenuProps }) {
         <div className="calm-popover" role="menu">
           {scope.workspaces.length > 0 && (
             <>
-              <div className="calm-popover-heading">Recent folders</div>
+              <div className="calm-popover-heading">{t("zl7.calmtopbar.recentFolders", "Recent folders")}</div>
               <div className="calm-popover-scroll">
                 {scope.workspaces.slice(0, 10).map((workspace) => {
                   const active = workspace.id === scope.activeWorkspaceId;
@@ -133,7 +135,7 @@ export function CalmFolderMenu({ scope }: { scope: CalmFolderMenuProps }) {
           >
             <FolderPlus size={15} aria-hidden="true" />
             <span className="calm-popover-item-copy">
-              <span className="calm-popover-item-title">Work in another folder…</span>
+              <span className="calm-popover-item-title">{t("zl7.calmtopbar.anotherFolder", "Work in another folder\u2026")}</span>
               {newFolderAvailability.reason && (
                 <span id="calm-folder-picker-unavailable" className="calm-popover-item-desc">
                   {newFolderAvailability.reason}
@@ -164,6 +166,7 @@ export function CalmAccessMenu({
   const ref = useRef<HTMLDivElement>(null);
   const close = useCallback(() => setOpen(false), []);
   useDismissable(ref, open, close);
+  const { t } = useI18n();
   useMenuKeyboard(ref, open, close);
   const Icon = access.isFullAccess ? ShieldAlert : ShieldCheck;
 
@@ -180,9 +183,11 @@ export function CalmAccessMenu({
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Access: ${access.label}`}
+        aria-label={t("zl7.calmtopbar.accessAria", "Access: {label}", { label: access.label })}
         title={
-          access.notice ? `Access: ${access.label} — ${access.notice}` : `Access: ${access.label}`
+          access.notice
+            ? t("zl7.calmtopbar.accessTitleNotice", "Access: {label} \u2014 {notice}", { label: access.label, notice: access.notice })
+            : t("zl7.calmtopbar.accessAria", "Access: {label}", { label: access.label })
         }
       >
         <Icon size={18} aria-hidden="true" />
@@ -192,7 +197,7 @@ export function CalmAccessMenu({
           className={`calm-popover ${placement === "up" ? "calm-popover-up" : "calm-popover-right"}`}
           role="menu"
         >
-          <div className="calm-popover-heading">What ThWork can do</div>
+          <div className="calm-popover-heading">{t("zl7.calmtopbar.whatCanDo", "What ThWork can do")}</div>
           {/* A profile that no longer exists still shows as the current, checked choice. */}
           {!access.options.some((option) => option.id === access.selectedId) && (
             <button
@@ -248,7 +253,7 @@ export function CalmAccessMenu({
             }}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
-            <span className="calm-popover-item-title">Configure access profiles</span>
+            <span className="calm-popover-item-title">{t("zl7.calmtopbar.configure", "Configure access profiles")}</span>
           </button>
         </div>
       )}

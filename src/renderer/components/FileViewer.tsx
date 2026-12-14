@@ -54,6 +54,7 @@ import {
   ImageIcon,
   PresentationIcon,
 } from "./LineIcons";
+import { useI18n } from "../i18n";
 
 type FileViewerData = NonNullable<FileViewerResult["data"]>;
 type FileType = FileViewerData["fileType"];
@@ -283,6 +284,7 @@ export function FileViewer({
   initialFileActions,
   artifactId,
 }: FileViewerProps) {
+  const { t } = useI18n();
   const [fileHistory, setFileHistory] = useState<FilePreviewLocation[]>([
     { path: initialFilePath },
   ]);
@@ -329,10 +331,11 @@ export function FileViewer({
         if (result.success && result.data) {
           setLoadedFile({ path: filePath, data: result.data });
         } else {
-          setError(result.error || "Failed to load file");
+          setError(result.error || t("zl6.fileViewer.loadFailed", "Failed to load file"));
         }
       } catch (err) {
-        if (!cancelled) setError(ipcErrorMessage(err) || "Failed to load file");
+        if (!cancelled)
+          setError(ipcErrorMessage(err) || t("zl6.fileViewer.loadFailed", "Failed to load file"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -368,7 +371,7 @@ export function FileViewer({
           return window.electronAPI.openExternal(url);
         },
         onError: (cause) =>
-          setLinkError(cause instanceof Error ? cause.message : "Could not open this link."),
+          setLinkError(cause instanceof Error ? cause.message : t("zl6.fileViewer.linkFailed", "Could not open this link.")),
       }),
     [fileData?.path, filePath],
   );
@@ -392,12 +395,17 @@ export function FileViewer({
     const resolvedUrl = createVideoObjectUrl(nextUrl);
     if (!resolvedUrl) {
       setVideoPlaybackUrl(null);
-      setError("Failed to prepare media playback.");
+      setError(t("zl6.fileViewer.mediaPlaybackFailed", "Failed to prepare media playback."));
       return;
     }
 
     setVideoPlaybackUrl(resolvedUrl);
-    setError((current) => (current === "Failed to prepare media playback." ? null : current));
+    setError(
+      (current) =>
+        current === t("zl6.fileViewer.mediaPlaybackFailed", "Failed to prepare media playback.")
+          ? null
+          : current,
+    );
 
     return () => {
       if (resolvedUrl !== nextUrl) {
@@ -456,7 +464,7 @@ export function FileViewer({
         originalArtifactId
           ? window.electronAPI.openFile(actionPath, workspacePath, originalArtifactId)
           : window.electronAPI.openFile(actionPath, workspacePath),
-      "Could not open the file in an external app.",
+      t("zl6.fileViewer.openExternalFailed", "Could not open the file in an external app."),
     );
 
   const handleShowInFinder = () =>
@@ -466,11 +474,14 @@ export function FileViewer({
         originalArtifactId
           ? window.electronAPI.showInFinder(actionPath, workspacePath, originalArtifactId)
           : window.electronAPI.showInFinder(actionPath, workspacePath),
-      "Could not show the file in its folder.",
+      t("zl6.fileViewer.showInFolderFailed", "Could not show the file in its folder."),
     );
 
   const copyPath = () =>
-    runFileAction(() => navigator.clipboard.writeText(filePath), "Could not copy the file path.");
+    runFileAction(
+      () => navigator.clipboard.writeText(filePath),
+      t("zl6.fileViewer.copyPathFailed", "Could not copy the file path."),
+    );
 
   const handleCopyPath = async () => {
     setCopyFlash(false);
@@ -526,18 +537,18 @@ export function FileViewer({
         if (sizeStr) parts.push(sizeStr);
         break;
       case "image": {
-        const ext = fileData.fileName.split(".").pop()?.toUpperCase() || "Image";
+        const ext = fileData.fileName.split(".").pop()?.toUpperCase() || t("zl6.fileViewer.image", "Image");
         parts.push(ext);
         if (imageDimensions) parts.push(`${imageDimensions.width}×${imageDimensions.height}`);
         if (sizeStr) parts.push(sizeStr);
         break;
       }
       case "video":
-        parts.push("Video");
+        parts.push(t("zl6.fileViewer.video", "Video"));
         if (sizeStr) parts.push(sizeStr);
         break;
       case "audio": {
-        parts.push("Audio");
+        parts.push(t("zl6.fileViewer.audio", "Audio"));
         if (audioDurationSec) parts.push(formatDuration(audioDurationSec));
         if (sizeStr) parts.push(sizeStr);
         break;
@@ -545,19 +556,33 @@ export function FileViewer({
       case "pdf": {
         parts.push("PDF");
         const pages = fileData.pdfReviewSummary?.pageCount;
-        if (pages) parts.push(`${pages} page${pages === 1 ? "" : "s"}`);
+        if (pages)
+          parts.push(
+            t(
+              pages === 1 ? "zl6.fileViewer.pageOne" : "zl6.fileViewer.pageMany",
+              pages === 1 ? "{count} page" : "{count} pages",
+              { count: pages },
+            ),
+          );
         if (sizeStr) parts.push(sizeStr);
         break;
       }
       case "pptx": {
         parts.push("PowerPoint");
         const slideCount = fileData.presentationPreview?.slideCount;
-        if (slideCount) parts.push(`${slideCount} slide${slideCount === 1 ? "" : "s"}`);
+        if (slideCount)
+          parts.push(
+            t(
+              slideCount === 1 ? "zl6.fileViewer.slideOne" : "zl6.fileViewer.slideMany",
+              slideCount === 1 ? "{count} slide" : "{count} slides",
+              { count: slideCount },
+            ),
+          );
         if (sizeStr) parts.push(sizeStr);
         break;
       }
       case "xlsx":
-        parts.push("Spreadsheet");
+        parts.push(t("zl6.fileViewer.spreadsheet", "Spreadsheet"));
         if (sizeStr) parts.push(sizeStr);
         break;
       case "csv": {
@@ -565,7 +590,14 @@ export function FileViewer({
         parts.push(ext);
         const text = fileData.content || "";
         const rowCount = text ? text.split(/\r?\n/).filter((l) => l.length > 0).length : 0;
-        if (rowCount) parts.push(`${rowCount} row${rowCount === 1 ? "" : "s"}`);
+        if (rowCount)
+          parts.push(
+            t(
+              rowCount === 1 ? "zl6.fileViewer.rowOne" : "zl6.fileViewer.rowMany",
+              rowCount === 1 ? "{count} row" : "{count} rows",
+              { count: rowCount },
+            ),
+          );
         if (sizeStr) parts.push(sizeStr);
         break;
       }
@@ -582,7 +614,7 @@ export function FileViewer({
         break;
       }
       case "markdown":
-        parts.push("Markdown");
+        parts.push(t("zl6.fileViewer.markdown", "Markdown"));
         if (sizeStr) parts.push(sizeStr);
         break;
       case "latex":
@@ -597,7 +629,7 @@ export function FileViewer({
         break;
       case "text":
       default:
-        parts.push("Text");
+        parts.push(t("zl6.fileViewer.text", "Text"));
         if (sizeStr) parts.push(sizeStr);
     }
     return parts.join(" · ");
@@ -665,7 +697,7 @@ export function FileViewer({
             parsed = JSON.parse(raw);
           }
         } catch (e) {
-          parseError = e instanceof Error ? e.message : "Invalid JSON";
+          parseError = e instanceof Error ? e.message : t("zl6.fileViewer.invalidJson", "Invalid JSON");
         }
 
         if (parseError) {
@@ -673,7 +705,9 @@ export function FileViewer({
           return (
             <div className="file-viewer-code-block">
               <div className="file-viewer-json-warning">
-                Failed to parse JSON ({parseError}). Showing raw content.
+                {t("zl6.fileViewer.jsonParseFailed", "Failed to parse JSON ({error}). Showing raw content.", {
+                  error: parseError,
+                })}
               </div>
               <pre className="file-viewer-code">
                 <code className="hljs language-json" dangerouslySetInnerHTML={{ __html: html }} />
@@ -693,7 +727,7 @@ export function FileViewer({
         const isTsv = fileData.fileName.toLowerCase().endsWith(".tsv");
         const rows = parseDsv(fileData.content || "", isTsv ? "\t" : ",");
         if (rows.length === 0) {
-          return <div className="file-viewer-placeholder">Empty file.</div>;
+          return <div className="file-viewer-placeholder">{t("zl6.fileViewer.emptyFile", "Empty file.")}</div>;
         }
         const [header, ...body] = rows;
         return (
@@ -728,7 +762,8 @@ export function FileViewer({
         if (preview?.previewMode === "unavailable") {
           return (
             <div className="file-viewer-placeholder">
-              {preview.conversionMessage || "No in-app document preview is available."}
+              {preview.conversionMessage ||
+                t("zl6.fileViewer.noDocPreview", "No in-app document preview is available.")}
             </div>
           );
         }
@@ -765,11 +800,11 @@ export function FileViewer({
             {fileData.pdfReviewSummary && (
               <div className="file-viewer-pdf-summary">
                 <div className="file-viewer-pdf-summary-row">
-                  <span>Pages</span>
+                  <span>{t("zl6.fileViewer.pages", "Pages")}</span>
                   <strong>{fileData.pdfReviewSummary.pageCount}</strong>
                 </div>
                 <div className="file-viewer-pdf-summary-row">
-                  <span>Native text</span>
+                  <span>{t("zl6.fileViewer.nativeText", "Native text")}</span>
                   <strong>{fileData.pdfReviewSummary.nativeTextPages}</strong>
                 </div>
                 <div className="file-viewer-pdf-summary-row">
@@ -778,18 +813,21 @@ export function FileViewer({
                 </div>
                 {fileData.pdfReviewSummary.extractionMode && (
                   <div className="file-viewer-pdf-summary-row">
-                    <span>Mode</span>
+                    <span>{t("zl6.fileViewer.mode", "Mode")}</span>
                     <strong>{fileData.pdfReviewSummary.extractionMode}</strong>
                   </div>
                 )}
                 {fileData.pdfReviewSummary.truncatedPages && (
                   <div className="file-viewer-pdf-summary-note">
-                    Preview limited to the first extracted pages.
+                    {t("zl6.fileViewer.previewLimited", "Preview limited to the first extracted pages.")}
                   </div>
                 )}
                 {fileData.pdfReviewSummary.imageHeavy && (
                   <div className="file-viewer-pdf-summary-note">
-                    Image-heavy PDF detected. OCR-first extraction was used when available.
+                    {t(
+                      "zl6.fileViewer.imageHeavyNote",
+                      "Image-heavy PDF detected. OCR-first extraction was used when available.",
+                    )}
                   </div>
                 )}
               </div>
@@ -808,7 +846,9 @@ export function FileViewer({
                   <div className="file-viewer-pdf-thumbnail">
                     <img
                       src={fileData.pdfThumbnailDataUrl}
-                      alt={`${fileData.fileName} first page`}
+                      alt={t("zl6.fileViewer.firstPageAlt", "{name} first page", {
+                        name: fileData.fileName,
+                      })}
                     />
                   </div>
                 )}
@@ -858,9 +898,9 @@ export function FileViewer({
             <span className="file-viewer-placeholder-icon">
               <ThemeIcon emoji="📊" icon={<PresentationIcon size={28} />} />
             </span>
-            <p>PowerPoint preview is not available.</p>
+            <p>{t("zl6.fileViewer.pptNotAvailable", "PowerPoint preview is not available.")}</p>
             <button onClick={handleOpenExternal} className="file-viewer-open-btn">
-              Open in PowerPoint
+              {t("zl6.fileViewer.openInPpt", "Open in PowerPoint")}
             </button>
           </div>
         );
@@ -868,7 +908,7 @@ export function FileViewer({
       case "xlsx": {
         const sheets = (fileData.content || "").split("\n\n").map((block) => {
           const lines = block.split("\n");
-          let name = "Sheet";
+          let name = t("zl6.fileViewer.sheet", "Sheet");
           let dataLines = lines;
           if (lines[0]?.startsWith("## Sheet: ")) {
             name = lines[0].replace("## Sheet: ", "");
@@ -919,9 +959,9 @@ export function FileViewer({
             <span className="file-viewer-placeholder-icon">
               <ThemeIcon emoji="📁" icon={<FileIcon size={28} />} />
             </span>
-            <p>This file type cannot be previewed.</p>
+            <p>{t("zl6.fileViewer.cannotPreview", "This file type cannot be previewed.")}</p>
             <button onClick={handleOpenExternal} className="file-viewer-open-btn">
-              Open with Default App
+              {t("zl6.fileViewer.openWithDefault", "Open with Default App")}
             </button>
           </div>
         );
@@ -955,7 +995,7 @@ export function FileViewer({
         src={videoPlaybackUrl || undefined}
         poster={fileData?.posterDataUrl}
         fileName={fileName}
-        formatLabel={fileName?.split(".").pop()?.toUpperCase() || "Video"}
+        formatLabel={fileName?.split(".").pop()?.toUpperCase() || t("zl6.fileViewer.video", "Video")}
         sizeLabel={fileData ? formatSize(fileData.size) || undefined : undefined}
         actionError={actionError}
         onClose={onClose}
@@ -970,7 +1010,7 @@ export function FileViewer({
     <div className="file-viewer-overlay" onClick={onClose}>
       <ModalDialog
         onClose={onClose}
-        aria-label={fileData?.fileName || "File viewer"}
+        aria-label={fileData?.fileName || t("zl6.fileViewer.fileViewer", "File viewer")}
         className="file-viewer-modal"
         data-format={fileType || "loading"}
         onClick={(e) => e.stopPropagation()}
@@ -990,24 +1030,26 @@ export function FileViewer({
               <button
                 className="file-viewer-action-btn"
                 onClick={() => setFileHistory((history) => history.slice(0, -1))}
-                aria-label="Back to previous file"
+                aria-label={t("zl6.fileViewer.backToPrevious", "Back to previous file")}
               >
-                Back
+                {t("zl6.fileViewer.back", "Back")}
               </button>
             )}
             {showJsonRawToggle && (
               <button
                 className={`file-viewer-action-btn ${jsonRaw ? "is-active" : ""}`}
                 onClick={() => setJsonRaw((v) => !v)}
-                title={jsonRaw ? "Show as tree" : "Show raw"}
+                title={jsonRaw ? t("zl6.fileViewer.showAsTree", "Show as tree") : t("zl6.fileViewer.showRaw", "Show raw")}
               >
-                <span className="file-viewer-action-text">{jsonRaw ? "Tree" : "Raw"}</span>
+                <span className="file-viewer-action-text">
+                  {jsonRaw ? t("zl6.fileViewer.tree", "Tree") : t("zl6.fileViewer.raw", "Raw")}
+                </span>
               </button>
             )}
             <button
               className="file-viewer-action-btn"
               onClick={handleCopyPath}
-              title={copyFlash ? "Copied!" : "Copy file path"}
+              title={copyFlash ? t("zl6.fileViewer.copied", "Copied!") : t("zl6.fileViewer.copyPath", "Copy file path")}
             >
               {copyFlash ? (
                 <svg
@@ -1028,7 +1070,7 @@ export function FileViewer({
               className="file-viewer-action-btn"
               onClick={handleShowInFinder}
               disabled={!actionPath}
-              title="Show in Finder"
+              title={t("zl6.fileViewer.showInFinder", "Show in Finder")}
             >
               <FolderIcon size={16} />
             </button>
@@ -1036,7 +1078,7 @@ export function FileViewer({
               className="file-viewer-action-btn"
               onClick={handleOpenExternal}
               disabled={!actionPath}
-              title="Open in external app"
+              title={t("zl6.fileViewer.openInExternalApp", "Open in external app")}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5z" />
@@ -1046,7 +1088,7 @@ export function FileViewer({
             <button
               className="file-viewer-action-btn file-viewer-close-btn"
               onClick={onClose}
-              title="Close (Esc)"
+              title={t("zl6.fileViewer.closeEsc", "Close (Esc)")}
             >
               <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
                 <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z" />
@@ -1081,10 +1123,10 @@ export function FileViewer({
                     onClick={handleShowInFinder}
                     className="file-viewer-open-btn file-viewer-open-btn-secondary"
                   >
-                    Show in Finder
+                    {t("zl6.fileViewer.showInFinder", "Show in Finder")}
                   </button>
                   <button onClick={handleOpenExternal} className="file-viewer-open-btn">
-                    Open with Default App
+                    {t("zl6.fileViewer.openWithDefault", "Open with Default App")}
                   </button>
                 </div>
               )}

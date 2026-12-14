@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "../../i18n";
 import {
   MAX_CRON_EXPRESSION_LENGTH,
   type CronSchedule,
@@ -22,6 +23,7 @@ export function currentSchedulePreview(
 }
 
 export function useRoutineSchedulePreview(schedule: CronSchedule | null, debounce: boolean) {
+  const { t } = useI18n();
   const [checked, setChecked] = useState<CheckedSchedule | null>(null);
   const checkNow = useRef<(() => void) | null>(null);
   const retry = useCallback(() => {
@@ -42,7 +44,9 @@ export function useRoutineSchedulePreview(schedule: CronSchedule | null, debounc
           nextRunAtMs: null,
           scheduler: null,
           timeZone: null,
-          error: `Shorten the cron expression to ${MAX_CRON_EXPRESSION_LENGTH} characters or fewer.`,
+          error: t("zl8.rsp.cronTooLong", "Shorten the cron expression to {max} characters or fewer.", {
+            max: MAX_CRON_EXPRESSION_LENGTH,
+          }),
         },
       });
       return;
@@ -66,7 +70,7 @@ export function useRoutineSchedulePreview(schedule: CronSchedule | null, debounc
           nextRunAtMs: null,
           timeZone: null,
           scheduler: null,
-          error: "Couldn’t reach the scheduler. Check the connection and try again.",
+          error: t("zl8.rsp.schedUnreachable", "Couldn’t reach the scheduler. Check the connection and try again."),
         };
       }
       if (id !== version) return;
@@ -100,29 +104,34 @@ export function useRoutineSchedulePreview(schedule: CronSchedule | null, debounc
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", onVisible);
     };
-  }, [schedule, debounce]);
+  }, [schedule, debounce, t]);
 
   return { checked, retry };
 }
 
-const runnerNames = { desktop: "Desktop app", daemon: "Daemon", unknown: "Unknown runner" };
-const runnerStates = {
-  running: "Running",
-  disabled: "Scheduler disabled",
-  not_started: "Scheduler has not started",
-  unavailable: "Scheduler unavailable",
-};
-
 function RunnerStatus({ scheduler }: { scheduler: CronSchedulerObservation | null }) {
-  if (!scheduler) return <p>Scheduler status unknown.</p>;
+  const { t } = useI18n();
+  if (!scheduler) return <p>{t("zl8.rsp.statusUnknown", "Scheduler status unknown.")}</p>;
+  const runnerNames: Record<string, string> = {
+    desktop: t("zl8.rsp.runnerDesktop", "Desktop app"),
+    daemon: t("zl8.rsp.runnerDaemon", "Daemon"),
+    unknown: t("zl8.rsp.runnerUnknown", "Unknown runner"),
+  };
+  const runnerStates: Record<string, string> = {
+    running: t("zl8.rsp.stateRunning", "Running"),
+    disabled: t("zl8.rsp.stateDisabled", "Scheduler disabled"),
+    not_started: t("zl8.rsp.stateNotStarted", "Scheduler has not started"),
+    unavailable: t("zl8.rsp.stateUnavailable", "Scheduler unavailable"),
+  };
   const checkedAt = new Date(scheduler.observedAtMs);
   return (
     <p>
       {runnerNames[scheduler.runnerKind]}
-      {scheduler.runnerHost && ` on ${scheduler.runnerHost}`}
+      {scheduler.runnerHost &&
+        t("zl8.rsp.onHost", " on {host}", { host: scheduler.runnerHost })}
       {" · "}
       {runnerStates[scheduler.state]}
-      {" · Checked "}
+      {t("zl8.rsp.checkedAt", " · Checked ")}
       <time dateTime={checkedAt.toISOString()}>
         {checkedAt.toLocaleTimeString(undefined, {
           hour: "numeric",
@@ -147,22 +156,32 @@ export function RoutineSchedulePreview({
   preview: CronSchedulePreview | null;
   onRetry: () => void;
 }) {
+  const { t } = useI18n();
   const next =
     preview && preview.nextRunAtMs !== null && preview.timeZone
       ? new Date(preview.nextRunAtMs)
       : null;
   return (
-    <section className="task-automation-preview" aria-label="Schedule preview" aria-live="polite">
-      <h3>{next && preview?.status === "unavailable" ? "Scheduled time" : "Next run"}</h3>
+    <section
+      className="task-automation-preview"
+      aria-label={t("zl8.rsp.aria", "Schedule preview")}
+      aria-live="polite"
+    >
+      <h3>
+        {next && preview?.status === "unavailable"
+          ? t("zl8.rsp.scheduledTime", "Scheduled time")
+          : t("zl8.rsp.nextRun", "Next run")}
+      </h3>
       {manual ? (
-        <p>On demand. Start this routine manually.</p>
+        <p>{t("zl8.rsp.onDemand", "On demand. Start this routine manually.")}</p>
       ) : !schedule ? (
         <p>
-          Enter a five-field cron expression, for example <code>0 9 * * 1-5</code> for weekdays at
-          09:00.
+          {t("zl8.rsp.enterCronA", "Enter a five-field cron expression, for example ")}
+          <code>0 9 * * 1-5</code>
+          {t("zl8.rsp.forWeekdays", " for weekdays at 09:00.")}
         </p>
       ) : !preview ? (
-        <p>Checking the schedule…</p>
+        <p>{t("zl8.rsp.checking", "Checking the schedule…")}</p>
       ) : (
         <>
           {next && preview.timeZone && (
@@ -191,25 +210,29 @@ export function RoutineSchedulePreview({
           {preview.status === "unavailable" && !preview.error && (
             <p>
               {preview.scheduler?.state === "disabled"
-                ? "Enable the scheduler"
-                : "Start the scheduler"}{" "}
-              and retry to save this schedule.
+                ? t("zl8.rsp.enableScheduler", "Enable the scheduler")
+                : t("zl8.rsp.startScheduler", "Start the scheduler")}{" "}
+              {t("zl8.rsp.andRetry", "and retry to save this schedule.")}
             </p>
           )}
           {next && (
             <p>
-              If the scheduler is off at that time, it may run one overdue occurrence when it
-              restarts.
+              {t(
+                "zl8.rsp.overdueNote",
+                "If the scheduler is off at that time, it may run one overdue occurrence when it restarts.",
+              )}
             </p>
           )}
           {preview.status === "invalid" && schedule.kind === "cron" && (
             <p>
-              Use five fields, for example <code>0 9 * * 1-5</code> for weekdays at 09:00.
+              {t("zl8.rsp.useFiveA", "Use five fields, for example ")}
+              <code>0 9 * * 1-5</code>
+              {t("zl8.rsp.useFiveB", " for weekdays at 09:00.")}
             </p>
           )}
           {preview.status === "unavailable" && (
             <button type="button" onClick={onRetry}>
-              Retry preview
+              {t("zl8.rsp.retryPreview", "Retry preview")}
             </button>
           )}
         </>

@@ -1,3 +1,4 @@
+import { classifyRunOutcome, type RunSnapshot } from "../../../shared/run-outcome";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowUp,
@@ -74,7 +75,7 @@ interface BuildPanelProps {
   onOpenBuild?: (taskId: string) => void;
 }
 
-export interface RecentBuild {
+export interface RecentBuild extends RunSnapshot {
   id: string;
   title: string;
   status: TaskStatus;
@@ -88,16 +89,20 @@ const RUNNING_STATUSES: ReadonlySet<TaskStatus> = new Set([
   "executing",
 ]);
 
-function getRecentBuildState(status: TaskStatus): { label: string; tone: string } {
-  if (RUNNING_STATUSES.has(status))
-    return { label: tr("build.recent.stateBuilding", "building"), tone: "running" };
-  if (status === "completed")
-    return { label: tr("build.recent.stateReady", "ready"), tone: "done" };
-  if (status === "failed")
-    return { label: tr("build.recent.stateFailed", "failed"), tone: "error" };
-  if (status === "cancelled" || status === "interrupted")
-    return { label: tr("build.recent.stateStopped", "stopped"), tone: "error" };
-  return { label: status, tone: "idle" };
+ export function getRecentBuildState(task: RecentBuild): { label: string; tone: string } {
+   const outcome = classifyRunOutcome(task);
+   if (outcome.successful) return { label: tr("build.recent.stateReady", "ready"), tone: "done" };
+   if (outcome.kind === "active" && RUNNING_STATUSES.has(task.status))
+     return { label: tr("build.recent.stateBuilding", "building"), tone: "running" };
+   if (outcome.kind === "waiting")
+     return { label: outcome.label, tone: "idle" };
+   return {
+     label:
+       task.status === "cancelled" || task.status === "interrupted"
+         ? tr("build.recent.stateStopped", "stopped")
+         : outcome.label,
+     tone: "error",
+   };
 }
 
 function formatAgo(timestamp: number, now = Date.now()): string {
@@ -833,7 +838,7 @@ export function BuildPanel({
             </div>
             <ul>
               {recentBuilds.map((build) => {
-                const state = getRecentBuildState(build.status);
+                const state = getRecentBuildState(build);
                 return (
                   <li key={build.id}>
                     <button

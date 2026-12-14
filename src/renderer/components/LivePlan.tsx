@@ -1,5 +1,6 @@
 import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { memo, useEffect, useId, useRef, useState } from "react";
+import { tr, useI18n } from "../i18n";
 
 import {
   LIVE_PLAN_MAX_ROWS,
@@ -35,14 +36,22 @@ function writeCollapsed(collapsed: boolean): void {
   }
 }
 
-const STATUS_TEXT: Record<LivePlanItemStatus, string> = {
-  pending: "Not started",
-  active: "In progress",
-  done: "Done",
-  skipped: "Skipped",
-  blocked: "Blocked",
-  failed: "Failed",
-};
+function statusText(status: LivePlanItemStatus): string {
+  switch (status) {
+    case "pending":
+      return tr("zl8.liveplan.pending", "Not started");
+    case "active":
+      return tr("zl8.liveplan.active", "In progress");
+    case "done":
+      return tr("zl8.liveplan.done", "Done");
+    case "skipped":
+      return tr("zl8.liveplan.skipped", "Skipped");
+    case "blocked":
+      return tr("zl8.liveplan.blocked", "Blocked");
+    case "failed":
+      return tr("zl8.liveplan.failed", "Failed");
+  }
+}
 
 /** Tooltip text: the label without Markdown emphasis or code marks. */
 function plainLabel(label: string): string {
@@ -165,6 +174,7 @@ export const LivePlan = memo(function LivePlan({
   workingSubAgents = 0,
   onViewSubAgents,
 }: LivePlanProps) {
+  const { t } = useI18n();
   // Hold the last plan for one fold-away transition when the task stops running.
   const [held, setHeld] = useState<{
     plan: LivePlanModel;
@@ -205,7 +215,10 @@ export const LivePlan = memo(function LivePlan({
   const isCollapsed = canCollapse && collapsed;
   const collapsedRow = isCollapsed ? collapsedLivePlanRow(shown) : null;
   const rows = collapsedRow ? [collapsedRow] : windowLivePlanRows(shown, expanded);
-  const summary = `Plan, ${shown.doneCount} of ${total} done`;
+  const summary = t("zl8.liveplan.summary", "Plan, {done} of {total} done", {
+    done: shown.doneCount,
+    total,
+  });
   // A finished plan folding away has nothing still running under it.
   const subAgentsLabel =
     !leaving && workingSubAgents > 0 ? subAgentsWorkingLabel(workingSubAgents) : null;
@@ -223,8 +236,16 @@ export const LivePlan = memo(function LivePlan({
             onClick={toggleCollapsed}
             aria-expanded={!isCollapsed}
             aria-controls={listId}
-            aria-label={isCollapsed ? `Show all ${total} steps` : "Show only the current step"}
-            title={isCollapsed ? "Show all steps" : "Show only the current step"}
+            aria-label={
+              isCollapsed
+                ? t("zl8.liveplan.showAllAria", "Show all {count} steps", { count: total })
+                : t("zl8.liveplan.showCurrent", "Show only the current step")
+            }
+            title={
+              isCollapsed
+                ? t("zl8.liveplan.showAllTitle", "Show all steps")
+                : t("zl8.liveplan.showCurrent", "Show only the current step")
+            }
           >
             {isCollapsed ? (
               <ChevronsUpDown aria-hidden="true" />
@@ -240,13 +261,18 @@ export const LivePlan = memo(function LivePlan({
         >
           {rows.map((row) => {
             if (row.kind !== "item") {
-              const label = row.kind === "more-before" ? `${row.count} done` : `${row.count} more`;
+              const label =
+                row.kind === "more-before"
+                  ? t("zl8.liveplan.doneCount", "{count} done", { count: row.count })
+                  : t("zl8.liveplan.moreCount", "{count} more", { count: row.count });
               return (
                 <li key={row.kind} className="live-plan-fold">
                   <button
                     type="button"
                     onClick={() => setExpanded(true)}
-                    aria-label={`Show all ${total} steps`}
+                    aria-label={t("zl8.liveplan.showAllAria", "Show all {count} steps", {
+                      count: total,
+                    })}
                   >
                     <span className="live-plan-fold-dots" aria-hidden="true" />
                     <span>{label}</span>
@@ -274,7 +300,7 @@ export const LivePlan = memo(function LivePlan({
                   description={item.label}
                   markdownComponents={markdownComponents}
                 />
-                <span className="sr-only">{STATUS_TEXT[item.status]}</span>
+                <span className="sr-only">{statusText(item.status)}</span>
               </>
             );
             return (
@@ -300,7 +326,10 @@ export const LivePlan = memo(function LivePlan({
                       type="button"
                       className="live-plan-subagents"
                       onClick={onViewSubAgents}
-                      title="Show the sub agents in the side panel"
+                      title={t(
+                        "zl8.liveplan.subAgentsTitle",
+                        "Show the sub agents in the side panel",
+                      )}
                     >
                       {subAgentsLabel}
                     </button>
@@ -314,7 +343,7 @@ export const LivePlan = memo(function LivePlan({
             <li className="live-plan-fold">
               <button type="button" onClick={() => setExpanded(false)}>
                 <span className="live-plan-fold-dots" aria-hidden="true" />
-                <span>Show less</span>
+                <span>{t("zl8.liveplan.showLess", "Show less")}</span>
               </button>
             </li>
           )}

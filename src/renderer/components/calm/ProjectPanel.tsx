@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { FileText, FolderOpen, ListChecks, Plus, Trash2 } from "lucide-react";
 import { isTempWorkspaceId, type Workspace } from "../../../shared/types";
 import {
@@ -14,7 +14,15 @@ import {
   type WorkspaceProjectTaskState,
   type WorkspaceProjectTaskView,
 } from "../../../shared/workspace-project";
-import { DocumentAwareFileModal } from "../DocumentAwareFileModal";
+import {
+  PROJECT_MATCH_MAX,
+  PROJECT_PATH_MAX,
+  PROJECT_SOURCE_MAX,
+  projectDeliveryDescription,
+  projectDeliverySchema,
+  type ProjectRevision,
+} from "../../../shared/project-delivery";
+import { ProjectRevisionReview } from "./ProjectRevisionReview";
 import {
   addPlanTask,
   canAddTask,
@@ -28,6 +36,7 @@ import {
   type PlanDraft,
 } from "./project-plan-draft";
 import "./project-panel.css";
+import { tr, useI18n } from "../../i18n";
 
 /** How often the screen re-reads a running project, on top of task events. */
 const RUNNING_REFRESH_MS = 2_000;
@@ -95,7 +104,7 @@ function dueAtFromDateInput(value: string): number | undefined {
 
 function formatDue(dueAt: number | undefined): string | null {
   if (!dueAt) return null;
-  return `Due ${new Date(dueAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}`;
+  return tr("zl5.projectpanel.due", "Due {date}", { date: new Date(dueAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) });
 }
 
 function newRequestId(): string {
@@ -105,13 +114,13 @@ function newRequestId(): string {
 export function summarizeProjectCounts(overview: WorkspaceProjectOverview): string {
   const { counts } = overview;
   const parts = [
-    counts.working ? `${counts.working} working` : "",
-    counts.needsYou ? `${counts.needsYou} needs you` : "",
+    counts.working ? tr("zl5.projectpanel.sumWorking", "{count} working", { count: counts.working }) : "",
+    counts.needsYou ? tr("zl5.projectpanel.sumNeedsYou", "{count} needs you", { count: counts.needsYou }) : "",
     // The count holds tasks waiting on earlier ones as well as queued ones.
-    counts.queued ? `${counts.queued} waiting` : "",
-    counts.blocked ? `${counts.blocked} blocked` : "",
-    counts.failed ? `${counts.failed} failed` : "",
-    counts.done ? `${counts.done} done` : "",
+    counts.queued ? tr("zl5.projectpanel.sumWaiting", "{count} waiting", { count: counts.queued }) : "",
+    counts.blocked ? tr("zl5.projectpanel.sumBlocked", "{count} blocked", { count: counts.blocked }) : "",
+    counts.failed ? tr("zl5.projectpanel.sumFailed", "{count} failed", { count: counts.failed }) : "",
+    counts.done ? tr("zl5.projectpanel.sumDone", "{count} done", { count: counts.done }) : "",
   ].filter(Boolean);
   return parts.join(" · ");
 }
@@ -142,7 +151,7 @@ export function projectNeedsYouRows(overview: WorkspaceProjectOverview): Project
       key: `task:${task.key}`,
       taskId: task.taskId,
       taskTitle: task.title,
-      summary: task.label || "Waiting for your reply",
+      summary: task.label || tr("zl5.projectpanel.waitingReply", "Waiting for your reply"),
     });
   }
   return rows;
@@ -155,8 +164,14 @@ export interface ProjectPanelProps {
   onPickFolder?: () => void;
 }
 
-export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPanelProps) {
+export function ProjectPanel(props: ProjectPanelProps) {
+  // Each selection owns its drafts and pending operations, including A → B → A switches.
+  return <WorkspaceProjectPanel key={props.workspace?.id} {...props} />;
+}
+
+function WorkspaceProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPanelProps) {
   const api = window.electronAPI;
+  const { t } = useI18n();
   const workspaceId =
     workspace && !workspace.isTemp && !isTempWorkspaceId(workspace.id) ? workspace.id : null;
   const available = Boolean(api?.getWorkspaceProject);
@@ -170,12 +185,17 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
   const [draft, setDraft] = useState<PlanDraft | null>(null);
   const [editing, setEditing] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
-  const [previewPath, setPreviewPath] = useState<string | null>(null);
+  const [revision, setRevision] = useState<ProjectRevision | null>(null);
   // A Start that failed in transit is retried with the same id, so it cannot start twice.
   const startRequestRef = useRef<{ planId: string; requestId: string } | null>(null);
   const loadSeqRef = useRef(0);
   const workspaceIdRef = useRef(workspaceId);
-  workspaceIdRef.current = workspaceId;
+  useLayoutEffect(() => {
+    workspaceIdRef.current = workspaceId;
+    return () => {
+      workspaceIdRef.current = null;
+    };
+  }, [workspaceId]);
 
   const refresh = useCallback(async () => {
     if (!workspaceId || !api?.getWorkspaceProject) return;
@@ -183,11 +203,14 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
     try {
       const next = await api.getWorkspaceProject(workspaceId);
       if (seq !== loadSeqRef.current || workspaceIdRef.current !== workspaceId) return;
+      if (next?.run?.id && next.run.id === startRequestRef.current?.requestId) {
+        startRequestRef.current = null;
+      }
       setOverview(next);
       setLoadError(null);
     } catch (error) {
       if (seq !== loadSeqRef.current || workspaceIdRef.current !== workspaceId) return;
-      setLoadError(errorMessage(error, "Could not load this project."));
+      setLoadError(errorMessage(error, t("zl5.projectpanel.errLoad", "Could not load this project.")));
     }
   }, [api, workspaceId]);
 
@@ -200,7 +223,7 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
     setDraft(null);
     setEditing(false);
     setConfirmStop(false);
-    setPreviewPath(null);
+    setRevision(null);
     startRequestRef.current = null;
     void refresh();
   }, [refresh]);
@@ -251,7 +274,7 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
       setOverview(created);
       setDraft(draftFromPlan(created.plan, created.project.goal));
     } catch (error) {
-      setActionError(errorMessage(error, "Could not create the project."));
+      setActionError(errorMessage(error, t("zl5.projectpanel.errCreate", "Could not create the project.")));
     } finally {
       setBusy(null);
     }
@@ -264,6 +287,12 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
   ): Promise<WorkspaceProjectPlan> => {
     if (current.plan && !isPlanDraftChanged(edit, current.plan)) return current.plan;
     const saved = await api.saveWorkspaceProjectPlan(planSaveRequest(current.project.id, edit));
+    if (
+      workspaceIdRef.current !== current.project.workspaceId ||
+      saved.projectId !== current.project.id
+    ) {
+      throw new Error(t("zl5.projectpanel.projectChanged", "The project changed. Review the saved plan before starting work."));
+    }
     setDraft(draftFromPlan(saved, current.project.goal));
     setOverview((previous) => (previous ? { ...previous, plan: saved } : previous));
     return saved;
@@ -281,22 +310,31 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
     setNotice(null);
     try {
       const saved = await saveDraft(overview, draft);
-      setNotice(`Plan saved (version ${saved.revision}).`);
+      setNotice(t("zl5.projectpanel.planSaved", "Plan saved (version {version}).", { version: saved.revision }));
     } catch (error) {
-      setActionError(errorMessage(error, "Could not save the plan."));
+      setActionError(errorMessage(error, t("zl5.projectpanel.errSave", "Could not save the plan.")));
     } finally {
       setBusy(null);
     }
   };
 
   const startPlan = async (current: WorkspaceProjectOverview, plan: WorkspaceProjectPlan) => {
+    if (
+      workspaceIdRef.current !== current.project.workspaceId ||
+      plan.projectId !== current.project.id
+    )
+      return;
     const pending = startRequestRef.current;
     const requestId = pending?.planId === plan.id ? pending.requestId : newRequestId();
     startRequestRef.current = { planId: plan.id, requestId };
     await api.startWorkspaceProject({ projectId: current.project.id, planId: plan.id, requestId });
-    startRequestRef.current = null;
     const next = await api.getWorkspaceProject(current.project.workspaceId);
     if (workspaceIdRef.current !== current.project.workspaceId) return;
+    if (next?.run?.id !== requestId)
+      throw new Error(
+        t("zl5.projectpanel.runUnconfirmed", "The project run could not be confirmed. Refresh the project before retrying."),
+      );
+    startRequestRef.current = null;
     loadSeqRef.current += 1;
     setOverview(next);
     setEditing(false);
@@ -317,7 +355,7 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
       const plan = await saveDraft(overview, draft);
       await startPlan(overview, plan);
     } catch (error) {
-      setActionError(errorMessage(error, "Could not start the work."));
+      setActionError(errorMessage(error, t("zl5.projectpanel.errStart", "Could not start the work.")));
     } finally {
       setBusy(null);
     }
@@ -331,7 +369,7 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
     try {
       await startPlan(overview, overview.plan);
     } catch (error) {
-      setActionError(errorMessage(error, "Could not start the work."));
+      setActionError(errorMessage(error, t("zl5.projectpanel.errStart", "Could not start the work.")));
     } finally {
       setBusy(null);
     }
@@ -347,7 +385,7 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
       setOverview(next);
       setConfirmStop(false);
     } catch (error) {
-      setActionError(errorMessage(error, "Could not stop the work."));
+      setActionError(errorMessage(error, t("zl5.projectpanel.errStop", "Could not stop the work.")));
     } finally {
       setBusy(null);
     }
@@ -369,26 +407,25 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
   };
 
   let body: React.ReactNode;
-  let title = "Project plan";
+  let title = t("zl5.projectpanel.defaultTitle", "Project plan");
   let subtitle: React.ReactNode =
-    "Give a folder a goal, plan up to five tasks, and follow the work to its files.";
+    t("zl5.projectpanel.defaultSubtitle", "Give a folder a goal, plan up to five tasks, and follow the work to its files.");
 
   if (!available) {
-    body = <p className="project-panel-empty">Project plans are available in the desktop app.</p>;
+    body = <p className="project-panel-empty">{t("zl5.projectpanel.desktopOnly", "Project plans are available in the desktop app.")}</p>;
   } else if (!workspaceId) {
     body = (
       <section className="calm-card project-panel-card project-panel-intro">
         <ListChecks size={22} aria-hidden="true" />
-        <h2>Choose a folder first</h2>
+        <h2>{t("zl5.projectpanel.chooseFolder", "Choose a folder first")}</h2>
         <p>
-          A project belongs to a saved folder: its tasks run there and leave their files there. You
-          can also choose <strong>Plan work</strong> from a folder&apos;s menu in the sidebar.
+          {t("zl5.projectpanel.introA", "A project belongs to a saved folder: its tasks run there and leave their files there. You can also choose ")}<strong>{t("zl5.projectpanel.planWork", "Plan work")}</strong>{t("zl5.projectpanel.introB", " from a folder's menu in the sidebar.")}
         </p>
         {onPickFolder && (
           <div className="project-panel-actions project-panel-actions-start">
             <button type="button" className="primary" onClick={onPickFolder}>
               <FolderOpen size={15} aria-hidden="true" />
-              Choose folder
+              {t("zl5.projectpanel.chooseFolderBtn", "Choose folder")}
             </button>
           </div>
         )}
@@ -399,11 +436,11 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
       <p className="project-panel-error" role="alert">
         {loadError}{" "}
         <button type="button" className="project-panel-link" onClick={() => void refresh()}>
-          Try again
+          {t("zl5.projectpanel.tryAgain", "Try again")}
         </button>
       </p>
     ) : (
-      <p className="project-panel-empty">Loading…</p>
+      <p className="project-panel-empty">{t("zl5.projectpanel.loading", "Loading…")}</p>
     );
   } else if (overview === null) {
     body = (
@@ -452,10 +489,10 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
         onEditPlan={openEditor}
         onStartAgain={() => void handleStartLatest()}
         onOpenTask={onOpenTask}
-        onPreview={setPreviewPath}
+        onPreview={setRevision}
       />
     ) : (
-      <p className="project-panel-empty">Loading…</p>
+      <p className="project-panel-empty">{t("zl5.projectpanel.loading", "Loading…")}</p>
     );
   }
 
@@ -469,17 +506,17 @@ export function ProjectPanel({ workspace, onOpenTask, onPickFolder }: ProjectPan
           </div>
           {overview && (
             <span className={`project-panel-status tone-${toneFor(overview.phase)}`}>
-              {PHASE_LABELS[overview.phase]}
+              {t(`zl5.projectpanel.phase.${overview.phase}`, PHASE_LABELS[overview.phase])}
             </span>
           )}
         </header>
         {body}
       </div>
-      {previewPath && workspace && (
-        <DocumentAwareFileModal
-          filePath={previewPath}
-          workspacePath={workspace.path}
-          onClose={() => setPreviewPath(null)}
+      {revision && workspace && overview?.project.id === revision.projectId && (
+        <ProjectRevisionReview
+          key={`${revision.runId}:${revision.artifactId}:${revision.sha256}`}
+          revision={revision}
+          onClose={() => setRevision(null)}
         />
       )}
     </main>
@@ -498,13 +535,14 @@ export function ProjectCreateForm({
   onCreate: (input: { name: string; goal: string; dueAt?: number }) => void;
 }) {
   const id = useId();
+  const { t } = useI18n();
   const [name, setName] = useState(defaultName);
   const [goal, setGoal] = useState("");
   const [due, setDue] = useState("");
   const missing = !name.trim()
-    ? "Give the project a name."
+    ? t("zl5.projectpanel.nameMissing", "Give the project a name.")
     : !goal.trim()
-      ? "Say what it should achieve."
+      ? t("zl5.projectpanel.goalMissing", "Say what it should achieve.")
       : null;
 
   return (
@@ -516,29 +554,28 @@ export function ProjectCreateForm({
         onCreate({ name: name.trim(), goal: goal.trim(), dueAt: dueAtFromDateInput(due) });
       }}
     >
-      <h2>Start a project in this folder</h2>
+      <h2>{t("zl5.projectpanel.formTitle", "Start a project in this folder")}</h2>
       <p className="project-panel-help">
-        A project keeps a goal and a short plan. Tasks run in this folder and leave their files
-        here.
+        {t("zl5.projectpanel.formHelp", "A project keeps a goal and a short plan. Tasks run in this folder and leave their files here.")}
       </p>
-      <label htmlFor={`${id}-name`}>Name</label>
+      <label htmlFor={`${id}-name`}>{t("zl5.projectpanel.lblName", "Name")}</label>
       <input
         id={`${id}-name`}
         value={name}
         maxLength={PROJECT_NAME_MAX}
         onChange={(event) => setName(event.target.value)}
       />
-      <label htmlFor={`${id}-goal`}>Goal</label>
+      <label htmlFor={`${id}-goal`}>{t("zl5.projectpanel.lblGoal", "Goal")}</label>
       <textarea
         id={`${id}-goal`}
         value={goal}
         rows={3}
         maxLength={PROJECT_GOAL_MAX}
-        placeholder="What should be true when this project is done?"
+        placeholder={t("zl5.projectpanel.goalPh", "What should be true when this project is done?")}
         onChange={(event) => setGoal(event.target.value)}
       />
       <label htmlFor={`${id}-due`}>
-        Due date <span className="project-panel-optional">optional</span>
+        {t("zl5.projectpanel.lblDueDate", "Due date")} <span className="project-panel-optional">{t("zl5.projectpanel.optionalTag", "optional")}</span>
       </label>
       <input
         id={`${id}-due`}
@@ -553,7 +590,7 @@ export function ProjectCreateForm({
       )}
       <div className="project-panel-actions">
         <button type="submit" className="primary" disabled={Boolean(missing) || busy}>
-          {busy ? "Creating…" : "Create project"}
+          {busy ? t("zl5.projectpanel.creating", "Creating…") : t("zl5.projectpanel.createBtn", "Create project")}
         </button>
       </div>
     </form>
@@ -586,16 +623,21 @@ export function PlanEditor({
   onCancel?: () => void;
 }) {
   const id = useId();
+  const { t } = useI18n();
   const changed = !plan || isPlanDraftChanged(draft, plan);
   const problem = planDraftProblem(draft);
 
   return (
-    <section className="calm-card project-panel-card project-panel-editor" aria-label="Plan">
+    <fieldset
+      className="calm-card project-panel-card project-panel-editor"
+      aria-label={t("zl5.projectpanel.planAria", "Plan")}
+      disabled={busy !== null}
+    >
       <div className="project-panel-section-head">
-        <h2>{editingRun ? "Edit plan" : "Plan"}</h2>
-        {plan && <span className="project-panel-meta">Version {plan.revision}</span>}
+        <h2>{editingRun ? t("zl5.projectpanel.editPlanWord", "Edit plan") : t("zl5.projectpanel.planWord", "Plan")}</h2>
+        {plan && <span className="project-panel-meta">{t("zl5.projectpanel.versionLabel", "Version {version}", { version: plan.revision })}</span>}
       </div>
-      <label htmlFor={`${id}-goal`}>Goal</label>
+      <label htmlFor={`${id}-goal`}>{t("zl5.projectpanel.lblGoal", "Goal")}</label>
       <textarea
         id={`${id}-goal`}
         value={draft.goal}
@@ -604,14 +646,14 @@ export function PlanEditor({
         onChange={(event) => onChange({ ...draft, goal: event.target.value })}
       />
       <label htmlFor={`${id}-constraints`}>
-        Constraints <span className="project-panel-optional">optional</span>
+        {t("zl5.projectpanel.lblConstraints", "Constraints")} <span className="project-panel-optional">{t("zl5.projectpanel.optionalTag", "optional")}</span>
       </label>
       <textarea
         id={`${id}-constraints`}
         value={draft.constraints}
         rows={2}
         maxLength={PROJECT_CONSTRAINTS_MAX}
-        placeholder="Tone, sources to use, files not to touch…"
+        placeholder={t("zl5.projectpanel.constraintsPh", "Tone, sources to use, files not to touch…")}
         onChange={(event) => onChange({ ...draft, constraints: event.target.value })}
       />
       <ol className="project-panel-plan-tasks">
@@ -626,7 +668,7 @@ export function PlanEditor({
         onClick={() => onChange(addPlanTask(draft))}
       >
         <Plus size={15} aria-hidden="true" />
-        {canAddTask(draft) ? "Add task" : `Up to ${PROJECT_MAX_TASKS} tasks`}
+        {canAddTask(draft) ? t("zl5.projectpanel.addTask", "Add task") : t("zl5.projectpanel.upToTasks", "Up to {count} tasks", { count: PROJECT_MAX_TASKS })}
       </button>
       {error ? (
         <p className="project-panel-error" role="alert">
@@ -639,12 +681,12 @@ export function PlanEditor({
       ) : problem ? (
         <p className="project-panel-hint">{problem}</p>
       ) : running ? (
-        <p className="project-panel-hint">Work is running. Start this plan once it stops.</p>
+        <p className="project-panel-hint">{t("zl5.projectpanel.runningHint", "Work is running. Start this plan once it stops.")}</p>
       ) : null}
       <div className="project-panel-actions">
         {onCancel && (
           <button type="button" onClick={onCancel} disabled={busy !== null}>
-            Cancel
+            {t("zl5.projectpanel.cancelWord", "Cancel")}
           </button>
         )}
         <button
@@ -652,7 +694,7 @@ export function PlanEditor({
           onClick={onSave}
           disabled={!changed || Boolean(problem) || busy !== null}
         >
-          {busy === "save" ? "Saving…" : "Save plan"}
+          {busy === "save" ? t("zl5.projectpanel.saving", "Saving…") : t("zl5.projectpanel.savePlan", "Save plan")}
         </button>
         <button
           type="button"
@@ -660,10 +702,10 @@ export function PlanEditor({
           onClick={onStart}
           disabled={Boolean(problem) || running || busy !== null}
         >
-          {busy === "start" ? "Starting…" : "Start work"}
+          {busy === "start" ? t("zl5.projectpanel.starting", "Starting…") : t("zl5.projectpanel.startWork", "Start work")}
         </button>
       </div>
-    </section>
+    </fieldset>
   );
 }
 
@@ -677,7 +719,9 @@ function PlanTaskEditor({
   onChange: (draft: PlanDraft) => void;
 }) {
   const id = useId();
+  const { t } = useI18n();
   const task = draft.tasks[index];
+  const delivery = task.delivery;
   const others = draft.tasks.filter((entry) => entry.key !== task.key);
   const patch = (fields: Parameters<typeof updatePlanTask>[2]) =>
     onChange(updatePlanTask(draft, task.key, fields));
@@ -685,12 +729,12 @@ function PlanTaskEditor({
   return (
     <li className="project-panel-plan-task">
       <div className="project-panel-plan-task-head">
-        <span className="project-panel-plan-task-number">Task {index + 1}</span>
+        <span className="project-panel-plan-task-number">{t("zl5.projectpanel.taskN", "Task {index}", { index: index + 1 })}</span>
         <button
           type="button"
           className="project-panel-icon-button"
-          aria-label={`Remove task ${index + 1}`}
-          title="Remove task"
+          aria-label={t("zl5.projectpanel.removeTaskAria", "Remove task {index}", { index: index + 1 })}
+          title={t("zl5.projectpanel.removeTask", "Remove task")}
           disabled={draft.tasks.length === 1}
           onClick={() => onChange(removePlanTask(draft, task.key))}
         >
@@ -698,50 +742,131 @@ function PlanTaskEditor({
         </button>
       </div>
       <label htmlFor={`${id}-title`} className="project-panel-visually-hidden">
-        Task {index + 1} name
+        {t("zl5.projectpanel.taskName", "Task {index} name", { index: index + 1 })}
       </label>
       <input
         id={`${id}-title`}
         className="project-panel-plan-task-title"
         value={task.title}
         maxLength={PROJECT_TASK_TITLE_MAX}
-        placeholder="Name"
+        placeholder={t("zl5.projectpanel.namePh", "Name")}
         onChange={(event) => patch({ title: event.target.value })}
       />
-      <label htmlFor={`${id}-instructions`}>Instructions</label>
+      <label htmlFor={`${id}-instructions`}>{t("zl5.projectpanel.instructions", "Instructions")}</label>
       <textarea
         id={`${id}-instructions`}
         value={task.instructions}
         rows={3}
         maxLength={PROJECT_TASK_TEXT_MAX}
-        placeholder="What should this task do?"
+        placeholder={t("zl5.projectpanel.instructionsPh", "What should this task do?")}
         onChange={(event) => patch({ instructions: event.target.value })}
       />
       <div className="project-panel-plan-task-grid">
         <div>
-          <label htmlFor={`${id}-output`}>Delivers</label>
+          <label htmlFor={`${id}-kind`}>{t("zl5.projectpanel.outputType", "Output type")}</label>
+          <select
+            id={`${id}-kind`}
+            value={delivery?.kind ?? ""}
+            onChange={(event) => {
+              const kind = event.target.value;
+              patch({
+                delivery:
+                  kind === "file"
+                    ? { version: 1, kind, path: "" }
+                    : kind === "text"
+                      ? { version: 1, kind }
+                      : kind === "external_receipt"
+                        ? { version: 1, kind, source: "" }
+                        : undefined,
+              });
+            }}
+          >
+            <option value="">{t("zl5.projectpanel.chooseOutput", "Choose an output")}</option>
+            <option value="text">{t("zl5.projectpanel.optText", "Text response")}</option>
+            <option value="file">{t("zl5.projectpanel.optFile", "File")}</option>
+            <option value="external_receipt">{t("zl5.projectpanel.optReceipt", "External receipt")}</option>
+          </select>
+        </div>
+        {delivery?.kind === "file" && (
+          <div>
+            <label htmlFor={`${id}-path`}>{t("zl5.projectpanel.filePathLbl", "Exact file path in this folder")}</label>
+            <input
+              id={`${id}-path`}
+              value={delivery.path}
+              maxLength={PROJECT_PATH_MAX}
+              placeholder="reports/brief.md"
+              spellCheck={false}
+              onChange={(event) => patch({ delivery: { ...delivery, path: event.target.value } })}
+            />
+          </div>
+        )}
+        {delivery?.kind === "external_receipt" && (
+          <div>
+            <label htmlFor={`${id}-source`}>{t("zl5.projectpanel.receiptSourceLbl", "Receipt source")}</label>
+            <input
+              id={`${id}-source`}
+              value={delivery.source}
+              maxLength={PROJECT_SOURCE_MAX}
+              placeholder="mcp:Linear:create_issue"
+              spellCheck={false}
+              onChange={(event) => patch({ delivery: { ...delivery, source: event.target.value } })}
+            />
+          </div>
+        )}
+        {(delivery?.kind === "file" || delivery?.kind === "text") && (
+          <div>
+            <label htmlFor={`${id}-contains`}>
+              {t("zl5.projectpanel.mustContain", "Must contain")} <span className="project-panel-optional">{t("zl5.projectpanel.optionalTag", "optional")}</span>
+            </label>
+            <input
+              id={`${id}-contains`}
+              value={delivery.contains ?? ""}
+              maxLength={PROJECT_MATCH_MAX}
+              placeholder={t("zl5.projectpanel.containsPh", "Exact text, case-sensitive")}
+              onChange={(event) =>
+                patch({ delivery: { ...delivery, contains: event.target.value } })
+              }
+            />
+          </div>
+        )}
+      </div>
+      {delivery?.kind === "external_receipt" && (
+        <p className="project-panel-hint">
+          {t("zl5.projectpanel.receiptHint", "Use mcp:server:tool or application:capability. This task needs a verified receipt. Approval rules still apply.")}
+        </p>
+      )}
+      {delivery?.kind === "file" && (
+        <p className="project-panel-hint">
+          {t("zl5.projectpanel.fileHint", "The task must write this file. CoWork checks the recorded version, up to 16 MB. Text checks require UTF-8.")}
+        </p>
+      )}
+      <div className="project-panel-plan-task-grid">
+        <div>
+          <label htmlFor={`${id}-output`}>{t("zl5.projectpanel.delivers", "Delivers")}</label>
           <input
             id={`${id}-output`}
             value={task.output}
             maxLength={PROJECT_TASK_TEXT_MAX}
-            placeholder="A file, such as brief.md"
+            placeholder={t("zl5.projectpanel.deliversPh", "Describe the expected result")}
             onChange={(event) => patch({ output: event.target.value })}
           />
         </div>
         <div>
-          <label htmlFor={`${id}-check`}>Done when</label>
+          <label htmlFor={`${id}-check`}>
+            {t("zl5.projectpanel.doneWhen", "Done when")} <span className="project-panel-optional">{t("zl5.projectpanel.humanReview", "human review")}</span>
+          </label>
           <input
             id={`${id}-check`}
             value={task.check}
             maxLength={PROJECT_TASK_TEXT_MAX}
-            placeholder="How to tell it is finished"
+            placeholder={t("zl5.projectpanel.donePh", "How to tell it is finished")}
             onChange={(event) => patch({ check: event.target.value })}
           />
         </div>
       </div>
       {others.length > 0 && (
-        <div className="project-panel-needs" role="group" aria-label={`Task ${index + 1} needs`}>
-          <span>Needs</span>
+        <div className="project-panel-needs" role="group" aria-label={t("zl5.projectpanel.taskNeedsAria", "Task {index} needs", { index: index + 1 })}>
+          <span>{t("zl5.projectpanel.needsWord", "Needs")}</span>
           {others.map((other) => {
             const otherIndex = draft.tasks.indexOf(other);
             const selected = task.dependsOn.includes(other.key);
@@ -753,7 +878,7 @@ function PlanTaskEditor({
                 aria-pressed={selected}
                 onClick={() => onChange(togglePlanDependency(draft, task.key, other.key))}
               >
-                {other.title.trim() || `Task ${otherIndex + 1}`}
+                {other.title.trim() || t("zl5.projectpanel.taskN", "Task {index}", { index: otherIndex + 1 })}
               </button>
             );
           })}
@@ -786,9 +911,14 @@ export function ProjectRunView({
   onEditPlan: () => void;
   onStartAgain: () => void;
   onOpenTask: (taskId: string) => void;
-  onPreview: (path: string) => void;
+  onPreview: (revision: ProjectRevision) => void;
 }) {
+  const { t } = useI18n();
   const plan = overview.runPlan ?? overview.plan;
+  const needsOutputReview = overview.plan?.tasks.some(
+    (step) => !projectDeliverySchema.safeParse(step.delivery).success,
+  );
+  const responses = overview.tasks.filter((task) => task.text || task.receiptId);
   const needsYou = useMemo(() => projectNeedsYouRows(overview), [overview]);
   const summary = summarizeProjectCounts(overview);
   const titles = useMemo(
@@ -802,13 +932,18 @@ export function ProjectRunView({
 
   return (
     <div className="project-panel-run">
-      <section className="calm-card project-panel-card project-panel-goal" aria-label="Goal">
+      <section className="calm-card project-panel-card project-panel-goal" aria-label={t("zl5.projectpanel.goalAria", "Goal")}>
         <p className="project-panel-goal-text">{plan?.goal ?? overview.project.goal}</p>
         {plan?.constraints && <p className="project-panel-help">{plan.constraints}</p>}
         {summary && <p className="project-panel-summary">{summary}</p>}
+        {needsOutputReview && (
+          <p className="project-panel-hint">
+            {t("zl5.projectpanel.outputTypeHint", "Edit this plan and choose an output type for each task before starting again.")}
+          </p>
+        )}
         {newerPlan && (
           <p className="project-panel-hint">
-            Plan version {newerPlan.revision} is saved but not started.
+            {t("zl5.projectpanel.versionSavedHint", "Plan version {version} is saved but not started.", { version: newerPlan.revision })}
           </p>
         )}
         {error && (
@@ -820,32 +955,32 @@ export function ProjectRunView({
           {running ? (
             confirmStop ? (
               <span className="project-panel-confirm">
-                Stop every task in this project?
+                {t("zl5.projectpanel.stopConfirm", "Stop every task in this project?")}
                 <button type="button" className="danger" onClick={onStop} disabled={busy !== null}>
-                  {busy === "stop" ? "Stopping…" : "Stop work"}
+                  {busy === "stop" ? t("zl5.projectpanel.stopping", "Stopping…") : t("zl5.projectpanel.stopWork", "Stop work")}
                 </button>
                 <button type="button" onClick={() => onConfirmStop(false)} disabled={busy !== null}>
-                  Keep working
+                  {t("zl5.projectpanel.keepWorking", "Keep working")}
                 </button>
               </span>
             ) : (
               <button type="button" onClick={() => onConfirmStop(true)}>
-                Stop
+                {t("zl5.projectpanel.stopWord", "Stop")}
               </button>
             )
           ) : (
             <>
               <button type="button" onClick={onEditPlan} disabled={busy !== null}>
-                Edit plan
+                {t("zl5.projectpanel.editPlanWord", "Edit plan")}
               </button>
               {overview.plan && (
                 <button
                   type="button"
                   className="primary"
                   onClick={onStartAgain}
-                  disabled={busy !== null}
+                  disabled={busy !== null || needsOutputReview}
                 >
-                  {busy === "start" ? "Starting…" : newerPlan ? "Start new plan" : "Start again"}
+                  {busy === "start" ? t("zl5.projectpanel.starting", "Starting…") : newerPlan ? t("zl5.projectpanel.startNewPlan", "Start new plan") : t("zl5.projectpanel.startAgain", "Start again")}
                 </button>
               )}
             </>
@@ -854,8 +989,8 @@ export function ProjectRunView({
       </section>
 
       {needsYou.length > 0 && (
-        <section className="project-panel-section" aria-label="Needs you">
-          <h2>Needs you</h2>
+        <section className="project-panel-section" aria-label={t("zl5.projectpanel.needsYouAria", "Needs you")}>
+          <h2>{t("zl5.projectpanel.needsYouWord", "Needs you")}</h2>
           <ul className="project-panel-rows">
             {needsYou.map((row) => (
               <li key={row.key} className="project-panel-row">
@@ -872,7 +1007,7 @@ export function ProjectRunView({
                     className="project-panel-row-action"
                     onClick={() => onOpenTask(row.taskId!)}
                   >
-                    Open task
+                    {t("zl5.projectpanel.openTask", "Open task")}
                   </button>
                 )}
               </li>
@@ -881,8 +1016,8 @@ export function ProjectRunView({
         </section>
       )}
 
-      <section className="project-panel-section" aria-label="Work">
-        <h2>Work</h2>
+      <section className="project-panel-section" aria-label={t("zl5.projectpanel.workAria", "Work")}>
+        <h2>{t("zl5.projectpanel.workWord", "Work")}</h2>
         <ul className="project-panel-rows">
           {overview.tasks.map((task) => (
             <ProjectTaskRow key={task.key} task={task} titles={titles} onOpenTask={onOpenTask} />
@@ -890,41 +1025,72 @@ export function ProjectRunView({
         </ul>
       </section>
 
-      <section className="project-panel-section" aria-label="Deliverables">
-        <h2>Deliverables</h2>
+      <section className="project-panel-section" aria-label={t("zl5.projectpanel.deliverablesAria", "Deliverables")}>
+        <h2>{t("zl5.projectpanel.deliverablesWord", "Deliverables")}</h2>
+        {responses.map((task) => (
+          <details className="project-panel-response" key={task.key}>
+            <summary>
+              {task.title} · {task.receiptId ? t("zl5.projectpanel.verifiedReceipt", "Verified receipt") : t("zl5.projectpanel.textResponseWord", "Text response")}
+            </summary>
+            {task.receiptId && (
+              <p>
+                {task.delivery?.kind === "external_receipt" && task.delivery.source} ·{" "}
+                {task.receiptId}
+              </p>
+            )}
+            {task.text && <pre>{task.text}</pre>}
+            <p className="project-panel-help">{t("zl5.projectpanel.reviewFor", "Review for {text}", { text: task.check })}</p>
+          </details>
+        ))}
         {overview.deliverables.length === 0 ? (
-          <p className="project-panel-empty">Files the tasks finish show up here.</p>
+          !responses.length && (
+            <p className="project-panel-empty">{t("zl5.projectpanel.verifiedOutputs", "Verified outputs will appear here.")}</p>
+          )
         ) : (
           <ul className="project-panel-rows">
             {overview.deliverables.map((file) => (
-              <li key={`${file.taskKey}:${file.path}`} className="project-panel-row">
+              <li key={`${file.runId}:${file.taskKey}:${file.path}`} className="project-panel-row">
                 <FileText size={16} aria-hidden="true" className="project-panel-file-icon" />
                 <span className="project-panel-row-main">
                   <span className="project-panel-row-title project-panel-path" title={file.path}>
                     {file.path}
                   </span>
                   <span className="project-panel-row-meta">
-                    From{" "}
+                    {t("zl5.projectpanel.fromWord", "From")}{" "}
                     {file.earlierRun
-                      ? `${file.earlierRun.taskTitle}, an earlier run`
+                      ? t("zl5.projectpanel.fromEarlierRun", "{title}, an earlier run", { title: file.earlierRun.taskTitle })
                       : (titles.get(file.taskKey) ?? file.taskKey)}{" "}
-                    · <span title={`SHA-256 ${file.sha256}`}>{file.sha256.slice(0, 8)}</span>
+                    · <span title={t("zl5.projectpanel.sha256Title", "SHA-256 {hash}", { hash: file.sha256 })}>{file.sha256.slice(0, 8)}</span>
                   </span>
                 </span>
-                <button
-                  type="button"
-                  className="project-panel-row-action"
-                  onClick={() => onPreview(file.path)}
-                >
-                  Preview
-                </button>
+                {file.runId && file.artifactId && file.taskId ? (
+                  <button
+                    type="button"
+                    className="project-panel-row-action"
+                    onClick={() =>
+                      onPreview({
+                        projectId: overview.project.id,
+                        runId: file.runId!,
+                        taskKey: file.taskKey,
+                        taskId: file.taskId!,
+                        artifactId: file.artifactId!,
+                        path: file.path,
+                        sha256: file.sha256,
+                      })
+                    }
+                  >
+                    {t("zl5.projectpanel.previewWord", "Preview")}
+                  </button>
+                ) : (
+                  <span className="project-panel-meta">{t("zl5.projectpanel.historicalUnverified", "Historical file · unverified")}</span>
+                )}
                 {file.taskId && (
                   <button
                     type="button"
                     className="project-panel-row-action"
                     onClick={() => onOpenTask(file.taskId!)}
                   >
-                    Open task
+                    {t("zl5.projectpanel.openTask", "Open task")}
                   </button>
                 )}
               </li>
@@ -945,11 +1111,12 @@ function ProjectTaskRow({
   titles: ReadonlyMap<string, string>;
   onOpenTask: (taskId: string) => void;
 }) {
-  const stateLabel = STATE_LABELS[task.state];
+  const { t } = useI18n();
+  const stateLabel = t(`zl5.projectpanel.state.${task.state}`, STATE_LABELS[task.state]);
   const detail =
     task.error ||
     (task.state === "waiting" && task.dependsOn.length > 0
-      ? `After ${task.dependsOn.map((key) => titles.get(key) ?? key).join(", ")}`
+      ? t("zl5.projectpanel.afterTasks", "After {list}", { list: task.dependsOn.map((key) => titles.get(key) ?? key).join(", ") })
       : "") ||
     (task.label && task.label !== stateLabel ? task.label : "");
   return (
@@ -959,6 +1126,14 @@ function ProjectTaskRow({
         <span className="project-panel-row-title" title={task.title}>
           {task.title}
         </span>
+        {task.delivery && (
+          <span
+            className="project-panel-row-meta"
+            title={projectDeliveryDescription(task.delivery)}
+          >
+            {projectDeliveryDescription(task.delivery)}
+          </span>
+        )}
         {detail && (
           <span className="project-panel-row-meta" title={detail}>
             {detail}
@@ -971,7 +1146,7 @@ function ProjectTaskRow({
           className="project-panel-row-action"
           onClick={() => onOpenTask(task.taskId!)}
         >
-          Open task
+          {t("zl5.projectpanel.openTask", "Open task")}
         </button>
       )}
     </li>

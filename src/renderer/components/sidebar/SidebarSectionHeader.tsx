@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronRight, EllipsisVertical } from "lucide-react";
 import { MAX_SECTION_NAME_CHARS } from "../../utils/sidebar-sections";
+import { useI18n } from "../../i18n";
 import "./sidebar-sections.css";
 
 /**
@@ -32,6 +33,7 @@ export function SidebarSectionHeader({
   const [renaming, setRenaming] = useState(false);
   const [draft, setDraft] = useState(name);
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -61,7 +63,7 @@ export function SidebarSectionHeader({
       >
         <input
           className="sidebar-user-section-input"
-          aria-label="Section name"
+          aria-label={t("zl7.sidebarsection.renameAria", "Section name")}
           value={draft}
           maxLength={MAX_SECTION_NAME_CHARS}
           autoFocus
@@ -97,7 +99,7 @@ export function SidebarSectionHeader({
       <button
         type="button"
         className={`sidebar-navigation-section-action${menuOpen ? " active" : ""}`}
-        aria-label={`Section actions for ${name}`}
+        aria-label={t("zl7.sidebarsection.actionsAria", "Section actions for {name}", { name })}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onClick={(event) => {
@@ -111,7 +113,7 @@ export function SidebarSectionHeader({
         <div
           className="task-item-menu sidebar-user-section-menu"
           role="menu"
-          aria-label={`${name} section`}
+          aria-label={t("zl7.sidebarsection.menuAria", "{name} section", { name })}
           onMouseDown={(event) => event.stopPropagation()}
         >
           <button
@@ -124,7 +126,7 @@ export function SidebarSectionHeader({
               setRenaming(true);
             }}
           >
-            Rename section
+            {t("zl7.sidebarsection.rename", "Rename section")}
           </button>
           {!first && (
             <button
@@ -136,7 +138,7 @@ export function SidebarSectionHeader({
                 onMove(-1);
               }}
             >
-              Move up
+              {t("zl7.sidebarsection.moveUp", "Move up")}
             </button>
           )}
           {!last && (
@@ -148,8 +150,8 @@ export function SidebarSectionHeader({
                 setMenuOpen(false);
                 onMove(1);
               }}
-            >
-              Move down
+              >
+                {t("zl7.sidebarsection.moveDown", "Move down")}
             </button>
           )}
           <button
@@ -161,7 +163,7 @@ export function SidebarSectionHeader({
               onRemove();
             }}
           >
-            Remove section
+            {t("zl7.sidebarsection.remove", "Remove section")}
           </button>
         </div>
       )}
@@ -184,11 +186,12 @@ export function SessionSectionMenuItems({
   onMove: (sectionId: string | null) => void;
   onCreate: (name: string) => void;
 }) {
+  const { t } = useI18n();
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState("");
   return (
-    <div className="sidebar-session-section-items" role="group" aria-label="Move to section">
-      <div className="sidebar-session-section-label">Move to section</div>
+    <div className="sidebar-session-section-items" role="group" aria-label={t("zl7.sidebarsection.moveTo", "Move to section")}>
+      <div className="sidebar-session-section-label">{t("zl7.sidebarsection.moveTo", "Move to section")}</div>
       {sections.map((section) => (
         <button
           key={section.id}
@@ -212,7 +215,7 @@ export function SessionSectionMenuItems({
           onClick={() => onMove(null)}
         >
           <span className="sidebar-session-section-check" aria-hidden="true" />
-          Take out of section
+          {t("zl7.sidebarsection.takeOut", "Take out of section")}
         </button>
       )}
       {creating ? (
@@ -226,8 +229,8 @@ export function SessionSectionMenuItems({
         >
           <input
             className="sidebar-user-section-input"
-            aria-label="New section name"
-            placeholder="Section name"
+            aria-label={t("zl7.sidebarsection.newAria", "New section name")}
+            placeholder={t("zl7.sidebarsection.placeholder", "Section name")}
             value={draft}
             maxLength={MAX_SECTION_NAME_CHARS}
             autoFocus
@@ -248,7 +251,7 @@ export function SessionSectionMenuItems({
           <span className="sidebar-session-section-check" aria-hidden="true">
             +
           </span>
-          New section…
+          {t("zl7.sidebarsection.newSection", "New section\u2026")}
         </button>
       )}
     </div>

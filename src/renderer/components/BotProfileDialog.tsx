@@ -11,6 +11,7 @@ import { ConfirmDialog } from "./ConfirmDialog";
 import { formatCount } from "../utils/plural";
 import { savableBotExamples } from "./BotExamplesField";
 import type { BotExample, BotExampleDraft } from "../../shared/bot-examples";
+import { useI18n, tr } from "../i18n";
 
 export const BOT_PROFILE_UPDATED_EVENT = "cowork:bot-profile-updated";
 export const BOT_PROFILE_DELETED_EVENT = "cowork:bot-profile-deleted";
@@ -39,16 +40,24 @@ export function botDeleteConfirmation(
   savedFacts: number,
 ): { title: string; message: string; memoryLabel: string | null } {
   return {
-    title: `Delete ${name}?`,
-    message: "Existing conversations and history will be kept.",
+    title: tr("zl8.botprofile.deleteTitle", "Delete {name}?", { name }),
+    message: tr("zl8.botprofile.messageKept", "Existing conversations and history will be kept."),
     memoryLabel:
       savedFacts > 0
-        ? `Also delete what ${name} remembers (${formatCount(savedFacts, "saved fact")}). Otherwise it stays in your memory folder.`
+        ? tr(
+            "zl8.botprofile.deleteMemory",
+            "Also delete what {name} remembers ({facts}). Otherwise it stays in your memory folder.",
+            {
+              name,
+              facts: formatCount(savedFacts, tr("zl8.botprofile.savedFact", "saved fact")),
+            },
+          )
         : null,
   };
 }
 
 export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProfileDialogProps) {
+  const { t } = useI18n();
   const [role, setRole] = useState<AgentRoleData | null>(null);
   const [values, setValues] = useState<BotFormValues>({
     displayName: "",
@@ -84,7 +93,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
       try {
         const loaded = await window.electronAPI.getAgentRole(botId);
         if (cancelled) return;
-        if (!loaded) throw new Error("Bot could not be found.");
+        if (!loaded) throw new Error(tr("zl8.botprofile.notFound", "Bot could not be found."));
         setRole(loaded);
         setValues({
           displayName: loaded.displayName || "",
@@ -122,7 +131,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
       } catch (cause) {
         if (!cancelled) {
           setLoadFailed(true);
-          setError(cause instanceof Error ? cause.message : "Could not load this bot.");
+          setError(cause instanceof Error ? cause.message : t("zl8.botprofile.loadFailed", "Could not load this bot."));
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -137,11 +146,11 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
     if (!role) return;
     const displayName = normalizeBotDisplayName(values.displayName);
     if (!displayName) {
-      setError("Enter a name for this bot.");
+      setError(t("zl8.botprofile.enterName", "Enter a name for this bot."));
       return;
     }
     if (!window.electronAPI?.updateAgentRole) {
-      setError("Bot editing is unavailable in this session.");
+      setError(t("zl8.botprofile.editUnavailable", "Bot editing is unavailable in this session."));
       return;
     }
     const desktopHostError = describeDesktopHostError(values);
@@ -150,7 +159,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
       return;
     }
     if (values.providerType && !values.modelKey) {
-      setError("Choose a model, or switch back to the default model.");
+      setError(t("zl8.botprofile.chooseModel", "Choose a model, or switch back to the default model."));
       return;
     }
     setSaving(true);
@@ -176,7 +185,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
         fileAccess: values.fileAccess,
         desktopNetwork: values.desktopNetwork,
       });
-      if (!updated) throw new Error("Could not save this bot.");
+      if (!updated) throw new Error(t("zl8.botprofile.saveFailed", "Could not save this bot."));
       if (examplesLoaded && window.electronAPI.saveBotExamples) {
         await window.electronAPI.saveBotExamples(role.id, savableBotExamples(examples));
       }
@@ -184,7 +193,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
       window.dispatchEvent(new CustomEvent(BOT_PROFILE_UPDATED_EVENT, { detail: updated }));
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not save this bot.");
+      setError(cause instanceof Error ? cause.message : t("zl8.botprofile.saveFailed", "Could not save this bot."));
     } finally {
       setSaving(false);
     }
@@ -193,7 +202,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
   const requestDelete = async () => {
     if (!role || role.isSystem || saving) return;
     if (!window.electronAPI?.deleteAgentRole) {
-      setError("Bot deletion is unavailable in this session.");
+      setError(t("zl8.botprofile.deleteUnavailable", "Bot deletion is unavailable in this session."));
       return;
     }
     const name = values.displayName.trim() || "this bot";
@@ -213,18 +222,22 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
     setError(null);
     try {
       const deleted = await window.electronAPI.deleteAgentRole(role.id);
-      if (!deleted) throw new Error("Could not delete this bot.");
+      if (!deleted) throw new Error(t("zl8.botprofile.deleteFailed", "Could not delete this bot."));
       if (removeMemory) {
         const removed = await window.electronAPI.deleteBotMemory?.({ botId: role.id });
         if (removed && !removed.ok) {
-          throw new Error(`The bot was deleted, but its memory was not: ${removed.error ?? ""}`);
+          throw new Error(
+            t("zl8.botprofile.memoryDeleteFailed", "The bot was deleted, but its memory was not: {error}", {
+              error: removed.error ?? "",
+            }),
+          );
         }
       }
       await onDeleted?.(role.id);
       window.dispatchEvent(new CustomEvent(BOT_PROFILE_DELETED_EVENT, { detail: role.id }));
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not delete this bot.");
+      setError(cause instanceof Error ? cause.message : t("zl8.botprofile.deleteFailed", "Could not delete this bot."));
     } finally {
       setSaving(false);
     }
@@ -250,14 +263,14 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
   return (
     <>
       <BotFormDialog
-        title="Edit bot"
-        subtitle="Changes apply from its next run."
+        title={t("zl8.botprofile.editTitle", "Edit bot")}
+        subtitle={t("zl8.botprofile.subtitle", "Changes apply from its next run.")}
         values={values}
         onChange={setValues}
         onSubmit={() => void save()}
         onClose={onClose}
-        submitLabel="Save"
-        busyLabel="Saving…"
+        submitLabel={t("zl8.botprofile.save", "Save")}
+        busyLabel={t("zl8.botprofile.saving", "Saving…")}
         loading={loading}
         unavailable={loadFailed}
         busy={saving}
@@ -271,7 +284,7 @@ export function BotProfileDialog({ botId, onClose, onSaved, onDeleted }: BotProf
         <ConfirmDialog
           title={confirmation.title}
           message={confirmation.message}
-          confirmLabel="Delete bot"
+          confirmLabel={t("zl8.botprofile.deleteBot", "Delete bot")}
           danger
           onConfirm={() => void deleteBot()}
           onCancel={() => setDeleteRequest(null)}

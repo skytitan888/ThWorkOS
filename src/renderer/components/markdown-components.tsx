@@ -44,6 +44,7 @@ import {
 } from "../utils/code-block-runs";
 import { parseTerminalTabHref, terminalTabHref } from "../../shared/terminal-tab-links";
 import { parseSessionHref, requestOpenSession } from "../utils/session-links";
+import { useI18n } from "../i18n";
 
 type CodeBlockProps = HTMLAttributes<HTMLElement> & {
   children?: ReactNode;
@@ -240,6 +241,7 @@ function MermaidToolbar({
   onToggleSource: () => void;
   getSvg: () => SVGSVGElement | null;
 }) {
+  const { t } = useI18n();
   const [note, setNote] = useState<string | null>(null);
   const flash = (text: string) => {
     setNote(text);
@@ -253,7 +255,7 @@ function MermaidToolbar({
         </span>
       )}
       <button type="button" className="mermaid-toolbar-button" onClick={onToggleSource}>
-        {showSource ? "Diagram" : "Source"}
+        {showSource ? t("zl8.markdown.diagram", "Diagram") : t("zl8.markdown.source", "Source")}
       </button>
       <button
         type="button"
@@ -261,11 +263,11 @@ function MermaidToolbar({
         onClick={() =>
           void navigator.clipboard
             .writeText(chart)
-            .then(() => flash("Copied"))
-            .catch(() => flash("Couldn't copy"))
+            .then(() => flash(t("zl8.markdown.copied", "Copied")))
+            .catch(() => flash(t("zl8.markdown.copyFailed", "Couldn't copy")))
         }
       >
-        Copy source
+        {t("zl8.markdown.copySource", "Copy source")}
       </button>
       <button
         type="button"
@@ -282,16 +284,17 @@ function MermaidToolbar({
               link.click();
               window.setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
             })
-            .catch(() => flash("Couldn't save the image"));
+            .catch(() => flash(t("zl8.markdown.saveFailed", "Couldn't save the image")));
         }}
       >
-        Save PNG
+        {t("zl8.markdown.savePng", "Save PNG")}
       </button>
     </div>
   );
 }
 
 export function MermaidDiagram({ chart }: { chart: string }) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [svg, setSvg] = useState<string | null>(null);
@@ -328,7 +331,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Failed to render diagram");
+          setError(err instanceof Error ? err.message : t("zl8.markdown.renderFailed", "Failed to render diagram"));
         }
       });
     return () => {
@@ -343,7 +346,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     if (!svg) return;
     const sanitizedSvg = sanitizeMermaidSvg(svg);
     if (!sanitizedSvg) {
-      setError("Failed to render diagram");
+      setError(t("zl8.markdown.renderFailed2", "Failed to render diagram"));
       return;
     }
     container.appendChild(document.importNode(sanitizedSvg, true));
@@ -352,7 +355,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
   if (error) {
     return (
       <div className="mermaid-error">
-        <span>Diagram error: {error}</span>
+        <span>{t("zl8.markdown.diagramError", "Diagram error: ")}{error}</span>
         <pre className="mermaid-source">{chart}</pre>
       </div>
     );
@@ -374,7 +377,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     </div>
   ) : (
     <div className="mermaid-diagram">
-      <span className="mermaid-loading">Rendering diagram...</span>
+      <span className="mermaid-loading">{t("zl8.markdown.rendering", "Rendering diagram...")}</span>
     </div>
   );
 }
@@ -404,6 +407,7 @@ function getNodeStartOffset(node: unknown): number | null {
 }
 
 function CodeBlock({ children, className, node, ...props }: CodeBlockProps) {
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const runScope = useCodeBlockRunScope();
   const languageMatch = /(?:^|\s)language-([^\s]+)/.exec(className || "");
@@ -461,7 +465,7 @@ function CodeBlock({ children, className, node, ...props }: CodeBlockProps) {
         <button
           className={`code-block-copy ${copied ? "copied" : ""}`}
           onClick={handleCopy}
-          title={copied ? "Copied!" : "Copy code"}
+          title={copied ? t("zl8.markdown.copiedExcl", "Copied!") : t("zl8.markdown.copyCode", "Copy code")}
         >
           {copied ? (
             <svg
@@ -487,7 +491,7 @@ function CodeBlock({ children, className, node, ...props }: CodeBlockProps) {
               <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
             </svg>
           )}
-          <span>{copied ? "Copied!" : "Copy"}</span>
+          <span>{copied ? t("zl8.markdown.copiedExcl", "Copied!") : t("zl8.markdown.copy", "Copy")}</span>
         </button>
       </div>
       <Suspense
@@ -801,12 +805,13 @@ function citedSourcesInBlock(
 
 /** `[title](#terminal/<tab id>)`: a chip that opens that tab of the task's terminal panel. */
 function MarkdownTerminalLink({ tabId, children }: { tabId: string; children?: ReactNode }) {
+  const { t } = useI18n();
   const label = getTextContent(children).trim() || "terminal";
   return (
     <a
       href={terminalTabHref(tabId)}
       className="terminal-tab-link"
-      title={`Open ${label} in the terminal panel`}
+      title={t("zl8.markdown.terminalTabTitle", "Open {label} in the terminal panel", { label })}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -827,12 +832,13 @@ function MarkdownTerminalLink({ tabId, children }: { tabId: string; children?: R
 
 /** A link to an earlier session in this app (an @-mention): opens it here. */
 function MarkdownSessionLink({ taskId, children }: { taskId: string; children?: ReactNode }) {
+  const { t } = useI18n();
   const label = getTextContent(children).trim() || "session";
   return (
     <a
       href={`cowork://tasks/${taskId}`}
       className="terminal-tab-link session-link"
-      title={`Open the session “${label}”`}
+      title={t("zl8.markdown.sessionTitle", "Open the session “{label}”", { label })}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();
@@ -867,6 +873,7 @@ function MarkdownFileLink({
   onOpenViewer?: (path: string) => void;
   inlineImageLinks: boolean;
 }) {
+  const { t } = useI18n();
   const { openFileActionMenu, menu: fileActionMenu } = useFileActionMenu({
     workspacePath,
     onOpenInPanel: onOpenViewer,
@@ -906,7 +913,7 @@ function MarkdownFileLink({
         className={`clickable-file-path ${props.className || ""}`.trim()}
         onClick={handleClick}
         onContextMenu={handleContextMenu}
-        title={`${filePath}\n\nClick to open - Right-click for more options`}
+        title={`${filePath}\n\n${t("zl8.markdown.fileTip", "Click to open - Right-click for more options")}`}
       >
         <FileChipIcon filePath={filePath} />
         <InsideMarkdownLinkContext.Provider value>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Bell } from "lucide-react";
+import { useI18n } from "../../i18n";
 import {
   PERSONAL_APP_REMINDER_MESSAGE_LIMIT,
   personalAppLocalDate,
@@ -52,6 +53,7 @@ export function PersonalAppReminders({
   row: PersonalAppRow;
   api?: ReminderAPI;
 }) {
+  const { t } = useI18n();
   const [items, setItems] = useState<PersonalAppReminder[]>([]);
   const [editor, setEditor] = useState<Editor | null>(null);
   const [notice, setNotice] = useState("");
@@ -113,13 +115,13 @@ export function PersonalAppReminders({
     });
   const dueAt = editor ? reminderDueAt(editor.date, editor.time) : null;
   return (
-    <section className="pa-box pa-stack" aria-label="Record reminders">
+    <section className="pa-box pa-stack" aria-label={t("zl8.pareminders.aria", "Record reminders")}>
       <div className="pa-heading">
-        <h3>Reminders</h3>
+        <h3>{t("zl8.pareminders.title", "Reminders")}</h3>
         <div className="pa-actions">
           {api && (
             <button disabled={busy} onClick={() => start()}>
-              <Bell size={14} /> Add reminder
+              <Bell size={14} /> {t("zl8.pareminders.add", "Add reminder")}
             </button>
           )}
           {actions.map((action) => (
@@ -133,22 +135,34 @@ export function PersonalAppReminders({
       <AppError>{loadError || error}</AppError>
       {loadError && (
         <div>
-          <button onClick={() => setReload((count) => count + 1)}>Retry reminders</button>
+          <button onClick={() => setReload((count) => count + 1)}>
+            {t("zl8.pareminders.retry", "Retry reminders")}
+          </button>
         </div>
       )}
       {notice && <p role="status">{notice}</p>}
       {editor && (
         <form
           className="pa-stack"
-          aria-label={editor.revision ? "Edit reminder" : "Schedule reminder"}
+          aria-label={
+            editor.revision
+              ? t("zl8.pareminders.editAria", "Edit reminder")
+              : t("zl8.pareminders.scheduleAria", "Schedule reminder")
+          }
           onSubmit={(event) => {
             event.preventDefault();
             if (!api) return;
             const intent = editor;
             void run(async () => {
               if (dueAt === null)
-                throw new Error("Choose a date and time that exists in your local time zone.");
-              if (dueAt <= Date.now()) throw new Error("Choose a time in the future.");
+                throw new Error(
+                  t(
+                    "zl8.pareminders.invalidTime",
+                    "Choose a date and time that exists in your local time zone.",
+                  ),
+                );
+              if (dueAt <= Date.now())
+                throw new Error(t("zl8.pareminders.futureTime", "Choose a time in the future."));
               await api.saveReminder({
                 ...scope,
                 id: intent.id,
@@ -161,18 +175,24 @@ export function PersonalAppReminders({
               });
               setEditor(null);
               setReload((count) => count + 1);
-              setNotice(intent.revision ? "Reminder updated." : "Reminder scheduled.");
+              setNotice(
+                intent.revision
+                  ? t("zl8.pareminders.updated", "Reminder updated.")
+                  : t("zl8.pareminders.scheduled", "Reminder scheduled."),
+              );
             });
           }}
         >
           <p>
             {api
-              ? `CoWork will notify you once. Times are shown in ${timeZone}.`
-              : "Install this app to schedule a notification."}
+              ? t("zl8.pareminders.notifyNote", "CoWork will notify you once. Times are shown in {tz}.", {
+                  tz: timeZone,
+                })
+              : t("zl8.pareminders.installNote", "Install this app to schedule a notification.")}
           </p>
           <fieldset className="pa-form-fields" disabled={busy}>
             <label className="pa-label">
-              Date
+              {t("zl8.pareminders.date", "Date")}
               <input
                 ref={firstInput}
                 type="date"
@@ -182,7 +202,7 @@ export function PersonalAppReminders({
               />
             </label>
             <label className="pa-label">
-              Time
+              {t("zl8.pareminders.time", "Time")}
               <input
                 type="time"
                 required
@@ -192,7 +212,7 @@ export function PersonalAppReminders({
             </label>
           </fieldset>
           <label className="pa-label">
-            Reminder message
+            {t("zl8.pareminders.messageLabel", "Reminder message")}
             <textarea
               required
               disabled={busy}
@@ -202,7 +222,13 @@ export function PersonalAppReminders({
               onChange={(event) => setEditor({ ...editor, message: event.target.value })}
             />
           </label>
-          {dueAt !== null && <p>Notification time · {timeLabel(dueAt)}</p>}
+          {dueAt !== null && (
+            <p>
+              {t("zl8.pareminders.notificationTime", "Notification time · {time}", {
+                time: timeLabel(dueAt),
+              })}
+            </p>
+          )}
           <div className="pa-actions">
             {api && (
               <button
@@ -210,7 +236,9 @@ export function PersonalAppReminders({
                 className="pa-primary"
                 disabled={busy || !editor.message.trim()}
               >
-                {editor.revision ? "Save changes" : "Schedule reminder"}
+                {editor.revision
+                  ? t("zl8.pareminders.saveChanges", "Save changes")
+                  : t("zl8.pareminders.scheduleButton", "Schedule reminder")}
               </button>
             )}
             <button
@@ -221,7 +249,9 @@ export function PersonalAppReminders({
                 clearError();
               }}
             >
-              {api ? "Discard changes" : "Close preview"}
+              {api
+                ? t("zl8.pareminders.discard", "Discard changes")
+                : t("zl8.pareminders.closePreview", "Close preview")}
             </button>
           </div>
         </form>
@@ -234,10 +264,10 @@ export function PersonalAppReminders({
                 <strong>{item.message}</strong>
                 <div className="pa-status">
                   {item.status === "scheduled"
-                    ? "Scheduled"
+                    ? t("zl8.pareminders.stScheduled", "Scheduled")
                     : item.status === "delivered"
-                      ? "Delivered"
-                      : "Cancelled"}{" "}
+                      ? t("zl8.pareminders.stDelivered", "Delivered")
+                      : t("zl8.pareminders.stCancelled", "Cancelled")}{" "}
                   · {timeLabel(item.dueAt)}
                 </div>
               </div>
@@ -245,7 +275,9 @@ export function PersonalAppReminders({
                 <div className="pa-actions">
                   <button
                     disabled={busy}
-                    aria-label={`Edit reminder: ${item.message}`}
+                    aria-label={t("zl8.pareminders.editAriaItem", "Edit reminder: {message}", {
+                      message: item.message,
+                    })}
                     onClick={() => {
                       clearError();
                       setNotice("");
@@ -260,11 +292,13 @@ export function PersonalAppReminders({
                       });
                     }}
                   >
-                    Edit
+                    {t("zl8.pareminders.edit", "Edit")}
                   </button>
                   <button
                     disabled={busy}
-                    aria-label={`Cancel reminder: ${item.message}`}
+                    aria-label={t("zl8.pareminders.cancelAria", "Cancel reminder: {message}", {
+                      message: item.message,
+                    })}
                     onClick={() =>
                       void run(async () => {
                         await api.cancelReminder({
@@ -274,11 +308,11 @@ export function PersonalAppReminders({
                         });
                         if (editor?.id === item.id) setEditor(null);
                         setReload((count) => count + 1);
-                        setNotice("Reminder cancelled.");
+                        setNotice(t("zl8.pareminders.cancelled", "Reminder cancelled."));
                       })
                     }
                   >
-                    Cancel reminder
+                    {t("zl8.pareminders.cancelButton", "Cancel reminder")}
                   </button>
                 </div>
               )}

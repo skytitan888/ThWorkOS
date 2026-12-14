@@ -1,3 +1,4 @@
+import { tr, useI18n } from "../../i18n";
 import {
   personalAppCollections,
   type PersonalAppAction,
@@ -157,22 +158,29 @@ export function personalAppRevisionChanges(
 }
 
 function ChangedItems({ title, changes }: { title: string; changes: Change[] }) {
+  const { t } = useI18n();
   if (!changes.length) return null;
+  const statusLabel = (status: Change["status"]): string =>
+    status === "Added"
+      ? tr("zl8.parevisiondiff.stAdded", "Added")
+      : status === "Changed"
+        ? tr("zl8.parevisiondiff.stChanged", "Changed")
+        : tr("zl8.parevisiondiff.stRemoved", "Removed");
   return (
     <div className="pa-stack">
       <h4>{title}</h4>
       {changes.map(({ key, collection, name, status, details }) => (
         <details key={key} className="pa-action-mapping" open={changes.length === 1}>
           <summary>
-            {status} · {collection} · {name}
+            {statusLabel(status)} · {collection} · {name}
           </summary>
           <div className="pa-table-wrap">
-            <table aria-label={name + " changes"}>
+            <table aria-label={t("zl8.parevisiondiff.tableAria", "{name} changes", { name })}>
               <thead>
                 <tr>
-                  <th scope="col">Setting</th>
-                  <th scope="col">Before</th>
-                  <th scope="col">After</th>
+                  <th scope="col">{t("zl8.parevisiondiff.setting", "Setting")}</th>
+                  <th scope="col">{t("zl8.parevisiondiff.before", "Before")}</th>
+                  <th scope="col">{t("zl8.parevisiondiff.after", "After")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -199,13 +207,17 @@ export function PersonalAppRevisionDiff({
   before: PersonalAppDefinition;
   after: PersonalAppDefinition;
 }) {
+  const { t } = useI18n();
   const { views, actions } = personalAppRevisionChanges(before, after);
   if (!views.length && !actions.length) return null;
   return (
-    <section className="pa-box pa-stack pa-revision-diff" aria-label="View and action changes">
-      <h3>View and action changes</h3>
-      <ChangedItems title="Views" changes={views} />
-      <ChangedItems title="Actions" changes={actions} />
+    <section
+      className="pa-box pa-stack pa-revision-diff"
+      aria-label={t("zl8.parevisiondiff.aria", "View and action changes")}
+    >
+      <h3>{t("zl8.parevisiondiff.title", "View and action changes")}</h3>
+      <ChangedItems title={t("zl8.parevisiondiff.views", "Views")} changes={views} />
+      <ChangedItems title={t("zl8.parevisiondiff.actions", "Actions")} changes={actions} />
     </section>
   );
 }

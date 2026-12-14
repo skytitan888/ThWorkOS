@@ -5,6 +5,7 @@ import { isBrowserToolName } from "../../utils/timeline-tool-labels";
 import { StepFeed } from "./StepFeed";
 import type { TimelineIndicatorSpec } from "./timeline-indicators";
 import type { ParallelGroupProjection } from "./parallel-group-projection";
+import { tr, useI18n } from "../../i18n";
 
 type ParallelGroupLane = ParallelGroupProjection["lanes"][number];
 
@@ -24,21 +25,21 @@ function buildIndicatorForStatus(status: TimelineEventStatus): TimelineIndicator
     return {
       icon: AlertTriangle,
       tone: "error",
-      label: "Parallel group cancelled",
+      label: tr("zl8.parallelfeed.indicatorCancelled", "Parallel group cancelled"),
     };
   }
   if (status === "failed" || status === "blocked") {
     return {
       icon: AlertTriangle,
       tone: "error",
-      label: "Parallel group failed",
+      label: tr("zl8.parallelfeed.indicatorFailed", "Parallel group failed"),
     };
   }
   if (status === "completed" || status === "skipped") {
     return {
       icon: Check,
       tone: "success",
-      label: "Parallel group completed",
+      label: tr("zl8.parallelfeed.indicatorCompleted", "Parallel group completed"),
     };
   }
   if (status === "in_progress" || status === "pending") {
@@ -46,13 +47,13 @@ function buildIndicatorForStatus(status: TimelineEventStatus): TimelineIndicator
       icon: Loader2,
       tone: "active",
       spin: true,
-      label: "Parallel group running",
+      label: tr("zl8.parallelfeed.indicatorRunning", "Parallel group running"),
     };
   }
   return {
     icon: Circle,
     tone: "neutral",
-    label: "Parallel group",
+    label: tr("zl8.parallelfeed.indicator", "Parallel group"),
   };
 }
 
@@ -80,12 +81,13 @@ function isBrowserToolGroup(group: ParallelGroupProjection): boolean {
 }
 
 function ImageGenerationFramePreview() {
+  const { t } = useI18n();
   return (
     <div
       className="parallel-group-feed-image-frame"
       role="status"
       aria-live="polite"
-      aria-label="Generating image"
+      aria-label={t("zl8.parallelfeed.generating", "Generating image")}
     >
       <span className="parallel-group-feed-image-frame-core" aria-hidden="true" />
       <span className="parallel-group-feed-image-frame-sheen" aria-hidden="true" />
@@ -96,7 +98,7 @@ function ImageGenerationFramePreview() {
 function buildParallelGroupTitle(group: ParallelGroupProjection, isActive: boolean): string {
   const count = group.lanes.length;
   if (isBrowserToolGroup(group)) {
-    return isActive ? "Using the browser" : "Used the browser";
+    return isActive ? tr("zl8.parallelfeed.browserActive", "Using the browser") : tr("zl8.parallelfeed.browserPast", "Used the browser");
   }
 
   const singleLaneTitle =
@@ -124,19 +126,35 @@ function buildParallelGroupTitle(group: ParallelGroupProjection, isActive: boole
   if (toolNames.length === 1) {
     const tool = toolNames[0];
     if (tool === "web_fetch" || tool === "http_request") {
-      return `${isActive ? "Fetching" : "Fetched"} ${count} page${count === 1 ? "" : "s"}`;
+      return count === 1
+        ? isActive
+          ? tr("zl8.parallelfeed.pageActive", "Fetching 1 page")
+          : tr("zl8.parallelfeed.pagePast", "Fetched 1 page")
+        : isActive
+          ? tr("zl8.parallelfeed.pagesActive", "Fetching {count} pages", { count })
+          : tr("zl8.parallelfeed.pagesPast", "Fetched {count} pages", { count });
     }
     if (tool === "web_search") {
-      return `${isActive ? "Searching" : "Searched"} the web`;
+      return isActive ? tr("zl8.parallelfeed.searchActive", "Searching the web") : tr("zl8.parallelfeed.searchPast", "Searched the web");
     }
     if (tool === "read_file" || tool === "read_files") {
-      return `${isActive ? "Reading" : "Read"} ${count} file${count === 1 ? "" : "s"}`;
+      return count === 1
+        ? isActive
+          ? tr("zl8.parallelfeed.fileActive", "Reading 1 file")
+          : tr("zl8.parallelfeed.filePast", "Read 1 file")
+        : isActive
+          ? tr("zl8.parallelfeed.filesActive", "Reading {count} files", { count })
+          : tr("zl8.parallelfeed.filesPast", "Read {count} files", { count });
     }
   }
 
-  return isActive
-    ? `Running ${count} task${count === 1 ? "" : "s"} in parallel`
-    : `${count} parallel task${count === 1 ? "" : "s"} completed`;
+  return count === 1
+    ? isActive
+      ? tr("zl8.parallelfeed.taskActive", "Running 1 task in parallel")
+      : tr("zl8.parallelfeed.taskPast", "1 parallel task completed")
+    : isActive
+      ? tr("zl8.parallelfeed.tasksActive", "Running {count} tasks in parallel", { count })
+      : tr("zl8.parallelfeed.tasksPast", "{count} parallel tasks completed", { count });
 }
 
 export function ParallelGroupFeed({

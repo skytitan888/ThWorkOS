@@ -81,6 +81,7 @@ import {
   buildBrowserAskMessage,
 } from "./BrowserWorkbench/browser-page-send";
 import { useBrowserSettings } from "../hooks/useBrowserSettings";
+import { useI18n } from "../i18n";
 import "./artifact-viewers.css";
 
 type BrowserWorkbenchMode = "sidebar" | "fullscreen";
@@ -278,6 +279,7 @@ export function BrowserWorkbenchView({
   onApprovalRespond,
 }: BrowserWorkbenchViewProps) {
   const initialNavigationUrl = normalizeUrl(initialUrl || "");
+  const { t } = useI18n();
   const {
     settings: browserSettings,
     loaded: browserSettingsLoaded,
@@ -433,7 +435,7 @@ export function BrowserWorkbenchView({
     [controlledViewport, webviewSize],
   );
   const fullscreenLabel =
-    mode === "fullscreen" ? "Exit full screen" : "Open browser workbench in full screen";
+    mode === "fullscreen" ? t("zl5.browserworkbench.exitFullScreen", "Exit full screen") : t("zl5.browserworkbench.openFullScreen", "Open browser workbench in full screen");
   const visibleWebviewSize =
     viewportSize && viewportSize.width > 0 && viewportSize.height > 0 ? viewportSize : null;
   const liveAnnotationOverlayTarget = liveAnnotationTarget || liveAnnotationHover;
@@ -500,7 +502,7 @@ export function BrowserWorkbenchView({
     if (!initialUrl) return;
     const normalized = normalizeUrl(initialUrl);
     if (!normalized) {
-      setToolbarNotice("Only http:// and https:// URLs are supported");
+      setToolbarNotice(t("zl5.browserworkbench.onlyHttp", "Only http:// and https:// URLs are supported"));
       return;
     }
     const existing = tabs.find((tab) => tab.url === normalized || tab.initialUrl === normalized);
@@ -563,7 +565,7 @@ export function BrowserWorkbenchView({
   }, []);
 
   const handleGuardFailed = useCallback((tabId: string) => {
-    if (tabId) setToolbarNotice("Browser network guards could not be installed.");
+    if (tabId) setToolbarNotice(t("zl5.browserworkbench.guardsFailed", "Browser network guards could not be installed."));
   }, []);
 
   // Main-process tab commands: tabs opened by pages and tools, tool tab switches and closes.
@@ -791,7 +793,7 @@ export function BrowserWorkbenchView({
     (nextUrl = urlText) => {
       const normalized = normalizeUrl(nextUrl);
       if (!normalized) {
-        setToolbarNotice("Only http:// and https:// URLs are supported");
+        setToolbarNotice(t("zl5.browserworkbench.onlyHttp", "Only http:// and https:// URLs are supported"));
         return;
       }
       setToolbarNotice("");
@@ -1132,8 +1134,8 @@ export function BrowserWorkbenchView({
   const copySnapshotRef = useCallback((ref: string) => {
     void navigator.clipboard
       ?.writeText(ref)
-      .then(() => setToolbarNotice(`Copied ${ref}`))
-      .catch(() => setToolbarNotice("Copy failed"));
+      .then(() => setToolbarNotice(t("zl5.browserworkbench.copied", "Copied {ref}", { ref })))
+      .catch(() => setToolbarNotice(t("zl5.browserworkbench.copyFailed", "Copy failed")));
   }, []);
 
   const retryActiveTab = useCallback(() => {
@@ -1144,14 +1146,14 @@ export function BrowserWorkbenchView({
   const openUrlExternal = useCallback(async (url: string) => {
     const externalUrl = getExternalBrowserUrl(url);
     if (!externalUrl) {
-      setToolbarNotice("No external page");
+      setToolbarNotice(t("zl5.browserworkbench.noExternalPage", "No external page"));
       return;
     }
     try {
       await window.electronAPI.openExternal(externalUrl);
-      setToolbarNotice("Opened externally");
+      setToolbarNotice(t("zl5.browserworkbench.openedExternally", "Opened externally"));
     } catch (error) {
-      setToolbarNotice(error instanceof Error ? error.message : "Open failed");
+      setToolbarNotice(error instanceof Error ? error.message : t("zl5.browserworkbench.openFailed", "Open failed"));
     }
   }, []);
 
@@ -1162,14 +1164,14 @@ export function BrowserWorkbenchView({
       getExternalBrowserUrl(activeUrl || "") ||
       getExternalBrowserUrl(urlText);
     if (!externalUrl) {
-      setToolbarNotice("No external page");
+      setToolbarNotice(t("zl5.browserworkbench.noExternalPage", "No external page"));
       return;
     }
     try {
       await window.electronAPI.openExternal(externalUrl);
-      setToolbarNotice("Opened externally");
+      setToolbarNotice(t("zl5.browserworkbench.openedExternally", "Opened externally"));
     } catch (error) {
-      setToolbarNotice(error instanceof Error ? error.message : "Open failed");
+      setToolbarNotice(error instanceof Error ? error.message : t("zl5.browserworkbench.openFailed", "Open failed"));
     }
   }, [activeUrl, urlText]);
 
@@ -1341,11 +1343,11 @@ export function BrowserWorkbenchView({
   const captureScreenshot = useCallback(
     async (mode: "screenshot" | "annotation") => {
       if (!workspacePath) {
-        setToolbarNotice("Open a workspace to capture");
+        setToolbarNotice(t("zl5.browserworkbench.openWorkspaceToCapture", "Open a workspace to capture"));
         return;
       }
       const prefix = mode === "annotation" ? "browser-annotation-source" : "browser-screenshot";
-      setToolbarNotice(mode === "annotation" ? "Capturing..." : "Saving...");
+      setToolbarNotice(mode === "annotation" ? t("zl5.browserworkbench.capturing", "Capturing...") : t("zl5.browserworkbench.saving", "Saving..."));
       const result = await window.electronAPI.captureBrowserWorkbenchScreenshot?.({
         taskId,
         sessionId,
@@ -1356,7 +1358,7 @@ export function BrowserWorkbenchView({
       if (result?.success) {
         if (mode === "annotation") {
           if (!result.dataUrl) {
-            setToolbarNotice("Capture failed");
+            setToolbarNotice(t("zl5.browserworkbench.captureFailed", "Capture failed"));
             return;
           }
           setAnnotationDraft({
@@ -1370,10 +1372,10 @@ export function BrowserWorkbenchView({
           setAnnotationError("");
           setToolbarNotice("");
         } else {
-          setToolbarNotice("Screenshot saved");
+          setToolbarNotice(t("zl5.browserworkbench.screenshotSaved", "Screenshot saved"));
         }
       } else {
-        setToolbarNotice(result?.error || "Capture failed");
+        setToolbarNotice(result?.error || t("zl5.browserworkbench.captureFailed", "Capture failed"));
       }
     },
     [sessionId, taskId, workspacePath],
@@ -1511,7 +1513,7 @@ export function BrowserWorkbenchView({
         setLiveAnnotationHover(nextTarget);
         return nextTarget;
       } catch (error) {
-        setLiveAnnotationError(error instanceof Error ? error.message : "Inspection failed.");
+        setLiveAnnotationError(error instanceof Error ? error.message : t("zl5.browserworkbench.inspectionFailed", "Inspection failed."));
         return null;
       }
     },
@@ -1576,7 +1578,7 @@ export function BrowserWorkbenchView({
         .catch(() => null);
       setAnnotationArea(null);
       if (!result?.success || !result.area) {
-        setLiveAnnotationError("Nothing to annotate in that area.");
+        setLiveAnnotationError(t("zl5.browserworkbench.nothingToAnnotate", "Nothing to annotate in that area."));
         return;
       }
       const elements = result.area.elements || [];
@@ -1628,11 +1630,11 @@ export function BrowserWorkbenchView({
     async (sendToAgent: boolean) => {
       const body = liveAnnotationText.trim();
       if (!liveAnnotationTarget || !body) {
-        setLiveAnnotationError("Add a note for this annotation.");
+        setLiveAnnotationError(t("zl5.browserworkbench.addNote", "Add a note for this annotation."));
         return;
       }
       if (!window.electronAPI.createAnnotation) {
-        setLiveAnnotationError("Annotations are not available in this build.");
+        setLiveAnnotationError(t("zl5.browserworkbench.annotationsNotAvailable", "Annotations are not available in this build."));
         return;
       }
       setLiveAnnotationSaving(true);
@@ -1722,7 +1724,7 @@ export function BrowserWorkbenchView({
         });
         await loadBrowserAnnotations();
         cancelLiveAnnotationTarget();
-        setToolbarNotice(sendToAgent ? "Annotation sent" : "Annotation saved");
+        setToolbarNotice(sendToAgent ? t("zl5.browserworkbench.annotationSent", "Annotation sent") : t("zl5.browserworkbench.annotationSaved", "Annotation saved"));
         if (sendToAgent && onSendMessage) {
           await onSendMessage(
             `Address annotation ${created.id}: ${body}${changeList ? `\n${changeList}` : ""}`,
@@ -1732,7 +1734,7 @@ export function BrowserWorkbenchView({
           );
         }
       } catch (error) {
-        setLiveAnnotationError(error instanceof Error ? error.message : "Annotation failed.");
+        setLiveAnnotationError(error instanceof Error ? error.message : t("zl5.browserworkbench.annotationFailed", "Annotation failed."));
       } finally {
         setLiveAnnotationSaving(false);
       }
@@ -1846,15 +1848,15 @@ export function BrowserWorkbenchView({
       const question = (questionOverride || youtubeQuestion).trim();
       const currentUrl = activeUrlRef.current || activeUrl || urlText;
       if (!workspaceId) {
-        setYoutubeAskResult({ error: "Open a workspace first." });
+        setYoutubeAskResult({ error: t("zl5.browserworkbench.openWorkspaceFirst", "Open a workspace first.") });
         return;
       }
       if (!currentUrl || !getYouTubeVideoId(currentUrl)) {
-        setYoutubeAskResult({ error: "Open a YouTube video first." });
+        setYoutubeAskResult({ error: t("zl5.browserworkbench.openYouTubeFirst", "Open a YouTube video first.") });
         return;
       }
       if (!question) {
-        setYoutubeAskResult({ error: "Ask a question first." });
+        setYoutubeAskResult({ error: t("zl5.browserworkbench.askQuestionFirst", "Ask a question first.") });
         return;
       }
       setYoutubeAskBusy(true);
@@ -1866,9 +1868,9 @@ export function BrowserWorkbenchView({
           question,
           limit: 8,
         });
-        setYoutubeAskResult(result || { error: "No result returned." });
+        setYoutubeAskResult(result || { error: t("zl5.browserworkbench.noResult", "No result returned.") });
       } catch (error) {
-        setYoutubeAskResult({ error: error instanceof Error ? error.message : "Ask failed." });
+        setYoutubeAskResult({ error: error instanceof Error ? error.message : t("zl5.browserworkbench.askFailed", "Ask failed.") });
       } finally {
         setYoutubeAskBusy(false);
       }
@@ -1946,8 +1948,8 @@ export function BrowserWorkbenchView({
             type="button"
             className="browser-workbench-icon-btn"
             onClick={onClose}
-            title="Close browser workbench"
-            aria-label="Close browser workbench"
+            title={t("zl5.browserworkbench.closeWorkbench", "Close browser workbench")}
+            aria-label={t("zl5.browserworkbench.closeWorkbench", "Close browser workbench")}
           >
             <X size={17} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -1960,8 +1962,8 @@ export function BrowserWorkbenchView({
             className="browser-workbench-nav-btn"
             onClick={() => runWebviewCommand("goBack")}
             disabled={!activeTab.canGoBack}
-            title="Back"
-            aria-label="Back"
+            title={t("zl5.browserworkbench.back", "Back")}
+            aria-label={t("zl5.browserworkbench.back", "Back")}
           >
             <ArrowLeft size={16} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -1970,8 +1972,8 @@ export function BrowserWorkbenchView({
             className="browser-workbench-nav-btn"
             onClick={() => runWebviewCommand("goForward")}
             disabled={!activeTab.canGoForward}
-            title="Forward"
-            aria-label="Forward"
+            title={t("zl5.browserworkbench.forward", "Forward")}
+            aria-label={t("zl5.browserworkbench.forward", "Forward")}
           >
             <ArrowRight size={16} strokeWidth={2.2} aria-hidden="true" />
           </button>
@@ -1979,8 +1981,8 @@ export function BrowserWorkbenchView({
             type="button"
             className="browser-workbench-nav-btn"
             onClick={() => runWebviewCommand(isLoading ? "stop" : "reload")}
-            title={isLoading ? "Stop" : "Reload"}
-            aria-label={isLoading ? "Stop" : "Reload"}
+            title={isLoading ? t("zl5.browserworkbench.stop", "Stop") : t("zl5.browserworkbench.reload", "Reload")}
+            aria-label={isLoading ? t("zl5.browserworkbench.stop", "Stop") : t("zl5.browserworkbench.reload", "Reload")}
             disabled={!activeUrl}
           >
             {isLoading ? (
@@ -2000,7 +2002,7 @@ export function BrowserWorkbenchView({
           onNavigate={(url) => navigate(url)}
           onSwitchTab={activateTab}
           onUnsupported={(scheme) =>
-            setToolbarNotice(`"${scheme}:" addresses can't open in the in-app browser`)
+            setToolbarNotice(t("zl5.browserworkbench.schemeNotSupported", "{scheme} addresses can't open in the in-app browser", { scheme }))
           }
           onResetZoom={() => tabHandlesRef.current.get(activeTabId)?.setZoomLevel(0)}
           onEngineChange={(engine) => void saveBrowserSettings({ searchEngine: engine })}
@@ -2013,10 +2015,10 @@ export function BrowserWorkbenchView({
             className="browser-workbench-size-chip"
             onClick={() => {
               setControlledViewport(null);
-              setToolbarNotice("Fit to panel");
+              setToolbarNotice(t("zl5.browserworkbench.fitToPanel", "Fit to panel"));
             }}
-            title={`${controlledViewport.label || "Custom size"}: back to fit to panel`}
-            aria-label="Return to automatic page size"
+            title={t("zl5.browserworkbench.customSizeBack", "{label}: back to fit to panel", { label: controlledViewport.label || t("zl5.browserworkbench.customSize", "Custom size") })}
+            aria-label={t("zl5.browserworkbench.returnAutoSize", "Return to automatic page size")}
           >
             {controlledViewport.width}×{controlledViewport.height}
             <X size={12} strokeWidth={2.2} aria-hidden="true" />
@@ -2033,8 +2035,8 @@ export function BrowserWorkbenchView({
               type="button"
               className={`browser-workbench-nav-btn ${youtubeAskOpen ? "is-active" : ""}`}
               onClick={() => setYoutubeAskOpen((current) => !current)}
-              title="Ask about this video"
-              aria-label="Ask video"
+              title={t("zl5.browserworkbench.askAboutVideo", "Ask about this video")}
+              aria-label={t("zl5.browserworkbench.askVideo", "Ask video")}
             >
               <Search size={16} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -2045,15 +2047,15 @@ export function BrowserWorkbenchView({
             onClick={() => {
               setLiveAnnotationMode((current) => !current);
               cancelLiveAnnotationTarget();
-              setToolbarNotice(liveAnnotationMode ? "Annotation mode off" : "Annotating");
+              setToolbarNotice(liveAnnotationMode ? t("zl5.browserworkbench.annotationModeOff", "Annotation mode off") : t("zl5.browserworkbench.annotating", "Annotating"));
             }}
             disabled={!activeUrl && !liveAnnotationMode}
-            title="Comment on the page: click an element or drag an area"
-            aria-label="Annotate page element"
+            title={t("zl5.browserworkbench.annotatePageHint", "Comment on the page: click an element or drag an area")}
+            aria-label={t("zl5.browserworkbench.annotatePage", "Annotate page element")}
             aria-pressed={liveAnnotationMode}
           >
             <MessageSquarePlus size={15} strokeWidth={2} aria-hidden="true" />
-            <span>Annotate</span>
+            <span>{t("zl5.browserworkbench.annotate", "Annotate")}</span>
           </button>
           <ToolbarMenu
             nativeMenu={nativeEngine}
@@ -2061,7 +2063,7 @@ export function BrowserWorkbenchView({
             colorScheme={browserSettings.colorScheme}
             onColorScheme={(colorScheme) => {
               void saveBrowserSettings({ colorScheme }).catch(() =>
-                setToolbarNotice("Could not save browser appearance"),
+                setToolbarNotice(t("zl5.browserworkbench.couldNotSaveAppearance", "Could not save browser appearance")),
               );
             }}
             viewports={VIEWPORT_PRESETS}
@@ -2106,7 +2108,7 @@ export function BrowserWorkbenchView({
           onDismiss={() => setSignInUrl(null)}
           onDone={() => {
             setSignInUrl(null);
-            void onSendMessage?.("I've signed in. Please continue.");
+            void onSendMessage?.(t("zl5.browserworkbench.signedIn", "I've signed in. Please continue."));
           }}
         />
       )}
@@ -2131,21 +2133,21 @@ export function BrowserWorkbenchView({
             <input
               value={youtubeQuestion}
               onChange={(event) => setYoutubeQuestion(event.target.value)}
-              placeholder="Ask this video"
-              aria-label="Ask this video"
+              placeholder={t("zl5.browserworkbench.askThisVideo", "Ask this video")}
+              aria-label={t("zl5.browserworkbench.askThisVideo", "Ask this video")}
             />
             <button
               type="submit"
               className="browser-workbench-youtube-submit"
               disabled={youtubeAskBusy || !youtubeQuestion.trim()}
-              title="Ask"
-              aria-label="Ask"
+              title={t("zl5.browserworkbench.ask", "Ask")}
+              aria-label={t("zl5.browserworkbench.ask", "Ask")}
             >
               <ArrowUp size={15} strokeWidth={2.4} aria-hidden="true" />
             </button>
           </form>
           {youtubeAskBusy && (
-            <div className="browser-workbench-youtube-status">Reading transcript...</div>
+            <div className="browser-workbench-youtube-status">{t("zl5.browserworkbench.readingTranscript", "Reading transcript...")}</div>
           )}
           {youtubeAskResult?.error && (
             <div className="browser-workbench-youtube-error">{youtubeAskResult.error}</div>
@@ -2159,7 +2161,7 @@ export function BrowserWorkbenchView({
                   className="browser-workbench-youtube-secondary"
                   onClick={() => void sendYouTubeAnswerToChat()}
                 >
-                  Send to chat
+                  {t("zl5.browserworkbench.sendToChat", "Send to chat")}
                 </button>
               )}
             </div>
@@ -2328,7 +2330,7 @@ export function BrowserWorkbenchView({
                       top: `${clampNumber(target.rect.y - 12, 2, visibleWebviewSize.height - 24)}px`,
                     }}
                     title={annotation.body}
-                    aria-label={`Annotation ${index + 1}: ${annotation.body}`}
+                    aria-label={t("zl5.browserworkbench.annotationAria", "Annotation {index}: {body}", { index: index + 1, body: annotation.body })}
                   >
                     {index + 1}
                   </button>
@@ -2445,7 +2447,7 @@ export function BrowserWorkbenchView({
                     <div className="browser-live-annotation-meta">
                       <span>
                         {liveAnnotationTarget.tagName === "area"
-                          ? `Area · ${liveAnnotationTarget.elements?.length || 0} elements`
+                          ? t("zl5.browserworkbench.areaElements", "Area · {count} elements", { count: liveAnnotationTarget.elements?.length || 0 })
                           : liveAnnotationTarget.tagName || "element"}
                       </span>
                       {liveAnnotationTarget.selector && liveAnnotationTarget.tagName !== "area" && (
@@ -2464,7 +2466,7 @@ export function BrowserWorkbenchView({
                             }
                           }}
                         >
-                          Adjust
+                          {t("zl5.browserworkbench.adjust", "Adjust")}
                         </button>
                       )}
                     </div>
@@ -2505,7 +2507,7 @@ export function BrowserWorkbenchView({
                     <textarea
                       value={liveAnnotationText}
                       onChange={(event) => setLiveAnnotationText(event.target.value)}
-                      placeholder="What should CoWork OS change here?"
+                      placeholder={t("zl5.browserworkbench.whatToChange", "What should CoWork OS change here?")}
                       rows={3}
                       autoFocus
                     />
@@ -2519,7 +2521,7 @@ export function BrowserWorkbenchView({
                         onClick={cancelLiveAnnotationTarget}
                         disabled={liveAnnotationSaving}
                       >
-                        Cancel
+                        {t("zl5.browserworkbench.cancel", "Cancel")}
                       </button>
                       <button
                         type="button"
@@ -2527,7 +2529,7 @@ export function BrowserWorkbenchView({
                         onClick={() => void saveLiveBrowserAnnotation(false)}
                         disabled={liveAnnotationSaving || !liveAnnotationText.trim()}
                       >
-                        Save
+                        {t("zl5.browserworkbench.save", "Save")}
                       </button>
                       <button
                         type="button"
@@ -2536,8 +2538,8 @@ export function BrowserWorkbenchView({
                         disabled={
                           liveAnnotationSaving || !liveAnnotationText.trim() || !onSendMessage
                         }
-                        title="Send annotation to CoWork OS"
-                        aria-label="Send annotation to CoWork OS"
+                        title={t("zl5.browserworkbench.sendAnnotation", "Send annotation to CoWork OS")}
+                        aria-label={t("zl5.browserworkbench.sendAnnotation", "Send annotation to CoWork OS")}
                       >
                         <ArrowUp size={15} strokeWidth={2.4} aria-hidden="true" />
                       </button>
@@ -2548,7 +2550,7 @@ export function BrowserWorkbenchView({
             )}
           </div>
         ) : (
-          <div className="browser-workbench-empty">Preparing browser viewport...</div>
+          <div className="browser-workbench-empty">{t("zl5.browserworkbench.preparingViewport", "Preparing browser viewport...")}</div>
         )}
         {controlledViewport && activeUrl && (
           <div className="browser-workbench-viewport-badge" aria-hidden="true">
@@ -2589,14 +2591,14 @@ export function BrowserWorkbenchView({
           className="browser-annotation-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label="Annotate browser screenshot"
+          aria-label={t("zl5.browserworkbench.annotateScreenshot", "Annotate browser screenshot")}
         >
           <div className="browser-annotation-panel">
             <div className="browser-annotation-header">
               <div>
-                <div className="browser-annotation-title">Annotate screenshot</div>
+                <div className="browser-annotation-title">{t("zl5.browserworkbench.annotateScreenshotTitle", "Annotate screenshot")}</div>
                 <div className="browser-annotation-subtitle">
-                  Draw over the capture, then save it or send it to the task.
+                  {t("zl5.browserworkbench.annotateScreenshotHint", "Draw over the capture, then save it or send it to the task.")}
                 </div>
               </div>
               <button
@@ -2607,7 +2609,7 @@ export function BrowserWorkbenchView({
                   setAnnotationError("");
                   setAnnotationMessage("");
                 }}
-                aria-label="Close annotation"
+                aria-label={t("zl5.browserworkbench.closeAnnotation", "Close annotation")}
               >
                 ×
               </button>
@@ -2617,7 +2619,7 @@ export function BrowserWorkbenchView({
                 <img
                   ref={annotationImageRef}
                   src={annotationDraft.dataUrl}
-                  alt="Browser screenshot to annotate"
+                  alt={t("zl5.browserworkbench.browserScreenshot", "Browser screenshot to annotate")}
                   onLoad={resizeAnnotationCanvas}
                 />
                 <canvas
@@ -2630,7 +2632,7 @@ export function BrowserWorkbenchView({
                   onPointerLeave={() => {
                     annotationDrawingRef.current = false;
                   }}
-                  aria-label="Draw annotation"
+                  aria-label={t("zl5.browserworkbench.drawAnnotation", "Draw annotation")}
                 />
               </div>
             </div>
@@ -2638,7 +2640,7 @@ export function BrowserWorkbenchView({
               <textarea
                 value={annotationMessage}
                 onChange={(event) => setAnnotationMessage(event.target.value)}
-                placeholder="What should the agent notice or change?"
+                placeholder={t("zl5.browserworkbench.agentNotice", "What should the agent notice or change?")}
                 rows={2}
               />
               {annotationError && <div className="browser-annotation-error">{annotationError}</div>}
@@ -2649,7 +2651,7 @@ export function BrowserWorkbenchView({
                   onClick={clearAnnotationCanvas}
                   disabled={annotationSaving}
                 >
-                  Clear
+                  {t("zl5.browserworkbench.clear", "Clear")}
                 </button>
                 <button
                   type="button"
@@ -2657,7 +2659,7 @@ export function BrowserWorkbenchView({
                   onClick={() => void saveAnnotation(false)}
                   disabled={annotationSaving}
                 >
-                  Save
+                  {t("zl5.browserworkbench.save", "Save")}
                 </button>
                 <button
                   type="button"
@@ -2665,7 +2667,7 @@ export function BrowserWorkbenchView({
                   onClick={() => void saveAnnotation(true)}
                   disabled={annotationSaving || !onSendMessage}
                 >
-                  {annotationSaving ? "Sending..." : "Send to agent"}
+                  {annotationSaving ? t("zl5.browserworkbench.sending", "Sending...") : t("zl5.browserworkbench.sendToAgent", "Send to agent")}
                 </button>
               </div>
             </div>

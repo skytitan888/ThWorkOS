@@ -1,3 +1,5 @@
+import { classifyRunOutcome } from "../../shared/run-outcome";
+import { describeOutcomeFollowUp } from "../../shared/run-outcome-presentation";
 import { ModalDialog } from "./ModalDialog";
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from "react";
 import { InteractionModePicker } from "./MainContent/InteractionModePicker";
@@ -239,11 +241,17 @@ function reconcileRemoteDeviceNamesFromSettings(
 }
 
 function isTaskAttention(task: Task): boolean {
+  const outcome = classifyRunOutcome(task);
+  if (outcome.exitCode !== null) return outcome.nextAction !== "none";
+  if (
+    outcome.kind === "waiting" &&
+    (task.terminalStatus === "awaiting_verification" || task.outcomeReason === "cancelling")
+  )
+    return false;
   return (
     task.status === "blocked" ||
     task.terminalStatus === "needs_user_action" ||
-    task.terminalStatus === "awaiting_approval" ||
-    task.terminalStatus === "awaiting_verification"
+    task.terminalStatus === "awaiting_approval"
   );
 }
 
@@ -270,30 +278,42 @@ function upsertManagedRemoteDevice(
   });
 }
 
-function getTaskBadge(task: Task) {
-  if (task.status === "completed") {
-    return { className: "done", label: tr("devices.badge.completed", "Completed"), icon: <CheckCircle2 size={12} /> };
-  }
-  if (task.status === "failed" || task.status === "cancelled") {
-    return {
-      className: "failed",
-      label:
-        task.status === "failed" ? tr("devices.badge.failed", "Failed") : tr("devices.badge.cancelled", "Cancelled"),
-      icon: <XCircle size={12} />,
-    };
-  }
-  if (isTaskAttention(task)) {
-    return {
-      className: "attention",
-      label:
-        task.terminalStatus === "awaiting_approval"
-          ? tr("devices.badge.approvalNeeded", "Approval needed")
-          : task.terminalStatus === "awaiting_verification"
-            ? tr("devices.badge.verifying", "Verifying")
-            : tr("devices.badge.needsInput", "Needs input"),
+ export function getTaskBadge(task: Task) {
+   const outcome = classifyRunOutcome(task);
+   const label = outcome.label;
+   if (outcome.successful)
+     return { className: "done", label: tr("devices.badge.completed", "Completed"), icon: <CheckCircle2 size={12} /> };
+   if (
+     outcome.kind === "failed" ||
+     outcome.kind === "verification_failed" ||
+     outcome.kind === "cancelled"
+   )
+     return {
+       className: "failed",
+       label:
+         task.status === "failed"
+           ? tr("devices.badge.failed", "Failed")
+           : tr("devices.badge.cancelled", "Cancelled"),
+       icon: <XCircle size={12} />,
+     };
+   if (outcome.exitCode !== null || isTaskAttention(task))
+     return {
+       className: "attention",
+       label:
+         outcome.exitCode !== null
+           ? label
+           : task.terminalStatus === "awaiting_approval"
+             ? tr("devices.badge.approvalNeeded", "Approval needed")
+             : task.terminalStatus === "awaiting_verification"
+               ? tr("devices.badge.verifying", "Verifying")
+               : tr("devices.badge.needsInput", "Needs input"),
       icon: <AlertCircle size={12} />,
     };
-  }
+  if (
+    outcome.kind === "waiting" &&
+    (task.terminalStatus === "awaiting_verification" || task.outcomeReason === "cancelling")
+  )
+    return { className: "running", label, icon: <Clock3 size={12} /> };
   if (task.status === "paused" || isAwaitingSessionStatus(task.status)) {
     return { className: "paused", label: tr("devices.badge.paused", "Paused"), icon: <PauseCircle size={12} /> };
   }
@@ -309,14 +329,18 @@ function getTaskBadge(task: Task) {
       icon: <Clock3 size={12} />,
     };
   }
-  if (isActiveSessionStatus(task.status) || task.status === "interrupted") {
-    return { className: "running", label: tr("devices.badge.running", "Running"), icon: <Circle size={12} className="dp-pulse" /> };
+  if (isActiveSessionStatus(task.status)) {
+    return {
+      className: "running",
+      label: "Running",
+      icon: <Circle size={12} className="dp-pulse" />,
+    };
   }
   return { className: "pending", label: task.status, icon: <Clock3 size={12} /> };
 }
 
 function isTerminalDeviceTask(task: Task): boolean {
-  return task.status === "completed" || task.status === "failed" || task.status === "cancelled";
+  return classifyRunOutcome(task).exitCode !== null;
 }
 
 const TASK_DOMAIN_ORDER: TaskDomain[] = [
@@ -1437,11 +1461,8 @@ export function DevicesPanel({
                       </span>
                       {isTaskAttention(task) ? (
                         <span className="dp-task-inline-alert">
-                          {task.terminalStatus === "awaiting_approval"
-                            ? t("devices.tasks.approvalBlocked", "Approval blocked")
-                            : task.terminalStatus === "awaiting_verification"
-                              ? t("devices.tasks.verifying", "Verifying before completion")
-                              : t("devices.tasks.waitingInput", "Waiting for input")}
+                           {describeOutcomeFollowUp(task, classifyRunOutcome(task)) ||
+                            t("devices.tasks.waitingInput", "Waiting for input")}
                         </span>
                       ) : null}
                     </div>

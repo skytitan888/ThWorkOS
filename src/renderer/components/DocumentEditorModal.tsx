@@ -1,3 +1,6 @@
+import { classifyRunOutcome } from "../../shared/run-outcome";
+import { describeOutcomeFollowUp } from "../../shared/run-outcome-presentation";
+import { getEffectiveTaskEventType } from "../utils/task-event-compat";
 import { ModalDialog } from "./ModalDialog";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -28,30 +31,32 @@ type TaskFeedItem = {
 };
 
 function summarizeTaskEvent(event: TaskEvent): TaskFeedItem | null {
-  if (event.type === "log") {
+  const type = getEffectiveTaskEventType(event);
+  if (type === "log") {
     const msg = String((event.payload as Any)?.message || "").trim();
     if (!msg) return null;
     return { text: msg, kind: "log" };
   }
-  if (event.type === "tool_call") {
+  if (type === "tool_call") {
     const tool = String((event.payload as Any)?.tool || "unknown");
     return { text: tr("views.docedit.usingTool", "Using {tool}", { tool }), kind: "tool" };
   }
-  if (event.type === "file_created" || event.type === "artifact_created") {
+  if (type === "file_created" || type === "artifact_created") {
     const path = String((event.payload as Any)?.path || "");
     const name = path.split("/").pop() || path;
     return { text: tr("views.docedit.created", "Created {name}", { name }), kind: "output" };
   }
-  if (event.type === "task_status") {
-    const status = String((event.payload as Any)?.status || "");
+  if (type === "task_status" || type === "task_completed") {
+    const status = type === "task_completed" ? "completed" : String(event.payload?.status || "");
     if (!status) return null;
-    const label: Record<string, string> = {
-      running: tr("views.docedit.statusRunning", "Task started"),
-      completed: tr("views.docedit.statusCompleted", "Edit applied successfully"),
-      failed: tr("views.docedit.statusFailed", "Edit failed"),
-      cancelled: tr("views.docedit.statusCancelled", "Task cancelled"),
+    const snapshot = { ...event.payload, status };
+    const outcome = classifyRunOutcome(snapshot);
+    return {
+       text: outcome.successful
+         ? tr("views.docedit.statusCompleted", "Edit applied successfully")
+         : [outcome.label, describeOutcomeFollowUp(snapshot, outcome)].filter(Boolean).join(" · "),
+      kind: "status",
     };
-    return { text: label[status] ?? tr("views.docedit.statusLabel", "Status: {status}", { status }), kind: "status" };
   }
   return null;
 }
@@ -117,19 +122,8 @@ export function DocumentEditorModal({
 
   useEffect(() => {
     if (!activeTask?.id || !window.electronAPI?.onTaskEvent) return;
-    const unsubscribe = window.electronAPI.onTaskEvent(async (event: TaskEvent) => {
-      if (event.taskId !== activeTask.id) return;
-      setTaskEvents((prev) => [...prev, event]);
-      if (
-        event.type === "task_status" &&
-        ["completed", "failed", "cancelled"].includes(String((event.payload as Any)?.status || ""))
-      ) {
-        const latestTask = await window.electronAPI.getTask(activeTask.id);
-        setActiveTask(latestTask as Task);
-        if ((latestTask as Task)?.status === "completed") {
-          await loadSession(session?.currentPath || filePath);
-        }
-      }
+    const unsubscribe = window.electronAPI.onTaskEvent((event: TaskEvent) => {
+      if (event.taskId === activeTask.id) setTaskEvents((prev) => [...prev, event]);
     });
     return unsubscribe;
   }, [activeTask?.id, filePath, session?.currentPath]);
@@ -149,22 +143,27 @@ export function DocumentEditorModal({
 
     const watchPath = taskWatchPathRef.current || session?.currentPath || filePath;
     let settled = false;
+    let reading = false;
 
     const pollTask = async () => {
-      if (settled) return;
+      if (settled || reading) return;
+      reading = true;
       try {
         const latestTask = (await window.electronAPI.getTask(activeTask.id)) as Task | null;
-        if (!latestTask) return;
+        if (settled || !latestTask) return;
         setActiveTask(latestTask);
-        if (["completed", "failed", "cancelled"].includes(latestTask.status)) {
+        const outcome = classifyRunOutcome(latestTask);
+        if (outcome.exitCode !== null) {
           settled = true;
           stopWatching();
-          if (latestTask.status === "completed") {
+          if (outcome.successful || outcome.kind === "partial") {
             await loadSession(watchPath);
           }
         }
       } catch {
-        // Keep polling; task status may not be visible yet.
+        // Keep polling while the task is being created.
+      } finally {
+        reading = false;
       }
     };
 
@@ -174,6 +173,7 @@ export function DocumentEditorModal({
     }, 500);
 
     return () => {
+      settled = true;
       stopWatching();
     };
   }, [activeTask?.id, filePath, session?.currentPath]);
@@ -192,6 +192,7 @@ export function DocumentEditorModal({
     if (el) el.scrollTop = el.scrollHeight;
   }, [taskFeed]);
 
+  const outcome = activeTask && classifyRunOutcome(activeTask);
   const canSubmit =
     session !== null &&
     selection !== null &&
@@ -403,18 +404,20 @@ export function DocumentEditorModal({
                   <div className="document-editor-task-header">
                     <span className="document-editor-task-name">{activeTask.title}</span>
                     <span
-                      className={`document-editor-task-badge document-editor-task-badge--${activeTask.status}`}
+                      className={`document-editor-task-badge document-editor-task-badge--${outcome?.successful ? "completed" : outcome?.exitCode === null ? "executing" : "paused"}`}
                     >
                       {(activeTask.status === "executing" || activeTask.status === "planning") && (
                         <span className="document-editor-spinner" />
                       )}
-                      {activeTask.status}
+                      {outcome?.label}
                     </span>
                   </div>
                   <div className="document-editor-task-feed" ref={taskFeedRef}>
                     {taskFeed.length === 0 ? (
                       <div className="document-editor-task-item document-editor-task-item--status">
-                        {t("views.docedit.waiting", "Waiting for updates…")}
+                         {outcome && outcome.exitCode !== null
+                           ? describeOutcomeFollowUp(activeTask, outcome) || outcome.label
+                           : t("views.docedit.waiting", "Waiting for updates…")}
                       </div>
                     ) : (
                       taskFeed.map((item, index) => (

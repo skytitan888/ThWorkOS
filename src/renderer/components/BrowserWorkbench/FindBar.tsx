@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { CaseSensitive, ChevronDown, ChevronUp, X } from "lucide-react";
+import { useI18n } from "../../i18n";
 import type { BrowserFindResult } from "./BrowserTabView";
 
 export type FindBarHandle = { focus: () => void; findNext: (forward: boolean) => void };
@@ -19,6 +20,7 @@ export const FindBar = forwardRef<FindBarHandle, FindBarProps>(function FindBar(
 ) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [text, setText] = useState("");
+  const { t } = useI18n();
   const [matchCase, setMatchCase] = useState(false);
 
   /** `followUp` moves to the next/previous match; otherwise a new search starts. */
@@ -47,8 +49,8 @@ export const FindBar = forwardRef<FindBarHandle, FindBarProps>(function FindBar(
       <input
         ref={inputRef}
         value={text}
-        placeholder="Find in page"
-        aria-label="Find in page"
+        placeholder={t("zl7.findbar.inPage", "Find in page")}
+        aria-label={t("zl7.findbar.inPage", "Find in page")}
         onChange={(event) => {
           const nextText = event.target.value;
           setText(nextText);
@@ -71,7 +73,7 @@ export const FindBar = forwardRef<FindBarHandle, FindBarProps>(function FindBar(
       <button
         type="button"
         className={matchCase ? "is-active" : ""}
-        title="Match case"
+        title={t("zl7.findbar.matchCase", "Match case")}
         aria-pressed={matchCase}
         onClick={() => {
           setMatchCase((current) => !current);
@@ -80,13 +82,13 @@ export const FindBar = forwardRef<FindBarHandle, FindBarProps>(function FindBar(
       >
         <CaseSensitive size={14} aria-hidden="true" />
       </button>
-      <button type="button" title="Previous match" onClick={() => find(false, true)}>
+      <button type="button" title={t("zl7.findbar.prevMatch", "Previous match")} onClick={() => find(false, true)}>
         <ChevronUp size={14} aria-hidden="true" />
       </button>
-      <button type="button" title="Next match" onClick={() => find(true, true)}>
+      <button type="button" title={t("zl7.findbar.nextMatch", "Next match")} onClick={() => find(true, true)}>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
-      <button type="button" title="Close find bar" onClick={onClose}>
+      <button type="button" title={t("zl7.findbar.close", "Close find bar")} onClick={onClose}>
         <X size={14} aria-hidden="true" />
       </button>
     </div>

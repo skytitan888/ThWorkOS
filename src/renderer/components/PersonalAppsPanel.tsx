@@ -46,7 +46,7 @@ import { PersonalAppRecords } from "./personal-apps/PersonalAppRecords";
 import { PersonalAppMigration } from "./personal-apps/PersonalAppMigration";
 import { PersonalAppRevisionDiff } from "./personal-apps/PersonalAppRevisionDiff";
 import "./personal-apps/personal-apps.css";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 const starters = [
   { definition: returnsTrackerDefinition, Icon: Receipt },
@@ -163,17 +163,17 @@ function AppHistory({
   return (
     <section className="pa-box pa-stack">
       <div className="pa-heading">
-        <h3>Version history</h3>
+        <h3>{tr("zl9.pa.versionHistory", "Version history")}</h3>
         <button onClick={onClose} disabled={busy}>
-          Close
+          {tr("zl9.pa.close", "Close")}
         </button>
       </div>
       <AppError>{loadError || error}</AppError>
       {versions ? (
         <label className="pa-label">
-          Version
+          {tr("zl9.pa.versionLabel", "Version")}
           <select
-            aria-label="Version"
+            aria-label={tr("zl9.pa.versionLabel", "Version")}
             value={selected}
             disabled={busy}
             onChange={(event) => {
@@ -185,14 +185,14 @@ function AppHistory({
           >
             {versions.map((item) => (
               <option key={item.revision} value={item.revision}>
-                Version {item.revision}
-                {item.revision === app.revision && " · Current"}
+                {tr("zl9.pa.versionN", "Version {n}", { n: item.revision })}
+                {item.revision === app.revision && tr("zl9.pa.currentMarker", " · Current")}
               </option>
             ))}
           </select>
         </label>
       ) : (
-        !loadError && <p>Loading versions…</p>
+        !loadError && <p>{tr("zl9.pa.loadingVersions", "Loading versions…")}</p>
       )}
       {version && <DefinitionPreview definition={version.definition} />}
       {version && selected !== app.revision && (
@@ -203,12 +203,12 @@ function AppHistory({
         <div className="pa-actions">
           {reviewRequired && (
             <button disabled={busy} onClick={() => void reviewRestore()}>
-              {migration ? "Refresh migration preview" : "Review record changes"}
+              {migration ? tr("zl9.pa.refreshMigration", "Refresh migration preview") : tr("zl9.pa.reviewRecordChanges", "Review record changes")}
             </button>
           )}
           {migration?.recoveryAvailable && (
             <button disabled={busy} onClick={() => void reviewRestore(!skipRecovery)}>
-              {skipRecovery ? "Review with original values" : "Review schema only"}
+              {skipRecovery ? tr("zl9.pa.reviewOriginalValues", "Review with original values") : tr("zl9.pa.reviewSchemaOnly", "Review schema only")}
             </button>
           )}
           {(!reviewRequired || migration) && (
@@ -226,10 +226,10 @@ function AppHistory({
             >
               <History size={15} />
               {busy
-                ? "Restoring…"
+                ? tr("zl9.pa.restoring", "Restoring…")
                 : skipRecovery && migration?.recoveryAvailable
-                  ? "Restore schema only"
-                  : "Restore this version"}
+                  ? tr("zl9.pa.restoreSchemaOnly", "Restore schema only")
+                  : tr("zl9.pa.restoreVersion", "Restore this version")}
             </button>
           )}
         </div>
@@ -334,7 +334,7 @@ function AppWorkspace({
 
   async function importFile(file: File, appId?: string) {
     if (file.size > PERSONAL_APP_TEMPLATE_MAX_BYTES)
-      throw new Error("Choose an app template smaller than 512 KB.");
+      throw new Error(t("zl9.pa.templateTooLarge", "Choose an app template smaller than 512 KB."));
     const definition = parsePersonalAppDefinition(JSON.parse(await file.text()));
     navigate({ kind: "author", template: definition, appId });
   }
@@ -342,10 +342,10 @@ function AppWorkspace({
   return (
     <main className="personal-apps">
       <div className="pa-container">
-        <nav className="pa-bar" aria-label="Personal apps navigation">
+        <nav className="pa-bar" aria-label={t("zl9.pa.navLabel", "Personal apps navigation")}>
           <div className="pa-actions">
             {page.kind !== "library" && (
-              <button className="pa-back" onClick={back} aria-label="Back to personal apps">
+              <button className="pa-back" onClick={back} aria-label={t("zl9.pa.backLabel", "Back to personal apps")}>
                 <ArrowLeft size={17} />
               </button>
             )}
@@ -353,7 +353,7 @@ function AppWorkspace({
             <span>{t("personalapps.title", "Personal apps")}</span>
           </div>
           {onPickWorkspace ? (
-            <button className="pa-folder" onClick={onPickWorkspace} title="Choose workspace">
+            <button className="pa-folder" onClick={onPickWorkspace} title={t("zl9.pa.chooseWorkspace", "Choose workspace")}>
               <FolderOpen size={15} />
               {workspace.name}
             </button>
@@ -365,7 +365,7 @@ function AppWorkspace({
           )}
         </nav>
         <AppError>{error || loadError}</AppError>
-        {!!loadError && <button onClick={() => setRefresh((n) => n + 1)}>Retry</button>}
+        {!!loadError && <button onClick={() => setRefresh((n) => n + 1)}>{t("zl9.pa.retry", "Retry")}</button>}
         {announcement && (
           <p className="pa-status" role="status">
             {announcement}
@@ -393,7 +393,7 @@ function AppWorkspace({
               type="file"
               ref={fileInput}
               hidden
-              aria-label="Choose template file"
+              aria-label={t("zl9.pa.chooseTemplateFile", "Choose template file")}
               accept=".json,application/json"
               onChange={(event) => {
                 const file = event.target.files?.[0];
@@ -409,7 +409,7 @@ function AppWorkspace({
                 </button>
               </div>
               {!loaded ? (
-                !loadError && <p role="status">Loading apps…</p>
+                !loadError && <p role="status">{t("zl9.pa.loadingApps", "Loading apps…")}</p>
               ) : apps.length === 0 ? (
                 <div className="pa-empty">
                   <div className="pa-symbol">
@@ -436,7 +436,7 @@ function AppWorkspace({
                             <button
                               className="pa-icon"
                               disabled={busy}
-                              aria-label={(item.pinned ? "Unpin " : "Pin ") + item.definition.name}
+                              aria-label={item.pinned ? t("zl9.pa.unpinName", "Unpin {name}", { name: item.definition.name }) : t("zl9.pa.pinName", "Pin {name}", { name: item.definition.name })}
                               aria-pressed={item.pinned}
                               onClick={() => void pin(item)}
                             >
@@ -461,7 +461,7 @@ function AppWorkspace({
                                 })
                               }
                             >
-                              Restore app
+                              {t("zl9.pa.restoreApp", "Restore app")}
                             </button>
                           </>
                         ) : (
@@ -506,7 +506,7 @@ function AppWorkspace({
           </div>
         ) : page.kind === "author" ? (
           page.appId && !app ? (
-            <p>This app is unavailable. Reopen it from My apps to try again.</p>
+            <p>{t("zl9.pa.appUnavailableRetry", "This app is unavailable. Reopen it from My apps to try again.")}</p>
           ) : (
             <AppAuthor
               key={page.appId ?? page.template?.name ?? "new"}
@@ -520,28 +520,28 @@ function AppWorkspace({
             />
           )
         ) : !loaded ? (
-          !loadError && <p>Loading app…</p>
+          !loadError && <p>{t("zl9.pa.loadingApp", "Loading app…")}</p>
         ) : !app ? (
           <div className="pa-empty">
-            <h3>App unavailable in this workspace</h3>
-            <button onClick={back}>View my apps</button>
+            <h3>{t("zl9.pa.appUnavailable", "App unavailable in this workspace")}</h3>
+            <button onClick={back}>{t("zl9.pa.viewMyApps", "View my apps")}</button>
           </div>
         ) : (
           <div className="pa-page">
             <header className="pa-hero pa-stack">
               <div className="pa-heading">
                 <h2>{app.definition.name}</h2>
-                <span className="pa-version">Version {app.revision}</span>
+                <span className="pa-version">{t("zl9.pa.versionN", "Version {n}", { n: app.revision })}</span>
               </div>
               {app.definition.description && <p>{app.definition.description}</p>}
               <div className="pa-actions">
                 <button disabled={busy} onClick={() => void pin(app)}>
                   {app.pinned ? <PinOff size={14} /> : <Pin size={14} />}
-                  {app.pinned ? "Unpin" : "Pin to sidebar"}
+                  {app.pinned ? t("zl9.pa.unpin", "Unpin") : t("zl9.pa.pinSidebar", "Pin to sidebar")}
                 </button>
                 <button onClick={() => navigate({ kind: "author", appId: app.id })}>
                   <Pencil size={14} />
-                  Change app
+                  {t("zl9.pa.changeApp", "Change app")}
                 </button>
                 <button
                   disabled={busy}
@@ -556,23 +556,23 @@ function AppWorkspace({
                   }
                 >
                   <Download size={14} />
-                  Export template
+                  {t("zl9.pa.exportTemplate", "Export template")}
                 </button>
                 <button onClick={() => setManageOpen(!manageOpen)} aria-expanded={manageOpen}>
-                  Manage app
+                <button onClick={() => setManageOpen(!manageOpen)} aria-expanded={manageOpen}>{t("zl9.pa.manageApp", "Manage app")}</button>
                 </button>
               </div>
               {manageOpen && (
-                <div className="pa-actions pa-manage" aria-label="App management">
+                <div className="pa-actions pa-manage" aria-label={t("zl9.pa.appManagement", "App management")}>
                   <button disabled={busy} onClick={() => updateFileInput.current?.click()}>
                     <Upload size={15} />
-                    Update from template
+                    {t("zl9.pa.updateFromTemplate", "Update from template")}
                   </button>
                   <input
                     type="file"
                     ref={updateFileInput}
                     hidden
-                    aria-label="Choose template update file"
+                    aria-label={t("zl9.pa.chooseUpdateFile", "Choose template update file")}
                     accept=".json,application/json"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
@@ -588,7 +588,7 @@ function AppWorkspace({
                     aria-expanded={historyOpen}
                   >
                     <History size={14} />
-                    History
+                    {t("zl9.pa.history", "History")}
                   </button>
                   <button
                     disabled={busy}
@@ -599,15 +599,15 @@ function AppWorkspace({
                           appId: app.id,
                         });
                         downloadJson(data, app.definition.name, ".records.json");
-                        setAnnouncement("App and records exported.");
+                        setAnnouncement(t("zl9.pa.exportedWithRecords", "App and records exported."));
                       })
                     }
                   >
                     <Download size={14} />
-                    Export with records
+                    {t("zl9.pa.exportWithRecords", "Export with records")}
                   </button>
                   <button disabled={busy} onClick={() => setArchiveTarget(app)}>
-                    Archive app
+                    {t("zl9.pa.archiveApp", "Archive app")}
                   </button>
                 </div>
               )}
@@ -636,26 +636,26 @@ function AppWorkspace({
         )}
         {exportPreview && (
           <ConfirmDialog
-            title="Export app template"
-            message="This file contains the fields, views, and draft text shown below. Recipients start with empty records."
-            confirmLabel="Download template"
+            title={t("zl9.pa.exportDialogTitle", "Export app template")}
+            message={t("zl9.pa.exportDialogMsg", "This file contains the fields, views, and draft text shown below. Recipients start with empty records.")}
+            confirmLabel={t("zl9.pa.downloadTemplate", "Download template")}
             onCancel={() => setExportPreview(null)}
             onConfirm={() => {
               downloadJson(exportPreview, exportPreview.name, ".cowork-app.json");
               setExportPreview(null);
-              setAnnouncement("Template exported without records.");
+              setAnnouncement(t("zl9.pa.templateExported", "Template exported without records."));
             }}
           >
-            <pre className="pa-export-json" tabIndex={0} aria-label="Template contents">
+            <pre className="pa-export-json" tabIndex={0} aria-label={t("zl9.pa.templateContents", "Template contents")}>
               {JSON.stringify(exportPreview, null, 2)}
             </pre>
           </ConfirmDialog>
         )}
         {archiveTarget && (
           <ConfirmDialog
-            title={"Archive " + archiveTarget.definition.name + "?"}
-            message="Your records stay in this workspace. Restore the app from Archived apps."
-            confirmLabel="Archive app"
+            title={t("zl9.pa.archiveTitle", "Archive {name}?", { name: archiveTarget.definition.name })}
+            message={t("zl9.pa.archiveMsg", "Your records stay in this workspace. Restore the app from Archived apps.")}
+            confirmLabel={t("zl9.pa.archiveApp", "Archive app")}
             onCancel={() => setArchiveTarget(null)}
             onConfirm={() => {
               const target = archiveTarget;
@@ -684,10 +684,10 @@ export function PersonalAppsPanel(props: PersonalAppsPanelProps) {
       <main className="personal-apps">
         <div className="pa-container pa-empty">
           <FolderOpen size={28} />
-          <h2>Select a workspace</h2>
-          <p>Personal apps and their records belong to a workspace.</p>
+          <h2>{tr("zl9.pa.selectWorkspace", "Select a workspace")}</h2>
+          <p>{tr("zl9.pa.workspaceBelongs", "Personal apps and their records belong to a workspace.")}</p>
           {props.onPickWorkspace && (
-            <button onClick={props.onPickWorkspace}>Choose workspace</button>
+            <button onClick={props.onPickWorkspace}>{tr("zl9.pa.chooseWorkspace", "Choose workspace")}</button>
           )}
         </div>
       </main>
@@ -697,8 +697,8 @@ export function PersonalAppsPanel(props: PersonalAppsPanelProps) {
     return (
       <main className="personal-apps">
         <div className="pa-container pa-empty">
-          <h2>Personal apps</h2>
-          <p>Open the desktop app to use personal apps.</p>
+          <h2>{tr("personalapps.title", "Personal apps")}</h2>
+          <p>{tr("zl9.pa.desktopOnly", "Open the desktop app to use personal apps.")}</p>
         </div>
       </main>
     );

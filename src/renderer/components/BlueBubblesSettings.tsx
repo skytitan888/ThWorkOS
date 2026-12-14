@@ -187,7 +187,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
   const handleRemoveChannel = async () => {
     if (!channel) return;
 
-    if (!confirm("Are you sure you want to remove the BlueBubbles channel?")) {
+    if (!confirm(t("zl9.bb.removeConfirm", "Are you sure you want to remove the BlueBubbles channel?"))) {
       return;
     }
 
@@ -305,7 +305,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             <input
               type="text"
               className="settings-input"
-              placeholder="iMessage via BlueBubbles"
+              placeholder={t("zl9.bb.phChannelName", "iMessage via BlueBubbles")}
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />
@@ -328,7 +328,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             <input
               type="password"
               className="settings-input"
-              placeholder="Your BlueBubbles server password"
+              placeholder={t("zl9.bb.phPassword", "Your BlueBubbles server password")}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -352,7 +352,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             <input
               type="password"
               className="settings-input"
-              placeholder="Defaults to server password"
+              placeholder={t("zl9.bb.phWebhookSecret", "Defaults to server password")}
               value={webhookSecret}
               onChange={(e) => setWebhookSecret(e.target.value)}
             />
@@ -384,8 +384,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
               </label>
             </div>
             <p className="settings-hint">
-              When enabled, messages are ingested into the local log but only commands (messages
-              starting with "/") are processed.
+              {t('zl9.bb.ambientHint', 'When enabled, messages are ingested into the local log but only commands (messages starting with "/") are processed.')}
             </p>
           </div>
 
@@ -402,8 +401,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
               </label>
             </div>
             <p className="settings-hint">
-              Ingest messages sent by your iMessage account into the log (as outgoing_user) for
-              better follow-up extraction.
+              {t("zl9.bb.captureSelfHint", "Ingest messages sent by your iMessage account into the log (as outgoing_user) for better follow-up extraction.")}
             </p>
           </div>
 
@@ -420,8 +418,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
               </label>
             </div>
             <p className="settings-hint">
-              Do not send "pairing required" or "unauthorized" replies (useful for ambient
-              ingestion).
+              {t('zl9.bb.silentHint', 'Do not send "pairing required" or "unauthorized" replies (useful for ambient ingestion).')}
             </p>
           </div>
 
@@ -438,17 +435,17 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                "Users must enter a code generated in this app to use the bot"}
-              {securityMode === "allowlist" && "Only pre-approved contacts can use the bot"}
+                t("zl9.bb.hintPairing", "Users must enter a code generated in this app to use the bot")}
+              {securityMode === "allowlist" && t("zl9.bb.hintAllowlist", "Only pre-approved contacts can use the bot")}
               {securityMode === "open" &&
-                "Anyone who messages the bot can use it (not recommended)"}
+                t("zl9.bb.hintOpen", "Anyone who messages the bot can use it (not recommended)")}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>✓Connected to {testResult.botUsername}</>
+                <>{t("zl9.bb.connectedTo", "✓Connected to {name}", { name: testResult.botUsername ?? "" })}</>
               ) : (
                 <>✗{testResult.error}</>
               )}
@@ -468,25 +465,25 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
           <h4>{t("intg.bb.prerequisites", "Prerequisites")}</h4>
           <ol className="setup-instructions">
             <li>
-              Download and install{" "}
+              {t("zl9.bb.dlA", "Download and install")}{" "}
               <a href="https://bluebubbles.app/" target="_blank" rel="noopener noreferrer">
-                BlueBubbles Server
+                {t("zl9.bb.dlLink", "BlueBubbles Server")}
               </a>{" "}
-              on a Mac with iMessage
+              {t("zl9.bb.dlB", "on a Mac with iMessage")}
             </li>
-            <li>Configure the server and note the URL and password</li>
-            <li>Ensure the BlueBubbles server is accessible from this machine</li>
+            <li>{t("zl9.bb.stepConfig", "Configure the server and note the URL and password")}</li>
+            <li>{t("zl9.bb.stepAccessible", "Ensure the BlueBubbles server is accessible from this machine")}</li>
           </ol>
         </div>
 
         <div className="settings-section">
           <h4>{t("intg.bb.features", "BlueBubbles Features")}</h4>
           <ul className="setup-instructions">
-            <li>Full iMessage integration via REST API</li>
-            <li>Send and receive iMessage/SMS</li>
-            <li>Supports webhooks for real-time notifications</li>
-            <li>Works from any platform (not just Mac)</li>
-            <li>Group chat support</li>
+            <li>{t("zl9.bb.featRest", "Full iMessage integration via REST API")}</li>
+            <li>{t("zl9.bb.featSendRecv", "Send and receive iMessage/SMS")}</li>
+            <li>{t("zl9.bb.featWebhooks", "Supports webhooks for real-time notifications")}</li>
+            <li>{t("zl9.bb.featAnyPlatform", "Works from any platform (not just Mac)")}</li>
+            <li>{t("zl9.bb.featGroup", "Group chat support")}</li>
           </ul>
         </div>
       </div>
@@ -504,10 +501,10 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
               {channel.botUsername && <span className="bot-username">{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-              {channel.status === "connected" && "○●Connected"}
-              {channel.status === "connecting" && "○●Connecting..."}
-              {channel.status === "disconnected" && "○●Disconnected"}
-              {channel.status === "error" && "○●Error"}
+              {channel.status === "connected" && t("zl9.bb.stConnected", "○●Connected")}
+              {channel.status === "connecting" && t("zl9.bb.stConnecting", "○●Connecting...")}
+              {channel.status === "disconnected" && t("zl9.bb.stDisconnected", "○●Disconnected")}
+              {channel.status === "error" && t("zl9.bb.stError", "○●Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -533,7 +530,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>✓Connection successful</> : <>✗{testResult.error}</>}
+            {testResult.success ? <>{t("zl9.bb.connSuccess", "✓Connection successful")}</> : <>✗{testResult.error}</>}
           </div>
         )}
       </div>
@@ -571,8 +568,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             </label>
           </div>
           <p className="settings-hint">
-            When enabled, messages are ingested into the local log but only commands (messages
-            starting with "/") are processed.
+            {t('zl9.bb.ambientHint', 'When enabled, messages are ingested into the local log but only commands (messages starting with "/") are processed.')}
           </p>
         </div>
 
@@ -594,8 +590,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             </label>
           </div>
           <p className="settings-hint">
-            Ingest messages sent by your iMessage account into the log (as outgoing_user) for better
-            follow-up extraction.
+            {t("zl9.bb.captureSelfHint", "Ingest messages sent by your iMessage account into the log (as outgoing_user) for better follow-up extraction.")}
           </p>
         </div>
 
@@ -617,7 +612,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
             </label>
           </div>
           <p className="settings-hint">
-            Do not send "pairing required" or "unauthorized" replies (useful for ambient ingestion).
+            {t('zl9.bb.silentHint', 'Do not send "pairing required" or "unauthorized" replies (useful for ambient ingestion).')}
           </p>
         </div>
       </div>
@@ -680,7 +675,7 @@ export function BlueBubblesSettings({ onStatusChange }: BlueBubblesSettingsProps
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? "✓Allowed" : "○●Pending"}
+                    {user.allowed ? t("zl9.bb.stAllowed", "✓Allowed") : t("zl9.bb.stPending", "○●Pending")}
                   </span>
                 </div>
                 {user.allowed && (

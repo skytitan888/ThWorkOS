@@ -16,6 +16,7 @@ import {
   Search,
   Sparkles,
 } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 import type { LucideIcon } from "lucide-react";
 
 type BrowserCapability = {
@@ -24,82 +25,105 @@ type BrowserCapability = {
   icon: LucideIcon;
 };
 
-type CapabilityGroup = { title: string; tone: string; items: BrowserCapability[] };
+type CapabilityGroup = { id: string; title: string; tone: string; items: BrowserCapability[] };
 
-const CAPABILITY_GROUPS: CapabilityGroup[] = [
-  {
-    title: "Research",
-    tone: "research",
-    items: [
-      {
-        label: "Research a topic",
-        prompt:
-          "Use the in-app browser to research the latest news on a topic of my choosing. Open the top 5 results, read each page, and summarize the key takeaways with citations. Ask me what topic to research first.",
-        icon: Search,
-      },
-      {
-        label: "Compare sites",
-        prompt:
-          "Browse a few sites I'll name and compare them on dimensions I care about (price, features, reviews). Use the in-app browser to visit each, then report back with a structured comparison.",
-        icon: ClipboardList,
-      },
-      {
-        label: "Watch for changes",
-        prompt:
-          "Open a page in the in-app browser, capture its current state, and recheck it on a cadence I choose. Tell me when something material changes. Ask me for the URL and what to watch for.",
-        icon: Repeat,
-      },
-    ],
-  },
-  {
-    title: "Automate",
-    tone: "automate",
-    items: [
-      {
-        label: "Fill out a form",
-        prompt:
-          "Open a form URL I'll provide in the in-app browser and help me fill it in step by step. Ask me which form and what values to enter, then walk through each field.",
-        icon: FormInput,
-      },
-      {
-        label: "Run a workflow",
-        prompt:
-          "Walk through a multi-step web workflow I'll describe — clicking buttons, filling fields, and waiting for transitions — using the in-app browser. Confirm each step before moving on.",
-        icon: MousePointerClick,
-      },
-      {
-        label: "Data behind a login",
-        prompt:
-          "Use the in-app browser (which keeps me logged in) to open a dashboard or service I'll name and pull out the metrics I care about. Ask me for the URL and which numbers to grab.",
-        icon: ScanLine,
-      },
-    ],
-  },
-  {
-    title: "Capture",
-    tone: "capture",
-    items: [
-      {
-        label: "Extract to a sheet",
-        prompt:
-          "Open a URL I'll give you in the in-app browser, then extract the main table or list of items into a spreadsheet in this workspace. Ask me for the URL and what fields to capture.",
-        icon: FileSpreadsheet,
-      },
-      {
-        label: "Annotate a page",
-        prompt:
-          "Open a URL I'll give you in the in-app browser, take a screenshot of the most important section, and save it to this workspace. Ask me what to highlight.",
-        icon: PencilLine,
-      },
-      {
-        label: "Test layouts",
-        prompt:
-          "Use the in-app browser to test my app at desktop, tablet, and mobile viewport sizes. Click through the main flow at each breakpoint, capture screenshots of any layout issues, and summarize what changed.",
-        icon: Monitor,
-      },
-    ],
-  },
-];
+function capabilityGroups(): CapabilityGroup[] {
+  return [
+    {
+      id: "research",
+      title: tr("zl6.newTab.groupResearch", "Research"),
+      tone: "research",
+      items: [
+        {
+          label: tr("zl6.newTab.ideaResearchTopic", "Research a topic"),
+          prompt: tr(
+            "zl6.newTab.promptResearch",
+            "Use the in-app browser to research the latest news on a topic of my choosing. Open the top 5 results, read each page, and summarize the key takeaways with citations. Ask me what topic to research first.",
+          ),
+          icon: Search,
+        },
+        {
+          label: tr("zl6.newTab.ideaCompareSites", "Compare sites"),
+          prompt: tr(
+            "zl6.newTab.promptCompare",
+            "Browse a few sites I'll name and compare them on dimensions I care about (price, features, reviews). Use the in-app browser to visit each, then report back with a structured comparison.",
+          ),
+          icon: ClipboardList,
+        },
+        {
+          label: tr("zl6.newTab.ideaWatchChanges", "Watch for changes"),
+          prompt: tr(
+            "zl6.newTab.promptWatch",
+            "Open a page in the in-app browser, capture its current state, and recheck it on a cadence I choose. Tell me when something material changes. Ask me for the URL and what to watch for.",
+          ),
+          icon: Repeat,
+        },
+      ],
+    },
+    {
+      id: "automate",
+      title: tr("zl6.newTab.groupAutomate", "Automate"),
+      tone: "automate",
+      items: [
+        {
+          label: tr("zl6.newTab.ideaFillForm", "Fill out a form"),
+          prompt: tr(
+            "zl6.newTab.promptFillForm",
+            "Open a form URL I'll provide in the in-app browser and help me fill it in step by step. Ask me which form and what values to enter, then walk through each field.",
+          ),
+          icon: FormInput,
+        },
+        {
+          label: tr("zl6.newTab.ideaRunWorkflow", "Run a workflow"),
+          prompt: tr(
+            "zl6.newTab.promptWorkflow",
+            "Walk through a multi-step web workflow I'll describe — clicking buttons, filling fields, and waiting for transitions — using the in-app browser. Confirm each step before moving on.",
+          ),
+          icon: MousePointerClick,
+        },
+        {
+          label: tr("zl6.newTab.ideaDataBehindLogin", "Data behind a login"),
+          prompt: tr(
+            "zl6.newTab.promptDataBehindLogin",
+            "Use the in-app browser (which keeps me logged in) to open a dashboard or service I'll name and pull out the metrics I care about. Ask me for the URL and which numbers to grab.",
+          ),
+          icon: ScanLine,
+        },
+      ],
+    },
+    {
+      id: "capture",
+      title: tr("zl6.newTab.groupCapture", "Capture"),
+      tone: "capture",
+      items: [
+        {
+          label: tr("zl6.newTab.ideaExtractSheet", "Extract to a sheet"),
+          prompt: tr(
+            "zl6.newTab.promptExtract",
+            "Open a URL I'll give you in the in-app browser, then extract the main table or list of items into a spreadsheet in this workspace. Ask me for the URL and what fields to capture.",
+          ),
+          icon: FileSpreadsheet,
+        },
+        {
+          label: tr("zl6.newTab.ideaAnnotate", "Annotate a page"),
+          prompt: tr(
+            "zl6.newTab.promptAnnotate",
+            "Open a URL I'll give you in the in-app browser, take a screenshot of the most important section, and save it to this workspace. Ask me what to highlight.",
+          ),
+          icon: PencilLine,
+        },
+        {
+          label: tr("zl6.newTab.ideaTestLayouts", "Test layouts"),
+          prompt: tr(
+            "zl6.newTab.promptTestLayouts",
+            "Use the in-app browser to test my app at desktop, tablet, and mobile viewport sizes. Click through the main flow at each breakpoint, capture screenshots of any layout issues, and summarize what changed.",
+          ),
+          icon: Monitor,
+        },
+      ],
+    },
+  ];
+}
 
 type SiteLink = { key: string; url: string; title: string; favicon?: string; onOpen: () => void };
 
@@ -165,6 +189,7 @@ export function NewTabPage({
   onSwitchTab,
   onOpenUrl,
 }: NewTabPageProps) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState("");
   const draftRef = useRef<HTMLTextAreaElement | null>(null);
   // Grow with the text, up to a few lines.
@@ -175,12 +200,17 @@ export function NewTabPage({
     field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
   }, [draft]);
   const canSend = Boolean(onSendMessage);
+  const groups = capabilityGroups();
 
   const send = (message: string, label?: string) => {
     const text = message.trim();
     if (!onSendMessage || !text) return;
     void onSendMessage(text);
-    onNotice(label ? `Sent: ${label}` : "Sent to CoWork");
+    onNotice(
+      label
+        ? t("zl6.newTab.sent", "Sent: {label}", { label })
+        : t("zl6.newTab.sentToCoWork", "Sent to CoWork"),
+    );
     setDraft("");
   };
 
@@ -206,9 +236,9 @@ export function NewTabPage({
             <Sparkles size={16} strokeWidth={2} />
           </span>
           <div>
-            <h2 className="browser-newtab-title">Ask CoWork to use this browser</h2>
+            <h2 className="browser-newtab-title">{t("zl6.newTab.title", "Ask CoWork to use this browser")}</h2>
             <p className="browser-newtab-subtitle">
-              It sees this tab and can search, click, type and read pages while you watch.
+              {t("zl6.newTab.subtitle", "It sees this tab and can search, click, type and read pages while you watch.")}
             </p>
           </div>
         </header>
@@ -232,32 +262,32 @@ export function NewTabPage({
             }}
             placeholder={
               canSend
-                ? "e.g. Log into my analytics dashboard and summarize this week's traffic"
-                : "Open the browser in full view to ask CoWork"
+                ? t("zl6.newTab.placeholderExample", "e.g. Log into my analytics dashboard and summarize this week's traffic")
+                : t("zl6.newTab.placeholderDisabled", "Open the browser in full view to ask CoWork")
             }
             disabled={!canSend}
-            aria-label="Ask CoWork"
+            aria-label={t("zl6.newTab.askCoWork", "Ask CoWork")}
           />
           <div className="browser-newtab-composer-footer">
             <span className="browser-newtab-composer-hint">
               <Globe2 size={13} strokeWidth={2} aria-hidden="true" />
-              Uses this browser and its signed-in sites
+              {t("zl6.newTab.hintSignedIn", "Uses this browser and its signed-in sites")}
             </span>
             <button
               type="submit"
               className="browser-newtab-send"
               disabled={!canSend || !draft.trim()}
-              aria-label="Send to CoWork"
-              title="Send (Enter)"
+              aria-label={t("zl6.newTab.sendToCoWork", "Send to CoWork")}
+              title={t("zl6.newTab.sendEnter", "Send (Enter)")}
             >
               <ArrowUp size={15} strokeWidth={2.4} aria-hidden="true" />
             </button>
           </div>
         </form>
         <div className="browser-newtab-groups">
-          {CAPABILITY_GROUPS.map((group) => (
+          {groups.map((group) => (
             <section
-              key={group.title}
+              key={group.id}
               className={`browser-newtab-group is-${group.tone}`}
               aria-label={group.title}
             >
@@ -272,7 +302,9 @@ export function NewTabPage({
                     onClick={() => send(capability.prompt, capability.label)}
                     disabled={!canSend}
                     title={
-                      canSend ? capability.prompt : "Open the browser in full view to send tasks"
+                      canSend
+                        ? capability.prompt
+                        : t("zl6.newTab.openFullToSend", "Open the browser in full view to send tasks")
                     }
                   >
                     <span className="browser-newtab-idea-icon" aria-hidden="true">
@@ -292,8 +324,8 @@ export function NewTabPage({
           ))}
         </div>
         {jumpBack.length > 0 && (
-          <section className="browser-newtab-section" aria-label="Jump back in">
-            <h3>Jump back in</h3>
+          <section className="browser-newtab-section" aria-label={t("zl6.newTab.jumpBack", "Jump back in")}>
+            <h3>{t("zl6.newTab.jumpBack", "Jump back in")}</h3>
             <div className="browser-newtab-sites">
               {jumpBack.slice(0, 8).map((link) => (
                 <SiteTile key={link.key} link={link} />
@@ -302,8 +334,8 @@ export function NewTabPage({
           </section>
         )}
         {closed.length > 0 && (
-          <section className="browser-newtab-section" aria-label="Recently closed">
-            <h3>Recently closed</h3>
+          <section className="browser-newtab-section" aria-label={t("zl6.newTab.recentlyClosed", "Recently closed")}>
+            <h3>{t("zl6.newTab.recentlyClosed", "Recently closed")}</h3>
             <div className="browser-newtab-closed">
               {closed.map((page, index) => (
                 <button

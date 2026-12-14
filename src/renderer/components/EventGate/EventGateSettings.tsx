@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Filter, Plus, Trash2 } from "lucide-react";
 import type { EventGateMode } from "../../../shared/types";
+import { useI18n } from "../../i18n";
 import { useEventGateSettings } from "../../hooks/useEventGateSettings";
 import "./event-gate.css";
 
@@ -26,9 +27,23 @@ const MODES: Array<{ value: EventGateMode; label: string }> = [
  */
 export function EventGateSettings() {
   const gate = useEventGateSettings();
+  const { t } = useI18n();
   const [policyText, setPolicyText] = useState("");
   const [chatKey, setChatKey] = useState("");
   const [chatMode, setChatMode] = useState<EventGateMode>("candidate");
+  const sourceLabels: Record<string, string> = {
+    channel_message: t("zl7.eventgate.srcChannel", "Channel messages"),
+    mailbox_event: t("zl7.eventgate.srcMailbox", "Mailbox events"),
+    github_event: t("zl7.eventgate.srcGithub", "GitHub events"),
+    connector_event: t("zl7.eventgate.srcConnector", "Connector events"),
+    mcp_event: t("zl7.eventgate.srcMcp", "MCP events"),
+    webhook: t("zl7.eventgate.srcWebhook", "Webhooks"),
+  };
+  const modeLabels: Record<string, string> = {
+    explicit_only: t("zl7.eventgate.modeConditions", "Conditions only"),
+    candidate: t("zl7.eventgate.modeAsk", "Ask the event gate"),
+    ignore: t("zl7.eventgate.modeIgnore", "Ignore"),
+  };
 
   if (!gate.available || !gate.settings) return null;
   const { policies, sourceModes, chatModes } = gate.settings;
@@ -48,18 +63,16 @@ export function EventGateSettings() {
     <section className="event-gate" aria-labelledby="event-gate-title">
       <div className="event-gate-header">
         <Filter size={16} aria-hidden="true" />
-        <h3 id="event-gate-title">Event gate</h3>
+        <h3 id="event-gate-title">{t("zl7.eventgate.title", "Event gate")}</h3>
       </div>
       <p className="event-gate-description">
-        For sources set to “Ask the event gate”, an event that passes a trigger’s conditions is read
-        by a small model with your policies. It starts work only when a policy calls for it; each
-        decision and its reason appear in the trigger’s history.
+        {t("zl7.eventgate.desc", "For sources set to \u201cAsk the event gate\u201d, an event that passes a trigger\u2019s conditions is read by a small model with your policies. It starts work only when a policy calls for it; each decision and its reason appear in the trigger\u2019s history.")}
       </p>
 
-      <h4 className="event-gate-subtitle">Policies</h4>
+      <h4 className="event-gate-subtitle">{t("zl7.eventgate.policies", "Policies")}</h4>
       {policies.length === 0 ? (
         <p className="event-gate-empty">
-          No policies yet. Without an enabled policy the gate ignores every event.
+          {t("zl7.eventgate.empty", "No policies yet. Without an enabled policy the gate ignores every event.")}
         </p>
       ) : (
         <ul className="event-gate-list">
@@ -78,7 +91,7 @@ export function EventGateSettings() {
               <button
                 type="button"
                 className="event-gate-icon-button"
-                aria-label="Remove policy"
+                aria-label={t("zl7.eventgate.removePolicyAria", "Remove policy")}
                 onClick={() => void gate.removePolicy(policy.id)}
               >
                 <Trash2 size={14} />
@@ -93,7 +106,7 @@ export function EventGateSettings() {
           className="settings-input"
           value={policyText}
           maxLength={500}
-          placeholder="e.g. Act on messages that ask me a direct question about a release"
+          placeholder={t("zl7.eventgate.policyPlaceholder", "e.g. Act on messages that ask me a direct question about a release")}
           onChange={(event) => setPolicyText(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") void addPolicy();
@@ -105,15 +118,15 @@ export function EventGateSettings() {
           disabled={!policyText.trim()}
           onClick={() => void addPolicy()}
         >
-          <Plus size={14} /> Add policy
+          <Plus size={14} /> {t("zl7.eventgate.addPolicy", "Add policy")}
         </button>
       </div>
 
-      <h4 className="event-gate-subtitle">Sources</h4>
+      <h4 className="event-gate-subtitle">{t("zl7.eventgate.sources", "Sources")}</h4>
       <div className="event-gate-grid">
         {SOURCES.map((source) => (
           <label key={source.value} className="event-gate-source">
-            <span>{source.label}</span>
+            <span>{sourceLabels[source.value] ?? source.label}</span>
             <select
               className="settings-select"
               value={sourceModes[source.value] ?? "explicit_only"}
@@ -123,7 +136,7 @@ export function EventGateSettings() {
             >
               {MODES.map((mode) => (
                 <option key={mode.value} value={mode.value}>
-                  {mode.label}
+                  {modeLabels[mode.value] ?? mode.label}
                 </option>
               ))}
             </select>
@@ -131,10 +144,9 @@ export function EventGateSettings() {
         ))}
       </div>
 
-      <h4 className="event-gate-subtitle">Chats</h4>
+      <h4 className="event-gate-subtitle">{t("zl7.eventgate.chats", "Chats")}</h4>
       <p className="event-gate-description">
-        A chat’s own mode overrides Channel messages. In “Ask the event gate”, messages not
-        addressed to the agent (ambient chats, unmentioned group messages) are evaluated too.
+        {t("zl7.eventgate.chatsDesc", "A chat\u2019s own mode overrides Channel messages. In \u201cAsk the event gate\u201d, messages not addressed to the agent (ambient chats, unmentioned group messages) are evaluated too.")}
       </p>
       {Object.keys(chatModes).length > 0 && (
         <ul className="event-gate-list">
@@ -150,14 +162,14 @@ export function EventGateSettings() {
               >
                 {MODES.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {modeLabels[option.value] ?? option.label}
                   </option>
                 ))}
               </select>
               <button
                 type="button"
                 className="event-gate-icon-button"
-                aria-label="Remove chat mode"
+                aria-label={t("zl7.eventgate.removeChatAria", "Remove chat mode")}
                 onClick={() => void gate.setChatMode(key, null)}
               >
                 <Trash2 size={14} />
@@ -181,7 +193,7 @@ export function EventGateSettings() {
         >
           {MODES.map((mode) => (
             <option key={mode.value} value={mode.value}>
-              {mode.label}
+              {modeLabels[mode.value] ?? mode.label}
             </option>
           ))}
         </select>
@@ -191,7 +203,7 @@ export function EventGateSettings() {
           disabled={!chatKey.trim()}
           onClick={() => void addChat()}
         >
-          <Plus size={14} /> Set
+          <Plus size={14} /> {t("zl7.eventgate.set", "Set")}
         </button>
       </div>
 

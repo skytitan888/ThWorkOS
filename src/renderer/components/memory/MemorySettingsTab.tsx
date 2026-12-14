@@ -68,17 +68,17 @@ function SessionMemoryClear(props: WorkspaceMemorySectionProps) {
   const [selectedSession, setSelectedSession] = useState("");
   return (
     <SettingsRow
-      label="Clear one session's memory"
-      hint="Includes its agents. Keeps task history and files, and turns memory capture off for this session."
+      label={t("zl4.memory.clearOneSessionLabel", "Clear one session's memory")}
+      hint={t("zl4.memory.clearOneSessionHint", "Includes its agents. Keeps task history and files, and turns memory capture off for this session.")}
     >
       <select
-        aria-label="Session memory scope"
+        aria-label={t("zl4.memory.sessionScopeAria", "Session memory scope")}
         className="settings-select"
         value={selectedSession}
         onChange={(event) => setSelectedSession(event.target.value)}
         disabled={props.clearing}
       >
-        <option value="">Choose a session</option>
+        <option value="">{t("zl4.memory.chooseSession", "Choose a session")}</option>
         {(props.sessions || [])
           .filter((session) => !session.parentTaskId)
           .map((session) => (
@@ -119,40 +119,40 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
   const retentionKnown = RETENTION_OPTIONS.some((option) => option.days === settings.retentionDays);
   return (
     <>
-      <SettingsRow label="Use memory" hint="Let ThWork remember and recall context here.">
+      <SettingsRow label={t("zl4.memory.useMemoryLabel", "Use memory")} hint={t("zl4.memory.useMemoryHint", "Let ThWork remember and recall context here.")}>
         <SettingsSwitch
-          label="Use memory"
+          label={t("zl4.memory.useMemoryLabel", "Use memory")}
           checked={inUse}
           onChange={(on) => props.onSave(memoryInUsePatch(on, settings.privacyMode))}
           disabled={props.saving}
         />
       </SettingsRow>
       <SettingsRow
-        label="Learn from chats"
-        hint="Save useful context from chats and tasks automatically."
+        label={t("zl4.memory.learnFromChatsLabel", "Learn from chats")}
+        hint={t("zl4.memory.learnFromChatsHint", "Save useful context from chats and tasks automatically.")}
       >
         <SettingsSwitch
-          label="Learn from chats"
+          label={t("zl4.memory.learnFromChatsLabel", "Learn from chats")}
           checked={settings.autoCapture}
           onChange={(on) => props.onSave({ autoCapture: on })}
           disabled={props.saving || !inUse}
         />
       </SettingsRow>
       <SettingsRow
-        label="Strict privacy"
-        hint="Keep every new memory private. Off: sensitive data is detected automatically."
+        label={t("zl4.memory.strictPrivacyLabel", "Strict privacy")}
+        hint={t("zl4.memory.strictPrivacyHint", "Keep every new memory private. Off: sensitive data is detected automatically.")}
       >
         <SettingsSwitch
-          label="Strict privacy"
+          label={t("zl4.memory.strictPrivacyLabel", "Strict privacy")}
           checked={settings.privacyMode === "strict"}
           onChange={(on) => props.onSave(strictPrivacyPatch(on))}
           disabled={props.saving || !inUse}
         />
       </SettingsRow>
       <SettingsRow
-        label="Keep history for"
+        label={t("zl4.memory.keepHistoryFor", "Keep history for")}
         htmlFor="memory-retention"
-        hint="Older memories are deleted automatically."
+        hint={t("zl4.memory.keepHistoryHint", "Older memories are deleted automatically.")}
       >
         <select
           id="memory-retention"
@@ -164,7 +164,7 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
           disabled={props.saving}
         >
           {!retentionKnown && (
-            <option value={settings.retentionDays}>{settings.retentionDays} days</option>
+            <option value={settings.retentionDays}>{t("zl4.memory.daysUnit", "{count} days", { count: settings.retentionDays })}</option>
           )}
           {RETENTION_OPTIONS.map((option) => (
             <option key={option.days} value={option.days}>
@@ -175,12 +175,12 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
       </SettingsRow>
       {props.sessions && props.onClearSession && <SessionMemoryClear {...props} />}
       <SettingsRow
-        label="Clear this workspace's memory"
-        hint="Deletes this workspace's memories for good. Facts about you are cleared in What ThWork knows."
+        label={t("zl4.memory.clearWorkspaceLabel", "Clear this workspace's memory")}
+        hint={t("zl4.memory.clearWorkspaceHint", "Deletes this workspace's memories for good. Facts about you are cleared in What ThWork knows.")}
         below={
           props.clearSummary && (
             <div role="status" className="memory-settings-clear-summary">
-              <p className="settings-form-hint">Cleared:</p>
+              <p className="settings-form-hint">{t("zl4.memory.cleared", "Cleared:")}</p>
               <ul className="memory-clear-summary">
                 {props.clearSummary.lines.map((line) => (
                   <li key={line}>{line}</li>
@@ -188,7 +188,7 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
               </ul>
               {props.clearSummary.errors.length > 0 && (
                 <p className="settings-form-hint" role="alert">
-                  Some stores could not be cleared: {props.clearSummary.errors.join("; ")}
+                  {t("zl4.memory.someStoresNotCleared", "Some stores could not be cleared: {errors}", { errors: props.clearSummary.errors.join("; ") })}
                 </p>
               )}
               {props.clearSummary.notes.map((note) => (
@@ -205,7 +205,7 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
           className="settings-button settings-button-danger"
           onClick={props.onClear}
           disabled={props.saving || props.clearing || !props.canDelete}
-          title={!props.canDelete ? "This workspace does not permit memory deletion." : undefined}
+          title={!props.canDelete ? t("zl4.memory.clearNotPermitted", "This workspace does not permit memory deletion.") : undefined}
         >
           {props.clearing ? t("settingsx.memorytab.clearing", "Clearing...") : t("settingsx.memorytab.clear", "Clear memory")}
         </button>
@@ -223,12 +223,12 @@ export function ChronicleConnectionRow({
   const t = (key: string, fallback: string, params?: Record<string, string | number>) =>
     tr(key, fallback, params);
   return (
-    <SettingsRow label="Chronicle" hint="Screen context · managed in Tools" testId="chronicle-link">
+    <SettingsRow label={t("zl4.memory.chronicle", "Chronicle")} hint={t("zl4.memory.chronicleHint", "Screen context · managed in Tools")} testId="chronicle-link">
       {onOpenSettingsTab && (
         <button
           type="button"
           className="settings-button"
-          aria-label="Open Chronicle in Tools"
+          aria-label={t("zl4.memory.openChronicleAria", "Open Chronicle in Tools")}
           onClick={() => onOpenSettingsTab("tools")}
         >
           {t("settingsx.memorytab.open", "Open")}
@@ -246,10 +246,11 @@ export function ProactiveSection(props: {
   loaded: boolean;
 }) {
   const { awarenessConfig } = props;
+  const { t } = useI18n();
   if (!awarenessConfig) {
     return (
       <div className="settings-empty">
-        {props.loaded ? "Proactive features are not available here." : "Loading..."}
+        {props.loaded ? t("zl4.memory.proactiveUnavailable", "Proactive features are not available here.") : t("zl4.memory.loading", "Loading...")}
       </div>
     );
   }
@@ -257,11 +258,11 @@ export function ProactiveSection(props: {
     <>
       {awarenessConfig && (
         <SettingsRow
-          label="Awareness private mode"
-          hint="Pause browser, clipboard and notification signals; tasks keep running."
+          label={t("zl4.memory.privateModeLabel", "Awareness private mode")}
+          hint={t("zl4.memory.privateModeHint", "Pause browser, clipboard and notification signals; tasks keep running.")}
         >
           <SettingsSwitch
-            label="Awareness private mode"
+            label={t("zl4.memory.privateModeLabel", "Awareness private mode")}
             checked={awarenessConfig.privateModeEnabled}
             onChange={(privateModeEnabled) =>
               props.onSaveAwareness({ ...awarenessConfig, privateModeEnabled })
@@ -329,6 +330,7 @@ function CostAndStorageRows(props: {
   onSaveWorkspace: (updates: Partial<WorkspaceMemorySettings>) => void;
   onSaveFeatures: (updates: Partial<MemoryFeaturesSettings>) => void;
 }) {
+  const { t } = useI18n();
   const budget =
     props.features.memoryCompressionDailyTokenBudget ??
     props.stats?.compressionDailyTokenBudget ??
@@ -336,31 +338,30 @@ function CostAndStorageRows(props: {
   return (
     <>
       <SettingsRow
-        label="AI memory compression (this workspace)"
-        hint="Summarize long memories and group related ones with your model."
+        label={t("zl4.memory.compressionLabel", "AI memory compression (this workspace)")}
+        hint={t("zl4.memory.compressionHint", "Summarize long memories and group related ones with your model.")}
         below={
           <>
             <p className="settings-form-hint">{compressionCostNotice(budget)}</p>
             {typeof props.stats?.compressionTokensLast24h === "number" && (
               <p className="settings-form-hint">
-                Used in the last 24 hours: {props.stats.compressionTokensLast24h.toLocaleString()}{" "}
-                tokens.
+                {t("zl4.memory.compressionUsed24h", "Used in the last 24 hours: {count} tokens.", { count: props.stats.compressionTokensLast24h.toLocaleString() })}
               </p>
             )}
           </>
         }
       >
         <SettingsSwitch
-          label="AI memory compression"
+          label={t("zl4.memory.compressionSwitchLabel", "AI memory compression")}
           checked={props.settings?.compressionEnabled === true}
           onChange={(on) => props.onSaveWorkspace({ compressionEnabled: on })}
           disabled={props.saving || !props.settings}
         />
       </SettingsRow>
       <SettingsRow
-        label="Daily compression budget (all workspaces)"
+        label={t("zl4.memory.compressionBudgetLabel", "Daily compression budget (all workspaces)")}
         htmlFor="memory-compression-budget"
-        hint="Tokens per day; saved when you leave the field."
+        hint={t("zl4.memory.compressionBudgetHint", "Tokens per day; saved when you leave the field.")}
       >
         <CommitNumberField
           id="memory-compression-budget"
@@ -374,9 +375,9 @@ function CostAndStorageRows(props: {
         />
       </SettingsRow>
       <SettingsRow
-        label="Storage cap in MB (this workspace)"
+        label={t("zl4.memory.storageCapLabel", "Storage cap in MB (this workspace)")}
         htmlFor="memory-storage-cap"
-        hint="Text, summaries, embeddings and metadata; the oldest memories go past it."
+        hint={t("zl4.memory.storageCapHint", "Text, summaries, embeddings and metadata; the oldest memories go past it.")}
       >
         <CommitNumberField
           id="memory-storage-cap"
@@ -456,14 +457,14 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
       try {
         return await read();
       } catch (error) {
-        if (!cancelled) showError(errorText(error, `Failed to load ${what}.`));
+        if (!cancelled) showError(t("zl4.memory.loadFailed", "Failed to load {what}.", { what }));
         return null;
       }
     };
     void load(
       awarenessAvailable,
       () => window.electronAPI.getAwarenessConfig(),
-      "awareness settings",
+      t("zl4.memory.awarenessSettings", "awareness settings"),
     ).then((awareness) => {
       if (cancelled) return;
       setAwarenessConfig(awareness);
@@ -501,7 +502,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
       }
       setAwarenessConfig(await window.electronAPI.saveAwarenessConfig(request));
     } catch (error) {
-      showError(errorText(error, "Failed to save awareness config."));
+      showError(errorText(error, t("zl4.memory.saveAwarenessFailed", "Failed to save awareness config.")));
     } finally {
       setAwarenessSaving(false);
     }
@@ -522,7 +523,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
     void props
       .onSaveFeatures(updates)
       .catch((error: unknown) =>
-        showError(errorText(error, "Failed to save memory feature settings.")),
+        showError(errorText(error, t("zl4.memory.saveFeaturesFailed", "Failed to save memory feature settings."))),
       );
 
   const workspaceScope = scopeCaption(
@@ -585,7 +586,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
         </div>
       )}
 
-      <SettingsSection id="workspace" title="This workspace" scope={workspaceScope}>
+      <SettingsSection id="workspace" title={t("zl4.memory.thisWorkspace", "This workspace")} scope={workspaceScope}>
         {workspace ? (
           <WorkspaceMemorySection
             settings={memory.settings}
@@ -606,7 +607,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
       </SettingsSection>
 
       {repoAvailable && (
-        <SettingsSection id="memory-folder" title="Memory folder" scope={allScope}>
+        <SettingsSection id="memory-folder" title={t("zl4.memory.memoryFolder", "Memory folder")} scope={allScope}>
           <MemoryRepoCard
             repo={repo}
             backgroundUpkeepOn={features.heartbeatMaintenanceEnabled !== false}
@@ -616,7 +617,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
       )}
 
       {workspace && (
-        <SettingsSection id="import" title="Import" scope={workspaceScope}>
+        <SettingsSection id="import" title={t("zl4.memory.import", "Import")} scope={workspaceScope}>
           <MemoryImportSection
             key={workspace.id}
             workspaceId={workspace.id}
@@ -626,12 +627,12 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
         </SettingsSection>
       )}
 
-      <SettingsSection id="connections" title="Connections" scope={allScope}>
+      <SettingsSection id="connections" title={t("zl4.memory.connections", "Connections")} scope={allScope}>
         <ChronicleConnectionRow onOpenSettingsTab={props.onOpenSettingsTab} />
       </SettingsSection>
 
       {awarenessAvailable && (
-        <SettingsSection id="proactive" title="Proactive" scope={allScope}>
+        <SettingsSection id="proactive" title={t("zl4.memory.proactive", "Proactive")} scope={allScope}>
           <ProactiveSection
             awarenessConfig={awarenessConfig}
             awarenessSaving={awarenessSaving}
@@ -647,39 +648,39 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
         onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
       >
         <summary>
-          Advanced <span className="memory-settings-scope">scope shown per group</span>
+          {t("zl4.memory.advanced", "Advanced")} <span className="memory-settings-scope">{t("zl4.memory.scopePerGroup", "scope shown per group")}</span>
         </summary>
         {advancedOpen && (
           <div className="memory-settings-advanced-body">
-            <SettingsGroup id="background-upkeep" title="Background upkeep" scope={allScope}>
+              <SettingsGroup id="background-upkeep" title={t("zl4.memory.bgUpkeepGroup", "Background upkeep")} scope={allScope}>
               <SettingsRow
-                label="Background upkeep"
-                hint="Run dreaming on schedule and close finished commitments."
+                label={t("zl4.memory.bgUpkeepLabel", "Background upkeep")}
+                hint={t("zl4.memory.bgUpkeepHint", "Run dreaming on schedule and close finished commitments.")}
               >
-                {featureSwitch("heartbeatMaintenanceEnabled", "Background upkeep")}
+                {featureSwitch("heartbeatMaintenanceEnabled", t("zl4.memory.bgUpkeep", "Background upkeep"))}
               </SettingsRow>
             </SettingsGroup>
 
-            <SettingsGroup id="prompt" title="Prompt" scope={allScope}>
+            <SettingsGroup id="prompt" title={t("zl4.memory.promptGroup", "Prompt")} scope={allScope}>
               <SettingsRow
-                label="Workspace context pack"
+                label={t("zl4.memory.contextPack", "Workspace context pack")}
                 hint={
                   <>
-                    Add redacted notes from <code>.cowork/</code> to agent context.
+                    {t("zl4.memory.contextPackHintA", "Add redacted notes from ")}<code>.cowork/</code>{t("zl4.memory.contextPackHintB", " to agent context.")}
                   </>
                 }
               >
-                {featureSwitch("contextPackInjectionEnabled", "Workspace context pack")}
+                {featureSwitch("contextPackInjectionEnabled", t("zl4.memory.contextPack", "Workspace context pack"))}
               </SettingsRow>
               <SettingsRow
-                label="Wake-up layers"
-                hint="Add the pinned profile (L0) and memory context (L1) to prompts; deep recall (L3) stays on demand."
+                label={t("zl4.memory.wakeUpLayers", "Wake-up layers")}
+                hint={t("zl4.memory.wakeUpLayersHint", "Add the pinned profile (L0) and memory context (L1) to prompts; deep recall (L3) stays on demand.")}
                 below={
                   features.wakeUpLayersEnabled !== false &&
                   workspace &&
                   hasHostMethod("getMemoryLayerPreview") ? (
                     <details className="memory-settings-details">
-                      <summary>Preview for this workspace</summary>
+                      <summary>{t("zl4.memory.previewForWorkspace", "Preview for this workspace")}</summary>
                       <WakeUpLayersPreview
                         key={workspace.id}
                         workspaceId={workspace.id}
@@ -690,49 +691,49 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
                   ) : null
                 }
               >
-                {featureSwitch("wakeUpLayersEnabled", "Wake-up layers")}
+                {featureSwitch("wakeUpLayersEnabled", t("zl4.memory.wakeUpLayers", "Wake-up layers"))}
               </SettingsRow>
               <SettingsRow
-                label="Temporal knowledge"
-                hint="Track when facts were true, so stale ones leave current context."
+                label={t("zl4.memory.temporalKnowledge", "Temporal knowledge")}
+                hint={t("zl4.memory.temporalKnowledgeHint", "Track when facts were true, so stale ones leave current context.")}
               >
-                {featureSwitch("temporalKnowledgeEnabled", "Temporal knowledge")}
+                {featureSwitch("temporalKnowledgeEnabled", t("zl4.memory.temporalKnowledge", "Temporal knowledge"))}
               </SettingsRow>
               <SettingsRow
-                label="Structured observations"
-                hint="Keep inspectable metadata next to each memory."
+                label={t("zl4.memory.structuredObservations", "Structured observations")}
+                hint={t("zl4.memory.structuredObservationsHint", "Keep inspectable metadata next to each memory.")}
               >
-                {featureSwitch("structuredObservationsEnabled", "Structured observations")}
+                {featureSwitch("structuredObservationsEnabled", t("zl4.memory.structuredObservations", "Structured observations"))}
               </SettingsRow>
             </SettingsGroup>
 
-            <SettingsGroup id="session-recovery" title="Session recovery" scope={allScope}>
+            <SettingsGroup id="session-recovery" title={t("zl4.memory.sessionRecovery", "Session recovery")} scope={allScope}>
               <SettingsRow
-                label="Session recovery"
-                hint="Keep compacted task context with source links that context_recall can expand."
+                label={t("zl4.memory.sessionRecovery", "Session recovery")}
+                hint={t("zl4.memory.sessionRecoveryHint", "Keep compacted task context with source links that context_recall can expand.")}
               >
                 <SettingsSwitch
-                  label="Session recovery"
+                  label={t("zl4.memory.sessionRecovery", "Session recovery")}
                   checked={sessionOn}
                   onChange={(on) => saveFeatures(sessionRecoveryPatch(on))}
                   disabled={props.featuresSaving}
                 />
               </SettingsRow>
               <SettingsRow
-                label="Checkpoint capture"
-                hint="Save summaries and evidence at snapshots and task ends. Stays on while session recovery is on."
+                label={t("zl4.memory.checkpointCapture", "Checkpoint capture")}
+                hint={t("zl4.memory.checkpointCaptureHint", "Save summaries and evidence at snapshots and task ends. Stays on while session recovery is on.")}
               >
                 <SettingsSwitch
-                  label="Checkpoint capture"
+                  label={t("zl4.memory.checkpointCapture", "Checkpoint capture")}
                   checked={sessionOn || features.checkpointCaptureEnabled !== false}
                   onChange={(on) => saveFeatures({ checkpointCaptureEnabled: on })}
                   disabled={props.featuresSaving || sessionOn}
-                  title={sessionOn ? "Stays on while session recovery is on." : undefined}
+                  title={sessionOn ? t("zl4.memory.checkpointStaysOn", "Stays on while session recovery is on.") : undefined}
                 />
               </SettingsRow>
             </SettingsGroup>
 
-            <SettingsGroup id="cost-and-storage" title="Cost and storage">
+            <SettingsGroup id="cost-and-storage" title={t("zl4.memory.costAndStorage", "Cost and storage")}>
               <CostAndStorageRows
                 settings={memory.settings}
                 stats={memory.stats}
@@ -745,13 +746,13 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
             </SettingsGroup>
 
             {repoAvailable && (
-              <SettingsGroup id="memory-folder" title="Memory folder" scope={allScope}>
+              <SettingsGroup id="memory-folder" title={t("zl4.memory.memoryFolder", "Memory folder")} scope={allScope}>
                 <MemoryRepoLocation repo={repo} />
               </SettingsGroup>
             )}
 
             {workspace && (
-              <SettingsGroup id="inspector" title="Inspector" scope={workspaceScope}>
+              <SettingsGroup id="inspector" title={t("zl4.memory.inspector", "Inspector")} scope={workspaceScope}>
                 <MemoryInspectorPanel
                   key={workspace.id}
                   workspaceId={workspace.id}
@@ -764,7 +765,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
             )}
 
             {workspace && awarenessConfig && (
-              <SettingsGroup id="awareness" title="Awareness details" scope={workspaceScope}>
+              <SettingsGroup id="awareness" title={t("zl4.memory.awarenessDetails", "Awareness details")} scope={workspaceScope}>
                 <AwarenessDetailsPanel
                   key={workspace.id}
                   workspaceId={workspace.id}
@@ -777,7 +778,7 @@ export function MemorySettingsTab(props: MemorySettingsTabProps) {
             )}
 
             {workspace && hasHostMethod("getWorkspaceKitStatus") && (
-              <SettingsGroup id="workspace-kit" title="Workspace kit" scope={workspaceScope}>
+              <SettingsGroup id="workspace-kit" title={t("zl4.memory.workspaceKit", "Workspace kit")} scope={workspaceScope}>
                 <WorkspaceKitPanel key={workspace.id} workspace={workspace} onError={showError} />
               </SettingsGroup>
             )}

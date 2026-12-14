@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Globe, Pin, Plus, Volume2, VolumeX, X } from "lucide-react";
+import { tr, useI18n } from "../../i18n";
 import type { BrowserTab } from "./browser-tabs-model";
 
 export type TabMenuCommand =
@@ -26,7 +27,7 @@ type TabStripProps = {
 
 function browserTabLabel(tab: Pick<BrowserTab, "url" | "title">): string {
   if (tab.title) return tab.title;
-  if (!tab.url) return "New tab";
+  if (!tab.url) return tr("zl7.tabstrip.newTab", "New tab");
   try {
     return new URL(tab.url).hostname || tab.url;
   } catch {
@@ -49,6 +50,7 @@ export function TabStrip({
 }: TabStripProps) {
   const [menu, setMenu] = useState<MenuState>(null);
   const [dragTabId, setDragTabId] = useState<string | null>(null);
+  const { t } = useI18n();
   const [dropIndex, setDropIndex] = useState<number | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
 
@@ -83,7 +85,7 @@ export function TabStrip({
   };
 
   return (
-    <div className="browser-workbench-tabs" role="tablist" aria-label="Browser tabs" ref={stripRef}>
+    <div className="browser-workbench-tabs" role="tablist" aria-label={t("zl7.tabstrip.tabsAria", "Browser tabs")} ref={stripRef}>
       {tabs.map((tab, index) => {
         const active = tab.id === activeTabId;
         return (
@@ -137,7 +139,7 @@ export function TabStrip({
               role="tab"
               aria-selected={active}
               className="browser-workbench-tab"
-              title={tab.title || tab.url || "New tab"}
+              title={tab.title || tab.url || t("zl7.tabstrip.newTab", "New tab")}
               onClick={() => onActivate(tab.id)}
             >
               <span
@@ -156,12 +158,12 @@ export function TabStrip({
               {(tab.audible || tab.muted) && (
                 <span
                   className="browser-workbench-tab-audio"
-                  title={tab.muted ? "Muted" : "Playing audio"}
+                  title={tab.muted ? t("zl7.tabstrip.muted", "Muted") : t("zl7.tabstrip.playingAudio", "Playing audio")}
                 >
                   {tab.muted ? (
-                    <VolumeX size={12} aria-label="Muted" />
+                    <VolumeX size={12} aria-label={t("zl7.tabstrip.muted", "Muted")} />
                   ) : (
-                    <Volume2 size={12} aria-label="Playing audio" />
+                    <Volume2 size={12} aria-label={t("zl7.tabstrip.playingAudio", "Playing audio")} />
                   )}
                 </span>
               )}
@@ -170,7 +172,7 @@ export function TabStrip({
               <button
                 type="button"
                 className="browser-workbench-tab-close"
-                aria-label="Close tab"
+                aria-label={t("zl7.tabstrip.closeTab", "Close tab")}
                 onClick={(event) => {
                   event.stopPropagation();
                   onClose(tab.id);
@@ -185,8 +187,8 @@ export function TabStrip({
       <button
         type="button"
         className="browser-workbench-tab-add"
-        title="New tab"
-        aria-label="New tab"
+        title={t("zl7.tabstrip.newTab", "New tab")}
+        aria-label={t("zl7.tabstrip.newTab", "New tab")}
         onClick={onNewTab}
       >
         <Plus size={14} aria-hidden="true" />
@@ -199,7 +201,7 @@ export function TabStrip({
           onPointerDown={(event) => event.stopPropagation()}
         >
           <button type="button" role="menuitem" onClick={() => runMenu("new-tab-right")}>
-            New tab to the right
+            {t("zl7.tabstrip.newTabRight", "New tab to the right")}
           </button>
           <div className="browser-workbench-tab-menu-separator" />
           <button
@@ -208,7 +210,7 @@ export function TabStrip({
             disabled={!menuTab.url}
             onClick={() => runMenu("reload")}
           >
-            Reload
+            {t("zl7.tabstrip.reload", "Reload")}
           </button>
           <button
             type="button"
@@ -216,23 +218,23 @@ export function TabStrip({
             disabled={!menuTab.url}
             onClick={() => runMenu("duplicate")}
           >
-            Duplicate
+            {t("zl7.tabstrip.duplicate", "Duplicate")}
           </button>
           <button type="button" role="menuitem" onClick={() => runMenu("toggle-pin")}>
             {menuTab.pinned ? (
-              "Unpin"
+              t("zl7.tabstrip.unpin", "Unpin")
             ) : (
               <>
-                <Pin size={12} aria-hidden="true" /> Pin
+                <Pin size={12} aria-hidden="true" /> {t("zl7.tabstrip.pin", "Pin")}
               </>
             )}
           </button>
           <button type="button" role="menuitem" onClick={() => runMenu("toggle-mute")}>
-            {menuTab.muted ? "Unmute site" : "Mute site"}
+            {menuTab.muted ? t("zl7.tabstrip.unmuteSite", "Unmute site") : t("zl7.tabstrip.muteSite", "Mute site")}
           </button>
           <div className="browser-workbench-tab-menu-separator" />
           <button type="button" role="menuitem" onClick={() => runMenu("close")}>
-            Close
+            {t("zl7.tabstrip.close", "Close")}
           </button>
           <button
             type="button"
@@ -240,7 +242,7 @@ export function TabStrip({
             disabled={tabs.length <= 1}
             onClick={() => runMenu("close-others")}
           >
-            Close other tabs
+            {t("zl7.tabstrip.closeOthers", "Close other tabs")}
           </button>
           <button
             type="button"
@@ -248,7 +250,7 @@ export function TabStrip({
             disabled={menuIndex >= tabs.length - 1}
             onClick={() => runMenu("close-right")}
           >
-            Close tabs to the right
+            {t("zl7.tabstrip.closeRight", "Close tabs to the right")}
           </button>
           <div className="browser-workbench-tab-menu-separator" />
           <button
@@ -257,7 +259,7 @@ export function TabStrip({
             disabled={!canReopenClosed}
             onClick={() => runMenu("reopen-closed")}
           >
-            Reopen closed tab
+            {t("zl7.tabstrip.reopenClosed", "Reopen closed tab")}
           </button>
         </div>
       )}

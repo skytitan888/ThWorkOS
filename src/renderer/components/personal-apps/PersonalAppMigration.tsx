@@ -1,3 +1,4 @@
+import { tr, useI18n } from "../../i18n";
 import type {
   PersonalAppFieldChange,
   PersonalAppMigrationEffect,
@@ -5,59 +6,95 @@ import type {
   PersonalAppValue,
 } from "../../../shared/personal-apps";
 
-const effectLabels: Record<PersonalAppMigrationEffect, string> = {
-  hidden: "Hidden from the current app",
-  revealed: "Restored to the current app",
-  converted: "Converted to the new type",
-  cleared: "Set to blank",
-  defaulted: "Filled with the default",
-  replaced: "Replaced with the default",
-  recalculated: "Recalculated",
-  recovered: "Original values recovered",
-  conflict: "Edited since the migration",
-  blocked: "Needs a valid value",
-};
+function effectLabel(effect: PersonalAppMigrationEffect): string {
+  switch (effect) {
+    case "hidden":
+      return tr("zl8.pamig.fxHidden", "Hidden from the current app");
+    case "revealed":
+      return tr("zl8.pamig.fxRevealed", "Restored to the current app");
+    case "converted":
+      return tr("zl8.pamig.fxConverted", "Converted to the new type");
+    case "cleared":
+      return tr("zl8.pamig.fxSetBlank", "Set to blank");
+    case "defaulted":
+      return tr("zl8.pamig.fxDefaulted", "Filled with the default");
+    case "replaced":
+      return tr("zl8.pamig.fxReplaced", "Replaced with the default");
+    case "recalculated":
+      return tr("zl8.pamig.fxRecalculated", "Recalculated");
+    case "recovered":
+      return tr("zl8.pamig.fxRecovered", "Original values recovered");
+    case "conflict":
+      return tr("zl8.pamig.fxConflict", "Edited since the migration");
+    case "blocked":
+      return tr("zl8.pamig.fxBlocked", "Needs a valid value");
+  }
+}
 
-function showValue(value: PersonalAppValue | undefined) {
-  if (value == null) return "Blank";
-  if (typeof value === "boolean") return value ? "Yes" : "No";
+function showValue(value: PersonalAppValue | undefined): string {
+  if (value == null) return tr("zl8.pamig.blank", "Blank");
+  if (typeof value === "boolean")
+    return value ? tr("zl8.pamig.yes", "Yes") : tr("zl8.pamig.no", "No");
   return String(value);
 }
 
-function fieldDescription({ before, after }: PersonalAppFieldChange) {
-  if (!after) return "Field removed";
-  if (!before) return `Field added · ${after.type}${after.required ? " · Required" : ""}`;
+function fieldDescription({ before, after }: PersonalAppFieldChange): string {
+  if (!after) return tr("zl8.pamig.fieldRemoved", "Field removed");
+  if (!before)
+    return (
+      tr("zl8.pamig.fieldAdded", "Field added · {type}", { type: after.type }) +
+      (after.required ? tr("zl8.pamig.requiredTag", " · Required") : "")
+    );
   return [
-    before.label !== after.label && `Renamed from ${before.label}`,
+    before.label !== after.label &&
+      tr("zl8.pamig.renamedFrom", "Renamed from {label}", { label: before.label }),
     before.type !== after.type && `${before.type} → ${after.type}`,
-    !!before.required !== !!after.required && (after.required ? "Now required" : "Now optional"),
+    !!before.required !== !!after.required &&
+      (after.required
+        ? tr("zl8.pamig.nowRequired", "Now required")
+        : tr("zl8.pamig.nowOptional", "Now optional")),
     before.default !== after.default &&
-      `Default changes from ${showValue(before.default)} to ${showValue(after.default)}`,
+      tr("zl8.pamig.defaultChanged", "Default changes from {from} to {to}", {
+        from: showValue(before.default),
+        to: showValue(after.default),
+      }),
     ...(before.options ?? [])
       .filter((option) => !after.options?.includes(option))
-      .map((option) => `Choice removed · ${option}`),
+      .map((option) => tr("zl8.pamig.choiceRemoved", "Choice removed · {option}", { option })),
     ...(after.options ?? [])
       .filter((option) => !before.options?.includes(option))
-      .map((option) => `Choice added · ${option}`),
-    JSON.stringify(before.formula) !== JSON.stringify(after.formula) && "Formula changes",
+      .map((option) => tr("zl8.pamig.choiceAdded", "Choice added · {option}", { option })),
+    JSON.stringify(before.formula) !== JSON.stringify(after.formula) &&
+      tr("zl8.pamig.formulaChanges", "Formula changes"),
   ]
     .filter(Boolean)
     .join(" · ");
 }
 
 export function PersonalAppMigration({ preview }: { preview: PersonalAppMigrationPreview }) {
+  const { t } = useI18n();
   const hidden = preview.fields.some(({ after }) => !after);
   const overwrites = preview.fields.some(
     ({ counts }) => counts.converted || counts.cleared || counts.replaced,
   );
   return (
-    <section className="pa-box pa-stack pa-migration" aria-label="Schema migration preview">
-      <h3>Schema migration preview</h3>
+    <section
+      className="pa-box pa-stack pa-migration"
+      aria-label={t("zl8.pamig.aria", "Schema migration preview")}
+    >
+      <h3>{t("zl8.pamig.title", "Schema migration preview")}</h3>
       <p role="status">
-        {preview.recordsScanned.toLocaleString()}{" "}
-        {preview.recordsScanned === 1 ? "record" : "records"} checked.
+        {t("zl8.pamig.scanned", "{count} {unit} checked.", {
+          count: preview.recordsScanned.toLocaleString(),
+          unit:
+            preview.recordsScanned === 1
+              ? t("zl8.pamig.unitRecord", "record")
+              : t("zl8.pamig.unitRecords", "records"),
+        })}
         {(!preview.blockers.length || preview.recordsAffected > 0) &&
-          ` ${preview.recordsAffected.toLocaleString()} affected.`}
+          t("zl8.pamig.affected", " {count} affected.", {
+            count: preview.recordsAffected.toLocaleString(),
+          })}
       </p>
       {preview.blockers.length > 0 && (
         <ul className="pa-error">
@@ -68,26 +105,35 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
       )}
       {preview.recordsBlocked > 0 && (
         <p className="pa-error">
-          {preview.recordsBlocked.toLocaleString()}{" "}
-          {preview.recordsBlocked === 1 ? "record needs" : "records need"} a valid required value.
-          Update the records or propose a default and review again.
+          {t("zl8.pamig.blockedSentence", "{count} {unit} a valid required value. Update the records or propose a default and review again.", {
+            count: preview.recordsBlocked.toLocaleString(),
+            unit:
+              preview.recordsBlocked === 1
+                ? t("zl8.pamig.unitNeeds", "record needs")
+                : t("zl8.pamig.unitNeed", "records need"),
+          })}
         </p>
       )}
       {hidden && (
-        <p>Removed fields leave the active app. Their saved values are kept for version history.</p>
+        <p>{t("zl8.pamig.removedFields", "Removed fields leave the active app. Their saved values are kept for version history.")}</p>
       )}
       {preview.recordsConflicted > 0 && (
         <p className="pa-error">
-          {preview.recordsConflicted.toLocaleString()}{" "}
-          {preview.recordsConflicted === 1 ? "record has" : "records have"} later edits to values
-          this restore would replace. Choose Review schema only to see how the earlier schema would
-          use today's values.
+          {t("zl8.pamig.conflictSentence", "{count} {unit} later edits to values this restore would replace. Choose Review schema only to see how the earlier schema would use today's values.", {
+            count: preview.recordsConflicted.toLocaleString(),
+            unit:
+              preview.recordsConflicted === 1
+                ? t("zl8.pamig.unitHas", "record has")
+                : t("zl8.pamig.unitHave", "records have"),
+          })}
         </p>
       )}
       {overwrites && (
         <p>
-          Conversions, replacements, and clearing overwrite existing values. CoWork keeps the prior
-          values locally for recovery in History.
+          {t(
+            "zl8.pamig.overwriteNote",
+            "Conversions, replacements, and clearing overwrite existing values. CoWork keeps the prior values locally for recovery in History.",
+          )}
         </p>
       )}
       {preview.fields.map((field) => {
@@ -103,7 +149,8 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
               <ul>
                 {Object.entries(counts).map(([effect, count]) => (
                   <li key={effect}>
-                    {effectLabels[effect as PersonalAppMigrationEffect]} ({count.toLocaleString()})
+                    {effectLabel(effect as PersonalAppMigrationEffect)} (
+                    {count.toLocaleString()})
                   </li>
                 ))}
               </ul>
@@ -111,26 +158,28 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
             {examples.length > 0 && (
               <div className="pa-table-wrap">
                 <table>
-                  <caption>Examples</caption>
+                  <caption>{t("zl8.pamig.examples", "Examples")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Record</th>
-                      <th scope="col">Before</th>
-                      <th scope="col">After</th>
+                      <th scope="col">{t("zl8.pamig.record", "Record")}</th>
+                      <th scope="col">{t("zl8.pamig.before", "Before")}</th>
+                      <th scope="col">{t("zl8.pamig.after", "After")}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {examples.map(({ record, effect, before, after }) => (
                       <tr key={effect}>
                         <th scope="row">{record}</th>
-                        <td>{effect === "revealed" ? "Field absent" : showValue(before)}</td>
+                        <td>{effect === "revealed" ? t("zl8.pamig.fieldAbsent", "Field absent") : showValue(before)}</td>
                         <td>
                           {effect === "hidden"
-                            ? "Field removed"
+                            ? t("zl8.pamig.fieldRemovedCell", "Field removed")
                             : effect === "blocked"
-                              ? "Needs a value"
+                              ? t("zl8.pamig.needsValue", "Needs a value")
                               : effect === "conflict"
-                                ? `Blocked · original value ${showValue(after)}`
+                                ? t("zl8.pamig.blockedValue", "Blocked · original value {value}", {
+                                    value: showValue(after),
+                                  })
                                 : showValue(after)}
                         </td>
                       </tr>

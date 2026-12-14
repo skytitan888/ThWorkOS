@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { invokeMcpApi } from "../host/browser-mcp-bridge";
 import { MCPLaunchPlanReview } from "./MCPLaunchPlanReview";
 import { formatCount } from "../utils/plural";
+import { useI18n } from "../i18n";
 
 // Types (matching electron mcp types)
 type MCPInstallMethod = "npm" | "pip" | "binary" | "docker" | "manual";
@@ -89,6 +90,7 @@ export function MCPRegistryBrowser({
   } | null>(null);
   const [viewingDetails, setViewingDetails] = useState<MCPRegistryEntry | null>(null);
   const focusedServerId = useRef<string | null>(null);
+  const { t } = useI18n();
 
   const query = searchQuery.trim();
   const request = useMemo(
@@ -165,7 +167,7 @@ export function MCPRegistryBrowser({
       setRevision((current) => current + 1);
     } catch (error) {
       const message = error instanceof Error ? error.message : "MCP installation failed.";
-      alert(`Failed to prepare ${entry.name}: ${message}`);
+      alert(t("zl5.mcpregistry.failedToPrepare", "Failed to prepare {name}: {message}", { name: entry.name, message }));
     } finally {
       setInstallingId(null);
     }
@@ -183,7 +185,7 @@ export function MCPRegistryBrowser({
     } catch (error) {
       const message = error instanceof Error ? error.message : "MCP installation failed.";
       setPendingInstall(null);
-      alert(`Failed to install ${entry.name}: ${message}`);
+      alert(t("zl5.mcpregistry.failedToInstall", "Failed to install {name}: {message}", { name: entry.name, message }));
     } finally {
       setInstallingId(null);
     }
@@ -200,7 +202,7 @@ export function MCPRegistryBrowser({
 
   const normalizeAuthor = (author?: string): string => {
     const trimmed = typeof author === "string" ? author.trim() : "";
-    if (!trimmed) return "Unknown";
+    if (!trimmed) return t("zl5.mcpregistry.unknown", "Unknown");
     return /^cowork-oss$/i.test(trimmed) ? "CoWork OS" : trimmed;
   };
 
@@ -222,8 +224,8 @@ export function MCPRegistryBrowser({
           </svg>
           <input
             type="search"
-            aria-label="Search MCP servers"
-            placeholder="Search servers..."
+            aria-label={t("zl5.mcpregistry.searchServers", "Search MCP servers")}
+            placeholder={t("zl5.mcpregistry.searchPlaceholder", "Search servers...")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -232,11 +234,11 @@ export function MCPRegistryBrowser({
         <div className="registry-filter-row">
           <select
             className="registry-category-select"
-            aria-label="MCP server category"
+            aria-label={t("zl5.mcpregistry.category", "MCP server category")}
             value={selectedCategory || ""}
             onChange={(e) => setSelectedCategory(e.target.value || null)}
           >
-            <option value="">All Categories</option>
+            <option value="">{t("zl5.mcpregistry.allCategories", "All Categories")}</option>
             {categories.map((cat) => (
               <option key={cat} value={cat}>
                 {cat.charAt(0).toUpperCase() + cat.slice(1)}
@@ -250,13 +252,13 @@ export function MCPRegistryBrowser({
               checked={verifiedOnly}
               onChange={(e) => setVerifiedOnly(e.target.checked)}
             />
-            <span>Verified only</span>
+            <span>{t("zl5.mcpregistry.verifiedOnly", "Verified only")}</span>
           </label>
           {selectedTag && (
             <button
               type="button"
               className="registry-tag"
-              aria-label={`Clear tag filter for ${selectedTag}`}
+              aria-label={t("zl5.mcpregistry.clearTagFilter", "Clear tag filter for {tag}", { tag: selectedTag })}
               onClick={() => setSelectedTag(null)}
             >
               {selectedTag} <span aria-hidden="true">×</span>
@@ -268,12 +270,12 @@ export function MCPRegistryBrowser({
       {/* Server list */}
       {!results ? (
         <div className="registry-loading" role="status">
-          {request ? "Searching MCP registry…" : "Loading MCP registry…"}
+          {request ? t("zl5.mcpregistry.searching", "Searching MCP registry…") : t("zl5.mcpregistry.loading", "Loading MCP registry…")}
         </div>
       ) : results.failed ? (
         <div className="registry-empty">
           <p role="alert">
-            {request ? "Could not search the MCP registry." : "Could not load the MCP registry."}
+            {request ? t("zl5.mcpregistry.couldNotSearch", "Could not search the MCP registry.") : t("zl5.mcpregistry.couldNotLoad", "Could not load the MCP registry.")}
           </p>
           <button
             type="button"
@@ -283,12 +285,12 @@ export function MCPRegistryBrowser({
               setRevision((current) => current + 1);
             }}
           >
-            Try again
+            {t("zl5.mcpregistry.tryAgain", "Try again")}
           </button>
         </div>
       ) : servers.length === 0 ? (
         <div className="registry-empty">
-          <p>No servers found matching your criteria.</p>
+          <p>{t("zl5.mcpregistry.noServers", "No servers found matching your criteria.")}</p>
           <button
             className="button-secondary"
             onClick={() => {
@@ -298,7 +300,7 @@ export function MCPRegistryBrowser({
               setVerifiedOnly(false);
             }}
           >
-            Clear filters
+            {t("zl5.mcpregistry.clearFilters", "Clear filters")}
           </button>
         </div>
       ) : (
@@ -309,13 +311,13 @@ export function MCPRegistryBrowser({
                 <div className="registry-server-title">
                   <span className="registry-server-name">{entry.name}</span>
                   {entry.verified && (
-                    <span className="registry-verified-badge" title="Verified by MCP maintainers">
+                    <span className="registry-verified-badge" title={t("zl5.mcpregistry.verifiedBy", "Verified by MCP maintainers")}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </span>
                   )}
-                  {entry.featured && <span className="registry-featured-badge">Featured</span>}
+                  {entry.featured && <span className="registry-featured-badge">{t("zl5.mcpregistry.featured", "Featured")}</span>}
                 </div>
                 <span className="registry-server-version">v{entry.version}</span>
               </div>
@@ -323,11 +325,11 @@ export function MCPRegistryBrowser({
               <p className="registry-server-description">{entry.description}</p>
 
               <div className="registry-server-meta">
-                <span className="registry-author">by {normalizeAuthor(entry.author)}</span>
+                <span className="registry-author">{t("zl5.mcpregistry.byAuthor", "by {author}", { author: normalizeAuthor(entry.author) })}</span>
                 {/* Hosted servers list their tools only after sign-in. */}
                 {entry.tools.length > 0 && (
                   <span className="registry-tools-count">
-                    {formatCount(entry.tools.length, "tool")}
+                    {formatCount(entry.tools.length, t("zl5.mcpregistry.tool", "tool"))}
                   </span>
                 )}
                 {entry.category && <span className="registry-category">{entry.category}</span>}
@@ -349,18 +351,18 @@ export function MCPRegistryBrowser({
 
               <div className="registry-server-actions">
                 {isInstalled(entry) ? (
-                  <span className="registry-installed-badge">Installed</span>
+                  <span className="registry-installed-badge">{t("zl5.mcpregistry.installed", "Installed")}</span>
                 ) : (
                   <button
                     className="button-primary"
                     onClick={() => handleInstall(entry)}
                     disabled={installDisabled || installingId === entry.id}
                   >
-                    {installingId === entry.id ? "Installing..." : "Install"}
+                    {installingId === entry.id ? t("zl5.mcpregistry.installing", "Installing...") : t("zl5.mcpregistry.install", "Install")}
                   </button>
                 )}
                 <button className="button-secondary" onClick={() => setViewingDetails(entry)}>
-                  Details
+                  {t("zl5.mcpregistry.details", "Details")}
                 </button>
                 {entry.homepage && (
                   <a
@@ -368,7 +370,7 @@ export function MCPRegistryBrowser({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="registry-link"
-                    aria-label={`Open ${entry.name} homepage`}
+                    aria-label={t("zl5.mcpregistry.openHomepage", "Open {name} homepage", { name: entry.name })}
                     onClick={(e) => {
                       e.preventDefault();
                       window.electronAPI.openExternal(entry.homepage!);
@@ -399,7 +401,7 @@ export function MCPRegistryBrowser({
         <div className="mcp-modal-overlay" onClick={() => setViewingDetails(null)}>
           <ModalDialog
             onClose={() => setViewingDetails(null)}
-            aria-label="MCP server details"
+            aria-label={t("zl5.mcpregistry.serverDetails", "MCP server details")}
             className="mcp-modal registry-details-modal"
             onClick={(e) => e.stopPropagation()}
           >
@@ -411,14 +413,14 @@ export function MCPRegistryBrowser({
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    Verified
+                    {t("zl5.mcpregistry.verified", "Verified")}
                   </span>
                 )}
               </div>
               <button
                 type="button"
                 className="mcp-modal-close"
-                aria-label="Close server details"
+                aria-label={t("zl5.mcpregistry.closeDetails", "Close server details")}
                 onClick={() => setViewingDetails(null)}
               >
                 <svg
@@ -439,34 +441,34 @@ export function MCPRegistryBrowser({
 
                 <div className="registry-details-info">
                   <div className="registry-detail-row">
-                    <span className="registry-detail-label">Version:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.version", "Version:")}</span>
                     <span className="registry-detail-value">{viewingDetails.version}</span>
                   </div>
                   <div className="registry-detail-row">
-                    <span className="registry-detail-label">Author:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.author", "Author:")}</span>
                     <span className="registry-detail-value">
                       {normalizeAuthor(viewingDetails.author)}
                     </span>
                   </div>
                   <div className="registry-detail-row">
-                    <span className="registry-detail-label">License:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.license", "License:")}</span>
                     <span className="registry-detail-value">
-                      {viewingDetails.license || "Not specified"}
+                      {viewingDetails.license || t("zl5.mcpregistry.notSpecified", "Not specified")}
                     </span>
                   </div>
                   <div className="registry-detail-row">
-                    <span className="registry-detail-label">Transport:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.transport", "Transport:")}</span>
                     <span className="registry-detail-value">{viewingDetails.transport}</span>
                   </div>
                   <div className="registry-detail-row">
-                    <span className="registry-detail-label">Install Method:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.installMethod", "Install Method:")}</span>
                     <span className="registry-detail-value">{viewingDetails.installMethod}</span>
                   </div>
                 </div>
 
                 {viewingDetails.defaultCommand && (
                   <div className="registry-details-command">
-                    <span className="registry-detail-label">Command:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.command", "Command:")}</span>
                     <code>
                       {viewingDetails.defaultCommand} {viewingDetails.defaultArgs?.join(" ")}
                     </code>
@@ -475,12 +477,12 @@ export function MCPRegistryBrowser({
 
                 {viewingDetails.defaultEnv && Object.keys(viewingDetails.defaultEnv).length > 0 && (
                   <div className="registry-details-env">
-                    <span className="registry-detail-label">Required Environment Variables:</span>
+                    <span className="registry-detail-label">{t("zl5.mcpregistry.envVars", "Required Environment Variables:")}</span>
                     <ul>
                       {Object.entries(viewingDetails.defaultEnv).map(([key, value]) => (
                         <li key={key}>
                           <code>{key}</code>
-                          {value && <span> (default: {value})</span>}
+                          {value && <span>{t("zl5.mcpregistry.defaultValue", " (default: {value})", { value })}</span>}
                         </li>
                       ))}
                     </ul>
@@ -490,7 +492,7 @@ export function MCPRegistryBrowser({
 
               {viewingDetails.tools.length > 0 && (
                 <div className="registry-details-section">
-                  <h4>Available Tools ({viewingDetails.tools.length})</h4>
+                  <h4>{t("zl5.mcpregistry.availableTools", "Available Tools ({count})", { count: viewingDetails.tools.length })}</h4>
                   <div className="registry-tools-list">
                     {viewingDetails.tools.map((tool) => (
                       <div key={tool.name} className="registry-tool-item">
@@ -514,7 +516,7 @@ export function MCPRegistryBrowser({
 
               <div className="registry-details-actions">
                 {isInstalled(viewingDetails) ? (
-                  <span className="registry-installed-badge">Already Installed</span>
+                  <span className="registry-installed-badge">{t("zl5.mcpregistry.alreadyInstalled", "Already Installed")}</span>
                 ) : (
                   <button
                     className="button-primary"
@@ -524,7 +526,7 @@ export function MCPRegistryBrowser({
                     }}
                     disabled={installDisabled || installingId === viewingDetails.id}
                   >
-                    {installingId === viewingDetails.id ? "Installing..." : "Install Server"}
+                    {installingId === viewingDetails.id ? t("zl5.mcpregistry.installing", "Installing...") : t("zl5.mcpregistry.installServer", "Install Server")}
                   </button>
                 )}
                 {viewingDetails.repository && (
@@ -532,7 +534,7 @@ export function MCPRegistryBrowser({
                     className="button-secondary"
                     onClick={() => window.electronAPI.openExternal(viewingDetails.repository!)}
                   >
-                    View Source
+                    {t("zl5.mcpregistry.viewSource", "View Source")}
                   </button>
                 )}
               </div>

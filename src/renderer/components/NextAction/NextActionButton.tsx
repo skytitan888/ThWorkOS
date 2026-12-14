@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { useI18n } from "../../i18n";
 import "./next-action.css";
 
 /**
@@ -23,6 +24,7 @@ export const NextActionContext = createContext<NextActionScope | null>(null);
 export const NEXT_ACTION_ARM_DELAY_MS = 700;
 
 export function NextActions({ steps, messageKey }: { steps: string[]; messageKey?: string }) {
+  const { t } = useI18n();
   const scope = useContext(NextActionContext);
   const active = Boolean(scope && messageKey && scope.activeMessageKey === messageKey);
   const shownAtRef = useRef(0);
@@ -46,7 +48,7 @@ export function NextActions({ steps, messageKey }: { steps: string[]; messageKey
   };
 
   return (
-    <div className="next-action" role="group" aria-label="Suggested next steps">
+    <div className="next-action" role="group" aria-label={t("zl8.nextaction.aria", "Suggested next steps")}>
       {steps.map((text, index) => (
         <button
           key={text}
@@ -54,7 +56,7 @@ export function NextActions({ steps, messageKey }: { steps: string[]; messageKey
           className={`next-action-button${index === 0 ? " is-primary" : ""}`}
           disabled={sendingText !== null}
           aria-busy={sendingText === text || undefined}
-          title="Sends this as your message"
+          title={t("zl8.nextaction.sendsAs", "Sends this as your message")}
           onClick={() => void handleClick(text)}
         >
           {index === 0 && <ArrowUp className="next-action-icon" aria-hidden="true" />}

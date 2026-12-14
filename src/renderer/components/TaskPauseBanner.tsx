@@ -10,6 +10,8 @@ import { tr, useI18n } from "../i18n";
 
 type TaskPauseBannerProps = {
   message?: string | null;
+  /** The conversation already displays this exact text directly above the composer. */
+  messageInConversation?: boolean;
   reasonCode?: string | null;
   markdownComponents?: Any;
   onStopTask?: (() => void) | undefined;
@@ -155,6 +157,7 @@ export function TaskPauseBannerDetailsContent({
 
 export function TaskPauseBanner({
   message,
+  messageInConversation,
   reasonCode,
   markdownComponents,
   onStopTask,
@@ -178,14 +181,6 @@ export function TaskPauseBanner({
     [markdownComponents],
   );
   const copy = getPauseBannerCopy(reasonCode, displayMessage);
-  const title =
-    displayMessage &&
-    reasonCode !== "shell_permission_required" &&
-    reasonCode !== "shell_permission_still_disabled" &&
-    reasonCode !== "skill_parameters" &&
-    reasonCode !== "missing_required_workspace_artifact"
-      ? copy.title
-      : copy.title;
   const waitingForShellPermission =
     reasonCode === "shell_permission_required" || reasonCode === "shell_permission_still_disabled";
   const canResume = reasonCode === "crashed_before_progress" && Boolean(onResumeTask);
@@ -215,8 +210,8 @@ export function TaskPauseBanner({
     <>
       <div className="task-status-banner task-status-banner-paused">
         <div className="task-status-banner-content">
-          <strong>{title}</strong>
-          {displayMessage && (
+          <strong>{copy.title}</strong>
+          {displayMessage && !messageInConversation && (
             <span className="task-status-banner-detail task-status-banner-summary">
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={inlineMarkdownComponents}>
                 {fixUnclosedBold(preview.summary)}

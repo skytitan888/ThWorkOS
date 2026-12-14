@@ -12,6 +12,7 @@ export function SidebarSectionHeader({
   name,
   count,
   expanded,
+  filtering = false,
   first,
   last,
   onToggle,
@@ -22,6 +23,7 @@ export function SidebarSectionHeader({
   name: string;
   count: number;
   expanded: boolean;
+  filtering?: boolean;
   first: boolean;
   last: boolean;
   onToggle: () => void;
@@ -86,6 +88,7 @@ export function SidebarSectionHeader({
         type="button"
         className="sidebar-user-section-toggle"
         aria-expanded={expanded}
+        disabled={filtering}
         onClick={onToggle}
       >
         {expanded ? (

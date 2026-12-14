@@ -39,8 +39,11 @@ export function collapseArchivedSessions(tasks: readonly Task[]): Task[] {
 
 /** When a session was archived, short enough for the row's second line. */
 export function formatArchivedAt(archivedAt: number | undefined, now = Date.now()): string {
-  if (!archivedAt) return "";
-  const elapsed = Math.max(0, now - archivedAt);
+  return createArchiveFormatter(now)(archivedAt);
+}
+
+// All rows share a clock and at most two locale formatters per render.
+function createArchiveFormatter(now: number) {
   const minute = 60_000;
   const hour = 60 * minute;
   const day = 24 * hour;
@@ -114,6 +117,7 @@ export function SidebarArchivedSessionsView({
   const rows = sessions
     .map((task) => ({ task, title: titleFor(task) }))
     .filter(({ task, title }) => matchesArchivedSearch(task, title, normalizedSearch));
+  const archivedAtLabel = createArchiveFormatter(Date.now());
 
   return (
     <section className="sidebar-archived" aria-label={t("zl7.sidebararch.title", "Archived sessions")}>
@@ -181,7 +185,7 @@ export function SidebarArchivedSessionsView({
                 ? workspaceNames.get(task.workspaceId)
                 : undefined;
             const restoring = restoringTaskId === task.id;
-            const archivedWhen = formatArchivedAt(task.sessionArchivedAt);
+            const archivedWhen = archivedAtLabel(task.sessionArchivedAt);
             const meta = [workspaceName, archivedWhen].filter(Boolean).join(" · ");
             return (
               <li key={task.sessionId || task.id} className="sidebar-archived-row">

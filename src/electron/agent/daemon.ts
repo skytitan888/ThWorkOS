@@ -1042,6 +1042,14 @@ function looksLikeCodeMultitaskRequest(text: string): boolean {
   return codeCue.test(text);
 }
 
+type TimelineTelemetry = {
+  timeline_event_drop_rate: number;
+  timeline_order_violation_rate: number;
+  step_state_mismatch_rate: number;
+  completion_gate_block_count: number;
+  evidence_gate_fail_count: number;
+};
+
 /**
  * AgentDaemon is the core orchestrator that manages task execution
  * It coordinates between the database, task executors, and UI
@@ -4709,23 +4717,19 @@ export class AgentDaemon extends EventEmitter {
       evaluateWorkspaceFilesystemAccess(checkpointWorkspace, candidatePath, "read").decision ===
       "allow";
     const checkpoint = TranscriptStore.loadCheckpointSync(workspace.path, task.id, readGuard);
-    const events = this.getTaskEventsForResume(task.id, workspace.path, readGuard);
+    const events = this.getTaskEventsForResume(task.id, workspace.path, readGuard, checkpoint);
     // The turn replayed instead of the task's first prompt: a bot's unfinished user turn or
     // delivered teammate handoff, or in any other task the person's unanswered follow-up.
+    const replayEvents = this.getTaskEventsForReplay(task.id);
+    const legacyEvents = replayEvents.map((event) => ({
+      ...event,
+      type: this.resolveLegacyEventType(event) as TaskEvent["type"],
+    }));
     const recoveredBotHandoff =
       task.agentConfig?.botConversation === true
-        ? findUnfinishedBotUserTurn(
-            this.getTaskEventsForReplay(task.id).map((event) => ({
-              ...event,
-              type: this.resolveLegacyEventType(event) as TaskEvent["type"],
-            })),
-          ) || this.findRecoverableBotHandoff(task, this.getTaskEventsForReplay(task.id))
-        : findUnfinishedUserFollowUp(
-            this.getTaskEventsForReplay(task.id).map((event) => ({
-              ...event,
-              type: this.resolveLegacyEventType(event) as TaskEvent["type"],
-            })),
-          );
+        ? findUnfinishedBotUserTurn(legacyEvents) ||
+          this.findRecoverableBotHandoff(task, replayEvents)
+        : findUnfinishedUserFollowUp(legacyEvents);
 
     // Check if we have meaningful state to restore from
     const hasSnapshot =
@@ -16211,8 +16215,9 @@ export class AgentDaemon extends EventEmitter {
 
   private getTaskEventsForReplay(taskId: string): TaskEvent[] {
     if (!this.completionTelemetryBackfilledTaskIds.has(taskId)) {
-      this.backfillTaskCompletionTelemetry(taskId);
+      const unchanged = this.backfillTaskCompletionTelemetry(taskId);
       this.completionTelemetryBackfilledTaskIds.add(taskId);
+      if (unchanged) return unchanged;
     }
     return this.eventRepo.findByTaskId(taskId);
   }
@@ -16221,9 +16226,9 @@ export class AgentDaemon extends EventEmitter {
     taskId: string,
     workspacePath: string,
     readGuard?: (candidatePath: string) => boolean,
+    checkpoint = TranscriptStore.loadCheckpointSync(workspacePath, taskId, readGuard),
   ): TaskEvent[] {
     const startedAt = Date.now();
-    const checkpoint = TranscriptStore.loadCheckpointSync(workspacePath, taskId, readGuard);
     // The workspace checkpoint is written asynchronously. Let the runtime compare it
     // with the latest database snapshot, including after the checkpoint source is pruned.
     const snapshot = this.eventRepo.findLatestConversationSnapshot(taskId);
@@ -16313,6 +16318,22 @@ export class AgentDaemon extends EventEmitter {
     this.lastKnownLlmProviderByTask.delete(taskId);
     this.taskSeqById.delete(taskId);
     this.completionTelemetryBackfilledTaskIds.delete(taskId);
+  }
+
+  /** File receipts are consumed immediately after the tool returns. The task
+   * timeline includes enqueued rows, while the session projection can still
+   * be one or more files behind a multi-format export. */
+  getWorkspaceMutationEvents(taskId: string, limit?: number): TaskEvent[] {
+    return this.eventRepo.findByTaskIdAndTypes(
+      taskId,
+      ["file_created", "artifact_created", "file_modified"],
+      limit,
+    );
+  }
+
+  getTaskEventCount(taskId: string): number {
+    const legacy = () => this.eventRepo.countByTaskId(taskId);
+    return this.workSessionProtocolService?.readTaskEventCount(taskId, legacy) ?? legacy();
   }
 
   getTaskEvents(taskId: string, options?: { limit?: number; types?: string[] }): TaskEvent[] {
@@ -17686,13 +17707,10 @@ export class AgentDaemon extends EventEmitter {
     return (Number(a.timestamp) || 0) - (Number(b.timestamp) || 0);
   }
 
-  private computeTimelineTelemetryFromEvents(events: TaskEvent[]): {
-    timeline_event_drop_rate: number;
-    timeline_order_violation_rate: number;
-    step_state_mismatch_rate: number;
-    completion_gate_block_count: number;
-    evidence_gate_fail_count: number;
-  } {
+  private computeTimelineTelemetryFromEvents(
+    events: TaskEvent[],
+    completionSnapshots?: Map<number, TimelineTelemetry>,
+  ): TimelineTelemetry {
     const sorted = [...events].sort((a, b) => this.compareEventOrder(a, b));
     const activeSteps = new Set<string>();
     let totalEvents = 0;
@@ -17702,7 +17720,25 @@ export class AgentDaemon extends EventEmitter {
     let completionGateBlocks = 0;
     let evidenceGateFails = 0;
 
+    const snapshot = (): TimelineTelemetry => ({
+      timeline_event_drop_rate: totalEvents > 0 ? droppedEvents / totalEvents : 0,
+      timeline_order_violation_rate: totalEvents > 0 ? orderViolations / totalEvents : 0,
+      step_state_mismatch_rate: totalEvents > 0 ? stepStateMismatches / totalEvents : 0,
+      completion_gate_block_count: completionGateBlocks,
+      evidence_gate_fail_count: evidenceGateFails,
+    });
+
+    // A completion includes *all* events at its sequence, even if a tied
+    // event sorts after it. Snapshot only when crossing that boundary.
+    let pendingSequence: number | undefined;
     for (const event of sorted) {
+      if (completionSnapshots) {
+        if (pendingSequence !== undefined && event.seq !== pendingSequence) {
+          completionSnapshots.set(pendingSequence, snapshot());
+          pendingSequence = undefined;
+        }
+        if (this.isTaskCompletedTimelineEvent(event)) pendingSequence = event.seq;
+      }
       if (!isTimelineEventType(event.type)) continue;
       totalEvents += 1;
 
@@ -17772,16 +17808,14 @@ export class AgentDaemon extends EventEmitter {
       }
     }
 
-    return {
-      timeline_event_drop_rate: totalEvents > 0 ? droppedEvents / totalEvents : 0,
-      timeline_order_violation_rate: totalEvents > 0 ? orderViolations / totalEvents : 0,
-      step_state_mismatch_rate: totalEvents > 0 ? stepStateMismatches / totalEvents : 0,
-      completion_gate_block_count: completionGateBlocks,
-      evidence_gate_fail_count: evidenceGateFails,
-    };
+    const result = snapshot();
+    if (pendingSequence !== undefined) completionSnapshots?.set(pendingSequence, result);
+    return result;
   }
 
-  private backfillTaskCompletionTelemetry(taskId: string): void {
+  /** Return the already-loaded history when no payload needed a rewrite.
+   * After updates the replay caller re-reads the sanitized, persisted rows. */
+  private backfillTaskCompletionTelemetry(taskId: string): TaskEvent[] | undefined {
     const updatePayloadById =
       typeof (this.eventRepo as Any).updatePayloadById === "function"
         ? (this.eventRepo as Any).updatePayloadById.bind(this.eventRepo)
@@ -17789,10 +17823,20 @@ export class AgentDaemon extends EventEmitter {
     if (!updatePayloadById) return;
 
     const events = this.eventRepo.findByTaskId(taskId);
-    if (events.length === 0) return;
+    if (events.length === 0) return events;
 
     const completionEvents = events.filter((event) => this.isTaskCompletedTimelineEvent(event));
-    if (completionEvents.length === 0) return;
+    if (completionEvents.length === 0) return events;
+
+    // Only positive integral sequences define the same prefix under both
+    // compareEventOrder and the legacy timestamp fallback below.
+    const snapshots = new Map<number, TimelineTelemetry>();
+    if (
+      completionEvents.length > 1 &&
+      events.every((event) => Number.isSafeInteger(event.seq) && event.seq! > 0)
+    ) {
+      this.computeTimelineTelemetryFromEvents(events, snapshots);
+    }
 
     let updated = 0;
     for (const completionEvent of completionEvents) {
@@ -17802,27 +17846,9 @@ export class AgentDaemon extends EventEmitter {
         !Array.isArray(completionEvent.payload)
           ? ({ ...(completionEvent.payload as Record<string, unknown>) } as Record<string, unknown>)
           : {};
-      const boundarySeq =
-        typeof completionEvent.seq === "number" && Number.isFinite(completionEvent.seq)
-          ? completionEvent.seq
-          : undefined;
-      const boundaryTs =
-        typeof completionEvent.ts === "number" && Number.isFinite(completionEvent.ts)
-          ? completionEvent.ts
-          : completionEvent.timestamp;
-
-      const snapshot = events.filter((event) => {
-        const eventSeq =
-          typeof event.seq === "number" && Number.isFinite(event.seq) ? event.seq : undefined;
-        const eventTs =
-          typeof event.ts === "number" && Number.isFinite(event.ts) ? event.ts : event.timestamp;
-        if (typeof boundarySeq === "number" && typeof eventSeq === "number") {
-          return eventSeq <= boundarySeq;
-        }
-        return eventTs <= boundaryTs;
-      });
-
-      const telemetry = this.computeTimelineTelemetryFromEvents(snapshot);
+      const telemetry =
+        snapshots.get(completionEvent.seq!) ??
+        this.computeTelemetryThroughCompletion(events, completionEvent);
       const existingTelemetry =
         payloadObj.telemetry &&
         typeof payloadObj.telemetry === "object" &&
@@ -17854,6 +17880,34 @@ export class AgentDaemon extends EventEmitter {
         `[AgentDaemon] Backfilled completion telemetry for ${updated} event(s) in task ${taskId}`,
       );
     }
+    return updated === 0 ? events : undefined;
+  }
+
+  private computeTelemetryThroughCompletion(
+    events: TaskEvent[],
+    completionEvent: TaskEvent,
+  ): TimelineTelemetry {
+    const boundarySeq =
+      typeof completionEvent.seq === "number" && Number.isFinite(completionEvent.seq)
+        ? completionEvent.seq
+        : undefined;
+    const boundaryTs =
+      typeof completionEvent.ts === "number" && Number.isFinite(completionEvent.ts)
+        ? completionEvent.ts
+        : completionEvent.timestamp;
+
+    const snapshot = events.filter((event) => {
+      const eventSeq =
+        typeof event.seq === "number" && Number.isFinite(event.seq) ? event.seq : undefined;
+      const eventTs =
+        typeof event.ts === "number" && Number.isFinite(event.ts) ? event.ts : event.timestamp;
+      if (typeof boundarySeq === "number" && typeof eventSeq === "number") {
+        return eventSeq <= boundarySeq;
+      }
+      return eventTs <= boundaryTs;
+    });
+
+    return this.computeTimelineTelemetryFromEvents(snapshot);
   }
 
   private extractKeyClaimSentences(summary: string): string[] {
@@ -18537,6 +18591,10 @@ export class AgentDaemon extends EventEmitter {
       failureClass?: Task["failureClass"];
       budgetUsage?: Task["budgetUsage"];
       outputSummary?: TaskOutputSummary;
+      /** In-process only. Check the original bytes again after any asynchronous gates. */
+      resolveArtifactReviews?: () => Promise<
+        import("../../shared/artifact-review").ArtifactReview[]
+      >;
       answerCitations?: import("../../shared/answer-citations").AnswerCitationSource[];
       waiveFailedStepIds?: string[];
       failedMutationRequiredStepIds?: string[];
@@ -19384,6 +19442,16 @@ export class AgentDaemon extends EventEmitter {
     }
 
     if (!stillCurrent()) return;
+    // The independent verifier can run for minutes. Never attach a provisional
+    // report to its waiting event, or reattach an old digest after an edit.
+    const artifactReviews = metadata?.resolveArtifactReviews
+      ? await metadata.resolveArtifactReviews().catch(() => [])
+      : undefined;
+    if (artifactReviews && !stillCurrent()) return;
+    if (terminalStatus === "ok" && artifactReviews?.some((review) => review.limit === "changed")) {
+      terminalStatus = "partial_success";
+      failureClass = "contract_error";
+    }
     const verification = postVerificationResult?.gated
       ? verificationState(postVerificationResult)
       : metadata?.verificationOutcome === "fail_blocking" ||
@@ -19528,6 +19596,7 @@ export class AgentDaemon extends EventEmitter {
           ...(bestKnownOutcome ? { bestKnownOutcome } : {}),
           ...(metadata?.budgetUsage ? { budgetUsage: metadata.budgetUsage } : {}),
           ...(metadata?.outputSummary ? { outputSummary: metadata.outputSummary } : {}),
+          ...(artifactReviews?.length ? { artifactReviews } : {}),
           ...(typeof metadata?.semanticSummary === "string" &&
           metadata.semanticSummary.trim().length > 0
             ? { semanticSummary: metadata.semanticSummary.trim() }

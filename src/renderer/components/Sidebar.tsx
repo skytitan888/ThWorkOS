@@ -111,7 +111,7 @@ const SIDEBAR_FOCUSED_DATE_HEADER_HEIGHT = 40;
 // Must match the .sidebar-navigation-section-header height in CSS: rows are absolutely
 // positioned by these slot heights, so a taller header overlaps the row below it.
 const SIDEBAR_SECTION_HEADER_HEIGHT = 40;
-const SIDEBAR_WORKSPACE_EMPTY_HEIGHT = 50;
+const SIDEBAR_WORKSPACE_EMPTY_HEIGHT = 32;
 const SIDEBAR_WORKSPACE_HEADER_HEIGHT = 32;
 const SIDEBAR_WORKSPACE_SESSION_ACTION_HEIGHT = 28;
 const SIDEBAR_WORKSPACE_SESSION_PREVIEW_COUNT = 6;
@@ -174,6 +174,8 @@ interface SidebarProps {
   onBotUpdated?: (bot: BotRole) => void | Promise<void>;
   onBotDeleted?: (botId: string) => void | Promise<void>;
   onNewSession?: () => void;
+  onNewProjectSession?: (workspace: Workspace) => void;
+  onKnownWorkspaces?: (workspaces: ReadonlyMap<string, Workspace>) => void;
   onOpenBotMemory?: (workspaceId: string, botName: string, botId?: string) => void;
   isDevicesActive?: boolean;
 
@@ -555,7 +557,7 @@ function SidebarWordBoundaryTitle({
 }
 
 export function normalizeSidebarSessionSearch(value: string): string {
-  return stripAllEmojis(value).toLocaleLowerCase().replace(/\s+/g, " ").trim();
+  return stripAllEmojis(value).toLocaleLowerCase();
 }
 
 function getTaskTreeNodeSearchText(node: TaskTreeNode): string {
@@ -581,14 +583,23 @@ function getTaskTreeNodeSearchText(node: TaskTreeNode): string {
 function filterTaskTreeBySearchInternal(
   nodes: TaskTreeNode[],
   normalizedQuery: string,
+  searchText: WeakMap<TaskTreeNode, string>,
 ): TaskTreeNode[] {
   return nodes.flatMap((node) => {
-    const matchesSelf = getTaskTreeNodeSearchText(node).includes(normalizedQuery);
-    if (matchesSelf) {
+    let text = searchText.get(node);
+    if (text === undefined) {
+      text = getTaskTreeNodeSearchText(node);
+      searchText.set(node, text);
+    }
+    if (text.includes(normalizedQuery)) {
       return [node];
     }
 
-    const filteredChildren = filterTaskTreeBySearchInternal(node.children, normalizedQuery);
+    const filteredChildren = filterTaskTreeBySearchInternal(
+      node.children,
+      normalizedQuery,
+      searchText,
+    );
 
     if (filteredChildren.length === 0) {
       return [];
@@ -598,10 +609,19 @@ function filterTaskTreeBySearchInternal(
   });
 }
 
+/** One lazy search index per immutable tree. Rebuilding the tree drops old
+ * previews, titles, and summaries, including those for an unchanged task ID. */
+export function createTaskTreeSearch(nodes: TaskTreeNode[]) {
+  const searchText = new WeakMap<TaskTreeNode, string>();
+  return (query: string): TaskTreeNode[] => {
+    const normalizedQuery = normalizeSidebarSessionSearch(query);
+    if (!normalizedQuery) return nodes;
+    return filterTaskTreeBySearchInternal(nodes, normalizedQuery, searchText);
+  };
+}
+
 export function filterTaskTreeBySearch(nodes: TaskTreeNode[], query: string): TaskTreeNode[] {
-  const normalizedQuery = normalizeSidebarSessionSearch(query);
-  if (!normalizedQuery) return nodes;
-  return filterTaskTreeBySearchInternal(nodes, normalizedQuery);
+  return createTaskTreeSearch(nodes)(query);
 }
 
 export interface SidebarVisibleRow {
@@ -956,6 +976,8 @@ export function areSidebarPropsEqual(prev: SidebarProps, next: SidebarProps): bo
     prev.onBotUpdated === next.onBotUpdated &&
     prev.onBotDeleted === next.onBotDeleted &&
     prev.onTasksChanged === next.onTasksChanged &&
+    prev.onNewProjectSession === next.onNewProjectSession &&
+    prev.onKnownWorkspaces === next.onKnownWorkspaces &&
     prev.onProjectWorkspaceIdsChange === next.onProjectWorkspaceIdsChange &&
     prev.onOpenWorkspacePlan === next.onOpenWorkspacePlan &&
     prev.onSessionOrderChange === next.onSessionOrderChange &&
@@ -994,6 +1016,8 @@ function SidebarComponent({
   onOpenBot,
   onReopenBot,
   onNewSession,
+  onNewProjectSession,
+  onKnownWorkspaces,
   onOpenBotMemory,
   isDevicesActive = false,
   isLoadingMoreTasks = false,
@@ -1151,6 +1175,10 @@ function SidebarComponent({
     () => new Map(knownSidebarWorkspaces.map((candidate) => [candidate.id, candidate])),
     [knownSidebarWorkspaces],
   );
+  // Share the folder names the sidebar already resolved. Home needs no extra IPC.
+  useEffect(() => {
+    onKnownWorkspaces?.(workspaceById);
+  }, [onKnownWorkspaces, workspaceById]);
 
   const sidebarWorkspaceIds = useMemo(
     () => getSidebarWorkspaceSelection(workspaceNavSettings),
@@ -1658,7 +1686,7 @@ function SidebarComponent({
   // Split root tasks into user-created vs automated sessions.
   // Automated sessions (improvement, cron, hook, api, heartbeat) are rendered
   // in a separate collapsible folder so they don't crowd out user sessions.
-  const { userTaskTree, automatedTaskTree } = useMemo(() => {
+  const { searchUserTasks, searchAutomatedTasks } = useMemo(() => {
     const user: TaskTreeNode[] = [];
     const automated: TaskTreeNode[] = [];
     for (const node of taskTree) {
@@ -1668,7 +1696,10 @@ function SidebarComponent({
         user.push(node);
       }
     }
-    return { userTaskTree: user, automatedTaskTree: automated };
+    return {
+      searchUserTasks: createTaskTreeSearch(user),
+      searchAutomatedTasks: createTaskTreeSearch(automated),
+    };
   }, [taskTree]);
 
   // Count hidden failed sessions for the toggle label
@@ -1677,13 +1708,13 @@ function SidebarComponent({
   }, [tasks, uiDensity]);
 
   const searchedTaskTree = useMemo(
-    () => filterTaskTreeBySearch(userTaskTree, normalizedSessionSearch),
-    [userTaskTree, normalizedSessionSearch],
+    () => searchUserTasks(normalizedSessionSearch),
+    [searchUserTasks, normalizedSessionSearch],
   );
 
   const searchedAutomatedTaskTree = useMemo(
-    () => filterTaskTreeBySearch(automatedTaskTree, normalizedSessionSearch),
-    [automatedTaskTree, normalizedSessionSearch],
+    () => searchAutomatedTasks(normalizedSessionSearch),
+    [searchAutomatedTasks, normalizedSessionSearch],
   );
   const sessionStateCounts = useMemo(
     () =>
@@ -2003,7 +2034,7 @@ function SidebarComponent({
         "user",
         showAllSessions ? undefined : SIDEBAR_WORKSPACE_SESSION_PREVIEW_COUNT,
       );
-      if (totalTaskRows > SIDEBAR_WORKSPACE_SESSION_PREVIEW_COUNT) {
+      if (!isSessionListFiltered && totalTaskRows > SIDEBAR_WORKSPACE_SESSION_PREVIEW_COUNT) {
         rows.push({
           kind: "workspace-session-action",
           id: `workspace-session-action:${group.workspaceId}`,
@@ -2028,13 +2059,15 @@ function SidebarComponent({
     if (pinnedTaskTree.length > 0 || pinnedWorkspaceGroups.length > 0) {
       rows.push({ kind: "section-header", id: "section:pinned", label: localize("sidebar.pinned", "Pinned") });
       appendTaskRows(pinnedTaskTree, "user");
-      for (const group of pinnedWorkspaceGroups) appendWorkspaceGroup(group);
+      for (const group of pinnedGroups) appendWorkspaceGroup(group);
     }
 
     // The person's own sections, in their order; an empty one still shows, to move sessions in.
     for (const section of sidebarSections.sections) {
       const nodes = [...(sectionSplit.bySection.get(section.id) ?? [])].sort(compareTaskTreeNodes);
-      const expanded = !sidebarSections.collapsedSectionIds.includes(section.id);
+      if (isSessionListFiltered && nodes.length === 0) continue;
+      const expanded =
+        isSessionListFiltered || !sidebarSections.collapsedSectionIds.includes(section.id);
       rows.push({
         kind: "section-header",
         id: `user-section:${section.id}`,
@@ -2074,9 +2107,7 @@ function SidebarComponent({
       return rows;
     }
 
-    const shouldShowProjectsSection =
-      regularWorkspaceGroups.length > 0 ||
-      (pinnedWorkspaceGroups.length === 0 && !hasSessionSearch && !hasSessionStateFilter);
+    const shouldShowProjectsSection = regularWorkspaceGroups.length > 0 || !isSessionListFiltered;
 
     if (shouldShowProjectsSection) {
       rows.push({
@@ -2086,7 +2117,7 @@ function SidebarComponent({
         action: "add-workspace",
       });
       for (const group of regularWorkspaceGroups) appendWorkspaceGroup(group);
-      if (pinnedWorkspaceGroups.length === 0 && regularWorkspaceGroups.length === 0) {
+      if (regularWorkspaceGroups.length === 0) {
         rows.push({ kind: "workspace-empty", id: "workspace-empty" });
       }
     }
@@ -2136,6 +2167,7 @@ function SidebarComponent({
     pinnedWorkspaceGroups,
     regularWorkspaceGroups,
     workspaceSessionListsExpanded,
+    isSessionListFiltered,
     workspaceNavSettings.collapsedRecentGroups,
     workspaceGroups.recentNodes,
     workTakesOverSessions,
@@ -2923,7 +2955,7 @@ function SidebarComponent({
                   sibling controls stay outside this button so nothing interactive nests. */}
               <TaskTitleSelect
                 synthetic={Boolean(node.synthetic)}
-                current={selectedTaskId === task.id}
+                current={highlightSelection && selectedTaskId === task.id}
               >
                 {isSubAgent && task.assignedAgentRoleId ? (
                   <span
@@ -3184,6 +3216,7 @@ function SidebarComponent({
       return (
         <SidebarSectionHeader
           name={row.label}
+          filtering={isSessionListFiltered}
           count={row.count ?? 0}
           expanded={row.expanded !== false}
           first={index <= 0}
@@ -3316,6 +3349,7 @@ function SidebarComponent({
     }
     if (row.kind === "workspace-header") {
       const workspaceMenuOpen = workspaceMenuOpenId === row.workspaceId;
+      const project = workspaceById.get(row.workspaceId);
       return (
         <div
           className={`sidebar-workspace-node ${workspaceMenuOpen ? "sidebar-workspace-menu-open" : ""} ${row.current ? "current" : ""}`}
@@ -3324,6 +3358,7 @@ function SidebarComponent({
             <button
               type="button"
               className="sidebar-workspace-toggle"
+              disabled={isSessionListFiltered}
               onClick={() => handleToggleWorkspaceExpanded(row.workspaceId)}
               aria-expanded={row.expanded}
               title={row.path || row.label}
@@ -3343,6 +3378,20 @@ function SidebarComponent({
               className="sidebar-workspace-actions"
               ref={workspaceMenuOpen ? workspaceMenuRef : undefined}
             >
+              {project && onNewProjectSession && (
+                <button
+                  type="button"
+                  className="sidebar-project-new"
+                  title={`New session in ${row.label}`}
+                  aria-label={`New session in ${row.label}`}
+                  onClick={() => {
+                    setWorkspaceMenuOpenId(null);
+                    onNewProjectSession(project);
+                  }}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 className="sidebar-workspace-more"
@@ -3867,8 +3916,7 @@ function SidebarComponent({
                   </label>
                 </div>
 
-                {/* Calm folds the status filter into the search field's filter
-                    menu below; the other themes keep the row of chips. */}
+                {/* Focused mode keeps status filters visible while in use. */}
                 <div
                   className="sidebar-session-state-filters"
                   role="group"

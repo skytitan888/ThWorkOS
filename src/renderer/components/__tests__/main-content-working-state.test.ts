@@ -1130,7 +1130,7 @@ describe("isTaskActivelyWorking", () => {
       "Planning the approach",
     );
     expect(getBootstrapProgressTitle(makeTask({ status: "executing" }))).toBe("Thinking");
-    expect(getBootstrapProgressTitle(makeTask({ status: "interrupted" }))).toBe("Resuming work");
+    expect(getBootstrapProgressTitle(makeTask({ status: "interrupted" }))).toBe("Turn interrupted");
   });
 
   it("surfaces the latest active reasoning stream text for the live panel", () => {

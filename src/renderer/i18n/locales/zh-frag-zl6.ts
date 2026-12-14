@@ -287,7 +287,7 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.newTab.ideaTestLayouts": "测试布局",
   "zl6.newTab.promptTestLayouts": "使用应用内浏览器测试我的应用在不同桌面、平板和移动视口尺寸下的表现。在每个断点处点击主要流程，截取布局问题的截图，并总结变化。",
   "zl6.newTab.sent": "已发送：{label}",
-  "zl6.newTab.sentToCoWork": "已发送给 ThWork",
+  "zl6.newTab.sentToThWork": "已发送给 ThWork",
   "zl6.newTab.title": "让 ThWork 使用此浏览器",
   "zl6.newTab.subtitle": "它可以查看此标签页，并在你观看时进行搜索、点击、输入和阅读页面。",
   "zl6.newTab.placeholderExample": "例如，登录我的分析仪表盘并总结本周的流量",

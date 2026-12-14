@@ -43,6 +43,7 @@ import {
   type ToolUsage,
 } from "../utils/task-event-derived";
 import { openPreviewableFileInSidebar } from "../utils/open-file-in-panel";
+import { artifactTabLabels } from "../utils/artifact-tabs";
 import { useFileActionMenu } from "./FileActionMenu";
 import {
   getProgressSectionMaterialSignature,
@@ -808,11 +809,13 @@ function getTaskEventActivityText(event: TaskEvent | null): string | null {
 // Clickable file path component - opens file viewer on click, file actions on right-click
 function ClickableFilePath({
   path,
+  label,
   workspacePath,
   className = "",
   onOpenViewer,
 }: {
   path: string;
+  label?: string;
   workspacePath?: string;
   className?: string;
   onOpenViewer?: (path: string) => void;
@@ -842,18 +845,19 @@ function ClickableFilePath({
     }
   };
 
-  const fileName = path.split("/").pop() || path;
+  const fileName = label ?? (path.split(/[\\/]/).pop() || path);
 
   return (
     <>
-      <span
+      <button
+        type="button"
         className={`clickable-file-path ${className}`}
         onClick={handleClick}
         onContextMenu={(e) => openFileActionMenu(e, path)}
         title={`${path}\n\nClick to open • Right-click for more options`}
       >
         {fileName}
-      </span>
+      </button>
       {menu}
     </>
   );
@@ -1260,6 +1264,7 @@ const FolderSection = memo(
       workspacePath: workspace?.path,
       onOpenInPanel: onOpenFile,
     });
+    const fileLabels = useMemo(() => artifactTabLabels(files), [files]);
     if (!visible) return null;
     recordRendererRender("RightPanel.section", "folder", rendererPerfLoggingEnabled);
     const fileCount = files.length || outputSummary?.outputCount || 0;
@@ -1318,6 +1323,7 @@ const FolderSection = memo(
                     </span>
                     <ClickableFilePath
                       path={file.path}
+                      label={fileLabels.get(file.path)}
                       workspacePath={workspace?.path}
                       className="cli-file-name"
                       onOpenViewer={onOpenFile}
@@ -1955,7 +1961,9 @@ function RightPanelComponent({
     }
   }, [sharedTaskEventUi?.taskStatusStrip.visible]);
   const showSessionRecovery =
-    task?.status === "paused" || task?.status === "interrupted" || task?.status === "blocked";
+    (task?.status === "paused" || task?.status === "blocked") &&
+    task.terminalStatus !== "awaiting_verification" &&
+    classifyRunOutcome(task).nextAction !== "reconcile";
   const [expandedSections, setExpandedSections] = useState({
     progress: true,
     checklist: true,
@@ -2713,7 +2721,7 @@ function RightPanelComponent({
       {onSelectTask ? (
         <InFlightSection model={inFlight} currentTaskId={task?.id} onSelectTask={onSelectTask} />
       ) : null}
-      {showSessionRecovery && task?.status !== "interrupted" ? (
+      {showSessionRecovery ? (
         <SessionProgressCard
           task={task}
           onSelectTask={onSelectTask}

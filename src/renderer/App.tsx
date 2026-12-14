@@ -1,3 +1,4 @@
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { PrivateBrowserPrompts } from "./components/BrowserWorkbench/PrivateBrowserPrompt";
 import {
   useTemporarySessionCleanup,
@@ -195,10 +196,16 @@ import type {
   DraftAttachmentRef,
 } from "../shared/composer-drafts";
 import { getTaskEventStatus } from "../shared/task-event-status-map";
+import {
+  eventChangesArtifact,
+  latestArtifactWrite,
+  normalizeWorkspacePathKey,
+} from "./utils/artifact-revisions";
 import { getEffectiveTaskEventType } from "./utils/task-event-compat";
 import {
   clampResizableSidebarWidth,
   getResizableSidebarWidthConstraints,
+  getWorkbenchSidebarWidth,
   RESIZABLE_SIDEBAR_MIN_WIDTH,
 } from "./utils/resizable-sidebar-layout";
 import {
@@ -208,6 +215,7 @@ import {
   resolveRightPanelPlacement,
   RIGHT_PANEL_WIDTH,
 } from "./utils/right-panel-dock";
+import { useIsCalmTheme } from "./hooks/useIsCalmTheme";
 import { useElementWidth } from "./hooks/useElementWidth";
 import { RightPanelFrame } from "./components/RightPanelFrame/RightPanelFrame";
 import {
@@ -300,7 +308,11 @@ import {
 } from "./utils/task-event-derived";
 import { deferredInputForSelectedTask } from "./utils/deferred-task-input";
 import { reconcilePendingInputRequests } from "./utils/pending-input-requests";
-import { isTaskActivelyWorking } from "./utils/task-working-state";
+import {
+  getFollowUpHold,
+  hasArtifactFollowUpSettled,
+  isTaskActivelyWorking,
+} from "./utils/task-working-state";
 import { deriveReplayTaskSnapshot } from "./utils/task-replay-state";
 import {
   getTaskEventIdentity,
@@ -309,7 +321,9 @@ import {
   shouldRefreshCanonicalEventsForTerminalUpdate,
 } from "./utils/task-event-stream";
 import {
+  getTaskHydrationAttemptKey,
   hasTaskHydrationAttempted,
+  loadTaskForHydration,
   mergeSidebarInitialPageWithSelectedTask,
   mergeSidebarTaskSummariesWithExisting,
   pruneTaskHydrationAttemptKeys,
@@ -488,10 +502,6 @@ const MissionControlPanel = lazy(() =>
   })),
 );
 
-const SPREADSHEET_SIDEBAR_DEFAULT_WIDTH = 720;
-const SPREADSHEET_SIDEBAR_MIN_WIDTH = RESIZABLE_SIDEBAR_MIN_WIDTH;
-/** Conversation column width beside an open artifact in the calm theme. */
-const CALM_CHAT_COLUMN_WIDTH = 400;
 const SPREADSHEET_SIDEBAR_WIDTH_STORAGE_KEY = "cowork:spreadsheetSidebarWidth";
 type ActiveArtifactKind = ArtifactTab["kind"];
 type BrowserWorkbenchOpenRequest = {
@@ -501,14 +511,14 @@ type BrowserWorkbenchOpenRequest = {
   url?: string;
 };
 
-function readPersistedSpreadsheetSidebarWidth(): number {
+function readPersistedSpreadsheetSidebarWidth(): number | null {
   try {
     const rawValue = window.localStorage.getItem(SPREADSHEET_SIDEBAR_WIDTH_STORAGE_KEY);
     const parsedValue = rawValue ? Number(rawValue) : NaN;
-    if (!Number.isFinite(parsedValue)) return SPREADSHEET_SIDEBAR_DEFAULT_WIDTH;
-    return Math.max(Math.round(parsedValue), SPREADSHEET_SIDEBAR_MIN_WIDTH);
+    if (!Number.isFinite(parsedValue)) return null;
+    return Math.max(Math.round(parsedValue), RESIZABLE_SIDEBAR_MIN_WIDTH);
   } catch {
-    return SPREADSHEET_SIDEBAR_DEFAULT_WIDTH;
+    return null;
   }
 }
 
@@ -613,20 +623,11 @@ function buildSpreadsheetTurnEvents(args: {
   return rows.slice(-(args.limit ?? 8));
 }
 
-function eventPathMatchesSpreadsheet(event: TaskEvent, filePath: string): boolean {
-  const target = normalizeWorkspacePath(filePath);
-  const targetName = getSpreadsheetFileName(target);
-  const payload = event.payload || {};
-  const candidatePaths = [payload.path, payload.to, payload.from, payload.filePath].filter(
-    (value): value is string => typeof value === "string",
-  );
-  return candidatePaths.some((candidate) => {
-    const normalized = normalizeWorkspacePath(candidate);
-    return normalized === target || getSpreadsheetFileName(normalized) === targetName;
-  });
-}
-
-function findSpreadsheetCreationEvent(events: TaskEvent[], filePath: string): TaskEvent | null {
+function findSpreadsheetCreationEvent(
+  events: TaskEvent[],
+  filePath: string,
+  workspacePath?: string,
+): TaskEvent | null {
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index];
     const effectiveType = getEffectiveTaskEventType(event);
@@ -634,7 +635,7 @@ function findSpreadsheetCreationEvent(events: TaskEvent[], filePath: string): Ta
       (effectiveType === "file_created" ||
         effectiveType === "artifact_created" ||
         event.type === "timeline_artifact_emitted") &&
-      eventPathMatchesSpreadsheet(event, filePath)
+      eventChangesArtifact(event, filePath, workspacePath)
     ) {
       return event;
     }
@@ -655,6 +656,7 @@ function buildSpreadsheetTurnContext(args: {
   task: Task | undefined;
   events: TaskEvent[];
   filePath: string;
+  workspacePath?: string;
   isWorking: boolean;
   durationLabel: string;
   turnStartedAt?: number | null;
@@ -720,7 +722,11 @@ function buildSpreadsheetTurnContext(args: {
     };
   }
 
-  const creationEvent = findSpreadsheetCreationEvent(args.events, args.filePath);
+  const creationEvent = findSpreadsheetCreationEvent(
+    args.events,
+    args.filePath,
+    args.workspacePath,
+  );
   const settledTurnStartedAt = latestUserMessageAt ?? creationEvent?.timestamp;
   let completionEvent: TaskEvent | null = null;
   for (let index = args.events.length - 1; index >= 0; index -= 1) {
@@ -737,7 +743,7 @@ function buildSpreadsheetTurnContext(args: {
     cleanTurnText(completionPayload.resultSummary) ||
     cleanTurnText(completionPayload.message) ||
     cleanTurnText(args.task?.resultSummary) ||
-    `Created ${fileName}.`;
+    fileName;
 
   return {
     statusLabel: "Latest turn",
@@ -964,7 +970,9 @@ type SideChatState = {
   sending: boolean;
 };
 
+type WorkbenchNavigation = { canLeave: () => boolean; panelWouldCoverFile: boolean };
 type SelectedTaskWorkspaceViewProps = {
+  workbenchNavigation: RefObject<WorkbenchNavigation | null>;
   task: Task | undefined;
   homeSessions: HomeSessions;
   selectedTaskId: string | null;
@@ -1041,6 +1049,7 @@ type SelectedTaskWorkspaceViewProps = {
   /** Tab the terminal panel should show, set when a code block's output asks for it. */
   terminalFocusRequest: TerminalTabFocusRequest | null;
   browserWorkbenchRequest: BrowserWorkbenchOpenRequest | null;
+  consumeBrowserRequest: (id: string) => void;
   sideChat: SideChatState | null;
   sideChatDraftValue: string;
   sideChatDraftRevision: number;
@@ -1187,6 +1196,7 @@ function getInputRequestsSignature(inputRequests: InputRequest[]): string {
 
 const SelectedTaskWorkspaceView = memo(
   function SelectedTaskWorkspaceView({
+    workbenchNavigation,
     task,
     homeSessions,
     selectedTaskId,
@@ -1247,6 +1257,7 @@ const SelectedTaskWorkspaceView = memo(
     terminalTabsOpen,
     terminalFocusRequest,
     browserWorkbenchRequest,
+    consumeBrowserRequest,
     sideChat,
     sideChatDraftValue,
     sideChatDraftRevision,
@@ -1333,74 +1344,60 @@ const SelectedTaskWorkspaceView = memo(
       path: string;
       key: string | null;
     } | null>(null);
-    const [spreadsheetTurnStartedAt, setSpreadsheetTurnStartedAt] = useState<number | null>(null);
     const [spreadsheetOptimisticWorkingStartedAt, setSpreadsheetOptimisticWorkingStartedAt] =
       useState<number | null>(null);
     const splitLayoutRef = useRef<HTMLDivElement | null>(null);
     // Width a docked task panel takes beside the workbench sidebar (0 when it isn't there).
     const reservedRightWidthRef = useRef(0);
-    const [spreadsheetSidebarWidth, setSpreadsheetSidebarWidth] = useState(
+    const calmLayout = useIsCalmTheme();
+    const [preferredSidebarWidth, setPreferredSidebarWidth] = useState(
       readPersistedSpreadsheetSidebarWidth,
     );
     const [isSpreadsheetResizing, setIsSpreadsheetResizing] = useState(false);
     useEffect(() => {
       if (!sideChat?.task?.id) return;
-      setSpreadsheetArtifact(null);
+      // The side chat takes the slot temporarily. The hidden file dock stays mounted
+      // so closing the chat returns to the same tabs and unsaved edits.
       setBrowserWorkbench(null);
       setSpawnedAgentSidebar(null);
     }, [sideChat?.task?.id]);
     useEffect(() => {
       if (!canUseInteractiveBrowser && browserWorkbench) setBrowserWorkbench(null);
     }, [browserWorkbench, canUseInteractiveBrowser]);
-    // Calm theme: artifacts take most of the width and the conversation narrows
-    // to a column beside them, instead of opening the right panel as well.
-    const prepareArtifactSidebar = useCallback(() => {
-      if (!document.documentElement.classList.contains("visual-calm")) {
-        // Reveal only a panel that gets its own column; a floating one (or a docked one with
-        // no room beside the file) would open over the file.
-        const width = splitLayoutRef.current?.getBoundingClientRect().width || window.innerWidth;
-        if (rightPanelMode === "docked" && canDockBesideWorkbench(width, RIGHT_PANEL_WIDTH)) {
-          onRevealRightSidebar?.();
-        }
-        return;
-      }
-      const containerWidth =
-        splitLayoutRef.current?.getBoundingClientRect().width || window.innerWidth;
-      const reserved = reservedRightWidthRef.current;
-      setSpreadsheetSidebarWidth(
-        clampResizableSidebarWidth(
-          containerWidth - CALM_CHAT_COLUMN_WIDTH - reserved,
-          containerWidth,
-          reserved,
-        ),
-      );
-    }, [onRevealRightSidebar, rightPanelMode]);
     // Files open in the side panel, as tabs; `spreadsheetArtifact` is the one showing.
     const [artifactTabs, setArtifactTabs] = useState<ArtifactTab[]>([]);
     // Whether the file showing has unsaved changes (reported by its viewer).
     const artifactUnsavedRef = useRef(false);
-    const handleArtifactUnsavedChange = useCallback((unsaved: boolean) => {
+    const artifactSavingRef = useRef(false);
+    const handleArtifactUnsavedChange = useCallback((unsaved: boolean, saving = false) => {
+      artifactSavingRef.current = saving;
       artifactUnsavedRef.current = unsaved;
     }, []);
     const showArtifact = useCallback(
       (tab: ArtifactTab | null, mode: "sidebar" | "fullscreen" = "sidebar") => {
         artifactUnsavedRef.current = false;
+        artifactSavingRef.current = false;
         setSpreadsheetArtifact(tab ? { kind: tab.kind, path: tab.path, mode } : null);
       },
       [],
     );
+    // File chips are cached by turn, so use the latest side-chat state when activated.
+    const sideChatOpenRef = useRef(false);
+    sideChatOpenRef.current = Boolean(sideChat);
     const openArtifact = useCallback(
-      (kind: ArtifactTab["kind"], path: string) => {
+      (kind: ArtifactTab["kind"], requestedPath: string) => {
+        const path = normalizeWorkspacePathKey(workspace?.path, requestedPath);
         const current = spreadsheetArtifactRef.current;
         if (current?.path === path && current.kind === kind) {
-          prepareArtifactSidebar();
+          if (sideChatOpenRef.current) onCloseSideChat();
           return;
         }
         // Opening another file replaces the one showing: ask first when it has unsaved edits.
+        if (artifactSavingRef.current) return;
         if (current && !confirmLeaveArtifact(current.path, artifactUnsavedRef.current)) return;
         setBrowserWorkbench(null);
         setSpawnedAgentSidebar(null);
-        prepareArtifactSidebar();
+        if (sideChatOpenRef.current) onCloseSideChat();
         setArtifactTabs((tabs) =>
           addArtifactTab(
             current && !tabs.some((tab) => tab.path === current.path)
@@ -1412,7 +1409,7 @@ const SelectedTaskWorkspaceView = memo(
         );
         showArtifact({ kind, path }, current?.mode ?? "sidebar");
       },
-      [prepareArtifactSidebar, showArtifact],
+      [onCloseSideChat, showArtifact, workspace?.path],
     );
     const openSpreadsheetArtifact = useCallback(
       (path: string) => openArtifact("spreadsheet", path),
@@ -1443,6 +1440,7 @@ const SelectedTaskWorkspaceView = memo(
       (tab: ArtifactTab, alreadyConfirmed = false) => {
         const current = spreadsheetArtifact;
         const isShowing = current?.path === tab.path;
+        if (isShowing && artifactSavingRef.current) return;
         if (
           isShowing &&
           !alreadyConfirmed &&
@@ -1468,19 +1466,26 @@ const SelectedTaskWorkspaceView = memo(
       if (!spreadsheetArtifact) {
         setArtifactTabs([]);
         artifactUnsavedRef.current = false;
+        artifactSavingRef.current = false;
       }
     }, [spreadsheetArtifact]);
     const closeBrowserWorkbench = useCallback(() => {
       setBrowserWorkbench(null);
     }, []);
+    const canReplaceArtifact = useCallback(() => {
+      const current = spreadsheetArtifactRef.current;
+      if (artifactSavingRef.current) return false;
+      return !current || confirmLeaveArtifact(current.path, artifactUnsavedRef.current);
+    }, []);
     const openSpawnedAgentSidebar = useCallback(
       (taskId: string) => {
+        if (!canReplaceArtifact()) return;
+        if (sideChatOpenRef.current) onCloseSideChat();
         setSpreadsheetArtifact(null);
         setBrowserWorkbench(null);
-        onRevealRightSidebar?.();
         setSpawnedAgentSidebar({ taskId });
       },
-      [onRevealRightSidebar],
+      [canReplaceArtifact, onCloseSideChat],
     );
     const closeSpawnedAgentSidebar = useCallback(() => {
       setSpawnedAgentSidebar(null);
@@ -1488,12 +1493,13 @@ const SelectedTaskWorkspaceView = memo(
     // The Subagents section lives in the right panel, which only mounts when no other side
     // panel is open. Close those so the request lands now, not when they are closed later.
     const viewSubAgents = useCallback(() => {
+      if (!canReplaceArtifact()) return;
       setSpreadsheetArtifact(null);
       setBrowserWorkbench(null);
       setSpawnedAgentSidebar(null);
-      if (sideChat) onCloseSideChat();
+      if (sideChatOpenRef.current) onCloseSideChat();
       onViewSubAgents();
-    }, [onCloseSideChat, onViewSubAgents, sideChat]);
+    }, [canReplaceArtifact, onCloseSideChat, onViewSubAgents]);
     const selectSpawnedAgentSidebarTask = useCallback((taskId: string) => {
       setSpawnedAgentSidebar({ taskId });
     }, []);
@@ -1519,18 +1525,10 @@ const SelectedTaskWorkspaceView = memo(
     const openBrowserWorkbenchSidebar = useCallback(
       (request: { sessionId?: string; url?: string; requestId?: string }) => {
         if (!canUseInteractiveBrowser) return;
+        if (!canReplaceArtifact()) return;
+        if (sideChatOpenRef.current) onCloseSideChat();
         setSpreadsheetArtifact(null);
         setSpawnedAgentSidebar(null);
-        onRevealRightSidebar?.();
-        const containerWidth =
-          splitLayoutRef.current?.getBoundingClientRect().width || window.innerWidth;
-        const preferredBrowserWidth = Math.max(
-          SPREADSHEET_SIDEBAR_DEFAULT_WIDTH,
-          containerWidth - 460,
-        );
-        setSpreadsheetSidebarWidth(
-          clampResizableSidebarWidth(preferredBrowserWidth, containerWidth),
-        );
         const sessionId = request.sessionId || "default";
         // Reopening the same session keeps its view mode and live tabs.
         setBrowserWorkbench((current) => ({
@@ -1541,7 +1539,7 @@ const SelectedTaskWorkspaceView = memo(
           requestId: request.requestId,
         }));
       },
-      [canUseInteractiveBrowser, onRevealRightSidebar],
+      [canUseInteractiveBrowser, canReplaceArtifact, onCloseSideChat],
     );
     // Cmd/Ctrl+Shift+B anywhere in the task view opens the browser, or switches
     // it between sidebar and full view. Inside the browser its own handler runs.
@@ -1607,14 +1605,17 @@ const SelectedTaskWorkspaceView = memo(
         images?: ImageAttachment[],
         options?: { verbatim?: boolean; surfaceOrigin?: MessageSurfaceOrigin },
       ) => {
-        await onSendMessage(message, images, undefined, options);
+        return await onSendMessage(message, images, undefined, options);
       },
       [onSendMessage],
     );
+    const artifactFollowUpHold = activeInputRequest
+      ? "Answer the pending question in the conversation."
+      : getFollowUpHold(task);
     const sendArtifactFullscreenMessage = useCallback(
       async (message: string, images?: ImageAttachment[]) => {
+        if (artifactFollowUpHold) return false;
         const startedAt = Date.now();
-        setSpreadsheetTurnStartedAt(startedAt);
         setSpreadsheetOptimisticWorkingStartedAt(startedAt);
         let accepted = false;
         try {
@@ -1625,25 +1626,24 @@ const SelectedTaskWorkspaceView = memo(
           return result;
         } finally {
           if (!accepted) {
-            setSpreadsheetTurnStartedAt((current) => (current === startedAt ? null : current));
             setSpreadsheetOptimisticWorkingStartedAt((current) =>
               current === startedAt ? null : current,
             );
           }
         }
       },
-      [onSendMessage],
+      [onSendMessage, artifactFollowUpHold],
     );
     useEffect(() => {
       setSpreadsheetArtifact(null);
       setBrowserWorkbench(null);
       setSpawnedAgentSidebar(null);
       setLastSettledArtifactRefreshKey(null);
-      setSpreadsheetTurnStartedAt(null);
       setSpreadsheetOptimisticWorkingStartedAt(null);
     }, [selectedTaskId, workspace?.path]);
     useEffect(() => {
       if (!browserWorkbenchRequest || browserWorkbenchRequest.taskId !== selectedTaskId) return;
+      consumeBrowserRequest(browserWorkbenchRequest.requestId);
       if (!canUseInteractiveBrowser) return;
       openBrowserWorkbenchSidebar({
         sessionId: browserWorkbenchRequest.sessionId || "default",
@@ -1652,6 +1652,7 @@ const SelectedTaskWorkspaceView = memo(
       });
     }, [
       browserWorkbenchRequest,
+      consumeBrowserRequest,
       canUseInteractiveBrowser,
       openBrowserWorkbenchSidebar,
       selectedTaskId,
@@ -1662,16 +1663,20 @@ const SelectedTaskWorkspaceView = memo(
       setSpawnedAgentSidebar(null);
     }, [childTasks, spawnedAgentSidebar]);
     useEffect(() => {
+      if (preferredSidebarWidth === null || isSpreadsheetResizing) return;
       try {
         window.localStorage.setItem(
           SPREADSHEET_SIDEBAR_WIDTH_STORAGE_KEY,
-          String(Math.round(spreadsheetSidebarWidth)),
+          String(Math.round(preferredSidebarWidth)),
         );
       } catch {
         // Ignore storage failures; resizing should still work for the current session.
       }
-    }, [spreadsheetSidebarWidth]);
-    const splitLayoutWidth = useElementWidth(splitLayoutRef);
+    }, [preferredSidebarWidth, isSpreadsheetResizing]);
+    const splitLayoutWidth = useElementWidth(
+      splitLayoutRef,
+      spreadsheetArtifact?.mode !== "fullscreen" && visibleBrowserWorkbench?.mode !== "fullscreen",
+    );
     const workbenchOpen = Boolean(
       (spreadsheetArtifact || visibleBrowserWorkbench || spawnedAgentSidebar || sideChat) &&
       workspace?.path &&
@@ -1686,6 +1691,21 @@ const SelectedTaskWorkspaceView = memo(
     };
     const rightPanelPlacement = resolveRightPanelPlacement(rightPanelLayoutInput);
     const dockedPanelCrowdedOut = isDockedPanelCrowdedOut(rightPanelLayoutInput);
+    useLayoutEffect(() => {
+      workbenchNavigation.current = {
+        canLeave: () => {
+          if (!canReplaceArtifact()) return false;
+          // A confirmed discard belongs to the navigation, including its tab/history
+          // update and destination load. Do not prompt again for that same edit.
+          if (artifactUnsavedRef.current) showArtifact(null);
+          return true;
+        },
+        panelWouldCoverFile: dockedPanelCrowdedOut,
+      };
+      return () => {
+        workbenchNavigation.current = null;
+      };
+    }, [canReplaceArtifact, dockedPanelCrowdedOut, showArtifact, workbenchNavigation]);
     const showRightPanel = !effectiveRightCollapsed && !remoteTaskView && !botRailActive;
     const rightPanelBesideWorkbench =
       showRightPanel && workbenchOpen && rightPanelPlacement === "docked";
@@ -1723,31 +1743,17 @@ const SelectedTaskWorkspaceView = memo(
       remoteTaskView,
       showRightPanel,
     ]);
-    const clampSpreadsheetSidebarWidth = useCallback((width: number) => {
-      const containerWidth =
-        splitLayoutRef.current?.getBoundingClientRect().width || window.innerWidth;
-      return clampResizableSidebarWidth(width, containerWidth, reservedRightWidthRef.current);
-    }, []);
+    const layoutWidth = splitLayoutWidth || window.innerWidth;
     const sidebarWidthConstraints = getResizableSidebarWidthConstraints(
-      splitLayoutRef.current?.getBoundingClientRect().width || window.innerWidth,
+      layoutWidth,
       reservedRightWidth,
     );
-    useLayoutEffect(() => {
-      if (!(
-        (spreadsheetArtifact && spreadsheetArtifact.mode === "sidebar") ||
-        (visibleBrowserWorkbench && visibleBrowserWorkbench.mode === "sidebar") ||
-        spawnedAgentSidebar
-      )) {
-        return;
-      }
-      setSpreadsheetSidebarWidth((current) => clampSpreadsheetSidebarWidth(current));
-    }, [
-      clampSpreadsheetSidebarWidth,
+    const spreadsheetSidebarWidth = getWorkbenchSidebarWidth(
+      layoutWidth,
       reservedRightWidth,
-      spawnedAgentSidebar,
-      spreadsheetArtifact,
-      visibleBrowserWorkbench,
-    ]);
+      preferredSidebarWidth,
+      visibleBrowserWorkbench ? "browser" : calmLayout && spreadsheetArtifact ? "calm" : "balanced",
+    );
     useEffect(() => {
       if (!isSpreadsheetResizing) return;
       const previousCursor = document.body.style.cursor;
@@ -1776,10 +1782,10 @@ const SelectedTaskWorkspaceView = memo(
         const clampWidth = (width: number) =>
           clampResizableSidebarWidth(width, rect.width, reserved);
         setIsSpreadsheetResizing(true);
-        setSpreadsheetSidebarWidth(clampWidth(sidebarRight - event.clientX));
+        setPreferredSidebarWidth(clampWidth(sidebarRight - event.clientX));
 
         const handlePointerMove = (moveEvent: PointerEvent) => {
-          setSpreadsheetSidebarWidth(clampWidth(sidebarRight - moveEvent.clientX));
+          setPreferredSidebarWidth(clampWidth(sidebarRight - moveEvent.clientX));
         };
         let finished = false;
         const handlePointerUp = () => {
@@ -1806,20 +1812,21 @@ const SelectedTaskWorkspaceView = memo(
       (event: ReactKeyboardEvent<HTMLDivElement>) => {
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
-        setSpreadsheetSidebarWidth((current) =>
-          clampSpreadsheetSidebarWidth(current + (event.key === "ArrowLeft" ? 32 : -32)),
+        setPreferredSidebarWidth(
+          clampResizableSidebarWidth(
+            spreadsheetSidebarWidth + (event.key === "ArrowLeft" ? 32 : -32),
+            layoutWidth,
+            reservedRightWidth,
+          ),
         );
       },
-      [clampSpreadsheetSidebarWidth],
+      [spreadsheetSidebarWidth, layoutWidth, reservedRightWidth],
     );
     const spreadsheetEvents = replayControls.replayEvents;
     const spreadsheetHasActiveChildren = useMemo(
       () =>
         childTasks.some(
-          (childTask) =>
-            childTask.status === "executing" ||
-            childTask.status === "planning" ||
-            childTask.status === "interrupted",
+          (childTask) => childTask.status === "executing" || childTask.status === "planning",
         ),
       [childTasks],
     );
@@ -1829,26 +1836,35 @@ const SelectedTaskWorkspaceView = memo(
     );
     useEffect(() => {
       if (!spreadsheetOptimisticWorkingStartedAt) return;
-      const hasCompletionAfterFollowup = spreadsheetEvents.some(
-        (event) =>
-          event.timestamp >= spreadsheetOptimisticWorkingStartedAt &&
-          getEffectiveTaskEventType(event) === "task_completed",
-      );
-      if (hasCompletionAfterFollowup) {
+      if (
+        artifactFollowUpHold ||
+        isSpreadsheetTaskWorking ||
+        hasArtifactFollowUpSettled(
+          spreadsheetEvents,
+          task?.id,
+          spreadsheetOptimisticWorkingStartedAt,
+        )
+      ) {
         setSpreadsheetOptimisticWorkingStartedAt(null);
       }
-    }, [spreadsheetEvents, spreadsheetOptimisticWorkingStartedAt]);
-    const isSpreadsheetFollowupWorking = spreadsheetOptimisticWorkingStartedAt !== null;
+    }, [
+      artifactFollowUpHold,
+      isSpreadsheetTaskWorking,
+      spreadsheetEvents,
+      spreadsheetOptimisticWorkingStartedAt,
+      task?.id,
+    ]);
     const effectiveSpreadsheetTaskWorking =
-      isSpreadsheetTaskWorking || isSpreadsheetFollowupWorking;
+      !artifactFollowUpHold &&
+      (isSpreadsheetTaskWorking || spreadsheetOptimisticWorkingStartedAt !== null);
     const latestSpreadsheetUserMessageTimestamp = useMemo(
       () => findLatestUserMessageTimestamp(spreadsheetEvents, task?.id),
       [spreadsheetEvents, task?.id],
     );
     const activeSpreadsheetTurnStartedAt =
-      spreadsheetTurnStartedAt ?? latestSpreadsheetUserMessageTimestamp;
+      spreadsheetOptimisticWorkingStartedAt ?? latestSpreadsheetUserMessageTimestamp;
     const spreadsheetWorkStartedAt = task
-      ? (spreadsheetOptimisticWorkingStartedAt ?? activeSpreadsheetTurnStartedAt ?? task.createdAt)
+      ? (activeSpreadsheetTurnStartedAt ?? task.createdAt)
       : Date.now();
     const spreadsheetWorkCompletedAt = spreadsheetOptimisticWorkingStartedAt
       ? undefined
@@ -1867,6 +1883,7 @@ const SelectedTaskWorkspaceView = memo(
               task,
               events: spreadsheetEvents,
               filePath: spreadsheetArtifact.path,
+              workspacePath: workspace?.path,
               isWorking: effectiveSpreadsheetTaskWorking,
               durationLabel: spreadsheetWorkDuration,
               turnStartedAt: activeSpreadsheetTurnStartedAt,
@@ -1879,49 +1896,30 @@ const SelectedTaskWorkspaceView = memo(
         spreadsheetEvents,
         spreadsheetWorkDuration,
         task,
+        workspace?.path,
       ],
     );
     const computedArtifactRefreshKey = useMemo(() => {
-      if (!spreadsheetArtifact) return null;
-      let latestTimestamp = 0;
-      const hasActiveTurn = activeSpreadsheetTurnStartedAt !== null;
-      for (const event of spreadsheetEvents) {
-        if (task?.id && event.taskId !== task.id) continue;
-        if (hasActiveTurn && activeSpreadsheetTurnStartedAt !== null) {
-          if (
-            effectiveSpreadsheetTaskWorking &&
-            event.timestamp >= activeSpreadsheetTurnStartedAt
-          ) {
-            continue;
-          }
-          if (
-            !effectiveSpreadsheetTaskWorking &&
-            event.timestamp < activeSpreadsheetTurnStartedAt
-          ) {
-            continue;
-          }
-        }
-        const effectiveType = getEffectiveTaskEventType(event);
-        const touchesArtifact =
-          eventPathMatchesSpreadsheet(event, spreadsheetArtifact.path) ||
-          effectiveType === "task_completed";
-        if (!touchesArtifact) continue;
-        latestTimestamp = Math.max(latestTimestamp, event.timestamp);
-      }
-      return latestTimestamp > 0 ? `${spreadsheetArtifact.path}:${latestTimestamp}` : null;
+      if (!spreadsheetArtifact || effectiveSpreadsheetTaskWorking) return null;
+      return latestArtifactWrite(
+        spreadsheetEvents,
+        task?.id,
+        spreadsheetArtifact.path,
+        workspace?.path,
+      );
     }, [
-      activeSpreadsheetTurnStartedAt,
       effectiveSpreadsheetTaskWorking,
-      spreadsheetArtifact,
+      spreadsheetArtifact?.path,
       spreadsheetEvents,
       task?.id,
+      workspace?.path,
     ]);
     useEffect(() => {
       if (!spreadsheetArtifact) {
         setLastSettledArtifactRefreshKey(null);
         return;
       }
-      if (effectiveSpreadsheetTaskWorking) return;
+      if (effectiveSpreadsheetTaskWorking || !computedArtifactRefreshKey) return;
       setLastSettledArtifactRefreshKey((current) => {
         if (
           current?.path === spreadsheetArtifact.path &&
@@ -1950,14 +1948,12 @@ const SelectedTaskWorkspaceView = memo(
       }
       return latest > 0 ? `${spreadsheetArtifact.path}:live:${latest}` : null;
     }, [spreadsheetArtifact, spreadsheetEvents, task]);
-    const artifactRefreshKey = liveBuildPreviewKey
-      ? liveBuildPreviewKey
-      : effectiveSpreadsheetTaskWorking
-        ? lastSettledArtifactRefreshKey &&
-          lastSettledArtifactRefreshKey.path === spreadsheetArtifact?.path
-          ? lastSettledArtifactRefreshKey.key
-          : null
-        : computedArtifactRefreshKey;
+    const artifactRefreshKey =
+      liveBuildPreviewKey ??
+      computedArtifactRefreshKey ??
+      (lastSettledArtifactRefreshKey?.path === spreadsheetArtifact?.path
+        ? lastSettledArtifactRefreshKey?.key
+        : null);
 
     // Above the full-screen returns: hooks must run on every render, including when
     // a full-screen artifact or browser closes back to the session.
@@ -2009,7 +2005,7 @@ const SelectedTaskWorkspaceView = memo(
               onFullscreen={showBrowserFullscreen}
               onExitFullscreen={showBrowserSidebar}
               onStatusChange={updateBrowserWorkbenchStatus}
-              onSendMessage={sendBrowserWorkbenchMessage}
+              onSendMessage={artifactFollowUpHold ? undefined : sendBrowserWorkbenchMessage}
               onOpenSettings={onOpenSettings}
               pendingApproval={dockedBrowserApproval}
               onApprovalRespond={onBrowserApprovalRespond}
@@ -2030,7 +2026,7 @@ const SelectedTaskWorkspaceView = memo(
             onUnsavedChange: handleArtifactUnsavedChange,
             onFullscreen: showSpreadsheetFullscreen,
             onExitFullscreen: showSpreadsheetSidebar,
-            onSendMessage: sendArtifactFullscreenMessage,
+            onSendMessage: artifactFollowUpHold ? undefined : sendArtifactFullscreenMessage,
             selectedModelLabel:
               availableModels.find((model) => model.key === selectedModel)?.displayName ||
               selectedModel,
@@ -2079,9 +2075,21 @@ const SelectedTaskWorkspaceView = memo(
               ) : spreadsheetArtifact.kind === "security-findings" ? (
                 <SecurityFindingsViewer {...artifactViewerProps} refreshKey={artifactRefreshKey} />
               ) : (
-                <SpreadsheetArtifactViewer {...artifactViewerProps} taskId={task?.id} />
+                <SpreadsheetArtifactViewer
+                  {...artifactViewerProps}
+                  taskId={task?.id}
+                  refreshKey={artifactRefreshKey}
+                />
               )}
             </Suspense>
+            {spreadsheetArtifact.mode === "fullscreen" && artifactFollowUpHold && (
+              <div className="artifact-follow-up-hold" role="status">
+                <span>{artifactFollowUpHold}</span>
+                <button type="button" onClick={showSpreadsheetSidebar}>
+                  Back to conversation
+                </button>
+              </div>
+            )}
           </div>
         </BrowserWorkbenchDock>
       ) : null;
@@ -2177,7 +2185,7 @@ const SelectedTaskWorkspaceView = memo(
                 onSubmitInputRequest={onSubmitInputRequest}
                 onDismissInputRequest={onDismissInputRequest}
                 onOpenBrowserView={canUseInteractiveBrowser ? onOpenBrowserView : undefined}
-                onViewTaskOutputs={onViewTaskOutputs}
+                onViewTaskOutputs={remoteTaskView || botRailActive ? undefined : onViewTaskOutputs}
                 onViewSubAgents={viewSubAgents}
                 onTasksChanged={onTasksChanged}
                 selectedModel={selectedModel}
@@ -2272,6 +2280,7 @@ const SelectedTaskWorkspaceView = memo(
                   orientation="vertical"
                   aria-label={tr("zl9.app.resizeWorkbenchSidebar", "Resize workbench sidebar")}
                   aria-valuemin={sidebarWidthConstraints.minWidth}
+                  aria-valuemax={sidebarWidthConstraints.maxWidth}
                   aria-valuenow={Math.round(spreadsheetSidebarWidth)}
                   tabIndex={0}
                   onPointerDown={handleSpreadsheetResizePointerDown}
@@ -2437,6 +2446,7 @@ const SelectedTaskWorkspaceView = memo(
     prev.availableModels === next.availableModels &&
     prev.availableProviders === next.availableProviders &&
     prev.uiDensity === next.uiDensity &&
+    prev.homeSessions === next.homeSessions &&
     prev.homeResearchVaultEnabled === next.homeResearchVaultEnabled &&
     prev.homeNextActionsEnabled === next.homeNextActionsEnabled &&
     prev.todayFeedEnabled === next.todayFeedEnabled &&
@@ -2711,7 +2721,19 @@ export function App() {
   const [hasMoreTasks, setHasMoreTasks] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [remoteTaskView, setRemoteTaskView] = useState<RemoteTaskView | null>(null);
-  const [currentView, setCurrentView] = useState<AppView>("main");
+  const workbenchNavigation = useRef<WorkbenchNavigation | null>(null);
+  const canLeaveWorkbench = useCallback(
+    () => workbenchNavigation.current?.canLeave() !== false,
+    [],
+  );
+  const [currentView, setView] = useState<AppView>("main");
+  const setCurrentView = useCallback(
+    (view: AppView) => {
+      // All non-session views unmount the file editor, including Settings and Library.
+      if (view === "main" || canLeaveWorkbench()) setView(view);
+    },
+    [canLeaveWorkbench],
+  );
   const [personalAppNavigation, setPersonalAppNavigation] = useState(0);
   const [personalAppPrompt, setPersonalAppPrompt] = useState<string>();
   const [personalAppSelection, setPersonalAppSelection] = useState<string | null>(null);
@@ -2779,6 +2801,9 @@ export function App() {
   const [browserUrl, setBrowserUrl] = useState<string>("");
   const [browserWorkbenchRequest, setBrowserWorkbenchRequest] =
     useState<BrowserWorkbenchOpenRequest | null>(null);
+  const consumeBrowserRequest = useCallback((id: string) => {
+    setBrowserWorkbenchRequest((pending) => (pending?.requestId === id ? null : pending));
+  }, []);
   const [sideChat, setSideChat] = useState<SideChatState | null>(null);
   // Bumped to open Settings > Memory > Review (a dream review notification was clicked).
   const [memoryReviewRequest, setMemoryReviewRequest] = useState(0);
@@ -2829,14 +2854,6 @@ export function App() {
         : undefined),
     [botConversationTasks, remoteTaskView, tasks, selectedTaskId],
   );
-  // Only the home screen lists sessions; keep the reference stable across task updates
-  // that don't change what it shows, so the memoized workspace view doesn't re-render.
-  const homeSessionsRef = useRef<HomeSessions>(EMPTY_HOME_SESSIONS);
-  const homeSessions = useMemo(() => {
-    const next = selectedTask ? EMPTY_HOME_SESSIONS : buildHomeSessions(tasks);
-    if (!sameHomeSessions(homeSessionsRef.current, next)) homeSessionsRef.current = next;
-    return homeSessionsRef.current;
-  }, [selectedTask, tasks]);
   // The shared needs-you queue (provided once in main.tsx): Today, Work, Team, the bell and
   // the sidebar all read this snapshot, so their counts agree.
   const attentionSnapshot = useAttentionSnapshot(true);
@@ -2852,6 +2869,17 @@ export function App() {
     if (!same) attentionWaitingRef.current = next;
     return attentionWaitingRef.current;
   }, [attentionSnapshot.items]);
+  // Only the home screen lists sessions; keep the reference stable across task updates
+  // that don't change what it shows, so the memoized workspace view doesn't re-render.
+  const homeSessionsRef = useRef<HomeSessions>(EMPTY_HOME_SESSIONS);
+  const [homeWorkspaces, setHomeWorkspaces] = useState<ReadonlyMap<string, Workspace>>();
+  const homeSessions = useMemo(() => {
+    const next = selectedTask
+      ? EMPTY_HOME_SESSIONS
+      : buildHomeSessions(tasks, Date.now(), attentionWaiting, homeWorkspaces);
+    if (!sameHomeSessions(homeSessionsRef.current, next)) homeSessionsRef.current = next;
+    return homeSessionsRef.current;
+  }, [selectedTask, tasks, attentionWaiting, homeWorkspaces]);
   // Everything running, waiting on the user or blocked, for the right panel's "In flight".
   const inFlight = useInFlight(tasks, attentionSnapshot.items);
   // Browser sessions only: the tab title and favicon show how many sessions wait on you.
@@ -3152,15 +3180,19 @@ export function App() {
     enabled: sideChatDraftReady,
   });
   const selectTaskAfterDraftFlush = useCallback(
-    async (nextTaskId: string | null, valid?: () => boolean): Promise<void> => {
+    async (nextTaskId: string | null, valid?: () => boolean): Promise<boolean> => {
+      if (nextTaskId !== selectedTaskIdRef.current && !canLeaveWorkbench()) {
+        return false;
+      }
       const requestId = ++selectedTaskRequestSeqRef.current;
       requestedTaskIdRef.current = nextTaskId;
       setMessageSearchLocation(null);
       await composerDraft.flush();
-      if (selectedTaskRequestSeqRef.current !== requestId || (valid && !valid())) return;
+      if (selectedTaskRequestSeqRef.current !== requestId || (valid && !valid())) return false;
       setSelectedTaskId(nextTaskId);
+      return true;
     },
-    [composerDraft.flush],
+    [composerDraft.flush, canLeaveWorkbench],
   );
   useEffect(() => {
     taskSurfaceStore.setDraft(taskSurfaceKey, composerDraft.draft ?? undefined);
@@ -3439,7 +3471,7 @@ export function App() {
   }, [sideChatEventTarget]);
 
   const timelineHistoryLoadInFlightRef = useRef(false);
-  const selectedTaskHydrationInFlightRef = useRef<Set<string>>(new Set());
+  const selectedTaskHydrationInFlightRef = useRef(new Map<string, Promise<Task | null>>());
   const selectedTaskHydrationAttemptedRef = useRef<Set<string>>(new Set());
   const restoredSelectionWorkspaceRef = useRef<string | null>(null);
   const selectionRestorationSettledWorkspaceRef = useRef<string | null>(null);
@@ -3640,6 +3672,9 @@ export function App() {
     }
     for (const key of taskTimelinePageStateRef.current.keys()) {
       if (!activeIds.has(key)) taskTimelinePageStateRef.current.delete(key);
+    }
+    for (const id of fetchedFullTaskForMentionMetadataRef.current) {
+      if (!activeIds.has(id)) fetchedFullTaskForMentionMetadataRef.current.delete(id);
     }
     pruneTaskHydrationAttemptKeys(selectedTaskHydrationAttemptedRef.current, activeIds);
   }, [tasks]);
@@ -4379,7 +4414,7 @@ export function App() {
     if (!isBrowserHost) return;
     const selectProject = (event: Event) => {
       const workspace = (event as CustomEvent<Workspace>).detail;
-      if (workspace?.id) {
+      if (workspace?.id && canLeaveWorkbench()) {
         setSelectedTaskId(null);
         setCurrentWorkspace(workspace);
         setCurrentView("main");
@@ -4797,26 +4832,32 @@ export function App() {
 
   useEffect(() => {
     if (!selectedTaskId || remoteTaskView || !window.electronAPI?.getTask) return;
-    if (selectedTask && !shouldHydrateTaskSummary(selectedTask)) return;
-
+    // One full task read supplies both the prompt and any integration mentions.
     if (
-      selectedTaskHydrationInFlightRef.current.has(selectedTaskId) ||
+      !shouldHydrateTaskSummary(
+        selectedTask,
+        fetchedFullTaskForMentionMetadataRef.current.has(selectedTaskId),
+      )
+    )
+      return;
+    if (
       hasTaskHydrationAttempted(
         selectedTaskHydrationAttemptedRef.current,
         selectedTaskId,
         selectedTask,
       )
-    ) {
+    )
       return;
-    }
 
-    selectedTaskHydrationInFlightRef.current.add(selectedTaskId);
     let cancelled = false;
-
-    void window.electronAPI
-      .getTask(selectedTaskId)
-      .then((task: Task | null) => {
+    void loadTaskForHydration(
+      selectedTaskHydrationInFlightRef.current,
+      getTaskHydrationAttemptKey(selectedTaskId, selectedTask),
+      () => window.electronAPI.getTask(selectedTaskId),
+    )
+      .then((task) => {
         if (cancelled || !task || task.id !== selectedTaskId) return;
+        fetchedFullTaskForMentionMetadataRef.current.add(selectedTaskId);
         recordTaskHydrationAttemptSuccess(
           selectedTaskHydrationAttemptedRef.current,
           selectedTaskId,
@@ -4829,9 +4870,6 @@ export function App() {
         if (!cancelled) {
           console.error("Failed to hydrate selected task:", error);
         }
-      })
-      .finally(() => {
-        selectedTaskHydrationInFlightRef.current.delete(selectedTaskId);
       });
 
     return () => {
@@ -4866,12 +4904,10 @@ export function App() {
 
   useEffect(() => {
     if (!window.electronAPI?.onBrowserWorkbenchOpenRequest) return;
-    return window.electronAPI.onBrowserWorkbenchOpenRequest((request) => {
-      if (!request?.taskId) return;
+    return window.electronAPI.onBrowserWorkbenchOpenRequest(async (request) => {
+      if (!request?.taskId || !(await selectTaskAfterDraftFlush(request.taskId))) return;
       setCurrentView("main");
-      void selectTaskAfterDraftFlush(request.taskId);
       setRemoteTaskView(null);
-      setRightSidebarCollapsed(false);
       setBrowserWorkbenchRequest(request);
     });
   }, [selectTaskAfterDraftFlush]);
@@ -5490,7 +5526,9 @@ export function App() {
             panelCollapsed: rightSidebarCollapsedRef.current,
           });
           // A floating panel would open over the conversation, so it only gets the badge.
-          const panelFloats = rightPanelModeRef.current === "floating";
+          const panelFloats =
+            rightPanelModeRef.current === "floating" ||
+            workbenchNavigation.current?.panelWouldCoverFile;
           if (panelBehavior.autoOpenPanel && !panelFloats) {
             setRightSidebarCollapsed(false);
             if (primaryOutputPath) {
@@ -6737,6 +6775,7 @@ export function App() {
 
   const handleSelectWorkspace = useCallback(
     async (workspace: Workspace) => {
+      if (workspace.id !== currentWorkspaceRef.current?.id && !canLeaveWorkbench()) return;
       if (selectedTaskId && !remoteTaskView && window.electronAPI?.updateTaskWorkspace) {
         try {
           const updatedTask = (await window.electronAPI.updateTaskWorkspace(
@@ -6857,27 +6896,35 @@ export function App() {
     [tasks],
   );
 
-  // Build starts a new task, so choosing a folder there only changes the
-  // working folder and never moves the selected task. A selected task would
+  // Both Build and a new session in a project change only the
+  // working folder and never move the selected task. A selected task would
   // pull the workspace back to its own folder (and then restore that folder's
   // last session, leaving Build), so deselect it like a new session does.
   // Deselecting and switching in one render keeps the old folder's saved
   // session pointer intact; skipping restoration keeps the new folder's too.
-  const selectBuildWorkspace = async (workspace: Workspace) => {
-    const requestId = ++selectedTaskRequestSeqRef.current;
-    await composerDraft.flush();
-    if (selectedTaskRequestSeqRef.current !== requestId) return;
-    restoredSelectionWorkspaceRef.current = workspace.id;
-    setSelectedTaskId(null);
-    setEvents([]);
-    setCurrentWorkspace(workspace);
-  };
+  const selectWorkspaceForDraft = useCallback(
+    async (workspace: Workspace, onSelected?: () => void) => {
+      if (!canLeaveWorkbench()) return;
+      const requestId = ++selectedTaskRequestSeqRef.current;
+      await composerDraft.flush();
+      if (selectedTaskRequestSeqRef.current !== requestId) return;
+      restoredSelectionWorkspaceRef.current = workspace.id;
+      if (onSelected) selectionRestorationSettledWorkspaceRef.current = workspace.id;
+      requestedTaskIdRef.current = null;
+      setMessageSearchLocation(null);
+      setSelectedTaskId(null);
+      setEvents([]);
+      setCurrentWorkspace(workspace);
+      onSelected?.();
+    },
+    [composerDraft.flush, canLeaveWorkbench],
+  );
 
   const handlePickBuildFolder = async () => {
     if (isBrowserHost && !hasBrowserHostFolderPicker()) return;
     try {
       const workspace = await pickFolderWorkspace();
-      if (workspace) await selectBuildWorkspace(workspace);
+      if (workspace) await selectWorkspaceForDraft(workspace);
     } catch (error) {
       console.error("Failed to change workspace:", error);
     }
@@ -7417,10 +7464,10 @@ export function App() {
   const deferredEvents = useDeferredValue(events);
   const selectedTaskUsesLiveProjection =
     !replayControls.isReplayMode && isTaskPossiblyRunning(selectedTask?.status);
+  const projectionSource = selectedTaskUsesLiveProjection ? deferredEvents : events;
   const projectedTaskEvents = useMemo(
-    () =>
-      scopeEventsToTask(selectedTaskUsesLiveProjection ? deferredEvents : events, selectedTask?.id),
-    [selectedTaskUsesLiveProjection, deferredEvents, events, selectedTask?.id],
+    () => scopeEventsToTask(projectionSource, selectedTask?.id),
+    [projectionSource, selectedTask?.id],
   );
   const sharedTaskEventUi = useMemo(
     () =>
@@ -7606,6 +7653,13 @@ export function App() {
           }
         }
         if (!remoteTask || requestSequence !== remoteTaskOpenRequestSeqRef.current) return;
+        if (
+          !(await selectTaskAfterDraftFlush(
+            remoteTask.id,
+            () => requestSequence === remoteTaskOpenRequestSeqRef.current,
+          ))
+        )
+          return;
 
         eventDetailCacheRef.current.clear();
         eventDetailPreviewRef.current.clear();
@@ -7619,7 +7673,6 @@ export function App() {
           cursor: timelinePage.nextCursor,
           hasMoreHistory: timelinePage.hasMoreHistory,
         });
-        await selectTaskAfterDraftFlush(remoteTask.id);
         setCurrentView("main");
         setRightSidebarCollapsed(true);
       } catch (error) {
@@ -7890,9 +7943,20 @@ export function App() {
     return admitted;
   };
 
+  const handleNewProjectSession = useCallback(
+    (workspace: Workspace) => {
+      void selectWorkspaceForDraft(workspace, () => {
+        clearRemoteTaskView();
+        setCurrentView("main");
+      });
+    },
+    [selectWorkspaceForDraft, clearRemoteTaskView],
+  );
+
   const handleNewSession = async () => {
+    if (!(await selectTaskAfterDraftFlush(null))) return;
+    const requestId = selectedTaskRequestSeqRef.current;
     setCurrentView("main");
-    await selectTaskAfterDraftFlush(null);
     setEvents([]);
     clearRemoteTaskView();
 
@@ -7907,6 +7971,7 @@ export function App() {
 
     try {
       const tempWorkspace = await window.electronAPI.getTempWorkspace({ createNew: true });
+      if (requestId !== selectedTaskRequestSeqRef.current) return;
       setCurrentWorkspace(tempWorkspace);
     } catch (error) {
       console.error("Failed to switch to temp workspace for new session:", error);
@@ -7915,6 +7980,8 @@ export function App() {
 
   // App menu (⌘N, ⌘,) and tray menu commands. The handlers change every render;
   // the listeners stay subscribed once and call the latest ones.
+  const handleNewProjectSessionRef = useRef(handleNewProjectSession);
+  handleNewProjectSessionRef.current = handleNewProjectSession;
   const handleNewSessionRef = useRef(handleNewSession);
   handleNewSessionRef.current = handleNewSession;
   useEffect(() => {
@@ -7943,8 +8010,7 @@ export function App() {
           const workspaces = await window.electronAPI.listWorkspaces();
           const workspace = workspaces.find((candidate) => candidate.id === workspaceId);
           if (!workspace) return;
-          await handleNewSessionRef.current();
-          setCurrentWorkspace(workspace);
+          handleNewProjectSessionRef.current(workspace);
         })().catch((error: unknown) => console.error("Could not open the project:", error));
       }),
     ];
@@ -7955,9 +8021,9 @@ export function App() {
     };
   }, []);
 
-  const handleClearTaskView = () => {
+  const handleClearTaskView = async () => {
+    if (!(await selectTaskAfterDraftFlush(null))) return;
     setCurrentView("main");
-    void selectTaskAfterDraftFlush(null);
     setEvents([]);
     clearRemoteTaskView();
   };
@@ -8030,7 +8096,7 @@ export function App() {
     }
     // When model changes during a task, clear the current task to start fresh
     if (selectedTaskId) {
-      void selectTaskAfterDraftFlush(null);
+      if (!(await selectTaskAfterDraftFlush(null))) return;
       setEvents([]);
       clearRemoteTaskView();
     }
@@ -8233,10 +8299,10 @@ export function App() {
   }, [rendererPerfLoggingEnabled]);
 
   const handleSelectTaskFromShell = useCallback(
-    (taskId: string | null) => {
-      clearRemoteTaskView();
+    async (taskId: string | null) => {
       markTaskSwitchStart(taskId);
-      void selectTaskAfterDraftFlush(taskId);
+      if (!(await selectTaskAfterDraftFlush(taskId))) return;
+      clearRemoteTaskView();
       if (taskId) {
         setUnseenCompletedTaskIds((prev) => removeTaskId(prev, taskId));
       }
@@ -8694,44 +8760,6 @@ export function App() {
     setRightPanelHighlight((prev) => (prev && prev.taskId === selectedTaskId ? null : prev));
   }, [selectedTaskId]);
 
-  // When opening a session from history, ensure we have the full task (including prompt)
-  // in case it wasn't in the initial list or has stale data
-  useEffect(() => {
-    if (!selectedTaskId || remoteTaskView || !window.electronAPI?.getTask) return;
-
-    const hasPrompt =
-      selectedTask && (selectedTask.rawPrompt || selectedTask.userPrompt || selectedTask.prompt);
-    const displayPrompt = [
-      selectedTask?.rawPrompt,
-      selectedTask?.userPrompt,
-      selectedTask?.prompt,
-    ].find((value) => typeof value === "string" && value.trim().length > 0);
-    const mayNeedMentionMetadata =
-      typeof displayPrompt === "string" &&
-      displayPrompt.includes("@") &&
-      !selectedTask?.agentConfig?.integrationMentions &&
-      !fetchedFullTaskForMentionMetadataRef.current.has(selectedTaskId);
-    if (hasPrompt && !mayNeedMentionMetadata) return;
-
-    let cancelled = false;
-    const fetchTask = async () => {
-      try {
-        const fullTask = (await window.electronAPI.getTask(selectedTaskId)) as Task | null;
-        if (cancelled || !fullTask) return;
-        fetchedFullTaskForMentionMetadataRef.current.add(selectedTaskId);
-        setTasks((prev) =>
-          upsertTaskPreservingIdentity(prev, fullTask, { prependIfMissing: true }),
-        );
-      } catch (error) {
-        if (!cancelled) console.error("Failed to fetch task for session view:", error);
-      }
-    };
-    void fetchTask();
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedTaskId, remoteTaskView, selectedTask]);
-
   const openTaskById = useCallback(
     async (taskId: string, loadedTask?: Task) => {
       const requestId = ++selectedTaskRequestSeqRef.current;
@@ -8811,6 +8839,7 @@ export function App() {
         composerDraft.flush(),
       ]);
       if (!isCurrent()) return;
+      if (task.id !== selectedTaskIdRef.current && !canLeaveWorkbench()) return;
       requestedTaskIdRef.current = task.id;
       clearRemoteTaskView();
       replayControls.reset();
@@ -9306,20 +9335,24 @@ export function App() {
     handleClearTaskView();
   };
 
-  const openPersonalAppRecord = useCallback((scope: PersonalAppRecordScope) => {
-    void window.electronAPI
-      .listWorkspaces()
-      .then((workspaces) => {
-        const workspace = workspaces.find((item) => item.id === scope.workspaceId);
-        setPersonalAppPrompt(undefined);
-        setPersonalAppSelection(null);
-        setPersonalAppRecord(scope);
-        setPersonalAppNavigation((count) => count + 1);
-        setCurrentWorkspace(workspace ?? null);
-        setCurrentView("personalApps");
-      })
-      .catch((error) => console.warn("Could not open reminder record", error));
-  }, []);
+  const openPersonalAppRecord = useCallback(
+    (scope: PersonalAppRecordScope) => {
+      void window.electronAPI
+        .listWorkspaces()
+        .then((workspaces) => {
+          if (!canLeaveWorkbench()) return;
+          const workspace = workspaces.find((item) => item.id === scope.workspaceId);
+          setPersonalAppPrompt(undefined);
+          setPersonalAppSelection(null);
+          setPersonalAppRecord(scope);
+          setPersonalAppNavigation((count) => count + 1);
+          setCurrentWorkspace(workspace ?? null);
+          setCurrentView("personalApps");
+        })
+        .catch((error) => console.warn("Could not open reminder record", error));
+    },
+    [canLeaveWorkbench],
+  );
 
   useEffect(
     () => window.electronAPI?.onNavigateToPersonalAppRecord?.(openPersonalAppRecord),
@@ -9348,22 +9381,16 @@ export function App() {
       }
       if (notification.suggestionId) {
         void (async () => {
-          try {
-            if (notification.workspaceId) {
-              const workspaces = await window.electronAPI.listWorkspaces();
-              const targetWorkspace = workspaces.find(
-                (workspace) => workspace.id === notification.workspaceId,
-              );
-              if (targetWorkspace) {
-                setCurrentWorkspace(targetWorkspace);
-              }
-            }
-          } catch {
-            // best-effort
-          } finally {
-            setCurrentView("home");
-            setHomeAutomationFocusTick((tick) => tick + 1);
-          }
+          const workspaces = notification.workspaceId
+            ? await window.electronAPI.listWorkspaces().catch(() => [])
+            : [];
+          const targetWorkspace = workspaces.find(
+            (candidate) => candidate.id === notification.workspaceId,
+          );
+          if (!canLeaveWorkbench()) return;
+          if (targetWorkspace) setCurrentWorkspace(targetWorkspace);
+          setCurrentView("home");
+          setHomeAutomationFocusTick((tick) => tick + 1);
         })();
         return;
       }
@@ -9416,9 +9443,19 @@ export function App() {
       openTodayFromBell,
     ],
   );
+  const macShortcuts = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
   const showTitleBarNotifications =
     canShowNotifications && (leftSidebarCollapsed || !SIDEBAR_SHELL_VIEWS.has(currentView));
 
+  // The available actions vary by host, window width and sidebar visibility.
+  // Reserve their measured width for both long session titles and foreground tabs.
+  const titleBarActionsRef = useRef<HTMLDivElement | null>(null);
+  const titleBarActionsWidth = useElementWidth(
+    titleBarActionsRef,
+    Boolean(
+      disclaimerAccepted && onboardingCompleted && (isBrowserHost || !restoringFirstWorkspace),
+    ),
+  );
   // Where the navbar draws its divider over the edge of a right-hand panel.
   const mainColumnRightEdge = useMainColumnRightEdge(
     currentView === "main",
@@ -9444,6 +9481,7 @@ export function App() {
     mainView: "main",
     isKnownView: isAppView,
     applyEntryRef: applyNavigationEntryRef,
+    canLeave: canLeaveWorkbench,
     tasks,
     isTaskGone: isSessionGone,
   });
@@ -9569,9 +9607,13 @@ export function App() {
       <div
         className={`title-bar${RAIL_VIEWS.has(currentView) ? " title-bar-shell" : ""}`}
         style={
-          mainColumnRightEdge === null
-            ? undefined
-            : ({ "--title-bar-main-right": `${mainColumnRightEdge}px` } as React.CSSProperties)
+          {
+            "--title-bar-main-right":
+              mainColumnRightEdge === null ? undefined : `${mainColumnRightEdge}px`,
+            "--title-bar-actions-width": titleBarActionsWidth
+              ? `${titleBarActionsWidth}px`
+              : undefined,
+          } as React.CSSProperties
         }
       >
         <div className="title-bar-drag-handle" aria-hidden="true" />
@@ -9645,7 +9687,26 @@ export function App() {
           </Suspense>
         )}
         <div className="title-bar-spacer" />
-        <div className="title-bar-actions">
+        <div ref={titleBarActionsRef} className="title-bar-actions">
+          {SIDEBAR_SHELL_VIEWS.has(currentView) && (
+            <button
+              type="button"
+              className="title-bar-btn title-bar-search"
+              title="Search sessions, messages, files and commands"
+              aria-label="Search and commands"
+              aria-haspopup="dialog"
+              aria-keyshortcuts={macShortcuts ? "Meta+k" : "Control+k"}
+              onClick={() => {
+                if (!document.querySelector('[aria-modal="true"], dialog[open], .modal-overlay')) {
+                  openCommandMenu("all");
+                }
+              }}
+            >
+              <MagnifyingGlassIcon size={16} aria-hidden="true" />
+              <span>Search CoWork</span>
+              <kbd>{macShortcuts ? "⌘K" : "Ctrl K"}</kbd>
+            </button>
+          )}
           {showTitleBarNotifications && (
             <NotificationPanel
               onNotificationClick={handleNotificationClick}
@@ -9852,6 +9913,8 @@ export function App() {
                   }
                 }}
                 onNewSession={handleNewSession}
+                onNewProjectSession={handleNewProjectSession}
+                onKnownWorkspaces={setHomeWorkspaces}
                 onOpenBotMemory={handleOpenBotMemory}
                 onTasksChanged={refreshTaskLists}
                 onLoadMoreTasks={loadMoreTasks}
@@ -10150,7 +10213,7 @@ export function App() {
                   onOpenPersonalApps={isBrowserHost ? undefined : openPersonalAppBuilder}
                   onStart={handleCreateTaskFromPrompt}
                   workspace={currentWorkspace}
-                  onSelectWorkspace={(workspace) => void selectBuildWorkspace(workspace)}
+                  onSelectWorkspace={(workspace) => void selectWorkspaceForDraft(workspace)}
                   recentBuilds={recentBuilds}
                   onOpenBuild={(taskId) => void openTaskById(taskId)}
                   onOpenSettings={(tab) => {
@@ -10193,6 +10256,7 @@ export function App() {
                 </main>
               ) : (
                 <SelectedTaskWorkspaceView
+                  workbenchNavigation={workbenchNavigation}
                   task={selectedTask}
                   homeSessions={homeSessions}
                   selectedTaskId={selectedTaskId}
@@ -10266,6 +10330,7 @@ export function App() {
                   terminalTabsOpen={terminalTabsOpen}
                   terminalFocusRequest={terminalFocusRequest}
                   browserWorkbenchRequest={browserWorkbenchRequest}
+                  consumeBrowserRequest={consumeBrowserRequest}
                   sideChat={sideChat}
                   sideChatDraftValue={sideChatDraft.draft?.text ?? ""}
                   sideChatDraftRevision={sideChatDraft.draft?.revision ?? 0}

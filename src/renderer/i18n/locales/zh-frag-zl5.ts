@@ -403,6 +403,7 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.browserworkbench.annotationSent": "标注已发送",
   "zl5.browserworkbench.annotationSaved": "标注已保存",
   "zl5.browserworkbench.annotationFailed": "标注失败。",
+  "zl5.browserworkbench.annotationSavedNotSent": "标注已保存，消息未发送",
   "zl5.browserworkbench.openWorkspaceFirst": "请先打开工作区。",
   "zl5.browserworkbench.openYouTubeFirst": "请先打开一个 YouTube 视频。",
   "zl5.browserworkbench.askQuestionFirst": "请先输入问题。",

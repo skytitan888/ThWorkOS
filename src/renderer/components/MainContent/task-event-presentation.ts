@@ -16,6 +16,21 @@ import { TASK_TITLE_MAX_LENGTH, TITLE_ELLIPSIS_REGEX } from "./main-content-cons
 
 type Payload = Record<string, unknown>;
 
+// Rows rendered together share one formatter. Release it before the next batch
+// so the next update picks up changes to the system locale or time zone.
+let transcriptClock: Intl.DateTimeFormat | undefined;
+export function formatTranscriptTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  if (!Number.isFinite(date.getTime())) return date.toLocaleTimeString();
+  if (!transcriptClock) {
+    transcriptClock = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+    queueMicrotask(() => {
+      transcriptClock = undefined;
+    });
+  }
+  return transcriptClock.format(date);
+}
+
 // In non-verbose mode, hide verification noise (verification steps are still executed by the agent).
 export const isVerificationNoiseEvent = (event: TaskEvent): boolean => {
   const effectiveType = getEffectiveTaskEventType(event);
@@ -105,10 +120,8 @@ export const getAssistantBubbleStatusLabel = (
     return outcome.successful ? "" : outcome.label;
   }
   if (task.terminalStatus === "awaiting_verification") return outcome.label;
-  if (task.status === "paused") {
-    return task.awaitingUserInputReasonCode === "skill_parameters"
-      ? "Waiting for your skill answer"
-      : "Waiting for your direction";
+  if (task.status === "paused" && task.awaitingUserInputReasonCode === "skill_parameters") {
+    return "Waiting for your skill answer";
   }
   if (task.status === "blocked") {
     if (task.terminalStatus === "awaiting_approval") {
@@ -227,6 +240,8 @@ export const buildPauseDecisionFallbackFromRecentEvents = (
 
   for (let i = Math.min(endIndex - 1, events.length - 1); i >= Math.max(0, endIndex - 30); i -= 1) {
     const event = events[i];
+    if (latestPauseEvent && event.taskId !== latestPauseEvent.taskId) continue;
+    if (getEffectiveTaskEventType(event) === "user_message") break;
     if (!eventLooksFailed(event)) continue;
     const failureText = cleanFailureTextForPause(getFailureEventText(event));
     if (!failureText) continue;

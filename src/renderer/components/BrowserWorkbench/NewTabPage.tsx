@@ -128,7 +128,7 @@ function capabilityGroups(): CapabilityGroup[] {
 type SiteLink = { key: string; url: string; title: string; favicon?: string; onOpen: () => void };
 
 type NewTabPageProps = {
-  onSendMessage?: (message: string) => Promise<void>;
+  onSendMessage?: (message: string) => Promise<void | boolean>;
   onNotice: (message: string) => void;
   openTabs: Array<{ id: string; url: string; title: string; favicon?: string }>;
   recentlyClosed: Array<{ url: string; title: string }>;
@@ -191,6 +191,7 @@ export function NewTabPage({
 }: NewTabPageProps) {
   const { t } = useI18n();
   const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
   const draftRef = useRef<HTMLTextAreaElement | null>(null);
   // Grow with the text, up to a few lines.
   useEffect(() => {
@@ -199,19 +200,26 @@ export function NewTabPage({
     field.style.height = "auto";
     field.style.height = `${Math.min(field.scrollHeight, 160)}px`;
   }, [draft]);
-  const canSend = Boolean(onSendMessage);
-  const groups = capabilityGroups();
+  const canSend = Boolean(onSendMessage) && !sending;
 
-  const send = (message: string, label?: string) => {
+
+  const send = async (message: string, label?: string) => {
     const text = message.trim();
-    if (!onSendMessage || !text) return;
-    void onSendMessage(text);
-    onNotice(
-      label
-        ? t("zl6.newTab.sent", "Sent: {label}", { label })
-        : t("zl6.newTab.sentToCoWork", "Sent to CoWork"),
-    );
-    setDraft("");
+    if (!onSendMessage || sending || !text) return;
+    const failure = label ? "Couldn't start this task." : "Couldn't send. Your draft was kept.";
+    setSending(true);
+    try {
+      if ((await onSendMessage(text)) === false) {
+        onNotice(failure);
+        return;
+      }
+      onNotice(label ? `Sent: ${label}` : t("zl6.newTab.sentToThWork", "Sent to ThWork"));
+      if (!label) setDraft((current) => (current === message ? "" : current));
+    } catch {
+      onNotice(failure);
+    } finally {
+      setSending(false);
+    }
   };
 
   const seen = new Set<string>();
@@ -243,10 +251,11 @@ export function NewTabPage({
           </div>
         </header>
         <form
-          className={`browser-newtab-composer ${canSend ? "" : "is-disabled"}`}
+          className={`browser-newtab-composer ${onSendMessage ? "" : "is-disabled"}`}
+          aria-busy={sending}
           onSubmit={(event) => {
             event.preventDefault();
-            send(draft);
+            void send(draft);
           }}
         >
           <textarea
@@ -257,7 +266,7 @@ export function NewTabPage({
             onKeyDown={(event) => {
               if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
-                send(draft);
+                void send(draft);
               }
             }}
             placeholder={
@@ -299,7 +308,7 @@ export function NewTabPage({
                     key={capability.label}
                     type="button"
                     className="browser-newtab-idea"
-                    onClick={() => send(capability.prompt, capability.label)}
+                    onClick={() => void send(capability.prompt, capability.label)}
                     disabled={!canSend}
                     title={
                       canSend

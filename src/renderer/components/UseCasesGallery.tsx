@@ -1,10 +1,26 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import "./use-cases-gallery.css";
 import { useI18n } from "../i18n";
 
-export type UseCaseCategory = "cowork" | "build" | "bots";
+const FinishedWork = lazy(() =>
+  import("./finished-work/FinishedWork").catch(() => ({
+    default: () => (
+      <p role="status">
+        The example files couldn’t load. The Tasks, Build and Bots prompts are still available.
+      </p>
+    ),
+  })),
+);
+
+const categories = [
+  { id: "finished", label: "Finished work" },
+  { id: "cowork", label: "Tasks" },
+  { id: "build", label: "Build" },
+  { id: "bots", label: "Bots" },
+] as const;
+export type UseCaseCategory = (typeof categories)[number]["id"];
 
 interface UseCase {
   emoji: string;
@@ -577,9 +593,14 @@ interface UseCasesGalleryProps {
   contained?: boolean;
 }
 
-export function UseCasesGallery({
-  open,
-  initialCategory = "cowork",
+const prompts = { cowork: COWORK_USE_CASES, build: BUILD_USE_CASES, bots: BOT_USE_CASES };
+
+export function UseCasesGallery({ open, ...props }: UseCasesGalleryProps) {
+  return open ? <GalleryDialog {...props} /> : null;
+}
+
+function GalleryDialog({
+  initialCategory = "finished",
   onClose,
   onSelect,
   contained = false,
@@ -587,42 +608,60 @@ export function UseCasesGallery({
   const { t } = useI18n();
   const [category, setCategory] = useState<UseCaseCategory>(initialCategory);
 
-  useEffect(() => {
-    if (open) setCategory(initialCategory);
-  }, [open, initialCategory]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+  useLayoutEffect(() => {
+    const element = dialog.current!;
+    const pane = contained && element.parentElement;
+    // A native modal traps focus, but lives in the top layer outside its pane's layout.
+    const sizeToPane = () => {
+      if (!pane) return;
+      const { left, top, width, height } = pane.getBoundingClientRect();
+      element.style.setProperty("--pane-left", left + "px");
+      element.style.setProperty("--pane-top", top + "px");
+      element.style.setProperty("--pane-width", width + "px");
+      element.style.setProperty("--pane-height", height + "px");
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+    const observer = new ResizeObserver(sizeToPane);
+    if (pane) {
+      sizeToPane();
+      observer.observe(pane);
+    }
+    element.showModal();
+    element.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+    return () => {
+      observer.disconnect();
+      element.close();
+    };
+  }, [contained]);
 
-  if (!open) return null;
+  function close() {
+    // Restore the opener before a selection hands focus to a composer.
+    dialog.current?.close();
+    onClose();
+  }
 
-  const items =
-    category === "cowork"
-      ? COWORK_USE_CASES
-      : category === "build"
-        ? BUILD_USE_CASES
-        : BOT_USE_CASES;
+  function select(prompt: string) {
+    close();
+    onSelect?.(prompt, category);
+  }
 
   const gallery = (
-    <div
-      className={`use-cases-overlay${contained ? " use-cases-overlay-contained" : ""}`}
-      onMouseDown={onClose}
+    <dialog
+      ref={dialog}
+      className={contained ? "use-cases-overlay use-cases-overlay-contained" : "use-cases-overlay"}
+      aria-labelledby={id}
+      data-expanded={expanded || undefined}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (expanded) setExpanded(false);
+        else close();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) close();
+      }}
     >
-      <div
-        className="use-cases-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="use-cases-title"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+      <div className="use-cases-dialog">
         <div className="use-cases-header">
-          <h2 id="use-cases-title">{t("zl8.usecases.title", "See how people use CoWork OS")}</h2>
+          <h2 id="use-cases-title">{t("zl8.usecases.title", "See how people use ThWork OS")}</h2>
           <button type="button" className="use-cases-close" onClick={onClose} aria-label={t("zl8.usecases.close", "Close")}>
             <X size={20} />
           </button>
@@ -676,7 +715,7 @@ export function UseCasesGallery({
           ))}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 
   return contained ? gallery : createPortal(gallery, document.body);

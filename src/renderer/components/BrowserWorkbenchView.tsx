@@ -151,7 +151,7 @@ type BrowserWorkbenchViewProps = {
     message: string,
     images?: ImageAttachment[],
     options?: BrowserSendOptions,
-  ) => Promise<void>;
+  ) => Promise<void | boolean>;
   onOpenSettings?: (tab?: BrowserSettingsTab) => void;
   /** The task's pending browser approval, answered over the tab instead of in a dialog. */
   pendingApproval?: ApprovalRequest | null;
@@ -1306,7 +1306,7 @@ export function BrowserWorkbenchView({
           const note =
             typedNote ||
             `Please inspect this annotated browser screenshot from ${activeUrlRef.current || activeUrl || "the current page"}.`;
-          await onSendMessage(
+          const sent = await onSendMessage(
             `${note}\n\n${ATTACHED_FILES_LIST_HEADER}\n- ${saved.fileName} (${saved.relativePath})`,
             [
               {
@@ -1319,10 +1319,14 @@ export function BrowserWorkbenchView({
             // Without a typed note, the message is the page's URL, which the page controls.
             typedNote ? undefined : BROWSER_PAGE_SEND,
           );
+          if (sent === false) {
+            setAnnotationError("The screenshot was saved. Your message was not sent.");
+            return;
+          }
         }
         setAnnotationDraft(null);
         setAnnotationMessage("");
-        setToolbarNotice(sendToAgent ? "Annotation sent" : "Annotation saved");
+        setToolbarNotice(sendToAgent && onSendMessage ? "Annotation sent" : "Annotation saved");
       } catch (error) {
         setAnnotationError(error instanceof Error ? error.message : "Annotation failed");
       } finally {
@@ -1726,11 +1730,14 @@ export function BrowserWorkbenchView({
         cancelLiveAnnotationTarget();
         setToolbarNotice(sendToAgent ? t("zl5.browserworkbench.annotationSent", "Annotation sent") : t("zl5.browserworkbench.annotationSaved", "Annotation saved"));
         if (sendToAgent && onSendMessage) {
-          await onSendMessage(
+          const sent = await onSendMessage(
             `Address annotation ${created.id}: ${body}${changeList ? `\n${changeList}` : ""}`,
             undefined,
             // The change list quotes the element's current text and styles from the page.
             changeList ? BROWSER_PAGE_SEND : undefined,
+          );
+          setToolbarNotice(
+            sent === false ? t("zl5.browserworkbench.annotationSavedNotSent", "Annotation saved. Message not sent.") : t("zl5.browserworkbench.annotationSent", "Annotation sent"),
           );
         }
       } catch (error) {

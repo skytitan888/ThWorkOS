@@ -6,6 +6,11 @@ import { createRequire } from "node:module";
  * disrupt a computer use session. The guard is enabled when the CUA session
  * starts and disabled when the session ends.
  *
+ * Escape can briefly outlive a session: after the first press aborts the
+ * computer action, the session manager keeps it registered for the second
+ * press that cancels the whole task. During that linger window the other
+ * intercepted shortcuts are released.
+ *
  * Limitation: Electron's globalShortcut cannot intercept all macOS system
  * shortcuts (e.g. Cmd+Tab, Cmd+Space are handled by the OS before Electron
  * sees them). For those, the ComputerUseTools blocklist in keypress
@@ -35,6 +40,11 @@ const INTERCEPTABLE_SHORTCUTS = [
   "CommandOrControl+Option+Escape", // Force Quit dialog
 ];
 
+export interface DisableShortcutGuardOptions {
+  /** Keep only Escape registered so a second press can trigger the task killswitch. */
+  keepEscape?: boolean;
+}
+
 export class ShortcutGuard {
   private registeredAccelerators: string[] = [];
   private _active = false;
@@ -46,18 +56,18 @@ export class ShortcutGuard {
   }
 
   /**
-   * Start intercepting dangerous shortcuts.
-   * Intercepted shortcuts are silently swallowed (no-op handler).
-   * @param onEscape - Called when Escape is pressed (abort computer use).
+   * Start intercepting dangerous shortcuts. Calling enable again while only the
+   * Escape killswitch listener lingers upgrades it back to the full session guard.
+   * @param onEscape - Called when Escape is pressed (abort computer use / emergency stop).
    */
   enable(onEscape?: () => void): void {
-    if (this._active) return;
     this._active = true;
     this.onEscapePress = onEscape ?? null;
     const globalShortcut = getGlobalShortcut();
     if (!globalShortcut) return;
 
     for (const accelerator of INTERCEPTABLE_SHORTCUTS) {
+      if (this.registeredAccelerators.includes(accelerator)) continue;
       try {
         const registered = globalShortcut.register(accelerator, () => {
           // Intentionally swallowed — prevents accidental app actions during CUA
@@ -70,7 +80,7 @@ export class ShortcutGuard {
       }
     }
 
-    if (this.onEscapePress) {
+    if (this.onEscapePress && !this.escapeRegistered) {
       try {
         const ok = globalShortcut.register("Escape", () => {
           this.onEscapePress?.();
@@ -87,25 +97,33 @@ export class ShortcutGuard {
 
   /**
    * Stop intercepting shortcuts and restore normal behavior.
+   * With `keepEscape`, release the dangerous shortcuts but leave Escape active
+   * for the short second-press window.
    */
-  disable(): void {
+  disable(options: DisableShortcutGuardOptions = {}): void {
     if (!this._active) return;
-    this._active = false;
-    this.onEscapePress = null;
-    this.escapeRegistered = false;
+    const keepEscape = options.keepEscape === true && this.escapeRegistered;
     const globalShortcut = getGlobalShortcut();
-    if (!globalShortcut) {
-      this.registeredAccelerators = [];
+
+    if (globalShortcut) {
+      for (const accelerator of this.registeredAccelerators) {
+        if (keepEscape && accelerator === "Escape") continue;
+        try {
+          globalShortcut.unregister(accelerator);
+        } catch {
+          // Best-effort cleanup
+        }
+      }
+    }
+
+    if (keepEscape) {
+      this.registeredAccelerators = ["Escape"];
       return;
     }
 
-    for (const accelerator of this.registeredAccelerators) {
-      try {
-        globalShortcut.unregister(accelerator);
-      } catch {
-        // Best-effort cleanup
-      }
-    }
+    this._active = false;
+    this.onEscapePress = null;
+    this.escapeRegistered = false;
     this.registeredAccelerators = [];
   }
 }

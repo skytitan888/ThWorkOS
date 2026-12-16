@@ -27,6 +27,11 @@ describe("ComputerUseSessionManager", () => {
     ComputerUseSessionManager.resetForTesting();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+
   it("does not intercept the user's Escape key for background sessions", () => {
     const sm = ComputerUseSessionManager.getInstance();
     sm.acquire("background", makeDaemon(), { background: true });
@@ -115,4 +120,54 @@ describe("ComputerUseSessionManager", () => {
       expect(sm.getActiveTaskId()).toBe("task-a");
     });
   });
+  describe("Esc emergency stop", () => {
+    it("aborts on the first Esc and keeps the action blocked until reacquire", async () => {
+      const sm = ComputerUseSessionManager.getInstance();
+      sm.acquire("task-a", makeDaemon());
+
+      await (sm as Any).handleEscapePress("task-a");
+
+      expect(sm.getActiveTaskId()).toBeNull();
+      expect(() => sm.checkNotAborted()).toThrow(/stopped \(Esc\)/);
+      expect((sm as Any).shortcutGuard.disable).toHaveBeenCalledWith({ keepEscape: true });
+    });
+
+    it("cancels the active and waiting tasks on a second Esc within the window", async () => {
+      vi.useFakeTimers();
+      const sm = ComputerUseSessionManager.getInstance();
+      const daemon = makeDaemon();
+      daemon.cancelTask = vi.fn().mockResolvedValue(undefined);
+      sm.acquire("task-a", daemon);
+      const waiting = sm.acquireOrWait("task-b", makeDaemon());
+      const rejection = expect(waiting).rejects.toThrow(/emergency stop/);
+
+      await (sm as Any).handleEscapePress("task-a");
+      expect(sm.getWaitingTaskIds()).toEqual(["task-b"]);
+
+      await (sm as Any).handleEscapePress("task-a");
+      await rejection;
+
+      expect(daemon.cancelTask).toHaveBeenCalledWith("task-a");
+      expect(daemon.cancelTask).toHaveBeenCalledWith("task-b");
+      expect(sm.getWaitingTaskIds()).toEqual([]);
+      expect(sm.getActiveTaskId()).toBeNull();
+    });
+
+    it("releases the queue after the one-second window without a second press", async () => {
+      vi.useFakeTimers();
+      const sm = ComputerUseSessionManager.getInstance();
+      sm.acquire("task-a", makeDaemon());
+      const waiting = sm.acquireOrWait("task-b", makeDaemon());
+
+      await (sm as Any).handleEscapePress("task-a");
+      expect(sm.getActiveTaskId()).toBeNull();
+
+      await vi.advanceTimersByTimeAsync(1_000);
+      await waiting;
+
+      expect(sm.getActiveTaskId()).toBe("task-b");
+      expect((sm as Any).escapeOwner?.taskId).toBe("task-b");
+    });
+  });
+
 });

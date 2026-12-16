@@ -2,11 +2,12 @@
  * Single active computer-use session with minimal guards:
  * - one task owns computer use at a time (macOS has one cursor and one focus)
  * - other tasks wait their turn in order, for a bounded time, instead of failing
- * - Esc aborts the active session
+ * - Esc aborts the active session; Esc twice within one second also cancels the task
  * - no per-app approval, overlay, or isolation layer
  */
 
 import type { BrowserWindow } from "electron";
+import { EscapeKillSwitch, ESCAPE_KILL_WINDOW_MS } from "./escape-kill-switch";
 import { ShortcutGuard } from "./shortcut-guard";
 import { COMPUTER_USE_WAIT_MS } from "../../shared/computer-use-contract";
 
@@ -31,6 +32,8 @@ export interface ComputerUseDaemonLike {
     opts?: { allowAutoApprove?: boolean },
   ): Promise<boolean>;
   logEvent(taskId: string, eventType: string, payload: Record<string, unknown>): void;
+  /** Present on AgentDaemon; optional so lightweight test doubles remain valid. */
+  cancelTask?(taskId: string): Promise<void>;
 }
 
 export class ComputerUseSessionManager {
@@ -44,6 +47,13 @@ export class ComputerUseSessionManager {
   }
 
   static resetForTesting(): void {
+    const current = ComputerUseSessionManager.instance;
+    if (current) {
+      current.clearEscapeTimer();
+      current.killSwitch.reset();
+      current.escapeOwner = null;
+      current.shortcutGuard.disable();
+    }
     ComputerUseSessionManager.instance = null;
   }
 
@@ -51,6 +61,9 @@ export class ComputerUseSessionManager {
   private daemon: ComputerUseDaemonLike | null = null;
   private readonly shortcutGuard = new ShortcutGuard();
   private aborted = false;
+  private readonly killSwitch = new EscapeKillSwitch();
+  private killTimer: ReturnType<typeof setTimeout> | null = null;
+  private escapeOwner: { taskId: string; daemon: ComputerUseDaemonLike } | null = null;
   private mainWindowGetter: (() => BrowserWindow | null) | null = null;
   private notifyHandler: ((e: ComputerUseSessionEvent) => void) | null = null;
   /** Tasks waiting for the computer, first come first served. */
@@ -103,12 +116,17 @@ export class ComputerUseSessionManager {
     this.activeTaskId = taskId;
     this.daemon = daemon;
     this.aborted = false;
+    this.clearEscapeTimer();
+    this.killSwitch.reset();
+    this.escapeOwner = options.background ? null : { taskId, daemon };
+    if (options.background) this.shortcutGuard.disable();
     void (this.mainWindowGetter?.() ?? null);
 
-    if (!options.background)
+    if (!options.background) {
       this.shortcutGuard.enable(() => {
-        void this.abortSession(taskId);
+        void this.handleEscapePress(taskId);
       });
+    }
 
     daemon.logEvent(taskId, "computer_use_session_started", { mode: "helper_runtime" });
     this.emitNotify({ type: "session_started", taskId });
@@ -199,6 +217,65 @@ export class ComputerUseSessionManager {
     void this.cleanupInternal(taskId, reason);
   }
 
+  private async handleEscapePress(taskId: string): Promise<void> {
+    const owner = this.escapeOwner;
+    if (!owner || owner.taskId !== taskId) return;
+
+    if (!this.killSwitch.press(Date.now())) {
+      // Preserve the existing single-Esc behavior: stop the current computer action now.
+      await this.abortSession(taskId);
+      return;
+    }
+
+    this.clearEscapeTimer();
+    this.killSwitch.trigger();
+    this.shortcutGuard.disable();
+    owner.daemon.logEvent(taskId, "computer_use_killswitch_triggered", {
+      reason: "escape_twice_within_1s",
+    });
+
+    // Reject tasks waiting for this computer so the stop cannot hand control to them.
+    const waiting = this.waiters.splice(0);
+    const taskIds = new Set<string>([taskId]);
+    for (const waiter of waiting) {
+      clearTimeout(waiter.timer);
+      taskIds.add(waiter.taskId);
+      waiter.reject(new Error("Computer use emergency stop cancelled the waiting task."));
+    }
+
+    await this.abortSession(taskId);
+    await Promise.all(
+      [...taskIds].map(async (id) => {
+        try {
+          await owner.daemon.cancelTask?.(id);
+        } catch {
+          // Cancellation is best-effort for already-finished tasks; never make the
+          // emergency-stop handler reject into the global shortcut callback.
+        }
+      }),
+    );
+    this.escapeOwner = null;
+  }
+
+  private scheduleEscapeLinger(): void {
+    this.clearEscapeTimer();
+    this.killTimer = setTimeout(() => {
+      this.killTimer = null;
+      if (this.killSwitch.isStopped || !this.killSwitch.isArmed) return;
+      this.killSwitch.reset();
+      this.escapeOwner = null;
+      this.shortcutGuard.disable();
+      // No second press: restore normal queue handoff after the brief safety pause.
+      this.wakeNextWaiter();
+    }, ESCAPE_KILL_WINDOW_MS);
+    this.killTimer.unref?.();
+  }
+
+  private clearEscapeTimer(): void {
+    if (this.killTimer !== null) clearTimeout(this.killTimer);
+    this.killTimer = null;
+  }
+
   async abortSession(taskId: string): Promise<void> {
     if (this.activeTaskId !== taskId) return;
     this.aborted = true;
@@ -227,7 +304,12 @@ export class ComputerUseSessionManager {
   ): Promise<void> {
     if (this.activeTaskId !== taskId) return;
 
-    this.shortcutGuard.disable();
+    const keepEscape =
+      reason === "aborted" &&
+      this.killSwitch.isArmed &&
+      !this.killSwitch.isStopped &&
+      this.escapeOwner?.taskId === taskId;
+    this.shortcutGuard.disable({ keepEscape });
 
     this.activeTaskId = null;
     const daemon = this.daemon;
@@ -238,7 +320,16 @@ export class ComputerUseSessionManager {
     }
 
     this.emitNotify({ type: "session_ended", taskId, reason });
-    this.aborted = false;
-    this.wakeNextWaiter();
+    // Keep blocking the aborted tool's post-await steps until a new session acquires.
+    if (reason !== "aborted") this.aborted = false;
+    if (keepEscape) {
+      // Keep the original task as the second-press owner and hold the queue briefly.
+      this.scheduleEscapeLinger();
+    } else {
+      this.clearEscapeTimer();
+      this.escapeOwner = null;
+      if (!this.killSwitch.isStopped) this.killSwitch.reset();
+      this.wakeNextWaiter();
+    }
   }
 }

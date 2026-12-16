@@ -15,6 +15,8 @@ import {
   type VoiceTaskDeps,
   type VoiceTaskTarget,
 } from "./voice-task-controller";
+import { getComputerUseProvider } from "../computer-use/provider";
+import { runInstantCommand } from "../computer-use/instant-commands";
 
 const logger = createLogger("VoiceTask");
 
@@ -107,6 +109,13 @@ export class VoiceTaskShortcut {
       startTask: (text) => this.sessions.startTask(text),
       steerTask: (taskId, text) => this.sessions.steerTask(taskId, text),
       openTask: (taskId) => this.sessions.openTask(taskId),
+      // Desktop instant commands (scroll / key chord / type / open app) run straight through the
+      // computer-use provider when the words become a new session, with no model call.
+      runInstantCommand: (text, lastScroll) =>
+        runInstantCommand(text, {
+          provider: getComputerUseProvider(),
+          ensureReady: () => getComputerUseProvider().ensureReadyWithInteractivePermissions(),
+        }, lastScroll ? { lastScroll } : undefined),
       setCancelKey: (active) => this.setCancelKey(active),
       schedule: (callback, ms) => {
         const timer = setTimeout(callback, ms);

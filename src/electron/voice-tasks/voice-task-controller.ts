@@ -20,6 +20,7 @@ import {
   type DictationView,
   type DictationViewState,
 } from "../dictation/dictation-controller";
+import { REPEAT_WINDOW_MS } from "../computer-use/instant-commands";
 
 /** A session that is working, which the words can be sent to instead of a new session. */
 export interface VoiceTaskTarget {
@@ -40,6 +41,20 @@ export interface VoiceTaskDeps {
   steerTask(taskId: string, text: string): Promise<void>;
   /** Brings CoWork forward on this session. */
   openTask(taskId: string): void;
+  /**
+   * Optional fast path: when the heard words become a NEW session, a desktop instant command
+   * (scroll / key chord / type / open app) may run straight through the computer-use provider,
+   * with no model. Returning `handled` stops the words from being sent to a session.
+   */
+  runInstantCommand?(
+    text: string,
+    lastScroll?: { readonly dy: number; readonly atMs: number },
+  ): Promise<{
+    readonly handled: boolean;
+    readonly executed: boolean;
+    readonly label?: string;
+    readonly scrollDeltaForRepeat?: number;
+  } | null>;
   setCancelKey(active: boolean): void;
   schedule(callback: () => void, ms: number): () => void;
   log?(message: string): void;
@@ -121,6 +136,8 @@ export class VoiceTaskController {
   private cancelConfirmTimer: (() => void) | null = null;
   private cancelMaxTimer: (() => void) | null = null;
   private cancelHideTimer: (() => void) | null = null;
+  /** The last instant scroll, so "again" / "a little more" can repeat it. */
+  private lastScroll: { dy: number; atMs: number } | null = null;
 
   constructor(private readonly deps: VoiceTaskDeps) {}
 
@@ -334,6 +351,13 @@ export class VoiceTaskController {
     this.phase = "working";
     // Past this point the words are on their way; Escape no longer cancels.
     this.deps.setCancelKey(false);
+    // Fast path: when the words become a new session, a desktop instant command (scroll / key
+    // chord / type / open app) runs straight through the computer-use provider, with no model.
+    if (!this.currentTarget() && this.deps.runInstantCommand) {
+      const handled = await this.tryInstantCommand(run, text);
+      if (run !== this.run) return;
+      if (handled) return;
+    }
     await this.deps.overlay.show(this.workingView(VOICE_TASK_MESSAGES.sending));
     const target = this.currentTarget();
     try {
@@ -363,6 +387,38 @@ export class VoiceTaskController {
       );
     }
   }
+  /** Runs a desktop instant command; resolves true when it handled the words (send is skipped). */
+  private async tryInstantCommand(run: number, text: string): Promise<boolean> {
+    const runner = this.deps.runInstantCommand;
+    if (!runner) return false;
+    const now = Date.now();
+    const lastScroll =
+      this.lastScroll && now - this.lastScroll.atMs <= REPEAT_WINDOW_MS ? this.lastScroll : null;
+    let outcome:
+      | {
+          readonly handled: boolean;
+          readonly executed: boolean;
+          readonly label?: string;
+          readonly scrollDeltaForRepeat?: number;
+        }
+      | null;
+    try {
+      outcome = await runner(text, lastScroll ?? undefined);
+    } catch (error) {
+      this.deps.log?.(`Instant command runner failed (${errorName(error)}); sending to a session instead.`);
+      return false;
+    }
+    if (run !== this.run) return false;
+    if (!outcome?.handled) return false;
+    if (outcome.scrollDeltaForRepeat !== undefined) {
+      this.lastScroll = { dy: outcome.scrollDeltaForRepeat, atMs: now };
+    }
+    this.pending = null;
+    const message = outcome.executed ? (outcome.label ?? "Done") : "That's not a command I can run here.";
+    await this.end(run, outcome.executed ? "done" : "error", message, DONE_VISIBLE_MS, false);
+    return true;
+  }
+
 
   private currentTarget(): VoiceTaskTarget | null {
     return this.targetIndex >= 0 ? (this.targets[this.targetIndex] ?? null) : null;

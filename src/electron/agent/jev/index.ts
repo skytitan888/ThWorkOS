@@ -3,6 +3,7 @@ export * from "./harness";
 export * from "./model-routing";
 export * from "./task-strategy-decision";
 export * from "./browser-action-decision";
+export * from "./computer-action-decision";
 export * from "./loop-decision";
 export * from "./context-compaction-decision";
 export * from "./skill-tool-selection";

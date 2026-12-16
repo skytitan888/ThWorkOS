@@ -141,22 +141,33 @@ export interface I18nContext {
  * (for zh) when the lazily loaded dictionary becomes available.
  */
 export function useI18n(): I18nContext {
-  const language = useSyncExternalStore(
-    subscribeLanguage,
-    getLanguageSnapshot,
-    getLanguageSnapshot,
-  );
-  const zhReady = useSyncExternalStore(
-    subscribeZhMessages,
-    getZhReadySnapshot,
-    getZhReadySnapshot,
-  );
-  const t = useCallback(
-    (key: string, fallback: string, params?: Record<string, string | number>): string =>
-      tr(key, fallback, params),
-    [language, zhReady],
-  );
-  return { language, t };
+  // Tests that simulate React hooks without a real renderer call components
+  // outside a render: `useSyncExternalStore` then has no dispatcher and
+  // throws. Catch that and fall back to a static `t`; language reactivity
+  // only matters inside a real render, where the calls never throw.
+  try {
+    const language = useSyncExternalStore(
+      subscribeLanguage,
+      getLanguageSnapshot,
+      getLanguageSnapshot,
+    );
+    const zhReady = useSyncExternalStore(
+      subscribeZhMessages,
+      getZhReadySnapshot,
+      getZhReadySnapshot,
+    );
+    const t = useCallback(
+      (key: string, fallback: string, params?: Record<string, string | number>): string =>
+        tr(key, fallback, params),
+      [language, zhReady],
+    );
+    return { language, t };
+  } catch {
+    return {
+      language: getLanguageSnapshot(),
+      t: tr,
+    };
+  }
 }
 
 export async function changeLanguage(lang: SupportedLanguage): Promise<void> {

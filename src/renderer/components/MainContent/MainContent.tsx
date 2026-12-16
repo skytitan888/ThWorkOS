@@ -1863,9 +1863,10 @@ function MainContentComponent({
     () => ({
       state: taskProposals,
       optionsContext: suggestedTaskOptionsContext,
+      doHereAvailable: !task?.agentConfig?.liveSession,
       ...(onSelectTask ? { onOpenTask: (taskId: string) => onSelectTask(taskId) } : {}),
     }),
-    [taskProposals, suggestedTaskOptionsContext, onSelectTask],
+    [taskProposals, suggestedTaskOptionsContext, onSelectTask, task?.agentConfig?.liveSession],
   );
   const selectedAccessProfilePresentation = getAccessProfilePresentation(
     selectedAccessProfile,

@@ -15,6 +15,7 @@ import { useI18n } from "../i18n";
 import { MicrophonePicker } from "./MicrophonePicker/MicrophonePicker";
 import { VOCABULARY_MAX_ENTRIES } from "../../shared/dictation-vocabulary";
 import { VocabularyField } from "./VoiceSettings/VocabularyField";
+import { LiveSessionSettings } from "./VoiceSettings/LiveSessionSettings";
 
 // Audio playback helper for renderer process
 async function playAudioData(audioData: number[], volume: number): Promise<void> {
@@ -1060,6 +1061,9 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           )}
         </div>
       </div>
+
+      {/* Live session: its own settings, saved separately */}
+      <LiveSessionSettings />
     </div>
   );
 }

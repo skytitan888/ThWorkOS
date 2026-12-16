@@ -1,6 +1,6 @@
 {
   "name": "cowork-os",
-  "version": "0.5.65-thwork.1",
+  "version": "0.5.65-thwork.2",
   "private": false,
   "description": "Rent the model. Own everything else. Free, open-source AI app and multi-provider agent harness for coding, knowledge work, documents, and automation",
   "keywords": [
@@ -37,15 +37,15 @@
     "web-design",
     "web-pages"
   ],
-  "homepage": "https://github.com/skytitan888/ThWorkOS#readme",
+  "homepage": "https://github.com/CoWork-OS/CoWork-OS#readme",
   "bugs": {
-    "url": "https://github.com/skytitan888/ThWorkOS/issues"
+    "url": "https://github.com/CoWork-OS/CoWork-OS/issues"
   },
   "license": "MIT",
-  "author": "ThWork OS Contributors",
+  "author": "CoWork OS Contributors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/skytitan888/ThWorkOS.git"
+    "url": "git+https://github.com/CoWork-OS/CoWork-OS.git"
   },
   "bin": {
     "cowork": "bin/cowork-cli.js",
@@ -133,7 +133,10 @@
     "package:linux:server:smoke": "node scripts/smoke-linux-server-package.mjs",
     "fmt": "oxfmt --write src",
     "fmt:check": "oxfmt --check src",
-    "lint": "oxlint src -c .oxlintrc.json --tsconfig tsconfig.json --max-warnings 0 && npm run -s lint:async-sqlite",
+    "lint": "oxlint src -c .oxlintrc.json --tsconfig tsconfig.json --max-warnings 0 && npm run -s lint:async-sqlite && npm run -s lint:path-containment",
+    "lint:path-containment": "node scripts/qa/check-path-containment-idiom.mjs",
+    "check:agent-rules": "node scripts/qa/check-agent-rules.mjs",
+    "check:docs": "npm run -s qa:docs-versions && npm run -s qa:positioning-copy && npm run -s qa:docs-links",
     "lint:async-sqlite": "eslint --no-config-lookup -c eslint.async-sqlite.config.mjs --max-warnings 0 src/electron",
     "skills:validate-routing": "node scripts/qa/validate-skills-routing.mjs",
     "skills:validate-content": "node scripts/qa/build-react-best-practices-guide.mjs --check && node scripts/qa/validate-skills-content.mjs",
@@ -208,7 +211,8 @@
     "qa:space:live": "npm run build:daemon && node scripts/qa/space-live-smoke.cjs",
     "qa:application-execution:smoke": "npm run build:electron && node scripts/qa/application-execution-smoke.cjs",
     "qa:application-execution:smoke:daemon": "npm run build:daemon && cross-env COWORK_SMOKE_DIST=daemon node scripts/qa/application-execution-smoke.cjs",
-    "type-check": "tsc --noEmit",
+    "type-check": "concurrently -g -m 3 -n renderer,electron,daemon,cli,node \"tsc --noEmit\" \"tsc --noEmit -p tsconfig.electron.json\" \"tsc --noEmit -p tsconfig.daemon.json\" \"tsc --noEmit -p tsconfig.cli.json\" \"tsc --noEmit -p tsconfig.node.json\"",
+    "verify": "npm run -s fmt:check && npm run -s lint && npm run -s type-check && npm run -s check:agent-rules && npm run -s check:docs && npm run -s build:react && npm run -s build:web && npm run -s build:connectors && npm run -s test",
     "kit:lint": "npm run build:electron && node dist/electron/electron/context/kit-lint-cli.js",
     "test": "npm run skills:check && npm run test:node && vitest run",
     "test:node": "node --test --test-concurrency=4 \"scripts/**/*.test.{cjs,mjs}\" \"tests/**/*.test.{cjs,mjs}\"",
@@ -221,7 +225,7 @@
     "@anthropic-ai/sdk": "^1.1.0",
     "@aws-sdk/client-bedrock": "^3.1009.0",
     "@aws-sdk/client-bedrock-runtime": "^3.1009.0",
-    "@aws-sdk/credential-provider-ini": "3.973.33",
+    "@aws-sdk/credential-provider-ini": "3.973.35",
     "@chenglou/pretext": "^1.0.0",
     "@earendil-works/pi-ai": "^1.1.0",
     "@electron/rebuild": "4.2.1",
@@ -242,14 +246,15 @@
     "chokidar": "^6.0.0",
     "discord.js": "^14.25.1",
     "docx": "^9.5.2",
+    "electron": "45.7.0",
     "electron-updater": "^6.8.9",
     "elkjs": "0.12.2",
     "eventsource": "^5.1.1",
     "exceljs": "npm:devextreme-exceljs-fork@4.4.13",
-    "form-data": "4.0.6",
+    "form-data": "4.0.7",
     "grammy": "^1.39.3",
     "highlight.js": "^11.11.1",
-    "htmlparser2": "^9.1.0",
+    "htmlparser2": "^12.0.0",
     "js-yaml": "^5.5.0",
     "json5": "^2.2.3",
     "jszip": "^3.10.1",
@@ -259,7 +264,6 @@
     "mime-types": "^3.0.2",
     "node-fetch": "npm:node-fetch-native@1.6.7",
     "node-pty": "^1.1.0",
-    "onnxruntime-node": "^1.31.1",
     "openai": "^7.17.0",
     "pdf-lib": "^1.17.1",
     "pdf-parse": "^2.4.5",
@@ -277,11 +281,10 @@
     "remark-gfm": "^4.0.1",
     "safe-regex2": "5.1.2",
     "three": "^0.187.0",
-    "undici": "8.14.0",
+    "undici": "8.14.1",
     "uuid": "^14.0.2",
     "ws": "^8.21.3",
-    "zod": "^4.3.6",
-    "electron": "45.6.1"
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -303,8 +306,9 @@
     "electron-builder": "^26.15.3",
     "esbuild": "^0.28.2",
     "eslint": "^10.11.0",
+    "fast-check": "^4.11.0",
     "langium": "4.4.2",
-    "oxfmt": "^0.81.0",
+    "oxfmt": "^0.82.0",
     "oxlint": "^1.47.0",
     "twilio": "^6.1.1",
     "typescript": "^5.9.0",
@@ -447,7 +451,7 @@
       ],
       "protocols": [
         {
-          "name": "ThWork OS Task Link",
+          "name": "CoWork OS Task Link",
           "schemes": [
             "cowork"
           ]
@@ -461,15 +465,15 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "icon": "build/icon.icns",
       "extendInfo": {
-        "NSLocationWhenInUseUsageDescription": "ThWork OS uses your current location once to answer nearby places and walking route requests.",
-        "NSLocationUsageDescription": "ThWork OS uses your current location once to answer nearby places and walking route requests.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "ThWork OS uses your current location once to answer nearby places and walking route requests.",
-        "NSMicrophoneUsageDescription": "ThWork OS uses the microphone when you talk to it or dictate, to write down what you say."
+        "NSLocationWhenInUseUsageDescription": "CoWork OS uses your current location once to answer nearby places and walking route requests.",
+        "NSLocationUsageDescription": "CoWork OS uses your current location once to answer nearby places and walking route requests.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "CoWork OS uses your current location once to answer nearby places and walking route requests.",
+        "NSMicrophoneUsageDescription": "CoWork OS uses the microphone when you talk to it or dictate, to write down what you say."
       },
       "notarize": true
     },
     "dmg": {
-      "title": "ThWork OS ${version} — macOS 13+"
+      "title": "CoWork OS ${version} — macOS 13+"
     },
     "win": {
       "target": [
@@ -477,22 +481,13 @@
       ],
       "protocols": [
         {
-          "name": "ThWork OS Task Link",
+          "name": "CoWork OS Task Link",
           "schemes": [
             "cowork"
           ]
         }
       ],
       "icon": "build/icon.ico"
-    },
-    "linux": {
-      "target": [
-        "deb"
-      ],
-      "category": "Utility",
-      "maintainer": "skytitan888",
-      "synopsis": "ThWork OS - AI Agent Desktop App",
-      "description": "ThWork OS: Free, open-source AI app and multi-provider agent harness"
     },
     "publish": {
       "provider": "github",
@@ -501,9 +496,7 @@
       "releaseType": "draft"
     },
     "asarUnpack": [
-      "**/native-session-probe",
-      "**/onnxruntime-node/**"
+      "**/native-session-probe"
     ]
-  },
-  "productName": "ThWork OS"
+  }
 }

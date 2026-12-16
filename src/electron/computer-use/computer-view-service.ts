@@ -425,13 +425,13 @@ export class ComputerViewService {
    * The gate for the timed poll stream: keeps the frame when the window changed
    * enough or the heartbeat elapsed. Action-driven publishes bypass the gate.
    */
-  private passesGate(taskId: string, surface: ComputerViewSurface, png: Buffer): boolean {
+  private passesGate(taskId: string, surface: ComputerViewSurface, png: Buffer | string): boolean {
     let entry = this.gates.get(taskId);
     if (!entry || entry.surface !== surface) {
       entry = { surface, gate: new ChangeGate() };
       this.gates.set(taskId, entry);
     }
-    const thumb = (this.deps.thumbnail ?? thumbnailFromPng)(png);
+    const thumb = (this.deps.thumbnail ?? thumbnailFromPng)(typeof png === "string" ? Buffer.from(png) : png);
     // No thumbnail information: publish instead of dropping the frame.
     if (!thumb) return true;
     return entry.gate.check(thumb, this.now()).keep;

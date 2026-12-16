@@ -247,4 +247,44 @@ describe("ComputerViewService", () => {
     service.publishFrame("t1", "browser", Buffer.from("broken"));
     expect(service.getState("t1").frame).toBeUndefined();
   });
+  it("gates the timed poll stream: skips unchanged frames and heartbeats them", async () => {
+    const t0 = Date.now();
+    let png = Buffer.from("aaaa");
+    const { service } = makeService({
+      thumbnail: (buf: Buffer) => Uint8Array.from([...buf].slice(0, 8)),
+    });
+    service.noteWorking("t1", "this_computer");
+    service.setLiveWindow("t1", { label: "Calculator", capture: async () => png });
+    service.watch("t1");
+
+    await vi.advanceTimersByTimeAsync(COMPUTER_VIEW_LIVE_POLL_MS);
+    expect(service.getState("t1").frame?.capturedAt).toBe(t0 + COMPUTER_VIEW_LIVE_POLL_MS);
+
+    await vi.advanceTimersByTimeAsync(COMPUTER_VIEW_LIVE_POLL_MS); // unchanged -> skip
+    expect(service.getState("t1").frame?.capturedAt).toBe(t0 + COMPUTER_VIEW_LIVE_POLL_MS);
+
+    await vi.advanceTimersByTimeAsync(COMPUTER_VIEW_LIVE_POLL_MS); // heartbeat -> keep
+    expect(service.getState("t1").frame?.capturedAt).toBe(t0 + 3 * COMPUTER_VIEW_LIVE_POLL_MS);
+
+    png = Buffer.from("cccc");
+    await vi.advanceTimersByTimeAsync(COMPUTER_VIEW_LIVE_POLL_MS); // changed -> keep
+    expect(service.getState("t1").frame?.capturedAt).toBe(t0 + 4 * COMPUTER_VIEW_LIVE_POLL_MS);
+  });
+
+  it("publishes action-driven captures even when the gate would skip them", async () => {
+    const t0 = Date.now();
+    const png = Buffer.from("same");
+    const { service } = makeService({
+      thumbnail: (buf: Buffer) => Uint8Array.from([...buf].slice(0, 8)),
+    });
+    service.noteWorking("t1", "this_computer");
+    service.setLiveWindow("t1", { capture: async () => png });
+    service.watch("t1");
+    await vi.advanceTimersByTimeAsync(COMPUTER_VIEW_LIVE_POLL_MS); // first frame kept
+    await vi.advanceTimersByTimeAsync(COMPUTER_VIEW_LIVE_POLL_MS); // gated skip
+    expect(service.getState("t1").frame?.capturedAt).toBe(t0 + COMPUTER_VIEW_LIVE_POLL_MS);
+
+    await service.captureNow("t1"); // ungated publish
+    expect(service.getState("t1").frame?.capturedAt).toBe(t0 + 2 * COMPUTER_VIEW_LIVE_POLL_MS);
+  });
 });

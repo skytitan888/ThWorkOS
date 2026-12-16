@@ -21,6 +21,7 @@ import {
   type ComputerViewState,
   type ComputerViewSurface,
 } from "../../shared/computer-view";
+import { ChangeGate, thumbnailFromPng } from "./change-gate";
 
 export interface EncodedFrame {
   dataUrl: string;
@@ -40,6 +41,8 @@ type FrameCapturer = (taskId: string) => Promise<{ png: Buffer | string; label?:
 export interface ComputerViewDeps {
   /** Scales a PNG down and encodes it as a JPEG data URL; null when it can't be decoded. */
   encodeFrame: (png: Buffer, maxWidth: number) => EncodedFrame | null;
+  /** Grayscale thumbnail for change gating; null when the PNG can't be decoded. */
+  thumbnail?: (png: Buffer) => Uint8Array | null;
   /** Captures the task's in-app browser tab, if it has one. */
   captureBrowser?: (taskId: string) => Promise<{ png: Buffer; label?: string } | null>;
   /** Captures the bot's own desktop, if it is running. */
@@ -94,6 +97,7 @@ export class ComputerViewService {
   private readonly capturing = new Set<string>();
   private readonly environments = new Map<string, string>();
   private readonly environmentHolds = new Map<string, string>();
+  private readonly gates = new Map<string, { surface: ComputerViewSurface; gate: ChangeGate }>();
 
   bindEnvironment(taskId: string, resourceId: string): void {
     const old = this.environments.get(taskId);
@@ -287,6 +291,7 @@ export class ComputerViewService {
   noteTaskEnded(taskId: string): void {
     const current = this.states.get(taskId);
     this.liveWindows.delete(taskId);
+    this.gates.delete(taskId);
     this.stopPoller(taskId);
     if (!current || current.status === "held" || current.status === "idle") return;
     this.update(taskId, { status: "idle", waitingSince: undefined });
@@ -305,6 +310,7 @@ export class ComputerViewService {
     this.states.delete(taskId);
     this.liveWindows.delete(taskId);
     this.unbindEnvironment(taskId);
+    this.gates.delete(taskId);
     this.stopPoller(taskId);
     this.deps.notify?.({ taskId, status: "idle", updatedAt: this.now() });
   }
@@ -316,6 +322,7 @@ export class ComputerViewService {
     this.watchers.clear();
     this.environments.clear();
     this.environmentHolds.clear();
+    this.gates.clear();
   }
 
   private update(taskId: string, patch: Partial<ComputerViewState>): ComputerViewState {
@@ -367,7 +374,7 @@ export class ComputerViewService {
   private async pollFrame(taskId: string, ms: number): Promise<void> {
     const frame = this.states.get(taskId)?.frame;
     if (frame && this.now() - frame.capturedAt < ms / 2) return;
-    await this.captureNow(taskId);
+    await this.captureNow(taskId, { gated: true });
   }
 
   private capturerFor(
@@ -392,7 +399,7 @@ export class ComputerViewService {
   }
 
   /** Captures what the task works on now, if it can be captured outside its actions. */
-  async captureNow(taskId: string): Promise<void> {
+  async captureNow(taskId: string, options: { gated?: boolean } = {}): Promise<void> {
     const surface = this.states.get(taskId)?.surface;
     const capture = this.capturerFor(taskId, surface);
     if (!surface || !capture || this.capturing.has(taskId) || this.isHeldByPerson(taskId)) {
@@ -403,13 +410,31 @@ export class ComputerViewService {
       const captured = await capture(taskId);
       // A run that ended (or moved elsewhere) during the capture stays as it is now.
       const current = this.states.get(taskId);
-      if (captured && current?.status === "working" && current.surface === surface)
+      if (captured && current?.status === "working" && current.surface === surface) {
+        if (options.gated === true && !this.passesGate(taskId, surface, captured.png)) return;
         this.publishFrame(taskId, surface, captured.png, captured.label);
+      }
     } catch {
       // A tab that closed or navigated away just skips this frame.
     } finally {
       this.capturing.delete(taskId);
     }
+  }
+
+  /**
+   * The gate for the timed poll stream: keeps the frame when the window changed
+   * enough or the heartbeat elapsed. Action-driven publishes bypass the gate.
+   */
+  private passesGate(taskId: string, surface: ComputerViewSurface, png: Buffer): boolean {
+    let entry = this.gates.get(taskId);
+    if (!entry || entry.surface !== surface) {
+      entry = { surface, gate: new ChangeGate() };
+      this.gates.set(taskId, entry);
+    }
+    const thumb = (this.deps.thumbnail ?? thumbnailFromPng)(png);
+    // No thumbnail information: publish instead of dropping the frame.
+    if (!thumb) return true;
+    return entry.gate.check(thumb, this.now()).keep;
   }
 
   private now(): number {

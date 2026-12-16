@@ -3,7 +3,9 @@ export const examples = [
   {
     id: "presentation",
     format: "Presentation",
+    formatKey: "zl15.fw.formatPresentation",
     brief: "Can we place the April order?",
+    briefKey: "zl15.fw.briefPresentation",
     assignment:
       "Maré Studio’s director has €240 for April supplies, including delivery. The supplier will hold four linen rolls at €36 each and three boxes of buttons at €28 each until Friday. Freight is unknown. We can request a quote by Thursday. Test a possible €18 delivery fee. Make three editable slides for the director with a recommendation, the maths and a plan if the quote is late.",
     lesson:
@@ -14,7 +16,9 @@ export const examples = [
   {
     id: "spreadsheet",
     format: "Spreadsheet",
+    formatKey: "zl15.fw.formatSpreadsheet",
     brief: "What drove April’s sales growth?",
+    briefKey: "zl15.fw.briefSpreadsheet",
     assignment:
       "Make an editable workbook for Maré Studio. March and April sales in whole euros were 12,860 and 16,620 for linen, 9,340 and 9,510 for ceramics and 6,820 and 6,080 for glass. Compare the months, chart the lines and test whether sales would have grown without linen. Allow for incomplete figures.",
     lesson:
@@ -25,7 +29,9 @@ export const examples = [
   {
     id: "website",
     format: "Website",
+    formatKey: "zl15.fw.formatWebsite",
     brief: "Which listening night should I visit?",
+    briefKey: "zl15.fw.briefWebsite",
     assignment:
       "Build a single offline page for Ondas at Sala do Cais, Pier 6, Hall B. Doors at 18:30 and sets at 19:00 and 20:30 both nights. Friday 16 April 2027 features dock recordings and a quartet. Saturday 17 April features piano with tide sounds and two voices on a tape loop. The step-free blue courtyard gate is open both nights. The street entrance is closed Saturday. Free entry, 36 seats in arrival order. Returning guests have priority for the second set, with spare seats offered at 20:15.",
     lesson:
@@ -36,7 +42,9 @@ export const examples = [
   {
     id: "research",
     format: "Research",
+    formatKey: "zl15.fw.formatResearch",
     brief: "Should the workshop change nights?",
+    briefKey: "zl15.fw.briefResearch",
     assignment:
       "Write a decision brief for a print room that wants to fill more of its 12 seats. Four weeks of booking-only workshops produced these booked/attended pairs. Saturday block printing had 10/9, 11/10, 10/10 and 11/10. Thursday etching had 12/8, 11/7, 12/9 and 11/8. After the pilot we emailed 96 members to ask which night they preferred for next month. Anonymous replies favoured Thursday 28 to 12. Should we move Saturday’s workshop? Include the records and a way to test your reasoning.",
     lesson:
@@ -47,7 +55,9 @@ export const examples = [
   {
     id: "document",
     format: "Document",
+    formatKey: "zl15.fw.formatDocument",
     brief: "Who’s on the door on Saturday?",
+    briefKey: "zl15.fw.briefDocument",
     assignment:
       "Write one editable page for the Ondas door team at Sala do Cais, Saturday 17 April 2027. Street entrance shut for repairs. Inês checks the step-free blue courtyard gate and gets the counter at 18:00. Tomás redirects arrivals with the blue sign from 18:10 until the first set at 19:00. Open at 18:30. Free entry in order of arrival, 36 seats. Recheck at 20:15 for 20:30, returning guests first. Leonor on channel 2 controls opening and needs separate counts. Log delays, return the gear and cover a locked gate or a full room.",
     lesson:
@@ -58,7 +68,9 @@ export const examples = [
   {
     id: "email",
     format: "Email",
+    formatKey: "zl15.fw.formatEmail",
     brief: "How do we ask for the final price?",
+    briefKey: "zl15.fw.briefEmail",
     assignment:
       "I’m Rita. Filipa has set aside four rolls of linen and three boxes of buttons costing €228 before freight. Ask for the full price with delivery itemised by noon Thursday. Our director must check it. No charge or shipment until I confirm in writing. The hold ends Friday. We know each other well. Draft only.",
     lesson:
@@ -69,7 +81,9 @@ export const examples = [
   {
     id: "software",
     format: "Software",
+    formatKey: "zl15.fw.formatSoftware",
     brief: "Who covers the last cent?",
+    briefKey: "zl15.fw.briefSoftware",
     assignment:
       "Build a keyboard-friendly euro bill splitter for 1 to 12 seats. Start at €128.05 for three people. Take a decimal point or comma and at most two fractional digits. Split as evenly as possible, giving any leftover cents to the first seats in order. Never leave a calculation visible for a bad input. Supply testable source.",
     lesson:
@@ -80,7 +94,9 @@ export const examples = [
   {
     id: "automation",
     format: "Automation",
+    formatKey: "zl15.fw.formatAutomation",
     brief: "What if a door count arrives twice?",
+    briefKey: "zl15.fw.briefAutomation",
     assignment:
       "Simulate closing a 36-seat venue’s log. One entry per local date covers two sets. On 16 April 2027 the counts are 29 and 34. On 17 April the first count is 36 and the second arrives later as 31. Replay both nights and try a conflicting second count of 30. Preserve confirmed counts, distinguish zero from missing and ask for help only when needed. Supply reusable logic. Keep the exercise local and offline.",
     lesson:

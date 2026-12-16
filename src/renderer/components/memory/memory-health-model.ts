@@ -8,6 +8,7 @@ import type {
   MemorySourcesReport,
 } from "../../../shared/memory-health-types";
 import type { MemoryHubSource } from "../../../shared/memory-hub-types";
+import { tr } from "../../i18n";
 
 export type MemoryHealthApi = {
   getMemorySources: (data: { workspaceId: string }) => Promise<MemorySourcesReport>;
@@ -17,57 +18,185 @@ export type MemoryHealthApi = {
 export const MEMORY_SOURCES_METHODS = ["getMemorySources"] as const;
 export const MEMORY_HEALTH_METHODS = ["getMemoryHealth"] as const;
 
-/** What each `memory_items.source` means, in plain language. */
+/**
+ * What each `memory_items.source` means, in plain language. The entries are getters so
+ * the text is resolved when read (module-level literals would go stale after a
+ * language switch, since consumers index these during render).
+ */
 export const SOURCE_EXPLANATIONS: Record<MemoryHubSource, string> = {
-  user_stated: "Facts you told CoWork directly: in a task, in the Memory Hub or in a kit file.",
-  user_confirmed: "Facts CoWork proposed and you accepted.",
-  curated: "Facts the agent curated into the workspace memory files.",
-  inferred: "Facts CoWork inferred from your work. Dreaming may merge or archive them.",
-  import: "Facts about you from a ChatGPT export or a pasted memory export.",
-  third_party: "Text from messages other people sent you, kept per contact.",
-  system: "Recorded by CoWork itself rather than learned from you.",
+  get user_stated() {
+    return tr(
+      "zl13.health.srcUserStated",
+      "Facts you told CoWork directly: in a task, in the Memory Hub or in a kit file.",
+    );
+  },
+  get user_confirmed() {
+    return tr("zl13.health.srcUserConfirmed", "Facts CoWork proposed and you accepted.");
+  },
+  get curated() {
+    return tr("zl13.health.srcCurated", "Facts the agent curated into the workspace memory files.");
+  },
+  get inferred() {
+    return tr(
+      "zl13.health.srcInferred",
+      "Facts CoWork inferred from your work. Dreaming may merge or archive them.",
+    );
+  },
+  get import() {
+    return tr(
+      "zl13.health.srcImport",
+      "Facts about you from a ChatGPT export or a pasted memory export.",
+    );
+  },
+  get third_party() {
+    return tr(
+      "zl13.health.srcThirdParty",
+      "Text from messages other people sent you, kept per contact.",
+    );
+  },
+  get system() {
+    return tr("zl13.health.srcSystem", "Recorded by CoWork itself rather than learned from you.");
+  },
 };
 
 /** The producers behind `source_ref.store`. Unknown stores are shown by name. */
 export const STORE_LABELS: Record<string, { label: string; explanation: string }> = {
-  memory_hub: { label: "Memory Hub", explanation: "Added or edited by you in this Hub." },
+  memory_hub: {
+    get label() {
+      return tr("zl13.health.storeMemoryHub", "Memory Hub");
+    },
+    get explanation() {
+      return tr("zl13.health.storeMemoryHubExplain", "Added or edited by you in this Hub.");
+    },
+  },
   kit_file: {
-    label: "Kit files",
-    explanation: "Written back from your edits to .cowork/USER.md or MEMORY.md.",
+    get label() {
+      return tr("zl13.health.storeKitFiles", "Kit files");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeKitFilesExplain",
+        "Written back from your edits to .cowork/USER.md or MEMORY.md.",
+      );
+    },
   },
   agent_tool: {
-    label: "Agent memory tool",
-    explanation: "Saved by the agent during a task (memory_remember).",
+    get label() {
+      return tr("zl13.health.storeAgentTool", "Agent memory tool");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeAgentToolExplain",
+        "Saved by the agent during a task (memory_remember).",
+      );
+    },
   },
   core_candidate: {
-    label: "Task traces",
-    explanation: "Distilled from what happened in tasks (core memory candidates).",
+    get label() {
+      return tr("zl13.health.storeTaskTraces", "Task traces");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeTaskTracesExplain",
+        "Distilled from what happened in tasks (core memory candidates).",
+      );
+    },
   },
   dreaming: {
-    label: "Dreaming",
-    explanation: "Learned by Dreaming from outcomes that recur across tasks.",
+    get label() {
+      return tr("zl13.health.storeDreaming", "Dreaming");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeDreamingExplain",
+        "Learned by Dreaming from outcomes that recur across tasks.",
+      );
+    },
   },
-  import: { label: "Imports", explanation: "From a ChatGPT export or a pasted memory export." },
-  mailbox: { label: "Mailbox", explanation: "Taken from messages other people sent you." },
-  awareness: { label: "Awareness", explanation: "Inferred by ambient awareness." },
+  import: {
+    get label() {
+      return tr("zl13.health.storeImports", "Imports");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeImportsExplain",
+        "From a ChatGPT export or a pasted memory export.",
+      );
+    },
+  },
+  mailbox: {
+    get label() {
+      return tr("zl13.health.storeMailbox", "Mailbox");
+    },
+    get explanation() {
+      return tr("zl13.health.storeMailboxExplain", "Taken from messages other people sent you.");
+    },
+  },
+  awareness: {
+    get label() {
+      return tr("zl13.health.storeAwareness", "Awareness");
+    },
+    get explanation() {
+      return tr("zl13.health.storeAwarenessExplain", "Inferred by ambient awareness.");
+    },
+  },
   adaptive_style: {
-    label: "Adaptive style",
-    explanation: "Adapted from how you respond to answers.",
+    get label() {
+      return tr("zl13.health.storeAdaptiveStyle", "Adaptive style");
+    },
+    get explanation() {
+      return tr("zl13.health.storeAdaptiveStyleExplain", "Adapted from how you respond to answers.");
+    },
   },
-  personality: { label: "Personality", explanation: "Your name from the personality settings." },
+  personality: {
+    get label() {
+      return tr("zl13.health.storePersonality", "Personality");
+    },
+    get explanation() {
+      return tr("zl13.health.storePersonalityExplain", "Your name from the personality settings.");
+    },
+  },
   user_profile: {
-    label: "Profile (migrated)",
-    explanation: "Profile facts moved over from the former profile store.",
+    get label() {
+      return tr("zl13.health.storeProfileMigrated", "Profile (migrated)");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeProfileMigratedExplain",
+        "Profile facts moved over from the former profile store.",
+      );
+    },
   },
   relationship: {
-    label: "Relationship (migrated)",
-    explanation: "Moved over from the former relationship memory.",
+    get label() {
+      return tr("zl13.health.storeRelationshipMigrated", "Relationship (migrated)");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeRelationshipMigratedExplain",
+        "Moved over from the former relationship memory.",
+      );
+    },
   },
   curated: {
-    label: "Curated (migrated)",
-    explanation: "Moved over from the former curated memory entries.",
+    get label() {
+      return tr("zl13.health.storeCuratedMigrated", "Curated (migrated)");
+    },
+    get explanation() {
+      return tr(
+        "zl13.health.storeCuratedMigratedExplain",
+        "Moved over from the former curated memory entries.",
+      );
+    },
   },
-  "(none)": { label: "Unknown", explanation: "No producer was recorded." },
+  "(none)": {
+    get label() {
+      return tr("zl13.health.storeUnknown", "Unknown");
+    },
+    get explanation() {
+      return tr("zl13.health.storeUnknownExplain", "No producer was recorded.");
+    },
+  },
 };
 
 export function storeLabel(store: string): { label: string; explanation: string } {
@@ -76,15 +205,33 @@ export function storeLabel(store: string): { label: string; explanation: string 
 
 /** What a capture origin of the archive means. */
 export const ORIGIN_LABELS: Record<string, string> = {
-  task: "Task outcomes",
-  heartbeat: "Heartbeat",
-  tool: "Agent notes",
-  chronicle: "Screen context (Chronicle)",
-  playbook: "Playbook",
-  proactive: "Suggestions",
-  import: "Imports",
-  system: "System",
-  unknown: "Not classified",
+  get task() {
+    return tr("zl13.health.originTask", "Task outcomes");
+  },
+  get heartbeat() {
+    return tr("zl13.health.originHeartbeat", "Heartbeat");
+  },
+  get tool() {
+    return tr("zl13.health.originTool", "Agent notes");
+  },
+  get chronicle() {
+    return tr("zl13.health.originChronicle", "Screen context (Chronicle)");
+  },
+  get playbook() {
+    return tr("zl13.health.originPlaybook", "Playbook");
+  },
+  get proactive() {
+    return tr("zl13.health.originProactive", "Suggestions");
+  },
+  get import() {
+    return tr("zl13.health.originImport", "Imports");
+  },
+  get system() {
+    return tr("zl13.health.originSystem", "System");
+  },
+  get unknown() {
+    return tr("zl13.health.originUnknown", "Not classified");
+  },
 };
 
 export const HEALTH_STATUS_LABELS: Record<MemoryHealthCheck["status"], string> = {
@@ -109,7 +256,7 @@ function formatNumber(value: number, unit: MemoryHealthCheck["unit"]): string {
     case "mib":
       return `${value.toLocaleString()} MiB`;
     case "tokens":
-      return `${value.toLocaleString()} tokens`;
+      return `${value.toLocaleString()} ${tr("zl13.health.unitTokens", "tokens")}`;
     case "bytes":
       return value >= 1024 ? `${(value / 1024).toFixed(1)} KB` : `${value.toLocaleString()} B`;
     default:
@@ -127,7 +274,11 @@ export function formatHealthValue(check: MemoryHealthCheck): string {
 export function formatHealthThreshold(check: MemoryHealthCheck): string {
   if (check.threshold === undefined || !check.op) return "";
   const unit = check.unit === "tokens" ? "count" : check.unit;
-  return `${check.op === "<=" ? "at most" : "at least"} ${formatNumber(check.threshold, unit)}`;
+  const bound =
+    check.op === "<="
+      ? tr("zl13.health.atMost", "at most")
+      : tr("zl13.health.atLeast", "at least");
+  return `${bound} ${formatNumber(check.threshold, unit)}`;
 }
 
 export function errorMessage(error: unknown, fallback: string): string {

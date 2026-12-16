@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import { canRespondToTaskRequest } from "../../shared/run-outcome-presentation";
 import { classifyRunOutcome } from "../../shared/run-outcome";
 import {
@@ -129,8 +130,8 @@ function statusOf(task: Task, decision: AttentionItem | undefined): Omit<WorkRun
   const activity = classifyTaskActivity(task);
   if (activity?.category === "needs-you") return { status: "needs", statusLabel: activity.label };
   if (activity?.category === "running") return { status: "running", statusLabel: activity.label };
-  if (activity?.label === "Queued") return { status: "running", statusLabel: "Queued" };
-  return { status: "review", statusLabel: "Idle" };
+  if (activity?.label === "Queued") return { status: "running", statusLabel: tr("zl15.work.queued", "Queued") };
+  return { status: "review", statusLabel: tr("zl15.work.idle", "Idle") };
 }
 
 const STATUS_ORDER: Record<WorkStatus, number> = {
@@ -188,7 +189,7 @@ export function buildWorkModel(input: {
   const projects = new Map(
     input.workspaces
       .filter((workspace) => !isSidebarRecentWorkspace(workspace))
-      .map((workspace) => [workspace.id, workspace.name || "Untitled project"]),
+      .map((workspace) => [workspace.id, workspace.name || tr("zl15.work.untitledProject", "Untitled project")]),
   );
   const decisions = decisionsByTask(input.attention);
 
@@ -272,7 +273,7 @@ export function buildWorkModel(input: {
     if (!group) {
       group = {
         id: row.projectId,
-        label: projects.get(row.projectId) ?? "No project",
+        label: projects.get(row.projectId) ?? tr("zl15.common.noProject", "No project"),
         rows: [],
         needs: 0,
         running: 0,
@@ -307,10 +308,22 @@ export function buildWorkModel(input: {
 /** "3 need you · 1 running", or the row count when nothing is active. */
 export function workGroupSummary(group: WorkGroup): string {
   const parts: string[] = [];
-  if (group.needs) parts.push(`${group.needs} ${group.needs === 1 ? "needs" : "need"} you`);
-  if (group.running) parts.push(`${group.running} running`);
+  if (group.needs) {
+    parts.push(
+      group.needs === 1
+        ? tr("zl15.work.needsYouSingular", "{n} needs you", { n: String(group.needs) })
+        : tr("zl15.work.needsYouPlural", "{n} need you", { n: String(group.needs) }),
+    );
+  }
+  if (group.running) {
+    parts.push(tr("zl15.work.running", "{n} running", { n: String(group.running) }));
+  }
   if (parts.length === 0) {
-    parts.push(`${group.rows.length} ${group.rows.length === 1 ? "session" : "sessions"}`);
+    parts.push(
+      group.rows.length === 1
+        ? tr("zl15.work.session", "{n} session", { n: String(group.rows.length) })
+        : tr("zl15.work.sessions", "{n} sessions", { n: String(group.rows.length) }),
+    );
   }
   return parts.join(" · ");
 }
@@ -319,21 +332,23 @@ export function workGroupSummary(group: WorkGroup): string {
 export function originFactLabel(origin: AttentionOrigin): string {
   switch (origin.kind) {
     case "you":
-      return "You";
+      return tr("zl15.work.originYou", "You");
     case "schedule":
-      return "A schedule";
+      return tr("zl15.work.originSchedule", "A schedule");
     case "event":
-      return "An event";
+      return tr("zl15.work.originEvent", "An event");
     case "api":
-      return "The API";
+      return tr("zl15.work.originApi", "The API");
     case "agent":
-      return "Another agent";
+      return tr("zl15.work.originAgent", "Another agent");
     case "flow":
-      return "An automation";
+      return tr("zl15.work.originFlow", "An automation");
     case "memory":
-      return "Your notes";
+      return tr("zl15.work.originMemory", "Your notes");
     case "background":
-      return /heartbeat/i.test(origin.label) ? "Heartbeat" : "Background work";
+      return /heartbeat/i.test(origin.label)
+        ? tr("zl15.work.originHeartbeat", "Heartbeat")
+        : tr("zl15.work.originBackground", "Background work");
   }
 }
 

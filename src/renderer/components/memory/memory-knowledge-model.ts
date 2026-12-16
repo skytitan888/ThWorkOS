@@ -13,6 +13,7 @@ import type {
   MemoryHubWhy,
 } from "../../../shared/memory-hub-types";
 
+import { tr } from "../../i18n";
 export type MemoryKnowledgeApi = {
   listMemoryItems: (data: MemoryHubListRequest) => Promise<MemoryHubListResult>;
   addMemoryItem: (data: {
@@ -50,35 +51,109 @@ export interface KnowledgeGroup {
 }
 
 const GROUPS: Array<Omit<KnowledgeGroup, "items">> = [
-  { id: "identity", title: "Identity", kinds: ["identity"] },
-  { id: "preferences", title: "Preferences", kinds: ["preference"] },
-  { id: "rules", title: "Rules", kinds: ["rule"] },
-  { id: "project_facts", title: "Project facts", kinds: ["project_fact"] },
-  { id: "commitments", title: "Commitments", kinds: ["commitment"] },
-  { id: "corrections", title: "Corrections", kinds: ["correction"] },
-  { id: "decisions", title: "Decisions and insights", kinds: ["decision", "insight", "outcome"] },
+  {
+    id: "identity",
+    get title() {
+      return tr("zl13.knowledge.groupIdentity", "Identity");
+    },
+    kinds: ["identity"],
+  },
+  {
+    id: "preferences",
+    get title() {
+      return tr("zl13.knowledge.groupPreferences", "Preferences");
+    },
+    kinds: ["preference"],
+  },
+  {
+    id: "rules",
+    get title() {
+      return tr("zl13.knowledge.groupRules", "Rules");
+    },
+    kinds: ["rule"],
+  },
+  {
+    id: "project_facts",
+    get title() {
+      return tr("zl13.knowledge.groupProjectFacts", "Project facts");
+    },
+    kinds: ["project_fact"],
+  },
+  {
+    id: "commitments",
+    get title() {
+      return tr("zl13.knowledge.groupCommitments", "Commitments");
+    },
+    kinds: ["commitment"],
+  },
+  {
+    id: "corrections",
+    get title() {
+      return tr("zl13.knowledge.groupCorrections", "Corrections");
+    },
+    kinds: ["correction"],
+  },
+  {
+    id: "decisions",
+    get title() {
+      return tr("zl13.knowledge.groupDecisions", "Decisions and insights");
+    },
+    kinds: ["decision", "insight", "outcome"],
+  },
 ];
 
 export const KIND_LABELS: Record<MemoryHubKind, string> = {
-  identity: "Identity",
-  preference: "Preference",
-  rule: "Rule",
-  project_fact: "Project fact",
-  commitment: "Commitment",
-  correction: "Correction",
-  decision: "Decision",
-  insight: "Insight",
-  outcome: "Outcome",
+  get identity() {
+    return tr("zl13.knowledge.kindIdentity", "Identity");
+  },
+  get preference() {
+    return tr("zl13.knowledge.kindPreference", "Preference");
+  },
+  get rule() {
+    return tr("zl13.knowledge.kindRule", "Rule");
+  },
+  get project_fact() {
+    return tr("zl13.knowledge.kindProjectFact", "Project fact");
+  },
+  get commitment() {
+    return tr("zl13.knowledge.kindCommitment", "Commitment");
+  },
+  get correction() {
+    return tr("zl13.knowledge.kindCorrection", "Correction");
+  },
+  get decision() {
+    return tr("zl13.knowledge.kindDecision", "Decision");
+  },
+  get insight() {
+    return tr("zl13.knowledge.kindInsight", "Insight");
+  },
+  get outcome() {
+    return tr("zl13.knowledge.kindOutcome", "Outcome");
+  },
 };
 
 export const SOURCE_LABELS: Record<MemoryHubSource, string> = {
-  user_stated: "You said",
-  user_confirmed: "You confirmed",
-  curated: "Curated",
-  inferred: "Inferred",
-  third_party: "Third-party",
-  import: "Imported",
-  system: "Inferred",
+  get user_stated() {
+    return tr("zl13.knowledge.srcYouSaid", "You said");
+  },
+  get user_confirmed() {
+    return tr("zl13.knowledge.srcYouConfirmed", "You confirmed");
+  },
+  get curated() {
+    return tr("zl13.knowledge.srcCurated", "Curated");
+  },
+  get inferred() {
+    return tr("zl13.knowledge.srcInferred", "Inferred");
+  },
+  get third_party() {
+    return tr("zl13.knowledge.srcThirdParty", "Third-party");
+  },
+  get import() {
+    return tr("zl13.knowledge.srcImported", "Imported");
+  },
+  get system() {
+    return tr("zl13.knowledge.srcInferred", "Inferred");
+  },
 };
 
 export type SourceTone = "success" | "neutral" | "warning";
@@ -92,13 +167,13 @@ export function sourceTone(source: MemoryHubSource): SourceTone {
 export function scopeLabel(item: Pick<MemoryHubItem, "scope">): string {
   switch (item.scope) {
     case "global":
-      return "Global";
+      return tr("zl13.knowledge.scopeGlobal", "Global");
     case "workspace":
-      return "This workspace";
+      return tr("zl13.knowledge.scopeThisWorkspace", "This workspace");
     case "contact":
-      return "Contact";
+      return tr("zl13.knowledge.scopeContact", "Contact");
     case "task":
-      return "Task";
+      return tr("zl13.knowledge.scopeTask", "Task");
     default:
       return item.scope;
   }
@@ -130,7 +205,7 @@ export function groupKnowledge(items: MemoryHubItem[]): {
 export function formatRelative(timestamp: number | null | undefined, now = Date.now()): string {
   if (!timestamp) return "never";
   const minutes = Math.floor(Math.max(0, now - timestamp) / 60_000);
-  if (minutes < 1) return "just now";
+  if (minutes < 1) return tr("zl13.knowledge.justNow", "just now");
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
   if (hours < 24) return `${hours}h ago`;
@@ -163,19 +238,23 @@ export async function editKnowledgeItem(
   content: string,
 ): Promise<KnowledgeFlowResult> {
   const text = content.trim();
-  if (!text) return { items, error: "A memory cannot be empty." };
+  if (!text) return { items, error: tr("zl13.mem.emptyError", "A memory cannot be empty.") };
   try {
     const result = await api.updateMemoryItem({ workspaceId, id, content: text });
     if (!result.success) return { items, error: result.error };
     const next = result.item;
-    if (!next) return { items: items.filter((item) => item.id !== id), notice: "Memory updated." };
+    if (!next)
+      return {
+        items: items.filter((item) => item.id !== id),
+        notice: tr("zl13.mem.updated", "Memory updated."),
+      };
     const withoutDuplicate = items.filter((item) => item.id === id || item.id !== next.id);
     return {
       items: withoutDuplicate.map((item) => (item.id === id ? next : item)),
-      notice: "Memory updated.",
+      notice: tr("zl13.mem.updated", "Memory updated."),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, "Failed to update the memory.") };
+    return { items, error: errorMessage(error, tr("zl13.mem.updateFailed", "Failed to update the memory.")) };
   }
 }
 
@@ -195,10 +274,12 @@ export async function toggleKnowledgePin(
     const updated = result.item ?? { ...item, pinned: !item.pinned };
     return {
       items: items.map((entry) => (entry.id === item.id ? updated : entry)),
-      notice: updated.pinned ? "Memory pinned." : "Memory unpinned.",
+      notice: updated.pinned
+        ? tr("zl13.knowledge.pinned", "Memory pinned.")
+        : tr("zl13.knowledge.unpinned", "Memory unpinned."),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, "Failed to update the pin.") };
+    return { items, error: errorMessage(error, tr("zl13.knowledge.pinFailed", "Failed to update the pin.")) };
   }
 }
 
@@ -211,7 +292,7 @@ export async function deleteKnowledgeItem(
 ): Promise<KnowledgeFlowResult> {
   if (
     !confirm(
-      "Forget this memory? CoWork stops using it right away, and its earlier versions are erased too.",
+      tr("zl13.knowledge.forgetConfirm", "Forget this memory? CoWork stops using it right away, and its earlier versions are erased too."),
     )
   ) {
     return { items, cancelled: true };
@@ -219,9 +300,9 @@ export async function deleteKnowledgeItem(
   try {
     const result = await api.deleteMemoryItem({ workspaceId, id: item.id });
     if (!result.success) return { items, error: result.error };
-    return { items: items.filter((entry) => entry.id !== item.id), notice: "Memory forgotten." };
+    return { items: items.filter((entry) => entry.id !== item.id), notice: tr("zl13.mem.forgotten", "Memory forgotten.") };
   } catch (error) {
-    return { items, error: errorMessage(error, "Failed to forget the memory.") };
+    return { items, error: errorMessage(error, tr("zl13.mem.forgetFailed", "Failed to forget the memory.")) };
   }
 }
 
@@ -232,7 +313,7 @@ export async function addKnowledgeItem(
   draft: { content: string; kind: MemoryHubAddableKind; scope: "global" | "workspace" },
 ): Promise<KnowledgeFlowResult> {
   const content = draft.content.trim();
-  if (!content) return { items, error: "Type what CoWork should remember." };
+  if (!content) return { items, error: tr("zl13.knowledge.typeToRemember", "Type what CoWork should remember.") };
   try {
     const result = await api.addMemoryItem({ workspaceId, ...draft, content });
     if (!result.success) return { items, error: result.error };
@@ -242,15 +323,21 @@ export async function addKnowledgeItem(
       if (!result.ref) return { items };
       return {
         items,
-        notice: result.action === "reinforced" ? "CoWork already knew that." : "Memory added.",
+        notice:
+          result.action === "reinforced"
+            ? tr("zl13.knowledge.alreadyKnew", "CoWork already knew that.")
+            : tr("zl13.knowledge.added", "Memory added."),
       };
     }
     return {
       items: [added, ...items.filter((item) => item.id !== added.id)],
-      notice: result.action === "reinforced" ? "CoWork already knew that." : "Memory added.",
+      notice:
+        result.action === "reinforced"
+          ? tr("zl13.knowledge.alreadyKnew", "CoWork already knew that.")
+          : tr("zl13.knowledge.added", "Memory added."),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, "Failed to add the memory.") };
+    return { items, error: errorMessage(error, tr("zl13.knowledge.addFailed", "Failed to add the memory.")) };
   }
 }
 
@@ -263,7 +350,16 @@ export async function clearGlobalKnowledge(
   const count = items.filter((item) => item.scope === "global").length;
   if (
     !confirm(
-      `Clear all global memories${count ? ` (${count} shown)` : ""}? Facts CoWork knows about you in every workspace are erased. This cannot be undone.`,
+      count
+        ? tr(
+            "zl13.knowledge.clearGlobalConfirm",
+            "Clear all global memories ({count} shown)? Facts CoWork knows about you in every workspace are erased. This cannot be undone.",
+            { count },
+          )
+        : tr(
+            "zl13.knowledge.clearGlobalConfirmNoCount",
+            "Clear all global memories? Facts CoWork knows about you in every workspace are erased. This cannot be undone.",
+          ),
     )
   ) {
     return { items, cancelled: true };
@@ -272,10 +368,17 @@ export async function clearGlobalKnowledge(
     const result = await api.clearGlobalMemoryItems({ workspaceId, confirm: true });
     return {
       items: items.filter((item) => item.scope !== "global"),
-      notice: `Cleared ${result.deleted} global memor${result.deleted === 1 ? "y" : "ies"}.`,
+      notice:
+        result.deleted === 1
+          ? tr("zl13.knowledge.clearedOne", "Cleared {count} global memory.", {
+              count: result.deleted,
+            })
+          : tr("zl13.knowledge.clearedMany", "Cleared {count} global memories.", {
+              count: result.deleted,
+            }),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, "Failed to clear global memories.") };
+    return { items, error: errorMessage(error, tr("zl13.knowledge.clearFailed", "Failed to clear global memories.")) };
   }
 }
 
@@ -283,21 +386,21 @@ export async function clearGlobalKnowledge(
 export function describePurgeCounts(counts: Record<string, number> | undefined): string[] {
   if (!counts) return [];
   const labels: Record<string, string> = {
-    memories: "archived memories",
-    curatedEntries: "curated entries",
-    durableContext: "durable context rows",
-    knowledgeGraph: "knowledge graph rows",
-    transcripts: "transcript records",
-    topicFiles: "topic files",
-    dailySummaries: "daily summaries",
-    chronicleObservations: "Chronicle observations",
-    dreaming: "dreaming records",
-    coreMemoryCandidates: "core memory candidates",
-    playbookEvidence: "playbook evidence rows",
-    playbookEntries: "playbook entries",
-    suggestions: "suggestions",
-    memoryItems: "facts (What CoWork knows)",
-    pendingMemoryWrites: "pending memory writes",
+    memories: tr("zl13.knowledge.purgeArchivedMemories", "archived memories"),
+    curatedEntries: tr("zl13.knowledge.purgeCuratedEntries", "curated entries"),
+    durableContext: tr("zl13.knowledge.purgeDurableContext", "durable context rows"),
+    knowledgeGraph: tr("zl13.knowledge.purgeKnowledgeGraph", "knowledge graph rows"),
+    transcripts: tr("zl13.knowledge.purgeTranscripts", "transcript records"),
+    topicFiles: tr("zl13.knowledge.purgeTopicFiles", "topic files"),
+    dailySummaries: tr("zl13.knowledge.purgeDailySummaries", "daily summaries"),
+    chronicleObservations: tr("zl13.knowledge.purgeChronicleObservations", "Chronicle observations"),
+    dreaming: tr("zl13.knowledge.purgeDreaming", "dreaming records"),
+    coreMemoryCandidates: tr("zl13.knowledge.purgeCoreMemoryCandidates", "core memory candidates"),
+    playbookEvidence: tr("zl13.knowledge.purgePlaybookEvidence", "playbook evidence rows"),
+    playbookEntries: tr("zl13.knowledge.purgePlaybookEntries", "playbook entries"),
+    suggestions: tr("zl13.knowledge.purgeSuggestions", "suggestions"),
+    memoryItems: tr("zl13.knowledge.purgeMemoryItems", "facts (What CoWork knows)"),
+    pendingMemoryWrites: tr("zl13.knowledge.purgePendingMemoryWrites", "pending memory writes"),
   };
   return Object.entries(counts)
     .filter(([, value]) => typeof value === "number" && value > 0)

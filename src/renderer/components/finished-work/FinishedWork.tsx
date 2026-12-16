@@ -13,6 +13,7 @@ import {
   PresentationChartIcon,
   TableIcon,
 } from "@phosphor-icons/react";
+import { useI18n } from "../../i18n";
 import { examples, type ExampleId } from "./examples";
 import { Email, emailText, Research, researchText } from "./Correspondence";
 import { Software, Automation } from "./InteractiveExamples";
@@ -62,6 +63,7 @@ const previews = {
 };
 
 function Download({ kind }: { kind: ExampleId }) {
+  const { t } = useI18n();
   const sample = previews[kind];
   const [url, setUrl] = useState<string>();
   const [failed, setFailed] = useState(false);
@@ -97,7 +99,7 @@ function Download({ kind }: { kind: ExampleId }) {
   if (failed) {
     return (
       <button type="button" onClick={() => setFailed(false)}>
-        Retry file
+        {t("zl15.fw.retryFile", "Retry file")}
       </button>
     );
   }
@@ -106,10 +108,10 @@ function Download({ kind }: { kind: ExampleId }) {
       className="fw-download"
       download={sample.file}
       href={url}
-      aria-label={"Download " + sample.file}
+      aria-label={t("zl15.fw.downloadFile", "Download {file}", { file: sample.file })}
     >
       <DownloadSimpleIcon size={16} aria-hidden="true" />
-      {sample.file.endsWith(".ts") ? "Logic · TS" : sample.file.split(".").at(-1)?.toUpperCase()}
+      {sample.file.endsWith(".ts") ? t("zl15.fw.logicTs", "Logic · TS") : sample.file.split(".").at(-1)?.toUpperCase()}
     </a>
   );
 }
@@ -127,21 +129,22 @@ function Detail({
   onToggleSize,
 }: FinishedWorkProps & { example: (typeof examples)[number] }) {
   const [showDraft, setShowDraft] = useState(false);
-  const { id, brief, format, lesson, draft } = example;
+  const { t } = useI18n();
+  const { id, lesson, draft } = example;
   const Preview = previews[id].render;
   const heading = useId();
   return (
     <section className="fw-detail" aria-labelledby={heading}>
       <div className="fw-heading">
-        <h3 id={heading}>{brief}</h3>
+        <h3 id={heading}>{t(example.briefKey, example.brief)}</h3>
         <Download kind={id} />
         {!showDraft && (
           <button
             type="button"
             className="fw-size"
             onClick={onToggleSize}
-            aria-label={expanded ? "Back to examples" : "Expand example"}
-            title={expanded ? "Back to examples" : "Expand example"}
+            aria-label={expanded ? t("zl15.fw.backToExamples", "Back to examples") : t("zl15.fw.expandExample", "Expand example")}
+            title={expanded ? t("zl15.fw.backToExamples", "Back to examples") : t("zl15.fw.expandExample", "Expand example")}
           >
             {expanded ? (
               <ArrowsInIcon size={18} aria-hidden="true" />
@@ -155,34 +158,34 @@ function Detail({
         hidden={showDraft}
         className={"fw-preview fw-preview-" + id}
         role="region"
-        aria-label={format + " example"}
+        aria-label={t("zl15.fw.formatExample", "{format} example", { format: t(example.formatKey, example.format) })}
         tabIndex={0}
       >
         <Preview />
       </div>
       {showDraft && (
-        <div className="fw-draft" role="region" aria-label="Prompt" aria-live="polite" tabIndex={0}>
-          <h4>Your draft</h4>
+          <div className="fw-draft" role="region" aria-label={t("zl15.fw.prompt", "Prompt")} aria-live="polite" tabIndex={0}>
+            <h4>{t("zl15.fw.yourDraft", "Your draft")}</h4>
           <p>{draft}</p>
           <details>
-            <summary>Original example brief</summary>
+            <summary>{t("zl15.fw.originalExampleBrief", "Original example brief")}</summary>
             <p>{example.assignment}</p>
           </details>
         </div>
       )}
       <p className="fw-lesson">
         {showDraft
-          ? "The draft leaves out the example’s data. Add your own details before sending."
+          ? t("zl15.fw.draftOmitsData", "The draft leaves out the example’s data. Add your own details before sending.")
           : lesson}
       </p>
       <div className="fw-actions">
         <button type="button" className="fw-toggle" onClick={() => setShowDraft(!showDraft)}>
-          {showDraft ? "Back to example" : "View prompt"}
+          {showDraft ? t("zl15.fw.backToExample", "Back to example") : t("zl15.fw.viewPrompt", "View prompt")}
         </button>
         {onDraft && (
           <button type="button" className="fw-start" onClick={() => onDraft(draft)}>
             <ArrowUpLeftIcon size={17} aria-hidden="true" />
-            Start a draft
+            {t("zl15.fw.startDraft", "Start a draft")}
           </button>
         )}
       </div>
@@ -191,13 +194,14 @@ function Detail({
 }
 
 export default function FinishedWork(props: FinishedWorkProps) {
+  const { t } = useI18n();
   const [example, setExample] = useState<(typeof examples)[number]>(examples[0]);
   const name = useId();
   return (
     <div className="finished-work">
       <div className="fw-navigation">
         <fieldset>
-          <legend>Format</legend>
+          <legend>{t("zl15.fw.format", "Format")}</legend>
           {examples.map((item) => {
             const Icon = previews[item.id].icon;
             return (
@@ -210,23 +214,23 @@ export default function FinishedWork(props: FinishedWorkProps) {
                   onChange={() => setExample(item)}
                 />
                 <Icon size={19} aria-hidden="true" />
-                {item.format}
+                {t(item.formatKey, item.format)}
               </label>
             );
           })}
         </fieldset>
         <select
-          aria-label="Format"
+          aria-label={t("zl15.fw.format", "Format")}
           value={example.id}
           onChange={(event) => setExample(examples[event.target.selectedIndex])}
         >
-          {examples.map(({ id, format }) => (
+          {examples.map(({ id, format, formatKey }) => (
             <option key={id} value={id}>
-              {format}
+              {t(formatKey, format)}
             </option>
           ))}
         </select>
-        <p>All examples use fictional data.</p>
+        <p>{t("zl15.fw.fictionalData", "All examples use fictional data.")}</p>
       </div>
       <Detail key={example.id} example={example} {...props} />
     </div>

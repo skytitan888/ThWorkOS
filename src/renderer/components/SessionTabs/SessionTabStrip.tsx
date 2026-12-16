@@ -27,23 +27,32 @@ const VIEW_DESTINATIONS: Readonly<Record<string, SidebarDestinationId>> = {
 };
 
 const OTHER_PAGES: Readonly<
-  Record<string, { labelKey: string; icon: ComponentType<{ size?: number }> }>
+  Record<string, { labelKey: string; fallback: string; icon: ComponentType<{ size?: number }> }>
 > = {
-  settings: { labelKey: "zl8.sessiontabstrip.settings", icon: Settings },
-  browser: { labelKey: "zl8.sessiontabstrip.browser", icon: Globe },
+  settings: {
+    labelKey: "zl8.sessiontabstrip.settings",
+    fallback: "zl8.sessiontabstrip.settings",
+    icon: Settings,
+  },
+  browser: { labelKey: "zl8.sessiontabstrip.browser", fallback: "zl8.sessiontabstrip.browser", icon: Globe },
 };
 
 function describePage(view: string): {
   labelKey: string;
+  fallback: string;
   icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 } {
   const destinationId = VIEW_DESTINATIONS[view];
   if (destinationId) {
-    const { label, icon } = getSidebarDestination(destinationId);
-    return { labelKey: label, icon };
+    const { i18nKey, label, icon } = getSidebarDestination(destinationId);
+    return { labelKey: i18nKey, fallback: label, icon };
   }
   const other = OTHER_PAGES[view];
-  return other ?? { labelKey: "zl8.sessiontabstrip.page", icon: MessageSquare };
+  return other ?? {
+    labelKey: "zl8.sessiontabstrip.page",
+    fallback: "zl8.sessiontabstrip.page",
+    icon: MessageSquare,
+  };
 }
 
 export interface SessionTabStripProps {
@@ -128,7 +137,7 @@ function SessionTabStripImpl({
           const page = taskId ? null : describePage(view);
           const title = taskId
             ? task?.title?.trim() || tab.title || t("zl8.sessiontabstrip.session", "Session")
-            : t(page!.labelKey, page!.labelKey);
+            : t(page!.labelKey, page!.fallback);
           const PageIcon = page?.icon;
           const stateLabel = activity
             ? activity.category === "needs-you"

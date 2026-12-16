@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import type { AdjustChanges, AdjustKey } from "./adjust-changes";
+import { tr } from "../../i18n";
 
 /** Style fields "Adjust" edits, with the annotation style patch key each one maps to. */
 const FIELDS: Array<{
   key: AdjustKey;
   label: string;
+  labelKey: string;
   placeholder: string;
 }> = [
-  { key: "fontFamily", label: "Font", placeholder: "Inter, sans-serif" },
-  { key: "fontSize", label: "Size", placeholder: "16px" },
-  { key: "fontWeight", label: "Weight", placeholder: "600" },
-  { key: "lineHeight", label: "Line height", placeholder: "1.5" },
-  { key: "color", label: "Text color", placeholder: "#111827" },
-  { key: "backgroundColor", label: "Background", placeholder: "transparent" },
-  { key: "margin", label: "Margin", placeholder: "0 0 12px" },
-  { key: "padding", label: "Padding", placeholder: "8px 12px" },
-  { key: "borderRadius", label: "Radius", placeholder: "8px" },
-  { key: "textAlign", label: "Align", placeholder: "left" },
+  { key: "fontFamily", label: "Font", labelKey: "zl14.adjustPanel.font", placeholder: "Inter, sans-serif" },
+  { key: "fontSize", label: "Size", labelKey: "zl14.adjustPanel.size", placeholder: "16px" },
+  { key: "fontWeight", label: "Weight", labelKey: "zl14.adjustPanel.weight", placeholder: "600" },
+  { key: "lineHeight", label: "Line height", labelKey: "zl14.adjustPanel.lineHeight", placeholder: "1.5" },
+  { key: "color", label: "Text color", labelKey: "zl14.adjustPanel.textColor", placeholder: "#111827" },
+  { key: "backgroundColor", label: "Background", labelKey: "zl14.adjustPanel.background", placeholder: "transparent" },
+  { key: "margin", label: "Margin", labelKey: "zl14.adjustPanel.margin", placeholder: "0 0 12px" },
+  { key: "padding", label: "Padding", labelKey: "zl14.adjustPanel.padding", placeholder: "8px 12px" },
+  { key: "borderRadius", label: "Radius", labelKey: "zl14.adjustPanel.radius", placeholder: "8px" },
+  { key: "textAlign", label: "Align", labelKey: "zl14.adjustPanel.align", placeholder: "left" },
 ];
 
 /**
@@ -95,7 +97,7 @@ export function AdjustPanel({
     <div className="browser-annotation-adjust">
       {canEditText && (
         <label className="browser-annotation-adjust-text">
-          Text
+          {tr("zl14.adjustPanel.text", "Text")}
           <textarea
             rows={2}
             value={values.text || ""}
@@ -106,7 +108,7 @@ export function AdjustPanel({
       <div className="browser-annotation-adjust-grid">
         {FIELDS.map((field) => (
           <label key={field.key}>
-            {field.label}
+            {tr(field.labelKey, field.label)}
             <input
               value={values[field.key] || ""}
               placeholder={field.placeholder}

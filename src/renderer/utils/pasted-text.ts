@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 import type { PendingAttachment } from "../components/MainContent/attachments";
 
 /**
@@ -34,9 +35,10 @@ function utf8ToBase64(text: string): { base64: string; bytes: number } {
 /** "Pasted text.txt", then "Pasted text 2.txt" and so on next to the names already attached. */
 export function nextPastedTextName(existingNames: readonly string[]): string {
   const taken = new Set(existingNames);
-  if (!taken.has("Pasted text.txt")) return "Pasted text.txt";
+  const baseName = tr("zl14.pastedText.fileName", "Pasted text.txt");
+  if (!taken.has(baseName)) return baseName;
   for (let number = 2; ; number += 1) {
-    const name = `Pasted text ${number}.txt`;
+    const name = tr("zl14.pastedText.numberedFileName", "Pasted text {number}.txt", { number });
     if (!taken.has(name)) return name;
   }
 }

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { UserRound } from "lucide-react";
+import { tr } from "../../i18n";
 
 type BrowserDataType = "cookies" | "cache" | "storage" | "history";
 
-const RANGES: Array<{ label: string; ms: number }> = [
-  { label: "Last hour", ms: 60 * 60_000 },
-  { label: "Last 24 hours", ms: 24 * 60 * 60_000 },
-  { label: "Last 7 days", ms: 7 * 24 * 60 * 60_000 },
-  { label: "All time", ms: 0 },
+const RANGES: Array<{ label: string; labelKey: string; ms: number }> = [
+  { label: "Last hour", labelKey: "zl14.profileMenu.lastHour", ms: 60 * 60_000 },
+  { label: "Last 24 hours", labelKey: "zl14.profileMenu.last24Hours", ms: 24 * 60 * 60_000 },
+  { label: "Last 7 days", labelKey: "zl14.profileMenu.last7Days", ms: 7 * 24 * 60 * 60_000 },
+  { label: "All time", labelKey: "zl14.profileMenu.allTime", ms: 0 },
 ];
 
 /**
@@ -85,7 +86,11 @@ export function ProfileMenu({
             decision: value,
           });
     void request
-      ?.then(() => onNotice("Reload the page for the change to take effect"))
+      ?.then(() =>
+        onNotice(
+          tr("zl14.profileMenu.reloadForChange", "Reload the page for the change to take effect"),
+        ),
+      )
       .catch(() => undefined);
   };
 
@@ -106,7 +111,11 @@ export function ProfileMenu({
     const result = await window.electronAPI
       .clearBrowserData?.({ workspaceId, types: selected, since })
       .catch(() => null);
-    onNotice(result?.success ? "Browsing data cleared" : "Could not clear browsing data");
+    onNotice(
+      result?.success
+        ? tr("zl14.profileMenu.browsingDataCleared", "Browsing data cleared")
+        : tr("zl14.profileMenu.couldNotClearBrowsingData", "Could not clear browsing data"),
+    );
     setOpen(false);
     setClearing(false);
   };
@@ -116,8 +125,8 @@ export function ProfileMenu({
       <button
         type="button"
         className="browser-workbench-icon-btn"
-        title="Browser profile"
-        aria-label="Browser profile"
+        title={tr("zl14.profileMenu.browserProfile", "Browser profile")}
+        aria-label={tr("zl14.profileMenu.browserProfile", "Browser profile")}
         aria-expanded={open}
         onClick={() => setOpen((current) => !current)}
       >
@@ -126,8 +135,13 @@ export function ProfileMenu({
       {open && (
         <div className="browser-workbench-tab-menu browser-workbench-profile-popover" role="menu">
           <div className="browser-workbench-profile-heading">
-            <strong>Workspace browser profile</strong>
-            <span>Cookies, sign-ins, history and site permissions for this workspace.</span>
+            <strong>{tr("zl14.profileMenu.workspaceBrowserProfile", "Workspace browser profile")}</strong>
+            <span>
+              {tr(
+                "zl14.profileMenu.profileHeadingNote",
+                "Cookies, sign-ins, history and site permissions for this workspace.",
+              )}
+            </span>
           </div>
           {clearing ? (
             <div className="browser-workbench-clear-data">
@@ -141,33 +155,35 @@ export function ProfileMenu({
                     }
                   />
                   {type === "history"
-                    ? "Browsing history"
+                    ? tr("zl14.profileMenu.browsingHistory", "Browsing history")
                     : type === "cookies"
-                      ? "Cookies (signs you out of sites)"
+                      ? tr("zl14.profileMenu.cookies", "Cookies (signs you out of sites)")
                       : type === "cache"
-                        ? "Cached images and files"
-                        : "Site storage"}
+                        ? tr("zl14.profileMenu.cachedImagesAndFiles", "Cached images and files")
+                        : tr("zl14.profileMenu.siteStorage", "Site storage")}
                 </label>
               ))}
               <label>
-                Time range
+                {tr("zl14.profileMenu.timeRange", "Time range")}
                 <select value={range} onChange={(event) => setRange(Number(event.target.value))}>
                   {RANGES.map((entry) => (
                     <option key={entry.label} value={entry.ms}>
-                      {entry.label}
+                      {tr(entry.labelKey, entry.label)}
                     </option>
                   ))}
                 </select>
               </label>
               {range ? (
                 <span className="browser-workbench-clear-data-note">
-                  Cookies and site storage are cleared for the sites you visited in this range.
-                  Cached files are cleared for all time.
+                  {tr(
+                    "zl14.profileMenu.clearDataRangeNote",
+                    "Cookies and site storage are cleared for the sites you visited in this range. Cached files are cleared for all time.",
+                  )}
                 </span>
               ) : null}
               <div className="browser-workbench-notice-actions">
                 <button type="button" onClick={() => setClearing(false)}>
-                  Cancel
+                  {tr("zl14.profileMenu.cancel", "Cancel")}
                 </button>
                 <button
                   type="button"
@@ -179,7 +195,7 @@ export function ProfileMenu({
                     )
                   }
                 >
-                  Clear data
+                  {tr("zl14.profileMenu.clearData", "Clear data")}
                 </button>
               </div>
             </div>
@@ -187,32 +203,40 @@ export function ProfileMenu({
             <>
               {siteOrigin && workspaceId && (
                 <label className="browser-workbench-site-setting">
-                  Notifications from {new URL(siteOrigin).host}
+                  {tr("zl14.profileMenu.notificationsFrom", "Notifications from")}{" "}
+                  {new URL(siteOrigin).host}
                   <select
                     value={notifications}
                     onChange={(event) =>
                       updateNotifications(event.target.value as "ask" | "allow" | "block")
                     }
                   >
-                    <option value="ask">Ask</option>
-                    <option value="allow">Allow</option>
-                    <option value="block">Block</option>
+                    <option value="ask">{tr("zl14.profileMenu.ask", "Ask")}</option>
+                    <option value="allow">{tr("zl14.profileMenu.allow", "Allow")}</option>
+                    <option value="block">{tr("zl14.profileMenu.block", "Block")}</option>
                   </select>
                 </label>
               )}
               <button type="button" role="menuitem" onClick={() => setClearing(true)}>
-                Clear browsing data…
+                {tr("zl14.profileMenu.clearBrowsingData", "Clear browsing data…")}
               </button>
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => {
-                  if (window.confirm("Sign out of all sites in this workspace's browser?")) {
+                  if (
+                    window.confirm(
+                      tr(
+                        "zl14.profileMenu.signOutConfirm",
+                        "Sign out of all sites in this workspace's browser?",
+                      ),
+                    )
+                  ) {
                     void clearData(["cookies", "storage"]);
                   }
                 }}
               >
-                Sign out of all sites
+                {tr("zl14.profileMenu.signOutOfAllSites", "Sign out of all sites")}
               </button>
               <button
                 type="button"
@@ -223,7 +247,7 @@ export function ProfileMenu({
                   setOpen(false);
                 }}
               >
-                Open page in system browser
+                {tr("zl14.profileMenu.openPageInSystemBrowser", "Open page in system browser")}
               </button>
               {onOpenSettings && (
                 <>
@@ -236,7 +260,7 @@ export function ProfileMenu({
                       setOpen(false);
                     }}
                   >
-                    Browser settings
+                    {tr("zl14.profileMenu.browserSettings", "Browser settings")}
                   </button>
                 </>
               )}

@@ -8,12 +8,12 @@ import type {
 } from "../../shared/agent-security";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import "./agent-security.css";
-import { useI18n } from "../i18n";
+import { tr, useI18n } from "../i18n";
 
 function formatTime(value?: number | string): string {
-  if (!value) return "Never";
+  if (!value) return tr("zl16.agentsecurity.never", "Never");
   const date = new Date(value);
-  return Number.isNaN(date.valueOf()) ? "Unknown" : date.toLocaleString();
+  return Number.isNaN(date.valueOf()) ? tr("zl16.agentsecurity.unknown", "Unknown") : date.toLocaleString();
 }
 
 export function AgentSecurityPanel() {
@@ -45,7 +45,7 @@ export function AgentSecurityPanel() {
       setError(
         loadError instanceof Error
           ? ipcErrorMessage(loadError)
-          : "Failed to load agent security status",
+          : t("zl16.agentsecurity.loadFailed", "Failed to load agent security status"),
       );
     }
   }, []);
@@ -63,7 +63,7 @@ export function AgentSecurityPanel() {
       await load(true);
     } catch (actionError) {
       setError(
-        actionError instanceof Error ? ipcErrorMessage(actionError) : "Security action failed",
+        actionError instanceof Error ? ipcErrorMessage(actionError) : t("zl16.agentsecurity.actionFailed", "Security action failed"),
       );
     } finally {
       setBusy(null);
@@ -82,7 +82,7 @@ export function AgentSecurityPanel() {
       }
     } catch (updateError) {
       setError(
-        updateError instanceof Error ? ipcErrorMessage(updateError) : "Failed to update finding",
+        updateError instanceof Error ? ipcErrorMessage(updateError) : t("zl16.agentsecurity.updateFailed", "Failed to update finding"),
       );
     } finally {
       setBusy(null);
@@ -90,12 +90,14 @@ export function AgentSecurityPanel() {
   };
 
   const manageHook = async (agent: AgentSecurityInventoryItem, install: boolean) => {
-    const verb = install ? "install" : "uninstall";
+    const verb = install
+      ? t("zl16.agentsecurity.verbInstall", "install")
+      : t("zl16.agentsecurity.verbUninstall", "uninstall");
     await runAction(`hook:${agent.agentId}`, async () => {
       const result = install
         ? await window.electronAPI.agentSecurityInstallHook(agent.agentId)
         : await window.electronAPI.agentSecurityUninstallHook(agent.agentId);
-      return result.output || `Hook ${verb} completed for ${agent.agentId}.`;
+      return result.output || t("zl16.agentsecurity.hookCompleted", "Hook {verb} completed for {agent}.", { verb, agent: agent.agentId });
     });
   };
 
@@ -111,7 +113,7 @@ export function AgentSecurityPanel() {
         <span
           className={`agent-security-health agent-security-health--${status?.health || "unknown"}`}
         >
-          {status?.health || "loading"}
+          {status?.health || t("zl16.agentsecurity.loading", "loading")}
         </span>
       </div>
 
@@ -120,19 +122,19 @@ export function AgentSecurityPanel() {
 
       <div className="agent-security-summary">
         <div>
-          <span>Policy</span>
-          <strong>{status?.enabled ? status.mode : "Disabled"}</strong>
+          <span>{t("zl16.agentsecurity.policy", "Policy")}</span>
+          <strong>{status?.enabled ? status.mode : t("zl16.agentsecurity.disabled", "Disabled")}</strong>
         </div>
         <div>
-          <span>Runtime</span>
-          <strong>{status?.binaryVersion || "Unavailable"}</strong>
+          <span>{t("zl16.agentsecurity.runtime", "Runtime")}</span>
+          <strong>{status?.binaryVersion || t("zl16.agentsecurity.unavailable", "Unavailable")}</strong>
         </div>
         <div>
-          <span>Open findings</span>
+          <span>{t("zl16.agentsecurity.openFindings", "Open findings")}</span>
           <strong>{findings.filter((finding) => finding.status === "open").length}</strong>
         </div>
         <div>
-          <span>Last check</span>
+          <span>{t("zl16.agentsecurity.lastCheck", "Last check")}</span>
           <strong>{formatTime(status?.lastCheckedAt)}</strong>
         </div>
       </div>
@@ -155,7 +157,7 @@ export function AgentSecurityPanel() {
           onClick={() =>
             void runAction("rules", async () => {
               const result = await window.electronAPI.agentSecurityCheckRules();
-              return result.output || "Rule validation passed.";
+              return result.output || t("zl16.agentsecurity.ruleValidationPassed", "Rule validation passed.");
             })
           }
         >
@@ -168,7 +170,9 @@ export function AgentSecurityPanel() {
           onClick={() =>
             void runAction("scan", async () => {
               const result = await window.electronAPI.agentSecurityScan();
-              return `Scan completed with ${result.findings} finding${result.findings === 1 ? "" : "s"}.`;
+              return result.findings === 1
+                ? t("zl16.agentsecurity.scanCompletedOne", "Scan completed with {count} finding.", { count: result.findings })
+                : t("zl16.agentsecurity.scanCompletedMany", "Scan completed with {count} findings.", { count: result.findings });
             })
           }
         >
@@ -185,11 +189,11 @@ export function AgentSecurityPanel() {
             <table className="agent-security-table">
               <thead>
                 <tr>
-                  <th>Severity</th>
-                  <th>Rule</th>
-                  <th>Finding</th>
-                  <th>Detected</th>
-                  <th>Status</th>
+                  <th>{t("zl16.agentsecurity.severity", "Severity")}</th>
+                  <th>{t("zl16.agentsecurity.rule", "Rule")}</th>
+                  <th>{t("zl16.agentsecurity.finding", "Finding")}</th>
+                  <th>{t("zl16.agentsecurity.detected", "Detected")}</th>
+                  <th>{t("zl16.agentsecurity.status", "Status")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -217,10 +221,10 @@ export function AgentSecurityPanel() {
                           )
                         }
                       >
-                        <option value="open">Open</option>
-                        <option value="acknowledged">Acknowledged</option>
-                        <option value="resolved">Resolved</option>
-                        <option value="false_positive">False positive</option>
+                        <option value="open">{t("zl16.agentsecurity.open", "Open")}</option>
+                        <option value="acknowledged">{t("zl16.agentsecurity.acknowledged", "Acknowledged")}</option>
+                        <option value="resolved">{t("zl16.agentsecurity.resolved", "Resolved")}</option>
+                        <option value="false_positive">{t("zl16.agentsecurity.falsePositive", "False positive")}</option>
                       </select>
                     </td>
                   </tr>
@@ -244,8 +248,8 @@ export function AgentSecurityPanel() {
                 <div>
                   <strong>{agent.agentId}</strong>
                   <span>
-                    {agent.present ? "Detected" : "Not detected"} ·{" "}
-                    {agent.wired ? "Hook installed" : "Hook not installed"}
+                    {agent.present ? t("zl16.agentsecurity.detectedState", "Detected") : t("zl16.agentsecurity.notDetected", "Not detected")} ·{" "}
+                    {agent.wired ? t("zl16.agentsecurity.hookInstalled", "Hook installed") : t("zl16.agentsecurity.hookNotInstalled", "Hook not installed")}
                     {agent.liveMode ? ` · ${agent.liveMode}` : ""}
                   </span>
                 </div>
@@ -274,7 +278,7 @@ export function AgentSecurityPanel() {
 
       {diagnostics.length > 0 && (
         <details className="settings-section agent-security-diagnostics">
-          <summary>Recent diagnostics ({diagnostics.length})</summary>
+          <summary>{t("zl16.agentsecurity.recentDiagnostics", "Recent diagnostics ({count})", { count: diagnostics.length })}</summary>
           {diagnostics.map((diagnostic) => (
             <p key={diagnostic.id}>
               <strong>{diagnostic.code}</strong> · {formatTime(diagnostic.createdAt)}

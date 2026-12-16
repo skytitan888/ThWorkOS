@@ -13,6 +13,7 @@ import type {
   SurfaceActionRequest,
 } from "../../../shared/answer-surfaces/actions";
 import { NextActionContext, type NextActionScope } from "../NextAction/NextActionButton";
+import { tr } from "../../i18n";
 
 /**
  * Asks the user to approve an answer surface's action. Resolves true once the approved
@@ -164,14 +165,24 @@ function SurfaceActionConfirm({
   const fromPage = origin === "page";
   const copy = useMemo(
     () => ({
-      title: isPrompt ? "Send this message?" : "Open this link?",
+      title: isPrompt
+        ? tr("zl14.surfaceActions.sendTitle", "Send this message?")
+        : tr("zl14.surfaceActions.openLinkTitle", "Open this link?"),
       source: fromPage
-        ? "An interactive page in this answer is asking. Pages can't send anything or open links without your OK."
-        : "From a button in this answer.",
+        ? tr(
+            "zl14.surfaceActions.sourceFromPage",
+            "An interactive page in this answer is asking. Pages can't send anything or open links without your OK.",
+          )
+        : tr("zl14.surfaceActions.sourceFromButton", "From a button in this answer."),
       note: isPrompt
-        ? "It will be sent as your message, and the agent will act on it."
-        : "It opens in your web browser.",
-      confirm: isPrompt ? "Send message" : "Open link",
+        ? tr(
+            "zl14.surfaceActions.notePrompt",
+            "It will be sent as your message, and the agent will act on it.",
+          )
+        : tr("zl14.surfaceActions.noteLink", "It opens in your web browser."),
+      confirm: isPrompt
+        ? tr("zl14.surfaceActions.confirmPrompt", "Send message")
+        : tr("zl14.surfaceActions.confirmLink", "Open link"),
     }),
     [fromPage, isPrompt],
   );
@@ -203,7 +214,11 @@ function SurfaceActionConfirm({
             <span className="as-action-url">{request.url}</span>
             {fromPage && request.extra > 0 && (
               <span className="as-action-warning">
-                The link carries {request.extra} characters of data from the page.
+                {tr(
+                  "zl14.surfaceActions.linkData",
+                  "The link carries {count} characters of data from the page.",
+                  { count: request.extra },
+                )}
               </span>
             )}
           </div>
@@ -217,7 +232,7 @@ function SurfaceActionConfirm({
             autoFocus
             onClick={() => decide(false)}
           >
-            Cancel
+            {tr("zl14.surfaceActions.cancel", "Cancel")}
           </button>
           <button
             type="button"

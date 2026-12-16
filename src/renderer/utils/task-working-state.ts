@@ -2,6 +2,7 @@ import { getTaskEventStatus } from "../../shared/task-event-status-map";
 import { isIdleFork } from "../../shared/task-status";
 import type { EventType, Task, TaskEvent } from "../../shared/types";
 import { getEffectiveTaskEventType } from "./task-event-compat";
+import { tr } from "../i18n";
 
 const ACTIVE_WORK_SIGNAL_WINDOW_MS = 30_000;
 
@@ -14,17 +15,21 @@ export function getFollowUpHold(
   task: Pick<Task, "status" | "outcomeReason" | "terminalStatus"> | null | undefined,
 ): string | null {
   if (!task) return null;
-  if (task.outcomeReason === "cancelling") return "Wait for the task to stop before sending.";
+  if (task.outcomeReason === "cancelling")
+    return tr("zl12.workingstate.waitForStop", "Wait for the task to stop before sending.");
   if (
     task.outcomeReason === "tool_outcome_unknown" ||
     task.outcomeReason === "ledger_unavailable"
   ) {
-    return "Review the outstanding changes before sending.";
+    return tr(
+      "zl12.workingstate.reviewOutstanding",
+      "Review the outstanding changes before sending.",
+    );
   }
   if (task.status === "interrupted")
-    return "Resume or discard the interrupted turn before sending.";
+    return tr("zl12.workingstate.resumeOrDiscard", "Resume or discard the interrupted turn before sending.");
   if (task.terminalStatus === "awaiting_verification")
-    return "Wait for verification to finish before sending.";
+    return tr("zl12.workingstate.waitForVerification", "Wait for verification to finish before sending.");
   return null;
 }
 

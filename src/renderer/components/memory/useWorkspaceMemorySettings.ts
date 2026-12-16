@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { hasHostMethod } from "../../host/browser-capabilities";
 import { describePurgeCounts } from "./memory-knowledge-model";
 import type { MemoryClearSummary, WorkspaceMemorySettings } from "./memory-settings-model";
+import { tr } from "../../i18n";
 
 export interface WorkspaceMemoryStats {
   compressionTokensLast24h?: number;
@@ -22,8 +23,6 @@ export interface WorkspaceMemorySettingsState {
   clear: (taskId?: string) => Promise<void>;
 }
 
-const CLEAR_CONFIRM =
-  "Are you sure you want to clear all memories for this workspace? This cannot be undone.";
 
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
@@ -76,7 +75,7 @@ export function useWorkspaceMemorySettings(
       setSessions(scope?.tasks || []);
       setStats(loadedStats);
     } catch (error) {
-      if (isCurrent()) setLoadError(errorText(error, "Failed to load memory settings."));
+      if (isCurrent()) setLoadError(errorText(error, tr("zl13.mem.loadFailed", "Failed to load memory settings.")));
     } finally {
       if (isCurrent()) setLoading(false);
     }
@@ -105,7 +104,7 @@ export function useWorkspaceMemorySettings(
       callbacks.current.onSettingsChanged?.();
     } catch (error) {
       if (active.current === workspaceId)
-        callbacks.current.onError(errorText(error, "Failed to save memory settings."));
+        callbacks.current.onError(errorText(error, tr("zl13.mem.saveFailed", "Failed to save memory settings.")));
     } finally {
       if (active.current === workspaceId) setSaving(false);
     }
@@ -118,16 +117,20 @@ export function useWorkspaceMemorySettings(
       setClearing(true);
       if (!hasHostMethod("getMemoryClearScope"))
         throw new Error(
-          "Update the app runtime to preview the affected sessions before clearing memory.",
+          tr("zl13.mem.runtimeUpdateNeeded", "Update the app runtime to preview the affected sessions before clearing memory."),
         );
       const scope = await window.electronAPI.getMemoryClearScope(workspaceId);
       if (active.current !== workspaceId) return;
       const session = taskId ? scope.tasks.find((task) => task.id === taskId) : undefined;
       if (taskId && !session)
-        throw new Error("This session is no longer in the selected workspace.");
+        throw new Error(tr("zl13.mem.sessionGone", "This session is no longer in the selected workspace."));
       const message = session
-        ? `Permanently clear memory attributed to “${session.title}” and its agents? Task history and deliverables stay available. Future messages in this session will stay out of memory.`
-        : `${CLEAR_CONFIRM}\n\nAffected sessions (${scope.tasks.length}, including agents):\n${scope.tasks.map((task) => `• ${task.title} (${task.id.slice(0, 8)})`).join("\n")}\n\nTask history and deliverables stay available. Use the session selector to clear only one workflow.`;
+        ? tr(
+            "zl13.mem.clearSessionConfirm",
+            "Permanently clear memory attributed to “{title}” and its agents? Task history and deliverables stay available. Future messages in this session will stay out of memory.",
+            { title: session.title },
+          )
+        : `${tr("zl13.mem.clearConfirm", "Are you sure you want to clear all memories for this workspace? This cannot be undone.")}\n\n${tr("zl13.mem.affectedSessions", "Affected sessions ({count}, including agents):", { count: scope.tasks.length })}\n${scope.tasks.map((task) => `• ${task.title} (${task.id.slice(0, 8)})`).join("\n")}\n\n${tr("zl13.mem.clearConfirmTail", "Task history and deliverables stay available. Use the session selector to clear only one workflow.")}`;
       if (!confirm(message) || active.current !== workspaceId) return;
       setClearSummary(null);
       const result = taskId
@@ -139,16 +142,16 @@ export function useWorkspaceMemorySettings(
       if (active.current !== workspaceId) return;
       const lines = describePurgeCounts(result?.counts);
       setClearSummary({
-        lines: lines.length > 0 ? lines : ["Nothing was stored for this workspace."],
+        lines: lines.length > 0 ? lines : [tr("zl13.mem.nothingStored", "Nothing was stored for this workspace.")],
         notes: Array.isArray(result?.notes) ? result.notes : [],
-        errors: Object.entries(result?.errors ?? {}).map(
-          ([store, message]) => `${store}: ${String(message)}`,
+        errors: Object.entries(result?.errors ?? {}).map(([store, message]) =>
+          tr("zl13.mem.storeError", "{store}: {message}", { store, message: String(message) }),
         ),
       });
       await load();
     } catch (error) {
       if (active.current === workspaceId)
-        callbacks.current.onError(errorText(error, "Failed to clear memory."));
+        callbacks.current.onError(errorText(error, tr("zl13.mem.clearFailed", "Failed to clear memory.")));
     } finally {
       if (active.current === workspaceId) setClearing(false);
     }

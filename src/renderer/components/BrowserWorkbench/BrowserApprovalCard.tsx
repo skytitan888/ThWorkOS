@@ -1,6 +1,7 @@
 import { ShieldQuestion } from "lucide-react";
 import { ExportRiskReview } from "../ExportRiskReview";
 import type { ApprovalRequest, ApprovalResponseAction } from "../../../shared/types";
+import { tr } from "../../i18n";
 
 type ApprovalDetails = {
   kind?: unknown;
@@ -78,13 +79,13 @@ export function describeBrowserApproval(approval: ApprovalRequest): {
   const target = targetLabel(details);
   if (kind === "browser_use_domain_access") {
     return {
-      title: "CoWork wants to use this site",
+      title: tr("zl14.browserApproval.coWorkWantsToUseThisSite", "CoWork wants to use this site"),
       subject: target,
       choices: [
-        { action: "deny_once", label: "Deny" },
-        { action: "allow_workspace", label: "Always allow" },
+        { action: "deny_once", label: tr("zl14.browserApproval.deny", "Deny") },
+        { action: "allow_workspace", label: tr("zl14.browserApproval.alwaysAllow", "Always allow") },
         // Same as the dialog's default: allowed for the rest of this task.
-        { action: "allow_session", label: "Allow", primary: true },
+        { action: "allow_session", label: tr("zl14.browserApproval.allow", "Allow"), primary: true },
       ],
     };
   }
@@ -95,11 +96,13 @@ export function describeBrowserApproval(approval: ApprovalRequest): {
         ? text(details.query)
         : target;
   return {
-    title: approval.description || "CoWork needs your approval",
+    title:
+      approval.description ||
+      tr("zl14.browserApproval.coWorkNeedsYourApproval", "CoWork needs your approval"),
     subject,
     choices: [
-      { action: "deny_once", label: "Deny" },
-      { action: "allow_once", label: "Allow", primary: true },
+      { action: "deny_once", label: tr("zl14.browserApproval.deny", "Deny") },
+      { action: "allow_once", label: tr("zl14.browserApproval.allow", "Allow"), primary: true },
     ],
   };
 }

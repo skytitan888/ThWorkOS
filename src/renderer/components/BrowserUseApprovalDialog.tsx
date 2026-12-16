@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ApprovalRequest, ApprovalResponseAction } from "../../shared/types";
+import { tr } from "../i18n";
 
 interface BrowserUseApprovalDetails {
   kind?: unknown;
@@ -42,7 +43,7 @@ function normalizeTargetLabel(details: BrowserUseApprovalDetails): string {
   if (typeof details.domain === "string" && details.domain.trim()) {
     return `https://${details.domain.trim()}`;
   }
-  return "this domain";
+  return tr("zl14.browserUseApproval.thisDomain", "this domain");
 }
 
 export function isBrowserUseDomainApproval(approval: ApprovalRequest): boolean {
@@ -147,8 +148,17 @@ export function BrowserUseApprovalDialog({ approval, onRespond }: BrowserUseAppr
       aria-modal="true"
     >
       <div className="session-approval-card session-approval-card--minimal">
-        <h3 className="session-approval-title">Allow Browser Use to access {targetLabel}?</h3>
-        <p className="session-approval-meta">Browser Use · stays allowed for this task</p>
+        <h3 className="session-approval-title">
+          {tr("zl14.browserUseApproval.allowAccess", "Allow Browser Use to access {target}?", {
+            target: targetLabel,
+          })}
+        </h3>
+        <p className="session-approval-meta">
+          {tr(
+            "zl14.browserUseApproval.staysAllowed",
+            "Browser Use · stays allowed for this task",
+          )}
+        </p>
 
         <div className="session-approval-actions session-approval-actions--scoped">
           <label className="browser-use-approval-checkbox">
@@ -157,24 +167,24 @@ export function BrowserUseApprovalDialog({ approval, onRespond }: BrowserUseAppr
               checked={alwaysAllow}
               onChange={(event) => setAlwaysAllow(event.currentTarget.checked)}
             />
-            <span>Always allow</span>
+            <span>{tr("zl14.browserUseApproval.alwaysAllow", "Always allow")}</span>
           </label>
           <button
             type="button"
             className="session-approval-btn-deny"
             onClick={cancel}
-            title="Cancel (Esc)"
+            title={tr("zl14.browserUseApproval.cancelTitle", "Cancel (Esc)")}
           >
-            Cancel
+            {tr("zl14.browserUseApproval.cancel", "Cancel")}
           </button>
           <button
             type="button"
             className="session-approval-btn-allow"
             onClick={allow}
-            title="Allow (Enter)"
+            title={tr("zl14.browserUseApproval.allowTitle", "Allow (Enter)")}
             autoFocus
           >
-            Allow
+            {tr("zl14.browserUseApproval.allow", "Allow")}
           </button>
         </div>
       </div>

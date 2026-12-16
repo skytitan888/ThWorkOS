@@ -12,6 +12,7 @@ import type {
   WorkdayAgentSaveResult,
   WorkdayAgentSkill,
 } from "../../shared/types";
+import { tr } from "../i18n";
 
 export interface WorkdayAdminForm {
   tenantHost: string;
@@ -130,7 +131,7 @@ export const TOOL_NAME_PATTERN = /^[A-Za-z0-9_./-]{1,128}$/;
 export function newAgentModel(): WorkdayAgentModel {
   return {
     name: "ThWork",
-    description: "ThWork OS desktop agent",
+    description: tr("zl14.workday.defaultAgentDescription", "ThWork OS desktop agent"),
     version: "1.0",
     skills: [],
   };
@@ -166,12 +167,18 @@ export function addSkill(
 ): { model: WorkdayAgentModel } | { error: string } {
   const name = form.name.trim();
   const id = form.id.trim() || skillIdFromName(name);
-  if (!name) return { error: "Give the skill a name" };
-  if (name.length > 100) return { error: "Skill names are at most 100 characters" };
+  if (!name) return { error: tr("zl14.workday.skillNameRequired", "Give the skill a name") };
+  if (name.length > 100)
+    return { error: tr("zl14.workday.skillNameTooLong", "Skill names are at most 100 characters") };
   if (!SKILL_ID_PATTERN.test(id))
-    return { error: "Skill IDs use lowercase letters, digits and _ (up to 64)" };
+    return {
+      error: tr(
+        "zl14.workday.skillIdPattern",
+        "Skill IDs use lowercase letters, digits and _ (up to 64)",
+      ),
+    };
   if (model.skills.some((skill) => skill.id === id))
-    return { error: `A skill with ID ${id} already exists` };
+    return { error: tr("zl14.workday.skillIdExists", "A skill with ID {id} already exists", { id }) };
   const skill: WorkdayAgentSkill = {
     id,
     name,
@@ -252,17 +259,32 @@ export function needsApproval(toolName: string): boolean {
 /** What stops a save, checked here so the person sees it before main refuses. */
 export function agentProblems(model: WorkdayAgentModel): string[] {
   const problems: string[] = [];
-  if (!model.name.trim()) problems.push("Give the agent a name");
-  else if (model.name.trim().length > 100) problems.push("Agent names are at most 100 characters");
-  if (!model.description.trim()) problems.push("Give the agent a description");
+  if (!model.name.trim()) problems.push(tr("zl14.workday.agentNameRequired", "Give the agent a name"));
+  else if (model.name.trim().length > 100)
+    problems.push(tr("zl14.workday.agentNameTooLong", "Agent names are at most 100 characters"));
+  if (!model.description.trim())
+    problems.push(tr("zl14.workday.agentDescriptionRequired", "Give the agent a description"));
   if (!/^[A-Za-z0-9._-]{1,20}$/.test(model.version.trim()))
-    problems.push("Version uses letters, digits, . _ and - (for example 1.0)");
-  if (!model.skills.length) problems.push("Add at least one skill");
+    problems.push(
+      tr(
+        "zl14.workday.versionPattern",
+        "Version uses letters, digits, . _ and - (for example 1.0)",
+      ),
+    );
+  if (!model.skills.length) problems.push(tr("zl14.workday.addSkillRequired", "Add at least one skill"));
   for (const skill of model.skills) {
-    if (!SKILL_ID_PATTERN.test(skill.id)) problems.push(`Skill ID ${skill.id} is not valid`);
+    if (!SKILL_ID_PATTERN.test(skill.id))
+      problems.push(
+        tr("zl14.workday.skillIdNotValid", "Skill ID {id} is not valid", { id: skill.id }),
+      );
     for (const tool of skill.tools)
       if (!TOOL_NAME_PATTERN.test(tool.toolName) || !/^[0-9a-f]{32}$/.test(tool.wid))
-        problems.push(`${tool.toolName || "A tool"} in ${skill.name} has no valid name or WID`);
+        problems.push(
+          tr("zl14.workday.toolInvalid", "{tool} in {skill} has no valid name or WID", {
+            tool: tool.toolName || tr("zl14.workday.toolFallback", "A tool"),
+            skill: skill.name,
+          }),
+        );
   }
   return problems;
 }
@@ -291,7 +313,13 @@ export function missingToolLines(
 ): string[] {
   return result.missing.map((tool) =>
     tool.reason === "name_mismatch"
-      ? `${tool.toolName} (${tool.wid}): the WID belongs to a different tool`
-      : `${tool.toolName} (${tool.wid}): not found in this tenant's tool catalog`,
+      ? tr("zl14.workday.missingToolNameMismatch", "{tool} ({wid}): the WID belongs to a different tool", {
+          tool: tool.toolName,
+          wid: tool.wid,
+        })
+      : tr("zl14.workday.missingToolNotFound", "{tool} ({wid}): not found in this tenant's tool catalog", {
+          tool: tool.toolName,
+          wid: tool.wid,
+        }),
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from "../i18n";
 /** Shapes notifications for the panel: cleaner copy, "needs you" first, repeats collapsed. */
 
 export interface GroupableNotification {
@@ -35,32 +36,52 @@ export interface NotificationSection<T extends GroupableNotification> {
   groups: NotificationGroup<T>[];
 }
 
-const SECTION_LABELS: Record<NotificationSectionId, string> = {
-  "needs-you": "Needs you",
-  today: "Today",
-  yesterday: "Yesterday",
-  week: "This week",
-  earlier: "Earlier",
-};
+function sectionLabel(id: NotificationSectionId): string {
+  switch (id) {
+    case "needs-you":
+      return tr("zl12.notify.sectionNeedsYou", "Needs you");
+    case "today":
+      return tr("zl12.notify.sectionToday", "Today");
+    case "yesterday":
+      return tr("zl12.notify.sectionYesterday", "Yesterday");
+    case "week":
+      return tr("zl12.notify.sectionWeek", "This week");
+    case "earlier":
+      return tr("zl12.notify.sectionEarlier", "Earlier");
+  }
+}
 
-const ATTENTION_PREFIXES: Array<[prefix: string, tag: string]> = [
-  ["Quick check-in · ", "Check-in"],
-  ["Approval needed · ", "Approval needed"],
-  ["Input needed · ", "Input needed"],
-  ["Action needed · ", "Action needed"],
+const ATTENTION_PREFIXES: Array<{ prefix: string; tag: string; i18nKey: string }> = [
+  { prefix: "Quick check-in · ", tag: "Check-in", i18nKey: "zl12.notify.tagCheckin" },
+  { prefix: "Approval needed · ", tag: "Approval needed", i18nKey: "zl12.notify.tagApproval" },
+  { prefix: "Input needed · ", tag: "Input needed", i18nKey: "zl12.notify.tagInput" },
+  { prefix: "Action needed · ", tag: "Action needed", i18nKey: "zl12.notify.tagAction" },
 ];
 
-const TECHNICAL_REASONS: Record<string, string> = {
-  required_decision: "Decision required",
-  required_decision_followup: "Follow-up decision",
-  input_request: "Input needed",
-  user_action_required_disabled: "Action required",
-  user_action_required_tool: "Tool approval needed",
-  shell_permission_required: "Access profile needs command tools",
-  workspace_mismatch: "Workspace confirmation",
-  workspace_required: "Workspace needed",
-  approval_requested: "Approval needed",
-};
+function technicalReasonLabel(code: string): string | undefined {
+  switch (code) {
+    case "required_decision":
+      return tr("zl12.notify.reasonDecision", "Decision required");
+    case "required_decision_followup":
+      return tr("zl12.notify.reasonDecisionFollowup", "Follow-up decision");
+    case "input_request":
+      return tr("zl12.notify.tagInput", "Input needed");
+    case "user_action_required_disabled":
+      return tr("zl12.notify.reasonActionRequired", "Action required");
+    case "user_action_required_tool":
+      return tr("zl12.notify.reasonToolApproval", "Tool approval needed");
+    case "shell_permission_required":
+      return tr("zl12.notify.reasonAccessProfile", "Access profile needs command tools");
+    case "workspace_mismatch":
+      return tr("zl12.notify.reasonWorkspaceConfirm", "Workspace confirmation");
+    case "workspace_required":
+      return tr("zl12.notify.reasonWorkspaceNeeded", "Workspace needed");
+    case "approval_requested":
+      return tr("zl12.notify.tagApproval", "Approval needed");
+    default:
+      return undefined;
+  }
+}
 
 const LEADING_SYMBOLS_RE = /^(?:[\u{1F300}-\u{1FAFF}\u{2300}-\u{27BF}][️︎]?\s*)+/u;
 const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
@@ -69,16 +90,16 @@ const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\
 export function cleanNotificationTitle(title: string): { title: string; tag?: string } {
   let text = title.replace(LEADING_SYMBOLS_RE, "").trim();
   let tag: string | undefined;
-  for (const [prefix, prefixTag] of ATTENTION_PREFIXES) {
+  for (const { prefix, tag: prefixTag, i18nKey } of ATTENTION_PREFIXES) {
     if (text.startsWith(prefix) && text.length > prefix.length) {
       text = text.slice(prefix.length).trim();
-      tag = prefixTag;
+      tag = tr(i18nKey, prefixTag);
       break;
     }
   }
   if (!tag && /^Routine:\s+/i.test(text)) {
     text = text.replace(/^Routine:\s+/i, "");
-    tag = "Routine";
+    tag = tr("zl12.notify.tagRoutine", "Routine");
   }
   return { title: text || title.trim(), ...(tag ? { tag } : {}) };
 }
@@ -88,7 +109,7 @@ export function cleanNotificationMessage(message: string): string {
   const trimmed = message.trim();
   if (/^[a-z][a-z0-9_]*$/.test(trimmed) && trimmed.includes("_")) {
     return (
-      TECHNICAL_REASONS[trimmed] ??
+      technicalReasonLabel(trimmed) ??
       trimmed.replace(/_/g, " ").replace(/^\w/, (first) => first.toUpperCase())
     );
   }
@@ -195,7 +216,7 @@ export function groupNotifications<T extends GroupableNotification>(
   if (needsYou.length > 0) {
     sections.push({
       id: "needs-you",
-      label: SECTION_LABELS["needs-you"],
+      label: sectionLabel("needs-you"),
       groups: needsYou.sort((a, b) => b.latest.createdAt - a.latest.createdAt),
     });
   }
@@ -205,7 +226,7 @@ export function groupNotifications<T extends GroupableNotification>(
     const groups = [...section.entries()]
       .map(([key, items]) => buildGroup(`${sectionId}:${key}`, items))
       .sort((a, b) => b.latest.createdAt - a.latest.createdAt);
-    sections.push({ id: sectionId, label: SECTION_LABELS[sectionId], groups });
+    sections.push({ id: sectionId, label: sectionLabel(sectionId), groups });
   }
   return sections;
 }

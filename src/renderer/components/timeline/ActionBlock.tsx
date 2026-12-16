@@ -12,6 +12,7 @@ import {
   SquareTerminal,
 } from "lucide-react";
 import { useTaskDuration } from "../../hooks/useTaskDuration";
+import { tr } from "../../i18n";
 import { AnimatedDisclosure } from "./AnimatedDisclosure";
 import { VirtualizedActivityList } from "./VirtualizedActivityList";
 
@@ -91,17 +92,23 @@ const ACTION_BLOCK_ICONS: Record<ActionBlockIconKind, LucideIcon> = {
   work: ListChecks,
 };
 
-const ACTION_BLOCK_ICON_LABELS: Record<ActionBlockIconKind, string> = {
-  explore: "Exploration activity",
-  search: "Search activity",
-  command: "Command activity",
-  write: "File change activity",
-  web: "Web activity",
-  verify: "Verification activity",
-  approval: "Approved activity",
-  generate: "Generation activity",
-  work: "Agent activity",
+const ACTION_BLOCK_ICON_LABELS: Record<ActionBlockIconKind, { label: string; i18nKey: string }> = {
+  explore: { label: "Exploration activity", i18nKey: "zl12.actionblock.exploration" },
+  search: { label: "Search activity", i18nKey: "zl12.actionblock.search" },
+  command: { label: "Command activity", i18nKey: "zl12.actionblock.command" },
+  write: { label: "File change activity", i18nKey: "zl12.actionblock.write" },
+  web: { label: "Web activity", i18nKey: "zl12.actionblock.web" },
+  verify: { label: "Verification activity", i18nKey: "zl12.actionblock.verify" },
+  approval: { label: "Approved activity", i18nKey: "zl12.actionblock.approval" },
+  generate: { label: "Generation activity", i18nKey: "zl12.actionblock.generate" },
+  work: { label: "Agent activity", i18nKey: "zl12.actionblock.work" },
 };
+
+/** Icon tooltip, resolved at call time so a language switch updates it. */
+function actionBlockIconLabel(kind: ActionBlockIconKind): string {
+  const entry = ACTION_BLOCK_ICON_LABELS[kind];
+  return tr(entry.i18nKey, entry.label);
+}
 
 /**
  * Collapsible block for actions (tool calls, steps) between assistant messages.
@@ -142,7 +149,7 @@ export function ActionBlock({
   );
   const durationLabel =
     isActive && !replay && hasLiveStartTimestamp ? liveDurationLabel : formatDurationMs(durationMs);
-  const primaryLabel = isActive ? "Working" : summary;
+  const primaryLabel = isActive ? tr("zl12.actionblock.working", "Working") : summary;
   const compactSummary = compactLabel?.trim() || "";
   const usefulLastStepLabel =
     lastStepLabel &&
@@ -155,7 +162,7 @@ export function ActionBlock({
     (isActive && usefulLastStepLabel) ||
     (!isActive && compactSummary) ||
     usefulLastStepLabel ||
-    (isActive ? "Thinking" : summary || "Activity");
+    (isActive ? tr("zl12.actionblock.thinking", "Thinking") : summary || tr("zl12.actionblock.activity", "Activity"));
   // The header pairs a bold state label with a muted "latest activity" label. When the
   // latest activity resolves to the same text (a running block whose newest event has no
   // better label than "Working"), rendering both just repeats the state twice.
@@ -214,7 +221,7 @@ export function ActionBlock({
         >
           <span
             className={`action-block-kind-icon kind-${iconKind}`}
-            title={ACTION_BLOCK_ICON_LABELS[iconKind]}
+            title={actionBlockIconLabel(iconKind)}
           >
             <ActivityIcon size={16} strokeWidth={1.8} aria-hidden="true" />
           </span>
@@ -241,7 +248,12 @@ export function ActionBlock({
               {durationLabel ? (
                 <span
                   className="action-block-meta"
-                  title={`Duration: ${durationLabel}; ${stepCount} activities, ${toolCallCount} tool calls, ${formatTokenCount(outputTokens)} output tokens`}
+                  title={tr("zl12.actionblock.metaTitle", "Duration: {duration}; {steps} activities, {tools} tool calls, {tokens} output tokens", {
+                    duration: durationLabel,
+                    steps: stepCount,
+                    tools: toolCallCount,
+                    tokens: formatTokenCount(outputTokens),
+                  })}
                 >
                   {durationLabel}
                 </span>

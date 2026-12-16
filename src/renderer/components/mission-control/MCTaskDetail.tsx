@@ -237,9 +237,10 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
   const terminal = isTaskTerminal(task);
   const result = missionTaskStatus(task);
   const nextMissionColumn = getTaskNextMissionColumn(task);
-  const nextMissionLabel =
-    BOARD_COLUMNS.find((column) => column.id === nextMissionColumn)?.label ||
-    t("mc.taskdetail.done", "Done");
+  const nextMissionColumnMeta = BOARD_COLUMNS.find((column) => column.id === nextMissionColumn);
+  const nextMissionLabel = nextMissionColumnMeta
+    ? t(nextMissionColumnMeta.i18nKey, nextMissionColumnMeta.label)
+    : t("mc.taskdetail.done", "Done");
   const ownerStatus = assignedAgent ? getAgentStatus(assignedAgent.id) : "offline";
 
   return (
@@ -335,7 +336,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
         </div>
         <div className="mc-v2-task-summary-item">
           <span>{t("mc.taskdetail.sumPriority", "Priority")}</span>
-          <strong>{priority.label}</strong>
+          <strong>{t(priority.i18nKey, priority.label)}</strong>
         </div>
         <div className="mc-v2-task-summary-item">
           <span>{t("mc.taskdetail.sumDue", "Due")}</span>
@@ -390,7 +391,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           >
             {BOARD_COLUMNS.map((column) => (
               <option key={column.id} value={column.id}>
-                {column.label}
+                {t(column.i18nKey, column.label)}
               </option>
             ))}
           </select>
@@ -403,7 +404,7 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           >
             {TASK_PRIORITY_OPTIONS.map((option) => (
               <option key={option.value} value={String(option.value)}>
-                {option.label}
+                {t(option.i18nKey, option.label)}
               </option>
             ))}
           </select>

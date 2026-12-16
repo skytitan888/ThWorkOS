@@ -10,6 +10,7 @@ import type {
   MemoryRepoDreamSummary,
   MemoryRepoDreamsReport,
 } from "../../../shared/memory-repo-types";
+import { tr } from "../../i18n";
 import { formatRelative } from "./memory-knowledge-model";
 
 /** The preload methods of the dream review surface (injected in tests). */
@@ -30,13 +31,27 @@ export const MEMORY_REPO_DREAM_METHODS = [
 ] as const;
 
 const SKIP_REASONS: Record<string, string> = {
-  budget: "skipped, today's token budget is used up",
-  unavailable: "the memory folder is not available",
-  no_git: "git was not found",
-  disabled: "dreaming is off",
-  not_due: "not due yet",
-  nothing_new: "nothing new since the last dream",
-  busy: "another dream is running",
+  get budget() {
+    return tr("zl13.dream.skipBudget", "skipped, today's token budget is used up");
+  },
+  get unavailable() {
+    return tr("zl13.dream.skipUnavailable", "the memory folder is not available");
+  },
+  get no_git() {
+    return tr("zl13.dream.skipNoGit", "git was not found");
+  },
+  get disabled() {
+    return tr("zl13.dream.skipDisabled", "dreaming is off");
+  },
+  get not_due() {
+    return tr("zl13.dream.skipNotDue", "not due yet");
+  },
+  get nothing_new() {
+    return tr("zl13.dream.skipNothingNew", "nothing new since the last dream");
+  },
+  get busy() {
+    return tr("zl13.dream.skipBusy", "another dream is running");
+  },
   failed: "failed",
 };
 
@@ -44,7 +59,6 @@ export function dreamSkipReason(reason: string | undefined): string {
   return (reason && SKIP_REASONS[reason]) || reason || "skipped";
 }
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /** The hint of the Dreaming row: how often it runs, what it may cost and today's use. */
 export function dreamScheduleHint(
@@ -52,38 +66,58 @@ export function dreamScheduleHint(
   report: MemoryRepoDreamsReport | null,
 ): string {
   const used = report
-    ? `, ${report.tokensUsedToday.toLocaleString("en-US")} used in the last 24 hours`
+    ? tr("zl13.dream.scheduleUsed", ", {count} used in the last 24 hours", {
+        count: report.tokensUsedToday.toLocaleString("en-US"),
+      })
     : "";
-  return `About once a day with your model provider: up to ${dailyBudget.toLocaleString("en-US")} tokens/day${used}.`;
+  return tr("zl13.dream.scheduleHint", "About once a day with your model provider: up to {budget} tokens/day{used}.", {
+    budget: dailyBudget.toLocaleString("en-US"),
+    used,
+  });
 }
 
 /** The second line of the Dreaming row: it depends on Background upkeep (Advanced). */
 export function dreamUpkeepHint(backgroundUpkeepOn: boolean): string {
   return backgroundUpkeepOn
-    ? "Scheduled dreams and commitment closing pause while Background upkeep (Advanced) is off."
-    : "Paused: Background upkeep (Advanced) is off, so scheduled dreams and commitment closing don't run.";
+    ? tr(
+        "zl13.dream.upkeepPausedWhileOff",
+        "Scheduled dreams and commitment closing pause while Background upkeep (Advanced) is off.",
+      )
+    : tr(
+        "zl13.dream.upkeepPaused",
+        "Paused: Background upkeep (Advanced) is off, so scheduled dreams and commitment closing don't run.",
+      );
 }
 
 /** What one dream did, after its time: applied and waiting counts, or why it did nothing. */
 export function dreamOutcomeText(dream: MemoryRepoDreamSummary): string {
-  if (dream.status === "failed") return `failed: ${dream.error || "unknown error"}`;
+  if (dream.status === "failed")
+    return tr("zl13.dream.failedWith", "failed: {error}", {
+      error: dream.error || tr("zl13.dream.unknownError", "unknown error"),
+    });
   if (dream.status === "skipped") return dreamSkipReason(dream.skipReason);
-  const parts = [`${dream.autoCount} applied`];
-  if (dream.reviewStatus === "pending") parts.push(`${dream.reviewCount} waiting for review`);
+  const parts = [tr("zl13.dream.appliedCount", "{count} applied", { count: dream.autoCount })];
+  if (dream.reviewStatus === "pending")
+    parts.push(tr("zl13.dream.waitingReview", "{count} waiting for review", { count: dream.reviewCount }));
   else if (dream.reviewCount > 0 && dream.reviewStatus) {
     parts.push(
-      `${dream.reviewCount} ${dream.reviewStatus === "stale" ? "out of date" : dream.reviewStatus}`,
+      dream.reviewStatus === "stale"
+        ? tr("zl13.dream.outOfDate", "{count} out of date", { count: dream.reviewCount })
+        : dream.reviewStatus,
     );
   }
-  if (dream.undone) parts.push("undone");
+  if (dream.undone) parts.push(tr("zl13.dream.undone", "undone"));
   return parts.join(", ");
 }
 
 /** "Last dream 2h ago: 3 applied, 2 waiting for review", or that none ran yet. */
 export function dreamLastLine(report: MemoryRepoDreamsReport | null): string {
   const last = report?.dreams[0];
-  if (!last) return "No dream yet.";
-  return `Last dream ${formatRelative(last.startedAt)}: ${dreamOutcomeText(last)}.`;
+  if (!last) return tr("zl13.dream.noDreamYet", "No dream yet.");
+  return tr("zl13.dream.lastLine", "Last dream {when}: {outcome}.", {
+    when: formatRelative(last.startedAt),
+    outcome: dreamOutcomeText(last),
+  });
 }
 
 /** The message after "Dream now". */
@@ -95,17 +129,34 @@ export function dreamNowMessage(result: MemoryRepoDreamNowResult): {
     const dream = result.dream;
     const text =
       dream.autoCount === 0 && dream.reviewCount === 0
-        ? "Dream finished: nothing to change."
-        : `Dream finished: ${plural(dream.autoCount, "change", "changes")} applied, ${dream.reviewCount} waiting for review in the Review tab.`;
+        ? tr("zl13.dream.nowNothing", "Dream finished: nothing to change.")
+        : dream.autoCount === 1
+          ? tr(
+              "zl13.dream.nowOne",
+              "Dream finished: 1 change applied, {review} waiting for review in the Review tab.",
+              { review: dream.reviewCount },
+            )
+          : tr(
+              "zl13.dream.nowMany",
+              "Dream finished: {count} changes applied, {review} waiting for review in the Review tab.",
+              { count: dream.autoCount, review: dream.reviewCount },
+            );
     return { tone: "success", text };
   }
   if (result.reason === "failed") {
     return {
       tone: "error",
-      text: `Dream failed: ${result.error || result.dream?.error || "unknown error"}`,
+      text: tr("zl13.dream.nowFailed", "Dream failed: {error}", {
+        error: result.error || result.dream?.error || tr("zl13.dream.unknownError", "unknown error"),
+      }),
     };
   }
-  return { tone: "error", text: `No dream ran: ${dreamSkipReason(result.reason)}.` };
+  return {
+    tone: "error",
+    text: tr("zl13.dream.nowNotRan", "No dream ran: {reason}.", {
+      reason: dreamSkipReason(result.reason),
+    }),
+  };
 }
 
 /** The CSS modifier of one diff line. */

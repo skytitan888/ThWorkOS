@@ -10,6 +10,7 @@ import type {
   MailboxTriageCounts,
   MailboxTriageTab,
 } from "../../../shared/mailbox";
+import { tr } from "../../i18n";
 
 export type InboxCategory =
   | "all"
@@ -39,48 +40,65 @@ export const DEFAULT_INBOX_LIST_FILTERS: Readonly<InboxListFilters> = {
 export const INBOX_TRIAGE_TAB_OPTIONS: ReadonlyArray<{
   id: MailboxTriageTab;
   label: string;
+  i18nKey: string;
   description: string;
 }> = [
-  { id: "primary", label: "Primary", description: "Mail that still needs your attention" },
+  {
+    id: "primary",
+    label: "Primary",
+    i18nKey: "zl15.inbox.tabPrimary",
+    description: "Mail that still needs your attention",
+  },
   {
     id: "later",
     label: "Later",
+    i18nKey: "zl15.inbox.tabLater",
     description: "Snoozed mail; it comes back to Primary when the snooze ends",
   },
   {
     id: "archived",
     label: "Archived",
+    i18nKey: "zl15.inbox.tabArchived",
     description: "Mail you archived or marked done; a new reply brings it back",
   },
 ];
 
-export const INBOX_CATEGORY_OPTIONS: ReadonlyArray<{ id: InboxCategory; label: string }> = [
-  { id: "all", label: "All" },
-  { id: "priority", label: "Priority" },
-  { id: "calendar", label: "Calendar" },
-  { id: "follow_up", label: "Follow-up" },
-  { id: "promotions", label: "Promo" },
-  { id: "updates", label: "Updates" },
+export const INBOX_CATEGORY_OPTIONS: ReadonlyArray<{
+  id: InboxCategory;
+  label: string;
+  i18nKey: string;
+}> = [
+  { id: "all", label: "All", i18nKey: "zl15.inbox.categoryAll" },
+  { id: "priority", label: "Priority", i18nKey: "zl15.inbox.categoryPriority" },
+  { id: "calendar", label: "Calendar", i18nKey: "zl15.inbox.categoryCalendar" },
+  { id: "follow_up", label: "Follow-up", i18nKey: "zl15.inbox.categoryFollowUp" },
+  { id: "promotions", label: "Promo", i18nKey: "zl15.inbox.categoryPromo" },
+  { id: "updates", label: "Updates", i18nKey: "zl15.inbox.categoryUpdates" },
 ];
 
 export const INBOX_FOCUS_OPTIONS: ReadonlyArray<{
   id: Exclude<InboxFocus, null>;
   label: string;
+  i18nKey: string;
 }> = [
-  { id: "needsReply", label: "Needs reply" },
-  { id: "queue", label: "Suggested actions" },
-  { id: "commitments", label: "Open commitments" },
+  { id: "needsReply", label: "Needs reply", i18nKey: "zl15.inbox.focusNeedsReply" },
+  { id: "queue", label: "Suggested actions", i18nKey: "zl15.inbox.focusSuggestedActions" },
+  { id: "commitments", label: "Open commitments", i18nKey: "zl15.inbox.focusOpenCommitments" },
 ];
 
-export const INBOX_DOMAIN_OPTIONS: ReadonlyArray<{ id: InboxDomain; label: string }> = [
-  { id: "all", label: "Any" },
-  { id: "travel", label: "Travel" },
-  { id: "packages", label: "Packages" },
-  { id: "receipts", label: "Receipts" },
-  { id: "bills", label: "Bills" },
-  { id: "newsletters", label: "Newsletters" },
-  { id: "shopping", label: "Shopping" },
-  { id: "work", label: "Work" },
+export const INBOX_DOMAIN_OPTIONS: ReadonlyArray<{
+  id: InboxDomain;
+  label: string;
+  i18nKey: string;
+}> = [
+  { id: "all", label: "Any", i18nKey: "zl15.inbox.domainAny" },
+  { id: "travel", label: "Travel", i18nKey: "zl15.inbox.domainTravel" },
+  { id: "packages", label: "Packages", i18nKey: "zl15.inbox.domainPackages" },
+  { id: "receipts", label: "Receipts", i18nKey: "zl15.inbox.domainReceipts" },
+  { id: "bills", label: "Bills", i18nKey: "zl15.inbox.domainBills" },
+  { id: "newsletters", label: "Newsletters", i18nKey: "zl15.inbox.domainNewsletters" },
+  { id: "shopping", label: "Shopping", i18nKey: "zl15.inbox.domainShopping" },
+  { id: "work", label: "Work", i18nKey: "zl15.inbox.domainWork" },
 ];
 
 /** Triage tabs belong to received mail: Sent has no triage state and All mail shows it all. */
@@ -122,20 +140,16 @@ export function buildThreadListInput(
 export function activeFilterLabels(filters: InboxListFilters): string[] {
   const labels: string[] = [];
   if (filters.category !== "all") {
-    labels.push(
-      INBOX_CATEGORY_OPTIONS.find((option) => option.id === filters.category)?.label ||
-        filters.category,
-    );
+    const option = INBOX_CATEGORY_OPTIONS.find((entry) => entry.id === filters.category);
+    labels.push(option ? tr(option.i18nKey, option.label) : filters.category);
   }
   if (filters.focus) {
-    labels.push(
-      INBOX_FOCUS_OPTIONS.find((option) => option.id === filters.focus)?.label || filters.focus,
-    );
+    const option = INBOX_FOCUS_OPTIONS.find((entry) => entry.id === filters.focus);
+    labels.push(option ? tr(option.i18nKey, option.label) : filters.focus);
   }
   if (filters.domain !== "all") {
-    labels.push(
-      INBOX_DOMAIN_OPTIONS.find((option) => option.id === filters.domain)?.label || filters.domain,
-    );
+    const option = INBOX_DOMAIN_OPTIONS.find((entry) => entry.id === filters.domain);
+    labels.push(option ? tr(option.i18nKey, option.label) : filters.domain);
   }
   return labels;
 }
@@ -146,7 +160,9 @@ export function activeFilterCount(filters: InboxListFilters): number {
 
 export function filterButtonTitle(filters: InboxListFilters): string {
   const labels = activeFilterLabels(filters);
-  return labels.length ? `Filter: ${labels.join(", ")}` : "Filter, sort and layout";
+  return labels.length
+    ? tr("zl15.inbox.filterTitle", "Filter: {labels}", { labels: labels.join(", ") })
+    : tr("zl15.inbox.filterButtonTitle", "Filter, sort and layout");
 }
 
 /** Tab counts are capped for display so the tab row keeps its width. */
@@ -202,15 +218,24 @@ export function emptyTriageMessage(tab: MailboxTriageTab): { title: string; text
   switch (tab) {
     case "later":
       return {
-        title: "Nothing snoozed",
-        text: "Snooze a message to put it off until tomorrow morning.",
+        title: tr("zl15.inbox.nothingSnoozed", "Nothing snoozed"),
+        text: tr(
+          "zl15.inbox.nothingSnoozedText",
+          "Snooze a message to put it off until tomorrow morning.",
+        ),
       };
     case "archived":
       return {
-        title: "Nothing archived",
-        text: "Messages you archive or mark done show up here.",
+        title: tr("zl15.inbox.nothingArchived", "Nothing archived"),
+        text: tr(
+          "zl15.inbox.nothingArchivedText",
+          "Messages you archive or mark done show up here.",
+        ),
       };
     default:
-      return { title: "You're all caught up", text: "No threads yet. Sync to pull in new mail." };
+      return {
+        title: tr("zl15.inbox.allCaughtUp", "You're all caught up"),
+        text: tr("zl15.inbox.allCaughtUpText", "No threads yet. Sync to pull in new mail."),
+      };
   }
 }

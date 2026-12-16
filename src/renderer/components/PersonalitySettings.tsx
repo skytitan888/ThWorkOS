@@ -230,19 +230,19 @@ export function PersonalitySettings({
       {toast && <div className="personality-toast">{toast}</div>}
 
       <div className="settings-tip">
-        <h4>Chat Commands</h4>
+        <h4>{t("zl16.personality.chatCommands", "Chat Commands")}</h4>
         <ul className="command-examples">
           <li>
-            <code>be more friendly</code> — Switch personality
+            <code>be more friendly</code> — {t("zl16.personality.switchPersonality", "Switch personality")}
           </li>
           <li>
-            <code>call yourself Jarvis</code> — Change name
+            <code>call yourself Jarvis</code> — {t("zl16.personality.changeName", "Change name")}
           </li>
           <li>
-            <code>my name is Alex</code> — Set your name
+            <code>my name is Alex</code> — {t("zl16.personality.setYourName", "Set your name")}
           </li>
           <li>
-            <code>be like a pirate</code> — Apply persona
+            <code>be like a pirate</code> — {t("zl16.personality.applyPersona", "Apply persona")}
           </li>
         </ul>
       </div>

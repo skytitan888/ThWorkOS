@@ -11,6 +11,7 @@ import type {
   MemoryRepoHubFile,
   MemoryRepoKeepTarget,
 } from "../../../shared/memory-repo-types";
+import { tr } from "../../i18n";
 
 export type MemoryFolderApi = {
   getMemoryRepoEntries: (data: { workspaceId: string }) => Promise<MemoryRepoEntriesReport>;
@@ -59,17 +60,17 @@ export const EMPTY_FOLDER_REPORT: MemoryRepoEntriesReport = {
 export function folderFileHint(file: Pick<MemoryRepoHubFile, "role">): string {
   switch (file.role) {
     case "entry":
-      return "Pinned: in every prompt";
+      return tr("zl13.folder.hintEntry", "Pinned: in every prompt");
     case "me":
-      return "About you";
+      return tr("zl13.folder.hintMe", "About you");
     case "lessons":
-      return "Lessons";
+      return tr("zl13.folder.hintLessons", "Lessons");
     case "workspace":
-      return "This workspace";
+      return tr("zl13.knowledge.scopeThisWorkspace", "This workspace");
     case "inbox":
-      return "Unreviewed: not used until you keep it";
+      return tr("zl13.folder.hintInbox", "Unreviewed: not used until you keep it");
     case "bot":
-      return "This bot's own memory: used in its conversations only";
+      return tr("zl13.folder.hintBot", "This bot's own memory: used in its conversations only");
     default:
       return "Topic";
   }
@@ -168,15 +169,19 @@ export function editFolderEntry(
   text: string,
 ): Promise<FolderFlowResult> {
   const trimmed = text.trim();
-  if (!trimmed) return Promise.resolve({ report, error: "A memory cannot be empty." });
+  if (!trimmed)
+    return Promise.resolve({
+      report,
+      error: tr("zl13.mem.emptyError", "A memory cannot be empty."),
+    });
   return runAndReload(
     api,
     workspaceId,
     report,
     () =>
       api.updateMemoryRepoEntry({ workspaceId, ref: entry.ref, hash: entry.hash, text: trimmed }),
-    "Memory updated.",
-    "Failed to update the memory.",
+    tr("zl13.mem.updated", "Memory updated."),
+    tr("zl13.mem.updateFailed", "Failed to update the memory."),
   );
 }
 
@@ -187,7 +192,7 @@ export function deleteFolderEntry(
   entry: MemoryRepoHubEntry,
   confirm: (message: string) => boolean,
 ): Promise<FolderFlowResult> {
-  if (!confirm("Forget this memory? CoWork stops using it right away.")) {
+  if (!confirm(tr("zl13.folder.forgetConfirm", "Forget this memory? CoWork stops using it right away."))) {
     return Promise.resolve({ report, cancelled: true });
   }
   return runAndReload(
@@ -195,8 +200,8 @@ export function deleteFolderEntry(
     workspaceId,
     report,
     () => api.removeMemoryRepoEntry({ workspaceId, ref: entry.ref, hash: entry.hash }),
-    "Memory forgotten.",
-    "Failed to forget the memory.",
+    tr("zl13.mem.forgotten", "Memory forgotten."),
+    tr("zl13.mem.forgetFailed", "Failed to forget the memory."),
   );
 }
 
@@ -212,15 +217,21 @@ export function pinFolderEntry(
     workspaceId,
     report,
     () => api.pinMemoryRepoEntry({ workspaceId, ref: entry.ref, hash: entry.hash }),
-    "Memory pinned: CoWork keeps it in every prompt.",
-    "Failed to pin the memory.",
+    tr("zl13.folder.pinNotice", "Memory pinned: CoWork keeps it in every prompt."),
+    tr("zl13.folder.pinFailed", "Failed to pin the memory."),
   );
 }
 
 const KEEP_NOTICES: Record<MemoryRepoKeepTarget, string> = {
-  me: "Kept in About you.",
-  lessons: "Kept in Lessons.",
-  workspace: "Kept for this workspace.",
+  get me() {
+    return tr("zl13.folder.keptMe", "Kept in About you.");
+  },
+  get lessons() {
+    return tr("zl13.folder.keptLessons", "Kept in Lessons.");
+  },
+  get workspace() {
+    return tr("zl13.folder.keptWorkspace", "Kept for this workspace.");
+  },
 };
 
 /** Keep = move an inbox entry to me.md, lessons.md or the workspace's file, as yours. */
@@ -232,13 +243,13 @@ export function keepFolderEntry(
   target: MemoryRepoKeepTarget,
 ): Promise<FolderFlowResult> {
   const keep = api.keepMemoryRepoEntry;
-  if (!keep) return Promise.resolve({ report, error: "Keeping is not available here." });
+  if (!keep) return Promise.resolve({ report, error: tr("zl13.folder.keepUnavailable", "Keeping is not available here.") });
   return runAndReload(
     api,
     workspaceId,
     report,
     () => keep({ workspaceId, ref: entry.ref, hash: entry.hash, target }),
     KEEP_NOTICES[target],
-    "Failed to keep the memory.",
+    tr("zl13.folder.keepFailed", "Failed to keep the memory."),
   );
 }

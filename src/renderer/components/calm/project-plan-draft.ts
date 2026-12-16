@@ -5,6 +5,7 @@ import {
   type WorkspaceProjectPlanTask,
   type WorkspaceProjectSavePlanRequest,
 } from "../../../shared/workspace-project";
+import { tr } from "../../i18n";
 
 /**
  * The plan as the person edits it on the project screen. Task keys are internal: a new task
@@ -120,19 +121,23 @@ export function isPlanDraftChanged(draft: PlanDraft, plan?: WorkspaceProjectPlan
 
 /** The first thing the person must fix before the plan can be saved, in plain words. */
 export function planDraftProblem(draft: PlanDraft): string | null {
-  if (!draft.goal.trim()) return "Say what the project should achieve.";
-  if (draft.tasks.length === 0) return "Add at least one task.";
+  if (!draft.goal.trim()) return tr("zl14.planDraft.goalRequired", "Say what the project should achieve.");
+  if (draft.tasks.length === 0) return tr("zl14.planDraft.addTask", "Add at least one task.");
   for (const [index, task] of draft.tasks.entries()) {
-    const name = task.title.trim() ? `"${task.title.trim()}"` : `Task ${index + 1}`;
-    if (!task.title.trim()) return `Give task ${index + 1} a name.`;
-    if (!task.output.trim()) return `Say what ${name} delivers.`;
-    if (!task.check.trim()) return `Say when ${name} is done.`;
-    if (!task.instructions.trim()) return `Add instructions for ${name}.`;
+    const name = task.title.trim()
+      ? `"${task.title.trim()}"`
+      : tr("zl14.planDraft.taskFallback", "Task {index}", { index: index + 1 });
+    if (!task.title.trim())
+      return tr("zl14.planDraft.nameTask", "Give task {index} a name.", { index: index + 1 });
+    if (!task.output.trim()) return tr("zl14.planDraft.sayOutput", "Say what {name} delivers.", { name });
+    if (!task.check.trim()) return tr("zl14.planDraft.sayCheck", "Say when {name} is done.", { name });
+    if (!task.instructions.trim())
+      return tr("zl14.planDraft.addInstructions", "Add instructions for {name}.", { name });
   }
   try {
     normalizeProjectPlanTasks(draft.tasks);
   } catch (error) {
-    return error instanceof Error ? error.message : "This plan cannot be saved.";
+    return error instanceof Error ? error.message : tr("zl14.planDraft.cannotSave", "This plan cannot be saved.");
   }
   return null;
 }

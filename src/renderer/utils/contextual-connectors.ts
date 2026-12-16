@@ -1,5 +1,6 @@
 import type { IntegrationMentionOption } from "../../shared/types";
 import type { AddToolsSelection } from "../components/AddToolsPanel";
+import { tr } from "../i18n";
 
 export interface ContextualConnector {
   id: string;
@@ -102,7 +103,10 @@ async function loadConnectorReadiness(connector: ContextualConnector): Promise<C
         error:
           status.error ||
           (status.missingScopes?.length
-            ? "Reconnect with the permissions this task needs."
+            ? tr(
+                "zl14.connectors.reconnectWithPermissions",
+                "Reconnect with the permissions this task needs.",
+              )
             : undefined),
       };
     }
@@ -122,7 +126,10 @@ async function loadConnectorReadiness(connector: ContextualConnector): Promise<C
   } catch (error) {
     return {
       connected: false,
-      error: error instanceof Error ? error.message : "Could not check connection. Try again.",
+      error:
+        error instanceof Error
+          ? error.message
+          : tr("zl14.connectors.couldNotCheckConnection", "Could not check connection. Try again."),
     };
   }
 }
@@ -139,7 +146,10 @@ export async function readConnectorReadiness(
           () =>
             resolve({
               connected: false,
-              error: "Connection check timed out. Open setup or try again.",
+              error: tr(
+                "zl14.connectors.connectionCheckTimedOut",
+                "Connection check timed out. Open setup or try again.",
+              ),
             }),
           6000,
         );

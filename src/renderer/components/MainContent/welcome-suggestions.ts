@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import type {
   Workspace,
   ProactiveSuggestion,
@@ -68,13 +69,14 @@ export function truncateSuggestionText(
 }
 
 export function getWorkspaceStatusFolderLabel(workspace?: Workspace | null): string {
-  if (workspace?.isTemp || isTempWorkspaceId(workspace?.id)) return "Work in a folder";
+  if (workspace?.isTemp || isTempWorkspaceId(workspace?.id))
+    return tr("zl11.welcome.workInFolder", "Work in a folder");
   const workspacePath = workspace?.path?.trim();
   if (workspacePath) {
     const folderName = workspacePath.split(/[/\\]/).filter(Boolean).pop();
     return folderName || workspacePath;
   }
-  return workspace?.name?.trim() || "No folder selected";
+  return workspace?.name?.trim() || tr("zl11.welcome.noFolderSelected", "No folder selected");
 }
 
 export function asRecord(value: unknown): Record<string, unknown> | null {
@@ -192,10 +194,10 @@ export function buildSuggestionAction(args: {
 }
 
 export function labelForWelcomeAction(action: WelcomeTaskSuggestionAction): string {
-  if (action.type === "task") return "Needs response";
-  if (action.type === "settings") return "Setting";
-  if (action.type === "url") return "Link";
-  return "Ask CoWork";
+  if (action.type === "task") return tr("zl11.welcome.needsResponse", "Needs response");
+  if (action.type === "settings") return tr("zl11.welcome.settingLabel", "Setting");
+  if (action.type === "url") return tr("zl11.welcome.linkLabel", "Link");
+  return tr("zl11.welcome.askCoWork", "Ask CoWork");
 }
 
 export function iconForWelcomeAction(suggestion: WelcomeTaskSuggestion): LucideIcon {
@@ -235,18 +237,22 @@ export function modulesForProactiveSuggestion(
 }
 
 export function whyNowForProactiveSuggestion(suggestion: ProactiveSuggestion): string {
-  if (suggestion.urgency === "high") return "A current signal looks urgent enough to review now.";
+  if (suggestion.urgency === "high")
+    return tr("zl11.welcome.urgentSignalNow", "A current signal looks urgent enough to review now.");
   if (suggestion.suggestionClass === "open_loop")
-    return "Memory found an open loop that may need closure.";
+    return tr("zl11.welcome.openLoopClosure", "Memory found an open loop that may need closure.");
   if (suggestion.suggestionClass === "memory")
-    return "This is based on remembered goals or preferences.";
+    return tr("zl11.welcome.rememberedGoals", "This is based on remembered goals or preferences.");
   if (suggestion.suggestionClass === "urgent")
-    return "Recent activity suggests this should not wait.";
+    return tr("zl11.welcome.shouldNotWait", "Recent activity suggests this should not wait.");
   if (suggestion.sourceSignals?.length) {
-    return `Triggered by ${suggestion.sourceSignals.length} recent signal(s).`;
+    return tr("zl11.welcome.triggeredBySignals", "Triggered by {count} recent signal(s).", {
+      count: suggestion.sourceSignals.length,
+    });
   }
   return truncateSuggestionText(
-    suggestion.description || "Recent context suggests this may be useful.",
+    suggestion.description ||
+      tr("zl11.welcome.recentContextUseful", "Recent context suggests this may be useful."),
     120,
   );
 }
@@ -310,8 +316,8 @@ export function buildCompanionNotificationWelcomeSuggestion(
     title: truncateSuggestionText(title || message),
     description: truncateSuggestionText(message, 120),
     whyNow: isNudge
-      ? "Workflow Intelligence sent this as a timely nudge."
-      : "A recent companion signal is waiting in the automation inbox.",
+      ? tr("zl11.welcome.workflowNudge", "Workflow Intelligence sent this as a timely nudge.")
+      : tr("zl11.welcome.companionSignalWaiting", "A recent companion signal is waiting in the automation inbox."),
     action: buildSuggestionAction({ title, description: message, prompt }),
     confidence: matchingSuggestion?.confidence ?? (isNudge ? 0.82 : 0.68),
     evidence: message ? [message] : undefined,
@@ -340,16 +346,18 @@ export function buildMemoryCommitmentSuggestion(
   if (!text) return null;
   const dueAt = getRecordNumber(record, ["dueAt", "due_at", "dueDate"]);
   const dueText = dueAt
-    ? ` Due ${new Date(dueAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}.`
+    ? tr("zl11.welcome.dueOn", " Due {date}.", {
+        date: new Date(dueAt).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+      })
     : "";
   return {
     id: `memory:commitment:${getRecordString(record, ["id"]) || index}`,
     title: truncateSuggestionText(text),
-    description: dueText.trim() || "Open commitment",
-    whyNow: dueText.trim() || "Memory has this as an open commitment.",
+    description: dueText.trim() || tr("zl11.welcome.openCommitment", "Open commitment"),
+    whyNow: dueText.trim() || tr("zl11.welcome.openCommitmentWhy", "Memory has this as an open commitment."),
     action: buildSuggestionAction({
       title: text,
-      description: dueText.trim() || "Open commitment",
+      description: dueText.trim() || tr("zl11.welcome.openCommitment", "Open commitment"),
       prompt: `Help me make progress on this commitment: ${text}.${dueText} Start by identifying the next concrete action and any message or artifact I should prepare.`,
     }),
     source: "memory",
@@ -393,9 +401,13 @@ export function buildProfileWelcomeSuggestion(
   if (evidence.length < 2) return null;
   return {
     id: "memory:profile-focus",
-    title: "Use memory to choose the next priority",
+    title: tr("zl11.welcome.memoryNextPriority", "Use memory to choose the next priority"),
     description: truncateSuggestionText(evidence[0], 120),
-    whyNow: `${evidence.length} remembered signals can narrow what to do next.`,
+    whyNow: tr(
+      "zl11.welcome.rememberedSignalsNarrow",
+      "{count} remembered signals can narrow what to do next.",
+      { count: evidence.length },
+    ),
     action: {
       type: "prompt",
       prompt: buildEvidencePrompt({
@@ -424,9 +436,9 @@ export function buildRecentMemorySuggestion(
   const evidence = [`Recent work: ${text}`];
   return {
     id: `memory:recent:${getRecordString(record, ["id"]) || index}`,
-    title: "Pick up a recent thread",
+    title: tr("zl11.welcome.pickUpRecentThread", "Pick up a recent thread"),
     description: truncateSuggestionText(text, 120),
-    whyNow: "Recent work left context that may be worth continuing.",
+    whyNow: tr("zl11.welcome.recentThreadWorthContinuing", "Recent work left context that may be worth continuing."),
     action: {
       type: "prompt",
       prompt: buildEvidencePrompt({
@@ -451,12 +463,19 @@ export function buildInputRequestWelcomeSuggestion(
   if (request.status !== "pending") return null;
   const firstQuestion = request.questions[0];
   const questionText = normalizeSuggestionText(firstQuestion?.question || firstQuestion?.header);
-  const title = questionText ? truncateSuggestionText(questionText, 96) : "Answer a waiting task";
+  const title = questionText
+    ? truncateSuggestionText(questionText, 96)
+    : tr("zl11.welcome.answerWaitingTask", "Answer a waiting task");
   return {
     id: `input-request:${request.id}`,
     title,
-    description: `${request.questions.length} question${request.questions.length === 1 ? "" : "s"} waiting`,
-    whyNow: "An automated task is paused until you respond.",
+    description:
+      request.questions.length === 1
+        ? tr("zl11.welcome.oneQuestionWaiting", "1 question waiting")
+        : tr("zl11.welcome.questionsWaiting", "{count} questions waiting", {
+            count: request.questions.length,
+          }),
+    whyNow: tr("zl11.welcome.pausedUntilResponse", "An automated task is paused until you respond."),
     action: { type: "task", taskId: request.taskId, focus: "input_request" },
     evidence: questionText ? [questionText] : undefined,
     source: "heartbeat",

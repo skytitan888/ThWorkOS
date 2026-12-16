@@ -410,7 +410,7 @@ export function UsageInsightsPanel({
       setReport({
         key: reportKey,
         status: "error",
-        message: err instanceof Error ? err.message : "Failed to load usage insights",
+        message: err instanceof Error ? err.message : t("zl16.usage.loadFailed", "Failed to load usage insights"),
       });
     }
   }, [workspaceId, periodDays, range, reportKey]);
@@ -437,7 +437,7 @@ export function UsageInsightsPanel({
     } catch (err: unknown) {
       if (overviewRequestSeqRef.current === requestId) {
         setOverviewError(
-          err instanceof Error ? err.message : "Failed to load 12-month token activity",
+          err instanceof Error ? err.message : t("zl16.usage.overviewLoadFailed", "Failed to load 12-month token activity"),
         );
         setOverviewData((current) => (current?.workspaceId === workspaceId ? current : null));
       }
@@ -554,7 +554,7 @@ export function UsageInsightsPanel({
     const packMap = new Map<string, PackSkillMap>();
     for (const s of data.topSkills) {
       const packInfo = skillToPack.get(s.skill);
-      const key = packInfo?.packName || "Other";
+      const key = packInfo?.packName || t("zl16.usage.otherPack", "Other");
       if (!packMap.has(key)) {
         packMap.set(key, {
           packName: key,
@@ -630,7 +630,9 @@ export function UsageInsightsPanel({
   }));
   const activeOverviewData = overviewData?.workspaceId === workspaceId ? overviewData.data : null;
   const overview = activeOverviewData ?? (periodDays >= OVERVIEW_PERIOD_DAYS ? data : null);
-  const overviewPeriodLabel = activeOverviewData ? "Last 12 months" : "Current period";
+  const overviewPeriodLabel = activeOverviewData
+    ? t("zl16.usage.last12Months", "Last 12 months")
+    : t("zl16.usage.currentPeriod", "Current period");
 
   return (
     <div className="settings-panel insights-panel">
@@ -647,7 +649,7 @@ export function UsageInsightsPanel({
       )}
       {overviewError && !activeOverviewData && (
         <div className="insights-overview-status">
-          <span>Could not load 12-month token activity.</span>
+          <span>{t("zl16.usage.overviewLoadFailedMsg", "Could not load 12-month token activity.")}</span>
           <button
             type="button"
             className="insights-overview-status-btn"
@@ -703,7 +705,7 @@ export function UsageInsightsPanel({
                     {showCustomPicker && (
                       <div className="insights-custom-picker">
                         <label className="insights-custom-picker-label">
-                          From
+                          {t("zl16.usage.from", "From")}
                           <input
                             type="date"
                             className="insights-custom-picker-input"
@@ -713,7 +715,7 @@ export function UsageInsightsPanel({
                           />
                         </label>
                         <label className="insights-custom-picker-label">
-                          To
+                          {t("zl16.usage.to", "To")}
                           <input
                             type="date"
                             className="insights-custom-picker-input"
@@ -729,10 +731,10 @@ export function UsageInsightsPanel({
                           disabled={invalidCustomRange}
                           onClick={() => setShowCustomPicker(false)}
                         >
-                          Apply
+                          {t("zl16.usage.apply", "Apply")}
                         </button>
                         {invalidCustomRange && (
-                          <p role="alert">Choose valid dates covering at most 365 days.</p>
+                          <p role="alert">{t("settingsx.insights.validDates", "Choose valid dates covering at most 365 days.")}</p>
                         )}
                       </div>
                     )}
@@ -807,7 +809,7 @@ export function UsageInsightsPanel({
             >
               {successRate}%
             </div>
-            <div className="insights-hero-label">Success Rate</div>
+            <div className="insights-hero-label">{t("zl16.usage.successRate", "Success Rate")}</div>
             <div className="insights-hero-rate-bar">
               <div
                 className="insights-hero-rate-fill"
@@ -1061,7 +1063,7 @@ export function UsageInsightsPanel({
                               {formatUsageCount(tool.calls)}
                             </span>
                             <span className="insights-model-calls">
-                              {tool.errors > 0 ? `${tool.errors} err` : "\u00A0"}
+                              {tool.errors > 0 ? t("zl16.usage.errSuffix", "{count} err", { count: tool.errors }) : "\u00A0"}
                             </span>
                           </div>
                         ))}
@@ -1074,7 +1076,9 @@ export function UsageInsightsPanel({
               {cm.costByModel.length > 0 && (
                 <>
                   <div className="insights-runtime-section-label">
-                    Top models by {hasModelCost ? "cost" : "calls"}
+                    {t("zl16.usage.topModelsBy", "Top models by {metric}", {
+                      metric: hasModelCost ? t("zl16.usage.byCost", "cost") : t("zl16.usage.byCalls", "calls"),
+                    })}
                   </div>
                   <div className="insights-model-list">
                     {cm.costByModel.slice(0, 4).map((m) => (

@@ -29,7 +29,7 @@ export function QueueSettings() {
     } catch (error) {
       console.error("Failed to load queue settings:", error);
       setSettings(null);
-      setLoadError(error instanceof Error ? error.message : "Queue settings could not be loaded.");
+      setLoadError(error instanceof Error ? error.message : t("zl16.queue.loadFailed", "Queue settings could not be loaded."));
     } finally {
       setLoading(false);
     }
@@ -42,19 +42,19 @@ export function QueueSettings() {
       setSaveError(null);
       setSaved(false);
       const result = await window.electronAPI.saveQueueSettings(settings);
-      if (!result?.success) throw new Error("The host did not confirm the queue settings save.");
+      if (!result?.success) throw new Error(t("zl16.queue.hostNotConfirmed", "The host did not confirm the queue settings save."));
       const confirmed = await window.electronAPI.getQueueSettings();
       if (
         confirmed.maxConcurrentTasks !== settings.maxConcurrentTasks ||
         confirmed.taskTimeoutMinutes !== settings.taskTimeoutMinutes
       ) {
-        throw new Error("The saved queue settings did not match the values you entered.");
+        throw new Error(t("zl16.queue.mismatch", "The saved queue settings did not match the values you entered."));
       }
       setSettings(confirmed);
       setSaved(true);
     } catch (error) {
       console.error("Failed to save queue settings:", error);
-      setSaveError(error instanceof Error ? error.message : "Queue settings could not be saved.");
+      setSaveError(error instanceof Error ? error.message : t("zl16.queue.saveFailed", "Queue settings could not be saved."));
     } finally {
       setSaving(false);
     }
@@ -73,7 +73,7 @@ export function QueueSettings() {
   if (!settings) {
     return (
       <QueueSettingsLoadFailure
-        message={loadError || "Queue settings could not be loaded."}
+        message={loadError || t("zl16.queue.loadFailed", "Queue settings could not be loaded.")}
         onRetry={() => void loadSettings()}
       />
     );
@@ -91,7 +91,7 @@ export function QueueSettings() {
         </p>
 
         <div className="settings-slider-group">
-          <label>Maximum concurrent tasks:</label>
+          <label>{t("zl16.queue.maxConcurrent", "Maximum concurrent tasks:")}</label>
           <div className="slider-with-value">
             <input
               type="range"
@@ -111,8 +111,7 @@ export function QueueSettings() {
         </div>
 
         <p className="settings-hint">
-          Default: 8. Tasks beyond this limit will be queued and start automatically when a slot
-          becomes available.
+          {t("zl16.queue.maxConcurrentHint", "Default: 8. Tasks beyond this limit will be queued and start automatically when a slot becomes available.")}
         </p>
       </div>
 
@@ -123,7 +122,7 @@ export function QueueSettings() {
         </p>
 
         <div className="settings-slider-group">
-          <label>Watchdog timeout:</label>
+          <label>{t("zl16.queue.watchdogTimeout", "Watchdog timeout:")}</label>
           <div className="slider-with-value">
             <input
               type="range"
@@ -145,14 +144,13 @@ export function QueueSettings() {
               }}
             />
             <span className="slider-value">
-              {timeoutHours} {timeoutHours === 1 ? "hour" : "hours"}
+              {timeoutHours} {timeoutHours === 1 ? t("zl16.queue.hour", "hour") : t("zl16.queue.hours", "hours")}
             </span>
           </div>
         </div>
 
         <p className="settings-hint">
-          Default: 24 hours. Long-running interactive tasks can continue across multiple follow-ups
-          without being cut off by the old 60-minute timeout.
+          {t("zl16.queue.watchdogHint", "Default: 24 hours. Long-running interactive tasks can continue across multiple follow-ups without being cut off by the old 60-minute timeout.")}
         </p>
       </div>
 
@@ -167,23 +165,24 @@ export function QueueSettings() {
 
         <ul className="settings-info-list">
           <li>
-            <strong>FIFO Order:</strong> Tasks are processed in the order they were created
-            (first-in, first-out).
+            <strong>{t("zl16.queue.fifoOrder", "FIFO Order:")}</strong>{" "}
+            {t("zl16.queue.fifoDesc", "Tasks are processed in the order they were created (first-in, first-out).")}
           </li>
           <li>
-            <strong>Auto-Start:</strong> Queued tasks automatically start when a running task
-            completes.
+            <strong>{t("zl16.queue.autoStart", "Auto-Start:")}</strong>{" "}
+            {t("zl16.queue.autoStartDesc", "Queued tasks automatically start when a running task completes.")}
           </li>
           <li>
-            <strong>Persistence:</strong> Queued tasks are saved and will resume after app restart.
+            <strong>{t("zl16.queue.persistence", "Persistence:")}</strong>{" "}
+            {t("zl16.queue.persistenceDesc", "Queued tasks are saved and will resume after app restart.")}
           </li>
           <li>
-            <strong>Cancel Anytime:</strong> You can cancel queued tasks from the queue panel before
-            they start.
+            <strong>{t("zl16.queue.cancelAnytime", "Cancel Anytime:")}</strong>{" "}
+            {t("zl16.queue.cancelAnytimeDesc", "You can cancel queued tasks from the queue panel before they start.")}
           </li>
           <li>
-            <strong>Stuck-Task Recovery:</strong> The session watchdog only exists to clean up runs
-            that hang for an unusually long time.
+            <strong>{t("zl16.queue.stuckRecovery", "Stuck-Task Recovery:")}</strong>{" "}
+            {t("zl16.queue.stuckRecoveryDesc", "The session watchdog only exists to clean up runs that hang for an unusually long time.")}
           </li>
         </ul>
       </div>
@@ -212,7 +211,7 @@ export function QueueSettingsLoadFailure({
   const { t } = useI18n();
   return (
     <div className="settings-section" role="alert">
-      <p className="settings-error">Could not load queue settings: {message}</p>
+      <p className="settings-error">{t("zl16.queue.couldNotLoad", "Could not load queue settings: {message}", { message })}</p>
       <button className="button-secondary" onClick={onRetry}>
         {t("settingsx.queue.retry", "Retry")}
       </button>

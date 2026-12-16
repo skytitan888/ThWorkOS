@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { ArrowClockwiseIcon, ArrowRightIcon } from "@phosphor-icons/react";
+import { useI18n } from "../../i18n";
 import { splitBill } from "./samples/split-bill";
 import { recordNight, type Report } from "./samples/door-log";
 
@@ -8,17 +9,18 @@ const money = (cents: number) => euros.format(cents / 100);
 
 export function Software() {
   const [amount, setAmount] = useState("128.05");
+  const { t } = useI18n();
   const [people, setPeople] = useState(3);
   const id = useId();
   const result = splitBill(amount, people);
   const error = result.error;
 
   return (
-    <section className="fw-bill" aria-label="Bill calculator">
-      <h4>Split the bill</h4>
+    <section className="fw-bill" aria-label={t("zl15.fw.billCalculator", "Bill calculator")}>
+      <h4>{t("zl15.fw.splitBill", "Split the bill")}</h4>
       <div className="fw-fields">
         <label>
-          Bill in euros
+          {t("zl15.fw.billInEuros", "Bill in euros")}
           <input
             type="text"
             inputMode="decimal"
@@ -30,7 +32,7 @@ export function Software() {
           />
         </label>
         <label>
-          People
+          {t("zl15.fw.people", "People")}
           <select value={people} onChange={(event) => setPeople(Number(event.target.value))}>
             {Array.from({ length: 12 }, (_, i) => (
               <option key={i}>{i + 1}</option>
@@ -48,21 +50,23 @@ export function Software() {
             <dl>
               {result.shares.map((share, seat) => (
                 <div key={seat}>
-                  <dt>Seat {seat + 1}</dt>
+                  <dt>{t("zl15.fw.seat", "Seat {n}", { n: seat + 1 })}</dt>
                   <dd>{money(share)}</dd>
                 </div>
               ))}
               <div>
-                <dt>Total</dt>
+                <dt>{t("zl15.fw.total", "Total")}</dt>
                 <dd>{money(result.shares.reduce((total, share) => total + share, 0))}</dd>
               </div>
             </dl>
             <p>
               {result.extra === 0
-                ? "An exact split."
+                ? t("zl15.fw.exactSplit", "An exact split.")
                 : result.extra === 1
-                  ? "The first seat takes the extra cent."
-                  : "The first " + result.extra + " seats each take one extra cent."}
+                  ? t("zl15.fw.firstSeatExtraCent", "The first seat takes the extra cent.")
+                  : t("zl15.fw.nSeatsExtraCent", "The first {n} seats each take one extra cent.", {
+                      n: result.extra,
+                    })}
             </p>
           </>
         )}
@@ -99,6 +103,7 @@ const explanations = {
 
 export function Automation() {
   const [step, setStep] = useState(0);
+  const { t } = useI18n();
   // Replaying the prefix uses the same pure transition as the downloaded code.
   const current = reports
     .slice(0, step + 1)
@@ -108,18 +113,21 @@ export function Automation() {
     } as ReturnType<typeof recordNight>);
   const next = reports[step + 1];
   return (
-    <section className="fw-log" aria-label="Door log dry run">
+    <section className="fw-log" aria-label={t("zl15.fw.doorLogDryRun", "Door log dry run")}>
       <p className="fw-kicker">
-        Local simulation · Step {step + 1} of {reports.length}
+        {t("zl15.fw.localSimulationStep", "Local simulation · Step {n} of {total}", {
+          n: step + 1,
+          total: reports.length,
+        })}
       </p>
-      <h4>Door log</h4>
+      <h4>{t("zl15.fw.doorLog", "Door log")}</h4>
       <table>
         <thead>
           <tr>
-            <th scope="col">Night</th>
-            <th scope="col">Set 1</th>
-            <th scope="col">Set 2</th>
-            <th scope="col">Status</th>
+            <th scope="col">{t("zl15.fw.night", "Night")}</th>
+            <th scope="col">{t("zl15.fw.set1", "Set 1")}</th>
+            <th scope="col">{t("zl15.fw.set2", "Set 2")}</th>
+            <th scope="col">{t("zl15.fw.status", "Status")}</th>
           </tr>
         </thead>
         <tbody>
@@ -128,7 +136,7 @@ export function Automation() {
               <th scope="row">{nightLabel.format(new Date(night))}</th>
               <td>{first ?? "—"}</td>
               <td>{second ?? "—"}</td>
-              <td>{first === null || second === null ? "Waiting" : "Filed"}</td>
+              <td>{first === null || second === null ? t("zl15.fw.waiting", "Waiting") : t("zl15.fw.filed", "Filed")}</td>
             </tr>
           ))}
         </tbody>
@@ -147,7 +155,7 @@ export function Automation() {
           ) : (
             <>
               <ArrowClockwiseIcon aria-hidden="true" size={16} />
-              Reset
+              {t("zl15.fw.reset", "Reset")}
             </>
           )}
         </button>

@@ -15,6 +15,7 @@
  * The engine is pure data + functions – no React, no side-effects.
  */
 
+import { tr } from "../i18n";
 // ─── Persona taxonomy ────────────────────────────────────────────────────────
 
 export type Persona =
@@ -43,10 +44,11 @@ export type Persona =
 
 interface TaggedPlaceholder {
   text: string;
+  key: string;
   personas: Persona[];
 }
 
-const POOL: TaggedPlaceholder[] = [
+const RAW_POOL: Array<Pick<TaggedPlaceholder, "text" | "personas">> = [
   // ── Universal (shown to everyone, especially cold-start) ──────────────
   {
     text: "Summarize this PDF, extract action items, and draft the follow-up",
@@ -348,6 +350,22 @@ const POOL: TaggedPlaceholder[] = [
   { text: "Rewrite this paragraph for a non-technical audience", personas: ["writing"] },
   { text: "Generate ten blog post titles for this topic", personas: ["writing", "marketing"] },
 ];
+
+/** Derive a stable i18n key from the English text (language-independent). */
+function derivePlaceholderKey(text: string): string {
+  const words = text.replace(/[^A-Za-z0-9 ]+/g, " ").trim().split(/\s+/);
+  const camel = words
+    .map((w, i) =>
+      i === 0
+        ? w.charAt(0).toLowerCase() + w.slice(1)
+        : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(),
+    )
+    .join("");
+  return `zl16.placeholder.${camel}`;
+}
+
+/** Keys are derived at module load; texts are resolved via tr() at call time. */
+const POOL: TaggedPlaceholder[] = RAW_POOL.map((p) => ({ ...p, key: derivePlaceholderKey(p.text) }));
 
 // ─── Persona detection ──────────────────────────────────────────────────────
 
@@ -905,7 +923,7 @@ export function buildPlaceholders(
 
   // ── Cold start: universal only ──
   if (!hasSignal) {
-    const universal = POOL.filter((p) => p.personas.includes("universal")).map((p) => p.text);
+    const universal = POOL.filter((p) => p.personas.includes("universal")).map((p) => tr(p.key, p.text));
     // Add plugin prompts
     const combined = [...universal, ...pluginPrompts];
     return shuffle(combined);
@@ -941,8 +959,8 @@ export function buildPlaceholders(
     const isUniversal = entry.personas.includes("universal");
     const isMatched = entry.personas.some((p) => topPersonas.has(p));
 
-    if (isMatched) matched.push(entry.text);
-    else if (isUniversal) universal.push(entry.text);
+    if (isMatched) matched.push(tr(entry.key, entry.text));
+    else if (isUniversal) universal.push(tr(entry.key, entry.text));
     // Non-matched persona-specific entries are excluded
   }
 
@@ -983,23 +1001,23 @@ export function buildDynamicPrompts(signals: UserSignals): string[] {
   // Goals → actionable prompts
   const goals = signals.profileFacts.filter((f) => f.category === "goal");
   for (const g of goals.slice(0, 3)) {
-    prompts.push(`Help me make progress on: ${g.value}`);
+    prompts.push(tr("zl16.placeholder.helpMakeProgress", "Help me make progress on: {goal}", { goal: g.value }));
   }
 
   // Work context → awareness prompts
   const work = signals.profileFacts.filter((f) => f.category === "work");
   for (const w of work.slice(0, 2)) {
-    prompts.push(`Anything new I should know about ${w.value}?`);
+    prompts.push(tr("zl16.placeholder.anythingNew", "Anything new I should know about {topic}?", { topic: w.value }));
   }
 
   // Open commitments → remind
   for (const c of signals.openCommitments.slice(0, 3)) {
-    prompts.push(`Follow up on: ${c}`);
+    prompts.push(tr("zl16.placeholder.followUpOn", "Follow up on: {item}", { item: c }));
   }
 
   // Recent tasks → continue
   for (const t of signals.recentTaskTitles.slice(0, 3)) {
-    prompts.push(`Continue from: ${t}`);
+    prompts.push(tr("zl16.placeholder.continueFrom", "Continue from: {task}", { task: t }));
   }
 
   return prompts;

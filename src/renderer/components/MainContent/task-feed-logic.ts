@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import { classifyRunOutcome } from "../../../shared/run-outcome";
 import { transformOutsideFencedCode } from "../../../shared/markdown-fences";
 import type { RefObject, MutableRefObject } from "react";
@@ -215,10 +216,14 @@ export function formatTurnWorkStats(stats: TurnWorkStats | undefined): string[] 
   if (!stats) return [];
   const parts: string[] = [];
   if (stats.actions > 0)
-    parts.push(`${stats.actions} ${stats.actions === 1 ? "action" : "actions"}`);
-  if (stats.failed > 0) parts.push(`${stats.failed} failed`);
-  if (stats.approved > 0) parts.push(`${stats.approved} approved`);
-  if (stats.declined > 0) parts.push(`${stats.declined} declined`);
+    parts.push(
+      stats.actions === 1
+        ? tr("zl11.feed.oneAction", "1 action")
+        : tr("zl11.feed.actions", "{count} actions", { count: stats.actions }),
+    );
+  if (stats.failed > 0) parts.push(tr("zl11.feed.failed", "{count} failed", { count: stats.failed }));
+  if (stats.approved > 0) parts.push(tr("zl11.feed.approved", "{count} approved", { count: stats.approved }));
+  if (stats.declined > 0) parts.push(tr("zl11.feed.declined", "{count} declined", { count: stats.declined }));
   return parts;
 }
 
@@ -312,13 +317,13 @@ export function shouldShowBootstrapProgressRow(args: {
 export function getBootstrapProgressTitle(task: Task | null | undefined): string {
   switch (task?.status) {
     case "planning":
-      return "Planning the approach";
+      return tr("zl11.feed.planningApproach", "Planning the approach");
     case "executing":
-      return "Thinking";
+      return tr("zl11.feed.thinking", "Thinking");
     case "interrupted":
-      return "Turn interrupted";
+      return tr("zl11.feed.turnInterrupted", "Turn interrupted");
     default:
-      return "Thinking";
+      return tr("zl11.feed.thinking", "Thinking");
   }
 }
 

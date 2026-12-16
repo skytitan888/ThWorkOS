@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Hand, LogIn, Play, X } from "lucide-react";
+import { tr } from "../../i18n";
 
 type DrivingState = {
   driving: { toolName: string; label: string; startedAt: number } | null;
@@ -42,10 +43,15 @@ export function AgentDrivingBanner({
     return (
       <div className="browser-workbench-driving is-paused" role="status">
         <Hand size={14} aria-hidden="true" />
-        <span>You have control. CoWork is paused in this browser.</span>
+        <span>
+          {tr(
+            "zl14.agentDriving.youHaveControl",
+            "You have control. CoWork is paused in this browser.",
+          )}
+        </span>
         <button type="button" className="is-primary" onClick={() => setPaused(false)}>
           <Play size={13} aria-hidden="true" />
-          Resume CoWork
+          {tr("zl14.agentDriving.resumeCoWork", "Resume CoWork")}
         </button>
       </div>
     );
@@ -55,12 +61,12 @@ export function AgentDrivingBanner({
     <div className="browser-workbench-driving" role="status">
       <span className="browser-workbench-driving-dot" aria-hidden="true" />
       <span>
-        CoWork is using this tab
+        {tr("zl14.agentDriving.coWorkIsUsingThisTab", "CoWork is using this tab")}
         <span className="browser-workbench-driving-label"> · {state.driving.label}</span>
       </span>
       <button type="button" onClick={() => setPaused(true)}>
         <Hand size={13} aria-hidden="true" />
-        Take over
+        {tr("zl14.agentDriving.takeOver", "Take over")}
       </button>
     </div>
   );
@@ -79,7 +85,7 @@ export function AgentDrivingShield({ taskId, sessionId }: { taskId: string; sess
     >
       {asking && (
         <div className="browser-workbench-driving-takeover">
-          <span>CoWork is controlling this tab.</span>
+          <span>{tr("zl14.agentDriving.coWorkIsControllingThisTab", "CoWork is controlling this tab.")}</span>
           <button
             type="button"
             className="is-primary"
@@ -91,14 +97,14 @@ export function AgentDrivingShield({ taskId, sessionId }: { taskId: string; sess
                 .catch(() => undefined);
             }}
           >
-            Take over
+            {tr("zl14.agentDriving.takeOver", "Take over")}
           </button>
           <button
             type="button"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => setAsking(false)}
           >
-            Keep watching
+            {tr("zl14.agentDriving.keepWatching", "Keep watching")}
           </button>
         </div>
       )}
@@ -130,7 +136,12 @@ export function NativeTakeoverBar({ taskId, sessionId }: { taskId: string; sessi
   return (
     <div className="browser-workbench-driving browser-workbench-driving-ask" role="alert">
       <Hand size={14} aria-hidden="true" />
-      <span>CoWork is controlling this tab. Take over to use the page yourself.</span>
+      <span>
+        {tr(
+          "zl14.agentDriving.takeoverPrompt",
+          "CoWork is controlling this tab. Take over to use the page yourself.",
+        )}
+      </span>
       <button
         type="button"
         className="is-primary"
@@ -141,10 +152,10 @@ export function NativeTakeoverBar({ taskId, sessionId }: { taskId: string; sessi
             .catch(() => undefined);
         }}
       >
-        Take over
+        {tr("zl14.agentDriving.takeOver", "Take over")}
       </button>
       <button type="button" onClick={() => setAsking(false)}>
-        Keep watching
+        {tr("zl14.agentDriving.keepWatching", "Keep watching")}
       </button>
     </div>
   );
@@ -169,12 +180,16 @@ export function SignInBanner({
     <div className="browser-workbench-driving is-sign-in" role="status">
       <LogIn size={14} aria-hidden="true" />
       <span>
-        Sign in to <strong>{host}</strong> in this tab. CoWork waits and continues when you're done.
+        {tr("zl14.agentDriving.signInTo", "Sign in to")} <strong>{host}</strong>{" "}
+        {tr(
+          "zl14.agentDriving.signInContinue",
+          "in this tab. CoWork waits and continues when you're done.",
+        )}
       </span>
       <button type="button" className="is-primary" onClick={onDone}>
-        Done
+        {tr("zl14.agentDriving.done", "Done")}
       </button>
-      <button type="button" aria-label="Dismiss" onClick={onDismiss}>
+      <button type="button" aria-label={tr("zl14.agentDriving.dismiss", "Dismiss")} onClick={onDismiss}>
         <X size={13} aria-hidden="true" />
       </button>
     </div>

@@ -1,5 +1,6 @@
 import type { ChannelData } from "../../shared/types";
 import { validateGatewayOwnerIds } from "../../shared/gateway-owner-ids";
+import { tr } from "../i18n";
 
 export type DecisionSettingsChannel = Pick<
   ChannelData,
@@ -9,13 +10,22 @@ export type DecisionSettingsChannel = Pick<
 /** Configuration only; runtime owner/transport/request checks remain authoritative. */
 export function channelDecisionEnableError(channel: DecisionSettingsChannel): string | undefined {
   if (channel.type !== "slack" && channel.type !== "teams")
-    return "Decision cards are available for Slack and Teams.";
+    return tr(
+      "zl14.channelDecision.slackAndTeamsOnly",
+      "Decision cards are available for Slack and Teams.",
+    );
   if (channel.configReadError)
-    return "Repair this channel's configuration before enabling decision cards.";
+    return tr(
+      "zl14.channelDecision.repairConfig",
+      "Repair this channel's configuration before enabling decision cards.",
+    );
   const owners = channel.config?.ownerUserIds;
   const result = Array.isArray(owners) ? validateGatewayOwnerIds(owners) : undefined;
   if (!result?.ok || result.ids.length === 0)
-    return "Save your own account ID under Your Account on This Channel first.";
+    return tr(
+      "zl14.channelDecision.saveAccountIdFirst",
+      "Save your own account ID under Your Account on This Channel first.",
+    );
   return undefined;
 }
 

@@ -3,6 +3,7 @@
  * rules behind its switches (tested directly).
  */
 import type { MemoryFeaturesSettings } from "../../../shared/types";
+import { tr } from "../../i18n";
 
 export type MemoryPrivacyMode = "normal" | "strict" | "disabled";
 
@@ -19,19 +20,46 @@ export interface WorkspaceMemorySettings {
 }
 
 /** The sections of the Settings tab, in order (Advanced is the collapsed last one). */
-export const MEMORY_SETTINGS_SECTIONS = [
-  { id: "workspace", title: "This workspace" },
-  { id: "memory-folder", title: "Memory folder" },
-  { id: "import", title: "Import" },
-  { id: "connections", title: "Connections" },
-  { id: "proactive", title: "Proactive" },
-] as const;
+export const MEMORY_SETTINGS_SECTIONS: ReadonlyArray<{ id: string; title: string }> = [
+  {
+    id: "workspace",
+    get title() {
+      return tr("zl13.knowledge.scopeThisWorkspace", "This workspace");
+    },
+  },
+  {
+    id: "memory-folder",
+    get title() {
+      return tr("zl13.settings.sectionMemoryFolder", "Memory folder");
+    },
+  },
+  {
+    id: "import",
+    get title() {
+      return tr("zl13.settings.sectionImport", "Import");
+    },
+  },
+  {
+    id: "connections",
+    get title() {
+      return tr("zl13.settings.sectionConnections", "Connections");
+    },
+  },
+  {
+    id: "proactive",
+    get title() {
+      return tr("zl13.settings.sectionProactive", "Proactive");
+    },
+  },
+];
 
 export type MemorySettingsScope = { kind: "workspace"; name: string } | { kind: "all" };
 
 /** The quiet caption next to a section heading. */
 export function scopeCaption(scope: MemorySettingsScope): string {
-  return scope.kind === "all" ? "all workspaces" : `this workspace: ${scope.name}`;
+  return scope.kind === "all"
+    ? tr("zl13.settings.scopeAll", "all workspaces")
+    : tr("zl13.settings.scopeThis", "this workspace: {name}", { name: scope.name });
 }
 
 /**
@@ -57,11 +85,11 @@ export function strictPrivacyPatch(strict: boolean): Partial<WorkspaceMemorySett
 }
 
 export const RETENTION_OPTIONS: ReadonlyArray<{ days: number; label: string }> = [
-  { days: 7, label: "7 days" },
-  { days: 30, label: "30 days" },
-  { days: 90, label: "90 days" },
-  { days: 180, label: "180 days" },
-  { days: 365, label: "1 year" },
+  { days: 7, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 7 }); } },
+  { days: 30, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 30 }); } },
+  { days: 90, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 90 }); } },
+  { days: 180, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 180 }); } },
+  { days: 365, get label() { return tr("zl13.settings.retentionYear", "1 year"); } },
 ];
 
 export const STORAGE_CAP_MIN_MB = 10;
@@ -82,7 +110,11 @@ export function compressionCostNotice(dailyTokenBudget: number | null): string {
     typeof dailyTokenBudget === "number" && dailyTokenBudget > 0
       ? dailyTokenBudget
       : DEFAULT_COMPRESSION_DAILY_TOKEN_BUDGET;
-  return `AI memory compression uses your model provider and costs tokens (up to ${budget.toLocaleString("en-US")} tokens/day across all workspaces). Private memories are never sent. Turn it off to keep only local summaries.`;
+  return tr(
+    "zl13.settings.compressionCost",
+    "AI memory compression uses your model provider and costs tokens (up to {budget} tokens/day across all workspaces). Private memories are never sent. Turn it off to keep only local summaries.",
+    { budget: budget.toLocaleString("en-US") },
+  );
 }
 
 /** The compression budget typed into the field, kept in range; null when it is not a number. */
@@ -126,6 +158,9 @@ export interface MemoryClearSummary {
 
 /** Host workflows the browser preview may not have yet, named in the tab's notice. */
 export const BROWSER_PENDING_FEATURES: ReadonlyArray<readonly [method: string, label: string]> = [
-  ["getWorkspaceKitStatus", "workspace kit management"],
-  ["getAwarenessConfig", "awareness"],
+  [
+    "getWorkspaceKitStatus",
+    tr("zl13.settings.pendingWorkspaceKit", "workspace kit management"),
+  ],
+  ["getAwarenessConfig", tr("zl13.settings.pendingAwareness", "awareness")],
 ];

@@ -6,6 +6,7 @@ import {
 import { hasWaitingForReplyError } from "../../shared/bot-lifecycle";
 import type { Task } from "../../shared/types";
 import { getSidebarSessionTitle } from "../components/Sidebar";
+import { tr } from "../i18n";
 
 /**
  * "In flight": every session that is running, waiting on the user, or blocked, grouped by
@@ -27,8 +28,23 @@ export const WAITING_COPY = {
   interrupted: "Interrupted — needs a decision to continue",
 } as const;
 
+/** i18n keys mirroring WAITING_COPY; the map keeps its English text as the tr() fallback. */
+const WAITING_COPY_KEYS: { [K in keyof typeof WAITING_COPY]: { i18nKey: string } } = {
+  approval: { i18nKey: "zl12.inflight.waitingApproval" },
+  question: { i18nKey: "zl12.inflight.hasQuestion" },
+  teammate: { i18nKey: "zl12.inflight.waitingTeammate" },
+  dependency: { i18nKey: "zl12.inflight.waitingDependency" },
+  reconnect: { i18nKey: "zl12.inflight.waitingReconnect" },
+  paused: { i18nKey: "zl12.inflight.pausedWaitingYou" },
+  interrupted: { i18nKey: "zl12.inflight.interruptedNeedsDecision" },
+};
+
 /** `needs-you` waits on the user; `blocked` waits on someone or something else. */
 export type InFlightState = "needs-you" | "blocked" | "running";
+/** WAITING_COPY, resolved at call time so a language switch updates it. */
+function waitingCopy(key: keyof typeof WAITING_COPY): string {
+  return tr(WAITING_COPY_KEYS[key].i18nKey, WAITING_COPY[key]);
+}
 
 export interface InFlightItem {
   taskId: string;
@@ -98,26 +114,25 @@ function decisionsByTask(attention: readonly AttentionItem[]): Map<string, Atten
 function needsYouLine(label: string, task: Task): string {
   switch (label) {
     case "Approval needed":
-      return WAITING_COPY.approval;
+      return waitingCopy("approval");
     case "Response needed":
       return sessionWaitReason(task) ?? label;
     case "Resume available":
-      return WAITING_COPY.interrupted;
+      return waitingCopy("interrupted");
     case "Paused":
-      return WAITING_COPY.paused;
+      return waitingCopy("paused");
     default:
       return label;
   }
 }
 
 function decisionLine(decision: AttentionItem, task: Task): string {
-  if (decision.kind === "approval") return WAITING_COPY.approval;
+  if (decision.kind === "approval") return waitingCopy("approval");
   if (decision.kind === "question") {
-    return decision.approvalDecision ? WAITING_COPY.approval : WAITING_COPY.question;
+    return decision.approvalDecision ? waitingCopy("approval") : waitingCopy("question");
   }
   return decision.detail || needsYouLine(decision.state, task);
 }
-
 /** A bot conversation that handed the next turn to a teammate and waits for its reply. */
 function waitsOnTeammate(task: Task): boolean {
   if (!task.agentConfig?.botConversation) return false;
@@ -137,7 +152,7 @@ export function inFlightStateOf(
   // Finished, queued and not-yet-started work is not in flight.
   if (!activity?.category) return null;
   if (decision) return { state: "needs-you", detail: decisionLine(decision, task) };
-  if (waitsOnTeammate(task)) return { state: "blocked", detail: WAITING_COPY.teammate };
+  if (waitsOnTeammate(task)) return { state: "blocked", detail: waitingCopy("teammate") };
   if (activity.category === "needs-you") {
     return { state: "needs-you", detail: needsYouLine(activity.label, task) };
   }
@@ -222,7 +237,7 @@ export function buildInFlight(input: {
     if (!group) {
       group =
         groupId === YOU_GROUP_ID || !agent
-          ? { id: YOU_GROUP_ID, kind: "you", name: "You", items: [], count: 0, needsYou: 0 }
+          ? { id: YOU_GROUP_ID, kind: "you", name: tr("zl12.inflight.youGroup", "You"), items: [], count: 0, needsYou: 0 }
           : {
               id: groupId,
               kind: "agent",

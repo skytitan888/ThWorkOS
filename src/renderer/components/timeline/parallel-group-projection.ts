@@ -6,6 +6,7 @@ import {
   friendlyToolRunningLabel,
   friendlyToolResultTitle,
 } from "../../utils/timeline-tool-labels";
+import { tr } from "../../i18n";
 
 export interface ParallelLaneProjection {
   laneKey: string;
@@ -386,11 +387,18 @@ export function buildParallelGroupProjection(events: TaskEvent[]): ParallelGroup
       const finalName = toolName || lane.toolName || "";
       if (payload.outcome === "unknown") {
         // The call may have taken effect; say so instead of reporting a plain failure.
-        lane.title = `Outcome unknown: ${laneTitleForToolName(finalName || "tool")}`;
+        lane.title = tr("zl12.parallel.outcomeUnknown", "Outcome unknown: {tool}", {
+          tool: laneTitleForToolName(finalName || "tool"),
+        });
       } else if (finalName) {
         lane.title = friendlyToolResultTitle(
           finalName,
-          { error: typeof payload.error === "string" ? payload.error : "Tool failed" },
+          {
+            error:
+              typeof payload.error === "string"
+                ? payload.error
+                : tr("zl12.parallel.toolFailed", "Tool failed"),
+          },
           false,
         );
       }
@@ -504,7 +512,12 @@ export function buildParallelGroupProjection(events: TaskEvent[]): ParallelGroup
           if (finalName) {
             lane.title = friendlyToolResultTitle(
               finalName,
-              { error: typeof payload.error === "string" ? payload.error : "Tool failed" },
+              {
+                error:
+                  typeof payload.error === "string"
+                    ? payload.error
+                    : tr("zl12.parallel.toolFailed", "Tool failed"),
+              },
               false,
             );
           }
@@ -540,7 +553,10 @@ export function buildParallelGroupProjection(events: TaskEvent[]): ParallelGroup
         toolUseId: lane.toolUseId,
         toolCallIndex: lane.toolCallIndex,
         toolName: lane.toolName,
-        title: lane.title || laneTitleForToolName(lane.toolName) || "Running tool",
+        title:
+          lane.title ||
+          laneTitleForToolName(lane.toolName) ||
+          tr("zl12.parallel.runningTool", "Running tool"),
         status: lane.status,
         startedAt: lane.startedAt,
         ...(typeof lane.finishedAt === "number" ? { finishedAt: lane.finishedAt } : {}),
@@ -548,7 +564,8 @@ export function buildParallelGroupProjection(events: TaskEvent[]): ParallelGroup
 
     groupsByAnchorEventId.set(anchorEventId, {
       groupId: group.groupId,
-      label: group.label || "Running tasks in parallel",
+      label:
+        group.label || tr("zl12.parallel.runningInParallel", "Running tasks in parallel"),
       status,
       anchorEventId,
       startedAt,

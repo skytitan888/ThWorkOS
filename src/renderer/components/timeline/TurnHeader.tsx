@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import { useTaskDuration } from "../../hooks/useTaskDuration";
 import { formatTurnWorkStats, type TaskTurnSummary } from "../MainContent/task-feed-logic";
+import { tr } from "../../i18n";
 
 interface TurnHeaderProps {
   turn: TaskTurnSummary;
@@ -15,7 +16,9 @@ interface TurnHeaderProps {
 export function TurnHeader({ turn, onToggle }: TurnHeaderProps) {
   const isWorking = turn.status === "working";
   const duration = useTaskDuration(turn.startedAt, turn.endedAt ?? undefined, isWorking);
-  const label = isWorking ? `Working for ${duration}` : `Worked for ${duration}`;
+  const label = isWorking
+    ? tr("zl12.turnheader.workingFor", "Working for {duration}", { duration })
+    : tr("zl12.turnheader.workedFor", "Worked for {duration}", { duration });
   const stats = formatTurnWorkStats(turn.stats);
   const receipt =
     stats.length > 0 ? (
@@ -48,7 +51,7 @@ export function TurnHeader({ turn, onToggle }: TurnHeaderProps) {
         className="turn-header-label turn-header-toggle"
         onClick={onToggle}
         aria-expanded={turn.expanded}
-        title={turn.expanded ? "Hide the work for this turn" : "Show the work for this turn"}
+        title={turn.expanded ? tr("zl12.turnheader.hideWork", "Hide the work for this turn") : tr("zl12.turnheader.showWork", "Show the work for this turn")}
       >
         <span className={isWorking ? "work-sweep" : undefined}>{label}</span>
         {receipt}

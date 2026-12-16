@@ -322,7 +322,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                <option value="all">{t("mc.board.allPriorities", "All priorities")}</option>
               {TASK_PRIORITY_OPTIONS.map((priority) => (
                 <option key={priority.value} value={String(priority.value)}>
-                  {priority.label}
+                  {t(priority.i18nKey, priority.label)}
                 </option>
               ))}
             </select>
@@ -413,7 +413,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                     className="mc-v2-column-dot"
                     style={{ backgroundColor: column.color }}
                   ></span>
-                  <span className="mc-v2-column-label">{column.label}</span>
+                  <span className="mc-v2-column-label">{t(column.i18nKey, column.label)}</span>
                   <span className={`mc-v2-column-count ${overLimit ? "over-limit" : ""}`}>
                     {columnTasks.length}
                   </span>

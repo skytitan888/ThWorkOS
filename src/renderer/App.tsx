@@ -8607,7 +8607,7 @@ export function App() {
       const available = isSidebarDestinationAvailable(destination);
       // Agents still shows the bot roster when the host cannot open the hub.
       if (!available && destination.panel !== "bots") {
-        notifySidebarDestinationUnavailable(destination.label);
+        notifySidebarDestinationUnavailable(tr(destination.i18nKey, destination.label));
         return;
       }
       setSidebarPanelTab(destination.panel === "bots" ? "bots" : "sessions");
@@ -8954,7 +8954,7 @@ export function App() {
           isSidebarDestinationAvailable(destination),
       ).map((destination) => ({
         id: `go-${destination.id}`,
-        title: tr("cmd.goTo", "Go to {label}", { label: destination.label }),
+        title: tr("cmd.goTo", "Go to {label}", { label: tr(destination.i18nKey, destination.label) }),
         keywords: ["open", "show", "navigate"],
         action: { type: "navigate" as const, destination: destination.id },
       })),

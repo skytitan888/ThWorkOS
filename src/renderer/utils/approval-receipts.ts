@@ -4,6 +4,7 @@ import {
   isApprovalRequestResolvedAtEmission,
 } from "./approval-event-state";
 import { getEffectiveTaskEventType } from "./task-event-compat";
+import { tr } from "../i18n";
 
 export type ApprovalReceiptOutcome = "approved" | "denied";
 
@@ -126,7 +127,7 @@ function readApprovalCard(event: TaskEvent): { requestId: string; card: Approval
       subjectKind: isCommand ? "command" : "text",
       detail,
       ...(previewText.trim()
-        ? { preview: { label: previewLabel || "Content", text: previewText } }
+        ? { preview: { label: previewLabel || tr("zl12.receipts.content", "Content"), text: previewText } }
         : {}),
       optionLabels: Array.isArray(question.options)
         ? question.options.map((option) => text(asRecord(option).label)).filter(Boolean)
@@ -166,15 +167,15 @@ function readSelection(
 
 function labelForOption(optionLabel: string): Pick<ApprovalReceipt, "outcome" | "label"> {
   const normalized = optionLabel.trim().toLowerCase();
-  if (normalized === "always allow") return { outcome: "approved", label: "Always allowed" };
+  if (normalized === "always allow") return { outcome: "approved", label: tr("zl12.receipts.alwaysAllowed", "Always allowed") };
   if (normalized === "allow for this task") {
-    return { outcome: "approved", label: "Approved for this task" };
+    return { outcome: "approved", label: tr("zl12.receipts.approvedForTask", "Approved for this task") };
   }
   if (normalized === "allow for this chat") {
-    return { outcome: "approved", label: "Approved for this chat" };
+    return { outcome: "approved", label: tr("zl12.receipts.approvedForChat", "Approved for this chat") };
   }
-  if (normalized.startsWith("allow")) return { outcome: "approved", label: "Approved" };
-  return { outcome: "denied", label: "Denied" };
+  if (normalized.startsWith("allow")) return { outcome: "approved", label: tr("zl12.receipts.approved", "Approved") };
+  return { outcome: "denied", label: tr("zl12.receipts.denied", "Denied") };
 }
 
 function isAutomaticGrant(payload: Record<string, unknown>): boolean {
@@ -199,7 +200,7 @@ function readQueuedApprovalCard(event: TaskEvent): ApprovalCard | null {
     subject,
     subjectKind: command ? "command" : "text",
     detail: description,
-    ...(command ? { preview: { label: "Command", text: command } } : {}),
+    ...(command ? { preview: { label: tr("zl12.receipts.command", "Command"), text: command } } : {}),
     optionLabels: [],
     header: "",
   };
@@ -253,7 +254,7 @@ export function deriveApprovalReceipts(events: readonly TaskEvent[]): ApprovalRe
       if (!selection) continue;
       const decision = selection.optionLabel
         ? labelForOption(selection.optionLabel)
-        : ({ outcome: "denied", label: "Replied instead" } as const);
+        : ({ outcome: "denied", label: tr("zl12.receipts.repliedInstead", "Replied instead") } as const);
       receiptByEventId.set(event.id, receiptFromCard(card, decision, selection.reply));
       answerEventIdByRequestId.set(requestId, event.id);
       if (card.promptEventId) foldedEventIds.add(card.promptEventId);
@@ -292,9 +293,11 @@ export function deriveApprovalReceipts(events: readonly TaskEvent[]): ApprovalRe
       if (!answered) continue;
       const corrected: ApprovalReceipt =
         !granted && answered.outcome === "approved"
-          ? { ...answered, outcome: "denied", label: "Denied" }
-          : granted && answered.label === "Always allowed" && payload.action !== "allow_workspace"
-            ? { ...answered, label: "Approved" }
+          ? { ...answered, outcome: "denied", label: tr("zl12.receipts.denied", "Denied") }
+          : granted &&
+              answered.label === tr("zl12.receipts.alwaysAllowed", "Always allowed") &&
+              payload.action !== "allow_workspace"
+            ? { ...answered, label: tr("zl12.receipts.approved", "Approved") }
             : answered;
       receiptByEventId.set(answerEventId, corrected);
       receiptByEventId.set(event.id, corrected);
@@ -315,8 +318,13 @@ export function deriveApprovalReceipts(events: readonly TaskEvent[]): ApprovalRe
       receiptFromCard(
         card,
         granted
-          ? { outcome: "approved", label: alwaysAllowed ? "Always allowed" : "Approved" }
-          : { outcome: "denied", label: "Denied" },
+          ? {
+              outcome: "approved",
+              label: alwaysAllowed
+                ? tr("zl12.receipts.alwaysAllowed", "Always allowed")
+                : tr("zl12.receipts.approved", "Approved"),
+            }
+          : { outcome: "denied", label: tr("zl12.receipts.denied", "Denied") },
       ),
     );
   }

@@ -1,4 +1,5 @@
 import { Box, Clock, Link, ListOrdered, Sparkles, Zap } from "lucide-react";
+import { tr } from "../i18n";
 
 export type AutomationSettingsSubTab =
   | "routines"
@@ -62,15 +63,20 @@ export const AUTOMATION_SUBTAB_METHOD_REQUIREMENTS: Record<AutomationSettingsSub
 const AUTOMATION_SUBTABS: Array<{
   key: AutomationSettingsSubTab;
   label: string;
+  labelKey: string;
   icon: typeof Box;
 }> = [
-  { key: "routines", label: "Routines", icon: Box },
-  { key: "queue", label: "Task Queue", icon: ListOrdered },
-  { key: "subconscious", label: "Workflow Intelligence", icon: Sparkles },
-  { key: "scheduled", label: "Scheduled Tasks", icon: Clock },
-  { key: "hooks", label: "Webhooks", icon: Link },
-  { key: "triggers", label: "Event Triggers", icon: Zap },
+  { key: "routines", label: "Routines", labelKey: "zl14.automationSubtabs.routines", icon: Box },
+  { key: "queue", label: "Task Queue", labelKey: "zl14.automationSubtabs.taskQueue", icon: ListOrdered },
+  { key: "subconscious", label: "Workflow Intelligence", labelKey: "zl14.automationSubtabs.workflowIntelligence", icon: Sparkles },
+  { key: "scheduled", label: "Scheduled Tasks", labelKey: "zl14.automationSubtabs.scheduledTasks", icon: Clock },
+  { key: "hooks", label: "Webhooks", labelKey: "zl14.automationSubtabs.webhooks", icon: Link },
+  { key: "triggers", label: "Event Triggers", labelKey: "zl14.automationSubtabs.eventTriggers", icon: Zap },
 ];
+
+function automationSubtabLabel(item: { label: string; labelKey: string }): string {
+  return tr(item.labelKey, item.label);
+}
 
 export interface AutomationSubtabAvailability {
   available: boolean;
@@ -87,7 +93,11 @@ export function getAutomationSubtabAvailability(
   }
   return {
     available: false,
-    message: `${AUTOMATION_SUBTABS.find((item) => item.key === tab)!.label} is unavailable on this browser host. Open the desktop app to use it.`,
+    message: tr(
+      "zl14.automationSubtabs.unavailableOnBrowserHost",
+      `${AUTOMATION_SUBTABS.find((item) => item.key === tab)!.label} is unavailable on this browser host. Open the desktop app to use it.`,
+      { label: automationSubtabLabel(AUTOMATION_SUBTABS.find((item) => item.key === tab)!) },
+    ),
   };
 }
 
@@ -131,7 +141,7 @@ export function AutomationSubtabNavigation({
   return (
     <>
       <div className="more-channels-tabs">
-        {AUTOMATION_SUBTABS.map(({ key, label, icon: Icon }) => {
+        {AUTOMATION_SUBTABS.map(({ key, label, labelKey, icon: Icon }) => {
           const availability = getAutomationSubtabAvailability(key, isBrowserHost, hasMethods);
           return (
             <button
@@ -143,15 +153,18 @@ export function AutomationSubtabNavigation({
               title={availability.message || undefined}
             >
               <Icon size={16} />
-              <span>{label}</span>
+              <span>{tr(labelKey, label)}</span>
             </button>
           );
         })}
       </div>
       {unavailable.length > 0 && (
         <p className="settings-description" role="status">
-          On this browser host, these automation sections require the desktop app:{" "}
-          {unavailable.map((tab) => tab.label).join(", ")}.
+          {tr(
+            "zl14.automationSubtabs.requireDesktopApp",
+            "On this browser host, these automation sections require the desktop app: {names}.",
+            { names: unavailable.map((tab) => tr(tab.labelKey, tab.label)).join(", ") },
+          )}
         </p>
       )}
     </>

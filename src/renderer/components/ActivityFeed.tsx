@@ -7,6 +7,7 @@ import {
 } from "../../electron/preload";
 import { ActivityFeedItem } from "./ActivityFeedItem";
 import { useAgentContext } from "../hooks/useAgentContext";
+import { tr } from "../i18n";
 
 interface ActivityFeedProps {
   workspaceId: string;
@@ -16,22 +17,22 @@ interface ActivityFeedProps {
   showFilters?: boolean;
 }
 
-const ACTIVITY_TYPE_LABELS: Partial<Record<ActivityType, string>> = {
-  task_created: "Task Created",
-  task_started: "Task Started",
-  task_completed: "Task Completed",
-  task_failed: "Task Failed",
-  task_paused: "Decision checkpoint",
-  task_resumed: "Task resumed",
-  comment: "Comment",
-  file_created: "File Created",
-  file_modified: "File Modified",
-  command_executed: "Command",
-  tool_used: "Tool Used",
-  mention: "Mention",
-  agent_assigned: "Agent Assigned",
-  error: "Error",
-  info: "Info",
+const ACTIVITY_TYPE_LABELS: Partial<Record<ActivityType, { label: string; i18nKey: string }>> = {
+  task_created: { label: "Task Created", i18nKey: "zl12.activity.taskCreated" },
+  task_started: { label: "Task Started", i18nKey: "zl12.activity.taskStarted" },
+  task_completed: { label: "Task Completed", i18nKey: "zl12.activity.taskCompleted" },
+  task_failed: { label: "Task Failed", i18nKey: "zl12.activity.taskFailed" },
+  task_paused: { label: "Decision checkpoint", i18nKey: "zl12.activity.decisionCheckpoint" },
+  task_resumed: { label: "Task resumed", i18nKey: "zl12.activity.taskResumed" },
+  comment: { label: "Comment", i18nKey: "zl12.activity.comment" },
+  file_created: { label: "File Created", i18nKey: "zl12.activity.fileCreated" },
+  file_modified: { label: "File Modified", i18nKey: "zl12.activity.fileModified" },
+  command_executed: { label: "Command", i18nKey: "zl12.activity.command" },
+  tool_used: { label: "Tool Used", i18nKey: "zl12.activity.toolUsed" },
+  mention: { label: "Mention", i18nKey: "zl12.activity.mention" },
+  agent_assigned: { label: "Agent Assigned", i18nKey: "zl12.activity.agentAssigned" },
+  error: { label: "Error", i18nKey: "zl12.activity.error" },
+  info: { label: "Info", i18nKey: "zl12.activity.info" },
 };
 
 export function ActivityFeed({
@@ -77,7 +78,7 @@ export function ActivityFeed({
       setActivities(result);
       setError(null);
     } catch (err: Any) {
-      setError(err.message || "Failed to load activities");
+      setError(err.message || tr("zl12.activity.loadFailed", "Failed to load activities"));
       console.error("Failed to load activities:", err);
     } finally {
       setLoading(false);
@@ -190,9 +191,9 @@ export function ActivityFeed({
             onChange={(e) => setFilterType(e.target.value as ActivityType | "")}
           >
             <option value="">{agentContext.getUiCopy("activityAllTypes")}</option>
-            {Object.entries(ACTIVITY_TYPE_LABELS).map(([type, label]) => (
+            {Object.entries(ACTIVITY_TYPE_LABELS).map(([type, entry]) => (
               <option key={type} value={type}>
-                {label}
+                {tr(entry.i18nKey, entry.label)}
               </option>
             ))}
           </select>

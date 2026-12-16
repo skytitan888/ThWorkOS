@@ -1096,6 +1096,8 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.usecases.tasks": "任务",
   "zl8.usecases.build": "构建",
   "zl8.usecases.bots": "机器人",
+  "zl8.usecases.finished": "已完成的工作",
+  "zl8.usecases.loading": "正在加载示例…",
   "zl8.surfacerunner.frameTitle": "答案计算",
 
   // ── Markdown 组件 ──

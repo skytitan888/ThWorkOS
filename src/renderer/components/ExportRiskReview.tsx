@@ -1,5 +1,6 @@
 import { buildExportRiskChain } from "../../shared/export-risk-chain";
 import type { ApprovalRequest, PermissionSecurityContext } from "../../shared/types";
+import { tr } from "../i18n";
 import "./export-risk-review.css";
 
 /** Display only the main-process permission context, without retaining it between requests. */
@@ -12,21 +13,24 @@ export function ExportRiskReview({ approval }: { approval: ApprovalRequest }) {
   const chain = buildExportRiskChain(context);
   if (!chain) return null;
   return (
-    <section className="export-risk-review" aria-label="Export risk explanation">
-      <h4>Source and destination</h4>
+    <section className="export-risk-review" aria-label={tr("zl14.exportRisk.ariaLabel", "Export risk explanation")}>
+      <h4>{tr("zl14.exportRisk.sourceAndDestination", "Source and destination")}</h4>
       <dl>
-        <dt>Source context</dt>
+        <dt>{tr("zl14.exportRisk.sourceContext", "Source context")}</dt>
         <dd>{chain.source}</dd>
-        <dt>Data</dt>
+        <dt>{tr("zl14.exportRisk.data", "Data")}</dt>
         <dd>{chain.data}</dd>
-        <dt>Action</dt>
+        <dt>{tr("zl14.exportRisk.action", "Action")}</dt>
         <dd>{chain.sideEffect}</dd>
-        <dt>Destination</dt>
+        <dt>{tr("zl14.exportRisk.destination", "Destination")}</dt>
         <dd>{chain.destination}</dd>
       </dl>
       {chain.includesUntrustedSource ? (
         <p>
-          External content is associated with this action. Review the outgoing data and destination.
+          {tr(
+            "zl14.exportRisk.externalContentNote",
+            "External content is associated with this action. Review the outgoing data and destination.",
+          )}
         </p>
       ) : null}
     </section>

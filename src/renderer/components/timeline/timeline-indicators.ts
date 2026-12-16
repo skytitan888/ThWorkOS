@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { getEffectiveTaskEventType } from "../../utils/task-event-compat";
 import { isSkillToolName } from "../../utils/timeline-tool-labels";
+import { tr } from "../../i18n";
 
 export type TimelineIndicatorTone = "neutral" | "active" | "success" | "warning" | "error";
 
@@ -105,7 +106,7 @@ export function resolveTimelineIndicator(
 
   if (event.type === "timeline_group_started") {
     if (isTaskCompleted) {
-      return { icon: Check, tone: "success", label: "Stage completed" };
+      return { icon: Check, tone: "success", label: tr("zl12.timeline.stageCompleted", "Stage completed") };
     }
     const stage = resolveStage(event.payload);
     const groupLabel = resolveGroupLabel(event.payload);
@@ -113,17 +114,17 @@ export function resolveTimelineIndicator(
     const subStageLabel = isSubStage ? groupLabel : null;
     switch (stage) {
       case "DISCOVER":
-        return { icon: Search, tone: "active", label: subStageLabel ?? "Discover stage started" };
+        return { icon: Search, tone: "active", label: subStageLabel ?? tr("zl12.timeline.discoverStage", "Discover stage started") };
       case "BUILD":
-        return { icon: Terminal, tone: "active", label: subStageLabel ?? "Build stage started" };
+        return { icon: Terminal, tone: "active", label: subStageLabel ?? tr("zl12.timeline.buildStage", "Build stage started") };
       case "VERIFY":
-        return { icon: Shield, tone: "active", label: subStageLabel ?? "Verify stage started" };
+        return { icon: Shield, tone: "active", label: subStageLabel ?? tr("zl12.timeline.verifyStage", "Verify stage started") };
       case "FIX":
-        return { icon: Wrench, tone: "active", label: subStageLabel ?? "Fix stage started" };
+        return { icon: Wrench, tone: "active", label: subStageLabel ?? tr("zl12.timeline.fixStage", "Fix stage started") };
       case "DELIVER":
-        return { icon: Package, tone: "active", label: subStageLabel ?? "Deliver stage started" };
+        return { icon: Package, tone: "active", label: subStageLabel ?? tr("zl12.timeline.deliverStage", "Deliver stage started") };
       default:
-        return { icon: Play, tone: "active", label: subStageLabel ?? "Group started" };
+        return { icon: Play, tone: "active", label: subStageLabel ?? tr("zl12.timeline.groupStarted", "Group started") };
     }
   }
 
@@ -131,12 +132,12 @@ export function resolveTimelineIndicator(
     const payload = asObject(event.payload);
     const status = event.status ?? payload.status;
     if (status === "cancelled") {
-      return { icon: AlertTriangle, tone: "error", label: "Group cancelled" };
+      return { icon: AlertTriangle, tone: "error", label: tr("zl12.timeline.groupCancelled", "Group cancelled") };
     }
     if (status === "failed" || status === "blocked") {
-      return { icon: AlertTriangle, tone: "error", label: "Group failed" };
+      return { icon: AlertTriangle, tone: "error", label: tr("zl12.timeline.groupFailed", "Group failed") };
     }
-    return { icon: Check, tone: "success", label: "Group finished" };
+    return { icon: Check, tone: "success", label: tr("zl12.timeline.groupFinished", "Group finished") };
   }
 
   if (event.type === "timeline_error") {
@@ -149,36 +150,36 @@ export function resolveTimelineIndicator(
           : "";
     // A write that timed out or lost its connection may have taken effect: not a plain failure.
     if (legacyType === "tool_error" && payload.outcome === "unknown") {
-      return { icon: AlertTriangle, tone: "warning", label: "Outcome unknown" };
+      return { icon: AlertTriangle, tone: "warning", label: tr("zl12.timeline.outcomeUnknown", "Outcome unknown") };
     }
     return {
       icon: AlertTriangle,
       tone: "error",
-      label: legacyType === "tool_error" ? "Tool error" : "Error",
+      label: legacyType === "tool_error" ? tr("zl12.timeline.toolError", "Tool error") : tr("zl12.timeline.error", "Error"),
     };
   }
 
   if (effectiveType === "verification_started") {
-    return { icon: Shield, tone: "active", label: "Verification started" };
+    return { icon: Shield, tone: "active", label: tr("zl12.timeline.verificationStarted", "Verification started") };
   }
 
   if (effectiveType === "verification_passed") {
-    return { icon: Shield, tone: "success", label: "Verification passed" };
+    return { icon: Shield, tone: "success", label: tr("zl12.timeline.verificationPassed", "Verification passed") };
   }
 
   if (
     effectiveType === "verification_failed" ||
     effectiveType === "verification_pending_user_action"
   ) {
-    return { icon: Shield, tone: "warning", label: "Verification requires attention" };
+    return { icon: Shield, tone: "warning", label: tr("zl12.timeline.verificationNeedsAttention", "Verification requires attention") };
   }
 
   if (effectiveType === "approval_requested") {
-    return { icon: Shield, tone: "warning", label: "Approval requested" };
+    return { icon: Shield, tone: "warning", label: tr("zl12.timeline.approvalRequested", "Approval requested") };
   }
 
   if (effectiveType === "retry_started") {
-    return { icon: RotateCcw, tone: "active", label: "Retry started" };
+    return { icon: RotateCcw, tone: "active", label: tr("zl12.timeline.retryStarted", "Retry started") };
   }
 
   if (effectiveType === "context_compaction_started") {
@@ -186,16 +187,16 @@ export function resolveTimelineIndicator(
       icon: ListTree,
       tone: "active",
       spin: true,
-      label: "Context automatically compacting",
+      label: tr("zl12.timeline.contextCompacting", "Context automatically compacting"),
     };
   }
 
   if (effectiveType === "context_compaction_completed" || effectiveType === "context_summarized") {
-    return { icon: ListTree, tone: "success", label: "Context automatically compacted" };
+    return { icon: ListTree, tone: "success", label: tr("zl12.timeline.contextCompacted", "Context automatically compacted") };
   }
 
   if (effectiveType === "context_compaction_failed") {
-    return { icon: ListTree, tone: "error", label: "Context compaction failed" };
+    return { icon: ListTree, tone: "error", label: tr("zl12.timeline.contextCompactionFailed", "Context compaction failed") };
   }
 
   if (isSkillReadToolEvent(event)) {
@@ -203,7 +204,9 @@ export function resolveTimelineIndicator(
     return {
       icon: Package,
       tone: completed ? "success" : "active",
-      label: completed ? "Skill read" : "Reading skill",
+      label: completed
+        ? tr("zl12.timeline.skillRead", "Skill read")
+        : tr("zl12.timeline.readingSkill", "Reading skill"),
     };
   }
 
@@ -211,26 +214,26 @@ export function resolveTimelineIndicator(
     event.type === "timeline_step_finished" &&
     (event.status === "failed" || event.status === "blocked")
   ) {
-    return { icon: AlertTriangle, tone: "error", label: "Step failed" };
+    return { icon: AlertTriangle, tone: "error", label: tr("zl12.timeline.stepFailed", "Step failed") };
   }
 
   if (event.type === "timeline_step_finished" && event.status === "cancelled") {
-    return { icon: AlertTriangle, tone: "error", label: "Step cancelled" };
+    return { icon: AlertTriangle, tone: "error", label: tr("zl12.timeline.stepCancelled", "Step cancelled") };
   }
 
   if (effectiveType === "step_failed" || effectiveType === "error") {
-    return { icon: AlertTriangle, tone: "error", label: "Error" };
+    return { icon: AlertTriangle, tone: "error", label: tr("zl12.timeline.error", "Error") };
   }
 
   if (
     event.type === "timeline_step_finished" &&
     (event.status === "completed" || event.status === "skipped")
   ) {
-    return { icon: Check, tone: "success", label: "Step completed" };
+    return { icon: Check, tone: "success", label: tr("zl12.timeline.stepCompleted", "Step completed") };
   }
 
   if (effectiveType === "step_completed" || effectiveType === "task_completed") {
-    return { icon: Check, tone: "success", label: "Completed" };
+    return { icon: Check, tone: "success", label: tr("zl12.timeline.completed", "Completed") };
   }
 
   if (
@@ -239,24 +242,24 @@ export function resolveTimelineIndicator(
     effectiveType === "executing"
   ) {
     if (isTaskCompleted) {
-      return { icon: Check, tone: "success", label: "Completed" };
+      return { icon: Check, tone: "success", label: tr("zl12.timeline.completed", "Completed") };
     }
-    return { icon: Loader2, tone: "active", spin: true, label: "In progress" };
+    return { icon: Loader2, tone: "active", spin: true, label: tr("zl12.timeline.inProgress", "In progress") };
   }
 
   if (event.type === "timeline_step_started" || effectiveType === "step_started") {
     if (isTaskCompleted) {
-      return { icon: Check, tone: "success", label: "Step completed" };
+      return { icon: Check, tone: "success", label: tr("zl12.timeline.stepCompleted", "Step completed") };
     }
-    return { icon: Play, tone: "active", label: "Step started" };
+    return { icon: Play, tone: "active", label: tr("zl12.timeline.stepStarted", "Step started") };
   }
 
   if (event.type === "timeline_evidence_attached" || effectiveType === "citations_collected") {
-    return { icon: Link2, tone: "neutral", label: "Evidence attached" };
+    return { icon: Link2, tone: "neutral", label: tr("zl12.timeline.evidenceAttached", "Evidence attached") };
   }
 
   if (effectiveType === "artifact_created") {
-    return { icon: FileOutput, tone: "neutral", label: "File created" };
+    return { icon: FileOutput, tone: "neutral", label: tr("zl12.timeline.fileCreated", "File created") };
   }
 
   if (
@@ -264,23 +267,23 @@ export function resolveTimelineIndicator(
     effectiveType === "file_modified" ||
     effectiveType === "file_deleted"
   ) {
-    return { icon: FileText, tone: "neutral", label: "File change" };
+    return { icon: FileText, tone: "neutral", label: tr("zl12.timeline.fileChange", "File change") };
   }
 
   if (effectiveType === "agent_spawn_requested") {
-    return { icon: Bot, tone: "active", label: "Creating an agent" };
+    return { icon: Bot, tone: "active", label: tr("zl12.timeline.agentCreating", "Creating an agent") };
   }
 
   if (effectiveType === "agent_spawned") {
-    return { icon: Bot, tone: "neutral", label: "Created an agent" };
+    return { icon: Bot, tone: "neutral", label: tr("zl12.timeline.agentCreated", "Created an agent") };
   }
 
   if (effectiveType === "agent_failed") {
-    return { icon: Bot, tone: "error", label: "Agent failed" };
+    return { icon: Bot, tone: "error", label: tr("zl12.timeline.agentFailed", "Agent failed") };
   }
 
   if (effectiveType === "agent_completed") {
-    return { icon: Bot, tone: "success", label: "Agent finished" };
+    return { icon: Bot, tone: "success", label: tr("zl12.timeline.agentFinished", "Agent finished") };
   }
 
   if (
@@ -288,15 +291,15 @@ export function resolveTimelineIndicator(
     effectiveType === "agent_follow_up_scheduled" ||
     effectiveType === "agent_follow_up_started"
   ) {
-    return { icon: Bot, tone: "neutral", label: "Agent message" };
+    return { icon: Bot, tone: "neutral", label: tr("zl12.timeline.agentMessage", "Agent message") };
   }
 
   if (
     effectiveType === "agent_interrupt_requested" ||
     effectiveType === "agent_interrupt_confirmed"
   ) {
-    return { icon: Bot, tone: "warning", label: "Agent interruption" };
+    return { icon: Bot, tone: "warning", label: tr("zl12.timeline.agentInterruption", "Agent interruption") };
   }
 
-  return { icon: Circle, tone: "neutral", label: "Event" };
+  return { icon: Circle, tone: "neutral", label: tr("zl12.timeline.event", "Event") };
 }

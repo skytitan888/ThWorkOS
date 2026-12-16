@@ -9,6 +9,7 @@ import {
 import { getAccessProfileLabel } from "../../shared/access-profiles";
 import { deriveCanonicalTaskStatus } from "../../shared/task-status";
 import type { AgentAutonomyLevel, Task } from "../../shared/types";
+import { tr } from "../i18n";
 
 /**
  * The Team view: everyone and everything that works on the user's behalf, shown as
@@ -46,6 +47,10 @@ export interface TeamRole {
 export type TeamSchedule =
   | { kind: "at"; atMs: number }
   | { kind: "every"; everyMs: number; anchorMs?: number }
+  | { kind: "daily"; atMs: number }
+  | { kind: "weekdays"; atMs: number }
+  | { kind: "weekly"; atMs: number; weekday?: number }
+  | { kind: "monthly"; atMs: number; dayOfMonth?: number }
   | { kind: "cron"; expr: string; tz?: string };
 
 /** The scheduled-task fields the Team view reads. */
@@ -150,31 +155,46 @@ export interface TeamModel {
 
 const RECENT_LIMIT = 5;
 
-const AUTONOMY_LABEL: Record<AgentAutonomyLevel, string> = {
-  intern: "Intern",
-  specialist: "Specialist",
-  lead: "Lead",
+const AUTONOMY_LABEL: Record<AgentAutonomyLevel, [string, string]> = {
+  intern: ["zl15.team.autonomyIntern", "Intern"],
+  specialist: ["zl15.team.autonomySpecialist", "Specialist"],
+  lead: ["zl15.team.autonomyLead", "Lead"],
 };
 
-const TRIGGER_LABEL: Record<string, string> = {
-  schedule: "on a schedule",
-  api: "when called from the API",
-  connector_event: "on a connector event",
-  channel_event: "on a channel message",
-  mailbox_event: "when mail arrives",
-  github_event: "on a GitHub event",
-  manual: "when you start it",
+function autonomyLabel(level: AgentAutonomyLevel): string {
+  const [key, fallback] = AUTONOMY_LABEL[level];
+  return tr(key, fallback);
+}
+
+const TRIGGER_LABEL: Record<string, [string, string]> = {
+  schedule: ["zl15.team.triggerSchedule", "on a schedule"],
+  api: ["zl15.team.triggerApi", "when called from the API"],
+  connector_event: ["zl15.team.triggerConnectorEvent", "on a connector event"],
+  channel_event: ["zl15.team.triggerChannelEvent", "on a channel message"],
+  mailbox_event: ["zl15.team.triggerMailboxEvent", "when mail arrives"],
+  github_event: ["zl15.team.triggerGithubEvent", "on a GitHub event"],
+  manual: ["zl15.team.triggerManual", "when you start it"],
 };
 
-const CRON_STATUS_LABEL: Record<string, string> = {
-  ok: "Done",
-  partial_success: "Partly done",
-  needs_user_action: "Needs you",
-  error: "Failed",
-  skipped: "Skipped",
-  timeout: "Timed out",
-  cancelled: "Cancelled",
+function triggerLabel(type: string): string {
+  const entry = TRIGGER_LABEL[type];
+  return entry ? tr(entry[0], entry[1]) : tr("zl15.team.triggerDefault", "on an event");
+}
+
+const CRON_STATUS_LABEL: Record<string, [string, string]> = {
+  ok: ["zl15.team.cronDone", "Done"],
+  partial_success: ["zl15.team.cronPartlyDone", "Partly done"],
+  needs_user_action: ["zl15.team.cronNeedsYou", "Needs you"],
+  error: ["zl15.team.cronFailed", "Failed"],
+  skipped: ["zl15.team.cronSkipped", "Skipped"],
+  timeout: ["zl15.team.cronTimedOut", "Timed out"],
+  cancelled: ["zl15.team.cronCancelled", "Cancelled"],
 };
+
+function cronStatusLabel(status: string): string {
+  const entry = CRON_STATUS_LABEL[status];
+  return entry ? tr(entry[0], entry[1]) : status;
+}
 
 function clip(text: string | undefined, max: number): string | undefined {
   const clean = String(text ?? "")
@@ -197,7 +217,7 @@ function createWhenFormatter(now: number) {
     }
     clock ??= new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" });
     const time = clock.format(date);
-    if (today === date.toDateString()) return `today ${time}`;
+    if (today === date.toDateString()) return tr("zl15.team.todayAt", "today {time}", { time });
     day ??= new Intl.DateTimeFormat(undefined, {
       weekday: "short",
       month: "short",
@@ -210,26 +230,47 @@ function createWhenFormatter(now: number) {
 /** "Every 15 minutes", "Once, Oct 14 9:00 AM", or the cron expression. */
 export function describeTeamSchedule(schedule: TeamSchedule): string {
   switch (schedule.kind) {
-    case "at":
-      return `Once, ${new Date(schedule.atMs).toLocaleString(undefined, {
+    case "at": {
+      const when = new Date(schedule.atMs).toLocaleString(undefined, {
         month: "short",
         day: "numeric",
         hour: "numeric",
         minute: "2-digit",
-      })}`;
-    case "every": {
-      const units: Array<[number, string]> = [
-        [86_400_000, "day"],
-        [3_600_000, "hour"],
-        [60_000, "minute"],
+      });
+      return tr("zl15.team.onceAt", "Once, {when}", { when });
+    }
+    case "every":
+      return `${
+        schedule.everyMs < 60_000
+          ? tr("zl15.team.everySeconds", "Every {n} seconds", { n: Math.round(schedule.everyMs / 1000) })
+          : describeEveryUnit(schedule.everyMs)
+      }`;
+    case "daily": {
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      return tr("zl15.team.dailyAt", "Every day at {time}", { time });
+    }
+    case "weekdays": {
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      return tr("zl15.team.weekdaysAt", "Weekdays at {time}", { time });
+    }
+    case "weekly": {
+      const days = [
+        tr("zl15.team.dayMon", "Mon"),
+        tr("zl15.team.dayTue", "Tue"),
+        tr("zl15.team.dayWed", "Wed"),
+        tr("zl15.team.dayThu", "Thu"),
+        tr("zl15.team.dayFri", "Fri"),
+        tr("zl15.team.daySat", "Sat"),
+        tr("zl15.team.daySun", "Sun"),
       ];
-      for (const [size, unit] of units) {
-        if (schedule.everyMs >= size) {
-          const count = Math.round(schedule.everyMs / size);
-          return count === 1 ? `Every ${unit}` : `Every ${count} ${unit}s`;
-        }
-      }
-      return `Every ${Math.max(1, Math.round(schedule.everyMs / 1000))} seconds`;
+      const day = days[(schedule.weekday ?? 0) % 7];
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      return tr("zl15.team.weeklyAt", "Every {day} at {time}", { day, time });
+    }
+    case "monthly": {
+      const dom = Math.min(Math.max(schedule.dayOfMonth ?? 1, 1), 28);
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      return tr("zl15.team.monthlyAt", "Monthly on day {day} at {time}", { day: String(dom), time });
     }
     case "cron":
       return schedule.tz ? `Cron ${schedule.expr} (${schedule.tz})` : `Cron ${schedule.expr}`;
@@ -240,7 +281,7 @@ function taskStatusLabel(task: Task, waiting: boolean): string {
   const snapshot = { ...task, status: deriveCanonicalTaskStatus(task) };
   const outcome = classifyRunOutcome(snapshot);
   if (outcome.exitCode !== null) return outcome.label;
-  if (waiting && canRespondToTaskRequest(snapshot)) return "Needs you";
+  if (waiting && canRespondToTaskRequest(snapshot)) return tr("zl15.common.needsYou", "Needs you");
   return classifyTaskActivity(task)?.label ?? outcome.label;
 }
 
@@ -257,7 +298,23 @@ function isBotRole(role: TeamRole): boolean {
 function plural(count: number, one: string, many = `${one}s`): string {
   return `${count} ${count === 1 ? one : many}`;
 }
-
+function describeEveryUnit(everyMs: number): string {
+  const units: Array<[number, [string, string]]> = [
+    [86_400_000, ["zl15.team.unitDay", "day"]],
+    [3_600_000, ["zl15.team.unitHour", "hour"]],
+    [60_000, ["zl15.team.unitMinute", "minute"]],
+  ];
+  const unit = units.find(([size]) => everyMs >= size);
+  if (unit) {
+    const [size, [key, fallback]] = unit;
+    const count = Math.round(everyMs / size);
+    const name = tr(key, fallback);
+    return count <= 1
+      ? tr("zl15.team.everyUnit", "Every {unit}", { unit: name })
+      : tr("zl15.team.everyUnits", "Every {n} {unit}s", { n: String(count), unit: name });
+  }
+  return tr("zl15.team.everySeconds", "Every {n} seconds", { n: Math.max(1, Math.round(everyMs / 1000)) });
+}
 export function buildTeamModel(input: {
   roles: readonly TeamRole[];
   cronJobs: readonly TeamCronJob[];
@@ -304,7 +361,8 @@ export function buildTeamModel(input: {
       waitingByRole.set(roleId, waiting);
     }
   }
-  const project = (workspaceId: string) => input.workspaceNames.get(workspaceId) ?? "No project";
+  const project = (workspaceId: string) =>
+    input.workspaceNames.get(workspaceId) ?? tr("zl15.common.noProject", "No project");
 
   const members: TeamMember[] = [];
 
@@ -325,39 +383,47 @@ export function buildTeamModel(input: {
     let state: TeamMemberState = "idle";
     // A Heartbeat check-in is not work; say which one happened last.
     let status = lastWorkAt
-      ? `Last active ${formatWhen(lastWorkAt)}`
+      ? tr("zl15.team.lastActive", "Last active {when}", { when: formatWhen(lastWorkAt) })
       : lastCheckInAt
-        ? `Last checked in ${formatWhen(lastCheckInAt)}`
-        : "No work yet";
+        ? tr("zl15.team.lastCheckedIn", "Last checked in {when}", { when: formatWhen(lastCheckInAt) })
+        : tr("zl15.team.noWorkYet", "No work yet");
     if (role.autoPausedAt) {
       state = "off";
-      status = "Paused: monthly budget reached";
+      status = tr("zl15.team.pausedBudget", "Paused: monthly budget reached");
     } else if (waiting.length > 0) {
       state = "needs";
-      status = `Waiting on you · ${plural(waiting.length, "decision")}`;
+      status = tr("zl15.team.waitingOnYou", "Waiting on you · {n} {labels}", {
+        n: String(waiting.length),
+        labels: plural(waiting.length, "decision"),
+      });
     } else if (running) {
       state = "running";
-      status = `Running ${clip(running.title, 60) ?? "a session"}`;
+      status = tr("zl15.team.runningTitle", "Running {title}", {
+        title: clip(running.title, 60) ?? tr("zl15.team.aSession", "a session"),
+      });
     } else if (role.heartbeatStatus === "running") {
       state = "running";
-      status = "Checking in now";
+      status = tr("zl15.team.checkingInNow", "Checking in now");
     }
 
     const facts: TeamMember["facts"] = [];
     if (role.autonomyLevel) {
       // The level sets check-in pacing and who leads shared work; it grants no access. What an
       // agent may do alone is its access limit, set in the panel.
-      facts.push({ label: "Seniority", value: AUTONOMY_LABEL[role.autonomyLevel] });
+      facts.push({ label: tr("zl15.team.factSeniority", "Seniority"), value: autonomyLabel(role.autonomyLevel) });
     }
     if (role.heartbeatEnabled) {
       const minutes = role.pulseEveryMinutes || role.heartbeatIntervalMinutes || 15;
-      facts.push({ label: "Checks in", value: `Every ${plural(minutes, "minute")}` });
+      facts.push({
+        label: tr("zl15.team.factChecksIn", "Checks in"),
+        value: describeEveryUnit(minutes * 60_000),
+      });
     }
 
     members.push({
       id: `role:${role.id}`,
       kind: bot ? "bot" : "agent",
-      kindLabel: bot ? "Bot" : "Agent",
+      kindLabel: bot ? tr("zl15.team.kindBot", "Bot") : tr("zl15.team.kindAgent", "Agent"),
       name: role.displayName || role.name,
       color: role.color,
       state,
@@ -368,7 +434,7 @@ export function buildTeamModel(input: {
       recent: roleTasks.slice(0, RECENT_LIMIT).map((task) => ({
         id: task.id,
         taskId: task.id,
-        title: clip(task.title, 90) ?? "Session",
+        title: clip(task.title, 90) ?? tr("zl15.team.session", "Session"),
         statusLabel: taskStatusLabel(task, waitingByTask.has(task.id)),
         at: task.updatedAt || task.createdAt,
       })),
@@ -398,34 +464,37 @@ export function buildTeamModel(input: {
     }
     let state: TeamMemberState = "idle";
     let status = job.state.nextRunAtMs
-      ? `Next run ${formatWhen(job.state.nextRunAtMs)}`
-      : "No run scheduled";
+      ? tr("zl15.team.nextRun", "Next run {when}", { when: formatWhen(job.state.nextRunAtMs) })
+      : tr("zl15.team.noRunScheduled", "No run scheduled");
     if (!job.enabled) {
       state = "off";
-      status = "Paused";
+      status = tr("zl15.team.paused", "Paused");
     } else if (waiting.length > 0 || job.state.lastStatus === "needs_user_action") {
       state = "needs";
       status =
         waiting.length > 0
-          ? `Waiting on you · ${plural(waiting.length, "decision")}`
-          : "Last run needs you";
+          ? tr("zl15.team.waitingOnYou", "Waiting on you · {n} {labels}", {
+              n: String(waiting.length),
+              labels: plural(waiting.length, "decision"),
+            })
+          : tr("zl15.team.lastRunNeedsYou", "Last run needs you");
     } else if (job.state.runningAtMs) {
       state = "running";
-      status = "Running now";
+      status = tr("zl15.team.runningNow", "Running now");
     }
 
     const facts: TeamMember["facts"] = [
-      { label: "Runs", value: describeTeamSchedule(job.schedule) },
-      { label: "Project", value: project(job.workspaceId) },
-      { label: "May do alone", value: getAccessProfileLabel(job.accessProfileId) },
+      { label: tr("zl15.team.factRuns", "Runs"), value: describeTeamSchedule(job.schedule) },
+      { label: tr("zl15.team.factProject", "Project"), value: project(job.workspaceId) },
+      { label: tr("zl15.team.factMayDoAlone", "May do alone"), value: getAccessProfileLabel(job.accessProfileId) },
     ];
     const owner = job.assignedAgentRoleId ? agentNames.get(job.assignedAgentRoleId) : undefined;
-    if (owner) facts.push({ label: "Done by", value: owner });
+    if (owner) facts.push({ label: tr("zl15.team.factDoneBy", "Done by"), value: owner });
 
     members.push({
       id: `cron:${job.id}`,
       kind: "schedule",
-      kindLabel: "Schedule",
+      kindLabel: tr("zl15.team.kindSchedule", "Schedule"),
       name: job.name,
       state,
       status,
@@ -436,7 +505,7 @@ export function buildTeamModel(input: {
         id: `${job.id}:${entry.runAtMs}:${index}`,
         taskId: entry.taskId,
         title: formatWhen(entry.runAtMs),
-        statusLabel: CRON_STATUS_LABEL[entry.status] ?? entry.status,
+        statusLabel: cronStatusLabel(entry.status),
         at: entry.runAtMs,
       })),
       open: { type: "schedules" },
@@ -449,21 +518,21 @@ export function buildTeamModel(input: {
   for (const routine of input.routines) {
     const triggers = (routine.triggers ?? []).filter((trigger) => trigger.enabled !== false);
     const when = [
-      ...new Set(triggers.map((trigger) => TRIGGER_LABEL[trigger.type] ?? "on an event")),
+      ...new Set(triggers.map((trigger) => triggerLabel(trigger.type))),
     ];
     members.push({
       id: `routine:${routine.id}`,
       kind: "automation",
-      kindLabel: "Automation",
+      kindLabel: tr("zl15.team.kindAutomation", "Automation"),
       name: routine.name,
       state: routine.enabled ? "idle" : "off",
       status: routine.enabled
         ? when.length > 0
-          ? `Runs ${when.join(", ")}`
-          : "Runs when you start it"
-        : "Off",
+          ? tr("zl15.team.runsWhen", "Runs {when}", { when: when.join(", ") })
+          : tr("zl15.team.runsWhenYouStartIt", "Runs when you start it")
+        : tr("zl15.team.off", "Off"),
       description: clip(routine.description, 280),
-      facts: [{ label: "Project", value: project(routine.workspaceId) }],
+      facts: [{ label: tr("zl15.team.factProject", "Project"), value: project(routine.workspaceId) }],
       waiting: [],
       recent: [],
       open: { type: "routine", routineId: routine.id },
@@ -502,7 +571,7 @@ export function buildTeamModel(input: {
       name: input.localLabel,
       local: true,
       online: true,
-      statusLabel: "This device",
+      statusLabel: tr("zl15.team.thisDevice", "This device"),
       running: running(undefined),
       waiting: waiting(undefined),
     },
@@ -511,12 +580,12 @@ export function buildTeamModel(input: {
       .map((device) => {
         const online = device.status === "connected";
         const statusLabel = online
-          ? "Online"
+          ? tr("zl15.team.online", "Online")
           : device.status === "disconnected"
-            ? "Offline"
+            ? tr("zl15.team.offline", "Offline")
             : device.status === "error"
-              ? "Connection problem"
-              : "Connecting";
+              ? tr("zl15.team.connectionProblem", "Connection problem")
+              : tr("zl15.team.connecting", "Connecting");
         return {
           id: device.id,
           name: device.name,

@@ -1,3 +1,4 @@
+import { tr } from "../../i18n";
 import type { TaskDomain } from "../../../shared/types";
 import { Sparkles, Code, BookOpen, Settings, PenLine, LayoutGrid, Film } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -14,22 +15,50 @@ export const TASK_DOMAIN_ORDER: TaskDomain[] = [
   "media",
 ];
 export const TASK_DOMAIN_LABEL: Record<TaskDomain, string> = {
-  auto: "Auto",
-  code: "Code",
-  research: "Research",
-  operations: "Operations",
-  writing: "Writing",
-  general: "General",
-  media: "Video",
+  get auto() {
+    return tr("zl11.domain.label.auto", "Auto");
+  },
+  get code() {
+    return tr("zl11.domain.label.code", "Code");
+  },
+  get research() {
+    return tr("zl11.domain.label.research", "Research");
+  },
+  get operations() {
+    return tr("zl11.domain.label.operations", "Operations");
+  },
+  get writing() {
+    return tr("zl11.domain.label.writing", "Writing");
+  },
+  get general() {
+    return tr("zl11.domain.label.general", "General");
+  },
+  get media() {
+    return tr("zl11.domain.label.media", "Video");
+  },
 };
 export const TASK_DOMAIN_HINT: Record<TaskDomain, string> = {
-  auto: "Adapts orchestration automatically",
-  code: "Optimized for coding and refactors",
-  research: "Optimized for research and synthesis",
-  operations: "Optimized for infra and operational workflows",
-  writing: "Optimized for writing and editing output",
-  general: "Balanced behavior for mixed tasks",
-  media: "Video generation mode — uses video tools strongly",
+  get auto() {
+    return tr("zl11.domain.hint.auto", "Adapts orchestration automatically");
+  },
+  get code() {
+    return tr("zl11.domain.hint.code", "Optimized for coding and refactors");
+  },
+  get research() {
+    return tr("zl11.domain.hint.research", "Optimized for research and synthesis");
+  },
+  get operations() {
+    return tr("zl11.domain.hint.operations", "Optimized for infra and operational workflows");
+  },
+  get writing() {
+    return tr("zl11.domain.hint.writing", "Optimized for writing and editing output");
+  },
+  get general() {
+    return tr("zl11.domain.hint.general", "Balanced behavior for mixed tasks");
+  },
+  get media() {
+    return tr("zl11.domain.hint.media", "Video generation mode — uses video tools strongly");
+  },
 };
 export const TASK_DOMAIN_ICON: Record<TaskDomain, LucideIcon> = {
   auto: Sparkles,
@@ -449,20 +478,41 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-memory",
     emoji: "🧠",
     iconName: "book",
-    title: "I remember things",
-    desc: "I learn your preferences over time",
-    action: { type: "prompt", prompt: "What do you remember about me and my preferences?" },
+    get title() {
+      return tr("zl11.cards.discoverMemory.title", "I remember things");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverMemory.desc", "I learn your preferences over time");
+    },
+    action: {
+      type: "prompt",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverMemory.prompt",
+          "What do you remember about me and my preferences?",
+        );
+      },
+    },
     category: "discover",
   },
   {
     id: "discover-browse",
     emoji: "🌍",
     iconName: "globe",
-    title: "I can browse the web",
-    desc: "Search, read pages, and fetch live data",
+    get title() {
+      return tr("zl11.cards.discoverBrowse.title", "I can browse the web");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverBrowse.desc", "Search, read pages, and fetch live data");
+    },
     action: {
       type: "prompt",
-      prompt: "Search the web for the latest news on a topic I'll describe.",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverBrowse.prompt",
+          "Search the web for the latest news on a topic I'll describe.",
+        );
+      },
     },
     category: "discover",
   },
@@ -470,21 +520,41 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-files",
     emoji: "📂",
     iconName: "folder",
-    title: "I can read your files",
-    desc: "Drop files here or point me to a folder",
-    action: { type: "prompt", prompt: "Show me what files are in my current workspace." },
+    get title() {
+      return tr("zl11.cards.discoverFiles.title", "I can read your files");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverFiles.desc", "Drop files here or point me to a folder");
+    },
+    action: {
+      type: "prompt",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverFiles.prompt",
+          "Show me what files are in my current workspace.",
+        );
+      },
+    },
     category: "discover",
   },
   {
     id: "discover-agents",
     emoji: "🤖",
     iconName: "zap",
-    title: "I work autonomously",
-    desc: "Give me a goal and I'll figure out the steps",
+    get title() {
+      return tr("zl11.cards.discoverAgents.title", "I work autonomously");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverAgents.desc", "Give me a goal and I'll figure out the steps");
+    },
     action: {
       type: "prompt",
-      prompt:
-        "I have a complex task that needs multiple steps. Let me describe the goal and you plan it out.",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverAgents.prompt",
+          "I have a complex task that needs multiple steps. Let me describe the goal and you plan it out.",
+        );
+      },
     },
     category: "discover",
   },
@@ -492,12 +562,20 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-documents",
     emoji: "📑",
     iconName: "filetext",
-    title: "I can make files",
-    desc: "Docs, PDFs, slides, and spreadsheets",
+    get title() {
+      return tr("zl11.cards.discoverDocuments.title", "I can make files");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverDocuments.desc", "Docs, PDFs, slides, and spreadsheets");
+    },
     action: {
       type: "prompt",
-      prompt:
-        "Show me what kinds of documents, PDFs, slide decks, and spreadsheets you can create in this workspace.",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverDocuments.prompt",
+          "Show me what kinds of documents, PDFs, slide decks, and spreadsheets you can create in this workspace.",
+        );
+      },
     },
     category: "discover",
   },
@@ -505,12 +583,20 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-images",
     emoji: "🖼️",
     iconName: "search",
-    title: "I can inspect images",
-    desc: "Upload screenshots, mockups, or photos",
+    get title() {
+      return tr("zl11.cards.discoverImages.title", "I can inspect images");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverImages.desc", "Upload screenshots, mockups, or photos");
+    },
     action: {
       type: "prompt",
-      prompt:
-        "I want to analyze an image or screenshot. Tell me what you can inspect and what details are useful to include when I upload it.",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverImages.prompt",
+          "I want to analyze an image or screenshot. Tell me what you can inspect and what details are useful to include when I upload it.",
+        );
+      },
     },
     category: "discover",
   },
@@ -518,12 +604,20 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-tests",
     emoji: "✅",
     iconName: "code",
-    title: "I can run checks",
-    desc: "Build, lint, test, and explain failures",
+    get title() {
+      return tr("zl11.cards.discoverTests.title", "I can run checks");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverTests.desc", "Build, lint, test, and explain failures");
+    },
     action: {
       type: "prompt",
-      prompt:
-        "Check this project for quality issues. Inspect the available scripts, recommend the right build, lint, or test commands, and run the safest targeted checks.",
+      get prompt() {
+        return tr(
+          "zl11.cards.discoverTests.prompt",
+          "Check this project for quality issues. Inspect the available scripts, recommend the right build, lint, or test commands, and run the safest targeted checks.",
+        );
+      },
     },
     category: "discover",
   },
@@ -531,8 +625,12 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-automations",
     emoji: "⏳",
     iconName: "calendar",
-    title: "I can follow up",
-    desc: "Create scheduled and recurring work",
+    get title() {
+      return tr("zl11.cards.discoverAutomations.title", "I can follow up");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverAutomations.desc", "Create scheduled and recurring work");
+    },
     action: { type: "settings", tab: "scheduled" },
     category: "discover",
   },
@@ -540,8 +638,12 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-vault",
     emoji: "🗂️",
     iconName: "book",
-    title: "I can grow a vault",
-    desc: "Save research, sources, and durable notes",
+    get title() {
+      return tr("zl11.cards.discoverVault.title", "I can grow a vault");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverVault.desc", "Save research, sources, and durable notes");
+    },
     action: {
       type: "prompt",
       prompt: LLM_WIKI_EXPLORE_GUI_PROMPT,
@@ -552,8 +654,12 @@ export const FOCUSED_CARD_POOL: FocusedCard[] = [
     id: "discover-multimodel",
     emoji: "🔄",
     iconName: "sliders",
-    title: "Switch AI models",
-    desc: "Use Claude, GPT, Gemini, or local models",
+    get title() {
+      return tr("zl11.cards.discoverMultimodel.title", "Switch AI models");
+    },
+    get desc() {
+      return tr("zl11.cards.discoverMultimodel.desc", "Use Claude, GPT, Gemini, or local models");
+    },
     action: { type: "settings", tab: "llm" },
     category: "discover",
   },

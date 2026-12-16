@@ -359,7 +359,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       setElevenLabsTestResult({
         apiKey: elevenLabsApiKey,
         success: false,
-        message: error.message || "Connection failed",
+        message: error.message || t("zl4.voice.connectionFailed", "Connection failed"),
       });
     } finally {
       setTestingElevenLabs(false);
@@ -618,7 +618,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>Voice</label>
+            <label>{t("zl4.voice.voice", "Voice")}</label>
             <select
               className="settings-select"
               value={settings.elevenLabsVoiceId || ""}
@@ -791,7 +791,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>API Key</label>
+            <label>{t("zl4.voice.apiKey", "API Key")}</label>
             <div className="input-with-button">
               <input
                 type="password"
@@ -859,7 +859,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           {/* Voice selection - only when using Azure for TTS */}
           {settings.ttsProvider === "azure" && (
             <div className="settings-field">
-              <label>Voice</label>
+              <label>{t("zl4.voice.voice", "Voice")}</label>
               <div className="voice-grid">
                 {OPENAI_VOICES.map((voice) => (
                   <button

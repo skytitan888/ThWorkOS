@@ -5,15 +5,20 @@ import type {
   BrowserVaultItem,
   BrowserVaultManagerStatus,
 } from "../../../shared/browser-vault";
+import { tr } from "../../i18n";
 
-const detectionMessages: Record<
-  NonNullable<BrowserVaultManagerStatus["detectionError"]>,
-  string
-> = {
-  permission_denied: "permission denied",
-  timed_out: "version check timed out",
-  cli_failed: "version check failed",
-};
+function detectionMessage(
+  error: NonNullable<BrowserVaultManagerStatus["detectionError"]>,
+): string {
+  switch (error) {
+    case "permission_denied":
+      return tr("zl14.savedLogins.permissionDenied", "permission denied");
+    case "timed_out":
+      return tr("zl14.savedLogins.versionCheckTimedOut", "version check timed out");
+    default:
+      return tr("zl14.savedLogins.versionCheckFailed", "version check failed");
+  }
+}
 
 /** 1Password's listing does not advertise whether an item has an authenticator. */
 export function savedVerificationCodeCommand(item: BrowserVaultItem): BrowserVaultCommand | null {
@@ -61,7 +66,7 @@ export function SavedLoginsMenu({
         }
       })
       .catch(() => {
-        if (!cancelled) onNotice("Could not load saved items");
+        if (!cancelled) onNotice(tr("zl14.savedLogins.couldNotLoadSavedItems", "Could not load saved items"));
       })
       .finally(() => {
         if (!cancelled) setBusy(false);
@@ -86,16 +91,19 @@ export function SavedLoginsMenu({
       onNotice(
         result.success
           ? command.action === "unlock"
-            ? "Password manager unlocked"
+            ? tr("zl14.savedLogins.passwordManagerUnlocked", "Password manager unlocked")
             : command.action === "lock"
-              ? "Password manager locked"
-              : "Private browser action complete"
+              ? tr("zl14.savedLogins.passwordManagerLocked", "Password manager locked")
+              : tr("zl14.savedLogins.privateActionComplete", "Private browser action complete")
           : result.error === "user_declined"
-            ? "Cancelled"
-            : "Could not complete private browser action. Check the page and try again.",
+            ? tr("zl14.savedLogins.cancelled", "Cancelled")
+            : tr(
+                "zl14.savedLogins.couldNotCompleteAction",
+                "Could not complete private browser action. Check the page and try again.",
+              ),
       );
     } catch {
-      onNotice("Private browser action unavailable");
+      onNotice(tr("zl14.savedLogins.privateActionUnavailable", "Private browser action unavailable"));
     }
   };
   return (
@@ -103,8 +111,8 @@ export function SavedLoginsMenu({
       <button
         type="button"
         className="browser-workbench-icon-btn"
-        title="Passwords & autofill"
-        aria-label="Passwords & autofill"
+        title={tr("zl14.savedLogins.passwordsAndAutofill", "Passwords & autofill")}
+        aria-label={tr("zl14.savedLogins.passwordsAndAutofill", "Passwords & autofill")}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
@@ -113,10 +121,10 @@ export function SavedLoginsMenu({
       {open && (
         <div className="browser-workbench-tab-menu browser-workbench-profile-popover" role="menu">
           <div className="browser-workbench-profile-heading">
-            <strong>Passwords & autofill</strong>
-            <span>Private input, bound to this site.</span>
+            <strong>{tr("zl14.savedLogins.passwordsAndAutofill", "Passwords & autofill")}</strong>
+            <span>{tr("zl14.savedLogins.privateInputNote", "Private input, bound to this site.")}</span>
           </div>
-          {busy && <span role="status">Loading saved items…</span>}
+          {busy && <span role="status">{tr("zl14.savedLogins.loadingSavedItems", "Loading saved items…")}</span>}
           {items.map((item) => {
             const codeCommand = savedVerificationCodeCommand(item);
             return (
@@ -131,7 +139,7 @@ export function SavedLoginsMenu({
                     ? item.username || item.label
                     : item.kind === "payment"
                       ? item.label
-                      : "Saved address"}{" "}
+                      : tr("zl14.savedLogins.savedAddress", "Saved address")}{" "}
                   · {item.source}
                 </button>
                 {codeCommand && (
@@ -141,7 +149,10 @@ export function SavedLoginsMenu({
                     disabled={busy}
                     onClick={() => void run(codeCommand)}
                   >
-                    Verification code for {item.username || item.label} · {item.source}
+                    {tr("zl14.savedLogins.verificationCodeFor", "Verification code for {name}", {
+                      name: item.username || item.label,
+                    })}{" "}
+                    · {item.source}
                   </button>
                 )}
               </Fragment>
@@ -153,7 +164,7 @@ export function SavedLoginsMenu({
             disabled={busy}
             onClick={() => void run({ action: "save_login" })}
           >
-            Enter login privately
+            {tr("zl14.savedLogins.enterLoginPrivately", "Enter login privately")}
           </button>
           <button
             type="button"
@@ -161,7 +172,7 @@ export function SavedLoginsMenu({
             disabled={busy}
             onClick={() => void run({ action: "enter_code" })}
           >
-            Enter verification code privately
+            {tr("zl14.savedLogins.enterVerificationCodePrivately", "Enter verification code privately")}
           </button>
           <button
             type="button"
@@ -169,7 +180,7 @@ export function SavedLoginsMenu({
             disabled={busy}
             onClick={() => void run({ action: "save_item", kind: "address" })}
           >
-            Add address for this site
+            {tr("zl14.savedLogins.addAddressForThisSite", "Add address for this site")}
           </button>
           <button
             type="button"
@@ -177,14 +188,14 @@ export function SavedLoginsMenu({
             disabled={busy}
             onClick={() => void run({ action: "save_item", kind: "payment" })}
           >
-            Add payment card for this site
+            {tr("zl14.savedLogins.addPaymentCardForThisSite", "Add payment card for this site")}
           </button>
           {sources.map(
             ({ source, detectionError }) =>
               detectionError && (
                 <span key={source} role="status">
                   {source === "onepassword" ? "1Password" : "Bitwarden"} CLI:{" "}
-                  {detectionMessages[detectionError]}
+                  {detectionMessage(detectionError)}
                 </span>
               ),
           )}
@@ -200,7 +211,9 @@ export function SavedLoginsMenu({
                   void run({ action: source.unlocked ? "lock" : "unlock", source: source.source })
                 }
               >
-                {source.unlocked ? "Lock" : "Unlock"}{" "}
+                {source.unlocked
+                  ? tr("zl14.savedLogins.lock", "Lock")
+                  : tr("zl14.savedLogins.unlock", "Unlock")}{" "}
                 {source.source === "onepassword" ? "1Password" : "Bitwarden"}
               </button>
             ))}

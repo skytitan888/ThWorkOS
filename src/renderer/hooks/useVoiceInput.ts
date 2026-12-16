@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { openPreferredMicrophone } from "../../shared/microphone-choice";
+import { tr } from "../i18n";
 
 export type VoiceInputState = "idle" | "recording" | "processing";
 type VoiceProvider = "elevenlabs" | "openai" | "azure" | "local";
@@ -69,8 +70,8 @@ const isLocalSpeechRecognitionSupported = (): boolean =>
 
 const voiceNotConfiguredMessage = (): string =>
   isElectronRenderer()
-    ? "Voice search needs OpenAI or Azure transcription configured in Settings > Voice."
-    : "Voice transcription is not configured. Configure a speech-to-text provider in Settings > Voice.";
+    ? tr("zl13.voice.notConfiguredElectron", "Voice search needs OpenAI or Azure transcription configured in Settings > Voice.")
+    : tr("zl13.voice.notConfigured", "Voice transcription is not configured. Configure a speech-to-text provider in Settings > Voice.");
 
 const LOCAL_RECOGNITION_FATAL_ERRORS = new Set([
   "not-allowed",
@@ -82,32 +83,32 @@ const mapSpeechRecognitionError = (errorCode?: string): string => {
   switch (errorCode) {
     case "not-allowed":
     case "service-not-allowed":
-      return "Microphone access is blocked. Enable microphone permission for this app, then try again.";
+      return tr("zl13.voice.micBlocked", "Microphone access is blocked. Enable microphone permission for this app, then try again.");
     case "audio-capture":
-      return "No usable microphone was found. Check your input device and try again.";
+      return tr("zl13.voice.noUsableMic", "No usable microphone was found. Check your input device and try again.");
     case "no-speech":
-      return "No speech was detected. Try speaking again.";
+      return tr("zl13.voice.noSpeech", "No speech was detected. Try speaking again.");
     case "network":
-      return "System speech recognition is unavailable in this desktop build. Configure OpenAI or Azure transcription in Settings > Voice.";
+      return tr("zl13.voice.networkUnavailable", "System speech recognition is unavailable in this desktop build. Configure OpenAI or Azure transcription in Settings > Voice.");
     case "aborted":
-      return "Speech recognition was interrupted. Please try again.";
+      return tr("zl13.voice.aborted", "Speech recognition was interrupted. Please try again.");
     default:
       return errorCode
-        ? `Speech recognition error: ${errorCode}`
-        : "Speech recognition error occurred";
+        ? tr("zl13.voice.errorCode", "Speech recognition error: {code}", { code: errorCode })
+        : tr("zl13.voice.errorOccurred", "Speech recognition error occurred");
   }
 };
 
 const mapMicrophoneAccessError = (error: unknown): string => {
   if (error instanceof DOMException) {
     if (error.name === "NotAllowedError" || error.name === "PermissionDeniedError") {
-      return "Microphone access is blocked. Enable microphone permission for this app, then try again.";
+      return tr("zl13.voice.micBlocked", "Microphone access is blocked. Enable microphone permission for this app, then try again.");
     }
     if (error.name === "NotFoundError" || error.name === "DevicesNotFoundError") {
-      return "No microphone was detected. Connect a microphone and try again.";
+      return tr("zl13.voice.micNotDetected", "No microphone was detected. Connect a microphone and try again.");
     }
   }
-  return error instanceof Error ? error.message : "Failed to access microphone";
+  return error instanceof Error ? error.message : tr("zl13.voice.micAccessFailed", "Failed to access microphone");
 };
 
 const canUseRemoteTranscription = (settings: VoiceSettingsSnapshot): boolean => {
@@ -292,7 +293,7 @@ export function useVoiceInput(options: UseVoiceInputOptions = {}): UseVoiceInput
     (language: string) => {
       const RecognitionCtor = getSpeechRecognitionCtor();
       if (!RecognitionCtor) {
-        throw new Error("System speech recognition is not available in this environment");
+        throw new Error(tr("zl13.voice.notAvailableHere", "System speech recognition is not available in this environment"));
       }
 
       const recognition = new RecognitionCtor();
@@ -318,7 +319,7 @@ export function useVoiceInput(options: UseVoiceInputOptions = {}): UseVoiceInput
         const shouldFallbackToProvider =
           errorCode === "network" && canFallbackToProviderRef.current;
         const message = shouldFallbackToProvider
-          ? "System speech recognition is unavailable. Tap the mic again to use provider transcription."
+          ? tr("zl13.voice.fallbackHint", "System speech recognition is unavailable. Tap the mic again to use provider transcription.")
           : mapSpeechRecognitionError(errorCode);
 
         if (errorCode === "not-allowed" || errorCode === "service-not-allowed") {
@@ -497,7 +498,7 @@ export function useVoiceInput(options: UseVoiceInputOptions = {}): UseVoiceInput
             onTranscript?.(result.text);
           }
         } catch (err) {
-          const errorMessage = err instanceof Error ? err.message : "Transcription failed";
+          const errorMessage = err instanceof Error ? err.message : tr("zl13.voice.transcriptionFailed", "Transcription failed");
           setError(errorMessage);
           onError?.(errorMessage);
         } finally {
@@ -507,7 +508,7 @@ export function useVoiceInput(options: UseVoiceInputOptions = {}): UseVoiceInput
       };
 
       mediaRecorder.onerror = () => {
-        const errorMessage = "Recording error occurred";
+        const errorMessage = tr("zl13.voice.recordingError", "Recording error occurred");
         setError(errorMessage);
         onError?.(errorMessage);
         cleanup();
@@ -556,8 +557,7 @@ export function useVoiceInput(options: UseVoiceInputOptions = {}): UseVoiceInput
       try {
         recognitionRef.current.stop();
       } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : "Failed to stop speech recognition";
+        const errorMessage = error instanceof Error ? error.message : tr("zl13.voice.stopFailed", "Failed to stop speech recognition");
         setError(errorMessage);
         onError?.(errorMessage);
         cleanup();

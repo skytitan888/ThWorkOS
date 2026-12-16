@@ -3,6 +3,7 @@
  * Prefer plain language over raw tool ids (snake_case).
  */
 
+import { tr } from "../i18n";
 const TRUNC = 72;
 
 export function truncateLabel(s: string, max = TRUNC): string {
@@ -44,8 +45,10 @@ function humanizeIdentifier(value: string): string {
 
 function formatSkillLabel(name: string): string {
   const trimmed = name.trim();
-  if (!trimmed) return "skill";
-  return /\bskill$/i.test(trimmed) ? trimmed : `${trimmed} skill`;
+  if (!trimmed) return tr("zl12.tools.skillWord", "skill");
+  return /\bskill$/i.test(trimmed)
+    ? trimmed
+    : tr("zl12.tools.skillSuffix", "{name} skill", { name: trimmed });
 }
 
 export function isSkillToolName(toolName: string | undefined): boolean {
@@ -89,14 +92,21 @@ function skillNamesFromReadFilesResult(result: Record<string, unknown>): string[
 
 function skillReadLabel(name: string, tense: "running" | "completed"): string {
   const skillLabel = formatSkillLabel(name);
-  return tense === "running" ? `Reading ${skillLabel}` : `Read ${skillLabel}`;
+  return tense === "running"
+    ? tr("zl12.tools.readingSkill", "Reading {name}", { name: skillLabel })
+    : tr("zl12.tools.readSkill", "Read {name}", { name: skillLabel });
 }
 
 function summarizeList(values: string[], maxItems = 2): string {
   const items = values.slice(0, maxItems);
   if (items.length === 0) return "";
   const joined = items.join(", ");
-  return values.length > maxItems ? `${joined}, +${values.length - maxItems} more` : joined;
+  return values.length > maxItems
+    ? tr("zl12.tools.moreItems", "{list}, +{count} more", {
+        list: joined,
+        count: values.length - maxItems,
+      })
+    : joined;
 }
 
 export function isBrowserToolName(toolName: string | undefined): boolean {
@@ -106,75 +116,75 @@ export function isBrowserToolName(toolName: string | undefined): boolean {
 function browserToolDisplayName(toolName: string): string {
   switch (toolName) {
     case "browser_navigate":
-      return "Browser navigate";
+      return tr("zl12.tools.browserNavigate", "Browser navigate");
     case "browser_screenshot":
-      return "Browser take screenshot";
+      return tr("zl12.tools.browserScreenshot", "Browser take screenshot");
     case "browser_snapshot":
-      return "Browser snapshot";
+      return tr("zl12.tools.browserSnapshot", "Browser snapshot");
     case "browser_get_content":
-      return "Browser get content";
+      return tr("zl12.tools.browserGetContent", "Browser get content");
     case "browser_get_text":
-      return "Browser get text";
+      return tr("zl12.tools.browserGetText", "Browser get text");
     case "browser_evaluate":
-      return "Browser evaluate";
+      return tr("zl12.tools.browserEvaluate", "Browser evaluate");
     case "browser_click":
-      return "Browser click";
+      return tr("zl12.tools.browserClick", "Browser click");
     case "browser_hover":
-      return "Browser hover";
+      return tr("zl12.tools.browserHover", "Browser hover");
     case "browser_drag":
-      return "Browser drag";
+      return tr("zl12.tools.browserDrag", "Browser drag");
     case "browser_fill":
-      return "Browser fill";
+      return tr("zl12.tools.browserFill", "Browser fill");
     case "browser_type":
-      return "Browser type";
+      return tr("zl12.tools.browserType", "Browser type");
     case "browser_press":
-      return "Browser press";
+      return tr("zl12.tools.browserPress", "Browser press");
     case "browser_select":
-      return "Browser select";
+      return tr("zl12.tools.browserSelect", "Browser select");
     case "browser_upload_file":
-      return "Browser upload file";
+      return tr("zl12.tools.browserUploadFile", "Browser upload file");
     case "browser_handle_dialog":
-      return "Browser handle dialog";
+      return tr("zl12.tools.browserHandleDialog", "Browser handle dialog");
     case "browser_scroll":
-      return "Browser scroll";
+      return tr("zl12.tools.browserScroll", "Browser scroll");
     case "browser_wait":
-      return "Browser wait";
+      return tr("zl12.tools.browserWait", "Browser wait");
     case "browser_tabs":
-      return "Browser tabs";
+      return tr("zl12.tools.browserTabs", "Browser tabs");
     case "browser_switch_tab":
-      return "Browser switch tab";
+      return tr("zl12.tools.browserSwitchTab", "Browser switch tab");
     case "browser_close_tab":
-      return "Browser close tab";
+      return tr("zl12.tools.browserCloseTab", "Browser close tab");
     case "browser_new_tab":
-      return "Browser new tab";
+      return tr("zl12.tools.browserNewTab", "Browser new tab");
     case "browser_history_search":
-      return "Browser history search";
+      return tr("zl12.tools.browserHistorySearch", "Browser history search");
     case "browser_back":
-      return "Browser back";
+      return tr("zl12.tools.browserBack", "Browser back");
     case "browser_forward":
-      return "Browser forward";
+      return tr("zl12.tools.browserForward", "Browser forward");
     case "browser_reload":
-      return "Browser reload";
+      return tr("zl12.tools.browserReload", "Browser reload");
     case "browser_console":
-      return "Browser console";
+      return tr("zl12.tools.browserConsole", "Browser console");
     case "browser_network":
-      return "Browser network";
+      return tr("zl12.tools.browserNetwork", "Browser network");
     case "browser_downloads":
-      return "Browser downloads";
+      return tr("zl12.tools.browserDownloads", "Browser downloads");
     case "browser_storage":
-      return "Browser storage";
+      return tr("zl12.tools.browserStorage", "Browser storage");
     case "browser_emulate":
-      return "Browser emulate";
+      return tr("zl12.tools.browserEmulate", "Browser emulate");
     case "browser_trace_start":
-      return "Browser trace start";
+      return tr("zl12.tools.browserTraceStart", "Browser trace start");
     case "browser_trace_stop":
-      return "Browser trace stop";
+      return tr("zl12.tools.browserTraceStop", "Browser trace stop");
     case "browser_save_pdf":
-      return "Browser save PDF";
+      return tr("zl12.tools.browserSavePdf", "Browser save PDF");
     case "browser_close":
-      return "Browser close";
+      return tr("zl12.tools.browserClose", "Browser close");
     default:
-      return "Browser";
+      return tr("zl12.tools.browser", "Browser");
   }
 }
 
@@ -189,46 +199,49 @@ function friendlyBrowserCompletedLabel(toolName: string): string {
 /** Short label for parallel lane "running" state */
 export function friendlyToolRunningLabel(toolName: string | undefined): string {
   const t = (toolName || "").trim();
-  if (!t) return "Running tool";
+  if (!t) return tr("zl12.tools.runningTool", "Running tool");
   if (isBrowserToolName(t)) return friendlyBrowserRunningLabel(t);
-  if (isSkillToolName(t)) return "Reading a skill";
-  if (/(?:^|_)send_draft$/.test(t)) return "Saving an email draft";
-  if (/(?:^|_)send_(?:email|mail)$/.test(t)) return "Sending an email";
-  if (/(?:^|_)send_(?:message|dm)$/.test(t)) return "Sending a message";
-  if (/(?:^|_)(?:create|schedule)_event$/.test(t)) return "Creating a calendar event";
-  if (/(?:^|_)update_(?:record|row|issue|task)$/.test(t)) return "Updating a record";
-  if (/(?:^|_)create_(?:record|row|issue|task)$/.test(t)) return "Creating a record";
+  if (isSkillToolName(t)) return tr("zl12.tools.readingASkill", "Reading a skill");
+  if (/(?:^|_)send_draft$/.test(t)) return tr("zl12.tools.savingEmailDraft", "Saving an email draft");
+  if (/(?:^|_)send_(?:email|mail)$/.test(t)) return tr("zl12.tools.sendingEmail", "Sending an email");
+  if (/(?:^|_)send_(?:message|dm)$/.test(t)) return tr("zl12.tools.sendingMessage", "Sending a message");
+  if (/(?:^|_)(?:create|schedule)_event$/.test(t))
+    return tr("zl12.tools.creatingCalendarEvent", "Creating a calendar event");
+  if (/(?:^|_)update_(?:record|row|issue|task)$/.test(t))
+    return tr("zl12.tools.updatingRecord", "Updating a record");
+  if (/(?:^|_)create_(?:record|row|issue|task)$/.test(t))
+    return tr("zl12.tools.creatingRecord", "Creating a record");
   switch (t) {
     case "web_fetch":
     case "http_request":
-      return "Fetching a web page";
+      return tr("zl12.tools.fetchingWebPage", "Fetching a web page");
     case "web_search":
-      return "Searching the web";
+      return tr("zl12.tools.searchingWeb", "Searching the web");
     case "read_file":
     case "read_files":
-      return "Reading a file";
+      return tr("zl12.tools.readingAFile", "Reading a file");
     case "list_directory":
-      return "Listing a folder";
+      return tr("zl12.tools.listingFolder", "Listing a folder");
     case "glob":
-      return "Finding files";
+      return tr("zl12.tools.findingFiles", "Finding files");
     case "grep":
-      return "Searching in files";
+      return tr("zl12.tools.searchingInFiles", "Searching in files");
     case "search_files":
-      return "Searching the codebase";
+      return tr("zl12.tools.searchingCodebase", "Searching the codebase");
     case "write_file":
-      return "Writing a file";
+      return tr("zl12.tools.writingAFile", "Writing a file");
     case "edit_file":
-      return "Editing a file";
+      return tr("zl12.tools.editingAFile", "Editing a file");
     case "run_command":
-      return "Running a command";
+      return tr("zl12.tools.runningACommand", "Running a command");
     case "task_history":
-      return "Checking task history";
+      return tr("zl12.tools.checkingTaskHistory", "Checking task history");
     case "task_get":
-      return "Recalling a task";
+      return tr("zl12.tools.recallingTask", "Recalling a task");
     case "tool_result_read":
-      return "Reading more of a result";
+      return tr("zl12.tools.readingMoreResult", "Reading more of a result");
     default:
-      return `Using ${t.replace(/_/g, " ")}`;
+      return tr("zl12.tools.usingTool", "Using {tool}", { tool: t.replace(/_/g, " ") });
   }
 }
 
@@ -249,38 +262,59 @@ type ToolResult = Record<string, unknown> | null | undefined;
 /** Title for a tool_call row (present tense / intent). */
 export function friendlyToolCallTitle(tool: string | undefined, input: ToolInput): string {
   const tc = (tool || "").trim();
-  if (!tc) return "Tool call";
+  if (!tc) return tr("zl12.tools.toolCall", "Tool call");
 
   const ins = input && typeof input === "object" ? input : {};
 
   if (tc === "web_fetch" || tc === "http_request") {
     const url = typeof ins.url === "string" ? ins.url.trim() : "";
-    return url ? `Fetching ${truncateLabel(hostOrPathFromUrl(url), 60)}` : "Fetching a web page";
+    return url
+      ? tr("zl12.tools.fetchingUrl", "Fetching {url}", { url: truncateLabel(hostOrPathFromUrl(url), 60) })
+      : tr("zl12.tools.fetchingWebPage", "Fetching a web page");
   }
   if (tc === "web_search") {
     const q = typeof ins.query === "string" ? ins.query.trim() : "";
     const provider = typeof ins.provider === "string" ? ins.provider.trim() : "";
     const via = provider ? ` via ${provider.charAt(0).toUpperCase() + provider.slice(1)}` : "";
-    return q ? `Web search${via}: ${truncateLabel(q, 52)}` : `Web search${via}`;
+    return q
+      ? tr("zl12.tools.webSearchQuery", "Web search{via}: {query}", {
+          via,
+          query: truncateLabel(q, 52),
+        })
+      : tr("zl12.tools.webSearch", "Web search{via}", { via });
   }
   if (isBrowserToolName(tc)) {
     if (tc === "browser_navigate") {
       const url = typeof ins.url === "string" ? ins.url.trim() : "";
       return url
-        ? `Browser navigate: ${truncateLabel(hostOrPathFromUrl(url), 52)}`
-        : "Browser navigate";
+        ? tr("zl12.tools.browserNavigateDetail", "Browser navigate: {url}", {
+            url: truncateLabel(hostOrPathFromUrl(url), 52),
+          })
+        : tr("zl12.tools.browserNavigate", "Browser navigate");
     }
     if (tc === "browser_get_text") {
       const selector = asTrimmedString(ins.selector) || asTrimmedString(ins.ref);
-      return selector ? `Browser get text: ${truncateLabel(selector, 42)}` : "Browser get text";
+      return selector
+        ? tr("zl12.tools.browserGetTextDetail", "Browser get text: {selector}", {
+            selector: truncateLabel(selector, 42),
+          })
+        : tr("zl12.tools.browserGetText", "Browser get text");
     }
     if (tc === "browser_click") {
       const target = asTrimmedString(ins.ref) || asTrimmedString(ins.selector);
-      return target ? `Browser click: ${truncateLabel(target, 44)}` : "Browser click";
+      return target
+        ? tr("zl12.tools.browserClickDetail", "Browser click: {target}", {
+            target: truncateLabel(target, 44),
+          })
+        : tr("zl12.tools.browserClick", "Browser click");
     }
     if (tc === "browser_fill" || tc === "browser_type") {
       const target = asTrimmedString(ins.ref) || asTrimmedString(ins.selector);
-      return target ? `Browser type: ${truncateLabel(target, 42)}` : "Browser type";
+      return target
+        ? tr("zl12.tools.browserTypeDetail", "Browser type: {target}", {
+            target: truncateLabel(target, 42),
+          })
+        : tr("zl12.tools.browserType", "Browser type");
     }
     return friendlyBrowserRunningLabel(tc);
   }
@@ -292,7 +326,9 @@ export function friendlyToolCallTitle(tool: string | undefined, input: ToolInput
     const skillName = skillNameFromSkillPath(path);
     if (skillName) return skillReadLabel(skillName, "running");
     const base = path ? fileBase(path) : "";
-    return base ? `Read ${base}` : "Read file";
+    return base
+      ? tr("zl12.tools.readOne", "Read {name}", { name: base })
+      : tr("zl12.tools.readFile", "Read file");
   }
   if (tc === "read_files") {
     const path = asTrimmedString(ins.path);
@@ -304,35 +340,61 @@ export function friendlyToolCallTitle(tool: string | undefined, input: ToolInput
       if (skillNames.length === 1 && patterns.length === 1) {
         return skillReadLabel(skillNames[0], "running");
       }
-      return `Read files: ${truncateLabel(summarizeList(patterns), 52)}`;
+      return tr("zl12.tools.readFilesList", "Read files: {list}", {
+        list: truncateLabel(summarizeList(patterns), 52),
+      });
     }
-    return path ? `Read files in ${truncateLabel(path, 48)}` : "Read files";
+    return path
+      ? tr("zl12.tools.readFilesIn", "Read files in {path}", {
+          path: truncateLabel(path, 48),
+        })
+      : tr("zl12.tools.readFiles", "Read files");
   }
   if (tc === "grep") {
     const pattern = asTrimmedString(ins.pattern);
-    return pattern ? `Search in files: ${truncateLabel(pattern, 48)}` : "Search in files";
+    return pattern
+      ? tr("zl12.tools.searchInFilesPattern", "Search in files: {pattern}", {
+          pattern: truncateLabel(pattern, 48),
+        })
+      : tr("zl12.tools.searchInFilesCall", "Search in files");
   }
   if (tc === "search_files") {
     const query = asTrimmedString(ins.query) || asTrimmedString(ins.pattern);
-    return query ? `Search files: ${truncateLabel(query, 48)}` : "Search files";
+    return query
+      ? tr("zl12.tools.searchFilesQuery", "Search files: {query}", {
+          query: truncateLabel(query, 48),
+        })
+      : tr("zl12.tools.searchFilesCall", "Search files");
   }
   if (tc === "run_command") {
     const cmd = typeof ins.command === "string" ? ins.command.trim() : "";
-    return cmd ? `Run: ${truncateLabel(cmd, 56)}` : "Run command";
+    return cmd
+      ? tr("zl12.tools.runCommandDetail", "Run: {command}", {
+          command: truncateLabel(cmd, 56),
+        })
+      : tr("zl12.tools.runCommandCall", "Run command");
   }
   if (tc === "write_file") {
     const path = typeof ins.path === "string" ? ins.path.trim() : "";
     const base = path ? path.split("/").pop() || path : "";
-    return base ? `Write ${base}` : "Write file";
+    return base
+      ? tr("zl12.tools.writeOne", "Write {name}", { name: base })
+      : tr("zl12.tools.writeFileCall", "Write file");
   }
   if (tc === "edit_file") {
     const path = typeof ins.file_path === "string" ? ins.file_path.trim() : "";
     const base = path ? path.split("/").pop() || path : "";
-    return base ? `Edit ${base}` : "Edit file";
+    return base
+      ? tr("zl12.tools.editOne", "Edit {name}", { name: base })
+      : tr("zl12.tools.editFileCall", "Edit file");
   }
   if (tc === "glob") {
     const pattern = asTrimmedString(ins.pattern);
-    return pattern ? `Find files: ${truncateLabel(pattern, 52)}` : "Find files";
+    return pattern
+      ? tr("zl12.tools.findFilesPattern", "Find files: {pattern}", {
+          pattern: truncateLabel(pattern, 52),
+        })
+      : tr("zl12.tools.findFilesCall", "Find files");
   }
 
   return friendlyToolRunningLabel(tc);
@@ -350,30 +412,51 @@ export function friendlyToolResultTitle(
 
   if (!success && err) {
     const clipped = truncateLabel(err, 64);
-    return tc ? `${friendlyPastVerb(tc)} — ${clipped}` : clipped;
+    return tc
+      ? tr("zl12.tools.pastVerbError", "{verb} — {error}", {
+          verb: friendlyPastVerb(tc),
+          error: clipped,
+        })
+      : clipped;
   }
 
   if (tc === "web_fetch" || tc === "http_request") {
     const url = typeof res.url === "string" ? res.url.trim() : "";
     const title = typeof res.title === "string" ? res.title.trim() : "";
     const bit = title || (url ? hostOrPathFromUrl(url) : "");
-    return bit ? `Fetched ${truncateLabel(bit, 64)}` : "Fetched page";
+    return bit
+      ? tr("zl12.tools.fetchedOne", "Fetched {name}", { name: truncateLabel(bit, 64) })
+      : tr("zl12.tools.fetchedPage", "Fetched page");
   }
   if (tc === "web_search") {
     const q = typeof res.query === "string" ? res.query.trim() : "";
     const provider = typeof res.provider === "string" ? res.provider.trim() : "";
     const via = provider ? ` via ${provider.charAt(0).toUpperCase() + provider.slice(1)}` : "";
-    return q ? `Searched${via}: ${truncateLabel(q, 52)}` : `Search complete${via}`;
+    return q
+      ? tr("zl12.tools.searchedQuery", "Searched{via}: {query}", {
+          via,
+          query: truncateLabel(q, 52),
+        })
+      : tr("zl12.tools.searchCompleteVia", "Search complete{via}", { via });
   }
   if (isBrowserToolName(tc)) {
     const url = typeof res.url === "string" ? res.url.trim() : "";
     const title = typeof res.title === "string" ? res.title.trim() : "";
     const page = title || (url ? hostOrPathFromUrl(url) : "");
     if (tc === "browser_navigate") {
-      return page ? `Browser navigate: ${truncateLabel(page, 52)}` : "Browser navigate";
+      return page
+        ? tr("zl12.tools.browserNavigateDetail", "Browser navigate: {url}", {
+            url: truncateLabel(page, 52),
+          })
+        : tr("zl12.tools.browserNavigate", "Browser navigate");
     }
     const label = friendlyBrowserCompletedLabel(tc);
-    return page ? `${label} — ${truncateLabel(page, 48)}` : label;
+    return page
+      ? tr("zl12.tools.labelPage", "{label} — {page}", {
+          label,
+          page: truncateLabel(page, 48),
+        })
+      : label;
   }
   if (isSkillToolName(tc)) {
     return skillReadLabel(skillNameFromPayload(res), "completed");
@@ -383,13 +466,17 @@ export function friendlyToolResultTitle(
     const skillName = skillNameFromSkillPath(path);
     if (skillName) return skillReadLabel(skillName, "completed");
     const base = path ? fileBase(path) : "";
-    return base ? `Read ${base}` : "Read file";
+    return base
+      ? tr("zl12.tools.readOne", "Read {name}", { name: base })
+      : tr("zl12.tools.readFile", "Read file");
   }
   if (tc === "read_files") {
     const skillNames = skillNamesFromReadFilesResult(res);
     if (skillNames.length === 1) return skillReadLabel(skillNames[0], "completed");
     if (skillNames.length > 1) {
-      return `Read ${skillNames.length} skills`;
+      return tr("zl12.tools.readSkillsCount", "Read {count} skills", {
+        count: skillNames.length,
+      });
     }
     const files = Array.isArray(res.files)
       ? res.files
@@ -399,26 +486,35 @@ export function friendlyToolResultTitle(
           })
           .filter((entry) => entry.length > 0)
       : [];
-    if (files.length === 1) return `Read ${fileBase(files[0])}`;
+    if (files.length === 1)
+      return tr("zl12.tools.readOne", "Read {name}", { name: fileBase(files[0]) });
     if (files.length > 1) {
-      return `Read files: ${truncateLabel(summarizeList(files.map((path) => fileBase(path))), 52)}`;
+      return tr("zl12.tools.readFilesList", "Read files: {list}", {
+        list: truncateLabel(summarizeList(files.map((path) => fileBase(path))), 52),
+      });
     }
     const patterns = asTrimmedStringArray(res.includePatterns);
     if (patterns.length > 0) {
-      return `Read files: ${truncateLabel(summarizeList(patterns), 52)}`;
+      return tr("zl12.tools.readFilesList", "Read files: {list}", {
+        list: truncateLabel(summarizeList(patterns), 52),
+      });
     }
-    return "Read files";
+    return tr("zl12.tools.readFiles", "Read files");
   }
   if (tc === "grep") {
     const pattern = asTrimmedString(res.pattern);
     return pattern
-      ? `Searched in files: ${truncateLabel(pattern, 52)}`
+      ? tr("zl12.tools.searchedInFilesPattern", "Searched in files: {pattern}", {
+          pattern: truncateLabel(pattern, 52),
+        })
       : `${friendlyPastVerb(tc)}${detailSuffix(res, tc)}`;
   }
   if (tc === "search_files") {
     const query = asTrimmedString(res.query) || asTrimmedString(res.pattern);
     return query
-      ? `Searched files: ${truncateLabel(query, 52)}`
+      ? tr("zl12.tools.searchedFilesQuery", "Searched files: {query}", {
+          query: truncateLabel(query, 52),
+        })
       : `${friendlyPastVerb(tc)}${detailSuffix(res, tc)}`;
   }
 
@@ -431,34 +527,39 @@ export function friendlyToolLaneCompletedLabel(
   failed: boolean,
 ): string {
   const t = (toolName || "").trim();
-  if (!t) return failed ? "Step failed" : "Done";
+  if (!t)
+    return failed
+      ? tr("zl12.tools.stepFailed", "Step failed")
+      : tr("zl12.tools.done", "Done");
   if (failed) {
-    if (isBrowserToolName(t)) return "Browser action failed";
+    if (isBrowserToolName(t)) return tr("zl12.tools.browserActionFailed", "Browser action failed");
     switch (t) {
       case "web_fetch":
       case "http_request":
-        return "Fetch failed";
+        return tr("zl12.tools.fetchFailed", "Fetch failed");
       case "web_search":
-        return "Search failed";
+        return tr("zl12.tools.searchFailed", "Search failed");
       case "skill":
       case "use_skill":
       case "run_skill":
-        return "Skill read failed";
+        return tr("zl12.tools.skillReadFailed", "Skill read failed");
       default:
-        return `${friendlyToolRunningLabel(t)} failed`;
+        return tr("zl12.tools.labelFailed", "{label} failed", {
+          label: friendlyToolRunningLabel(t),
+        });
     }
   }
-  if (isSkillToolName(t)) return "Read skill";
+  if (isSkillToolName(t)) return tr("zl12.tools.readSkillLabel", "Read skill");
   if (isBrowserToolName(t)) return friendlyBrowserCompletedLabel(t);
   switch (t) {
     case "web_fetch":
     case "http_request":
-      return "Fetched page";
+      return tr("zl12.tools.fetchedPage", "Fetched page");
     case "web_search":
-      return "Searched web";
+      return tr("zl12.tools.searchedWeb", "Searched web");
     case "grep":
     case "search_files":
-      return "Search complete";
+      return tr("zl12.tools.searchComplete", "Search complete");
     default:
       return `${friendlyPastVerb(t)}`;
   }
@@ -466,63 +567,80 @@ export function friendlyToolLaneCompletedLabel(
 
 function friendlyPastVerb(tool: string): string {
   if (isBrowserToolName(tool)) return friendlyBrowserCompletedLabel(tool);
-  if (isSkillToolName(tool)) return "Read skill";
-  if (/(?:^|_)send_draft$/.test(tool)) return "Saved email draft";
-  if (/(?:^|_)send_(?:email|mail)$/.test(tool)) return "Sent email";
-  if (/(?:^|_)send_(?:message|dm)$/.test(tool)) return "Sent message";
-  if (/(?:^|_)(?:create|schedule)_event$/.test(tool)) return "Created calendar event";
-  if (/(?:^|_)update_(?:record|row|issue|task)$/.test(tool)) return "Updated record";
-  if (/(?:^|_)create_(?:record|row|issue|task)$/.test(tool)) return "Created record";
+  if (isSkillToolName(tool)) return tr("zl12.tools.readSkillLabel", "Read skill");
+  if (/(?:^|_)send_draft$/.test(tool))
+    return tr("zl12.tools.savedEmailDraft", "Saved email draft");
+  if (/(?:^|_)send_(?:email|mail)$/.test(tool)) return tr("zl12.tools.sentEmail", "Sent email");
+  if (/(?:^|_)send_(?:message|dm)$/.test(tool))
+    return tr("zl12.tools.sentMessage", "Sent message");
+  if (/(?:^|_)(?:create|schedule)_event$/.test(tool))
+    return tr("zl12.tools.createdCalendarEventPast", "Created calendar event");
+  if (/(?:^|_)update_(?:record|row|issue|task)$/.test(tool))
+    return tr("zl12.tools.updatedRecordPast", "Updated record");
+  if (/(?:^|_)create_(?:record|row|issue|task)$/.test(tool))
+    return tr("zl12.tools.createdRecordPast", "Created record");
   switch (tool) {
     case "web_fetch":
     case "http_request":
-      return "Fetched page";
+      return tr("zl12.tools.fetchedPage", "Fetched page");
     case "web_search":
-      return "Searched web";
+      return tr("zl12.tools.searchedWeb", "Searched web");
     case "grep":
-      return "Searched in files";
+      return tr("zl12.tools.searchedInFilesPast", "Searched in files");
     case "search_files":
-      return "Searched files";
+      return tr("zl12.tools.searchedFilesPast", "Searched files");
     case "read_file":
-      return "Read file";
+      return tr("zl12.tools.readFile", "Read file");
     case "read_files":
-      return "Read files";
+      return tr("zl12.tools.readFiles", "Read files");
     case "run_command":
-      return "Ran command";
+      return tr("zl12.tools.ranCommand", "Ran command");
     case "write_file":
-      return "Wrote file";
+      return tr("zl12.tools.wroteFile", "Wrote file");
     case "edit_file":
-      return "Edited file";
+      return tr("zl12.tools.editedFile", "Edited file");
     case "glob":
-      return "Matched files";
+      return tr("zl12.tools.matchedFiles", "Matched files");
     case "task_history":
-      return "Loaded task history";
+      return tr("zl12.tools.loadedTaskHistory", "Loaded task history");
     case "task_get":
-      return "Recalled task";
+      return tr("zl12.tools.recalledTaskPast", "Recalled task");
     case "tool_result_read":
-      return "Read more of a result";
+      return tr("zl12.tools.readMoreResultPast", "Read more of a result");
     default:
-      return `${tool.replace(/_/g, " ")} done`;
+      return tr("zl12.tools.toolDone", "{tool} done", {
+        tool: tool.replace(/_/g, " "),
+      });
   }
 }
 
 function detailSuffix(res: Record<string, unknown>, tool: string): string {
   if (typeof res.path === "string" && res.path.trim()) {
     const base = fileBase(res.path);
-    return ` — ${truncateLabel(base, 48)}`;
+    return tr("zl12.tools.detailPath", " — {path}", {
+      path: truncateLabel(base, 48),
+    });
   }
   if (Array.isArray(res.matches) && res.matches.length > 0) {
-    return ` — ${res.matches.length} match${res.matches.length === 1 ? "" : "es"}`;
+    return tr("zl12.tools.detailMatches", " — {count} match{suffix}", {
+      count: res.matches.length,
+      suffix: res.matches.length === 1 ? "" : "es",
+    });
   }
   if (Array.isArray(res.files) && res.files.length > 0) {
-    return ` — ${res.files.length} file${res.files.length === 1 ? "" : "s"}`;
+    return tr("zl12.tools.detailFiles", " — {count} file{suffix}", {
+      count: res.files.length,
+      suffix: res.files.length === 1 ? "" : "s",
+    });
   }
   if (res.content && typeof res.content === "string") {
     const lines = res.content.split("\n").length;
-    return ` — ${lines} lines`;
+    return tr("zl12.tools.detailLines", " — {count} lines", { count: lines });
   }
   if (tool === "run_command" && typeof res.exitCode === "number") {
-    return res.exitCode === 0 ? "" : ` (exit ${res.exitCode})`;
+    return res.exitCode === 0
+      ? ""
+      : tr("zl12.tools.detailExit", " (exit {code})", { code: res.exitCode });
   }
   return "";
 }

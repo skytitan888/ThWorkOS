@@ -16,7 +16,13 @@ import { zhFragZl6 } from "./zh-frag-zl6";
 import { zhFragZl7 } from "./zh-frag-zl7";
 import { zhFragZl8 } from "./zh-frag-zl8";
 import { zhFragZl9 } from "./zh-frag-zl9";
-import { zhFragZl10 } from "./zh-frag-zl10";
+ import { zhFragZl10 } from "./zh-frag-zl10";
+ import { zhFragZl11 } from "./zh-frag-zl11";
+ import { zhFragZl12 } from "./zh-frag-zl12";
+ import { zhFragZl13 } from "./zh-frag-zl13";
+ import { zhFragZl14 } from "./zh-frag-zl14";
+ import { zhFragZl15 } from "./zh-frag-zl15";
+ import { zhFragZl16 } from "./zh-frag-zl16";
 type LocaleMessages = Record<string, string>;
 
 const zhFragments2: readonly LocaleMessages[] = [
@@ -31,6 +37,12 @@ const zhFragments2: readonly LocaleMessages[] = [
   zhFragZl8,
   zhFragZl9,
   zhFragZl10,
+   zhFragZl11,
+   zhFragZl12,
+   zhFragZl13,
+   zhFragZl14,
+   zhFragZl15,
+   zhFragZl16,
 ];
 
 export const zhFragments2Merged: LocaleMessages = Object.assign({}, ...zhFragments2);

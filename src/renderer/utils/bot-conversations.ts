@@ -1,6 +1,7 @@
 import { isTempWorkspaceId, type Task } from "../../shared/types";
 import type { CreateTaskOptions } from "../components/MainContent/main-content-types";
 import { isBotConversationSeedPrompt } from "../../shared/bot-messages";
+import { tr } from "../i18n";
 
 /** Cross-component signal used by the bot details rail to reveal inline history. */
 export const BOT_CONVERSATION_HISTORY_OPEN_EVENT = "cowork:bot-conversation-history-open";
@@ -151,16 +152,24 @@ export function createBotConversationOptions(agentRoleId: string): CreateTaskOpt
 }
 
 export function getConversationActionLabels(botConversation: boolean) {
-  const noun = botConversation ? "conversation" : "task";
+  const noun = botConversation
+    ? tr("zl15.bot.nounConversation", "conversation")
+    : tr("zl15.bot.nounTask", "task");
   return {
-    menu: botConversation ? "Bot options" : "Task actions",
-    pin: `Pin ${noun}`,
-    unpin: `Unpin ${noun}`,
-    rename: `Rename ${noun}`,
-    archive: `Archive ${noun}`,
-    copyId: `Copy ${noun} ID`,
-    copyLink: botConversation ? "Copy conversation link" : "Copy deeplink",
-    fork: botConversation ? "Branch conversation" : "Fork session",
+    menu: botConversation
+      ? tr("zl15.bot.botOptions", "Bot options")
+      : tr("zl15.bot.taskActions", "Task actions"),
+    pin: tr("zl15.bot.pin", "Pin {noun}", { noun }),
+    unpin: tr("zl15.bot.unpin", "Unpin {noun}", { noun }),
+    rename: tr("zl15.bot.rename", "Rename {noun}", { noun }),
+    archive: tr("zl15.bot.archive", "Archive {noun}", { noun }),
+    copyId: tr("zl15.bot.copyId", "Copy {noun} ID", { noun }),
+    copyLink: botConversation
+      ? tr("zl15.bot.copyConversationLink", "Copy conversation link")
+      : tr("zl15.bot.copyDeeplink", "Copy deeplink"),
+    fork: botConversation
+      ? tr("zl15.bot.branchConversation", "Branch conversation")
+      : tr("zl15.bot.forkSession", "Fork session"),
   };
 }
 

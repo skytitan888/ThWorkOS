@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { File } from "lucide-react";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import { formatSize, formatDate } from "./file-hub-format";
+import { tr } from "../i18n";
 import type {
   LibraryArtifactCursor,
   LibraryArtifactFile,
@@ -52,15 +53,23 @@ export function LibraryArtifactRow({
         type="button"
         className="library-output-preview"
         onClick={() => onPreview(file)}
-        aria-label={`Preview ${file.name} from ${taskTitle || taskId}, ${workspaceName || workspaceId}`}
+        aria-label={tr(
+          "zl14.library.previewAriaLabel",
+          "Preview {name} from {task}, {workspace}",
+          { name: file.name, task: taskTitle || taskId, workspace: workspaceName || workspaceId },
+        )}
         title={file.path}
       >
         <File size={16} aria-hidden="true" />
         <span className="library-output-details">
           <strong>{file.name}</strong>
           <span>
-            <span title={workspacePath}>Workspace · {workspaceName || workspaceId}</span>
-            <span>Task · {taskTitle || taskId}</span>
+            <span title={workspacePath}>
+              {tr("zl14.library.workspace", "Workspace")} · {workspaceName || workspaceId}
+            </span>
+            <span>
+              {tr("zl14.library.task", "Task")} · {taskTitle || taskId}
+            </span>
             <span>
               {formatSize(file.size)} · {formatDate(file.modifiedAt)}
             </span>
@@ -101,7 +110,10 @@ export function LibraryArtifactControls({
     } catch (reason) {
       setError(
         ipcErrorMessage(reason) ||
-          "This artifact could not be attached. Open the source task to review the output.",
+          tr(
+            "zl14.library.couldNotAttach",
+            "This artifact could not be attached. Open the source task to review the output.",
+          ),
       );
     } finally {
       setPreparing(false);
@@ -109,28 +121,50 @@ export function LibraryArtifactControls({
   }
   return (
     <>
-      <div className="library-output-actions" role="group" aria-label={`Actions for ${file.name}`}>
+      <div
+        className="library-output-actions"
+        role="group"
+        aria-label={tr("zl14.library.actionsFor", "Actions for {name}", { name: file.name })}
+      >
         <button
           type="button"
           disabled={!onOpenSourceTask}
-          title={!onOpenSourceTask ? "Opening source tasks is unavailable here" : undefined}
+          title={
+            !onOpenSourceTask
+              ? tr(
+                  "zl14.library.openSourceTaskUnavailable",
+                  "Opening source tasks is unavailable here",
+                )
+              : undefined
+          }
           onClick={() => onOpenSourceTask?.(taskId)}
         >
-          Open source task
+          {tr("zl14.library.openSourceTask", "Open source task")}
         </button>
         {showReuse && (
           <button
             type="button"
             disabled={!onUseArtifact || preparing}
-            aria-label={`Use ${file.name} in a new task in ${destination}`}
+            aria-label={tr(
+              "zl14.library.useInNewTaskAriaLabel",
+              "Use {name} in a new task in {destination}",
+              { name: file.name, destination },
+            )}
             title={
               onUseArtifact
-                ? `Prepare a new task in ${destination}`
-                : "Creating a task with this file is unavailable here"
+                ? tr("zl14.library.prepareNewTaskIn", "Prepare a new task in {destination}", {
+                    destination,
+                  })
+                : tr(
+                    "zl14.library.createTaskUnavailable",
+                    "Creating a task with this file is unavailable here",
+                  )
             }
             onClick={() => void prepareDraft()}
           >
-            {preparing ? "Preparing draft…" : "Use in new task"}
+            {preparing
+              ? tr("zl14.library.preparingDraft", "Preparing draft…")
+              : tr("zl14.library.useInNewTask", "Use in new task")}
           </button>
         )}
       </div>
@@ -177,12 +211,16 @@ export function LibraryArtifactList({ workspaceId, query, ...actions }: Artifact
       ))}
       {status === "loading" && (
         <div className="library-output-status" role="status">
-          Loading artifacts…
+          {tr("zl14.library.loadingArtifacts", "Loading artifacts…")}
         </div>
       )}
       {status === "error" && (
         <div className="library-output-status" role="alert">
-          Could not load {cursor ? "more artifacts" : "artifacts"}.
+          {tr("zl14.library.couldNotLoad", "Could not load {what}.", {
+            what: cursor
+              ? tr("zl14.library.moreArtifacts", "more artifacts")
+              : tr("zl14.library.artifacts", "artifacts"),
+          })}
           <button
             type="button"
             onClick={() => {
@@ -190,13 +228,15 @@ export function LibraryArtifactList({ workspaceId, query, ...actions }: Artifact
               setAttempt((value) => value + 1);
             }}
           >
-            Try again
+            {tr("zl14.library.tryAgain", "Try again")}
           </button>
         </div>
       )}
       {status === "ready" && files.length === 0 && (
         <div className="library-output-status" role="status">
-          {query ? "No artifacts match this filename." : "No task artifacts found."}
+          {query
+            ? tr("zl14.library.noArtifactsMatch", "No artifacts match this filename.")
+            : tr("zl14.library.noTaskArtifacts", "No task artifacts found.")}
         </div>
       )}
       {status === "ready" && nextCursor && (
@@ -208,7 +248,7 @@ export function LibraryArtifactList({ workspaceId, query, ...actions }: Artifact
               setCursor(nextCursor);
             }}
           >
-            Load more artifacts
+            {tr("zl14.library.loadMoreArtifacts", "Load more artifacts")}
           </button>
         </div>
       )}

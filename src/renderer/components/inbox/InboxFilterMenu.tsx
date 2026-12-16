@@ -84,7 +84,7 @@ export function InboxFilterMenu({
                     aria-pressed={filters.category === option.id}
                     onClick={() => onChangeFilters({ ...filters, category: option.id })}
                   >
-                    {option.label}
+                    {t(option.i18nKey, option.label)}
                   </button>
                 ))}
               </div>
@@ -95,7 +95,7 @@ export function InboxFilterMenu({
             {INBOX_FOCUS_OPTIONS.map((option) => (
               <MenuItem
                 key={option.id}
-                label={option.label}
+                label={t(option.i18nKey, option.label)}
                 checked={filters.focus === option.id}
                 meta={focusCounts[option.id] ? focusCounts[option.id] : undefined}
                 onSelect={() =>
@@ -119,7 +119,7 @@ export function InboxFilterMenu({
                     aria-pressed={filters.domain === option.id}
                     onClick={() => onChangeFilters({ ...filters, domain: option.id })}
                   >
-                    {option.label}
+                    {t(option.i18nKey, option.label)}
                   </button>
                 ))}
               </div>

@@ -19,6 +19,7 @@ import { getEffectiveTaskEventType } from "../utils/task-event-compat";
 import { sanitizeToolCallTextFromAssistant } from "../../shared/tool-call-text-sanitizer";
 import { formatProviderErrorForDisplay } from "../../shared/provider-error-format";
 import { formatUserFacingCompletionSummary } from "../../shared/task-completion";
+import { tr } from "../i18n";
 
 interface CliAgentFrameProps {
   task: Task;
@@ -61,7 +62,7 @@ function buildTaskCompletionLabel(event: TaskEvent): string {
       verificationVerdict: p?.verificationVerdict,
       verificationReport: p?.verificationReport,
       separator: " · ",
-    }) || "Task completed"
+    }) || tr("zl14.cliFrame.taskCompleted", "Task completed")
   );
 }
 
@@ -88,7 +89,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "terminal",
-          label: command ? `Running: ${command}` : desc || "Running command...",
+          label: command
+            ? tr("zl14.cliFrame.running", "Running: {value}", { value: command })
+            : desc || tr("zl14.cliFrame.runningCommand", "Running command..."),
           timestamp: event.timestamp,
         };
       }
@@ -98,7 +101,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: `Reading: ${sanitize(step?.path || p?.path || desc)}`,
+          label: tr("zl14.cliFrame.reading", "Reading: {value}", {
+            value: sanitize(step?.path || p?.path || desc),
+          }),
           timestamp: event.timestamp,
         };
       }
@@ -107,7 +112,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: `Writing: ${sanitize(step?.path || p?.path || desc)}`,
+          label: tr("zl14.cliFrame.writing", "Writing: {value}", {
+            value: sanitize(step?.path || p?.path || desc),
+          }),
           timestamp: event.timestamp,
         };
       }
@@ -116,7 +123,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: `Fetching: ${sanitize(step?.url || p?.url || desc)}`,
+          label: tr("zl14.cliFrame.fetching", "Fetching: {value}", {
+            value: sanitize(step?.url || p?.url || desc),
+          }),
           timestamp: event.timestamp,
         };
       }
@@ -124,7 +133,11 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "play",
-        label: desc || (tool ? `Running: ${tool}` : `${agentName} is working...`),
+        label:
+          desc ||
+          (tool
+            ? tr("zl14.cliFrame.running", "Running: {value}", { value: tool })
+            : tr("zl14.cliFrame.isWorking", "{agent} is working...", { agent: agentName })),
         timestamp: event.timestamp,
       };
     }
@@ -137,19 +150,23 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "terminal",
-          label: cmd ? `Running: ${truncate(cmd, 100)}` : "Running command...",
+          label: cmd
+            ? tr("zl14.cliFrame.running", "Running: {value}", { value: truncate(cmd, 100) })
+            : tr("zl14.cliFrame.runningCommand", "Running command..."),
           timestamp: event.timestamp,
         };
       }
       if (toolLower === "spawn_agent") {
         const title = String(
-          p?.title || (p?.input as Record<string, unknown>)?.title || "sub-task",
+          p?.title || (p?.input as Record<string, unknown>)?.title || tr("zl14.cliFrame.subTask", "sub-task"),
         );
         return {
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: `Delegating: ${truncate(sanitize(title), 80)}`,
+          label: tr("zl14.cliFrame.delegating", "Delegating: {value}", {
+            value: truncate(sanitize(title), 80),
+          }),
           timestamp: event.timestamp,
         };
       }
@@ -164,7 +181,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: filePath ? `Reading: ${sanitize(filePath)}` : `Reading files...`,
+          label: filePath
+            ? tr("zl14.cliFrame.reading", "Reading: {value}", { value: sanitize(filePath) })
+            : tr("zl14.cliFrame.readingFiles", "Reading files..."),
           timestamp: event.timestamp,
         };
       }
@@ -174,7 +193,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: filePath ? `Writing: ${sanitize(filePath)}` : `Writing...`,
+          label: filePath
+            ? tr("zl14.cliFrame.writing", "Writing: {value}", { value: sanitize(filePath) })
+            : tr("zl14.cliFrame.writingDots", "Writing..."),
           timestamp: event.timestamp,
         };
       }
@@ -188,7 +209,11 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
           id: event.id,
           type: effectiveType,
           icon: "play",
-          label: url ? `Fetching: ${truncate(sanitize(url), 80)}` : `Fetching...`,
+          label: url
+            ? tr("zl14.cliFrame.fetching", "Fetching: {value}", {
+                value: truncate(sanitize(url), 80),
+              })
+            : tr("zl14.cliFrame.fetchingDots", "Fetching..."),
           timestamp: event.timestamp,
         };
       }
@@ -196,7 +221,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "play",
-        label: `Running tool: ${tool || "unknown"}`,
+        label: tr("zl14.cliFrame.runningTool", "Running tool: {name}", {
+          name: tool || tr("zl14.cliFrame.unknown", "unknown"),
+        }),
         timestamp: event.timestamp,
       };
     }
@@ -208,8 +235,13 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         type: effectiveType,
         icon: success ? "check" : "x",
         label: success
-          ? `Done: ${tool || "tool"}`
-          : `Failed: ${tool || "tool"} — ${truncate(sanitize(p?.error || "error"), 80)}`,
+          ? tr("zl14.cliFrame.doneColon", "Done: {name}", {
+              name: tool || tr("zl14.cliFrame.tool", "tool"),
+            })
+          : tr("zl14.cliFrame.failedDetail", "Failed: {name} — {detail}", {
+              name: tool || tr("zl14.cliFrame.tool", "tool"),
+              detail: truncate(sanitize(p?.error || tr("zl14.cliFrame.error", "error")), 80),
+            }),
         timestamp: event.timestamp,
       };
     }
@@ -222,7 +254,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "terminal",
-        label: cmd ? `$ ${truncate(cmd, 100)}` : "Running command...",
+        label: cmd
+          ? `$ ${truncate(cmd, 100)}`
+          : tr("zl14.cliFrame.runningCommand", "Running command..."),
         timestamp: event.timestamp,
       };
     }
@@ -234,8 +268,8 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         icon: "check",
         label:
           !completedLabel || completedLabel.toLowerCase() === "step"
-            ? "Done"
-            : `Done: ${completedLabel}`,
+            ? tr("zl14.cliFrame.done", "Done")
+            : tr("zl14.cliFrame.doneColon", "Done: {name}", { name: completedLabel }),
         timestamp: event.timestamp,
       };
     }
@@ -250,8 +284,8 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         icon: "x",
         label:
           !failedLabel || failedLabel.toLowerCase() === "step"
-            ? `Something failed${failureText ? ` — ${failureText}` : ""}`
-            : `Failed: ${failedLabel}${failureText ? ` — ${failureText}` : ""}`,
+            ? `${tr("zl14.cliFrame.somethingFailed", "Something failed")}${failureText ? ` — ${failureText}` : ""}`
+            : `${tr("zl14.cliFrame.failedColon", "Failed: {name}", { name: failedLabel })}${failureText ? ` — ${failureText}` : ""}`,
         timestamp: event.timestamp,
       };
     }
@@ -267,7 +301,11 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "message",
-        label: truncate(sanitize(p?.message) || `${agentName} sent an update`, 120),
+        label: truncate(
+          sanitize(p?.message) ||
+            tr("zl14.cliFrame.sentUpdate", "{agent} sent an update", { agent: agentName }),
+          120,
+        ),
         timestamp: event.timestamp,
       };
     case "progress_update":
@@ -275,7 +313,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "loader",
-        label: sanitize(p?.message) || `${agentName} is working...`,
+        label:
+          sanitize(p?.message) ||
+          tr("zl14.cliFrame.isWorking", "{agent} is working...", { agent: agentName }),
         timestamp: event.timestamp,
       };
     case "plan_created":
@@ -283,7 +323,7 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "play",
-        label: "Plan created",
+        label: tr("zl14.cliFrame.planCreated", "Plan created"),
         timestamp: event.timestamp,
       };
     case "task_completed": {
@@ -304,7 +344,7 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         id: event.id,
         type: effectiveType,
         icon: "x",
-        label: "Task cancelled",
+        label: tr("zl14.cliFrame.taskCancelled", "Task cancelled"),
         timestamp: event.timestamp,
       };
     case "error":
@@ -313,7 +353,10 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
         type: effectiveType,
         icon: "x",
         label: sanitize(
-          formatProviderErrorForDisplay(String(p?.message || p?.error || "Error"), { task }),
+          formatProviderErrorForDisplay(
+            String(p?.message || p?.error || tr("zl14.cliFrame.errorFallback", "Error")),
+            { task },
+          ),
         ),
         timestamp: event.timestamp,
       };
@@ -460,7 +503,9 @@ export function CliAgentFrame({
               {outcome.kind === "active" ? (
                 <>
                   <Loader2 size={13} className="cli-event-icon cli-event-icon-loader" />
-                  <span>{agentName} is warming up...</span>
+                  <span>
+                    {tr("zl14.cliFrame.warmingUp", "{agent} is warming up...", { agent: agentName })}
+                  </span>
                 </>
               ) : (
                 <span>{outcome.label}</span>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
+import { useI18n } from "../../i18n";
 import cover from "./samples/april-order-1.webp";
 import breakdown from "./samples/april-order-2.webp";
 import action from "./samples/april-order-3.webp";
@@ -23,13 +24,14 @@ const slides = [
 
 export function Presentation() {
   const [page, setPage] = useState(0);
+  const { t } = useI18n();
   return (
     <div className="fw-slides">
       <img src={slides[page].image} alt={slides[page].alt} />
       <div className="fw-pagination">
         <button
           type="button"
-          aria-label="Previous slide"
+          aria-label={t("zl15.fw.previousSlide", "Previous slide")}
           onClick={() => setPage((page + slides.length - 1) % slides.length)}
         >
           <CaretLeftIcon size={16} aria-hidden="true" />
@@ -40,7 +42,7 @@ export function Presentation() {
         </span>
         <button
           type="button"
-          aria-label="Next slide"
+          aria-label={t("zl15.fw.nextSlide", "Next slide")}
           onClick={() => setPage((page + 1) % slides.length)}
         >
           <CaretRightIcon size={16} aria-hidden="true" />
@@ -52,10 +54,11 @@ export function Presentation() {
 
 export function Document() {
   const [text, setText] = useState(false);
+  const { t } = useI18n();
   return (
     <div className="fw-document">
       <button type="button" aria-pressed={text} onClick={() => setText(!text)}>
-        Text view
+        {t("zl15.fw.textView", "Text view")}
       </button>
       {text ? (
         <p>{transcript}</p>
@@ -81,25 +84,26 @@ const delta = new Intl.NumberFormat("en-IE", { signDisplay: "exceptZero" });
 
 export function Spreadsheet() {
   const [includeLinen, setIncludeLinen] = useState(true);
+  const { t } = useI18n();
   const rows = includeLinen ? sales : sales.slice(1);
   const march = rows.reduce((total, [, value]) => total + value, 0);
   const april = rows.reduce((total, [, , value]) => total + value, 0);
   const change = april - march;
   return (
-    <section className="fw-sheet" aria-label="Sales comparison">
+    <section className="fw-sheet" aria-label={t("zl15.fw.salesComparison", "Sales comparison")}>
       <p className="fw-kicker">Maré Studio · April sales</p>
       <h4 aria-live="polite">
-        {includeLinen ? "Overall, sales " : "Without linen, sales "}
-        {change > 0 ? "rose " : "fell "}
+        {includeLinen ? t("zl15.fw.overallSales", "Overall, sales ") : t("zl15.fw.withoutLinenSales", "Without linen, sales ")}
+        {change > 0 ? t("zl15.fw.salesRose", "rose ") : t("zl15.fw.salesFell", "fell ")}
         {((Math.abs(change) / march) * 100).toFixed(1)}%
       </h4>
       <table>
         <thead>
           <tr>
-            <th scope="col">Line</th>
-            <th scope="col">March</th>
-            <th scope="col">April</th>
-            <th scope="col">Change</th>
+            <th scope="col">{t("zl15.fw.line", "Line")}</th>
+            <th scope="col">{t("zl15.fw.march", "March")}</th>
+            <th scope="col">{t("zl15.fw.april", "April")}</th>
+            <th scope="col">{t("zl15.fw.change", "Change")}</th>
           </tr>
         </thead>
         <tbody>
@@ -114,7 +118,7 @@ export function Spreadsheet() {
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">Total</th>
+            <th scope="row">{t("zl15.fw.total", "Total")}</th>
             <td>{euros.format(march)}</td>
             <td>{euros.format(april)}</td>
             <td>{delta.format(change)}</td>
@@ -127,9 +131,9 @@ export function Spreadsheet() {
           checked={includeLinen}
           onChange={(event) => setIncludeLinen(event.target.checked)}
         />
-        Include linen
+        {t("zl15.fw.includeLinen", "Include linen")}
       </label>
-      <p>Change in euros · Percentage based on March sales.</p>
+      <p>{t("zl15.fw.changeNote", "Change in euros · Percentage based on March sales.")}</p>
     </section>
   );
 }

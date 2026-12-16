@@ -1,4 +1,5 @@
 // The text download is assembled from the same material as the preview.
+import { useI18n } from "../../i18n";
 const subject = "Delivery quote for the stock on hold";
 const message = [
   "Hi Filipa,",
@@ -11,10 +12,11 @@ const message = [
 export const emailText = ["Subject: " + subject, ...message].join("\n\n");
 
 export function Email() {
+  const { t } = useI18n();
   return (
     <article className="fw-email">
       <h4>{subject}</h4>
-      <p className="fw-recipient">To Filipa · Draft</p>
+      <p className="fw-recipient">{t("zl15.fw.toNameDraft", "To {name} · Draft", { name: "Filipa" })}</p>
       {message.map((line) => (
         <p key={line}>{line}</p>
       ))}
@@ -25,6 +27,7 @@ export function Email() {
 const records = [
   {
     day: "Saturday",
+    dayKey: "zl15.fw.daySaturday",
     seats: [
       [10, 9],
       [11, 10],
@@ -34,6 +37,7 @@ const records = [
   },
   {
     day: "Thursday",
+    dayKey: "zl15.fw.dayThursday",
     seats: [
       [12, 8],
       [11, 7],
@@ -82,23 +86,24 @@ export const researchText = [
 ].join("\n\n");
 
 export function Research() {
+  const { t } = useI18n();
   return (
     <article className="fw-research">
       <p className="fw-kicker">Print room · Programme decision</p>
       <h4>{finding}</h4>
       <p>{attendance}</p>
       <details>
-        <summary>Check the booking ledger and sign-in sheets</summary>
+        <summary>{t("zl15.fw.checkBookingLedger", "Check the booking ledger and sign-in sheets")}</summary>
         <table>
           <caption>{source}</caption>
           <thead>
             <tr>
-              <th scope="col">Week</th>
-              {records.map(({ day }) => (
+              <th scope="col">{t("zl15.fw.week", "Week")}</th>
+              {records.map(({ day, dayKey }) => (
                 <th scope="col" key={day}>
-                  {day}
+                  {t(dayKey, day)}
                   <br />
-                  Booked / came
+                  {t("zl15.fw.bookedCame", "Booked / came")}
                 </th>
               ))}
             </tr>
@@ -117,11 +122,11 @@ export function Research() {
       </details>
       <p>{alternative}</p>
       <details>
-        <summary>Check the member survey</summary>
+        <summary>{t("zl15.fw.checkMemberSurvey", "Check the member survey")}</summary>
         <p>{survey}</p>
       </details>
       <p>{limits}</p>
-      <h5>What would change the decision</h5>
+      <h5>{t("zl15.fw.whatChangesDecision", "What would change the decision")}</h5>
       <p>{test}</p>
     </article>
   );

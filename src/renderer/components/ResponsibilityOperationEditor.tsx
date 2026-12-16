@@ -1,6 +1,7 @@
 import type { ResponsibilityOperation } from "../../shared/bot-responsibility";
 import { CHANNEL_TYPES } from "../../shared/gateway-channel-types";
 import type { MailboxAccount } from "../../shared/mailbox";
+import { tr } from "../i18n";
 
 const channelNames: Record<(typeof CHANNEL_TYPES)[number], string> = {
   telegram: "Telegram",
@@ -34,9 +35,15 @@ export function responsibilityOperationChoices(
   const file = {
     connectorId: "workspace_files",
     method: effect === "read" ? "read_file" : "write_file",
-    label: effect === "read" ? "File in this workspace" : "Write a workspace file",
-    resourceLabel: "File path",
-    resourceHint: "Path relative to this workspace, such as reports/summary.md",
+    label:
+      effect === "read"
+        ? tr("zl14.responsibility.fileInWorkspace", "File in this workspace")
+        : tr("zl14.responsibility.writeWorkspaceFile", "Write a workspace file"),
+    resourceLabel: tr("zl14.responsibility.filePath", "File path"),
+    resourceHint: tr(
+      "zl14.responsibility.filePathHint",
+      "Path relative to this workspace, such as reports/summary.md",
+    ),
   };
   if (effect === "write") return [file];
   return [
@@ -44,30 +51,46 @@ export function responsibilityOperationChoices(
     {
       ...file,
       method: "list_directory",
-      label: "Folder in this workspace",
-      resourceLabel: "Folder path",
-      resourceHint: "Path relative to this workspace; use . for its root.",
+      label: tr("zl14.responsibility.folderInWorkspace", "Folder in this workspace"),
+      resourceLabel: tr("zl14.responsibility.folderPath", "Folder path"),
+      resourceHint: tr(
+        "zl14.responsibility.folderPathHint",
+        "Path relative to this workspace; use . for its root.",
+      ),
     },
     {
       connectorId: "mailbox",
       method: "list_threads",
-      label: "Mailbox account threads",
-      resourceLabel: "Mailbox account",
-      resourceHint: "Reads cached thread summaries from this exact account.",
+      label: tr("zl14.responsibility.mailboxThreads", "Mailbox account threads"),
+      resourceLabel: tr("zl14.responsibility.mailboxAccount", "Mailbox account"),
+      resourceHint: tr(
+        "zl14.responsibility.mailboxThreadsHint",
+        "Reads cached thread summaries from this exact account.",
+      ),
     },
     {
       connectorId: "mailbox",
       method: "get_thread",
-      label: "Thread in a mailbox account",
-      resourceLabel: "Mailbox account",
-      resourceHint: "Reads a thread only after checking it belongs to this exact account.",
+      label: tr("zl14.responsibility.mailboxThread", "Thread in a mailbox account"),
+      resourceLabel: tr("zl14.responsibility.mailboxAccount", "Mailbox account"),
+      resourceHint: tr(
+        "zl14.responsibility.mailboxThreadHint",
+        "Reads a thread only after checking it belongs to this exact account.",
+      ),
     },
     ...CHANNEL_TYPES.map((channel) => ({
       connectorId: `gateway:${channel}`,
       method: "channel_history",
-      label: `${channelNames[channel]} conversation history`,
-      resourceLabel: "Conversation ID",
-      resourceHint: "Exact conversation ID from the configured channel. Reads saved history only.",
+      label: tr(
+        "zl14.responsibility.channelHistory",
+        `${channelNames[channel]} conversation history`,
+        { name: channelNames[channel] },
+      ),
+      resourceLabel: tr("zl14.responsibility.conversationId", "Conversation ID"),
+      resourceHint: tr(
+        "zl14.responsibility.conversationIdHint",
+        "Exact conversation ID from the configured channel. Reads saved history only.",
+      ),
     })),
   ];
 }
@@ -98,7 +121,7 @@ export function ResponsibilityOperationEditor({
 }) {
   const choices = responsibilityOperationChoices(effect);
   const selected = choices.find((choice) => choiceKey(choice) === choiceKey(operation));
-  const noun = effect === "read" ? "Source" : "Action";
+  const noun = effect === "read" ? tr("zl14.responsibility.source", "Source") : tr("zl14.responsibility.action", "Action");
   return (
     <>
       <label>
@@ -112,7 +135,9 @@ export function ResponsibilityOperationEditor({
         >
           {!selected && (
             <option value="saved-unavailable" disabled>
-              Saved {noun.toLowerCase()} (unavailable)
+              {tr("zl14.responsibility.savedUnavailable", "Saved {noun} (unavailable)", {
+                noun: noun.toLowerCase(),
+              })}
             </option>
           )}
           {choices.map((choice) => (
@@ -123,28 +148,34 @@ export function ResponsibilityOperationEditor({
         </select>
         {!selected && (
           <small>
-            This saved operation has no supported adapter. Choose a supported {noun.toLowerCase()}{" "}
-            to use it.
+            {tr("zl14.responsibility.noAdapter", "This saved operation has no supported adapter. Choose a supported {noun} to use it.", {
+              noun: noun.toLowerCase(),
+            })}
           </small>
         )}
       </label>
       <label>
-        {selected?.resourceLabel ?? "Saved resource scope"}
+        {selected?.resourceLabel ?? tr("zl14.responsibility.savedResourceScope", "Saved resource scope")}
         {selected?.connectorId === "mailbox" ? (
           <>
             <select
-              aria-label={"Mailbox account for " + noun.toLowerCase() + " " + (index + 1)}
+              aria-label={tr("zl14.responsibility.mailboxAccountFor", "Mailbox account for {noun} {index}", {
+                noun: noun.toLowerCase(),
+                index: index + 1,
+              })}
               required
               value={operation.resourceId}
               onChange={(event) => onChange({ ...operation, resourceId: event.target.value })}
             >
               <option value="" disabled>
-                Choose a configured mailbox account
+                {tr("zl14.responsibility.chooseMailboxAccount", "Choose a configured mailbox account")}
               </option>
               {operation.resourceId &&
                 !mailboxAccounts.some((account) => account.id === operation.resourceId) && (
                   <option value={operation.resourceId} disabled>
-                    Saved account unavailable · {operation.resourceId}
+                    {tr("zl14.responsibility.savedAccountUnavailable", "Saved account unavailable · {id}", {
+                      id: operation.resourceId,
+                    })}
                   </option>
                 )}
               {mailboxAccounts.map((account) => (
@@ -153,7 +184,9 @@ export function ResponsibilityOperationEditor({
                 </option>
               ))}
             </select>
-            <small>{selected.resourceHint} Only configured accounts are selectable.</small>
+            <small>
+              {selected.resourceHint} {tr("zl14.responsibility.onlyConfiguredAccounts", "Only configured accounts are selectable.")}
+            </small>
           </>
         ) : (
           <>

@@ -4,6 +4,7 @@ import type {
   AgentMailPod,
   AgentMailStatus,
 } from "../../shared/types";
+import { tr } from "../i18n";
 
 /** The AgentMail calls that reach the AgentMail API, so they need a saved org API key. */
 export interface AgentMailKeyedApi {
@@ -25,7 +26,7 @@ export function agentMailErrorMessage(error: unknown): string {
     .replace(/^Error invoking remote method '[^']+':\s*(?:\w*Error:\s*)?/, "")
     .replace(/^Error:\s*/, "")
     .trim();
-  return cleaned || "Something went wrong. Try again.";
+  return cleaned || tr("zl14.agentMail.somethingWentWrong", "Something went wrong. Try again.");
 }
 
 /** True once an org API key is saved; until then the API-backed lists stay empty. */

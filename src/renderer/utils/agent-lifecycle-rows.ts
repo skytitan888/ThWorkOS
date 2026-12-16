@@ -13,6 +13,7 @@ import type { Task, TaskEvent } from "../../shared/types";
 import type { BaseTimelineItem } from "./task-event-derived";
 import { getEffectiveTaskEventType } from "./task-event-compat";
 import { stripAgentRoleSuffix, type AgentRosterState } from "../../shared/subagent-presentation";
+import { tr } from "../i18n";
 
 /** Agents spawned or ending within this gap of each other share one row. */
 export const AGENT_LIFECYCLE_BURST_WINDOW_MS = 15_000;
@@ -36,7 +37,7 @@ const LEADING_EMOJI_REGEX = /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u;
  */
 export function resolveAgentDisplayName(title: string, fallback = "Agent"): string {
   const withoutMention = title.replace(/^@[^:]+:\s*/, "").replace(LEADING_EMOJI_REGEX, "");
-  const name = stripAgentRoleSuffix(withoutMention).trim() || fallback;
+  const name = stripAgentRoleSuffix(withoutMention).trim() || tr("zl12.lifecycle.agentFallback", fallback);
   if (name.length <= MAX_AGENT_NAME_LENGTH) return name;
   return `${name.slice(0, MAX_AGENT_NAME_LENGTH).trimEnd()}…`;
 }
@@ -141,8 +142,8 @@ export function describeAgentStatus(task: RunSnapshot): {
     return { tone: "failed", label };
   if (outcome.kind === "active")
     return task.status === "pending" || task.status === "queued"
-      ? { tone: "queued", label: "Queued" }
-      : { tone: "running", label: "Working" };
+      ? { tone: "queued", label: tr("zl12.lifecycle.queued", "Queued") }
+      : { tone: "running", label: tr("zl12.lifecycle.working", "Working") };
   if (
     outcome.kind === "waiting" &&
     (task.terminalStatus === "awaiting_verification" || task.outcomeReason === "cancelling")

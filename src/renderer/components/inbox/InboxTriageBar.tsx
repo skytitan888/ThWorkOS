@@ -35,11 +35,11 @@ export function InboxTriageBar({
               role="tab"
               className="ibx-tab"
               aria-selected={tab === option.id}
-              title={option.description}
+              title={t(`${option.i18nKey}.description`, option.description)}
               data-triage-tab={option.id}
               onClick={() => onSelectTab(option.id)}
             >
-              {option.label}
+              {t(option.i18nKey, option.label)}
               {counts && (
                 <span className="ibx-tab-count" data-triage-count={option.id}>
                   {formatTriageCount(counts[option.id])}

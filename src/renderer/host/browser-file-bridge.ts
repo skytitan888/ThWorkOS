@@ -11,6 +11,7 @@ import type { WebSessionBootstrap } from "../../shared/host-api/contracts";
 import type { Workspace } from "../../shared/types";
 import { webEndpoint } from "../../renderer-web/transport";
 import { triggerBrowserBlobDownload } from "./browser-download";
+import { tr } from "../i18n";
 
 const MAX_FILE_BYTES = COMPOSER_DRAFT_MAX_ATTACHMENT_SIZE;
 const MAX_FILES = COMPOSER_DRAFT_MAX_ATTACHMENTS;
@@ -82,23 +83,23 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
 
   const ensureActive = () => {
     if (disposed || !options.isActive()) {
-      throw new Error("This browser session has ended.");
+      throw new Error(tr("zl14.fileBridge.sessionEnded", "This browser session has ended."));
     }
   };
 
   const pickedEntryFor = (path: unknown): PickedFileEntry => {
     ensureActive();
     if (typeof path !== "string" || !path.startsWith(BROWSER_FILE_PREFIX)) {
-      throw new Error("Choose this file again before attaching it.");
+      throw new Error(tr("zl14.fileBridge.chooseAgain", "Choose this file again before attaching it."));
     }
     const entry = picked.get(path);
-    if (!entry) throw new Error("Choose this file again before attaching it.");
+    if (!entry) throw new Error(tr("zl14.fileBridge.chooseAgain", "Choose this file again before attaching it."));
     return entry;
   };
 
   const fileFor = (path: unknown): File => {
     const entry = pickedEntryFor(path);
-    if (!entry.file) throw new Error("Choose this file again before attaching it.");
+    if (!entry.file) throw new Error(tr("zl14.fileBridge.chooseAgain", "Choose this file again before attaching it."));
     return entry.file;
   };
 
@@ -127,7 +128,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       fromOwner.surface !== toOwner.surface ||
       fromOwner.remoteDeviceId !== toOwner.remoteDeviceId
     ) {
-      throw new Error("Draft attachments cannot move between workspaces or surfaces.");
+      throw new Error(tr("zl14.fileBridge.draftMove", "Draft attachments cannot move between workspaces or surfaces."));
     }
     const sourceOwnerKey = canonicalOwnerKey(keyForDraftOwner(fromOwner));
     const targetOwnerKey = canonicalOwnerKey(keyForDraftOwner(toOwner));
@@ -171,7 +172,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
     ensureActive();
     const ownerKey = keyForDraftOwner(parseDraftOwner(ownerValue));
     if (refs !== undefined && (!Array.isArray(refs) || refs.length > MAX_FILES)) {
-      throw new Error("This draft attachment list is unavailable.");
+      throw new Error(tr("zl14.fileBridge.draftListUnavailable", "This draft attachment list is unavailable."));
     }
     const selectedRefs =
       refs === undefined
@@ -183,7 +184,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       selectedRefs &&
       [...selectedRefs].some((refId) => typeof refId !== "string" || !refId || refId.length > 128)
     ) {
-      throw new Error("This draft attachment list is unavailable.");
+      throw new Error(tr("zl14.fileBridge.draftListUnavailable", "This draft attachment list is unavailable."));
     }
     let releasedAttachmentCount = 0;
     for (const [refId, attachment] of staged) {
@@ -228,7 +229,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
   ): Promise<Workspace> => {
     ensureActive();
     if (typeof workspaceId !== "string" || !workspaceId || workspaceId.length > 128) {
-      throw new Error("Choose an available workspace first.");
+      throw new Error(tr("zl14.fileBridge.chooseWorkspace", "Choose an available workspace first."));
     }
     const workspaces = await options.listWorkspaces();
     ensureActive();
@@ -236,8 +237,8 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
     if (!workspace || workspace.permissions?.[access] !== true) {
       throw new Error(
         access === "write"
-          ? "Choose a workspace where you can add files."
-          : "Select this file's project first.",
+          ? tr("zl14.fileBridge.chooseWorkspaceWritable", "Choose a workspace where you can add files.")
+          : tr("zl14.fileBridge.selectProjectFirst", "Select this file's project first."),
       );
     }
     return workspace;
@@ -265,7 +266,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
   ): Promise<{ relativePath: string; fileName: string; size: number; mimeType?: string }> => {
     ensureActive();
     if (file.size > MAX_FILE_BYTES) {
-      throw new Error("Attachments must be 25 MiB or smaller.");
+      throw new Error(tr("zl14.fileBridge.tooLarge", "Attachments must be 25 MiB or smaller."));
     }
 
     const digest = await hashBytes(await file.arrayBuffer());
@@ -296,7 +297,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
     if (!response?.ok) {
       if (response && response.status !== 409) {
         throw new Error(
-          "The host could not save this attachment. Your selected file has been kept.",
+          tr("zl14.fileBridge.hostSaveFailed", "The host could not save this attachment. Your selected file has been kept."),
         );
       }
 
@@ -305,13 +306,13 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       const prior = await download(workspace.id, relativePath);
       if (!prior.ok) {
         throw new Error(
-          "The host did not confirm this attachment. Your selected file has been kept.",
+          tr("zl14.fileBridge.hostUnconfirmed", "The host did not confirm this attachment. Your selected file has been kept."),
         );
       }
       const priorBytes = await readLimitedResponse(prior, MAX_FILE_BYTES, ensureActive);
       if ((await hashBytes(priorBytes)) !== digest) {
         throw new Error(
-          "The host did not confirm this attachment. Your selected file has been kept.",
+          tr("zl14.fileBridge.hostUnconfirmed", "The host did not confirm this attachment. Your selected file has been kept."),
         );
       }
       ensureActive();
@@ -328,10 +329,10 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
   const decodeBase64File = (item: { name: unknown; data: unknown; mimeType?: unknown }): File => {
     const name = requireFileName(item.name);
     const mimeType = normalizeMimeType(item.mimeType);
-    if (typeof item.data !== "string") throw new Error("This attachment has no file data.");
+    if (typeof item.data !== "string") throw new Error(tr("zl14.fileBridge.noFileData", "This attachment has no file data."));
     const bytes = decodeBase64(item.data);
     if (bytes.byteLength > MAX_FILE_BYTES) {
-      throw new Error("Attachments must be 25 MiB or smaller.");
+      throw new Error(tr("zl14.fileBridge.tooLarge", "Attachments must be 25 MiB or smaller."));
     }
     return new File([bytes.buffer as ArrayBuffer], name, { type: mimeType });
   };
@@ -391,7 +392,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
                   files.some((file) => file.size > MAX_FILE_BYTES) ||
                   retainedBytes + totalBytes > MAX_TOTAL_BYTES
                 ) {
-                  throw new Error("Choose up to 32 files, 100 MiB total, and 25 MiB per file.");
+                  throw new Error(tr("zl14.fileBridge.pickLimits", "Choose up to 32 files, 100 MiB total, and 25 MiB per file."));
                 }
                 const result = files.map((file) => {
                   const path = `${BROWSER_FILE_PREFIX}${crypto.randomUUID()}`;
@@ -430,25 +431,25 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
     importFilesToWorkspace: async (request: { workspaceId: string; files: string[] }) => {
       ensureActive();
       if (!request || !Array.isArray(request.files)) {
-        throw new Error("Choose files to attach.");
+        throw new Error(tr("zl14.fileBridge.chooseFiles", "Choose files to attach."));
       }
       if (
         request.files.length > MAX_FILES ||
         new Set(request.files).size !== request.files.length
       ) {
-        throw new Error("Choose up to 32 distinct files.");
+        throw new Error(tr("zl14.fileBridge.distinctFiles", "Choose up to 32 distinct files."));
       }
       const paths = request.files;
       const entries = paths.map((path) => pickedEntryFor(path));
       const totalBytes = entries.reduce((total, entry) => {
         const size = entry.file?.size ?? [...entry.uploads.values()][0]?.size ?? 0;
         if (!entry.file && entry.uploads.size === 0) {
-          throw new Error("Choose this file again before attaching it.");
+          throw new Error(tr("zl14.fileBridge.chooseAgain", "Choose this file again before attaching it."));
         }
         return total + size;
       }, 0);
       if (totalBytes > MAX_TOTAL_BYTES) {
-        throw new Error("Attachments exceed the 100 MiB total limit.");
+        throw new Error(tr("zl14.fileBridge.totalLimit", "Attachments exceed the 100 MiB total limit."));
       }
       entries.forEach((entry) => (entry.inFlight += 1));
       try {
@@ -462,7 +463,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
             results.push(cached);
             continue;
           }
-          if (!entry.file) throw new Error("Choose the file again before attaching it.");
+          if (!entry.file) throw new Error(tr("zl14.fileBridge.chooseAgainOther", "Choose the file again before attaching it."));
           const result = await upload(workspace, entry.file);
           entry.uploads.set(workspace.id, result);
           entry.file = null;
@@ -485,19 +486,19 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
     }) => {
       ensureActive();
       if (!request || !Array.isArray(request.files)) {
-        throw new Error("Choose files to attach.");
+        throw new Error(tr("zl14.fileBridge.chooseFiles", "Choose files to attach."));
       }
       if (request.files.length > MAX_FILES) {
-        throw new Error("You can attach up to 32 files.");
+        throw new Error(tr("zl14.fileBridge.maxFiles", "You can attach up to 32 files."));
       }
       const estimatedTotalBytes = request.files.reduce((total, item) => {
         if (!item || typeof item.data !== "string") {
-          throw new Error("This attachment has no file data.");
+          throw new Error(tr("zl14.fileBridge.noFileData", "This attachment has no file data."));
         }
         return total + estimateBase64Bytes(item.data);
       }, 0);
       if (estimatedTotalBytes > MAX_TOTAL_BYTES) {
-        throw new Error("Attachments exceed the 100 MiB total limit.");
+        throw new Error(tr("zl14.fileBridge.totalLimit", "Attachments exceed the 100 MiB total limit."));
       }
       const workspace = await workspaceFor(request.workspaceId, "write");
       const results: ImportedWorkspaceFile[] = [];
@@ -516,7 +517,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       const ownerKey = canonicalOwnerKey(keyForDraftOwner(owner));
       const ownerAttachments = [...staged.values()].filter((entry) => entry.ownerKey === ownerKey);
       if (ownerAttachments.length >= MAX_FILES) {
-        throw new Error("You can attach up to 32 files.");
+        throw new Error(tr("zl14.fileBridge.maxFiles", "You can attach up to 32 files."));
       }
 
       let file: File;
@@ -524,11 +525,11 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       let isNewFile = false;
       if (request.sourcePath !== undefined) {
         if (request.dataBase64 !== undefined) {
-          throw new Error("Choose either a selected file or file data, not both.");
+          throw new Error(tr("zl14.fileBridge.eitherOr", "Choose either a selected file or file data, not both."));
         }
         file = fileFor(request.sourcePath);
         if (request.name !== file.name) {
-          throw new Error("The selected file name changed. Choose the file again.");
+          throw new Error(tr("zl14.fileBridge.nameChanged", "The selected file name changed. Choose the file again."));
         }
         path = request.sourcePath;
       } else {
@@ -537,7 +538,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
         const data = typeof request.dataBase64 === "string" ? request.dataBase64 : "";
         const bytes = decodeBase64(data);
         if (bytes.byteLength > MAX_FILE_BYTES) {
-          throw new Error("Attachments must be 25 MiB or smaller.");
+          throw new Error(tr("zl14.fileBridge.tooLarge", "Attachments must be 25 MiB or smaller."));
         }
         file = new File([bytes.buffer as ArrayBuffer], name, { type: mimeType });
         path = `${BROWSER_FILE_PREFIX}${crypto.randomUUID()}`;
@@ -545,19 +546,19 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       }
 
       if (file.size > MAX_FILE_BYTES) {
-        throw new Error("Attachments must be 25 MiB or smaller.");
+        throw new Error(tr("zl14.fileBridge.tooLarge", "Attachments must be 25 MiB or smaller."));
       }
       if (request.size !== undefined && request.size !== file.size) {
-        throw new Error("The selected file size changed. Choose the file again.");
+        throw new Error(tr("zl14.fileBridge.sizeChanged", "The selected file size changed. Choose the file again."));
       }
       const ownerBytes = ownerAttachments.reduce((total, entry) => total + entry.ref.size, 0);
       if (ownerBytes + file.size > MAX_TOTAL_BYTES) {
-        throw new Error("Draft attachments exceed the 100 MiB total limit.");
+        throw new Error(tr("zl14.fileBridge.draftTotalLimit", "Draft attachments exceed the 100 MiB total limit."));
       }
       if (isNewFile) {
         const retainedBytes = pickedByteCount();
         if (pickedFileCount() >= MAX_FILES || retainedBytes + file.size > MAX_TOTAL_BYTES) {
-          throw new Error("Attachments exceed the 100 MiB total limit.");
+          throw new Error(tr("zl14.fileBridge.totalLimit", "Attachments exceed the 100 MiB total limit."));
         }
         picked.set(path, { file, inFlight: 0, released: false, uploads: new Map() });
       }
@@ -622,10 +623,10 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
         const workspace = workspaces.find(
           (candidate) => candidate.path === workspacePath && candidate.permissions?.read === true,
         );
-        if (!workspace) return { success: false, error: "Select this file's project first." };
+        if (!workspace) return { success: false, error: tr("zl14.fileBridge.selectProjectFirst", "Select this file's project first.") };
         const relativePath = relativePathForWorkspace(filePath, workspace.path);
         if (!relativePath) {
-          return { success: false, error: "This file path is unavailable in the browser." };
+          return { success: false, error: tr("zl14.fileBridge.pathUnavailable", "This file path is unavailable in the browser.") };
         }
         const fileName = relativePath.split("/").pop() || relativePath;
         const extension = fileExtension(fileName);
@@ -640,7 +641,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
             !Number.isSafeInteger(media.size) ||
             media.size <= 0
           ) {
-            return { success: false, error: "Video preview is unavailable for this file." };
+            return { success: false, error: tr("zl14.fileBridge.videoPreview", "Video preview is unavailable for this file.") };
           }
           return {
             success: true,
@@ -656,7 +657,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
           };
         }
         const response = await download(workspace.id, relativePath);
-        if (!response.ok) return { success: false, error: "This file is unavailable." };
+        if (!response.ok) return { success: false, error: tr("zl14.fileBridge.fileUnavailable", "This file is unavailable.") };
 
         const bytes = await readLimitedResponse(response, MAX_FILE_BYTES, ensureActive).catch(
           (error) => {
@@ -666,7 +667,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
         );
         ensureActive();
         if (!bytes) {
-          return { success: false, error: "This file exceeds the browser preview limit." };
+          return { success: false, error: tr("zl14.fileBridge.previewLimit", "This file exceeds the browser preview limit.") };
         }
 
         const contentType = (response.headers.get("content-type") || "")
@@ -718,10 +719,10 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
           },
         };
       } catch (error) {
-        if (disposed || !options.isActive()) throw new Error("This browser session has ended.");
+        if (disposed || !options.isActive()) throw new Error(tr("zl14.fileBridge.sessionEnded", "This browser session has ended."));
         return {
           success: false,
-          error: error instanceof Error ? error.message : "File preview failed.",
+          error: error instanceof Error ? error.message : tr("zl14.fileBridge.previewFailed", "File preview failed."),
         };
       }
     },
@@ -734,19 +735,19 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
         const workspace = workspaces.find(
           (candidate) => candidate.path === workspacePath && candidate.permissions?.read === true,
         );
-        if (!workspace) return "Select this file's project first.";
+        if (!workspace) return tr("zl14.fileBridge.selectProjectFirst", "Select this file's project first.");
         const relativePath = relativePathForWorkspace(filePath, workspace.path);
-        if (!relativePath) return "This file path is unavailable in the browser.";
+        if (!relativePath) return tr("zl14.fileBridge.pathUnavailable", "This file path is unavailable in the browser.");
         const response = await download(workspace.id, relativePath);
-        if (!response.ok) return "This file is unavailable.";
+        if (!response.ok) return tr("zl14.fileBridge.fileUnavailable", "This file is unavailable.");
         const bytes = await readLimitedResponse(response, MAX_FILE_BYTES, ensureActive);
         ensureActive();
         const blob = new Blob([bytes], { type: "application/octet-stream" });
         triggerBrowserBlobDownload(blob, relativePath.split("/").pop() || "download");
         return "";
       } catch (error) {
-        if (disposed || !options.isActive()) throw new Error("This browser session has ended.");
-        return error instanceof Error ? error.message : "This file could not be downloaded.";
+        if (disposed || !options.isActive()) throw new Error(tr("zl14.fileBridge.sessionEnded", "This browser session has ended."));
+        return error instanceof Error ? error.message : tr("zl14.fileBridge.downloadFailed", "This file could not be downloaded.");
       }
     },
   };
@@ -760,7 +761,7 @@ export function createBrowserFileBridge(options: BrowserFileBridgeOptions): Brow
       disposed = true;
       for (const picker of pendingPickers) {
         picker.cleanup();
-        picker.reject(new Error("This browser session has ended."));
+        picker.reject(new Error(tr("zl14.fileBridge.sessionEnded", "This browser session has ended.")));
       }
       picked.clear();
       staged.clear();
@@ -842,7 +843,7 @@ function parseDraftOwner(value: unknown): DraftOwner {
       (typeof remoteDeviceId !== "string" || remoteDeviceId.length > 256)) ||
     (scope === "remote" && (typeof remoteDeviceId !== "string" || !remoteDeviceId))
   ) {
-    throw new Error("This draft attachment is unavailable.");
+    throw new Error(tr("zl14.fileBridge.draftUnavailable", "This draft attachment is unavailable."));
   }
   return {
     draftKey,
@@ -867,7 +868,7 @@ function keyForDraftOwner(owner: DraftOwner): string {
 
 function requireFileName(value: unknown): string {
   if (typeof value !== "string" || !value.trim() || value.length > 512) {
-    throw new Error("Choose a file with a valid name.");
+    throw new Error(tr("zl14.fileBridge.validName", "Choose a file with a valid name."));
   }
   return value;
 }
@@ -875,7 +876,7 @@ function requireFileName(value: unknown): string {
 function normalizeMimeType(value: unknown): string {
   if (value === undefined) return "";
   if (typeof value !== "string" || value.length > 255 || /[\r\n\0]/.test(value)) {
-    throw new Error("The file type is invalid.");
+    throw new Error(tr("zl14.fileBridge.fileTypeInvalid", "The file type is invalid."));
   }
   return value;
 }
@@ -885,10 +886,10 @@ function decodeBase64(value: string): Uint8Array {
     value.length % 4 !== 0 ||
     !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)
   ) {
-    throw new Error("This attachment's file data is invalid.");
+    throw new Error(tr("zl14.fileBridge.fileDataInvalid", "This attachment's file data is invalid."));
   }
   if (value.length > Math.ceil(MAX_FILE_BYTES / 3) * 4) {
-    throw new Error("Attachments must be 25 MiB or smaller.");
+    throw new Error(tr("zl14.fileBridge.tooLarge", "Attachments must be 25 MiB or smaller."));
   }
   const binary = atob(value);
   const bytes = new Uint8Array(binary.length);
@@ -903,10 +904,10 @@ function estimateBase64Bytes(value: string): number {
     value.length % 4 !== 0 ||
     !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)
   ) {
-    throw new Error("This attachment's file data is invalid.");
+    throw new Error(tr("zl14.fileBridge.fileDataInvalid", "This attachment's file data is invalid."));
   }
   if (value.length > Math.ceil(MAX_FILE_BYTES / 3) * 4) {
-    throw new Error("Attachments must be 25 MiB or smaller.");
+    throw new Error(tr("zl14.fileBridge.tooLarge", "Attachments must be 25 MiB or smaller."));
   }
   const padding = value.endsWith("==") ? 2 : value.endsWith("=") ? 1 : 0;
   return (value.length / 4) * 3 - padding;
@@ -1080,7 +1081,7 @@ async function readLimitedResponse(
 
 class ResponseTooLargeError extends Error {
   constructor() {
-    super("Response exceeds the browser file limit.");
+    super(tr("zl14.fileBridge.responseTooLarge", "Response exceeds the browser file limit."));
   }
 }
 
@@ -1091,7 +1092,9 @@ function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 function asError(error: unknown): Error {
-  return error instanceof Error ? error : new Error("The browser file operation failed.");
+  return error instanceof Error
+    ? error
+    : new Error(tr("zl14.fileBridge.operationFailed", "The browser file operation failed."));
 }
 
 async function hashBytes(bytes: ArrayBuffer): Promise<string> {

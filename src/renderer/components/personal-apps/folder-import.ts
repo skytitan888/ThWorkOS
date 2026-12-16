@@ -7,6 +7,7 @@ import {
   type PersonalAppsAPI,
 } from "../../../shared/personal-apps";
 import { readPersonalAppSource } from "./personal-app-source";
+import { tr } from "../../i18n";
 
 export type FolderImportAPI = Pick<
   PersonalAppsAPI,
@@ -104,13 +105,13 @@ export async function readFolderSelection(
       const normalized = normalizePersonalAppSourceText(item.source);
       if (!normalized) {
         item.source = "";
-        throw new Error("The file contains no text.");
+        throw new Error(tr("zl14.folderImport.noText", "The file contains no text."));
       }
       const priorFile = seen.get(normalized);
       if (priorFile) {
         item.state = "duplicate";
         item.duplicateOfId = priorFile.id;
-        item.message = "Same source as " + priorFile.name;
+        item.message = tr("zl14.folderImport.sameSourceAs", "Same source as {name}", { name: priorFile.name });
       } else {
         seen.set(normalized, file);
         const existing = await api.findImportedSource({
@@ -122,7 +123,7 @@ export async function readFolderSelection(
         if (existing) {
           item.state = "duplicate";
           item.savedRow = existing;
-          item.message = "Already imported into this app.";
+          item.message = tr("zl14.folderImport.alreadyImported", "Already imported into this app.");
         }
       }
     } catch (error) {
@@ -178,7 +179,7 @@ export async function extractFolderSelection(
             savedRow: existing,
             selected: false,
             reviewed: false,
-            message: "Already imported into this app.",
+            message: tr("zl14.folderImport.alreadyImported", "Already imported into this app."),
           });
           break;
         }
@@ -211,7 +212,10 @@ export async function extractFolderSelection(
       onFile(item.file.id, { state: "failed", reviewed: false, message: reason });
       if (/rate.?limit|too many requests|\b429\b/i.test(reason)) {
         throw new Error(
-          "The request limit was reached. Wait before retrying the remaining selected files, or enter their fields yourself.",
+          tr(
+            "zl14.folderImport.requestLimitReached",
+            "The request limit was reached. Wait before retrying the remaining selected files, or enter their fields yourself.",
+          ),
         );
       }
     }
@@ -226,7 +230,7 @@ export async function saveFolderCandidate(
   collectionId?: string,
 ): Promise<PersonalAppRow> {
   signal.throwIfAborted();
-  if (!canEdit(item)) throw new Error("Choose a record that is ready to review.");
+  if (!canEdit(item)) throw new Error(tr("zl14.folderImport.chooseReadyRecord", "Choose a record that is ready to review."));
   return api.saveRow({
     workspaceId: app.workspaceId,
     appId: app.id,

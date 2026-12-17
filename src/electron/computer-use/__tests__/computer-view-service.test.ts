@@ -324,4 +324,39 @@ describe("ComputerViewService", () => {
     service.publishFrame("t2", "this_computer", Buffer.from("y"));
     expect(service.getState("t2").frame?.cursor).toBeUndefined();
   });
+
+  it("stamps numbered labels on published frames, replaces by number and clears", () => {
+    const { service } = makeService();
+    service.publishFrame("t1", "this_computer", Buffer.from("x"));
+    service.noteLabelPoint("t1", 1, 480, 300, 960, 600, "Save");
+    service.noteLabelPoint("t1", 2, 96, 60, 960, 600);
+    service.publishFrame("t1", "this_computer", Buffer.from("y"));
+    expect(service.getState("t1").frame?.labels).toEqual([
+      { n: 1, x: 0.5, y: 0.5, text: "Save" },
+      { n: 2, x: 0.1, y: 0.1 },
+    ]);
+    // Reusing a number replaces that badge; the list stays sorted by n.
+    service.noteLabelPoint("t1", 1, 240, 150, 960, 600);
+    service.publishFrame("t1", "this_computer", Buffer.from("z"));
+    expect(service.getState("t1").frame?.labels).toEqual([
+      { n: 1, x: 0.25, y: 0.25 },
+      { n: 2, x: 0.1, y: 0.1 },
+    ]);
+    // A fresh capture supersedes the badges; task end forgets them.
+    service.clearLabels("t1");
+    service.publishFrame("t1", "this_computer", Buffer.from("w"));
+    expect(service.getState("t1").frame?.labels).toBeUndefined();
+    service.noteLabelPoint("t2", 1, 10, 10, 960, 600);
+    service.noteTaskEnded("t2");
+    service.publishFrame("t2", "this_computer", Buffer.from("v"));
+    expect(service.getState("t2").frame?.labels).toBeUndefined();
+  });
+
+  it("ignores invalid label points", () => {
+    const { service } = makeService();
+    service.noteLabelPoint("t1", 1, Number.NaN, 10, 960, 600);
+    service.noteLabelPoint("t1", 1, 10, 10, 0, 600);
+    service.publishFrame("t1", "this_computer", Buffer.from("x"));
+    expect(service.getState("t1").frame?.labels).toBeUndefined();
+  });
 });

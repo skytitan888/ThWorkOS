@@ -9,6 +9,7 @@ export const COMPUTER_USE_TOOL_NAMES = [
   "type_text",
   "keypress",
   "wait",
+  "label_point",
 ] as const;
 
 /** How long a task waits for another task to finish with this computer. */

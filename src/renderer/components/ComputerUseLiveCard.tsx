@@ -57,6 +57,30 @@ export function GhostCursor({ cursor }: { cursor: { x: number; y: number } }) {
   );
 }
 
+/** Numbered badge overlay (opensky's "show numbers"): what the model pointed at, by number. */
+export function NumberedLabels({
+  labels,
+}: {
+  labels: { n: number; x: number; y: number; text?: string }[];
+}) {
+  return (
+    <>
+      {labels.map((label) => (
+        <span
+          key={label.n}
+          className="computer-use-live-label"
+          style={{ left: `${label.x * 100}%`, top: `${label.y * 100}%` }}
+          title={label.text}
+          aria-hidden="true"
+        >
+          <span className="computer-use-live-label-dot">{label.n}</span>
+          {label.text ? <span className="computer-use-live-label-text">{label.text}</span> : null}
+        </span>
+      ))}
+    </>
+  );
+}
+
 function readCollapsed(): boolean {
   try {
     return localStorage.getItem(COLLAPSED_KEY) === "1";
@@ -218,6 +242,9 @@ export function ComputerUseLiveCardView({
               alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
             />
             {frame.cursor ? <GhostCursor cursor={frame.cursor} /> : null}
+            {frame.labels && frame.labels.length > 0 ? (
+              <NumberedLabels labels={frame.labels} />
+            ) : null}
           </button>
         </div>
       ) : null}
@@ -263,6 +290,9 @@ export function ComputerUseLiveCardView({
                   alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
                 />
                 {frame.cursor ? <GhostCursor cursor={frame.cursor} /> : null}
+                {frame.labels && frame.labels.length > 0 ? (
+                  <NumberedLabels labels={frame.labels} />
+                ) : null}
               </div>
               </div>
             </ModalDialog>,

@@ -1362,6 +1362,46 @@ export class ComputerUseTools {
     return await this.captureTarget(assertPrivateCaptureAllowed, "wait");
   }
 
+  /**
+   * Numbered overlay (opensky's "show numbers"): stamp a numbered badge at a
+   * screenshot-relative point. It never operates the computer; the badge rides
+   * on the task's live frames so the model can refer to targets by number.
+   */
+  async labelPoint(
+    n: number,
+    x: number,
+    y: number,
+    text?: string,
+    captureId?: string,
+  ): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("label_point");
+    const labelN = requireIntegerInRange("n", n, 1, 99);
+    const capture = this.requireCurrentCapture(captureId);
+    validatePointInCapture(x, y, capture);
+    this.clockActionStartPerf = performance.now();
+    this.daemon.logEvent(this.taskId, "tool_call", {
+      tool: "label_point",
+      n: labelN,
+      x,
+      y,
+      captureId: capture.id,
+    });
+    ComputerViewService.getInstance().noteLabelPoint(
+      this.taskId,
+      labelN,
+      x,
+      y,
+      capture.width,
+      capture.height,
+      text,
+    );
+    return this.buildResult(
+      "label_point",
+      `Point ${labelN} labelled${text ? ` (${String(text).slice(0, 80)})` : ""}. ` +
+        "The badge shows on the live view; refer to this target by its number.",
+    );
+  }
+
   static getToolDefinitions(options?: { headless?: boolean; guideMode?: boolean }): LLMTool[] {
     if (options?.headless || (process.platform !== "darwin" && process.platform !== "win32")) {
       return [];
@@ -1561,6 +1601,39 @@ export class ComputerUseTools {
             },
           },
           required: [],
+        },
+      },
+      {
+        name: "label_point",
+        description:
+          "Stamp a numbered badge at a point in the current screenshot so the person watching the live view " +
+          "can see exactly what you are pointing at. Nothing is clicked or typed. Badges ride on the task's " +
+          "frames; refer to targets by their number in your reply (for example \"click Save, badge 2\").",
+        input_schema: {
+          type: "object",
+          properties: {
+            n: {
+              type: "number",
+              description: "Badge number (1-99). Reusing a number replaces that badge.",
+            },
+            x: {
+              type: "number",
+              description: "Window-relative X coordinate from the latest screenshot.",
+            },
+            y: {
+              type: "number",
+              description: "Window-relative Y coordinate from the latest screenshot.",
+            },
+            text: {
+              type: "string",
+              description: "Optional short name for the target, shown next to the number.",
+            },
+            captureId: {
+              type: "string",
+              description: "Optional validation token from the latest screenshot().",
+            },
+          },
+          required: ["n", "x", "y"],
         },
       },
     ];

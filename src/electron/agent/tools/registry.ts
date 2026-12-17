@@ -4216,6 +4216,18 @@ export class ToolRegistry {
       async ({ request }) => this.computerUseTools.wait(request.input.ms),
       serialSchedulerSpec,
     );
+    register(
+      "label_point",
+      async ({ request }) =>
+        this.computerUseTools.labelPoint(
+          request.input.n,
+          request.input.x,
+          request.input.y,
+          request.input.text,
+          request.input.captureId,
+        ),
+      serialSchedulerSpec,
+    );
     register("batch_image_process", async ({ request }) =>
       this.batchImageTools.batchProcess(request.input),
     );
@@ -6443,6 +6455,8 @@ ${skillDescriptions}`;
     if (name === "type_text") return await this.computerUseTools.typeText(input.text);
     if (name === "keypress") return await this.computerUseTools.pressKeys(input.keys);
     if (name === "wait") return await this.computerUseTools.wait(input.ms);
+    if (name === "label_point")
+      return await this.computerUseTools.labelPoint(input.n, input.x, input.y, input.text, input.captureId);
 
     // Batch image processing
     if (name === "batch_image_process") return await this.batchImageTools.batchProcess(input);

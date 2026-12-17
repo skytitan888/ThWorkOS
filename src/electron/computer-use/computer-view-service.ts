@@ -100,6 +100,8 @@ export class ComputerViewService {
   private readonly gates = new Map<string, { surface: ComputerViewSurface; gate: ChangeGate }>();
   /** The last point a task commanded (normalized 0..1), drawn as a ghost cursor on its frames. */
   private readonly cursors = new Map<string, { x: number; y: number }>();
+  /** Numbered badges the model pointed at on this task's frames (opensky-style labels). */
+  private readonly labels = new Map<string, { n: number; x: number; y: number; text?: string }[]>();
 
   bindEnvironment(taskId: string, resourceId: string): void {
     const old = this.environments.get(taskId);
@@ -213,6 +215,7 @@ export class ComputerViewService {
       surface,
       ...(label ? { label: label.slice(0, 200) } : {}),
       ...(this.cursors.get(taskId) ? { cursor: this.cursors.get(taskId) } : {}),
+      ...(this.labels.get(taskId) ? { labels: this.labels.get(taskId) } : {}),
     };
     this.update(taskId, { status: "working", surface, frame, waitingSince: undefined });
     this.syncPoller(taskId);
@@ -253,6 +256,50 @@ export class ComputerViewService {
       x: Math.min(1, Math.max(0, x / captureWidth)),
       y: Math.min(1, Math.max(0, y / captureHeight)),
     });
+  }
+
+  /** A fresh capture supersedes the numbered badges of the previous one. */
+  clearLabels(taskId: string): void {
+    this.labels.delete(taskId);
+    const frame = this.states.get(taskId)?.frame;
+    if (frame?.labels) this.update(taskId, { frame: { ...frame, labels: undefined } });
+  }
+
+  /**
+   * The model pointed at this spot on the current capture and numbered it (opensky's
+   * "show numbers"): a numbered badge rides on the task's frames until the task ends.
+   */
+  noteLabelPoint(
+    taskId: string,
+    n: number,
+    x: number,
+    y: number,
+    captureWidth: number,
+    captureHeight: number,
+    text?: string,
+  ): void {
+    if (
+      !Number.isFinite(n) ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      !Number.isFinite(captureWidth) ||
+      !Number.isFinite(captureHeight) ||
+      captureWidth <= 0 ||
+      captureHeight <= 0
+    ) {
+      return;
+    }
+    const cleanText = String(text || "").replace(/\s+/g, " ").trim().slice(0, 80) || undefined;
+    const label = {
+      n: Math.round(n),
+      x: Math.min(1, Math.max(0, x / captureWidth)),
+      y: Math.min(1, Math.max(0, y / captureHeight)),
+      ...(cleanText ? { text: cleanText } : {}),
+    };
+    const existing = (this.labels.get(taskId) ?? []).filter((entry) => entry.n !== label.n);
+    this.labels.set(taskId, [...existing, label].sort((a, b) => a.n - b.n).slice(-32));
+    const frame = this.states.get(taskId)?.frame;
+    if (frame) this.update(taskId, { frame: { ...frame, labels: this.labels.get(taskId) } });
   }
 
   noteWaiting(taskId: string): void {
@@ -317,6 +364,7 @@ export class ComputerViewService {
     this.liveWindows.delete(taskId);
     this.gates.delete(taskId);
     this.cursors.delete(taskId);
+    this.labels.delete(taskId);
     this.stopPoller(taskId);
     if (!current || current.status === "held" || current.status === "idle") return;
     this.update(taskId, { status: "idle", waitingSince: undefined });
@@ -337,6 +385,7 @@ export class ComputerViewService {
     this.unbindEnvironment(taskId);
     this.gates.delete(taskId);
     this.cursors.delete(taskId);
+    this.labels.delete(taskId);
     this.stopPoller(taskId);
     this.deps.notify?.({ taskId, status: "idle", updatedAt: this.now() });
   }
@@ -350,6 +399,7 @@ export class ComputerViewService {
     this.environmentHolds.clear();
     this.gates.clear();
     this.cursors.clear();
+    this.labels.clear();
   }
 
   private update(taskId: string, patch: Partial<ComputerViewState>): ComputerViewState {

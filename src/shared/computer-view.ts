@@ -13,6 +13,8 @@ export interface ComputerViewFrame {
   label?: string;
   /** Normalized (0..1) position of the last point the task commanded, drawn as a ghost cursor. */
   cursor?: { x: number; y: number };
+  /** Numbered badges the model pointed at (normalized 0..1), drawn over the frame. */
+  labels?: { n: number; x: number; y: number; text?: string }[];
 }
 
 /**

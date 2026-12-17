@@ -34,6 +34,7 @@ import {
   type NativeComputerUseMode,
 } from "../../../shared/computer-use-contract";
 import { numberElements, type NumberedElement } from "../../computer-use/a11y-numbering";
+import { rememberNumbering } from "../../computer-use/numbering-cache";
 
 type Any = any; // oxlint-disable-line typescript-eslint/no-explicit-any
 
@@ -1445,6 +1446,9 @@ export class ComputerUseTools {
           y: element.y,
         })),
     );
+    // Remember the numbering so number-targeted instant commands (voice "click 2")
+    // resolve against the same numbers the badges show, without a model call.
+    rememberNumbering({ pid: target.pid, windowId: target.windowId, elements: numbered });
     const view = ComputerViewService.getInstance();
     for (const element of numbered) {
       view.noteLabelPoint(

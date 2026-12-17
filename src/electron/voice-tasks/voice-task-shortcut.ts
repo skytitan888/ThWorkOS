@@ -17,6 +17,8 @@ import {
 } from "./voice-task-controller";
 import { getComputerUseProvider } from "../computer-use/provider";
 import { runInstantCommand } from "../computer-use/instant-commands";
+import { currentNumbering } from "../computer-use/numbering-cache";
+import type { NumberedElement } from "../computer-use/a11y-numbering";
 
 const logger = createLogger("VoiceTask");
 
@@ -110,12 +112,31 @@ export class VoiceTaskShortcut {
       steerTask: (taskId, text) => this.sessions.steerTask(taskId, text),
       openTask: (taskId) => this.sessions.openTask(taskId),
       // Desktop instant commands (scroll / key chord / type / open app) run straight through the
-      // computer-use provider when the words become a new session, with no model call.
-      runInstantCommand: (text, lastScroll) =>
-        runInstantCommand(text, {
-          provider: getComputerUseProvider(),
-          ensureReady: () => getComputerUseProvider().ensureReadyWithInteractivePermissions(),
-        }, lastScroll ? { lastScroll } : undefined),
+      // computer-use provider when the words become a new session, with no model call. A fresh
+      // list_elements numbering rides along so "click 2" can resolve without the model either.
+      runInstantCommand: async (text, lastScroll) => {
+        const provider = getComputerUseProvider();
+        let numberedElements: NumberedElement[] | undefined;
+        try {
+          const frontmost = await provider.getFrontmost();
+          if (frontmost && typeof frontmost.pid === "number") {
+            numberedElements = currentNumbering(frontmost.pid, frontmost.windowId);
+          }
+        } catch {
+          // No numbering context; number-clicks fall through to the model.
+        }
+        return runInstantCommand(
+          text,
+          {
+            provider,
+            ensureReady: () => provider.ensureReadyWithInteractivePermissions(),
+          },
+          {
+            ...(lastScroll ? { lastScroll } : {}),
+            ...(numberedElements?.length ? { numberedElements } : {}),
+          },
+        );
+      },
       setCancelKey: (active) => this.setCancelKey(active),
       schedule: (callback, ms) => {
         const timer = setTimeout(callback, ms);

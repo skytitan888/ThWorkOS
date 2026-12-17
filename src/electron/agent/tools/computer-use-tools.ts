@@ -23,6 +23,7 @@ import {
   isGuideModeToolAllowed,
 } from "../../computer-use/guide-mode";
 import { ComputerUseAppNotes } from "../../computer-use/app-notes";
+import { recordActionClock } from "../../computer-use/action-clocks";
 import {
   MAC_KEY_ALIASES,
   MAC_NAMED_KEY_CODES,
@@ -323,6 +324,8 @@ export class ComputerUseTools {
 
   private currentTarget: ComputerUseTargetState | null = null;
   private currentCapture: ComputerUseCaptureState | null = null;
+  private clockActionStartPerf: number | null = null;
+  private lastCaptureMs: number | null = null;
   /**
    * Provider for this tool instance, re-checked in ensureReady(). Pinning keeps one
    * action's gates and input on the same computer when the Cua Space setting changes.
@@ -521,6 +524,24 @@ export class ComputerUseTools {
       throw new Error("Computer-use state is missing the current target screenshot.");
     }
     const appNotes = ComputerUseAppNotes.notesForApp(this.currentTarget.appName);
+    // Six clocks (Freefall port): record what this action turn cost. The
+    // model-side clocks (transport, inference) are filled in by the agent
+    // loop; inside the tool we know observation, dispatch and feedback.
+    if (this.clockActionStartPerf !== null) {
+      const feedbackMs = performance.now() - this.clockActionStartPerf;
+      const observationMs = this.lastCaptureMs ?? undefined;
+      const dispatchMs =
+        observationMs === undefined ? undefined : Math.max(0, feedbackMs - observationMs);
+      recordActionClock({
+        at: Date.now(),
+        tool: action ?? "screenshot",
+        observationMs,
+        dispatchMs,
+        feedbackMs,
+      });
+      this.clockActionStartPerf = null;
+      this.lastCaptureMs = null;
+    }
     return {
       captureId: this.currentCapture.id,
       imageBase64: this.currentCapture.imageBase64,
@@ -548,6 +569,7 @@ export class ComputerUseTools {
     toolName: string,
     note?: string,
   ): Promise<ComputerUseToolResult> {
+    const captureStart = performance.now();
     if (!this.currentTarget) {
       throw new Error(CONTROLLED_WINDOW_ERROR);
     }
@@ -611,6 +633,7 @@ export class ComputerUseTools {
       windowId: this.currentTarget.windowId,
       windowTitle: this.currentTarget.windowTitle,
     });
+    this.lastCaptureMs = performance.now() - captureStart;
     return this.buildResult(toolName, note);
   }
 
@@ -919,6 +942,7 @@ export class ComputerUseTools {
     const assertPrivateCaptureAllowed = await this.ensureReady();
     const target = await this.refreshCurrentTarget();
     const capture = this.requireCurrentCapture(captureId);
+    this.clockActionStartPerf = performance.now();
     this.daemon.logEvent(this.taskId, "tool_call", {
       tool: toolName,
       targetApp: target.appName,
@@ -960,6 +984,7 @@ export class ComputerUseTools {
   }
 
   async screenshot(selection: ScreenshotSelection = {}): Promise<ComputerUseToolResult> {
+    this.clockActionStartPerf = performance.now();
     const assertPrivateCaptureAllowed = await this.ensureReady();
     this.daemon.logEvent(this.taskId, "tool_call", {
       tool: "screenshot",

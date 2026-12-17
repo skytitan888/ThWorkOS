@@ -98,6 +98,8 @@ export class ComputerViewService {
   private readonly environments = new Map<string, string>();
   private readonly environmentHolds = new Map<string, string>();
   private readonly gates = new Map<string, { surface: ComputerViewSurface; gate: ChangeGate }>();
+  /** The last point a task commanded (normalized 0..1), drawn as a ghost cursor on its frames. */
+  private readonly cursors = new Map<string, { x: number; y: number }>();
 
   bindEnvironment(taskId: string, resourceId: string): void {
     const old = this.environments.get(taskId);
@@ -210,6 +212,7 @@ export class ComputerViewService {
       capturedAt: this.now(),
       surface,
       ...(label ? { label: label.slice(0, 200) } : {}),
+      ...(this.cursors.get(taskId) ? { cursor: this.cursors.get(taskId) } : {}),
     };
     this.update(taskId, { status: "working", surface, frame, waitingSince: undefined });
     this.syncPoller(taskId);
@@ -229,6 +232,27 @@ export class ComputerViewService {
     if (current.status === "working" && current.surface === surface) return;
     this.update(taskId, { status: "working", surface, waitingSince: undefined });
     this.syncPoller(taskId);
+  }
+
+  /**
+   * The task commanded this point in the current capture (Freefall's virtual cursor: the last
+   * point this lane commanded). It is stamped on the task's next published frame.
+   */
+  noteCursorPoint(taskId: string, x: number, y: number, captureWidth: number, captureHeight: number): void {
+    if (
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      !Number.isFinite(captureWidth) ||
+      !Number.isFinite(captureHeight) ||
+      captureWidth <= 0 ||
+      captureHeight <= 0
+    ) {
+      return;
+    }
+    this.cursors.set(taskId, {
+      x: Math.min(1, Math.max(0, x / captureWidth)),
+      y: Math.min(1, Math.max(0, y / captureHeight)),
+    });
   }
 
   noteWaiting(taskId: string): void {
@@ -292,6 +316,7 @@ export class ComputerViewService {
     const current = this.states.get(taskId);
     this.liveWindows.delete(taskId);
     this.gates.delete(taskId);
+    this.cursors.delete(taskId);
     this.stopPoller(taskId);
     if (!current || current.status === "held" || current.status === "idle") return;
     this.update(taskId, { status: "idle", waitingSince: undefined });
@@ -311,6 +336,7 @@ export class ComputerViewService {
     this.liveWindows.delete(taskId);
     this.unbindEnvironment(taskId);
     this.gates.delete(taskId);
+    this.cursors.delete(taskId);
     this.stopPoller(taskId);
     this.deps.notify?.({ taskId, status: "idle", updatedAt: this.now() });
   }
@@ -323,6 +349,7 @@ export class ComputerViewService {
     this.environments.clear();
     this.environmentHolds.clear();
     this.gates.clear();
+    this.cursors.clear();
   }
 
   private update(taskId: string, patch: Partial<ComputerViewState>): ComputerViewState {

@@ -103,4 +103,14 @@ describe("ComputerUseLiveCard", () => {
     expect(behind.map((each) => each.label)).toEqual(["Safari", "Notes"]);
     expect(render({ behind })).toContain("computer-use-live-behind is-2");
   });
+
+  it("draws the ghost cursor at the last commanded point", () => {
+    const withCursor: ComputerViewFrame = { ...frame("Calculator"), cursor: { x: 0.5, y: 0.25 } };
+    const markup = render({ state: { ...working, frame: withCursor } });
+    expect(markup).toContain("computer-use-live-ghost-cursor");
+    expect(markup).toContain("left:50%");
+    expect(markup).toContain("top:25%");
+    // No cursor on the frame, no marker.
+    expect(render()).not.toContain("computer-use-live-ghost-cursor");
+  });
 });

@@ -287,4 +287,41 @@ describe("ComputerViewService", () => {
     await service.captureNow("t1"); // ungated publish
     expect(service.getState("t1").frame?.capturedAt).toBe(t0 + 2 * COMPUTER_VIEW_LIVE_POLL_MS);
   });
+
+  it("stamps the last commanded point as a ghost cursor on published frames", () => {
+    const { service } = makeService();
+    service.noteCursorPoint("t1", 480, 300, 960, 600);
+    service.publishFrame("t1", "this_computer", Buffer.from("x"));
+    expect(service.getState("t1").frame?.cursor).toEqual({ x: 0.5, y: 0.5 });
+    // The point persists and is redrawn on every later frame, then overwritten.
+    service.publishFrame("t1", "this_computer", Buffer.from("y"));
+    expect(service.getState("t1").frame?.cursor).toEqual({ x: 0.5, y: 0.5 });
+    service.noteCursorPoint("t1", 96, 60, 960, 600);
+    service.publishFrame("t1", "this_computer", Buffer.from("z"));
+    expect(service.getState("t1").frame?.cursor).toEqual({ x: 0.1, y: 0.1 });
+  });
+
+  it("ignores invalid cursor points and clamps to the capture", () => {
+    const { service } = makeService();
+    service.noteCursorPoint("t1", Number.NaN, 10, 960, 600);
+    service.noteCursorPoint("t1", 10, 10, 0, 600);
+    service.publishFrame("t1", "this_computer", Buffer.from("x"));
+    expect(service.getState("t1").frame?.cursor).toBeUndefined();
+    service.noteCursorPoint("t1", 1920, 1200, 960, 600); // beyond the capture
+    service.publishFrame("t1", "this_computer", Buffer.from("y"));
+    expect(service.getState("t1").frame?.cursor).toEqual({ x: 1, y: 1 });
+  });
+
+  it("forgets the ghost cursor when the task ends or is cleared", () => {
+    const { service } = makeService();
+    service.noteCursorPoint("t1", 480, 300, 960, 600);
+    service.noteTaskEnded("t1");
+    service.publishFrame("t1", "this_computer", Buffer.from("x"));
+    expect(service.getState("t1").frame?.cursor).toBeUndefined();
+
+    service.noteCursorPoint("t2", 480, 300, 960, 600);
+    service.clearTask("t2");
+    service.publishFrame("t2", "this_computer", Buffer.from("y"));
+    expect(service.getState("t2").frame?.cursor).toBeUndefined();
+  });
 });

@@ -39,6 +39,23 @@ export function isComputerUseLiveActive(state: ComputerViewState | null): boolea
   if (state.status === "waiting" || state.status === "held") return true;
   return state.status === "working" && Boolean(state.frame);
 }
+/** Freefall's cursor polygon, drawn at the last point this lane commanded. */
+const GHOST_CURSOR_POINTS = "0,0 0,17 4,13 7,20 10,19 7,12 12,12";
+
+/** Decorative ghost cursor pinned to a normalized (0..1) point on a live frame. */
+export function GhostCursor({ cursor }: { cursor: { x: number; y: number } }) {
+  return (
+    <span
+      className="computer-use-live-ghost-cursor"
+      style={{ left: `${cursor.x * 100}%`, top: `${cursor.y * 100}%` }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 12 20" width="12" height="20">
+        <polygon points={GHOST_CURSOR_POINTS} fill="#ffffff" stroke="#1f2328" strokeWidth="1.2" />
+      </svg>
+    </span>
+  );
+}
 
 function readCollapsed(): boolean {
   try {
@@ -200,6 +217,7 @@ export function ComputerUseLiveCardView({
               src={frame.dataUrl}
               alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
             />
+            {frame.cursor ? <GhostCursor cursor={frame.cursor} /> : null}
           </button>
         </div>
       ) : null}
@@ -238,11 +256,14 @@ export function ComputerUseLiveCardView({
                     </button>
                   </div>
                 </div>
+              <div className="computer-use-live-overlay-stage">
                 <img
                   className="computer-use-live-overlay-image"
                   src={frame.dataUrl}
                   alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
                 />
+                {frame.cursor ? <GhostCursor cursor={frame.cursor} /> : null}
+              </div>
               </div>
             </ModalDialog>,
             document.body,

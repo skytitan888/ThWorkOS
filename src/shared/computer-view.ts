@@ -11,6 +11,8 @@ export interface ComputerViewFrame {
   surface: ComputerViewSurface;
   /** What is shown, e.g. "Safari — Checkout" or a page title. */
   label?: string;
+  /** Normalized (0..1) position of the last point the task commanded, drawn as a ghost cursor. */
+  cursor?: { x: number; y: number };
 }
 
 /**

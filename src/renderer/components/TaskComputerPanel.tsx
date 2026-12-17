@@ -3,6 +3,7 @@ import type { Task } from "../../shared/types";
 import { useComputerView } from "../hooks/useComputerView";
 import "./task-computer-panel.css";
 import { useI18n } from "../i18n";
+import { GhostCursor } from "./ComputerUseLiveCard";
 
 /** One computer identity for the task, including non-bot tasks. Recovery never replays work. */
 export function TaskComputerPanel({ task }: { task: Task }) {
@@ -62,7 +63,10 @@ export function TaskComputerPanel({ task }: { task: Task }) {
       {environment?.id ? <small>{t("zl8.taskcomputer.computer", "Computer {id}", { id: environment.id.slice(0, 8) })}</small> : null}
       {environment?.error ? <p role="status">{environment.error}</p> : null}
       {state?.frame && !held ? (
-        <img src={state.frame.dataUrl} alt={state.frame.label || t("zl8.taskcomputer.preview", "Task computer preview")} />
+        <div className="task-computer-frame">
+          <img src={state.frame.dataUrl} alt={state.frame.label || t("zl8.taskcomputer.preview", "Task computer preview")} />
+          {state.frame.cursor ? <GhostCursor cursor={state.frame.cursor} /> : null}
+        </div>
       ) : null}
       {environment?.state !== "released" ? (
         <div>

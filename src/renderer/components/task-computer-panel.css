@@ -26,3 +26,11 @@
   width: 100%;
   border-radius: 6px;
 }
+
+/* The frame preview doubles as the ghost-cursor stage. */
+.task-computer-frame {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  line-height: 0;
+}

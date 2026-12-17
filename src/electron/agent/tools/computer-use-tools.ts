@@ -923,6 +923,15 @@ export class ComputerUseTools {
     return { target, capture, visibleControl, assertPrivateCaptureAllowed };
   }
 
+  /**
+   * Freefall-style ghost cursor: remember the last point this lane commanded
+   * so the live view can draw it on every frame. Normalized here (the service
+   * never sees the original capture size, since frames are downscaled).
+   */
+  private noteGhostCursor(x: number, y: number, capture: ComputerUseCaptureState): void {
+    ComputerViewService.getInstance().noteCursorPoint(this.taskId, x, y, capture.width, capture.height);
+  }
+
   async screenshot(selection: ScreenshotSelection = {}): Promise<ComputerUseToolResult> {
     const assertPrivateCaptureAllowed = await this.ensureReady();
     this.daemon.logEvent(this.taskId, "tool_call", {
@@ -955,6 +964,7 @@ export class ComputerUseTools {
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("click", captureId);
     validatePointInCapture(x, y, capture);
+    this.noteGhostCursor(x, y, capture);
     try {
       if (button === "left") {
         assertPrivateCaptureAllowed();
@@ -1032,6 +1042,7 @@ export class ComputerUseTools {
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("double_click", captureId);
     validatePointInCapture(x, y, capture);
+    this.noteGhostCursor(x, y, capture);
     try {
       if (!visibleControl) {
         assertPrivateCaptureAllowed();
@@ -1063,6 +1074,7 @@ export class ComputerUseTools {
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("move_mouse", captureId);
     validatePointInCapture(x, y, capture);
+    this.noteGhostCursor(x, y, capture);
     try {
       if (!visibleControl) {
         assertPrivateCaptureAllowed();
@@ -1103,6 +1115,11 @@ export class ComputerUseTools {
       validatePointInCapture(px, py, capture, `path[${index}]`);
       return { x: px, y: py };
     });
+    this.noteGhostCursor(
+      normalizedPath[normalizedPath.length - 1].x,
+      normalizedPath[normalizedPath.length - 1].y,
+      capture,
+    );
     try {
       if (!visibleControl) {
         assertPrivateCaptureAllowed();
@@ -1137,6 +1154,7 @@ export class ComputerUseTools {
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("scroll", captureId);
     validatePointInCapture(x, y, capture);
+    this.noteGhostCursor(x, y, capture);
     const normalizedScrollX = requireIntegerInRange("scrollX", scrollX, -10_000, 10_000);
     const normalizedScrollY = requireIntegerInRange("scrollY", scrollY, -10_000, 10_000);
     try {

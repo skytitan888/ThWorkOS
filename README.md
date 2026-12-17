@@ -60,6 +60,7 @@ CoWork OS is a free, open-source AI agent desktop app for macOS and Windows that
 | **Memory you can open and edit** | What CoWork knows about you is plain markdown in a local git folder: read it, change it, sync it or delete it. [Memory](docs/features.md#persistent-memory-system) |
 | **Any model you choose, switch any time** | OpenRouter sign-in with free models, ChatGPT sign-in, local Ollama or LM Studio, or API keys for Claude, OpenAI, Gemini, Groq and more, per conversation. [Models & Access](docs/providers.md) |
 | **Post-quantum ready security** | Connections to Claude, OpenAI, Gemini, OpenRouter and Groq already use hybrid post-quantum key exchange, which protects traffic recorded today from being decrypted later by a quantum computer. Saved secrets are encrypted with AES-256, SSH tunnels refuse hosts you have not trusted, and the update check is built for a classical plus a post-quantum signature (not switched on yet). [What is covered today](docs/security-guide.md#post-quantum-readiness) |
+| **A computer-use agent you can stop and watch** | Instant commands run model-free behind a static risk floor; side-effecting actions pass a Jev risk gate; guide mode is a fail-closed whitelist; double-Esc kills the lane instantly; a ghost cursor and numbered badges show what the agent is doing on screen. [Computer-Use Safety](docs/security/security-model.md#computer-use-safety) |
 
 ## Why CoWork OS?
 

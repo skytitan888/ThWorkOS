@@ -21,6 +21,7 @@ The products below are not interchangeable. Some are exceptional coding speciali
 | [Claude Cowork](claude-cowork.md) | Claude-powered knowledge work                | You want Anthropic's polished hosted work experience          | You want an open, multi-provider desktop and daemon runtime            |
 | [OpenClaw](openclaw.md)           | Open personal-agent ecosystem                | You want a channel-forward operator runtime                   | You want a GUI-first control plane with visible governance             |
 | [Hermes Agent](hermes.md)         | Open agent runtime and provider integrations | You want its runtime, CLI, and community conventions          | You want an integrated desktop super app and visual operations         |
+| [2026 H2 Landscape](2026h2-agent-desktop.md) | Market-wide snapshot of desktop AI agents | You want the full 2026-H2 landscape with scoring and sources  | You want one open, locally-governed desktop app across all those routes |
 
 ## The CoWork OS Difference
 

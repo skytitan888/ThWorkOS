@@ -10,8 +10,8 @@
  * with a message that teaches the model what guide mode means.
  */
 
-/** The only computer-use tools guide mode lets through (Freefall's SHOW_VERBS + say/wait, plus label_point for numbered overlays). */
-export const GUIDE_MODE_ALLOWED_TOOLS: readonly string[] = ["screenshot", "wait", "label_point"];
+/** The only computer-use tools guide mode lets through (Freefall's SHOW_VERBS + say/wait, plus label_point and the read-only list_elements for numbered overlays). */
+export const GUIDE_MODE_ALLOWED_TOOLS: readonly string[] = ["screenshot", "wait", "label_point", "list_elements"];
 
 const GUIDE_MODE_ALLOWED = new Set<string>(GUIDE_MODE_ALLOWED_TOOLS);
 

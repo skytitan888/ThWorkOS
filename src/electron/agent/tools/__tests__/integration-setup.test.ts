@@ -282,6 +282,7 @@ vi.mock("../builtin-settings", () => ({
     isToolEnabled: vi.fn().mockReturnValue(true),
     getToolCategory: vi.fn().mockReturnValue("meta"),
     getToolPriority: vi.fn().mockReturnValue("normal"),
+    getComputerUseAutomationSettings: vi.fn().mockReturnValue({}),
   },
 }));
 

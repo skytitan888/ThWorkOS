@@ -48,6 +48,17 @@ function fakeProvider(overrides: Partial<InstantCommandProvider> = {}): {
     typeText: rec("typeText"),
     pressKeys: rec("pressKeys"),
     activateApp: rec("activateApp"),
+    screenshot: (windowId: number) => {
+      calls.push({ method: "screenshot", args: [windowId] });
+      return Promise.resolve({ pngBase64: "aGk=", width: 2880, height: 1800, scaleFactor: 2 });
+    },
+    mouseClick: rec("mouseClick"),
+    axListElements: () =>
+      Promise.resolve([
+        { found: true, role: "AXButton", title: "Save", x: 100, y: 200, actions: ["press"] },
+        { found: true, role: "AXButton", title: "Open", x: 300, y: 200, actions: ["press"] },
+        { found: true, role: "AXStaticText", title: "Label", x: 500, y: 400 },
+      ]),
     ...overrides,
   };
   return { provider, calls };
@@ -94,6 +105,26 @@ describe("matchInstantCommand", () => {
       matchInstantCommand("again", { lastScroll: { dy: 120, atMs: Date.now() } })?.kind,
     ).toBe("repeat");
   });
+  it("matches a screenshot command", () => {
+    expect(matchInstantCommand("screenshot")?.kind).toBe("screenshot");
+    expect(matchInstantCommand("take a screenshot")?.kind).toBe("screenshot");
+  });
+  it("matches click by name", () => {
+    const cmd = matchInstantCommand("click Save");
+    expect(cmd?.kind).toBe("clickNamed");
+    expect(cmd?.detail).toBe("Save");
+  });
+  it("matches click by number only with a numbered context", () => {
+    expect(matchInstantCommand("click 2")).toBeNull();
+    const cmd = matchInstantCommand("click 2", {
+      numberedElements: [{ n: 2, name: "Open", x: 1, y: 1 }],
+    });
+    expect(cmd?.kind).toBe("clickNumber");
+    expect(cmd?.detail).toBe("2");
+  });
+  it("rejects a click with a tasky phrase", () => {
+    expect(matchInstantCommand("click save and close")).toBeNull();
+  });
 });
 
 describe("planInstantCommand", () => {
@@ -129,6 +160,21 @@ describe("planInstantCommand", () => {
       modifiers: ["control", "shift"],
     });
   });
+  it("plans screenshot, clickElement and clickNumber", () => {
+    expect(planInstantCommand(matchInstantCommand("screenshot")!, "darwin")).toEqual({
+      verb: "screenshot",
+    });
+    expect(planInstantCommand(matchInstantCommand("click Save")!, "darwin")).toEqual({
+      verb: "clickElement",
+      name: "Save",
+    });
+    expect(
+      planInstantCommand(
+        matchInstantCommand("click 2", { numberedElements: [{ n: 2, x: 0, y: 0 }] })!,
+        "darwin",
+      ),
+    ).toEqual({ verb: "clickNumber", n: 2 });
+  });
 });
 
 describe("isInstantPlanSafe", () => {
@@ -145,6 +191,11 @@ describe("isInstantPlanSafe", () => {
     expect(isInstantPlanSafe({ verb: "press", keyText: "t", modifiers: ["command"] }).safe).toBe(
       true,
     );
+  });
+  it("clears screenshot and click plans", () => {
+    expect(isInstantPlanSafe({ verb: "screenshot" }).safe).toBe(true);
+    expect(isInstantPlanSafe({ verb: "clickElement", name: "Save" }).safe).toBe(true);
+    expect(isInstantPlanSafe({ verb: "clickNumber", n: 2 }).safe).toBe(true);
   });
 });
 
@@ -216,5 +267,48 @@ describe("runInstantCommand", () => {
     expect(outcome.handled).toBe(true);
     expect(outcome.executed).toBe(false);
     expect(outcome.reason).toBe("provider_error");
+  });
+  it("captures a screenshot through the provider", async () => {
+    const { provider, calls } = fakeProvider();
+    const deps: InstantCommandDeps = { provider, platform: "darwin" };
+    const outcome = await runInstantCommand("screenshot", deps);
+    expect(outcome.executed).toBe(true);
+    expect(outcome.screenshotPngBase64).toBe("aGk=");
+    expect(outcome.screenshotWidth).toBe(2880);
+    expect(calls.find((c) => c.method === "screenshot")).toBeDefined();
+  });
+  it("clicks an element by name through the a11y tree", async () => {
+    const { provider, calls } = fakeProvider();
+    const deps: InstantCommandDeps = { provider, platform: "darwin" };
+    const outcome = await runInstantCommand("click Open", deps);
+    expect(outcome.executed).toBe(true);
+    expect(outcome.label).toContain("Open");
+    const click = calls.find((c) => c.method === "mouseClick");
+    expect(click!.args[0]).toMatchObject({ pid: 1234, windowId: 9, x: 300, y: 200 });
+  });
+  it("reports element_not_found for an unknown name", async () => {
+    const { provider } = fakeProvider();
+    const deps: InstantCommandDeps = { provider, platform: "darwin" };
+    const outcome = await runInstantCommand("click Missing", deps);
+    expect(outcome.handled).toBe(true);
+    expect(outcome.executed).toBe(false);
+    expect(outcome.reason).toBe("element_not_found");
+  });
+  it("clicks a numbered element when the context carries one", async () => {
+    const { provider, calls } = fakeProvider();
+    const deps: InstantCommandDeps = { provider, platform: "darwin" };
+    const outcome = await runInstantCommand("click 1", deps, {
+      numberedElements: [{ n: 1, name: "Save", x: 100, y: 200 }],
+    });
+    expect(outcome.executed).toBe(true);
+    const click = calls.find((c) => c.method === "mouseClick");
+    expect(click!.args[0]).toMatchObject({ x: 100, y: 200 });
+  });
+  it("leaves click <number> to the model without a numbered context", async () => {
+    const { provider } = fakeProvider();
+    const deps: InstantCommandDeps = { provider, platform: "darwin" };
+    const outcome = await runInstantCommand("click 2", deps);
+    expect(outcome.handled).toBe(false);
+    expect(outcome.reason).toBe("not_a_command");
   });
 });

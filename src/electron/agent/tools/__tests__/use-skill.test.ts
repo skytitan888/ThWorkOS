@@ -307,6 +307,7 @@ vi.mock("../builtin-settings", () => ({
     getToolCategory: vi.fn().mockReturnValue("skills"),
     getToolPriority: vi.fn().mockReturnValue("normal"),
     getCodexRuntimeMode: vi.fn().mockReturnValue("native"),
+    getComputerUseAutomationSettings: vi.fn().mockReturnValue({}),
   },
 }));
 

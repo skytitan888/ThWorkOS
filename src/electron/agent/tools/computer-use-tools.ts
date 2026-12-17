@@ -33,6 +33,7 @@ import {
   normalizeNativeComputerUseMode,
   type NativeComputerUseMode,
 } from "../../../shared/computer-use-contract";
+import { numberElements, type NumberedElement } from "../../computer-use/a11y-numbering";
 
 type Any = any; // oxlint-disable-line typescript-eslint/no-explicit-any
 
@@ -115,7 +116,10 @@ export interface ComputerUseToolResult {
   action?: string;
   note?: string;
   /** Per-app notes (Freefall port) attached while the noted app is the current target. */
+  /** Per-app notes (Freefall port) attached while the noted app is the current target. */
   appNotes?: string[];
+  /** Numbered accessibility elements, present on list_elements results. */
+  elements?: NumberedElement[];
 }
 
 interface ScreenshotSelection {
@@ -1402,6 +1406,67 @@ export class ComputerUseTools {
     );
   }
 
+  /**
+   * Accessibility auto-numbering (opensky's "show numbers", automated): list
+   * the interactive controls of the target window, number them and stamp a
+   * badge for each on the live view. The model and the person then share one
+   * numbering, and targets can be addressed by number or exact name.
+   */
+  async listElements(): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("list_elements");
+    const capture = this.requireCurrentCapture();
+    const target = this.currentTarget ?? (await this.refreshCurrentTarget());
+    this.clockActionStartPerf = performance.now();
+    this.daemon.logEvent(this.taskId, "tool_call", {
+      tool: "list_elements",
+      windowId: target.windowId,
+      captureId: capture.id,
+    });
+    const provider = this.helper();
+    if (!provider.axListElements) {
+      return {
+        ...this.buildResult(
+          "list_elements",
+          "This provider does not expose an accessibility element list. " +
+            "Call screenshot() and use label_point() to number targets manually.",
+        ),
+        elements: [],
+      };
+    }
+    const described = await provider.axListElements({ pid: target.pid, windowId: target.windowId });
+    const numbered = numberElements(
+      described
+        .filter((element) => element.found !== false)
+        .map((element) => ({
+          ...(element.role ? { role: element.role } : {}),
+          ...(element.title ? { name: element.title } : {}),
+          ...(element.actions ? { actions: element.actions } : {}),
+          x: element.x,
+          y: element.y,
+        })),
+    );
+    const view = ComputerViewService.getInstance();
+    for (const element of numbered) {
+      view.noteLabelPoint(
+        this.taskId,
+        element.n,
+        element.x,
+        element.y,
+        capture.width,
+        capture.height,
+        element.name,
+      );
+    }
+    return {
+      ...this.buildResult(
+        "list_elements",
+        `Numbered ${numbered.length} interactive control${numbered.length === 1 ? "" : "s"} and ` +
+          "stamped badges on the live view. Refer to controls by number or exact name.",
+      ),
+      elements: numbered,
+    };
+  }
+
   static getToolDefinitions(options?: { headless?: boolean; guideMode?: boolean }): LLMTool[] {
     if (options?.headless || (process.platform !== "darwin" && process.platform !== "win32")) {
       return [];
@@ -1634,6 +1699,19 @@ export class ComputerUseTools {
             },
           },
           required: ["n", "x", "y"],
+        },
+      },
+      {
+        name: "list_elements",
+        description:
+          "List the interactive accessibility controls of the current controlled window, number them " +
+          "top-to-bottom and stamp a badge for each on the live view. Returns the numbered elements " +
+          "with name and center point; target click/type_text by these numbers or exact names instead " +
+          "of guessing pixels. Call after screenshot().",
+        input_schema: {
+          type: "object",
+          properties: {},
+          required: [],
         },
       },
     ];

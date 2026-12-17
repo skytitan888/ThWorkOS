@@ -82,6 +82,7 @@ vi.mock("../builtin-settings", () => ({
     })),
     isToolEnabled: vi.fn((toolName: string) => isToolEnabledMock(toolName)),
     getToolPriority: vi.fn((toolName: string) => getToolPriorityMock(toolName)),
+    getComputerUseAutomationSettings: vi.fn().mockReturnValue({}),
   },
 }));
 

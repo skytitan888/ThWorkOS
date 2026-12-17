@@ -168,6 +168,43 @@ Structured flows add a workflow-specific safety layer on top of the normal permi
 
 See [Automation Studio](../automation-studio.md#secrets-connector-policy-and-data-handling) for the complete workflow runtime and operator contract.
 
+## Computer-Use Safety
+
+Screen-control tasks get an extra safety stack on top of the general policy engine, because they
+act on the live desktop rather than inside a workspace.
+
+### Risk Gate Before Action
+
+Every computer-use action is classified before it runs. Instant (model-free) commands only pass a
+static risk floor; anything with side effects routes through the Jev risk gate, which scores the
+planned action against the live screen state and refuses or downgrades risky ones. Tool calls then
+pass the ordinary policy pipeline (`evaluateToolPolicyPipeline`), so no route skips policy.
+
+### Guide Mode (Fail-Closed Whitelist)
+
+Guide mode restricts computer use to `screenshot`, `wait`, and `label_point` only. Acting tools
+(`click`, `double_click`, `move_mouse`, `drag`, `scroll`, `type_text`, `keypress`) are refused
+with `guide_mode_refused` at `prepareAction`, and `typeText`/`pressKeys` carry their own guards.
+`label_point` is allowed in both modes so the agent can annotate the screen for a human to act.
+
+### Emergency Killswitch
+
+Pressing Escape twice within one second aborts the computer-use lane immediately: the killswitch
+logs `computer_use_killswitch_triggered`, rejects any waiters, aborts the in-flight action, and
+best-effort cancels the owning task. The first Escape aborts and arms the one-second window; the
+second confirms.
+
+### Observable Feedback
+
+The live computer-use view renders a ghost cursor (the last point the lane commanded) and numbered
+label badges on the frame, so a human watching the desktop can see exactly where and what the agent
+is acting on at all times. The change-gated capture stream only republishes frames when the screen
+actually changed, keeping the stream honest without hiding motion.
+
+### Protected Locations
+
+Computer-use and file tools share the protected roots and workspace segments below; `protected_path`
+denials cannot be lifted by approvals or rules.
 ## Sandboxing
 
 Sandboxing is a technical process boundary, not an approval mode. The task access profile selects

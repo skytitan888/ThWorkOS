@@ -8,11 +8,12 @@ import {
 } from "../guide-mode";
 
 describe("guide mode (Freefall port)", () => {
-  it("allows screenshot, wait and label_point", () => {
-    expect(GUIDE_MODE_ALLOWED_TOOLS).toEqual(["screenshot", "wait", "label_point"]);
+  it("allows screenshot, wait, label_point and list_elements", () => {
+    expect(GUIDE_MODE_ALLOWED_TOOLS).toEqual(["screenshot", "wait", "label_point", "list_elements"]);
     expect(isGuideModeToolAllowed("screenshot")).toBe(true);
     expect(isGuideModeToolAllowed("wait")).toBe(true);
     expect(isGuideModeToolAllowed("label_point")).toBe(true);
+    expect(isGuideModeToolAllowed("list_elements")).toBe(true);
   });
 
   it("refuses every acting tool (fail-closed whitelist)", () => {

@@ -63,6 +63,12 @@ export interface ComputerUseProvider {
     windowId?: number;
     roles?: string[];
   }): Promise<ComputerUseAxElementResult>;
+  /**
+   * List the actionable accessibility elements of a window, ordered top-to-
+   * bottom. Optional: only providers with a full element frame (Cua Space)
+   * can answer it; the macOS AX helper RPC has no list method.
+   */
+  axListElements?(args: { pid: number; windowId?: number }): Promise<ComputerUseAxElementResult[]>;
   focusedElement(pid: number): Promise<ComputerUseFocusedElementResult>;
   setValue(elementRef: string, value: string): Promise<void>;
   mouseClick(args: {

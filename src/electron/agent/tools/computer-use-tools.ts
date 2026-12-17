@@ -22,6 +22,7 @@ import {
   guideModeRefusal,
   isGuideModeToolAllowed,
 } from "../../computer-use/guide-mode";
+import { ComputerUseAppNotes } from "../../computer-use/app-notes";
 import {
   MAC_KEY_ALIASES,
   MAC_NAMED_KEY_CODES,
@@ -112,6 +113,8 @@ export interface ComputerUseToolResult {
   };
   action?: string;
   note?: string;
+  /** Per-app notes (Freefall port) attached while the noted app is the current target. */
+  appNotes?: string[];
 }
 
 interface ScreenshotSelection {
@@ -517,6 +520,7 @@ export class ComputerUseTools {
     if (!this.currentTarget || !this.currentCapture) {
       throw new Error("Computer-use state is missing the current target screenshot.");
     }
+    const appNotes = ComputerUseAppNotes.notesForApp(this.currentTarget.appName);
     return {
       captureId: this.currentCapture.id,
       imageBase64: this.currentCapture.imageBase64,
@@ -535,6 +539,7 @@ export class ComputerUseTools {
       },
       ...(action ? { action } : {}),
       ...(note ? { note } : {}),
+      ...(appNotes.length > 0 ? { appNotes } : {}),
     };
   }
 

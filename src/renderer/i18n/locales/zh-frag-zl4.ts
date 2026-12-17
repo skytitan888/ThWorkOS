@@ -647,6 +647,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.builtintools.backgroundOnly": "仅后台（推荐）",
   "zl4.builtintools.askBeforeVisible": "可见控制前询问",
   "zl4.builtintools.visibleControl": "可见控制",
+  "zl4.builtintools.guideMode": "引导模式（只看不做）",
+  "zl4.builtintools.guideModeHint": "代理不再点击或打字：它截屏、指出目标并讲解步骤，由你亲自操作。",
   "zl4.builtintools.high": "高：",
   "zl4.builtintools.highDesc": "agent 会优先使用这些工具而非替代项",
   "zl4.builtintools.normal": "普通：",

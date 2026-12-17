@@ -1904,7 +1904,9 @@ export class ToolRegistry {
     }
 
     // Computer use tools (native mouse/keyboard/screenshot — desktop platforms only, not headless)
-    allTools.push(...ComputerUseTools.getToolDefinitions({ headless }));
+    const computerUseGuideMode =
+      BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true;
+    allTools.push(...ComputerUseTools.getToolDefinitions({ headless, guideMode: computerUseGuideMode }));
     if (!headless && process.platform === "darwin") allTools.push(NATIVE_APP_TOOL);
 
     // Batch image processing tools — only when image generation is available

@@ -44,6 +44,7 @@ interface BuiltinToolsSettingsData {
   computerUseAutomation: {
     browserAutomationMode: "background" | "visible" | "ask";
     nativeComputerUseMode: "background" | "ask_visible" | "visible";
+    computerUseGuideMode?: boolean;
   };
   version: string;
 }
@@ -179,6 +180,7 @@ export function BuiltinToolsSettings() {
             loadedSettings.computerUseAutomation?.nativeComputerUseMode === "background_first"
               ? "background"
               : loadedSettings.computerUseAutomation?.nativeComputerUseMode || "background",
+          computerUseGuideMode: loadedSettings.computerUseAutomation?.computerUseGuideMode === true,
         },
       });
       setCategories(loadedCategories);
@@ -386,6 +388,29 @@ export function BuiltinToolsSettings() {
     }
   };
 
+  const handleGuideModeToggle = async (enabled: boolean) => {
+    if (!settings) return;
+
+    const newSettings = {
+      ...settings,
+      computerUseAutomation: {
+        ...settings.computerUseAutomation,
+        computerUseGuideMode: enabled,
+      },
+    };
+
+    setSettings(newSettings);
+
+    try {
+      setSaving(true);
+      await window.electronAPI.saveBuiltinToolsSettings(newSettings);
+    } catch (error) {
+      console.error("Failed to save settings:", error);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleToolToggle = async (tool: string, enabled: boolean) => {
     if (!settings) return;
 
@@ -444,7 +469,7 @@ export function BuiltinToolsSettings() {
             settings.computerUseAutomation?.browserAutomationMode || "background";
           const nativeComputerUseMode =
             settings.computerUseAutomation?.nativeComputerUseMode || "background";
-
+          const computerUseGuideMode = settings.computerUseAutomation?.computerUseGuideMode === true;
           return (
             <div
               key={category}
@@ -641,6 +666,25 @@ export function BuiltinToolsSettings() {
                       <option value="ask_visible">{t("zl4.builtintools.askBeforeVisible", "Ask before visible control")}</option>
                       <option value="visible">{t("zl4.builtintools.visibleControl", "Visible control")}</option>
                     </select>
+                  </div>
+
+                  <div className="builtin-tool-advanced-row">
+                    <div className="builtin-tool-advanced-text">
+                      <div className="builtin-tool-advanced-label">{t("zl4.builtintools.guideMode", "Guide mode (show, don't act)")}</div>
+                      <div className="builtin-tool-advanced-hint">
+                        {t("zl4.builtintools.guideModeHint", "The agent never clicks or types: it screenshots the screen, points at targets and explains while you do the work.")}
+                      </div>
+                    </div>
+                    <label className="builtin-tool-toggle">
+                      <input
+                        type="checkbox"
+                        aria-label={t("zl4.builtintools.guideMode", "Guide mode (show, don't act)")}
+                        checked={computerUseGuideMode}
+                        onChange={(e) => handleGuideModeToggle(e.target.checked)}
+                        disabled={saving}
+                      />
+                      <span className="builtin-tool-toggle-slider"></span>
+                    </label>
                   </div>
 
                   <AlwaysAllowedAppsList disabled={!config.enabled} />

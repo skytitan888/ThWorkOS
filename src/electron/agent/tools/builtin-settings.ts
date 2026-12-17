@@ -11,6 +11,7 @@ import { getUserDataDir } from "../../utils/user-data-dir";
 import { createLogger } from "../../utils/logger";
 import {
   normalizeBrowserAutomationMode,
+  normalizeGuideMode,
   normalizeNativeComputerUseMode,
   type ComputerUseAutomationSettings,
 } from "../../../shared/computer-use-contract";
@@ -144,6 +145,7 @@ const DEFAULT_SETTINGS: BuiltinToolsSettings = {
   computerUseAutomation: {
     browserAutomationMode: "background",
     nativeComputerUseMode: "background",
+    computerUseGuideMode: false,
   },
   version: "1.0.0",
 };
@@ -444,6 +446,7 @@ export class BuiltinToolsSettingsManager {
         nativeComputerUseMode: normalizeNativeComputerUseMode(
           settings.computerUseAutomation?.nativeComputerUseMode,
         ),
+        computerUseGuideMode: normalizeGuideMode(settings.computerUseAutomation?.computerUseGuideMode),
       },
       version: settings.version || defaults.version,
     };
@@ -544,6 +547,7 @@ export class BuiltinToolsSettingsManager {
       nativeComputerUseMode: normalizeNativeComputerUseMode(
         settings.computerUseAutomation?.nativeComputerUseMode,
       ),
+      computerUseGuideMode: normalizeGuideMode(settings.computerUseAutomation?.computerUseGuideMode),
     };
   }
 

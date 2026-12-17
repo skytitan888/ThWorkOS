@@ -28,6 +28,8 @@ export type NativeComputerUseMode = "background" | "background_first" | "ask_vis
 export interface ComputerUseAutomationSettings {
   browserAutomationMode: BrowserAutomationMode;
   nativeComputerUseMode: NativeComputerUseMode;
+  /** Guide mode (Freefall port): computer use shows and explains, never acts. */
+  computerUseGuideMode?: boolean;
 }
 
 /**
@@ -48,4 +50,8 @@ export function normalizeBrowserAutomationMode(value: unknown): BrowserAutomatio
 
 export function normalizeNativeComputerUseMode(value: unknown): NativeComputerUseMode {
   return value === "visible" || value === "ask_visible" ? value : "background";
+}
+
+export function normalizeGuideMode(value: unknown): boolean {
+  return value === true;
 }

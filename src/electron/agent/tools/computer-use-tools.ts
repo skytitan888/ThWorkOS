@@ -18,6 +18,11 @@ import {
 } from "../../computer-use/helper-runtime";
 import { BuiltinToolsSettingsManager } from "./builtin-settings";
 import {
+  GUIDE_MODE_PROMPT_NOTE,
+  guideModeRefusal,
+  isGuideModeToolAllowed,
+} from "../../computer-use/guide-mode";
+import {
   MAC_KEY_ALIASES,
   MAC_NAMED_KEY_CODES,
   MAC_VIRTUAL_KEY_CODES,
@@ -901,6 +906,7 @@ export class ComputerUseTools {
     toolName: string,
     captureId?: string,
   ): Promise<ActionPreparationResult> {
+    this.assertGuideModeAllows(toolName);
     if (this.resolveNativeControlMode() === "background")
       throw new Error(
         "background_unavailable: use native_app exact-window control; foreground fallback is disabled.",
@@ -921,6 +927,22 @@ export class ComputerUseTools {
     }
     assertPrivateCaptureAllowed();
     return { target, capture, visibleControl, assertPrivateCaptureAllowed };
+  }
+
+  /**
+   * Guide mode (Freefall port): fail-closed whitelist. Only screenshot and
+   * wait pass; every other acting tool is refused in code, mirroring
+   * Freefall's GUIDE_VERBS enforcement on both brain and client.
+   */
+  private guideModeEnabled(): boolean {
+    return BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true;
+  }
+
+  private assertGuideModeAllows(toolName: string): void {
+    if (this.guideModeEnabled() && !isGuideModeToolAllowed(toolName)) {
+      this.daemon.logEvent(this.taskId, "tool_call", { tool: toolName, guideModeRefused: true });
+      throw new Error(guideModeRefusal(toolName));
+    }
   }
 
   /**
@@ -1185,6 +1207,7 @@ export class ComputerUseTools {
   }
 
   async typeText(text: string): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("type_text");
     if (this.resolveNativeControlMode() === "background")
       throw new Error(
         "Use native_app with an exact window and element for background text; no focus fallback.",
@@ -1257,6 +1280,7 @@ export class ComputerUseTools {
   }
 
   async pressKeys(keys: string[]): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("keypress");
     if (this.resolveNativeControlMode() === "background")
       throw new Error("Use native_app exact-window background keypress; no foreground fallback.");
     if (!Array.isArray(keys) || keys.length === 0) {
@@ -1308,12 +1332,12 @@ export class ComputerUseTools {
     return await this.captureTarget(assertPrivateCaptureAllowed, "wait");
   }
 
-  static getToolDefinitions(options?: { headless?: boolean }): LLMTool[] {
+  static getToolDefinitions(options?: { headless?: boolean; guideMode?: boolean }): LLMTool[] {
     if (options?.headless || (process.platform !== "darwin" && process.platform !== "win32")) {
       return [];
     }
     const inCuaSpace = CuaSpaceSettingsManager.load().enabled;
-    return [
+    const defs: LLMTool[] = [
       {
         name: "screenshot",
         description: inCuaSpace
@@ -1510,5 +1534,13 @@ export class ComputerUseTools {
         },
       },
     ];
+    if (options?.guideMode) {
+      for (const def of defs) {
+        if (!isGuideModeToolAllowed(def.name)) {
+          def.description = `${def.description ?? ""} ${GUIDE_MODE_PROMPT_NOTE}`.trim();
+        }
+      }
+    }
+    return defs;
   }
 }

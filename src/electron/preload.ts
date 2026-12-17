@@ -859,6 +859,7 @@ interface BuiltinToolsSettings {
   computerUseAutomation: {
     browserAutomationMode: "background" | "visible" | "ask";
     nativeComputerUseMode: "background" | "background_first" | "ask_visible" | "visible";
+    computerUseGuideMode?: boolean;
   };
   version: string;
 }

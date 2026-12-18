@@ -316,6 +316,25 @@ jobs:
           COWORK_CHECK_RENDERER_PERF_BUDGETS: "1"
         run: npx vitest run src/renderer/utils/__tests__/renderer-perf-fixture.test.ts --maxWorkers=1
 
+      - name: Rebuild native modules for desktop E2E
+        if: matrix.shard == 1
+        run: npm run setup:native
+
+      - name: Run first-run language Electron E2E
+        if: matrix.shard == 1
+        run: |
+          sudo apt-get install -y xvfb
+          xvfb-run -a npm run test:e2e:first-run
+
+      - name: Upload first-run E2E diagnostics
+        if: always() && matrix.shard == 1
+        uses: actions/upload-artifact@v6
+        with:
+          name: first-run-language-e2e
+          path: artifacts/first-run-language
+          if-no-files-found: ignore
+          retention-days: 7
+
   test-macos-scope:
     # Decides whether Tests (macOS) runs, on a cheap Linux runner. Pushes to main and
     # manual runs always run it. Pull requests run it only when they touch what the

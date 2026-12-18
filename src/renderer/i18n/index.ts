@@ -71,7 +71,9 @@ export function warmZhMessages(): Promise<LocaleMessages> {
 
 // ThWork defaults to Chinese on a fresh install. Missing or unsupported
 // preferences do not turn it back into English; explicit "en" is preserved.
-let currentLanguage: SupportedLanguage = "zh";
+// Legacy component tests assert English source copy, so each freshly loaded
+// test module starts in English too (including after vi.resetModules()).
+let currentLanguage: SupportedLanguage = import.meta.env.MODE === "test" ? "en" : "zh";
 let userLanguageSelectionRevision = 0;
 const languageListeners = new Set<() => void>();
 

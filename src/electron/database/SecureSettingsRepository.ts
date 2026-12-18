@@ -133,6 +133,7 @@ export type SettingsCategory =
   | "hooks"
   | "mcp"
   | "secure-mcp-tunnels"
+  | "computer-use-app-notes"
   | "controlplane"
   | "channels"
   | "builtintools"

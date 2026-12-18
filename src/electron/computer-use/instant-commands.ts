@@ -465,11 +465,11 @@ async function clickAt(
   target: { pid: number; windowId?: number },
   x: number,
   y: number,
-): Promise<{ executed: boolean; reason?: "no_target" }> {
+): Promise<InstantCommandOutcome> {
   const windowId = await windowIdFor(deps, target.pid, target.windowId);
-  if (windowId === undefined) return { executed: false, reason: "no_target" };
+  if (windowId === undefined) return { handled: false, executed: false, reason: "no_target" };
   const frame = await scrollFrame(deps, target.pid, windowId);
-  if (!frame) return { executed: false, reason: "no_target" };
+  if (!frame) return { handled: false, executed: false, reason: "no_target" };
   await deps.provider.mouseClick({
     windowId,
     pid: target.pid,
@@ -478,7 +478,7 @@ async function clickAt(
     captureWidth: frame.width,
     captureHeight: frame.height,
   });
-  return { executed: true };
+  return { handled: false, executed: true };
 }
 
 export async function runInstantCommand(
@@ -588,21 +588,25 @@ export async function runInstantCommand(
           return { handled: true, executed: false, reason: "no_element_list" };
         }
         const described = await deps.provider.axListElements({ pid: target.pid, windowId: target.windowId });
+        const mapped = described
+          .filter(
+            (element) =>
+              element.found !== false &&
+              typeof element.x === "number" &&
+              typeof element.y === "number",
+          )
+          .map((element) => ({
+            ...(element.role ? { role: element.role } : {}),
+            ...(element.title ? { name: element.title } : {}),
+            ...(element.actions ? { actions: element.actions } : {}),
+            x: element.x,
+            y: element.y,
+          }));
         const numbered = numberElements(
-          described
-            .filter(
-              (element) =>
-                element.found !== false &&
-                typeof element.x === "number" &&
-                typeof element.y === "number",
-            )
-            .map((element) => ({
-              ...(element.role ? { role: element.role } : {}),
-              ...(element.title ? { name: element.title } : {}),
-              ...(element.actions ? { actions: element.actions } : {}),
-              x: element.x,
-              y: element.y,
-            })),
+          mapped.filter(
+            (element): element is (typeof mapped)[number] & { x: number; y: number } =>
+              typeof element.x === "number" && typeof element.y === "number",
+          ),
         );
         const hit = findByName(numbered, plan.name);
         if (!hit) return { handled: true, executed: false, reason: "element_not_found" };

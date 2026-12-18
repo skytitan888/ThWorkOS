@@ -1435,16 +1435,20 @@ export class ComputerUseTools {
       };
     }
     const described = await provider.axListElements({ pid: target.pid, windowId: target.windowId });
+    const mapped = described
+      .filter((element) => element.found !== false)
+      .map((element) => ({
+        ...(element.role ? { role: element.role } : {}),
+        ...(element.title ? { name: element.title } : {}),
+        ...(element.actions ? { actions: element.actions } : {}),
+        x: element.x,
+        y: element.y,
+      }));
     const numbered = numberElements(
-      described
-        .filter((element) => element.found !== false)
-        .map((element) => ({
-          ...(element.role ? { role: element.role } : {}),
-          ...(element.title ? { name: element.title } : {}),
-          ...(element.actions ? { actions: element.actions } : {}),
-          x: element.x,
-          y: element.y,
-        })),
+      mapped.filter(
+        (element): element is (typeof mapped)[number] & { x: number; y: number } =>
+          typeof element.x === "number" && typeof element.y === "number",
+      ),
     );
     // Remember the numbering so number-targeted instant commands (voice "click 2")
     // resolve against the same numbers the badges show, without a model call.

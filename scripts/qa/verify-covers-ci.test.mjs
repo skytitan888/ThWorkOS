@@ -19,6 +19,7 @@ const workflow = load(readFileSync(path.join(repoRoot, ".github/workflows/ci.yml
 const SETUP_PATTERNS = [
   /^npm ci\b/,
   /^npm rebuild\b/,
+  /^npm run setup:native$/,
   /^node node_modules\/electron\/install\.js$/,
   /playwright install chromium/,
   /^python -m pip install\b/,
@@ -38,6 +39,10 @@ const SETUP_BLOCK_PATTERNS = [
 
 /** CI checks that cannot run in `npm run verify`, and why. */
 const CI_ONLY = new Map([
+  [
+    "xvfb-run -a npm run test:e2e:first-run",
+    "CI supplies a Linux virtual display; the same E2E script runs directly on a desktop session",
+  ],
   [
     "npm run qa:eval:enforce-regressions",
     "reads the pull request title and body from the CI event payload",

@@ -5,6 +5,15 @@ All notable changes to CoWork OS will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.65-thwork.5] - 2026-12-19
+
+### Fixed
+
+- 全新安装的首次任务、AI 连接与设置界面默认使用简体中文；欢迎页和外观设置均可切换中英文，选择会持久保存，并避免启动时的旧设置响应覆盖刚完成的语言切换。
+- 保留首次任务草稿：仅自动填充且未编辑的提示会随语言更新，手动输入、语音转写或选择建议后不会被覆盖；个性化设置往返期间也会保留草稿。
+- 补齐 onboarding、访问权限、标题栏、侧边栏和空白任务首页的高可见度中文文案，以及缺失的中文翻译检查。
+- 未开始对话的首页改用 ThWork OS 中英文主题字标，补齐浅色和深色 SVG 资源。
+
 ## [Unreleased]
 
 ### Added

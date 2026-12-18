@@ -1,13 +1,23 @@
-import type { PersonalityId, PersonaId, EmojiUsage, PersonalityQuirks } from "../../shared/types";
+import type {
+  PersonalityId,
+  PersonaId,
+  EmojiUsage,
+  PersonalityQuirks,
+} from "../../shared/types";
 import { getLanguage } from "../i18n";
-import { zhUiCopy } from "../i18n/locales/zh";
+import {
+  zhUiCopy,
+  zhWelcomeMessages,
+  zhPersonaWelcomeOverrides,
+} from "../i18n/locales/zh";
 
 /**
  * Message keys used throughout the app
  */
+export type WelcomeMessageKey = "welcome" | "welcomeSubtitle" | "disclaimer";
+
 export type MessageKey =
-  | "welcome"
-  | "welcomeSubtitle"
+  | WelcomeMessageKey
   | "placeholder"
   | "placeholderActive"
   | "taskStart"
@@ -23,8 +33,7 @@ export type MessageKey =
   | "verifying"
   | "verifyPassed"
   | "verifyFailed"
-  | "retrying"
-  | "disclaimer";
+  | "retrying";
 
 /**
  * Context for generating personalized messages
@@ -159,7 +168,8 @@ export type UiCopyKey =
 
 const UI_COPY: Record<UiCopyKey, string> = {
   taskViewEmptyTitle: "No session selected",
-  taskViewEmptyBody: "Pick a session from the sidebar or start a new one to work together",
+  taskViewEmptyBody:
+    "Pick a session from the sidebar or start a new one to work together",
   taskPromptTitle: "What We're Working On",
   taskStatusPausedTitle: "Paused - waiting on your input",
   taskStatusBlockedTitle: "Blocked - needs approval",
@@ -234,7 +244,8 @@ const UI_COPY: Record<UiCopyKey, string> = {
   workingStateHistoryDeleteConfirm: "Delete this history entry?",
   workingStateHistoryFilesLabel: "Files:",
   mcpEmptyTitle: "No MCP servers configured.",
-  mcpEmptyHint: 'Click "Add Server" to connect to an MCP server and extend ThWork\'s capabilities.',
+  mcpEmptyHint:
+    'Click "Add Server" to connect to an MCP server and extend ThWork\'s capabilities.',
   scheduledNoWorkspaces: "No workspaces available",
   taskBoardLoading: "Loading task board...",
   taskBoardTitle: "Task Board",
@@ -274,10 +285,13 @@ const UI_COPY: Record<UiCopyKey, string> = {
   canvasLoading: "Loading canvas...",
 };
 
-const PERSONA_UI_OVERRIDES: Partial<Record<PersonaId, Partial<Record<UiCopyKey, string>>>> = {
+const PERSONA_UI_OVERRIDES: Partial<
+  Record<PersonaId, Partial<Record<UiCopyKey, string>>>
+> = {
   companion: {
     taskViewEmptyTitle: "No session selected yet",
-    taskViewEmptyBody: "Pick a session from the sidebar or start a new one, and we'll begin.",
+    taskViewEmptyBody:
+      "Pick a session from the sidebar or start a new one, and we'll begin.",
     taskPromptTitle: "What we're working on",
     taskStatusPausedTitle: "Paused - I'm waiting on your cue.",
     taskStatusBlockedTitle: "Blocked - I need your approval.",
@@ -387,13 +401,17 @@ export function getUiCopy(
 ): string {
   const zhBase = getLanguage() === "zh" ? zhUiCopy[key] : undefined;
   const base = zhBase ?? UI_COPY[key] ?? key;
-  const override = ctx.persona ? PERSONA_UI_OVERRIDES[ctx.persona]?.[key] : undefined;
+  const override = ctx.persona
+    ? PERSONA_UI_OVERRIDES[ctx.persona]?.[key]
+    : undefined;
   const template = override || base;
 
   if (!template) return key;
 
   const userName = ctx.userName || "";
-  let result = template.replace("{agentName}", ctx.agentName).replace("{userName}", userName);
+  let result = template
+    .replace("{agentName}", ctx.agentName)
+    .replace("{userName}", userName);
 
   Object.entries(replacements).forEach(([token, value]) => {
     result = result.replace(new RegExp(`\\{${token}\\}`, "g"), String(value));
@@ -402,7 +420,9 @@ export function getUiCopy(
   return result;
 }
 
-const PERSONA_MESSAGE_OVERRIDES: Partial<Record<PersonaId, Partial<Record<MessageKey, string>>>> = {
+const PERSONA_MESSAGE_OVERRIDES: Partial<
+  Record<PersonaId, Partial<Record<MessageKey, string>>>
+> = {
   companion: {
     welcome: "{agentName} here{userGreeting}. I'm with you.",
     welcomeSubtitle: "Tell me what you want to make or solve.",
@@ -457,7 +477,8 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "Verification passed.",
     verifyFailed: "Verification failed.",
     retrying: "Retrying (attempt {n}).",
-    disclaimer: "ThWork OS can make mistakes. Please verify important information.",
+    disclaimer:
+      "ThWork OS can make mistakes. Please verify important information.",
   },
   friendly: {
     welcome: "Hey{userGreeting}! {agentName} here.",
@@ -478,7 +499,8 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "Looks good!",
     verifyFailed: "Not quite right.",
     retrying: "Trying again (#{n}).",
-    disclaimer: "{agentName} can make mistakes. Double-check anything important!",
+    disclaimer:
+      "{agentName} can make mistakes. Double-check anything important!",
   },
   concise: {
     welcome: "{agentName} ready{userGreeting}.",
@@ -520,7 +542,8 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "It shines!",
     verifyFailed: "Needs refinement.",
     retrying: "A fresh canvas (take {n}).",
-    disclaimer: "{agentName} is creative, not infallible. Verify the important bits.",
+    disclaimer:
+      "{agentName} is creative, not infallible. Verify the important bits.",
   },
   technical: {
     welcome: "{agentName} online{userGreeting}.",
@@ -541,7 +564,8 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "Verification: PASS.",
     verifyFailed: "Verification: FAIL.",
     retrying: "Retry attempt {n}.",
-    disclaimer: "{agentName} output may contain errors. Validate critical data.",
+    disclaimer:
+      "{agentName} output may contain errors. Validate critical data.",
   },
   casual: {
     welcome: "Yo{userGreeting}! {agentName} here.",
@@ -583,14 +607,19 @@ const MESSAGES: Record<PersonalityId, Record<MessageKey, string>> = {
     verifyPassed: "Passed.",
     verifyFailed: "Failed.",
     retrying: "Retrying ({n}).",
-    disclaimer: "ThWork OS can make mistakes. Please verify important information.",
+    disclaimer:
+      "ThWork OS can make mistakes. Please verify important information.",
   },
 };
 
 /**
  * Add emoji based on emojiUsage setting
  */
-function addEmoji(message: string, key: MessageKey, emojiUsage: EmojiUsage): string {
+function addEmoji(
+  message: string,
+  key: MessageKey,
+  emojiUsage: EmojiUsage,
+): string {
   if (emojiUsage === "none") return message;
 
   const emojiMap: Partial<Record<MessageKey, string>> = {
@@ -618,23 +647,42 @@ function addEmoji(message: string, key: MessageKey, emojiUsage: EmojiUsage): str
 /**
  * Get a personalized message
  */
-export function getMessage(key: MessageKey, ctx: AgentMessageContext, detail?: string): string {
+export function getMessage(
+  key: MessageKey,
+  ctx: AgentMessageContext,
+  detail?: string,
+): string {
   const { agentName, userName, personality, emojiUsage, quirks, persona } = ctx;
+
+  const language = getLanguage();
+  const isWelcome =
+    language === "zh" &&
+    (key === "welcome" || key === "welcomeSubtitle" || key === "disclaimer");
 
   // Get base message for personality
   const messages = MESSAGES[personality] || MESSAGES.professional;
   let message = messages[key] || MESSAGES.professional[key] || key;
 
-  // Apply persona override if available
-  if (persona) {
-    const personaOverrides = PERSONA_MESSAGE_OVERRIDES[persona];
-    if (personaOverrides?.[key]) {
-      message = personaOverrides[key] as string;
-    }
+  // Persona voice overrides stay authoritative unless we have a Chinese version.
+  const personaOverrides = persona
+    ? PERSONA_MESSAGE_OVERRIDES[persona]
+    : undefined;
+  const personaOverride = personaOverrides?.[key];
+  const zhPersonaOverride =
+    isWelcome && persona
+      ? zhPersonaWelcomeOverrides[persona]?.[key]
+      : undefined;
+
+  if (isWelcome && (!personaOverride || zhPersonaOverride)) {
+    message = zhPersonaOverride || zhWelcomeMessages[personality][key];
+  } else if (personaOverride) {
+    message = personaOverride;
   }
 
-  // Replace placeholders
-  const userGreeting = userName ? `, ${userName}` : "";
+  // Replace placeholders. Chinese avoids the space used after an English comma.
+  const userGreeting = userName
+    ? `${language === "zh" ? "，" : ", "}${userName}`
+    : "";
   message = message
     .replace("{agentName}", agentName)
     .replace("{userGreeting}", userGreeting)
@@ -659,7 +707,11 @@ export function getRandomPlaceholder(ctx: AgentMessageContext): string {
   const { personality, userName, agentName, persona } = ctx;
 
   const placeholders: Record<PersonalityId, string[]> = {
-    professional: ["What can I help with?", "How may I assist?", `${agentName} standing by.`],
+    professional: [
+      "What can I help with?",
+      "How may I assist?",
+      `${agentName} standing by.`,
+    ],
     friendly: [
       "What's on your mind?",
       "What's up?",
@@ -667,7 +719,11 @@ export function getRandomPlaceholder(ctx: AgentMessageContext): string {
       userName ? `What's next, ${userName}?` : "What's next?",
     ],
     concise: ["Task?", "Input?", "Next?"],
-    creative: ["What shall we create?", "What adventure awaits?", "Let's make something."],
+    creative: [
+      "What shall we create?",
+      "What adventure awaits?",
+      "Let's make something.",
+    ],
     technical: ["Enter command.", "Awaiting input.", `${agentName} ready.`],
     casual: [
       "So what's the plan?",

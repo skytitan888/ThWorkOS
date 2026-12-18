@@ -322,8 +322,6 @@ button:focus-visible,
 }
 
 .modern-logo-text {
-  height: 64px;
-PUT 20810.=20810:
   height: 76px;
   width: auto;
   max-width: min(94vw, 780px);

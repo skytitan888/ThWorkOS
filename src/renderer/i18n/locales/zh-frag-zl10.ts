@@ -7,7 +7,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.awsAccessKeyIdPlaceholder": "AWS Access Key ID",
   "zl1.settings.awsCredsTitle": "AWS 凭据",
   "zl1.settings.awsDefaultChain": "使用默认凭据链（推荐）",
-  "zl1.settings.awsDefaultChainDesc": "使用环境变量、共享凭据文件（~/.aws/credentials）或 IAM 角色中的 AWS 凭据。",
+  "zl1.settings.awsDefaultChainDesc":
+    "使用环境变量、共享凭据文件（~/.aws/credentials）或 IAM 角色中的 AWS 凭据。",
   "zl1.settings.awsProfilePlaceholder": "AWS 配置文件（可选，例如「default」）",
   "zl1.settings.awsRegionApSingapore": "亚太（新加坡）",
   "zl1.settings.awsRegionApSydney": "亚太（悉尼）",
@@ -20,7 +21,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.awsSecretKeyPlaceholder": "AWS Secret Access Key",
   "zl1.settings.backupMaxFive": "最多可配置五个备用提供程序。",
   "zl1.settings.backupNeedOther": "请先配置另一个提供程序，再添加备用。",
-  "zl1.settings.backupOrderHint": "备用提供程序按从上到下的顺序运行。模型留空则使用该提供程序的默认模型。",
+  "zl1.settings.backupOrderHint":
+    "备用提供程序按从上到下的顺序运行。模型留空则使用该提供程序的默认模型。",
   "zl1.settings.backupProviderLabel": "备用提供程序 {index}",
   "zl1.settings.bedrockModelDesc": "从 AWS Bedrock 选择一个 Claude 模型。",
   "zl1.settings.checkingHfInstall": "正在检查 hf-agents 安装情况…",
@@ -31,12 +33,14 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.customBaseUrlRequired": "此提供程序必须填写 Base URL。",
   "zl1.settings.customModelDesc": "为 {name} 选择一个模型。",
   "zl1.settings.detectHardwareBtn": "检测硬件",
-  "zl1.settings.detectHardwareDesc": "以检测你的硬件并获取模型推荐，系统将自动选择最合适的模型。",
+  "zl1.settings.detectHardwareDesc":
+    "以检测你的硬件并获取模型推荐，系统将自动选择最合适的模型。",
   "zl1.settings.detectHardwareTitle": "检测硬件",
   "zl1.settings.detectRun": "运行",
   "zl1.settings.detecting": "正在检测…",
   "zl1.settings.downloading": "正在下载",
-  "zl1.settings.failoverDesc": "为 {name} 配置有序的备用提供程序/模型。每个 LLM 提供程序各自维护一条故障转移链和重试冷却时间。任务级覆盖提供程序或模型时会跳过自动故障转移。",
+  "zl1.settings.failoverDesc":
+    "为 {name} 配置有序的备用提供程序/模型。每个 LLM 提供程序各自维护一条故障转移链和重试冷却时间。任务级覆盖提供程序或模型时会跳过自动故障转移。",
   "zl1.settings.failoverFallbackModel": "备用模型",
   "zl1.settings.hfInstalled": "hf-agents {version} 已安装",
   "zl1.settings.hwBest": "最佳",
@@ -44,7 +48,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.hwMlxBroken": "MLX 已安装但已损坏。",
   "zl1.settings.hwMlxNotInstalled": "未安装 MLX。要使用 MLX 模型：",
   "zl1.settings.hwMlxRequire": "模型需要 mlx_lm（见下方说明）。",
-  "zl1.settings.hwMlxRuns": " 可通过 mlx_lm 在 Apple Silicon 上原生运行——在你的 M 系列 Mac 上速度最快。",
+  "zl1.settings.hwMlxRuns":
+    " 可通过 mlx_lm 在 Apple Silicon 上原生运行——在你的 M 系列 Mac 上速度最快。",
   "zl1.settings.hwMlxSilicon": "需要 Apple Silicon。",
   "zl1.settings.hwRecommended": "适合你硬件的推荐模型。点击模型即可选择。",
   "zl1.settings.hwSmallQwen314B": "Qwen3-14B · 约 9GB",
@@ -52,25 +57,35 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.hwSmallQwen332B": "Qwen3-32B · 约 20GB",
   "zl1.settings.hwSmallQwen38B": "Qwen3-8B · 约 5GB · 快速",
   "zl1.settings.hwSmallerModels": "更小的模型（下载更快，适合大多数任务）：",
-  "zl1.settings.lifecycleDesc": "在智能体工具运行前后、文件编辑之后以及会话结束时，审批工作区运行的命令。",
+  "zl1.settings.lifecycleDesc":
+    "在智能体工具运行前后、文件编辑之后以及会话结束时，审批工作区运行的命令。",
   "zl1.settings.lifecycleTitle": "生命周期钩子",
   "zl1.settings.loadingModelMemory": "正在将模型加载到内存…",
-  "zl1.settings.localAiRuntimeUnavailable": "此浏览器会话中无法获取运行时状态。请在桌面应用中查看本地模型状态。",
+  "zl1.settings.localAiRuntimeUnavailable":
+    "此浏览器会话中无法获取运行时状态。请在桌面应用中查看本地模型状态。",
   "zl1.settings.localAiStatus": "本地 AI 状态",
-  "zl1.settings.localControlsUnavailable": "此浏览器会话中无法使用本地模型运行时控制。请使用桌面应用检测硬件或启动/停止本地模型服务器。",
-  "zl1.settings.localServerUnavailable": "此浏览器会话中无法获取本地服务器状态。",
-  "zl1.settings.mlxHint": "MLX-LM 在 Apple Silicon 上本地运行模型，无需 API 密钥。",
+  "zl1.settings.localControlsUnavailable":
+    "此浏览器会话中无法使用本地模型运行时控制。请使用桌面应用检测硬件或启动/停止本地模型服务器。",
+  "zl1.settings.localServerUnavailable":
+    "此浏览器会话中无法获取本地服务器状态。",
+  "zl1.settings.mlxHint":
+    "MLX-LM 在 Apple Silicon 上本地运行模型，无需 API 密钥。",
   "zl1.settings.mlxModelQwen314B": "Qwen3 14B · 约 9 GB",
   "zl1.settings.mlxModelQwen36": "Qwen3.6 35B A3B · 约 21 GB",
   "zl1.settings.mlxModelQwen38B": "Qwen3 8B · 约 5 GB",
-  "zl1.settings.mlxNeedsSilicon": "MLX-LM 需要运行 macOS arm64 的 Apple Silicon Mac。",
+  "zl1.settings.mlxNeedsSilicon":
+    "MLX-LM 需要运行 macOS arm64 的 Apple Silicon Mac。",
   "zl1.settings.mlxNotInstalled": "未安装 MLX-LM。",
   "zl1.settings.mlxReady": "MLX-LM 已安装，可原生使用 Metal 推理。",
-  "zl1.settings.mlxRecommendedDesc": "选择一个量化 MLX 模型，或在上方输入任意兼容的 Hugging Face 模型 ID。",
+  "zl1.settings.mlxRecommendedDesc":
+    "选择一个量化 MLX 模型，或在上方输入任意兼容的 Hugging Face 模型 ID。",
   "zl1.settings.mlxRecommendedTitle": "推荐 MLX 模型",
-  "zl1.settings.mlxRuntimeUnavailable": "此浏览器会话中无法获取运行时状态。请在桌面应用中查看 MLX-LM 状态。",
-  "zl1.settings.mlxServerDescA": "使用所选模型启动 MLX-LM。ThWork 将连接到其本地 OpenAI 兼容 API：",
-  "zl1.settings.mlxServerDescB": "。此服务器与 HuggingFace Local AI 共享，启动另一个运行时前请先停止当前运行时。",
+  "zl1.settings.mlxRuntimeUnavailable":
+    "此浏览器会话中无法获取运行时状态。请在桌面应用中查看 MLX-LM 状态。",
+  "zl1.settings.mlxServerDescA":
+    "使用所选模型启动 MLX-LM。ThWork 将连接到其本地 OpenAI 兼容 API：",
+  "zl1.settings.mlxServerDescB":
+    "。此服务器与 HuggingFace Local AI 共享，启动另一个运行时前请先停止当前运行时。",
   "zl1.settings.mlxStatus": "MLX-LM 状态",
   "zl1.settings.moaAddAdvisor": "添加顾问",
   "zl1.settings.moaAdvisorChars": "顾问字符数",
@@ -89,32 +104,41 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.moaRemove": "移除",
   "zl1.settings.modelIdPlaceholder": "model-id",
   "zl1.settings.modelMetadataAutoRefresh": "每日刷新模型价格与上下文限制",
-  "zl1.settings.modelMetadataAutoRefreshHint": "默认关闭。ThWork 自带一份随版本更新的价格列表。开启后，ThWork 每天下载一次公开的 models.dev 目录（单次匿名请求，不含提示词、用量或标识符），以便在版本之间保持成本估算的最新。",
+  "zl1.settings.modelMetadataAutoRefreshHint":
+    "默认关闭。ThWork 自带一份随版本更新的价格列表。开启后，ThWork 每天下载一次公开的 models.dev 目录（单次匿名请求，不含提示词、用量或标识符），以便在版本之间保持成本估算的最新。",
   "zl1.settings.modelWord": " 模型",
   "zl1.settings.moveDown": "下移",
   "zl1.settings.moveUp": "上移",
-  "zl1.settings.noBackupProviders": "尚未为 {name} 配置备用提供程序。至少添加一个才能为该提供程序启用有序故障转移。",
-  "zl1.settings.ollamaApiKeyDesc": "仅当连接需要认证的远程 Ollama 服务器时才需要。",
+  "zl1.settings.noBackupProviders":
+    "尚未为 {name} 配置备用提供程序。至少添加一个才能为该提供程序启用有序故障转移。",
+  "zl1.settings.ollamaApiKeyDesc":
+    "仅当连接需要认证的远程 Ollama 服务器时才需要。",
   "zl1.settings.ollamaApiKeyPlaceholder": "远程服务器可选 API 密钥",
-  "zl1.settings.ollamaModelDesc": "从 Ollama 服务器上可用的模型中选择，或输入自定义模型名称。",
+  "zl1.settings.ollamaModelDesc":
+    "从 Ollama 服务器上可用的模型中选择，或输入自定义模型名称。",
   "zl1.settings.ollamaNoModelsA": "还没有模型？运行",
   "zl1.settings.ollamaNoModelsB": "以下载一个模型。",
   "zl1.settings.ollamaServerUrl": "Ollama 服务器 URL",
-  "zl1.settings.ollamaServerUrlDesc": "你的 Ollama 服务器 URL。本地安装的默认地址是 http://localhost:11434。",
+  "zl1.settings.ollamaServerUrlDesc":
+    "你的 Ollama 服务器 URL。本地安装的默认地址是 http://localhost:11434。",
   "zl1.settings.rawOutput": "原始输出",
   "zl1.settings.removeEntry": "移除",
-  "zl1.settings.retryAfterHint": "在再次尝试此提供程序的主路由前，保持备用路由多长时间。留空则为默认 60 秒。设为 0 表示在下一次路由刷新时重试主路由。",
+  "zl1.settings.retryAfterHint":
+    "在再次尝试此提供程序的主路由前，保持备用路由多长时间。留空则为默认 60 秒。设为 0 表示在下一次路由刷新时重试主路由。",
   "zl1.settings.retryAfterLabel": "重试主路由间隔（秒）",
   "zl1.settings.rtActiveModel": "当前模型",
   "zl1.settings.rtActiveProvider": "当前提供程序",
   "zl1.settings.rtAuto": " 自动路由已启用。",
-  "zl1.settings.rtAutoTaskHint": "可选。用于定时任务、计划任务和改进行任务的专用模型。设置后将使用更快/更便宜的模型（例如 gpt-4o-mini、nano）。留空则使用上方所示的执行模型。",
+  "zl1.settings.rtAutoTaskHint":
+    "可选。用于定时任务、计划任务和改进行任务的专用模型。设置后将使用更快/更便宜的模型（例如 gpt-4o-mini、nano）。留空则使用上方所示的执行模型。",
   "zl1.settings.rtAutoTaskModel": "自动化任务模型",
   "zl1.settings.rtCheapModel": "经济型 / 执行模型",
-  "zl1.settings.rtDesc": "将此提供程序的强型任务（规划/验证）与经济型执行任务路由到不同模型。",
+  "zl1.settings.rtDesc":
+    "将此提供程序的强型任务（规划/验证）与经济型执行任务路由到不同模型。",
   "zl1.settings.rtEnable": "启用基于配置的路由",
   "zl1.settings.rtFallback": "备用",
-  "zl1.settings.rtIdentical": "强型模型与经济型模型相同，路由不会改变模型成本/质量。",
+  "zl1.settings.rtIdentical":
+    "强型模型与经济型模型相同，路由不会改变模型成本/质量。",
   "zl1.settings.rtLiveRouting": "实时路由",
   "zl1.settings.rtManual": " 手动覆盖已启用。",
   "zl1.settings.rtNoSnapshot": "暂无实时路由快照。打开任务或在路由变更后刷新。",
@@ -130,8 +154,10 @@ export const zhFragZl10: Record<string, string> = {
   "zl1.settings.rtUseExecutionModel": "使用执行模型",
   "zl1.settings.rtUsed": "已使用",
   "zl1.settings.serverControl": "服务器控制",
-  "zl1.settings.serverControlDescA": "使用所选模型启动 llama.cpp 服务器。服务器在以下地址提供 OpenAI 兼容 API：",
-  "zl1.settings.serverControlsUnavailable": "此浏览器会话中无法使用服务器控制。请使用桌面应用启动或停止本地模型服务器。",
+  "zl1.settings.serverControlDescA":
+    "使用所选模型启动 llama.cpp 服务器。服务器在以下地址提供 OpenAI 兼容 API：",
+  "zl1.settings.serverControlsUnavailable":
+    "此浏览器会话中无法使用服务器控制。请使用桌面应用启动或停止本地模型服务器。",
   "zl1.settings.serverFailedStart": "服务器启动失败",
   "zl1.settings.serverNotRunning": "服务器未运行",
   "zl1.settings.serverRunning": "服务器运行中",
@@ -165,13 +191,15 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.legalprompt.fRecipient": "收方",
   "zl5.legalprompt.fRecipientPh": "对方、主体、地址",
   "zl5.legalprompt.fRelationship": "关系 / 对象",
-  "zl5.legalprompt.fRelationshipPh": "客户、供应商、前员工、竞争对手；总法律顾问、CEO、代理律师、个人",
+  "zl5.legalprompt.fRelationshipPh":
+    "客户、供应商、前员工、竞争对手；总法律顾问、CEO、代理律师、个人",
   "zl5.legalprompt.fSeedPh": "合同、往来函件、发票、证据的路径或备注",
   "zl5.legalprompt.fSender": "发方",
   "zl5.legalprompt.fSenderPh": "我方公司 / 客户",
   "zl5.legalprompt.fSigner": "签署人",
   "zl5.legalprompt.fSignerPh": "你本人、客户、总法律顾问、受指示律师",
-  "zl5.legalprompt.fStrategicPh": "筹码、最佳替代方案（BATNA）、底线容忍度、特权过滤、自认风险",
+  "zl5.legalprompt.fStrategicPh":
+    "筹码、最佳替代方案（BATNA）、底线容忍度、特权过滤、自认风险",
   "zl5.legalprompt.fTitle": "本事项的简短标题",
   "zl5.legalprompt.fTitlePh": "例如：未付发票 - Acme Logistics",
   "zl5.legalprompt.fTone": "信函应使用什么语气？",
@@ -183,11 +211,14 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.legalprompt.footerBlankIntake": "空白字段将在接洽阶段被标记。",
   "zl5.legalprompt.footerBlankWorkflow": "空白字段将在工作流使用之前被标记。",
   "zl5.legalprompt.gConstraints": "约束 / 假设",
-  "zl5.legalprompt.gConstraintsPh": "特权过滤、风险容忍度、交易立场、引用要求、范围限制",
+  "zl5.legalprompt.gConstraintsPh":
+    "特权过滤、风险容忍度、交易立场、引用要求、范围限制",
   "zl5.legalprompt.gDeadlines": "截止日期 / 风险触发因素",
-  "zl5.legalprompt.gDeadlinesPh": "通知期限、提交日期、发布日期、董事会日期、监管窗口",
+  "zl5.legalprompt.gDeadlinesPh":
+    "通知期限、提交日期、发布日期、董事会日期、监管窗口",
   "zl5.legalprompt.gDocs": "文件 / 来源",
-  "zl5.legalprompt.gDocsPh": "文件路径、上传文件、合同名称、政策、往来函件、数据源",
+  "zl5.legalprompt.gDocsPh":
+    "文件路径、上传文件、合同名称、政策、往来函件、数据源",
   "zl5.legalprompt.gFacts": "关键事实 / 时间线",
   "zl5.legalprompt.gFactsPh": "事件、日期、业务背景、争议点、已知未知项",
   "zl5.legalprompt.gJurisdiction": "司法辖区 / 管辖法律",
@@ -197,11 +228,13 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.legalprompt.gObjective": "目标",
   "zl5.legalprompt.gObjectivePh": "此工作流应实现什么？",
   "zl5.legalprompt.gOutput": "输出偏好 / 审阅备注",
-  "zl5.legalprompt.gOutputPh": "表格、备忘录、检查清单、邮件草稿、红线批注、升级标记、待提问题",
+  "zl5.legalprompt.gOutputPh":
+    "表格、备忘录、检查清单、邮件草稿、红线批注、升级标记、待提问题",
   "zl5.legalprompt.gRole": "角色 / 立场 / 视角",
   "zl5.legalprompt.gRolePh": "买方、供应商、雇主、原告、教授、企业内部",
   "zl5.legalprompt.gStakeholders": "干系人 / 对象",
-  "zl5.legalprompt.gStakeholdersPh": "决策者、审阅人、业务负责人、客户、外部律师",
+  "zl5.legalprompt.gStakeholdersPh":
+    "决策者、审阅人、业务负责人、客户、外部律师",
   "zl5.legalprompt.workflowAria": "法律工作流详情",
   "zl5.legalprompt.workflowDismiss": "关闭法律工作流表单",
   "zl5.legalprompt.workflowTitle": "法律工作流详情",
@@ -216,11 +249,13 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.onboarding.checkingAccess": "正在检查 AI 访问…",
   "zl5.onboarding.connectBtn": "连接",
   "zl5.onboarding.connectLater": "稍后连接",
-  "zl5.onboarding.connectLaterNote": "稍后可在设置中连接账户、API、网关、云路由或本地模型。",
+  "zl5.onboarding.connectLaterNote":
+    "稍后可在设置中连接账户、API、网关、云路由或本地模型。",
   "zl5.onboarding.connectionFailed": "连接失败",
   "zl5.onboarding.continueMemoryOff": "关闭记忆继续",
   "zl5.onboarding.continueMemoryOn": "开启记忆继续",
-  "zl5.onboarding.continueOpenrouter": "使用 OpenRouter 继续（免费模型，无需密钥）",
+  "zl5.onboarding.continueOpenrouter":
+    "使用 OpenRouter 继续（免费模型，无需密钥）",
   "zl5.onboarding.coreAppsLabel": "核心应用与工具",
   "zl5.onboarding.coreCapabilities": "核心能力",
   "zl5.onboarding.countdown": "将在 {count} 秒后继续…",
@@ -243,7 +278,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.onboarding.freeToStart": "免费开始，随时可切换模型。",
   "zl5.onboarding.getYourKeyFrom": "在以下位置获取你的密钥",
   "zl5.onboarding.guidanceLabel": "还有其他需要我始终牢记的事项吗？",
-  "zl5.onboarding.guidancePlaceholder": "分享长期偏好、痛点或硬性规则。留空则跳过。",
+  "zl5.onboarding.guidancePlaceholder":
+    "分享长期偏好、痛点或硬性规则。留空则跳过。",
   "zl5.onboarding.howIWorkWithYou": "我与你协作的方式",
   "zl5.onboarding.localAccess": "本地",
   "zl5.onboarding.localLmstudio": "本地 LM Studio",
@@ -251,16 +287,23 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.onboarding.looksGood": "没问题",
   "zl5.onboarding.memoryChoose": "选择我应记住的内容：",
   "zl5.onboarding.memoryOff": "记忆关闭",
-  "zl5.onboarding.memoryOffHint": "关闭记忆表示完全不存储记忆，直到你在设置 > 记忆中重新开启。",
+  "zl5.onboarding.memoryOffHint":
+    "关闭记忆表示完全不存储记忆，直到你在设置 > 记忆中重新开启。",
   "zl5.onboarding.memoryOffNote": "在你开启之前，不会存储任何记忆。",
   "zl5.onboarding.memoryOn": "记忆开启",
-  "zl5.onboarding.memoryOnHint": "开启记忆会保留我们对话中有用的偏好和反复出现的上下文。",
+  "zl5.onboarding.memoryOnHint":
+    "开启记忆会保留我们对话中有用的偏好和反复出现的上下文。",
   "zl5.onboarding.memoryOnNote": "偏好和上下文可跨对话延续。",
-  "zl5.onboarding.micHintDev": "如果 ThWork OS 未出现在列表中且你是从 `npm run dev` 启动的，请改为授予终端/Electron 访问权限。",
-  "zl5.onboarding.micHintDictation": "如果已启用，请检查「键盘 > 听写」并确认听写已打开。",
-  "zl5.onboarding.micHintEnable": "在系统设置中，为 ThWork OS 开启麦克风访问权限。",
-  "zl5.onboarding.micHintPrivacy": "打开「隐私与安全性 > 麦克风」，确认 ThWork OS 已启用。",
-  "zl5.onboarding.micHintReturn": "然后回到这里再次点击麦克风。如果刚更改过权限，请重启一次应用。",
+  "zl5.onboarding.micHintDev":
+    "如果 ThWork OS 未出现在列表中且你是从 `npm run dev` 启动的，请改为授予终端/Electron 访问权限。",
+  "zl5.onboarding.micHintDictation":
+    "如果已启用，请检查「键盘 > 听写」并确认听写已打开。",
+  "zl5.onboarding.micHintEnable":
+    "在系统设置中，为 ThWork OS 开启麦克风访问权限。",
+  "zl5.onboarding.micHintPrivacy":
+    "打开「隐私与安全性 > 麦克风」，确认 ThWork OS 已启用。",
+  "zl5.onboarding.micHintReturn":
+    "然后回到这里再次点击麦克风。如果刚更改过权限，请重启一次应用。",
   "zl5.onboarding.modelAccessAria": "模型访问方式：{name}，{access}",
   "zl5.onboarding.musicHint": "音乐",
   "zl5.onboarding.muteMusic": "静音背景音乐",
@@ -271,12 +314,15 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.onboarding.offWord": "关",
   "zl5.onboarding.onWord": "开",
   "zl5.onboarding.openMicSettings": "打开麦克风设置",
-  "zl5.onboarding.openSettingsError": "无法自动打开系统设置。请手动打开「隐私与安全性 > 麦克风」。",
+  "zl5.onboarding.openSettingsError":
+    "无法自动打开系统设置。请手动打开「隐私与安全性 > 麦克风」。",
   "zl5.onboarding.openrouterCopy": "在浏览器中登录或创建账户。无需复制密钥。",
-  "zl5.onboarding.optionalHint": "现在补充更多上下文，或先开始使用、稍后再填写。",
+  "zl5.onboarding.optionalHint":
+    "现在补充更多上下文，或先开始使用、稍后再填写。",
   "zl5.onboarding.optionalLabel": "可选个性化设置",
   "zl5.onboarding.otherPriorityLabel": "其他优先级",
-  "zl5.onboarding.otherPriorityPlaceholder": "描述 ThWork 应优先帮助的另一个方面",
+  "zl5.onboarding.otherPriorityPlaceholder":
+    "描述 ThWork 应优先帮助的另一个方面",
   "zl5.onboarding.otherSignIns": "其他登录方式",
   "zl5.onboarding.otherTimeDrainLabel": "其他时间消耗",
   "zl5.onboarding.otherTimeDrainPlaceholder": "描述额外的时间消耗",
@@ -292,13 +338,15 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.onboarding.recapMemory": "记忆",
   "zl5.onboarding.recapMode": "模式",
   "zl5.onboarding.recapModelAccess": "模型访问方式",
-  "zl5.onboarding.recapSubtitle": "回顾基本设置，调整任何感觉不妥之处，然后开始工作。",
+  "zl5.onboarding.recapSubtitle":
+    "回顾基本设置，调整任何感觉不妥之处，然后开始工作。",
   "zl5.onboarding.recapTitle": "你的 AI 超级应用已就绪。",
   "zl5.onboarding.recapWorkContext": "工作上下文",
   "zl5.onboarding.recapWorkStyle": "工作方式",
   "zl5.onboarding.restartForSettings": "请重启一次应用，再尝试打开设置。",
   "zl5.onboarding.retryTask": "重试任务",
-  "zl5.onboarding.routeNote": "{access}。此路由驱动同样的 ThWork 工具、记忆和工作流。",
+  "zl5.onboarding.routeNote":
+    "{access}。此路由驱动同样的 ThWork 工具、记忆和工作流。",
   "zl5.onboarding.saveMore": "再省 {count}",
   "zl5.onboarding.setStyle": "设置风格",
   "zl5.onboarding.setupStatusAria": "设置状态",
@@ -325,7 +373,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.onboarding.waitingGrok": "正在等待 Grok...",
   "zl5.onboarding.waitingOpenrouter": "正在等待 OpenRouter...",
   "zl5.onboarding.workContextLabel": "工作上下文（可选）",
-  "zl5.onboarding.workContextPlaceholder": "描述你的工作、当前重点或通常需要帮助的事项。",
+  "zl5.onboarding.workContextPlaceholder":
+    "描述你的工作、当前重点或通常需要帮助的事项。",
   "zl5.onboarding.workMode": "工作模式",
   "zl5.onboarding.workStyleLine": "工作方式：{label}",
   "zl5.onboarding.yourName": "你的姓名",
@@ -339,7 +388,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.projectpanel.containsPh": "精确文本，区分大小写",
   "zl5.projectpanel.createBtn": "创建项目",
   "zl5.projectpanel.creating": "正在创建…",
-  "zl5.projectpanel.defaultSubtitle": "为文件夹设定目标，规划最多五个任务，并跟进工作直到产出文件。",
+  "zl5.projectpanel.defaultSubtitle":
+    "为文件夹设定目标，规划最多五个任务，并跟进工作直到产出文件。",
   "zl5.projectpanel.defaultTitle": "项目计划",
   "zl5.projectpanel.deliverablesAria": "交付物",
   "zl5.projectpanel.deliverablesWord": "交付物",
@@ -354,9 +404,11 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.projectpanel.errSave": "无法保存计划。",
   "zl5.projectpanel.errStart": "无法开始工作。",
   "zl5.projectpanel.errStop": "无法停止工作。",
-  "zl5.projectpanel.fileHint": "任务必须写入此文件。ThWork 会核对记录的版本，上限 16 MB。文本检查要求 UTF-8。",
+  "zl5.projectpanel.fileHint":
+    "任务必须写入此文件。ThWork 会核对记录的版本，上限 16 MB。文本检查要求 UTF-8。",
   "zl5.projectpanel.filePathLbl": "此文件夹中的精确文件路径",
-  "zl5.projectpanel.formHelp": "项目保留一个目标和一份简短计划。任务在此文件夹中运行，文件也留在此处。",
+  "zl5.projectpanel.formHelp":
+    "项目保留一个目标和一份简短计划。任务在此文件夹中运行，文件也留在此处。",
   "zl5.projectpanel.formTitle": "在此文件夹中开始一个项目",
   "zl5.projectpanel.fromEarlierRun": "{title}（此前的运行）",
   "zl5.projectpanel.fromWord": "来自",
@@ -367,7 +419,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.projectpanel.humanReview": "人工审阅",
   "zl5.projectpanel.instructions": "指令",
   "zl5.projectpanel.instructionsPh": "此任务应做什么？",
-  "zl5.projectpanel.introA": "项目属于一个已保存的文件夹：其任务在此运行，文件也留在其中。你也可以通过侧边栏中文件夹菜单选择",
+  "zl5.projectpanel.introA":
+    "项目属于一个已保存的文件夹：其任务在此运行，文件也留在其中。你也可以通过侧边栏中文件夹菜单选择",
   "zl5.projectpanel.introB": "。",
   "zl5.projectpanel.keepWorking": "继续工作",
   "zl5.projectpanel.lblConstraints": "约束条件",
@@ -387,14 +440,17 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.projectpanel.optText": "文本回复",
   "zl5.projectpanel.optionalTag": "可选",
   "zl5.projectpanel.outputType": "输出类型",
-  "zl5.projectpanel.outputTypeHint": "重新开始前，编辑此计划并为每个任务选择输出类型。",
+  "zl5.projectpanel.outputTypeHint":
+    "重新开始前，编辑此计划并为每个任务选择输出类型。",
   "zl5.projectpanel.planAria": "计划",
   "zl5.projectpanel.planSaved": "计划已保存（版本 {version}）。",
   "zl5.projectpanel.planWord": "计划",
   "zl5.projectpanel.planWork": "规划工作",
   "zl5.projectpanel.previewWord": "预览",
-  "zl5.projectpanel.projectChanged": "项目已更改。开始工作前请查看已保存的计划。",
-  "zl5.projectpanel.receiptHint": "使用 mcp:server:tool 或 application:capability。此任务需要已验证的凭证。审批规则仍然适用。",
+  "zl5.projectpanel.projectChanged":
+    "项目已更改。开始工作前请查看已保存的计划。",
+  "zl5.projectpanel.receiptHint":
+    "使用 mcp:server:tool 或 application:capability。此任务需要已验证的凭证。审批规则仍然适用。",
   "zl5.projectpanel.receiptSourceLbl": "凭证来源",
   "zl5.projectpanel.removeTask": "移除任务",
   "zl5.projectpanel.removeTaskAria": "移除任务 {index}",
@@ -430,7 +486,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.usageinsights.chartCostTrendSub": "每日成本与每次调用平均成本",
   "zl5.usageinsights.chartDaily": "按天统计 LLM 调用",
   "zl5.usageinsights.chartProviderShare": "提供程序占比",
-  "zl5.usageinsights.emptyBody": "在此日期范围内记录至少一次模型调用后，下方图表才会显示。仅工具运行不会增加 LLM 指标。如果任务不在最近 7 天内结束，请尝试更长的范围（14 天 / 30 天）。",
+  "zl5.usageinsights.emptyBody":
+    "在此日期范围内记录至少一次模型调用后，下方图表才会显示。仅工具运行不会增加 LLM 指标。如果任务不在最近 7 天内结束，请尝试更长的范围（14 天 / 30 天）。",
   "zl5.usageinsights.emptyTitle": "此期间内没有 LLM 使用记录",
   "zl5.usageinsights.jevByPurpose": "按用途统计决策",
   "zl5.usageinsights.jevCost": "报告的 Jev 成本",
@@ -452,7 +509,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.usageinsights.noProviderData": "无提供程序数据",
   "zl5.usageinsights.shareCalls": "调用占比",
   "zl5.usageinsights.shareCost": "成本占比",
-  "zl5.usageinsights.successHint": "LLM 调用成功率衡量的是已完成的模型响应与已记录的 LLM 错误之比（不是任务结果）。",
+  "zl5.usageinsights.successHint":
+    "LLM 调用成功率衡量的是已完成的模型响应与已记录的 LLM 错误之比（不是任务结果）。",
   "zl5.usageinsights.tableModel": "按模型细分",
   "zl5.usageinsights.tableProvider": "按提供程序细分",
   "zl5.usageinsights.thCache": "缓存",
@@ -464,13 +522,15 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.usageinsights.thProvider": "提供程序",
   "zl5.usageinsights.thTasks": "任务",
   "zl5.usageinsights.title": "LLM 使用量",
-  "zl5.usageinsights.unpricedNote": "{count} 个{word}使用了无已知价格的模型，因此成本合计仅为下限估算。",
+  "zl5.usageinsights.unpricedNote":
+    "{count} 个{word}使用了无已知价格的模型，因此成本合计仅为下限估算。",
   "zl5.workday.addSkill": "添加技能",
   "zl5.workday.addTo": "将工具添加到",
   "zl5.workday.addWord": "添加",
   "zl5.workday.addedWord": "已添加",
   "zl5.workday.agentWord": "智能体",
-  "zl5.workday.approvalHint": "ThWork 在运行会修改 Workday 数据的工具前会请求批准：{tools}。",
+  "zl5.workday.approvalHint":
+    "ThWork 在运行会修改 Workday 数据的工具前会请求批准：{tools}。",
   "zl5.workday.cancelWord": "取消",
   "zl5.workday.checkingSignIn": "正在检查登录...",
   "zl5.workday.closeWord": "关闭",
@@ -507,7 +567,8 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.workday.optAmbient": "后台",
   "zl5.workday.optDelegate": "委托",
   "zl5.workday.pkce": "使用 PKCE（仅当管理端客户端已启用 PKCE）",
-  "zl5.workday.redirectUriHint": "请将 https://127.0.0.1:18768/oauth/callback 注册为该客户端的跳转 URI。",
+  "zl5.workday.redirectUriHint":
+    "请将 https://127.0.0.1:18768/oauth/callback 注册为该客户端的跳转 URI。",
   "zl5.workday.registerApiClient": "注册 API 客户端",
   "zl5.workday.removeWord": "移除",
   "zl5.workday.saveWord": "保存",
@@ -522,21 +583,26 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.workday.searching": "正在搜索...",
   "zl5.workday.secretKeep": "留空则保留已保存的密钥。密钥在本设备加密存储。",
   "zl5.workday.secretStored": "在本设备加密存储。",
-  "zl5.workday.servicesHint": "由租户主机推导得出；仅当你的租户使用其他主机时才修改。",
+  "zl5.workday.servicesHint":
+    "由租户主机推导得出；仅当你的租户使用其他主机时才修改。",
   "zl5.workday.signIn": "登录",
   "zl5.workday.signInAgain": "重新登录",
-  "zl5.workday.signInAgainHint": "请在 Workday 服务器上重新登录以使用新工具：令牌携带其签发时已授予的工具。",
+  "zl5.workday.signInAgainHint":
+    "请在 Workday 服务器上重新登录以使用新工具：令牌携带其签发时已授予的工具。",
   "zl5.workday.signInTo": "登录 {name}",
   "zl5.workday.signedInSuffix": " · 已登录",
   "zl5.workday.signingIn": "正在登录...",
   "zl5.workday.title": "智能体设置 · {name}",
   "zl5.workday.toolCatalog": "工具目录",
-  "zl5.workday.versionKeyHint": "Workday 以名称和版本作为定义的主键：保存相同的名称和版本即为更新。",
+  "zl5.workday.versionKeyHint":
+    "Workday 以名称和版本作为定义的主键：保存相同的名称和版本即为更新。",
   "zl9.botform.closeA11y": "关闭",
   "zl9.chronicle.refreshA11y": "刷新编年史状态",
   "zl9.gws.step1": "创建或选择一个 Google Cloud 项目。",
-  "zl9.gws.step3": "配置 OAuth 授权屏幕。如果应用处于测试模式，请将每个要连接的 Gmail 账户添加为测试用户。",
-  "zl9.gws.step5": "在下方粘贴 Client ID。Client Secret 为可选项，桌面客户端应保持空白。",
+  "zl9.gws.step3":
+    "配置 OAuth 授权屏幕。如果应用处于测试模式，请将每个要连接的 Gmail 账户添加为测试用户。",
+  "zl9.gws.step5":
+    "在下方粘贴 Client ID。Client Secret 为可选项，桌面客户端应保持空白。",
   "zl1.settings.connFailed": "连接失败",
   "zl5.onboarding.keySiteNote": "{note}",
   "zl5.projectpanel.due": "截止于 {date}",
@@ -548,22 +614,30 @@ export const zhFragZl10: Record<string, string> = {
   "zl5.projectpanel.sumWorking": "{count} 个进行中",
   "zl5.projectpanel.waitingReply": "等待你的回复",
   "zl5.usageinsights.unknownCost": "未知",
-  "zl9.botform.hostHint": "留空则使用本机；或输入 SSH 配置中的主机名（如 my-server），在你的服务器上通过 Docker 运行桌面端。请先运行一次 \"ssh my-server\"，让 ThWork 信任该主机。",
+  "zl9.botform.hostHint":
+    '留空则使用本机；或输入 SSH 配置中的主机名（如 my-server），在你的服务器上通过 Docker 运行桌面端。请先运行一次 "ssh my-server"，让 ThWork 信任该主机。',
   "zl5.onboarding.language": "界面语言",
   "zl5.onboarding.switchToEnglish": "切换为英文",
   "zl5.onboarding.switchToChinese": "切换为中文",
-  "zl5.onboarding.defaultTaskPrompt": "创建一个小型电子表格，包含六列和四行项目跟踪示例数据，并保存到当前工作区。",
+  "zl5.onboarding.defaultTaskPrompt":
+    "创建一个小型电子表格，包含六列和四行项目跟踪示例数据，并保存到当前工作区。",
   "zl5.onboarding.choosePromptOrWrite": "选择一个建议，或写下你自己的任务。",
-  "zl5.onboarding.startTaskExplanation": "“开始任务”会保存你的设置，连接所需应用，然后启动一个正常任务供你跟进和审查。之后仍可个性化设置 ThWork。",
+  "zl5.onboarding.startTaskExplanation":
+    "“开始任务”会保存你的设置，连接所需应用，然后启动一个正常任务供你跟进和审查。之后仍可个性化设置 ThWork。",
   "zl5.onboarding.suggestion0": "制作项目跟踪表",
   "zl5.onboarding.suggestion1": "创建项目进展更新",
   "zl5.onboarding.suggestion2": "整理我的收件箱",
   "zl5.onboarding.suggestion3": "创建实用的首个文件",
   "zl5.onboarding.suggestion4": "比较多个选项",
-  "zl5.onboarding.suggestionPrompt0": "创建一个小型电子表格，包含六列和四行项目跟踪示例数据，并保存到当前工作区。",
-  "zl5.onboarding.suggestionPrompt1": "根据我的 Linear 事项创建项目进展更新，总结已完成进展、阻碍和下一步，并将更新保存为当前工作区中的 project-update.md。不要修改任何事项。",
-  "zl5.onboarding.suggestionPrompt2": "整理我的 Gmail 收件箱，总结需要回复、作出决定和后续跟进的邮件，并将摘要保存为当前工作区中的 inbox-summary.md。不要发送、归档或更改任何邮件。",
-  "zl5.onboarding.suggestionPrompt3": "创建一份实用的会议准备清单，包含目标、参考材料、待确认问题和后续行动等部分。保存为当前工作区中的 meeting-checklist.md，然后重新读取文件进行检查。",
-  "zl5.onboarding.suggestionPrompt4": "帮我比较多个选项。我会说明需要作出的决定、约束条件和候选方案。请制作一份决策备忘录，列出权衡、风险、未知信息和建议。",
+  "zl5.onboarding.suggestionPrompt0":
+    "创建一个小型电子表格，包含六列和四行项目跟踪示例数据，并保存到当前工作区。",
+  "zl5.onboarding.suggestionPrompt1":
+    "根据我的 Linear 事项创建项目进展更新，总结已完成进展、阻碍和下一步，并将更新保存为当前工作区中的 project-update.md。不要修改任何事项。",
+  "zl5.onboarding.suggestionPrompt2":
+    "整理我的 Gmail 收件箱，总结需要回复、作出决定和后续跟进的邮件，并将摘要保存为当前工作区中的 inbox-summary.md。不要发送、归档或更改任何邮件。",
+  "zl5.onboarding.suggestionPrompt3":
+    "创建一份实用的会议准备清单，包含目标、参考材料、待确认问题和后续行动等部分。保存为当前工作区中的 meeting-checklist.md，然后重新读取文件进行检查。",
+  "zl5.onboarding.suggestionPrompt4":
+    "帮我比较多个选项。我会说明需要作出的决定、约束条件和候选方案。请制作一份决策备忘录，列出权衡、风险、未知信息和建议。",
   "flow.welcome.positioning": "模型按需租用，其余一切由你掌控。",
 };

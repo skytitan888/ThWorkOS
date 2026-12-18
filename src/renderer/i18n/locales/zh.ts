@@ -1,4 +1,5 @@
-import type { UiCopyKey } from "../../utils/agentMessages";
+import type { UiCopyKey, WelcomeMessageKey } from "../../utils/agentMessages";
+import type { PersonalityId, PersonaId } from "../../../shared/types";
 
 /**
  * Simplified Chinese locale.
@@ -21,7 +22,7 @@ export const zhLocale: Record<string, string> = {
   "sidebar.devices": "设备",
   "sidebar.missionControl": "任务控制",
   "sidebar.build": "构建",
-   "sidebar.personalApps": "我的应用",
+  "sidebar.personalApps": "我的应用",
   "sidebar.addTools": "添加工具",
   "sidebar.publicApis": "公开 API",
   "sidebar.projectPlan": "项目计划",
@@ -64,7 +65,8 @@ export const zhLocale: Record<string, string> = {
   "settings.moreChannelsTitle": "更多渠道",
   "settings.moreChannelsDesc": "配置其他消息平台",
   "settings.jevTitle": "Jev",
-  "settings.jevDesc": "在协作任务中用 Jev 自动选择代理团队。它不会替代你的聊天模型。",
+  "settings.jevDesc":
+    "在协作任务中用 Jev 自动选择代理团队。它不会替代你的聊天模型。",
   "settings.tab.import": "导入",
   "settings.tab.storage": "存储",
   "settings.tab.aimodels": "AI 与模型",
@@ -96,29 +98,34 @@ export const zhLocale: Record<string, string> = {
   "appearance.language": "语言",
   "appearance.languageDescription": "选择界面语言。",
   "appearance.setupWizard": "安装向导",
-  "appearance.setupWizardDesc": "重新运行初始安装向导，配置你的 AI 提供商和消息渠道。",
+  "appearance.setupWizardDesc":
+    "重新运行初始安装向导，配置你的 AI 提供商和消息渠道。",
   "appearance.completedOn": "完成于 {date}。",
   "appearance.showSetupWizard": "显示安装向导",
   "appearance.heading": "外观",
   "appearance.headingDesc": "自定义应用的外观与风格",
   "appearance.composer": "输入框",
   "appearance.composerPredictions": "启用输入预测",
-  "appearance.composerPredictionsDesc": "在回复后建议你下一条消息。按 Tab 接受，再审阅后发送。使用你选择的 LLM 提供商并消耗 token，即使你未接受建议。提供商的正常用量限制与收费照常适用。",
+  "appearance.composerPredictionsDesc":
+    "在回复后建议你下一条消息。按 Tab 接受，再审阅后发送。使用你选择的 LLM 提供商并消耗 token，即使你未接受建议。提供商的正常用量限制与收费照常适用。",
   "appearance.enterWhileWorking": "当代理正在工作时，按 Enter 会：",
   "appearance.steerNow": "立即引导：代理在下一步读取它",
   "appearance.sendAfterRun": "本次运行后发送：代理完成后开始新一轮",
-  "appearance.otherWayNote": "{key} 执行另一种方式。排队的消息在开始之前都可以编辑。",
+  "appearance.otherWayNote":
+    "{key} 执行另一种方式。排队的消息在开始之前都可以编辑。",
   "appearance.visualStyle": "视觉风格",
   "appearance.theme.terminal": "终端",
   "appearance.theme.warm": "现代",
   "appearance.theme.calm": "沉静",
   "appearance.uiDensity": "界面密度",
-  "appearance.uiDensityDesc": "控制界面元素的可见程度。聚焦模式隐藏高级设置；标准显示常规控件；全量解锁全部控件。",
+  "appearance.uiDensityDesc":
+    "控制界面元素的可见程度。聚焦模式隐藏高级设置；标准显示常规控件；全量解锁全部控件。",
   "appearance.density.focused": "聚焦",
   "appearance.density.full": "标准",
   "appearance.density.power": "全量",
   "appearance.commandOutput": "命令输出",
-  "appearance.commandOutputDesc": "步骤内 shell 命令的显示方式。终端样式显示完整窗口与回滚区；精简样式显示紧凑的终端卡片：命令固定、输出滚动，两者都可复制。",
+  "appearance.commandOutputDesc":
+    "步骤内 shell 命令的显示方式。终端样式显示完整窗口与回滚区；精简样式显示紧凑的终端卡片：命令固定、输出滚动，两者都可复制。",
   "appearance.cmdout.terminal": "终端",
   "appearance.cmdout.minimal": "精简",
   "appearance.colorMode": "颜色模式",
@@ -128,21 +135,26 @@ export const zhLocale: Record<string, string> = {
   "appearance.color.systemAuto": "（自动）",
   "appearance.accentColor": "强调色",
   "appearance.homeWidgets": "主页组件",
-  "appearance.homeWidgetsDesc": "显示在输入框附近的可选工作区组件，默认均关闭。",
+  "appearance.homeWidgetsDesc":
+    "显示在输入框附近的可选工作区组件，默认均关闭。",
   "appearance.showResearchVault": "显示研究资料库",
   "appearance.showNextActions": "显示下一步操作",
   "appearance.taskPanel": "任务面板",
   "appearance.taskPanelDesc": "右侧面板的可选区块与行为，默认均关闭。",
   "appearance.showCostReceipt": "显示费用回执",
   "appearance.showSubAgentStats": "显示子代理统计",
-  "appearance.autoOpenTurnOutput": "回合结束时自动打开新文档、表格、演示文稿或网页",
+  "appearance.autoOpenTurnOutput":
+    "回合结束时自动打开新文档、表格、演示文稿或网页",
   "appearance.transparency": "透明效果",
-  "appearance.transparencyDesc": "使用 macOS 半透明材质与模糊效果。在虚拟机或深色模式发灰的系统上请关闭。",
+  "appearance.transparencyDesc":
+    "使用 macOS 半透明材质与模糊效果。在虚拟机或深色模式发灰的系统上请关闭。",
   "appearance.transparencyCheckbox": "启用半透明窗口材质",
   "appearance.devLogging": "开发日志",
-  "appearance.devLoggingHostNote": "请在桌面应用中配置主机开发日志。浏览器外观设置不影响主机日志。",
+  "appearance.devLoggingHostNote":
+    "请在桌面应用中配置主机开发日志。浏览器外观设置不影响主机日志。",
   "appearance.devLoggingHostNoteShort": "请在桌面应用中配置主机开发日志。",
-  "appearance.devLoggingDesc": "启用后，`npm run dev` 会将脱敏文本与结构化 JSONL 日志写入 `logs/`，并自动清理。",
+  "appearance.devLoggingDesc":
+    "启用后，`npm run dev` 会将脱敏文本与结构化 JSONL 日志写入 `logs/`，并自动清理。",
   "appearance.devLoggingCheckbox": "在本地捕获 `npm run dev` 日志（默认关闭）",
 
   // Main composer.
@@ -178,7 +190,8 @@ export const zhLocale: Record<string, string> = {
   "cmd.empty.openWorkspaceFiles": "打开一个工作区以搜索其文件。",
   "cmd.empty.typeForFiles": "输入至少 {min} 个字符来搜索文件。",
   "cmd.empty.searchingFiles": "正在搜索文件…",
-  "cmd.empty.noMatchingFilesPartial": "没有匹配的文件。此文件夹很大，仅搜索了部分内容。",
+  "cmd.empty.noMatchingFilesPartial":
+    "没有匹配的文件。此文件夹很大，仅搜索了部分内容。",
   "cmd.empty.noMatchingFiles": "没有匹配的文件",
   "cmd.empty.searchingMessages": "正在搜索消息…",
   "cmd.empty.openWorkspaceMessages": "打开一个工作区以搜索其消息。",
@@ -203,7 +216,8 @@ export const zhLocale: Record<string, string> = {
   "cmd.kb.find-in-session": "会话内查找",
   "cmd.kb.send": "发送消息",
   "cmd.kb.newline": "换行",
-  "cmd.kb.send-other-way": "代理工作中：换一种方式发送（立即引导，或本次运行后）",
+  "cmd.kb.send-other-way":
+    "代理工作中：换一种方式发送（立即引导，或本次运行后）",
   "cmd.kb.send-in-background": "代理工作中：在新的后台会话中运行消息",
   "cmd.kb.accept-suggestion": "接受建议的提示词",
   "cmd.kb.dismiss-suggestion": "忽略建议的提示词",
@@ -233,10 +247,61 @@ export const zhLocale: Record<string, string> = {
   "cmd.kb.canvas-keys": "刷新、暂停、复制、保存、历史、控制台",
 };
 
+type ChineseWelcomeMessages = Record<WelcomeMessageKey, string>;
+
+export const zhWelcomeMessages: Record<PersonalityId, ChineseWelcomeMessages> =
+  {
+    professional: {
+      welcome: "{agentName} 已就绪{userGreeting}。",
+      welcomeSubtitle: "告诉我你想完成或解决什么问题。",
+      disclaimer: "ThWork OS 也可能出错，请核实重要信息。",
+    },
+    friendly: {
+      welcome: "{agentName} 来啦{userGreeting}！",
+      welcomeSubtitle: "我们接下来做点什么？",
+      disclaimer: "{agentName} 也可能出错，重要事项请再检查一遍！",
+    },
+    concise: {
+      welcome: "{agentName} 已就绪{userGreeting}。",
+      welcomeSubtitle: "准备好了。",
+      disclaimer: "{agentName} 可能出错，请核实。",
+    },
+    creative: {
+      welcome: "{agentName} 已上线{userGreeting}。",
+      welcomeSubtitle: "一起创造点精彩的东西吧。",
+      disclaimer: "{agentName} 的回答未必完美，重要内容请核实。",
+    },
+    technical: {
+      welcome: "{agentName} 已在线{userGreeting}。",
+      welcomeSubtitle: "等待输入。",
+      disclaimer: "{agentName} 的输出可能包含错误，请验证关键数据。",
+    },
+    casual: {
+      welcome: "我是 {agentName}{userGreeting}。",
+      welcomeSubtitle: "有什么计划？",
+      disclaimer: "{agentName} 并非万能，重要事项请再检查一遍。",
+    },
+    custom: {
+      welcome: "{agentName} 已就绪{userGreeting}。",
+      welcomeSubtitle: "你想完成什么？",
+      disclaimer: "ThWork OS 也可能出错，请核实重要信息。",
+    },
+  };
+
+export const zhPersonaWelcomeOverrides: Partial<
+  Record<PersonaId, Partial<ChineseWelcomeMessages>>
+> = {
+  companion: {
+    welcome: "{agentName} 在呢{userGreeting}，我会陪着你。",
+    welcomeSubtitle: "告诉我你想完成或解决什么问题。",
+    disclaimer: "ThWork OS 也可能出错，重要内容请再检查一遍。",
+  },
+};
+
 /**
- * Chinese overrides for the base UI copy in `utils/agentMessages.ts`
- * (persona overrides and personality messages intentionally stay English:
- * they are the agent's voice, not interface chrome).
+ * Chinese overrides for base UI and welcome copy in `utils/agentMessages.ts`.
+ * Task status and other agent-voice messages intentionally stay English;
+ * only the three welcome-family keys above are localized here.
  */
 export const zhUiCopy: Partial<Record<UiCopyKey, string>> = {
   taskViewEmptyTitle: "未选择会话",

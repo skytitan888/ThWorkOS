@@ -146,7 +146,7 @@ import { parseUserMessageAttachmentMetadata } from "../../../shared/user-message
 import { useAgentContext } from "../../hooks/useAgentContext";
 import { useI18n } from "../../i18n";
 import { useComposerPrediction } from "../../hooks/useComposerPredictions";
- import { HomeWork } from "./WorkHome";
+import { HomeWork } from "./WorkHome";
 import { useVisualStyle } from "../../hooks/useIsCalmTheme";
 import { usePositionUpdates } from "../../hooks/usePositionUpdates";
 import type { ReplayControls } from "../../hooks/useReplayMode";
@@ -209,8 +209,14 @@ import {
   isTranscriptOpeningPrompt,
   type TranscriptSearchJump,
 } from "./transcript-search-jump";
-import { SESSION_FIND_PROMPT_KEY, requestSessionFind } from "../../utils/session-find";
-import { publishSessionCommands, type SessionCommand } from "../../utils/session-commands";
+import {
+  SESSION_FIND_PROMPT_KEY,
+  requestSessionFind,
+} from "../../utils/session-find";
+import {
+  publishSessionCommands,
+  type SessionCommand,
+} from "../../utils/session-commands";
 import {
   TASK_DIAGNOSTICS_EVENT,
   hasTaskDiagnostics,
@@ -232,7 +238,10 @@ import {
   type OpenBrowserTab,
 } from "../../utils/browser-tab-mentions";
 import { useTurnBookmarks } from "../../hooks/useTurnBookmarks";
-import { INITIAL_PROMPT_TURN_ID, requestJumpToTurn } from "../../utils/turn-bookmarks";
+import {
+  INITIAL_PROMPT_TURN_ID,
+  requestJumpToTurn,
+} from "../../utils/turn-bookmarks";
 import { TurnBookmarkButton } from "./TurnBookmarkButton";
 import { useTaskPullRequests } from "../../hooks/useTaskPullRequests";
 import { PullRequestChips } from "../PullRequestFollowUp/PullRequestChips";
@@ -266,8 +275,14 @@ import {
   shouldShowTaskEventInStepFeed,
   shouldShowTaskEventInSummaryMode,
 } from "../../utils/task-event-visibility";
-import { hasTaskOutputs, resolveTaskOutputSummaryFromTask } from "../../utils/task-outputs";
-import { getFollowUpHold, isTaskActivelyWorking } from "../../utils/task-working-state";
+import {
+  hasTaskOutputs,
+  resolveTaskOutputSummaryFromTask,
+} from "../../utils/task-outputs";
+import {
+  getFollowUpHold,
+  isTaskActivelyWorking,
+} from "../../utils/task-working-state";
 import { normalizeEventsForTimelineUi } from "../../utils/timeline-projection";
 import { useTitleBarContextSlot } from "../../utils/title-bar-slot";
 import { AssistantMessageContent } from "../AssistantMessageContent";
@@ -287,7 +302,11 @@ import { SessionProgressCard } from "../SessionProgressCard";
 import { Suspense } from "react";
 import type { SurfaceActionOrigin } from "../../../shared/answer-surfaces/actions";
 import type { BotConversationProjection } from "../../../shared/bot-lifecycle";
-import { BotGreetingTracker, toBotMessage, type BotMessage } from "../../../shared/bot-messages";
+import {
+  BotGreetingTracker,
+  toBotMessage,
+  type BotMessage,
+} from "../../../shared/bot-messages";
 import { isPactAuthorizationInputRequest } from "../../../shared/pact";
 import { isConnectorConnectInputRequest } from "../../../shared/connector-connect";
 import { ConnectorConnectCard } from "./ConnectorConnectCard";
@@ -303,8 +322,17 @@ import {
 } from "../../utils/command-output-style";
 import { resolveDisclosureExpanded } from "../../utils/disclosure-state";
 import { replaceEmojisInChildren } from "../../utils/emoji-replacer";
-import { EMPTY_HOME_SESSIONS, type HomeSessions } from "../../utils/home-sessions";
-import { EMPTY_HOME_TODAY, buildHomeToday, formatHomeDate, homeCheckedLine, homeGreeting } from "../../utils/home-today";
+import {
+  EMPTY_HOME_SESSIONS,
+  type HomeSessions,
+} from "../../utils/home-sessions";
+import {
+  EMPTY_HOME_TODAY,
+  buildHomeToday,
+  formatHomeDate,
+  homeCheckedLine,
+  homeGreeting,
+} from "../../utils/home-today";
 import {
   forgetRememberedAccessProfileId,
   getAccessProfileIdForPermissionMode,
@@ -351,7 +379,10 @@ import {
   type IntegrationMentionSpan,
   type PromptComposerInputHandle,
 } from "../PromptComposerInput";
-import { sessionMentionCandidates, sessionMentionWhen } from "../../utils/session-mentions";
+import {
+  sessionMentionCandidates,
+  sessionMentionWhen,
+} from "../../utils/session-mentions";
 import { SubAgentsStripButton, TaskStatusStrip } from "../TaskStatusStrip";
 import { ThemeIcon } from "../ThemeIcon";
 import { BotMascot } from "../bot-mascot/BotMascot";
@@ -384,7 +415,10 @@ import {
 } from "../timeline/parallel-group-projection";
 import { OPEN_USE_CASES_EVENT } from "../use-cases-events";
 import { BotEarlierConversations } from "./BotEarlierConversations";
-import { fitComposerMenuHeight, fitComposerMenuWidth } from "./composer-menu-fit";
+import {
+  fitComposerMenuHeight,
+  fitComposerMenuWidth,
+} from "./composer-menu-fit";
 import { BrowserProfileNotice } from "./BrowserProfileNotice";
 import { InteractionModePicker } from "./InteractionModePicker";
 import { ModelDropdown } from "./ModelDropdown";
@@ -510,19 +544,29 @@ export { getAgentLifecycleRowRevision } from "./agent-lifecycle-row-revision";
 // A conversation is loaded only when a selected task needs its timeline. The composer
 // and its draft stay mounted while the history renderer is fetched.
 const StructuredInputPromptCard = preloadableLazy(() =>
-  import("./StructuredInputPromptCard").then((module) => module.StructuredInputPromptCard),
+  import("./StructuredInputPromptCard").then(
+    (module) => module.StructuredInputPromptCard,
+  ),
 );
 const PactAuthorizationCard = preloadableLazy(() =>
-  import("./PactAuthorizationCard").then((module) => module.PactAuthorizationCard),
+  import("./PactAuthorizationCard").then(
+    (module) => module.PactAuthorizationCard,
+  ),
 );
 const GenericLegalWorkflowPromptCard = preloadableLazy(() =>
-  import("./legal-prompt-cards").then((module) => module.GenericLegalWorkflowPromptCard),
+  import("./legal-prompt-cards").then(
+    (module) => module.GenericLegalWorkflowPromptCard,
+  ),
 );
 const LegalDemandIntakePromptCard = preloadableLazy(() =>
-  import("./legal-prompt-cards").then((module) => module.LegalDemandIntakePromptCard),
+  import("./legal-prompt-cards").then(
+    (module) => module.LegalDemandIntakePromptCard,
+  ),
 );
 const BuildChangesPanel = preloadableLazy(() =>
-  import("../calm/BuildChangesPanel").then((module) => module.BuildChangesPanel),
+  import("../calm/BuildChangesPanel").then(
+    (module) => module.BuildChangesPanel,
+  ),
 );
 
 const UseCasesGallery = preloadableLazy(() =>
@@ -542,7 +586,10 @@ const SkillParameterModal = preloadableLazy(() =>
 );
 
 import { useTaskProposals } from "../../hooks/useTaskProposals";
-import { SuggestedTasksContext, type SuggestedTasksContextValue } from "./suggested-tasks-context";
+import {
+  SuggestedTasksContext,
+  type SuggestedTasksContextValue,
+} from "./suggested-tasks-context";
 import type { WindowCaptureRequest } from "../../utils/window-capture";
 import {
   DEFAULT_RUNNING_SEND_MODE,
@@ -554,7 +601,9 @@ import {
 import type { SuggestedTaskOptionsContext } from "./SuggestedTaskOptionsPopover";
 
 const TaskConversationFlow = preloadableLazy(() =>
-  import("./TaskConversationFlow").then((module) => module.TaskConversationFlow),
+  import("./TaskConversationFlow").then(
+    (module) => module.TaskConversationFlow,
+  ),
 );
 
 type MentionOption = {
@@ -575,16 +624,24 @@ const normalizeMentionSearch = (value: string): string =>
 const INBOX_AGENT_MENTION_ID = "builtin:inbox-agent";
 
 function isInboxAgentMention(mention: IntegrationMentionSelection): boolean {
-  return mention.id === INBOX_AGENT_MENTION_ID || mention.providerKey === "inbox-agent";
+  return (
+    mention.id === INBOX_AGENT_MENTION_ID ||
+    mention.providerKey === "inbox-agent"
+  );
 }
 
 function extractInboxAskQuery(
   value: string,
   mentionSpans: IntegrationMentionSpan[],
 ): string | null {
-  if (mentionSpans.some((span) => isComposerAgentMention(span.mention))) return null;
+  if (mentionSpans.some((span) => isComposerAgentMention(span.mention)))
+    return null;
   const inboxSpans = mentionSpans
-    .filter((span) => !isComposerAgentMention(span.mention) && isInboxAgentMention(span.mention))
+    .filter(
+      (span) =>
+        !isComposerAgentMention(span.mention) &&
+        isInboxAgentMention(span.mention),
+    )
     .sort((a, b) => b.start - a.start);
   const rawStartsWithInbox = /^\s*@inbox(?:\s+agent)?\b/i.test(value);
   if (inboxSpans.length === 0 && !rawStartsWithInbox) return null;
@@ -597,7 +654,10 @@ function extractInboxAskQuery(
   return query.replace(/\s+/g, " ").trim();
 }
 
-function getIntegrationMentionSearchRank(option: IntegrationMentionOption, query: string): number {
+function getIntegrationMentionSearchRank(
+  option: IntegrationMentionOption,
+  query: string,
+): number {
   if (!query) return 0;
   const label = normalizeMentionSearch(option.label);
   if (label === query) return 0;
@@ -614,19 +674,29 @@ const MAX_COMMAND_OUTPUT_SESSIONS = 12;
 function appendCommandOutputTail(current: string, chunk: string): string {
   const next = current + chunk;
   if (next.length <= MAX_COMMAND_OUTPUT_SESSION_CHARS) return next;
-  return "[... earlier output truncated ...]\n\n" + next.slice(-MAX_COMMAND_OUTPUT_SESSION_CHARS);
+  return (
+    "[... earlier output truncated ...]\n\n" +
+    next.slice(-MAX_COMMAND_OUTPUT_SESSION_CHARS)
+  );
 }
 
-function limitCommandOutputSessions(sessions: CommandOutputSession[]): CommandOutputSession[] {
+function limitCommandOutputSessions(
+  sessions: CommandOutputSession[],
+): CommandOutputSession[] {
   if (sessions.length <= MAX_COMMAND_OUTPUT_SESSIONS) return sessions;
   const running = sessions.filter((session) => session.isRunning);
   const runningToKeep = running.slice(-MAX_COMMAND_OUTPUT_SESSIONS);
-  const completedBudget = Math.max(0, MAX_COMMAND_OUTPUT_SESSIONS - runningToKeep.length);
+  const completedBudget = Math.max(
+    0,
+    MAX_COMMAND_OUTPUT_SESSIONS - runningToKeep.length,
+  );
   const recentCompleted =
     completedBudget > 0
       ? sessions.filter((session) => !session.isRunning).slice(-completedBudget)
       : [];
-  return [...recentCompleted, ...runningToKeep].sort((a, b) => a.startTimestamp - b.startTimestamp);
+  return [...recentCompleted, ...runningToKeep].sort(
+    (a, b) => a.startTimestamp - b.startTimestamp,
+  );
 }
 
 interface MainContentProps {
@@ -660,7 +730,9 @@ interface MainContentProps {
   ) => void | boolean | Promise<void | boolean>;
   draftSnapshot?: ComposerDraft | null;
   onReadDraftForSubmission?: () => Promise<ComposerDraft | null>;
-  onDraftPatch?: (patch: Omit<ComposerDraftPatch, "text">) => ComposerDraft | void;
+  onDraftPatch?: (
+    patch: Omit<ComposerDraftPatch, "text">,
+  ) => ComposerDraft | void;
   onStageDraftAttachment?: (attachment: {
     name: string;
     size: number;
@@ -699,7 +771,10 @@ interface MainContentProps {
    * Cmd/Ctrl+Shift+Enter while the agent works: start a new session from this conversation
    * that runs the message, and stay here. Resolves false when it could not start.
    */
-  onSendInBackground?: (request: { taskId: string; message: string }) => Promise<boolean>;
+  onSendInBackground?: (request: {
+    taskId: string;
+    message: string;
+  }) => Promise<boolean>;
   onStartOnboarding?: () => void;
   onStartFreshSession?: () => void;
   onOpenPersonalAppBuilder?: (prompt: string) => void;
@@ -768,8 +843,13 @@ interface MainContentProps {
   hasMoreTimelineHistory?: boolean;
   isLoadingTimelineHistory?: boolean;
   timelineHistoryError?: string | null;
-  onLoadMoreTimelineHistory?: (options?: { loadAll?: boolean }) => void | Promise<void>;
-  onLoadTaskEventDetail?: (eventId: string, taskId: string) => void | Promise<void>;
+  onLoadMoreTimelineHistory?: (options?: {
+    loadAll?: boolean;
+  }) => void | Promise<void>;
+  onLoadTaskEventDetail?: (
+    eventId: string,
+    taskId: string,
+  ) => void | Promise<void>;
   onReleaseTaskEventDetail?: (eventId: string, taskId: string) => void;
   remoteSession?: { deviceId: string; deviceName: string } | null;
   replayControls?: ReplayControls;
@@ -804,7 +884,10 @@ export function TaskSessionLineageFooter({
   );
 
   return (
-    <div className="session-lineage-footer" aria-label={t("flow.lineage.session", "Session lineage")}>
+    <div
+      className="session-lineage-footer"
+      aria-label={t("flow.lineage.session", "Session lineage")}
+    >
       <span className="session-lineage-footer-rule" aria-hidden="true" />
       {onSelectTask ? (
         <button
@@ -816,7 +899,13 @@ export function TaskSessionLineageFooter({
           {content}
         </button>
       ) : (
-        <span className="session-lineage-link static" title={t("flow.lineage.unavailable", "Source conversation unavailable")}>
+        <span
+          className="session-lineage-link static"
+          title={t(
+            "flow.lineage.unavailable",
+            "Source conversation unavailable",
+          )}
+        >
           {content}
         </span>
       )}
@@ -854,7 +943,9 @@ function useTypewriterPlaceholder(phrases: string[], active: boolean): string {
   const prefersReducedMotion = usePrefersReducedMotion();
   // Keyed by content, not array identity: a parent re-render that rebuilds an equal list
   // must not restart the animation from an empty placeholder.
-  const phrasesKey = phrases.filter((phrase) => phrase.trim().length > 0).join("\u0000");
+  const phrasesKey = phrases
+    .filter((phrase) => phrase.trim().length > 0)
+    .join("\u0000");
   const normalizedPhrases = useMemo(
     () => (phrasesKey ? phrasesKey.split("\u0000") : []),
     [phrasesKey],
@@ -946,7 +1037,10 @@ const TypewriterPlaceholder = memo(function TypewriterPlaceholder({
   );
 });
 
-const FOCUSED_CARD_ICONS: Record<string, (props: IconProps) => React.ReactElement> = {
+const FOCUSED_CARD_ICONS: Record<
+  string,
+  (props: IconProps) => React.ReactElement
+> = {
   edit: EditIcon,
   search: SearchIcon,
   chart: ChartIcon,
@@ -963,7 +1057,10 @@ const FOCUSED_CARD_ICONS: Record<string, (props: IconProps) => React.ReactElemen
   shield: ShieldIcon,
 };
 
-function renderFocusedCardIcon(iconName: string, size: number): React.ReactElement {
+function renderFocusedCardIcon(
+  iconName: string,
+  size: number,
+): React.ReactElement {
   const Icon = FOCUSED_CARD_ICONS[iconName] ?? ZapIcon;
   return <Icon size={size} />;
 }
@@ -1086,7 +1183,9 @@ function MainContentComponent({
     });
   }, [markStartupOnce, selectedTaskId, task?.id]);
 
-  const [dismissedSearchRequest, setDismissedSearchRequest] = useState<number | null>(null);
+  const [dismissedSearchRequest, setDismissedSearchRequest] = useState<
+    number | null
+  >(null);
   const requestedSearchJump =
     transcriptSearchJump?.taskId === task?.id &&
     transcriptSearchJump?.requestId !== dismissedSearchRequest
@@ -1094,7 +1193,9 @@ function MainContentComponent({
       : null;
   const searchEvent = useMemo(
     () =>
-      requestedSearchJump ? findTranscriptSearchEvent(rawEvents, requestedSearchJump) : undefined,
+      requestedSearchJump
+        ? findTranscriptSearchEvent(rawEvents, requestedSearchJump)
+        : undefined,
     [requestedSearchJump, rawEvents],
   );
   const activeSearchJump = searchEvent ? requestedSearchJump : null;
@@ -1106,14 +1207,17 @@ function MainContentComponent({
     () => setDismissedSearchRequest(requestedSearchJump?.requestId ?? null),
     [requestedSearchJump],
   );
-  const [transcriptModeOverride, setTranscriptModeOverride] = useState<TranscriptMode | null>(null);
+  const [transcriptModeOverride, setTranscriptModeOverride] =
+    useState<TranscriptMode | null>(null);
   useEffect(() => {
     setTranscriptModeOverride(null);
   }, [task?.id]);
   const isReplayMode = replayControls?.isReplayMode ?? false;
   const baseSharedTaskEventUi =
     sharedTaskEventUi?.projectionMode === "live" &&
-    (activeSearchJump || onReturnToLatestMessages || transcriptModeOverride === "inspect")
+    (activeSearchJump ||
+      onReturnToLatestMessages ||
+      transcriptModeOverride === "inspect")
       ? null
       : sharedTaskEventUi;
   const effectiveSharedTaskEventUi = useMemo(
@@ -1147,16 +1251,23 @@ function MainContentComponent({
     [],
   );
   const statusActivityGroupsById = useMemo(
-    () => new Map(statusTaskEventUi.activityGroups.map((group) => [group.id, group])),
+    () =>
+      new Map(
+        statusTaskEventUi.activityGroups.map((group) => [group.id, group]),
+      ),
     [statusTaskEventUi.activityGroups],
   );
   const events = useMemo(() => {
     if (effectiveSharedTaskEventUi) {
       return effectiveSharedTaskEventUi.normalizedEvents;
     }
-    return measureRendererPerf("MainContent.normalizeEvents", rendererPerfLoggingEnabled, () => {
-      return normalizeEventsForTimelineUi(rawEvents);
-    });
+    return measureRendererPerf(
+      "MainContent.normalizeEvents",
+      rendererPerfLoggingEnabled,
+      () => {
+        return normalizeEventsForTimelineUi(rawEvents);
+      },
+    );
   }, [rawEvents, rendererPerfLoggingEnabled, effectiveSharedTaskEventUi, task]);
   const taskStatusStripModel = useMemo(
     () => ({
@@ -1184,12 +1295,16 @@ function MainContentComponent({
   );
   const childEvents = useMemo(
     () =>
-      measureRendererPerf("MainContent.normalizeChildEvents", rendererPerfLoggingEnabled, () =>
-        normalizeEventsForTimelineUi(rawChildEvents),
+      measureRendererPerf(
+        "MainContent.normalizeChildEvents",
+        rendererPerfLoggingEnabled,
+        () => normalizeEventsForTimelineUi(rawChildEvents),
       ),
     [rawChildEvents, rendererPerfLoggingEnabled],
   );
-  const researchWorkflowEnabled = Boolean(task?.agentConfig?.researchWorkflow?.enabled);
+  const researchWorkflowEnabled = Boolean(
+    task?.agentConfig?.researchWorkflow?.enabled,
+  );
   // Agent personality context for personalized messages
   const agentContext = useAgentContext();
   const { t } = useI18n();
@@ -1204,7 +1319,9 @@ function MainContentComponent({
     useState<ActiveWelcomeSuggestionDraft | null>(null);
   const [quotedAssistantMessage, setQuotedAssistantMessage] =
     useState<QuotedAssistantMessage | null>(null);
-  const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
+  const [pendingAttachments, setPendingAttachments] = useState<
+    PendingAttachment[]
+  >([]);
   const [attachmentError, setAttachmentError] = useState<string | null>(null);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
   const [isUploadingAttachments, setIsUploadingAttachments] = useState(false);
@@ -1234,18 +1351,24 @@ function MainContentComponent({
   const [integrationMentionOptions, setIntegrationMentionOptions] = useState<
     IntegrationMentionOption[]
   >([]);
-  const [integrationMentionSpans, setIntegrationMentionSpans] = useState<IntegrationMentionSpan[]>(
-    [],
-  );
+  const [integrationMentionSpans, setIntegrationMentionSpans] = useState<
+    IntegrationMentionSpan[]
+  >([]);
   const [mentionQuery, setMentionQuery] = useState("");
   // Your sessions, for @-mentioning one; read when the @ menu opens.
   const [mentionTasks, setMentionTasks] = useState<Task[]>([]);
-  const [mentionTarget, setMentionTarget] = useState<{ start: number; end: number } | null>(null);
+  const [mentionTarget, setMentionTarget] = useState<{
+    start: number;
+    end: number;
+  } | null>(null);
   const [mentionOpen, setMentionOpen] = useState(false);
   const [mentionSelectedIndex, setMentionSelectedIndex] = useState(0);
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashQuery, setSlashQuery] = useState("");
-  const [slashTarget, setSlashTarget] = useState<{ start: number; end: number } | null>(null);
+  const [slashTarget, setSlashTarget] = useState<{
+    start: number;
+    end: number;
+  } | null>(null);
   const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
   const [showTaskHeaderMenu, setShowTaskHeaderMenu] = useState(false);
   const [saveSkillTaskId, setSaveSkillTaskId] = useState<string>();
@@ -1253,7 +1376,9 @@ function MainContentComponent({
   const [showBotHistory, setShowBotHistory] = useState(false);
   const [showBotProfile, setShowBotProfile] = useState(false);
   const [botRole, setBotRole] = useState<AgentRoleData | null>(null);
-  const [headerActionError, setHeaderActionError] = useState<string | null>(null);
+  const [headerActionError, setHeaderActionError] = useState<string | null>(
+    null,
+  );
   const [showTaskAutomationModal, setShowTaskAutomationModal] = useState(false);
   const [routineCreationNotice, setRoutineCreationNotice] = useState<{
     taskId: string;
@@ -1288,26 +1413,37 @@ function MainContentComponent({
     draftRevisionRef.current = draftRevision;
     draftSnapshotRef.current = draftSnapshot;
   } else {
-    draftRevisionRef.current = Math.max(draftRevisionRef.current, draftRevision);
-    if (draftSnapshot && draftSnapshot.revision >= (draftSnapshotRef.current?.revision ?? -1)) {
+    draftRevisionRef.current = Math.max(
+      draftRevisionRef.current,
+      draftRevision,
+    );
+    if (
+      draftSnapshot &&
+      draftSnapshot.revision >= (draftSnapshotRef.current?.revision ?? -1)
+    ) {
       draftSnapshotRef.current = draftSnapshot;
     }
   }
 
-  const recordDraftMutation = useCallback((draft: ComposerDraft | void): void => {
-    if (!draft) return;
-    // Draft-store updates are synchronous, while the parent props update on
-    // the next React render. Keep submission fencing aligned with the exact
-    // revision produced by the keystroke that may immediately precede Enter.
-    draftRevisionRef.current = draft.revision;
-    draftKeyRef.current = draft.draftKey;
-    draftSnapshotRef.current = draft;
-  }, []);
+  const recordDraftMutation = useCallback(
+    (draft: ComposerDraft | void): void => {
+      if (!draft) return;
+      // Draft-store updates are synchronous, while the parent props update on
+      // the next React render. Keep submission fencing aligned with the exact
+      // revision produced by the keystroke that may immediately precede Enter.
+      draftRevisionRef.current = draft.revision;
+      draftKeyRef.current = draft.draftKey;
+      draftSnapshotRef.current = draft;
+    },
+    [],
+  );
 
   useEffect(() => {
     inputValueRef.current = inputValue;
   }, [inputValue]);
-  pendingAttachmentIdsRef.current = new Set(pendingAttachments.map((attachment) => attachment.id));
+  pendingAttachmentIdsRef.current = new Set(
+    pendingAttachments.map((attachment) => attachment.id),
+  );
   pendingAttachmentsRef.current = pendingAttachments;
 
   // A composer draft belongs to the task it was written for. When the user
@@ -1380,7 +1516,10 @@ function MainContentComponent({
         ? [
             ...restoredAttachments,
             ...pendingAttachmentsRef.current.filter(
-              (item) => !restoredAttachments.some((restored) => restored.id === item.id),
+              (item) =>
+                !restoredAttachments.some(
+                  (restored) => restored.id === item.id,
+                ),
             ),
           ]
         : restoredAttachments;
@@ -1389,12 +1528,17 @@ function MainContentComponent({
           ? [
               ...restoredAttachments,
               ...current.filter(
-                (item) => !restoredAttachments.some((restored) => restored.id === item.id),
+                (item) =>
+                  !restoredAttachments.some(
+                    (restored) => restored.id === item.id,
+                  ),
               ),
             ]
           : restoredAttachments,
       );
-      setIntegrationMentionSpans((draftSnapshot?.mentions ?? []) as IntegrationMentionSpan[]);
+      setIntegrationMentionSpans(
+        (draftSnapshot?.mentions ?? []) as IntegrationMentionSpan[],
+      );
       setQuotedAssistantMessage(draftSnapshot?.quotedAssistantMessage ?? null);
       setAttachmentError(null);
       setShowBotHistory(false);
@@ -1410,7 +1554,10 @@ function MainContentComponent({
         setInputValue(draftValue);
       }
       if (restoredAttachments.length > 0) {
-        pendingAttachmentsRef.current = [...pendingAttachmentsRef.current, ...restoredAttachments];
+        pendingAttachmentsRef.current = [
+          ...pendingAttachmentsRef.current,
+          ...restoredAttachments,
+        ];
         setPendingAttachments(pendingAttachmentsRef.current);
       }
     }
@@ -1420,7 +1567,9 @@ function MainContentComponent({
         void Promise.all(
           restoredAttachments.map(async (attachment) => ({
             attachment,
-            resolved: await onResolveDraftAttachment(attachment.draftRefId as string),
+            resolved: await onResolveDraftAttachment(
+              attachment.draftRefId as string,
+            ),
           })),
         ).then((resolvedAttachments) => {
           const currentDraft = draftSnapshotRef.current;
@@ -1445,7 +1594,9 @@ function MainContentComponent({
               })?.pendingAttachments ?? current,
           );
           if (restored.draftAttachments !== currentDraft?.attachments) {
-            recordDraftMutation(onDraftPatch?.({ attachments: restored.draftAttachments }));
+            recordDraftMutation(
+              onDraftPatch?.({ attachments: restored.draftAttachments }),
+            );
           }
         });
       } else {
@@ -1479,7 +1630,9 @@ function MainContentComponent({
         ? pickFocusedCards(
             window.coworkBrowserHost
               ? FOCUSED_CARD_POOL.filter(
-                  (card) => card.action.type === "prompt" && card.id !== "discover-images",
+                  (card) =>
+                    card.action.type === "prompt" &&
+                    card.id !== "discover-images",
                 )
               : FOCUSED_CARD_POOL,
             CARDS_TO_SHOW,
@@ -1489,8 +1642,11 @@ function MainContentComponent({
   );
   const isBrowserHost = window.coworkBrowserHost === true;
   const newLocalWorkspaceId =
-    !isBrowserHost && !remoteSession && !task && !selectedTaskId ? workspace?.id : undefined;
-  const supportsTaskConnectors = typeof window.electronAPI?.getMCPConnectorChoices === "function";
+    !isBrowserHost && !remoteSession && !task && !selectedTaskId
+      ? workspace?.id
+      : undefined;
+  const supportsTaskConnectors =
+    typeof window.electronAPI?.getMCPConnectorChoices === "function";
   const captureTaskConnectorSelection = useCallback(
     async (message?: SubmittedConnectorDraftMessage) => {
       if (!newLocalWorkspaceId) return undefined;
@@ -1519,12 +1675,17 @@ function MainContentComponent({
         snapshot = selection ?? (await captureTaskConnectorSelection());
       } catch (error) {
         setAttachmentError(
-          error instanceof Error ? error.message : "Couldn’t load the draft. Try again.",
+          error instanceof Error
+            ? error.message
+            : "Couldn’t load the draft. Try again.",
         );
         return false;
       }
       if (!snapshot?.isCurrentOwner()) return false;
-      const scopedOptions = withTaskConnectorSelection(options, snapshot.connectorsOff);
+      const scopedOptions = withTaskConnectorSelection(
+        options,
+        snapshot.connectorsOff,
+      );
       const result = await createTask(title, prompt, scopedOptions, images);
       // Voice and skill shortcuts submit their own prompt. Retire a connector-only draft
       // after acceptance; a separately composed message still owns its choices.
@@ -1545,7 +1706,8 @@ function MainContentComponent({
     },
     [createTask, captureTaskConnectorSelection, onDraftAccepted],
   );
-  const onCreateTask = newLocalWorkspaceId && createTask ? startComposerTask : createTask;
+  const onCreateTask =
+    newLocalWorkspaceId && createTask ? startComposerTask : createTask;
   // The Calm home's Today stack: the shared "needs you" queue (approvals, questions, waiting
   // sessions, flow steps, due commitments, suggestions), each as one prepared decision, then
   // what was handled without the user.
@@ -1568,7 +1730,9 @@ function MainContentComponent({
   );
 
   // ── Rotating placeholder prompts (persona-aware engine) ──────────────
-  const [rotatingPlaceholders, setRotatingPlaceholders] = useState<string[]>([]);
+  const [rotatingPlaceholders, setRotatingPlaceholders] = useState<string[]>(
+    [],
+  );
   const placeholderDebounceRef = useRef<number | null>(null);
   const placeholderPlaylistCacheRef = useRef<Map<string, string[]>>(new Map());
   const placeholderRequestIdRef = useRef(0);
@@ -1586,7 +1750,10 @@ function MainContentComponent({
     if (!showTaskHeaderMenu) return;
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
-      if (taskHeaderMenuRef.current && !taskHeaderMenuRef.current.contains(target)) {
+      if (
+        taskHeaderMenuRef.current &&
+        !taskHeaderMenuRef.current.contains(target)
+      ) {
         setShowTaskHeaderMenu(false);
       }
     };
@@ -1620,76 +1787,95 @@ function MainContentComponent({
           await import("../../utils/placeholderEngine");
         type UserSignals = import("../../utils/placeholderEngine").UserSignals;
 
-        const [profileFacts, recentTaskTitles, topSkills, pluginPrompts, openCommitments] =
-          await Promise.all([
-            // 1. User profile facts
-            (async () => {
-              try {
-                const p = await window.electronAPI.getUserProfile();
-                return (p?.facts ?? []).map((f) => ({ category: f.category, value: f.value }));
-              } catch {
-                return [];
-              }
-            })(),
-            // 2. Recent completed task titles
-            (async () => {
-              try {
-                const wsId = workspaceId;
-                if (!wsId || wsId.startsWith("__temp_workspace__")) return [];
-                const acts = await window.electronAPI.listActivities({
-                  workspaceId: wsId,
-                  activityType: "task_completed",
-                  limit: 15,
-                });
-                return Array.isArray(acts)
-                  ? acts.map((a) => (typeof a?.title === "string" ? a.title : "")).filter(Boolean)
-                  : [];
-              } catch {
-                return [];
-              }
-            })(),
-            // 3. Top skills from usage insights
-            (async () => {
-              try {
-                const wsId = workspaceId;
-                if (!wsId || wsId.startsWith("__temp_workspace__")) return [];
-                const insights = await window.electronAPI.getUsageInsights(wsId, 30);
-                return Array.isArray(insights?.topSkills)
-                  ? insights.topSkills.map((s: { skill: string }) => s.skill)
-                  : [];
-              } catch {
-                return [];
-              }
-            })(),
-            // 4. Plugin pack "try asking" prompts
-            (async () => {
-              try {
-                const packs = await window.electronAPI.listPluginPacks();
-                if (!Array.isArray(packs)) return [];
-                const out: string[] = [];
-                for (const p of packs) {
-                  if (p?.enabled && Array.isArray(p.tryAsking) && p.tryAsking.length > 0) {
-                    for (const prompt of p.tryAsking) {
-                      if (typeof prompt === "string") out.push(prompt);
-                    }
+        const [
+          profileFacts,
+          recentTaskTitles,
+          topSkills,
+          pluginPrompts,
+          openCommitments,
+        ] = await Promise.all([
+          // 1. User profile facts
+          (async () => {
+            try {
+              const p = await window.electronAPI.getUserProfile();
+              return (p?.facts ?? []).map((f) => ({
+                category: f.category,
+                value: f.value,
+              }));
+            } catch {
+              return [];
+            }
+          })(),
+          // 2. Recent completed task titles
+          (async () => {
+            try {
+              const wsId = workspaceId;
+              if (!wsId || wsId.startsWith("__temp_workspace__")) return [];
+              const acts = await window.electronAPI.listActivities({
+                workspaceId: wsId,
+                activityType: "task_completed",
+                limit: 15,
+              });
+              return Array.isArray(acts)
+                ? acts
+                    .map((a) => (typeof a?.title === "string" ? a.title : ""))
+                    .filter(Boolean)
+                : [];
+            } catch {
+              return [];
+            }
+          })(),
+          // 3. Top skills from usage insights
+          (async () => {
+            try {
+              const wsId = workspaceId;
+              if (!wsId || wsId.startsWith("__temp_workspace__")) return [];
+              const insights = await window.electronAPI.getUsageInsights(
+                wsId,
+                30,
+              );
+              return Array.isArray(insights?.topSkills)
+                ? insights.topSkills.map((s: { skill: string }) => s.skill)
+                : [];
+            } catch {
+              return [];
+            }
+          })(),
+          // 4. Plugin pack "try asking" prompts
+          (async () => {
+            try {
+              const packs = await window.electronAPI.listPluginPacks();
+              if (!Array.isArray(packs)) return [];
+              const out: string[] = [];
+              for (const p of packs) {
+                if (
+                  p?.enabled &&
+                  Array.isArray(p.tryAsking) &&
+                  p.tryAsking.length > 0
+                ) {
+                  for (const prompt of p.tryAsking) {
+                    if (typeof prompt === "string") out.push(prompt);
                   }
                 }
-                return out;
-              } catch {
-                return [];
               }
-            })(),
-            // 5. Open commitments
-            (async () => {
-              try {
-                const items = await window.electronAPI.getOpenCommitments(5);
-                if (!Array.isArray(items)) return [];
-                return items.map(normalizeCommitmentText).filter((c): c is string => c !== null);
-              } catch {
-                return [];
-              }
-            })(),
-          ]);
+              return out;
+            } catch {
+              return [];
+            }
+          })(),
+          // 5. Open commitments
+          (async () => {
+            try {
+              const items = await window.electronAPI.getOpenCommitments(5);
+              if (!Array.isArray(items)) return [];
+              return items
+                .map(normalizeCommitmentText)
+                .filter((c): c is string => c !== null);
+            } catch {
+              return [];
+            }
+          })(),
+        ]);
 
         if (cancelled || requestId !== placeholderRequestIdRef.current) return;
 
@@ -1703,7 +1889,11 @@ function MainContentComponent({
 
         const personaResult = detectPersonas(signals);
         const dynamicPrompts = buildDynamicPrompts(signals);
-        const playlist = buildPlaceholders(personaResult, dynamicPrompts, pluginPrompts);
+        const playlist = buildPlaceholders(
+          personaResult,
+          dynamicPrompts,
+          pluginPrompts,
+        );
         placeholderPlaylistCacheRef.current.set(cacheKey, playlist);
         setRotatingPlaceholders(playlist);
       })();
@@ -1719,7 +1909,9 @@ function MainContentComponent({
   }, [isTerminal, task, workspace?.id]);
 
   // Track dismissed command outputs by command session ID (persisted in localStorage)
-  const [dismissedCommandOutputs, setDismissedCommandOutputs] = useState<Set<string>>(() => {
+  const [dismissedCommandOutputs, setDismissedCommandOutputs] = useState<
+    Set<string>
+  >(() => {
     try {
       const saved = localStorage.getItem("dismissedCommandOutputs");
       return saved ? new Set(JSON.parse(saved)) : new Set();
@@ -1729,14 +1921,19 @@ function MainContentComponent({
   });
   // Autonomous mode state
   const [autonomousModeEnabled, setAutonomousModeEnabled] = useState(false);
-  const [clarifyingCheckinsEnabled, setClarifyingCheckinsEnabled] = useState(false);
-  const [collaborativeModeEnabled, setCollaborativeModeEnabled] = useState(false);
+  const [clarifyingCheckinsEnabled, setClarifyingCheckinsEnabled] =
+    useState(false);
+  const [collaborativeModeEnabled, setCollaborativeModeEnabled] =
+    useState(false);
   const [chronicleEnabledForTask, setChronicleEnabledForTask] = useState(true);
   // Temporary session: no memory, no Chronicle, deleted once you leave it.
   const [temporarySession, setTemporarySession] = useState(false);
-  const [modeDrafts, setModeDrafts] = useState<Record<string, InteractionModeSelection>>({});
+  const [modeDrafts, setModeDrafts] = useState<
+    Record<string, InteractionModeSelection>
+  >({});
   const modeDraftKey =
-    draftSnapshot?.draftKey ?? `${workspace?.id ?? "unscoped"}:${selectedTaskId ?? "new"}`;
+    draftSnapshot?.draftKey ??
+    `${workspace?.id ?? "unscoped"}:${selectedTaskId ?? "new"}`;
   const activeModeDraftKeyRef = useRef(modeDraftKey);
   const modeSubmissionRevisionRef = useRef(0);
   activeModeDraftKeyRef.current = modeDraftKey;
@@ -1783,15 +1980,18 @@ function MainContentComponent({
   }, [modeDraftKey, task?.agentConfig]);
   const [defaultPermissionAccessMode, setDefaultPermissionAccessMode] =
     useState<PermissionAccessMode>(BUILTIN_ACCESS_PROFILE_IDS.askForApproval);
-  const [permissionAccessMode, setPermissionAccessMode] = useState<PermissionAccessMode>(
-    BUILTIN_ACCESS_PROFILE_IDS.askForApproval,
-  );
+  const [permissionAccessMode, setPermissionAccessMode] =
+    useState<PermissionAccessMode>(BUILTIN_ACCESS_PROFILE_IDS.askForApproval);
   // The Settings default last applied, to tell a changed default from other settings updates.
-  const loadedDefaultAccessProfileIdRef = useRef<PermissionAccessMode | null>(null);
-  const [selectedTaskAccessProfileOverride, setSelectedTaskAccessProfileOverride] = useState<
-    AccessProfileId | null | undefined
-  >(undefined);
-  const [permissionSettingsLoaded, setPermissionSettingsLoaded] = useState(false);
+  const loadedDefaultAccessProfileIdRef = useRef<PermissionAccessMode | null>(
+    null,
+  );
+  const [
+    selectedTaskAccessProfileOverride,
+    setSelectedTaskAccessProfileOverride,
+  ] = useState<AccessProfileId | null | undefined>(undefined);
+  const [permissionSettingsLoaded, setPermissionSettingsLoaded] =
+    useState(false);
   const [adminRuntimePolicy, setAdminRuntimePolicy] = useState<{
     allowedPermissionModes?: PermissionMode[];
     allowedSandboxTypes?: Array<"macos" | "docker" | "space" | "none">;
@@ -1804,7 +2004,9 @@ function MainContentComponent({
       allowShellNetwork?: boolean;
     };
   } | null>(null);
-  const [approvalPromptsEnabled, setApprovalPromptsEnabled] = useState<boolean | null>(null);
+  const [approvalPromptsEnabled, setApprovalPromptsEnabled] = useState<
+    boolean | null
+  >(null);
   // New tasks always run under one of the named profiles.
   const newTaskAccessProfileId = permissionAccessMode;
   const taskAccessProfileId = task?.id
@@ -1815,7 +2017,9 @@ function MainContentComponent({
     ? (selectedTaskAccessProfileOverride ??
       getAccessProfileIdForPermissionMode(task.agentConfig?.permissionMode))
     : permissionAccessMode;
-  const [accessProfiles, setAccessProfiles] = useState<AccessProfileDefinition[]>([]);
+  const [accessProfiles, setAccessProfiles] = useState<
+    AccessProfileDefinition[]
+  >([]);
   const selectedAccessProfile = useMemo(() => {
     const found = [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].find(
       (profile) => profile.id === selectedProfileId,
@@ -1824,8 +2028,14 @@ function MainContentComponent({
     if (selectedProfileId) {
       return {
         id: selectedProfileId,
-        label: t("flow.permission.unavailableLabel", "Unavailable access profile"),
-        description: t("flow.permission.unavailableDesc", "This profile is no longer available."),
+        label: t(
+          "flow.permission.unavailableLabel",
+          "Unavailable access profile",
+        ),
+        description: t(
+          "flow.permission.unavailableDesc",
+          "This profile is no longer available.",
+        ),
         sandbox: "read-only" as const,
         approval: "on-request" as const,
         reviewer: "user" as const,
@@ -1864,9 +2074,16 @@ function MainContentComponent({
       state: taskProposals,
       optionsContext: suggestedTaskOptionsContext,
       doHereAvailable: !task?.agentConfig?.liveSession,
-      ...(onSelectTask ? { onOpenTask: (taskId: string) => onSelectTask(taskId) } : {}),
+      ...(onSelectTask
+        ? { onOpenTask: (taskId: string) => onSelectTask(taskId) }
+        : {}),
     }),
-    [taskProposals, suggestedTaskOptionsContext, onSelectTask, task?.agentConfig?.liveSession],
+    [
+      taskProposals,
+      suggestedTaskOptionsContext,
+      onSelectTask,
+      task?.agentConfig?.liveSession,
+    ],
   );
   const selectedAccessProfilePresentation = getAccessProfilePresentation(
     selectedAccessProfile,
@@ -1875,7 +2092,10 @@ function MainContentComponent({
   const selectedAccessProfileLabel = selectedAccessProfile.label;
   const profileConstraintNotice = useMemo(() => {
     const notices: string[] = [];
-    if (selectedProfileId && selectedAccessProfile.label === "Unavailable access profile") {
+    if (
+      selectedProfileId &&
+      selectedAccessProfile.label === "Unavailable access profile"
+    ) {
       return "This access profile is unavailable; execution will remain paused until you choose a valid profile.";
     }
 
@@ -1888,11 +2108,15 @@ function MainContentComponent({
       isFullAccessProfile(selectedAccessProfile) &&
       hasAccessProfileScope(selectedAccessProfile)
     ) {
-      notices.push("Scoped rules force this profile to use a sandboxed execution boundary.");
+      notices.push(
+        "Scoped rules force this profile to use a sandboxed execution boundary.",
+      );
     }
 
     const adminRuntime = adminRuntimePolicy;
-    const selectedLegacyMode = getLegacyPermissionModeForAccessProfile(selectedAccessProfile);
+    const selectedLegacyMode = getLegacyPermissionModeForAccessProfile(
+      selectedAccessProfile,
+    );
     if (
       selectedProfileId &&
       Array.isArray(adminRuntime?.allowedPermissionModes) &&
@@ -1909,7 +2133,9 @@ function MainContentComponent({
       isFullAccessProfile(selectedAccessProfile) &&
       selectedAccessProfile.shellAccess !== false
     ) {
-      notices.push("Administrator policy requires sandboxing for shell commands.");
+      notices.push(
+        "Administrator policy requires sandboxing for shell commands.",
+      );
     }
     if (
       selectedProfileId &&
@@ -1941,30 +2167,46 @@ function MainContentComponent({
     window.addEventListener(OPEN_USE_CASES_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_USE_CASES_EVENT, onOpen);
   }, [task]);
-  const modeSuggestionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const modeSuggestionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
   const [taskDomain, setTaskDomain] = useState<TaskDomain>("auto");
-  const [verificationAgentEnabled, setVerificationAgentEnabled] = useState(false);
+  const [verificationAgentEnabled, setVerificationAgentEnabled] =
+    useState(false);
   const isChatTask =
     executionMode === "chat" ||
     (isChatExecutionTask(task?.agentConfig?.executionMode) &&
       task?.agentConfig?.executionModeSource === "user");
   const isBotConversation = task?.agentConfig?.botConversation === true;
-  const isBotHandoffWaiting = isBotConversation && conversationProjection?.state === "waiting";
-  const botName = botRole && botRole.id === task?.assignedAgentRoleId ? botRole.displayName : "Bot";
-  const botIcon = botRole && botRole.id === task?.assignedAgentRoleId ? botRole.icon : undefined;
+  const isBotHandoffWaiting =
+    isBotConversation && conversationProjection?.state === "waiting";
+  const botName =
+    botRole && botRole.id === task?.assignedAgentRoleId
+      ? botRole.displayName
+      : "Bot";
+  const botIcon =
+    botRole && botRole.id === task?.assignedAgentRoleId
+      ? botRole.icon
+      : undefined;
   const botMascot = resolveBotMascot(botIcon);
   const botMascotExpression = mascotExpressionForBotConversation(
     conversationProjection?.state,
     taskStatusStripModel.state,
   );
   const actionLabels = getConversationActionLabels(isBotConversation);
-  const menuLabel = isBotConversation ? t("flow.menu.botOptions", "Bot options") : actionLabels.menu;
+  const menuLabel = isBotConversation
+    ? t("flow.menu.botOptions", "Bot options")
+    : actionLabels.menu;
   useEffect(() => {
     const openHistory = () => {
       if (isBotConversation) setShowBotHistory(true);
     };
     window.addEventListener(BOT_CONVERSATION_HISTORY_OPEN_EVENT, openHistory);
-    return () => window.removeEventListener(BOT_CONVERSATION_HISTORY_OPEN_EVENT, openHistory);
+    return () =>
+      window.removeEventListener(
+        BOT_CONVERSATION_HISTORY_OPEN_EVENT,
+        openHistory,
+      );
   }, [isBotConversation]);
   useEffect(() => {
     const roleId = task?.assignedAgentRoleId;
@@ -1977,7 +2219,9 @@ function MainContentComponent({
         .then((role) => {
           if (!cancelled) setBotRole(role || null);
         })
-        .catch((error) => console.error("Failed to load conversation bot:", error));
+        .catch((error) =>
+          console.error("Failed to load conversation bot:", error),
+        );
     };
     refresh();
     window.addEventListener(BOT_PROFILE_UPDATED_EVENT, refresh);
@@ -2003,7 +2247,9 @@ function MainContentComponent({
     }
   }, []);
   // Collaborative team run detection for current task
-  const [collaborativeRun, setCollaborativeRun] = useState<AgentTeamRun | null>(null);
+  const [collaborativeRun, setCollaborativeRun] = useState<AgentTeamRun | null>(
+    null,
+  );
   const [autoScroll, setAutoScroll] = useState(true);
   const disclosureSurfaceKey = useMemo<TaskSurfaceKey>(
     () => ({
@@ -2022,7 +2268,9 @@ function MainContentComponent({
   } = useTaskDisclosureIntents(task?.id, disclosureSurfaceKey);
   const [appVersion, setAppVersion] = useState<string>("");
   const [customSkills, setCustomSkills] = useState<CustomSkill[]>([]);
-  const [pluginSlashCommands, setPluginSlashCommands] = useState<PluginSlashCommandAlias[]>([]);
+  const [pluginSlashCommands, setPluginSlashCommands] = useState<
+    PluginSlashCommandAlias[]
+  >([]);
   const [showSkillsMenu, setShowSkillsMenu] = useState(false);
   const [skillsSearchQuery, setSkillsSearchQuery] = useState("");
   const [selectedSkillForParams, setSelectedSkillForParams] =
@@ -2032,7 +2280,10 @@ function MainContentComponent({
 
   // Detect if the current task is a collaborative team run
   useEffect(() => {
-    if (!task?.id || !hasHostMethods("onTeamRunEvent", "findTeamRunByRootTask")) {
+    if (
+      !task?.id ||
+      !hasHostMethods("onTeamRunEvent", "findTeamRunByRootTask")
+    ) {
       setCollaborativeRun(null);
       return;
     }
@@ -2090,12 +2341,16 @@ function MainContentComponent({
           generateTitle: true,
           ...(executionMode === "chat" ? { executionMode } : {}),
           agentConfig: { interactionMode: selectedInteractionMode },
-          ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+          ...(newTaskAccessProfileId
+            ? { accessProfileId: newTaskAccessProfileId }
+            : {}),
         });
       } else {
         onSendMessage(text, undefined, undefined, {
           interactionMode: selectedInteractionMode,
-          ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
+          ...(taskAccessProfileId
+            ? { accessProfileId: taskAccessProfileId }
+            : {}),
         });
       }
     },
@@ -2168,9 +2423,12 @@ function MainContentComponent({
       openWebArtifact,
     ],
   );
-  const [llmWikiVaultSummary, setLlmWikiVaultSummary] = useState<LlmWikiVaultSummary | null>(null);
+  const [llmWikiVaultSummary, setLlmWikiVaultSummary] =
+    useState<LlmWikiVaultSummary | null>(null);
   const [llmWikiVaultLoading, setLlmWikiVaultLoading] = useState(false);
-  const [welcomeTaskSuggestions, setWelcomeTaskSuggestions] = useState<WelcomeTaskSuggestion[]>([]);
+  const [welcomeTaskSuggestions, setWelcomeTaskSuggestions] = useState<
+    WelcomeTaskSuggestion[]
+  >([]);
   const readAnswerSources = useMemo(() => {
     const legacy = indexLegacyInitialAnswerCitations(rawEvents);
     const cache = new WeakMap<TaskEvent, TaskCitation[]>();
@@ -2222,7 +2480,12 @@ function MainContentComponent({
     return () => {
       cancelled = true;
     };
-  }, [homeResearchVaultEnabled, workspace?.id, workspace?.isTemp, workspace?.path]);
+  }, [
+    homeResearchVaultEnabled,
+    workspace?.id,
+    workspace?.isTemp,
+    workspace?.path,
+  ]);
 
   useEffect(() => {
     if (!homeNextActionsEnabled || task) {
@@ -2240,35 +2503,56 @@ function MainContentComponent({
     const loadWelcomeTaskSuggestions = async () => {
       const workspaceIds = validWorkspaceId
         ? [validWorkspaceId]
-        : (await window.electronAPI.listWorkspaces().catch(() => [] as Workspace[]))
+        : (
+            await window.electronAPI
+              .listWorkspaces()
+              .catch(() => [] as Workspace[])
+          )
             .filter((item) => !item.isTemp && !isTempWorkspaceId(item.id))
             .map((item) => item.id)
             .slice(0, 8);
-      const loadStoredSuggestions = async (): Promise<ProactiveSuggestion[]> => {
+      const loadStoredSuggestions = async (): Promise<
+        ProactiveSuggestion[]
+      > => {
         if (validWorkspaceId) {
-          return window.electronAPI.listSuggestions(validWorkspaceId).catch(() => []);
+          return window.electronAPI
+            .listSuggestions(validWorkspaceId)
+            .catch(() => []);
         }
         if (workspaceIds.length === 0) return [];
         const result = await window.electronAPI
           .listSuggestionsForWorkspaces(workspaceIds)
           .catch(() => []);
-        return result.flatMap((entry) => entry.suggestions || []) as ProactiveSuggestion[];
+        return result.flatMap(
+          (entry) => entry.suggestions || [],
+        ) as ProactiveSuggestion[];
       };
 
       const rawSuggestions = await loadStoredSuggestions();
 
-      const [dueSoonCommitments, openCommitments, profile, recentMemories, notifications] =
-        await Promise.all([
-          window.electronAPI.getDueSoonCommitments(96).catch(() => ({ items: [] })),
-          window.electronAPI.getOpenCommitments(8).catch(() => []),
-          window.electronAPI.getUserProfile().catch(() => null as UserProfile | null),
-          validWorkspaceId
-            ? window.electronAPI
-                .getRecentMemories({ workspaceId: validWorkspaceId, limit: 3 })
-                .catch(() => [])
-            : Promise.resolve([]),
-          window.electronAPI.listNotifications().catch(() => [] as AppNotification[]),
-        ]);
+      const [
+        dueSoonCommitments,
+        openCommitments,
+        profile,
+        recentMemories,
+        notifications,
+      ] = await Promise.all([
+        window.electronAPI
+          .getDueSoonCommitments(96)
+          .catch(() => ({ items: [] })),
+        window.electronAPI.getOpenCommitments(8).catch(() => []),
+        window.electronAPI
+          .getUserProfile()
+          .catch(() => null as UserProfile | null),
+        validWorkspaceId
+          ? window.electronAPI
+              .getRecentMemories({ workspaceId: validWorkspaceId, limit: 3 })
+              .catch(() => [])
+          : Promise.resolve([]),
+        window.electronAPI
+          .listNotifications()
+          .catch(() => [] as AppNotification[]),
+      ]);
 
       const collected: WelcomeTaskSuggestion[] = [];
       pendingInputRequests
@@ -2285,7 +2569,9 @@ function MainContentComponent({
         ? (rawSuggestions as ProactiveSuggestion[])
         : [];
       const proactiveById = new Map(
-        proactiveSuggestions.map((suggestion) => [suggestion.id, suggestion] as const),
+        proactiveSuggestions.map(
+          (suggestion) => [suggestion.id, suggestion] as const,
+        ),
       );
       proactiveSuggestions
         .filter((suggestion) => !suggestion.dismissed && !suggestion.actedOn)
@@ -2308,7 +2594,9 @@ function MainContentComponent({
           .map((record) => record && getRecordString(record, ["id"]))
           .filter((value): value is string => Boolean(value)),
       );
-      const openCommitmentItems = Array.isArray(openCommitments) ? openCommitments : [];
+      const openCommitmentItems = Array.isArray(openCommitments)
+        ? openCommitments
+        : [];
       openCommitmentItems
         .filter((item) => {
           const record = asRecord(item);
@@ -2317,7 +2605,10 @@ function MainContentComponent({
         })
         .slice(0, 3)
         .forEach((item, index) => {
-          const suggestion = buildMemoryCommitmentSuggestion(item, index + commitmentItems.length);
+          const suggestion = buildMemoryCommitmentSuggestion(
+            item,
+            index + commitmentItems.length,
+          );
           if (suggestion) collected.push(suggestion);
         });
 
@@ -2329,18 +2620,28 @@ function MainContentComponent({
             !notification.workspaceId ||
             notification.workspaceId === validWorkspaceId,
         )
-        .sort((a, b) => Number(a.read) - Number(b.read) || b.createdAt - a.createdAt)
+        .sort(
+          (a, b) =>
+            Number(a.read) - Number(b.read) || b.createdAt - a.createdAt,
+        )
         .slice(0, 3)
         .forEach((notification) => {
           const suggestion = buildCompanionNotificationWelcomeSuggestion(
             notification,
-            notification.suggestionId ? proactiveById.get(notification.suggestionId) : undefined,
+            notification.suggestionId
+              ? proactiveById.get(notification.suggestionId)
+              : undefined,
           );
           if (suggestion) collected.push(suggestion);
         });
 
-      const normalizedRecentMemories = Array.isArray(recentMemories) ? recentMemories : [];
-      const profileSuggestion = buildProfileWelcomeSuggestion(profile, normalizedRecentMemories);
+      const normalizedRecentMemories = Array.isArray(recentMemories)
+        ? recentMemories
+        : [];
+      const profileSuggestion = buildProfileWelcomeSuggestion(
+        profile,
+        normalizedRecentMemories,
+      );
       if (profileSuggestion) collected.push(profileSuggestion);
 
       normalizedRecentMemories.slice(0, 2).forEach((item, index) => {
@@ -2364,7 +2665,13 @@ function MainContentComponent({
       cancelled = true;
       window.clearTimeout(timeout);
     };
-  }, [homeNextActionsEnabled, pendingInputRequests, task, workspace?.id, workspace?.isTemp]);
+  }, [
+    homeNextActionsEnabled,
+    pendingInputRequests,
+    task,
+    workspace?.id,
+    workspace?.isTemp,
+  ]);
 
   // Keyed by the written paths, not the event list, so streaming events do not rebuild
   // (and remount) every rendered markdown component.
@@ -2388,7 +2695,13 @@ function MainContentComponent({
       onOpenWebLinkInSidebar,
       resolveInlineCodeFilePath,
     }),
-    [workspace?.path, task?.id, openFileInPanel, onOpenWebLinkInSidebar, resolveInlineCodeFilePath],
+    [
+      workspace?.path,
+      task?.id,
+      openFileInPanel,
+      onOpenWebLinkInSidebar,
+      resolveInlineCodeFilePath,
+    ],
   );
   const markdownComponents = useMemo(
     () => buildMarkdownComponents(markdownOptions),
@@ -2414,7 +2727,12 @@ function MainContentComponent({
       // Keep timeline titles inline; replace emoji with Lucide icons.
       p: ({ children }: Any) => <>{replaceEmojisInChildren(children, 14)}</>,
     }),
-    [markdownComponents, workspace?.path, openFileInPanel, onOpenWebLinkInSidebar],
+    [
+      markdownComponents,
+      workspace?.path,
+      openFileInPanel,
+      onOpenWebLinkInSidebar,
+    ],
   );
   // Canvas sessions state - track active canvas sessions for current task
   const [canvasSessions, setCanvasSessions] = useState<CanvasSession[]>([]);
@@ -2429,7 +2747,9 @@ function MainContentComponent({
     isReplayMode,
     isConversationOnlySurface: isChatTask || isBotConversation,
   });
-  const [commandOutputStyle, setCommandOutputStyle] = useState(readCommandOutputStyle);
+  const [commandOutputStyle, setCommandOutputStyle] = useState(
+    readCommandOutputStyle,
+  );
   // Code previews expanded by default (true = open, false = collapsed)
   const [codePreviewsExpanded, setCodePreviewsExpanded] = useState(() => {
     const saved = localStorage.getItem(CODE_PREVIEWS_EXPANDED_KEY);
@@ -2437,7 +2757,9 @@ function MainContentComponent({
   });
   // Voice state - track if voice is enabled
   const [voiceEnabled, setVoiceEnabled] = useState(false);
-  const [voiceResponseMode, setVoiceResponseMode] = useState<"auto" | "manual" | "smart">("manual");
+  const [voiceResponseMode, setVoiceResponseMode] = useState<
+    "auto" | "manual" | "smart"
+  >("manual");
   const lastSpokenMessageRef = useRef<string | null>(null);
   const skillsMenuRef = useRef<HTMLDivElement>(null);
   const workspaceDropdownRef = useRef<HTMLDivElement>(null);
@@ -2453,9 +2775,10 @@ function MainContentComponent({
   const modeDropdownRef = useRef<HTMLDivElement>(null);
   const [showDomainDropdown, setShowDomainDropdown] = useState(false);
   const domainDropdownRef = useRef<HTMLDivElement>(null);
-  const [guardrailDefaultMaxAutoContinuations, setGuardrailDefaultMaxAutoContinuations] = useState<
-    number | null
-  >(null);
+  const [
+    guardrailDefaultMaxAutoContinuations,
+    setGuardrailDefaultMaxAutoContinuations,
+  ] = useState<number | null>(null);
   // Filter events based on verbose mode
   const filteredEvents = useMemo(() => {
     // Bot conversations must take the hydrated Bot-specific filtering path;
@@ -2467,89 +2790,109 @@ function MainContentComponent({
     ) {
       return effectiveSharedTaskEventUi.filteredEvents;
     }
-    return measureRendererPerf("MainContent.filteredEvents", rendererPerfLoggingEnabled, () => {
-      const transcriptEvents =
-        task?.agentConfig?.botConversation === true
-          ? filterBotConversationTranscriptEvents(events)
-          : events;
-      const baseEvents = verboseSteps
-        ? filterVerboseTimelineNoise(transcriptEvents)
-        : filterAdjacentDuplicateTimelineFailures(
-            filterResolvedApprovalNarration(transcriptEvents).filter((event) =>
-              shouldShowTaskEventInSummaryMode(event, task?.status),
-            ),
-          );
-      // Command output is rendered separately via CommandOutput component
-      const visibleEvents = baseEvents.filter(
-        (event) => event.type !== "command_output" && event.type !== "timeline_command_output",
-      );
-      const terminalErrorDedupWindowMs = 10_000;
-      const lastErrorByFingerprint = new Map<string, number>();
-      const escalationDedupWindowMs = 60_000;
-      const lastEscalationByReason = new Map<string, number>();
-      const dedupedEvents = visibleEvents.filter((event) => {
-        const effectiveType = getEffectiveTaskEventType(event);
+    return measureRendererPerf(
+      "MainContent.filteredEvents",
+      rendererPerfLoggingEnabled,
+      () => {
+        const transcriptEvents =
+          task?.agentConfig?.botConversation === true
+            ? filterBotConversationTranscriptEvents(events)
+            : events;
+        const baseEvents = verboseSteps
+          ? filterVerboseTimelineNoise(transcriptEvents)
+          : filterAdjacentDuplicateTimelineFailures(
+              filterResolvedApprovalNarration(transcriptEvents).filter(
+                (event) =>
+                  shouldShowTaskEventInSummaryMode(event, task?.status),
+              ),
+            );
+        // Command output is rendered separately via CommandOutput component
+        const visibleEvents = baseEvents.filter(
+          (event) =>
+            event.type !== "command_output" &&
+            event.type !== "timeline_command_output",
+        );
+        const terminalErrorDedupWindowMs = 10_000;
+        const lastErrorByFingerprint = new Map<string, number>();
+        const escalationDedupWindowMs = 60_000;
+        const lastEscalationByReason = new Map<string, number>();
+        const dedupedEvents = visibleEvents.filter((event) => {
+          const effectiveType = getEffectiveTaskEventType(event);
 
-        if (effectiveType === "step_contract_escalated") {
+          if (effectiveType === "step_contract_escalated") {
+            const payload =
+              event.payload && typeof event.payload === "object"
+                ? (event.payload as Record<string, unknown>)
+                : {};
+            const reason =
+              typeof payload.reason === "string"
+                ? payload.reason.trim()
+                : "__unknown__";
+            const previousTimestamp = lastEscalationByReason.get(reason);
+            if (
+              typeof previousTimestamp === "number" &&
+              event.timestamp - previousTimestamp <= escalationDedupWindowMs
+            ) {
+              return false;
+            }
+            lastEscalationByReason.set(reason, event.timestamp);
+            return true;
+          }
+
+          if (effectiveType !== "error") return true;
           const payload =
             event.payload && typeof event.payload === "object"
               ? (event.payload as Record<string, unknown>)
               : {};
-          const reason = typeof payload.reason === "string" ? payload.reason.trim() : "__unknown__";
-          const previousTimestamp = lastEscalationByReason.get(reason);
+          const fingerprint = (
+            typeof payload.terminal_failure_fingerprint === "string"
+              ? payload.terminal_failure_fingerprint
+              : typeof payload.terminalFailureFingerprint === "string"
+                ? payload.terminalFailureFingerprint
+                : typeof payload.errorFingerprint === "string"
+                  ? payload.errorFingerprint
+                  : typeof payload.message === "string"
+                    ? payload.message
+                    : typeof payload.error === "string"
+                      ? payload.error
+                      : ""
+          ).trim();
+          if (!fingerprint) return true;
+          const previousTimestamp = lastErrorByFingerprint.get(fingerprint);
           if (
             typeof previousTimestamp === "number" &&
-            event.timestamp - previousTimestamp <= escalationDedupWindowMs
+            event.timestamp - previousTimestamp <= terminalErrorDedupWindowMs
           ) {
             return false;
           }
-          lastEscalationByReason.set(reason, event.timestamp);
+          lastErrorByFingerprint.set(fingerprint, event.timestamp);
           return true;
-        }
-
-        if (effectiveType !== "error") return true;
-        const payload =
-          event.payload && typeof event.payload === "object"
-            ? (event.payload as Record<string, unknown>)
-            : {};
-        const fingerprint = (
-          typeof payload.terminal_failure_fingerprint === "string"
-            ? payload.terminal_failure_fingerprint
-            : typeof payload.terminalFailureFingerprint === "string"
-              ? payload.terminalFailureFingerprint
-              : typeof payload.errorFingerprint === "string"
-                ? payload.errorFingerprint
-                : typeof payload.message === "string"
-                  ? payload.message
-                  : typeof payload.error === "string"
-                    ? payload.error
-                    : ""
-        ).trim();
-        if (!fingerprint) return true;
-        const previousTimestamp = lastErrorByFingerprint.get(fingerprint);
-        if (
-          typeof previousTimestamp === "number" &&
-          event.timestamp - previousTimestamp <= terminalErrorDedupWindowMs
-        ) {
-          return false;
-        }
-        lastErrorByFingerprint.set(fingerprint, event.timestamp);
-        return true;
-      });
-      return dedupedEvents.filter((event) => {
-        if (verboseSteps && shouldRevealInternalAssistantMessageInVerbose(event)) {
-          return true;
-        }
-        return !isVerificationNoiseEvent(event);
-      });
-    });
-  }, [events, effectiveSharedTaskEventUi, verboseSteps, task?.status, rendererPerfLoggingEnabled]);
+        });
+        return dedupedEvents.filter((event) => {
+          if (
+            verboseSteps &&
+            shouldRevealInternalAssistantMessageInVerbose(event)
+          ) {
+            return true;
+          }
+          return !isVerificationNoiseEvent(event);
+        });
+      },
+    );
+  }, [
+    events,
+    effectiveSharedTaskEventUi,
+    verboseSteps,
+    task?.status,
+    rendererPerfLoggingEnabled,
+  ]);
 
   // Build projection from raw events so tool_call/tool_result data embedded
   // in timeline_step_updated (which is filtered for display) still populates
   // lane titles with URLs/results.
   const parallelGroupProjection = useMemo(() => {
-    if (effectiveSharedTaskEventUi) return effectiveSharedTaskEventUi.parallelGroupProjection;
+    if (effectiveSharedTaskEventUi)
+      return effectiveSharedTaskEventUi.parallelGroupProjection;
     return measureRendererPerf(
       "MainContent.parallelGroupProjection",
       rendererPerfLoggingEnabled,
@@ -2558,30 +2901,36 @@ function MainContentComponent({
   }, [events, effectiveSharedTaskEventUi, rendererPerfLoggingEnabled]);
   // Compact mode lists each call in a tool batch as its own step ("Read Sidebar.tsx",
   // "Searched for X") instead of folding the batch into one parallel-group row.
-  const { parallelGroupsByAnchorEventId, suppressedParallelEventIds } = useMemo(() => {
-    const groups = parallelGroupProjection.groupsByAnchorEventId;
-    const suppressed = parallelGroupProjection.suppressedEventIds;
-    if (verboseSteps) {
-      return { parallelGroupsByAnchorEventId: groups, suppressedParallelEventIds: suppressed };
-    }
-    const compactGroups = new Map(
-      [...groups].filter(([, group]) => !isToolsParallelGroupId(group.groupId)),
-    );
-    const compactSuppressed = new Set(suppressed);
-    for (const event of events) {
-      if (
-        compactSuppressed.has(event.id) &&
-        getEffectiveTaskEventType(event) === "tool_call" &&
-        isToolsParallelGroupId(getEventGroupId(event))
-      ) {
-        compactSuppressed.delete(event.id);
+  const { parallelGroupsByAnchorEventId, suppressedParallelEventIds } =
+    useMemo(() => {
+      const groups = parallelGroupProjection.groupsByAnchorEventId;
+      const suppressed = parallelGroupProjection.suppressedEventIds;
+      if (verboseSteps) {
+        return {
+          parallelGroupsByAnchorEventId: groups,
+          suppressedParallelEventIds: suppressed,
+        };
       }
-    }
-    return {
-      parallelGroupsByAnchorEventId: compactGroups,
-      suppressedParallelEventIds: compactSuppressed,
-    };
-  }, [events, parallelGroupProjection, verboseSteps]);
+      const compactGroups = new Map(
+        [...groups].filter(
+          ([, group]) => !isToolsParallelGroupId(group.groupId),
+        ),
+      );
+      const compactSuppressed = new Set(suppressed);
+      for (const event of events) {
+        if (
+          compactSuppressed.has(event.id) &&
+          getEffectiveTaskEventType(event) === "tool_call" &&
+          isToolsParallelGroupId(getEventGroupId(event))
+        ) {
+          compactSuppressed.delete(event.id);
+        }
+      }
+      return {
+        parallelGroupsByAnchorEventId: compactGroups,
+        suppressedParallelEventIds: compactSuppressed,
+      };
+    }, [events, parallelGroupProjection, verboseSteps]);
 
   // Pair individual tool_call / tool_result events (outside parallel groups) so that
   // the tool_result row is suppressed and the tool_call row reflects the completed state.
@@ -2630,7 +2979,12 @@ function MainContentComponent({
       }
     }
     return { completions, claimedResultIds };
-  }, [filteredEvents, effectiveSharedTaskEventUi, suppressedParallelEventIds, verboseSteps]);
+  }, [
+    filteredEvents,
+    effectiveSharedTaskEventUi,
+    suppressedParallelEventIds,
+    verboseSteps,
+  ]);
 
   const latestUserMessageTimestamp = useMemo(() => {
     for (let i = events.length - 1; i >= 0; i--) {
@@ -2644,12 +2998,16 @@ function MainContentComponent({
   const hasActiveChildren = useMemo(
     () =>
       childTasks.some(
-        (childTask) => childTask.status === "executing" || childTask.status === "planning",
+        (childTask) =>
+          childTask.status === "executing" || childTask.status === "planning",
       ),
     [childTasks],
   );
 
-  const workingSubAgents = useMemo(() => countWorkingSubAgents(childTasks), [childTasks]);
+  const workingSubAgents = useMemo(
+    () => countWorkingSubAgents(childTasks),
+    [childTasks],
+  );
 
   const isTaskWorking = useMemo(
     () => isTaskActivelyWorking(task, events, hasActiveChildren),
@@ -2660,7 +3018,9 @@ function MainContentComponent({
   const composerHold = useMemo(() => {
     if (!followUpHold) return null;
     const value = inputValue.trim();
-    const shortcut = value.startsWith("/") ? parseLeadingMessageAppShortcut(value).shortcut : null;
+    const shortcut = value.startsWith("/")
+      ? parseLeadingMessageAppShortcut(value).shortcut
+      : null;
     if (shortcut && shortcut.action !== "insert") return null;
     if (
       value.startsWith("/") &&
@@ -2668,7 +3028,10 @@ function MainContentComponent({
         parseOnboardingSlashCommand(value).matched)
     )
       return null;
-    if (onAskInbox && extractInboxAskQuery(inputValue, integrationMentionSpans) !== null)
+    if (
+      onAskInbox &&
+      extractInboxAskQuery(inputValue, integrationMentionSpans) !== null
+    )
       return null;
     return followUpHold;
   }, [followUpHold, inputValue, integrationMentionSpans, onAskInbox]);
@@ -2682,9 +3045,13 @@ function MainContentComponent({
     !remoteSession &&
     !isBrowserHost &&
     !isBotConversation;
-  const isMacPlatform = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
+  const isMacPlatform =
+    typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
 
-  const composerPredictionRevision = useMemo(() => predictionRevision(rawEvents), [rawEvents]);
+  const composerPredictionRevision = useMemo(
+    () => predictionRevision(rawEvents),
+    [rawEvents],
+  );
   const composerPrediction = useComposerPrediction(
     task?.id,
     composerPredictionRevision,
@@ -2757,7 +3124,10 @@ function MainContentComponent({
     for (let i = events.length - 1; i >= 0; i--) {
       const e = events[i];
       if (e.taskId !== task.id) continue;
-      if (e.type === "timeline_step_started" || e.type === "timeline_step_updated") {
+      if (
+        e.type === "timeline_step_started" ||
+        e.type === "timeline_step_updated"
+      ) {
         const step = (e.payload?.step || {}) as Record<string, unknown>;
         const id =
           typeof e.stepId === "string" && e.stepId.length > 0
@@ -2801,14 +3171,20 @@ function MainContentComponent({
       if (getEffectiveTaskEventType(event) !== "user_feedback") continue;
       const messageId = event.payload?.messageId;
       const decision = event.payload?.decision;
-      if (typeof messageId === "string" && (decision === "accepted" || decision === "rejected")) {
+      if (
+        typeof messageId === "string" &&
+        (decision === "accepted" || decision === "rejected")
+      ) {
         shown.set(messageId, decision);
       }
     }
-    for (const [messageId, decision] of messageFeedbackMap) shown.set(messageId, decision);
+    for (const [messageId, decision] of messageFeedbackMap)
+      shown.set(messageId, decision);
     return shown;
   }, [rawEvents, messageFeedbackMap]);
-  const [rejectMenuOpenFor, setRejectMenuOpenFor] = useState<string | null>(null);
+  const [rejectMenuOpenFor, setRejectMenuOpenFor] = useState<string | null>(
+    null,
+  );
   const rejectMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Close reject menu on outside click only (not when clicking a menu item)
@@ -2819,11 +3195,16 @@ function MainContentComponent({
       setRejectMenuOpenFor(null);
     };
     document.addEventListener("click", close, { capture: true });
-    return () => document.removeEventListener("click", close, { capture: true });
+    return () =>
+      document.removeEventListener("click", close, { capture: true });
   }, [rejectMenuOpenFor]);
 
   const handleMessageFeedback = useCallback(
-    async (payload: { messageId: string; decision: "accepted" | "rejected"; reason?: string }) => {
+    async (payload: {
+      messageId: string;
+      decision: "accepted" | "rejected";
+      reason?: string;
+    }) => {
       setRejectMenuOpenFor(null);
       try {
         await window.electronAPI.submitMessageFeedback({
@@ -2832,7 +3213,9 @@ function MainContentComponent({
           decision: payload.decision,
           reason: payload.reason,
         });
-        setMessageFeedbackMap((prev) => new Map(prev).set(payload.messageId, payload.decision));
+        setMessageFeedbackMap((prev) =>
+          new Map(prev).set(payload.messageId, payload.decision),
+        );
       } catch (err) {
         console.error("[Feedback] Failed to submit message feedback:", err);
         setHeaderActionError("Could not save your feedback. Please try again.");
@@ -2854,11 +3237,18 @@ function MainContentComponent({
       const stepId = currentStep.id;
       setStepFeedbackSending(true);
       try {
-        await window.electronAPI.sendStepFeedback(task.id, stepId, action, message);
+        await window.electronAPI.sendStepFeedback(
+          task.id,
+          stepId,
+          action,
+          message,
+        );
         setStepFeedbackOpen(false);
         setStepFeedbackText("");
       } catch {
-        setHeaderActionError("Could not send feedback for this step. The task may have moved on.");
+        setHeaderActionError(
+          "Could not send feedback for this step. The task may have moved on.",
+        );
       } finally {
         setStepFeedbackSending(false);
       }
@@ -2867,14 +3257,21 @@ function MainContentComponent({
   );
 
   const isTaskFinished =
-    task?.status === "completed" || task?.status === "failed" || task?.status === "cancelled";
+    task?.status === "completed" ||
+    task?.status === "failed" ||
+    task?.status === "cancelled";
   // Sub agents live in the right panel, so offer a jump there while it is closed.
   const showSubAgentsStripButton = Boolean(
     onViewSubAgents && !rightPanelOpen && childTasks.length > 0,
   );
   const sessionHeaderStatus = useMemo(
     () =>
-      getSessionHeaderStatus({ task, childTasks, queueLabel: attentionLabel, isBotConversation }),
+      getSessionHeaderStatus({
+        task,
+        childTasks,
+        queueLabel: attentionLabel,
+        isBotConversation,
+      }),
     [attentionLabel, childTasks, isBotConversation, task],
   );
   const defaultTranscriptMode = onReturnToLatestMessages
@@ -2890,7 +3287,10 @@ function MainContentComponent({
     ? "inspect"
     : (transcriptModeOverride ?? defaultTranscriptMode);
   useEffect(() => {
-    if (defaultTranscriptMode === "inspect" && transcriptModeOverride !== null) {
+    if (
+      defaultTranscriptMode === "inspect" &&
+      transcriptModeOverride !== null
+    ) {
       setTranscriptModeOverride(null);
     }
   }, [defaultTranscriptMode, transcriptModeOverride]);
@@ -2925,9 +3325,13 @@ function MainContentComponent({
       : null;
   const workDuration = persistedWorkDuration ?? liveWorkDuration;
   const workDurationLabel = initialTurnTiming.isWorking
-    ? t("flow.status.workingFor", "Working for {duration}", { duration: liveWorkDuration })
+    ? t("flow.status.workingFor", "Working for {duration}", {
+        duration: liveWorkDuration,
+      })
     : initialTurnTiming.isFinished
-      ? t("flow.status.workedFor", "Worked for {duration}", { duration: workDuration })
+      ? t("flow.status.workedFor", "Worked for {duration}", {
+          duration: workDuration,
+        })
       : t("flow.status.activity", "Activity");
 
   const continuationStatusChip = useMemo(() => {
@@ -2944,7 +3348,10 @@ function MainContentComponent({
       const event = events[i];
       if (event.taskId !== task.id) continue;
       const type = getEffectiveTaskEventType(event);
-      if (type === "continuation_decision" || type === "auto_continuation_started") {
+      if (
+        type === "continuation_decision" ||
+        type === "auto_continuation_started"
+      ) {
         latestDecisionEvent = event;
         break;
       }
@@ -2959,7 +3366,8 @@ function MainContentComponent({
     }
 
     const payload =
-      latestDecisionEvent?.payload && typeof latestDecisionEvent.payload === "object"
+      latestDecisionEvent?.payload &&
+      typeof latestDecisionEvent.payload === "object"
         ? (latestDecisionEvent.payload as Record<string, unknown>)
         : {};
     const deepWorkMode = task.agentConfig?.deepWorkMode === true;
@@ -2973,7 +3381,8 @@ function MainContentComponent({
         ? Math.max(0, Math.floor(configuredMaxContinuations))
         : typeof eventMaxAutoContinuations === "number"
           ? eventMaxAutoContinuations
-          : !deepWorkMode && typeof guardrailDefaultMaxAutoContinuations === "number"
+          : !deepWorkMode &&
+              typeof guardrailDefaultMaxAutoContinuations === "number"
             ? Math.max(0, Math.floor(guardrailDefaultMaxAutoContinuations))
             : deepWorkMode
               ? 7
@@ -2985,7 +3394,8 @@ function MainContentComponent({
         : typeof task.lastProgressScore === "number"
           ? task.lastProgressScore
           : null;
-    const loopRiskRaw = typeof payload.loopRiskIndex === "number" ? payload.loopRiskIndex : null;
+    const loopRiskRaw =
+      typeof payload.loopRiskIndex === "number" ? payload.loopRiskIndex : null;
 
     return {
       window: `Window ${continuationWindow}/${maxWindow}`,
@@ -2994,7 +3404,9 @@ function MainContentComponent({
           ? `Progress ${formatSignedScore(progressScoreRaw)}`
           : undefined,
       loopRisk:
-        typeof loopRiskRaw === "number" ? `Loop risk ${describeLoopRisk(loopRiskRaw)}` : undefined,
+        typeof loopRiskRaw === "number"
+          ? `Loop risk ${describeLoopRisk(loopRiskRaw)}`
+          : undefined,
     };
   }, [events, guardrailDefaultMaxAutoContinuations, isTaskWorking, task]);
 
@@ -3003,9 +3415,12 @@ function MainContentComponent({
   const latestCanvasSessionId = useMemo(() => {
     if (canvasSessions.length === 0) return null;
     const eligibleSessions = latestUserMessageTimestamp
-      ? canvasSessions.filter((session) => session.createdAt >= latestUserMessageTimestamp)
+      ? canvasSessions.filter(
+          (session) => session.createdAt >= latestUserMessageTimestamp,
+        )
       : canvasSessions;
-    const pool = eligibleSessions.length > 0 ? eligibleSessions : canvasSessions;
+    const pool =
+      eligibleSessions.length > 0 ? eligibleSessions : canvasSessions;
     return pool.reduce((latest, session) => {
       return session.createdAt > latest.createdAt ? session : latest;
     }, pool[0]).id;
@@ -3042,101 +3457,111 @@ function MainContentComponent({
   ]);
 
   const timelineItems = useMemo(() => {
-    return measureRendererPerf("MainContent.timelineItems", rendererPerfLoggingEnabled, () => {
-      let eventItems: BaseTimelineItem[] = baseTimelineItems;
+    return measureRendererPerf(
+      "MainContent.timelineItems",
+      rendererPerfLoggingEnabled,
+      () => {
+        let eventItems: BaseTimelineItem[] = baseTimelineItems;
 
-      const freezeBefore = latestUserMessageTimestamp;
-      const canvasItems: CanvasTimelineItem[] = canvasSessions
-        .map((session) => ({
-          kind: "canvas" as const,
-          session,
-          timestamp: session.createdAt,
-          forceSnapshot: Boolean(
-            (freezeBefore && session.createdAt < freezeBefore) ||
-            (latestCanvasSessionId && session.id !== latestCanvasSessionId),
-          ),
-        }))
-        .sort((a, b) => a.timestamp - b.timestamp);
+        const freezeBefore = latestUserMessageTimestamp;
+        const canvasItems: CanvasTimelineItem[] = canvasSessions
+          .map((session) => ({
+            kind: "canvas" as const,
+            session,
+            timestamp: session.createdAt,
+            forceSnapshot: Boolean(
+              (freezeBefore && session.createdAt < freezeBefore) ||
+              (latestCanvasSessionId && session.id !== latestCanvasSessionId),
+            ),
+          }))
+          .sort((a, b) => a.timestamp - b.timestamp);
 
-      // Build a sorted list of special items (canvas + dispatched agents) to merge in
-      const specialItems: TaskTimelineItem[] = [...canvasItems];
+        // Build a sorted list of special items (canvas + dispatched agents) to merge in
+        const specialItems: TaskTimelineItem[] = [...canvasItems];
 
-      // Insert child task panels at the chronological position of the first child task.
-      // Collaborative runs use the shared team-run surface for every child task.
-      // Show for both collaborative and non-collaborative runs so main area shows sub-agent steps.
-      if (childTasks.length > 0) {
-        const childEventsByTaskId = new Map<string, TaskEvent[]>();
-        for (const event of childEvents) {
-          const existing = childEventsByTaskId.get(event.taskId) || [];
-          existing.push(event);
-          childEventsByTaskId.set(event.taskId, existing);
-        }
-        if (collaborativeRun) {
-          const firstChildTimestamp = Math.min(...childTasks.map((t) => t.createdAt));
-          specialItems.push({ kind: "dispatched-agents" as const, timestamp: firstChildTimestamp });
-        } else {
-          const cliChildTasks = childTasks.filter((t) =>
-            isCliAgentChildTask(t, childEventsByTaskId.get(t.id) || []),
-          );
-          const nonCliChildTasks = childTasks.filter(
-            (t) => !isCliAgentChildTask(t, childEventsByTaskId.get(t.id) || []),
-          );
-
-          // Each CLI agent gets its own frame in the timeline
-          for (const ct of cliChildTasks) {
-            specialItems.push({
-              kind: "cli-agent-frame" as const,
-              timestamp: ct.createdAt,
-              childTask: ct,
-              childTaskEvents: childEventsByTaskId.get(ct.id) || [],
-            });
+        // Insert child task panels at the chronological position of the first child task.
+        // Collaborative runs use the shared team-run surface for every child task.
+        // Show for both collaborative and non-collaborative runs so main area shows sub-agent steps.
+        if (childTasks.length > 0) {
+          const childEventsByTaskId = new Map<string, TaskEvent[]>();
+          for (const event of childEvents) {
+            const existing = childEventsByTaskId.get(event.taskId) || [];
+            existing.push(event);
+            childEventsByTaskId.set(event.taskId, existing);
           }
+          if (collaborativeRun) {
+            const firstChildTimestamp = Math.min(
+              ...childTasks.map((t) => t.createdAt),
+            );
+            specialItems.push({
+              kind: "dispatched-agents" as const,
+              timestamp: firstChildTimestamp,
+            });
+          } else {
+            const cliChildTasks = childTasks.filter((t) =>
+              isCliAgentChildTask(t, childEventsByTaskId.get(t.id) || []),
+            );
+            const nonCliChildTasks = childTasks.filter(
+              (t) =>
+                !isCliAgentChildTask(t, childEventsByTaskId.get(t.id) || []),
+            );
 
-          if (nonCliChildTasks.length > 0) {
-            // Other sub-agents read as lifecycle rows at the moments they started and
-            // ended ("Anansi and 2 more started working" … "Anansi finished"), so the
-            // parent's own narration interleaves between them. Those rows replace the
-            // parent's per-agent "Created an agent" / "Agent finished" events.
-            for (const row of buildAgentLifecycleRows(nonCliChildTasks)) {
+            // Each CLI agent gets its own frame in the timeline
+            for (const ct of cliChildTasks) {
               specialItems.push({
-                kind: "agent-lifecycle" as const,
-                timestamp: row.timestamp,
-                row,
+                kind: "cli-agent-frame" as const,
+                timestamp: ct.createdAt,
+                childTask: ct,
+                childTaskEvents: childEventsByTaskId.get(ct.id) || [],
               });
             }
-            eventItems = withoutCoveredAgentLifecycleEvents(
-              eventItems,
-              new Set(nonCliChildTasks.map((t) => t.id)),
-            );
+
+            if (nonCliChildTasks.length > 0) {
+              // Other sub-agents read as lifecycle rows at the moments they started and
+              // ended ("Anansi and 2 more started working" … "Anansi finished"), so the
+              // parent's own narration interleaves between them. Those rows replace the
+              // parent's per-agent "Created an agent" / "Agent finished" events.
+              for (const row of buildAgentLifecycleRows(nonCliChildTasks)) {
+                specialItems.push({
+                  kind: "agent-lifecycle" as const,
+                  timestamp: row.timestamp,
+                  row,
+                });
+              }
+              eventItems = withoutCoveredAgentLifecycleEvents(
+                eventItems,
+                new Set(nonCliChildTasks.map((t) => t.id)),
+              );
+            }
           }
         }
-      }
 
-      specialItems.sort((a, b) => a.timestamp - b.timestamp);
+        specialItems.sort((a, b) => a.timestamp - b.timestamp);
 
-      if (specialItems.length === 0) return eventItems;
+        if (specialItems.length === 0) return eventItems;
 
-      const merged: TaskTimelineItem[] = [];
-      let specialIndex = 0;
+        const merged: TaskTimelineItem[] = [];
+        let specialIndex = 0;
 
-      for (const eventItem of eventItems) {
-        while (
-          specialIndex < specialItems.length &&
-          specialItems[specialIndex].timestamp <= eventItem.timestamp
-        ) {
+        for (const eventItem of eventItems) {
+          while (
+            specialIndex < specialItems.length &&
+            specialItems[specialIndex].timestamp <= eventItem.timestamp
+          ) {
+            merged.push(specialItems[specialIndex]);
+            specialIndex += 1;
+          }
+          merged.push(eventItem);
+        }
+
+        while (specialIndex < specialItems.length) {
           merged.push(specialItems[specialIndex]);
           specialIndex += 1;
         }
-        merged.push(eventItem);
-      }
 
-      while (specialIndex < specialItems.length) {
-        merged.push(specialItems[specialIndex]);
-        specialIndex += 1;
-      }
-
-      return merged;
-    });
+        return merged;
+      },
+    );
   }, [
     baseTimelineItems,
     canvasSessions,
@@ -3188,18 +3613,26 @@ function MainContentComponent({
 
         for (const event of commandOutputEvents) {
           const payload =
-            event.payload && typeof event.payload === "object" && !Array.isArray(event.payload)
+            event.payload &&
+            typeof event.payload === "object" &&
+            !Array.isArray(event.payload)
               ? (event.payload as Record<string, unknown>)
               : {};
-          const payloadType = typeof payload.type === "string" ? payload.type : "";
-          const payloadCommand = typeof payload.command === "string" ? payload.command : "";
-          const payloadOutput = typeof payload.output === "string" ? payload.output : "";
-          const payloadCwd = typeof payload.cwd === "string" ? payload.cwd : undefined;
+          const payloadType =
+            typeof payload.type === "string" ? payload.type : "";
+          const payloadCommand =
+            typeof payload.command === "string" ? payload.command : "";
+          const payloadOutput =
+            typeof payload.output === "string" ? payload.output : "";
+          const payloadCwd =
+            typeof payload.cwd === "string" ? payload.cwd : undefined;
 
           if (payloadType === "start") {
             finalizeCurrentSession();
             currentSession = {
-              id: event.id || `command-${event.timestamp}-${syntheticIdCounter++}`,
+              id:
+                event.id ||
+                `command-${event.timestamp}-${syntheticIdCounter++}`,
               command: payloadCommand,
               output: payloadOutput,
               isRunning: true,
@@ -3212,7 +3645,9 @@ function MainContentComponent({
 
           if (!currentSession) {
             currentSession = {
-              id: event.id || `command-${event.timestamp}-${syntheticIdCounter++}`,
+              id:
+                event.id ||
+                `command-${event.timestamp}-${syntheticIdCounter++}`,
               command: payloadCommand,
               output: "",
               isRunning: payloadType !== "end",
@@ -3231,7 +3666,10 @@ function MainContentComponent({
             payloadType === "stdin" ||
             payloadType === "error"
           ) {
-            currentSession.output = appendCommandOutputTail(currentSession.output, payloadOutput);
+            currentSession.output = appendCommandOutputTail(
+              currentSession.output,
+              payloadOutput,
+            );
             continue;
           }
 
@@ -3255,7 +3693,8 @@ function MainContentComponent({
   const visibleCommandOutputSessions = useMemo(
     () =>
       commandOutputSessions.filter(
-        (session) => session.isRunning || !dismissedCommandOutputs.has(session.id),
+        (session) =>
+          session.isRunning || !dismissedCommandOutputs.has(session.id),
       ),
     [commandOutputSessions, dismissedCommandOutputs],
   );
@@ -3333,9 +3772,15 @@ function MainContentComponent({
         setCommandOutputStyle(next);
       }
     };
-    window.addEventListener(COMMAND_OUTPUT_STYLE_CHANGED_EVENT, handleStyleChange);
+    window.addEventListener(
+      COMMAND_OUTPUT_STYLE_CHANGED_EVENT,
+      handleStyleChange,
+    );
     return () => {
-      window.removeEventListener(COMMAND_OUTPUT_STYLE_CHANGED_EVENT, handleStyleChange);
+      window.removeEventListener(
+        COMMAND_OUTPUT_STYLE_CHANGED_EVENT,
+        handleStyleChange,
+      );
     };
   }, []);
 
@@ -3345,7 +3790,9 @@ function MainContentComponent({
       .getGuardrailSettings()
       .then((settings) => {
         if (disposed) return;
-        setGuardrailDefaultMaxAutoContinuations(settings.defaultMaxAutoContinuations);
+        setGuardrailDefaultMaxAutoContinuations(
+          settings.defaultMaxAutoContinuations,
+        );
       })
       .catch(() => {
         // Keep built-in fallback when settings are unavailable.
@@ -3394,16 +3841,23 @@ function MainContentComponent({
     // Check if should speak based on mode
     const hasDirective = /\[\[speak\]\]/i.test(messageText);
 
-    if (voiceResponseMode === "auto" || (voiceResponseMode === "smart" && hasDirective)) {
+    if (
+      voiceResponseMode === "auto" ||
+      (voiceResponseMode === "smart" && hasDirective)
+    ) {
       // Extract text to speak
       let textToSpeak = messageText;
 
       // If smart mode, only speak content within [[speak]] tags
       if (voiceResponseMode === "smart" && hasDirective) {
-        const matches = messageText.match(/\[\[speak\]\]([\s\S]*?)\[\[\/speak\]\]/gi);
+        const matches = messageText.match(
+          /\[\[speak\]\]([\s\S]*?)\[\[\/speak\]\]/gi,
+        );
         if (matches) {
           textToSpeak = matches
-            .map((m: string) => m.replace(/\[\[speak\]\]/gi, "").replace(/\[\[\/speak\]\]/gi, ""))
+            .map((m: string) =>
+              m.replace(/\[\[speak\]\]/gi, "").replace(/\[\[\/speak\]\]/gi, ""),
+            )
             .join(" ")
             .trim();
         }
@@ -3431,7 +3885,9 @@ function MainContentComponent({
 
   const loadMessageShortcuts = useCallback(async () => {
     const [skills, packs] = await Promise.all([
-      window.electronAPI.listTaskSkills(remoteSession ? undefined : workspace?.id),
+      window.electronAPI.listTaskSkills(
+        remoteSession ? undefined : workspace?.id,
+      ),
       window.electronAPI.listPluginPacks().catch(() => []),
     ]);
     const enabledSkills = skills.filter((s) => s.enabled !== false);
@@ -3440,13 +3896,16 @@ function MainContentComponent({
       ? packs.flatMap((pack) => {
           if (!pack?.enabled || !Array.isArray(pack.slashCommands)) return [];
           const packEnabledSkills = new Set(
-            (pack.skills || []).filter((skill) => skill.enabled !== false).map((skill) => skill.id),
+            (pack.skills || [])
+              .filter((skill) => skill.enabled !== false)
+              .map((skill) => skill.id),
           );
           return pack.slashCommands
             .filter(
               (command) =>
                 enabledSkillIds.has(command.skillId) &&
-                (packEnabledSkills.size === 0 || packEnabledSkills.has(command.skillId)),
+                (packEnabledSkills.size === 0 ||
+                  packEnabledSkills.has(command.skillId)),
             )
             .map((command) => ({
               name: command.name,
@@ -3491,11 +3950,15 @@ function MainContentComponent({
   }, []);
 
   const loadIntegrationMentionOptions = useCallback(async () => {
-    const options = await window.electronAPI.listIntegrationMentionOptions().catch(() => []);
+    const options = await window.electronAPI
+      .listIntegrationMentionOptions()
+      .catch(() => []);
     const nextOptions = Array.isArray(options) ? options : [];
     startTransition(() => {
       setIntegrationMentionOptions((current) =>
-        areIntegrationMentionOptionsEqual(current, nextOptions) ? current : nextOptions,
+        areIntegrationMentionOptionsEqual(current, nextOptions)
+          ? current
+          : nextOptions,
       );
     });
   }, []);
@@ -3552,10 +4015,13 @@ function MainContentComponent({
     recordDraftMutation(onDraftPatch?.({ mentions: next }));
   }, [inputValue, integrationMentionSpans, onDraftPatch]);
 
-  const selectedIntegrationMentions = useMemo<IntegrationMentionSelection[]>(() => {
+  const selectedIntegrationMentions = useMemo<
+    IntegrationMentionSelection[]
+  >(() => {
     const byId = new Map<string, IntegrationMentionSelection>();
     for (const span of integrationMentionSpans) {
-      if (!isComposerAgentMention(span.mention)) byId.set(span.mention.id, span.mention);
+      if (!isComposerAgentMention(span.mention))
+        byId.set(span.mention.id, span.mention);
     }
     return Array.from(byId.values());
   }, [integrationMentionSpans]);
@@ -3600,7 +4066,9 @@ function MainContentComponent({
                 });
               }
             })
-            .catch((err) => console.error("Failed to get canvas session:", err));
+            .catch((err) =>
+              console.error("Failed to get canvas session:", err),
+            );
         } else if (event.type === "session_updated" && event.session) {
           const updatedSession = event.session;
           setCanvasSessions((prev) => {
@@ -3608,10 +4076,14 @@ function MainContentComponent({
             if (!exists && updatedSession.status !== "closed") {
               return [...prev, updatedSession];
             }
-            return prev.map((s) => (s.id === event.sessionId ? updatedSession : s));
+            return prev.map((s) =>
+              s.id === event.sessionId ? updatedSession : s,
+            );
           });
         } else if (event.type === "session_closed") {
-          setCanvasSessions((prev) => prev.filter((s) => s.id !== event.sessionId));
+          setCanvasSessions((prev) =>
+            prev.filter((s) => s.id !== event.sessionId),
+          );
         }
       }
     });
@@ -3630,7 +4102,10 @@ function MainContentComponent({
       const updated = new Set(prev);
       updated.add(commandOutputId);
       // Persist to localStorage
-      localStorage.setItem("dismissedCommandOutputs", JSON.stringify([...updated]));
+      localStorage.setItem(
+        "dismissedCommandOutputs",
+        JSON.stringify([...updated]),
+      );
       return updated;
     });
   }, []);
@@ -3689,14 +4164,19 @@ function MainContentComponent({
       // Changing the default in Settings is a manual choice too: it replaces the last pick.
       const previousDefault = loadedDefaultAccessProfileIdRef.current;
       loadedDefaultAccessProfileIdRef.current = nextDefault;
-      if (forceSelection && previousDefault !== null && previousDefault !== nextDefault) {
+      if (
+        forceSelection &&
+        previousDefault !== null &&
+        previousDefault !== nextDefault
+      ) {
         forgetRememberedAccessProfileId();
       }
       setDefaultPermissionAccessMode(nextDefault);
       setAccessProfiles(nextProfiles);
-      const availableProfileIds = [...BUILTIN_ACCESS_PROFILES, ...nextProfiles].map(
-        (profile) => profile.id,
-      );
+      const availableProfileIds = [
+        ...BUILTIN_ACCESS_PROFILES,
+        ...nextProfiles,
+      ].map((profile) => profile.id);
       const preferredProfileId = resolveNewTaskAccessProfileId({
         remembered: readRememberedAccessProfileId(),
         defaultProfileId: nextDefault,
@@ -3713,7 +4193,8 @@ function MainContentComponent({
 
     const loadPermissionDefaults = async () => {
       try {
-        const permissionSettings = await window.electronAPI.getPermissionSettings();
+        const permissionSettings =
+          await window.electronAPI.getPermissionSettings();
         if (cancelled) return;
         applyPermissionDefaults(permissionSettings);
       } catch (error) {
@@ -3739,7 +4220,8 @@ function MainContentComponent({
     const loadPermissionRuntimeInfo = async () => {
       try {
         const runtime = await window.electronAPI.getPermissionRuntimeInfo();
-        if (!cancelled) setApprovalPromptsEnabled(runtime.approvalPromptsEnabled);
+        if (!cancelled)
+          setApprovalPromptsEnabled(runtime.approvalPromptsEnabled);
       } catch (error) {
         console.debug("Failed to load permission runtime info:", error);
       }
@@ -3755,7 +4237,10 @@ function MainContentComponent({
     void loadPermissionDefaults();
     void loadAdminRuntimePolicy();
     void loadPermissionRuntimeInfo();
-    window.addEventListener("cowork:permission-settings-updated", handlePermissionSettingsUpdated);
+    window.addEventListener(
+      "cowork:permission-settings-updated",
+      handlePermissionSettingsUpdated,
+    );
 
     return () => {
       cancelled = true;
@@ -3774,8 +4259,11 @@ function MainContentComponent({
       setSelectedTaskAccessProfileOverride(undefined);
       return;
     }
-    const normalized = typeof taskProfileId === "string" ? taskProfileId.trim() : "";
-    setSelectedTaskAccessProfileOverride(normalized ? (normalized as AccessProfileId) : null);
+    const normalized =
+      typeof taskProfileId === "string" ? taskProfileId.trim() : "";
+    setSelectedTaskAccessProfileOverride(
+      normalized ? (normalized as AccessProfileId) : null,
+    );
   }, [task?.id]);
 
   // The composer's menus close on a click outside them or on Escape.
@@ -3806,17 +4294,30 @@ function MainContentComponent({
     };
   }, [showWorkspaceDropdown]);
 
-  const closePermissionDropdown = useCallback(() => setShowPermissionDropdown(false), []);
-  useDismissable(permissionDropdownRef, showPermissionDropdown, closePermissionDropdown);
+  const closePermissionDropdown = useCallback(
+    () => setShowPermissionDropdown(false),
+    [],
+  );
+  useDismissable(
+    permissionDropdownRef,
+    showPermissionDropdown,
+    closePermissionDropdown,
+  );
   const closeModeDropdown = useCallback(() => setShowModeDropdown(false), []);
   useDismissable(modeDropdownRef, showModeDropdown, closeModeDropdown);
-  const closeDomainDropdown = useCallback(() => setShowDomainDropdown(false), []);
+  const closeDomainDropdown = useCallback(
+    () => setShowDomainDropdown(false),
+    [],
+  );
   useDismissable(domainDropdownRef, showDomainDropdown, closeDomainDropdown);
 
   // Close overflow menu on click outside (welcome view)
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (overflowMenuRef.current && !overflowMenuRef.current.contains(e.target as Node)) {
+      if (
+        overflowMenuRef.current &&
+        !overflowMenuRef.current.contains(e.target as Node)
+      ) {
         setShowOverflowMenu(false);
       }
     };
@@ -3847,21 +4348,26 @@ function MainContentComponent({
     }
   }, [showOverflowMenu]);
 
-  const handleOverflowButtonKeyDown = useCallback((e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      setShowOverflowMenu(true);
-    } else if (e.key === "Escape") {
-      e.preventDefault();
-      setShowOverflowMenu(false);
-    }
-  }, []);
+  const handleOverflowButtonKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>) => {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setShowOverflowMenu(true);
+      } else if (e.key === "Escape") {
+        e.preventDefault();
+        setShowOverflowMenu(false);
+      }
+    },
+    [],
+  );
 
   const handleOverflowMenuKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       const items = getOverflowMenuItems();
       if (items.length === 0) return;
-      const activeIndex = items.findIndex((item) => item === document.activeElement);
+      const activeIndex = items.findIndex(
+        (item) => item === document.activeElement,
+      );
 
       if (e.key === "Escape") {
         e.preventDefault();
@@ -3872,7 +4378,8 @@ function MainContentComponent({
 
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        const nextIndex = activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
+        const nextIndex =
+          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
         items[nextIndex]?.focus();
         return;
       }
@@ -3880,7 +4387,9 @@ function MainContentComponent({
       if (e.key === "ArrowUp") {
         e.preventDefault();
         const prevIndex =
-          activeIndex < 0 ? items.length - 1 : (activeIndex - 1 + items.length) % items.length;
+          activeIndex < 0
+            ? items.length - 1
+            : (activeIndex - 1 + items.length) % items.length;
         items[prevIndex]?.focus();
         return;
       }
@@ -3906,7 +4415,11 @@ function MainContentComponent({
           overflowSubmenu === "domain" ? "active" : ""
         }`}
         style={{ margin: 0 }}
-        onClick={() => setOverflowSubmenu((current) => (current === "domain" ? null : "domain"))}
+        onClick={() =>
+          setOverflowSubmenu((current) =>
+            current === "domain" ? null : "domain",
+          )
+        }
         data-tooltip={TASK_DOMAIN_HINT[taskDomain]}
         role="menuitem"
         aria-haspopup="menu"
@@ -3915,7 +4428,11 @@ function MainContentComponent({
       >
         <span className="overflow-submenu-trigger-content">
           <span className="goal-mode-toggle-text">
-            <span className="goal-mode-label">{t("flow.domain.row", "Domain: {domain}", { domain: TASK_DOMAIN_LABEL[taskDomain] })}</span>
+            <span className="goal-mode-label">
+              {t("flow.domain.row", "Domain: {domain}", {
+                domain: TASK_DOMAIN_LABEL[taskDomain],
+              })}
+            </span>
           </span>
           <svg
             width="14"
@@ -3938,9 +4455,15 @@ function MainContentComponent({
     if (overflowSubmenu === null) return null;
 
     return (
-      <div className="overflow-submenu-panel" role="menu" aria-label={t("flow.domain.title", "Domain options")}>
+      <div
+        className="overflow-submenu-panel"
+        role="menu"
+        aria-label={t("flow.domain.title", "Domain options")}
+      >
         <div className="overflow-submenu-header">
-          <span className="overflow-submenu-title">{t("flow.domain.label", "Domain")}</span>
+          <span className="overflow-submenu-title">
+            {t("flow.domain.label", "Domain")}
+          </span>
         </div>
         {TASK_DOMAIN_ORDER.map((value) => {
           const label = TASK_DOMAIN_LABEL[value];
@@ -4020,7 +4543,10 @@ function MainContentComponent({
     await loadRecentWorkspaces();
     window.dispatchEvent(new CustomEvent("cowork:tasks-removed"));
     if (result.memoryErrors.length > 0) {
-      console.warn("Some memory stores could not be cleared:", result.memoryErrors);
+      console.warn(
+        "Some memory stores could not be cleared:",
+        result.memoryErrors,
+      );
     }
   };
 
@@ -4034,11 +4560,16 @@ function MainContentComponent({
   // no way back to scratch work. Offered only before a task exists so an
   // existing chat is never moved into a throwaway folder.
   const canSwitchToTempWorkspace =
-    !task && !!workspace && !workspace.isTemp && !isTempWorkspaceId(workspace.id);
+    !task &&
+    !!workspace &&
+    !workspace.isTemp &&
+    !isTempWorkspaceId(workspace.id);
   const handleUseTempWorkspace = async () => {
     setShowWorkspaceDropdown(false);
     try {
-      const tempWorkspace = await window.electronAPI?.getTempWorkspace?.({ createNew: true });
+      const tempWorkspace = await window.electronAPI?.getTempWorkspace?.({
+        createNew: true,
+      });
       if (tempWorkspace) onSelectWorkspace?.(tempWorkspace);
     } catch (error) {
       console.error("Failed to switch to a temporary workspace:", error);
@@ -4061,7 +4592,9 @@ function MainContentComponent({
 
   const handleSkillParamSubmit = (values: SkillParameterFormValues) => {
     if (displayedInteractionMode.mode === "chat") {
-      setAttachmentError("Switch to Smart before running a skill. Your parameters have been kept.");
+      setAttachmentError(
+        "Switch to Smart before running a skill. Your parameters have been kept.",
+      );
       return;
     }
     const modalState = selectedSkillForParams;
@@ -4075,7 +4608,9 @@ function MainContentComponent({
         onCreateTask(
           title,
           slashPrompt,
-          newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {},
+          newTaskAccessProfileId
+            ? { accessProfileId: newTaskAccessProfileId }
+            : {},
         );
         return;
       }
@@ -4083,19 +4618,24 @@ function MainContentComponent({
       const title = buildTaskTitle(expandedPrompt);
       onCreateTask(title, expandedPrompt, {
         generateTitle: true,
-        ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+        ...(newTaskAccessProfileId
+          ? { accessProfileId: newTaskAccessProfileId }
+          : {}),
       });
     }
   };
 
   const handleSkillAskInChat = (values: SkillParameterFormValues) => {
     if (displayedInteractionMode.mode === "chat") {
-      setAttachmentError("Switch to Smart before running a skill. Your parameters have been kept.");
+      setAttachmentError(
+        "Switch to Smart before running a skill. Your parameters have been kept.",
+      );
       return;
     }
     const modalState = selectedSkillForParams;
     setSelectedSkillForParams(null);
-    if (!modalState || modalState.launchMode !== "slash" || !onCreateTask) return;
+    if (!modalState || modalState.launchMode !== "slash" || !onCreateTask)
+      return;
     const commandName = modalState.commandName || modalState.skill.id;
     const slashPrompt = buildSlashSkillPrompt(commandName, values);
     const title = buildTaskTitle(`Run /${commandName}`);
@@ -4150,8 +4690,14 @@ function MainContentComponent({
     () => buildFileEventCoverage(events, workspace?.path),
     [events, workspace?.path],
   );
-  const isArtifactCovered = useMemo(() => buildArtifactEventCoverage(events), [events]);
-  const isEvidenceCovered = useMemo(() => buildTimelineEvidenceCoverage(events), [events]);
+  const isArtifactCovered = useMemo(
+    () => buildArtifactEventCoverage(events),
+    [events],
+  );
+  const isEvidenceCovered = useMemo(
+    () => buildTimelineEvidenceCoverage(events),
+    [events],
+  );
   const shouldRenderTimelineEventInStepFeed = useCallback(
     (event: TaskEvent): boolean => {
       const effectiveType = getEffectiveTaskEventType(event);
@@ -4165,7 +4711,10 @@ function MainContentComponent({
       if (isRedundantStageTransitionGroupEvent(event, events)) {
         return false;
       }
-      if (effectiveType === "user_message" || effectiveType === "assistant_message") {
+      if (
+        effectiveType === "user_message" ||
+        effectiveType === "assistant_message"
+      ) {
         return false;
       }
       if (shouldHideApprovalEventInStepFeed(event)) {
@@ -4175,7 +4724,10 @@ function MainContentComponent({
         return false;
       }
       // Suppress tool_result events that are paired with their tool_call (shown inline)
-      if (effectiveType === "tool_result" && toolCallPairing.claimedResultIds.has(event.id)) {
+      if (
+        effectiveType === "tool_result" &&
+        toolCallPairing.claimedResultIds.has(event.id)
+      ) {
         return false;
       }
       if (!shouldShowTaskEventInStepFeed(event, { verboseSteps })) {
@@ -4218,7 +4770,8 @@ function MainContentComponent({
       return item.events.some(
         (event: TaskEvent) =>
           parallelGroupsByAnchorEventId.has(event.id) ||
-          (!suppressedParallelEventIds.has(event.id) && shouldRenderTimelineEventInStepFeed(event)),
+          (!suppressedParallelEventIds.has(event.id) &&
+            shouldRenderTimelineEventInStepFeed(event)),
       );
     }
     return false;
@@ -4258,7 +4811,8 @@ function MainContentComponent({
       }
       if (
         !verboseSteps &&
-        (event.type === "timeline_group_started" || event.type === "timeline_group_finished")
+        (event.type === "timeline_group_started" ||
+          event.type === "timeline_group_finished")
       ) {
         return false;
       }
@@ -4274,7 +4828,8 @@ function MainContentComponent({
       // A document, sheet, deck or page artifact opens in the side panel from its title and
       // is listed on the turn's file line, so only other artifacts (images, PDFs, logs) expand.
       if (effectiveType === "artifact_created") {
-        const artifactPath = typeof event.payload?.path === "string" ? event.payload.path : "";
+        const artifactPath =
+          typeof event.payload?.path === "string" ? event.payload.path : "";
         return Boolean(artifactPath) && !getSidePanelViewerKind(artifactPath);
       }
       if (
@@ -4356,8 +4911,10 @@ function MainContentComponent({
   useEffect(() => {
     return () => {
       if (resizeRafRef.current) cancelAnimationFrame(resizeRafRef.current);
-      if (autoScrollFrameRef.current) cancelAnimationFrame(autoScrollFrameRef.current);
-      if (activeScrollbarTimeoutRef.current) window.clearTimeout(activeScrollbarTimeoutRef.current);
+      if (autoScrollFrameRef.current)
+        cancelAnimationFrame(autoScrollFrameRef.current);
+      if (activeScrollbarTimeoutRef.current)
+        window.clearTimeout(activeScrollbarTimeoutRef.current);
     };
   }, []);
 
@@ -4373,7 +4930,9 @@ function MainContentComponent({
         interactionMode: selectedInteractionMode,
         returnOnAccepted: true,
         messageId,
-        ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
+        ...(taskAccessProfileId
+          ? { accessProfileId: taskAccessProfileId }
+          : {}),
       });
       return result !== false;
     },
@@ -4390,7 +4949,8 @@ function MainContentComponent({
   const handleSurfaceActionPrompt = useCallback(
     async (text: string, origin: SurfaceActionOrigin) => {
       if (followUpHold) throw new Error(followUpHold);
-      if (!task?.id || !permissionSettingsLoaded) throw new Error("No conversation to send to");
+      if (!task?.id || !permissionSettingsLoaded)
+        throw new Error("No conversation to send to");
       const messageId =
         globalThis.crypto?.randomUUID?.() ||
         `ui-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -4400,7 +4960,9 @@ function MainContentComponent({
         messageId,
         verbatim: true,
         surfaceOrigin: origin,
-        ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
+        ...(taskAccessProfileId
+          ? { accessProfileId: taskAccessProfileId }
+          : {}),
       });
       if (result === false) throw new Error("The message was not sent");
     },
@@ -4430,7 +4992,10 @@ function MainContentComponent({
           output: result.output,
           exitCode: result.exitCode,
           outputTruncated: result.truncated,
-          tab: { id: result.tabId, label: terminalTabLabel(result.cwd, workspace?.name) },
+          tab: {
+            id: result.tabId,
+            label: terminalTabLabel(result.cwd, workspace?.name),
+          },
         }),
         undefined,
         undefined,
@@ -4440,7 +5005,9 @@ function MainContentComponent({
           messageId,
           verbatim: true,
           surfaceOrigin: "code_block",
-          ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
+          ...(taskAccessProfileId
+            ? { accessProfileId: taskAccessProfileId }
+            : {}),
         },
       );
     },
@@ -4460,7 +5027,9 @@ function MainContentComponent({
       sendOutput: handleCodeBlockRunOutput,
       openTerminalTab: (tabId: string) => {
         window.dispatchEvent(
-          new CustomEvent<OpenTerminalTabRequest>(OPEN_TERMINAL_TAB_EVENT, { detail: { tabId } }),
+          new CustomEvent<OpenTerminalTabRequest>(OPEN_TERMINAL_TAB_EVENT, {
+            detail: { tabId },
+          }),
         );
       },
     };
@@ -4484,11 +5053,17 @@ function MainContentComponent({
   // placeholder is not hidden behind an invisible newline. The DOM flag still covers typing
   // that has not reached inputValue yet.
   const hasCliInputContent =
-    inputValue.trim().length > 0 || (hasCliInputDomContent && inputValue.length === 0);
-  const showCliPlaceholder = !hasCliInputContent && (!isTerminal || !isCliInputFocused);
-  const showCliEmptyCursor = !hasCliInputContent && isCliInputFocused && isTerminal;
+    inputValue.trim().length > 0 ||
+    (hasCliInputDomContent && inputValue.length === 0);
+  const showCliPlaceholder =
+    !hasCliInputContent && (!isTerminal || !isCliInputFocused);
+  const showCliEmptyCursor =
+    !hasCliInputContent && isCliInputFocused && isTerminal;
   const placeholderPlaylist = useMemo(
-    () => (rotatingPlaceholders.length > 0 ? rotatingPlaceholders : [personalityPlaceholder]),
+    () =>
+      rotatingPlaceholders.length > 0
+        ? rotatingPlaceholders
+        : [personalityPlaceholder],
     [personalityPlaceholder, rotatingPlaceholders],
   );
 
@@ -4557,7 +5132,8 @@ function MainContentComponent({
     lastReaderScrollTopRef.current = scrollTop;
     const now = performance.now();
     const readerScrolling =
-      !anchorAdjusted && (readerPointerDownRef.current || now - readerInputAtRef.current < 400);
+      !anchorAdjusted &&
+      (readerPointerDownRef.current || now - readerInputAtRef.current < 400);
     if (readerScrolling) {
       if (!isNearBottom(container, 4)) {
         setPinnedToLatest(false);
@@ -4588,7 +5164,12 @@ function MainContentComponent({
       else markInput();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home") releasePin();
+      if (
+        event.key === "ArrowUp" ||
+        event.key === "PageUp" ||
+        event.key === "Home"
+      )
+        releasePin();
       else if (
         event.key === "ArrowDown" ||
         event.key === "PageDown" ||
@@ -4626,7 +5207,8 @@ function MainContentComponent({
 
   // Auto-scroll to bottom when visible transcript rows materially change.
   useEffect(() => {
-    if (!autoScroll || !pinnedToLatestRef.current || !mainBodyRef.current) return;
+    if (!autoScroll || !pinnedToLatestRef.current || !mainBodyRef.current)
+      return;
     const container = mainBodyRef.current;
     if (
       !shouldScheduleAutoScrollWrite({
@@ -4636,7 +5218,10 @@ function MainContentComponent({
         lastTargetTop: lastAutoScrollTargetRef.current,
       })
     ) {
-      incrementRendererPerfCounter("task-scroll.follow_skipped_count", rendererPerfLoggingEnabled);
+      incrementRendererPerfCounter(
+        "task-scroll.follow_skipped_count",
+        rendererPerfLoggingEnabled,
+      );
       return;
     }
     if (autoScrollFrameRef.current) {
@@ -4645,12 +5230,18 @@ function MainContentComponent({
     autoScrollFrameRef.current = window.requestAnimationFrame(() => {
       autoScrollFrameRef.current = null;
       if (!pinnedToLatestRef.current) return;
-      const nextTargetTop = getAutoScrollTargetTop(container.scrollHeight, container.clientHeight);
+      const nextTargetTop = getAutoScrollTargetTop(
+        container.scrollHeight,
+        container.clientHeight,
+      );
       const stillAtTarget = Math.abs(container.scrollTop - nextTargetTop) < 2;
       lastAutoScrollTargetRef.current = nextTargetTop;
       if (!stillAtTarget) {
         container.scrollTop = nextTargetTop;
-        incrementRendererPerfCounter("task-scroll.follow_write_count", rendererPerfLoggingEnabled);
+        incrementRendererPerfCounter(
+          "task-scroll.follow_write_count",
+          rendererPerfLoggingEnabled,
+        );
       } else {
         incrementRendererPerfCounter(
           "task-scroll.follow_skipped_count",
@@ -4675,7 +5266,9 @@ function MainContentComponent({
 
   // Opening a search hit releases the latest-message pin before the virtual list reveals it.
   const scrollSearchRequestId =
-    transcriptSearchJump?.taskId === task?.id ? transcriptSearchJump?.requestId : undefined;
+    transcriptSearchJump?.taskId === task?.id
+      ? transcriptSearchJump?.requestId
+      : undefined;
   useLayoutEffect(() => {
     const followLatest = scrollSearchRequestId === undefined;
     setPinnedToLatest(followLatest);
@@ -4690,34 +5283,53 @@ function MainContentComponent({
   const taskContentRef = useRef<HTMLDivElement>(null);
   const autoScrollRef = useRef(autoScroll);
   autoScrollRef.current = autoScroll;
-  const [botEventsLoadedTaskId, setBotEventsLoadedTaskId] = useState<string | null>(null);
-  const [botHistoryReadyTaskId, setBotHistoryReadyTaskId] = useState<string | null>(null);
-  const [botRevealedTaskId, setBotRevealedTaskId] = useState<string | null>(null);
-  const [botHistoryUnlockedTaskId, setBotHistoryUnlockedTaskId] = useState<string | null>(null);
-  const botEventsLoaded = Boolean(task?.id) && botEventsLoadedTaskId === task?.id;
+  const [botEventsLoadedTaskId, setBotEventsLoadedTaskId] = useState<
+    string | null
+  >(null);
+  const [botHistoryReadyTaskId, setBotHistoryReadyTaskId] = useState<
+    string | null
+  >(null);
+  const [botRevealedTaskId, setBotRevealedTaskId] = useState<string | null>(
+    null,
+  );
+  const [botHistoryUnlockedTaskId, setBotHistoryUnlockedTaskId] = useState<
+    string | null
+  >(null);
+  const botEventsLoaded =
+    Boolean(task?.id) && botEventsLoadedTaskId === task?.id;
   const botRevealed = !isBotConversation || botRevealedTaskId === task?.id;
-  const botHistoryUnlocked = Boolean(task?.id) && botHistoryUnlockedTaskId === task?.id;
+  const botHistoryUnlocked =
+    Boolean(task?.id) && botHistoryUnlockedTaskId === task?.id;
   useEffect(() => {
-    if (!isBotConversation || !task?.id || botEventsLoadedTaskId === task.id) return;
+    if (!isBotConversation || !task?.id || botEventsLoadedTaskId === task.id)
+      return;
     const taskId = task.id;
     if (events.length > 0) {
       setBotEventsLoadedTaskId(taskId);
       return;
     }
     // Usually still loading; a conversation with no stored events counts as loaded soon.
-    const timer = window.setTimeout(() => setBotEventsLoadedTaskId(taskId), 1500);
+    const timer = window.setTimeout(
+      () => setBotEventsLoadedTaskId(taskId),
+      1500,
+    );
     return () => window.clearTimeout(timer);
   }, [botEventsLoadedTaskId, events.length, isBotConversation, task?.id]);
   // A long conversation fills the window itself; earlier ones wait until the reader scrolls up.
   useEffect(() => {
-    if (botEventsLoaded && (hasMoreTimelineHistory || remoteSession) && task?.id) {
+    if (
+      botEventsLoaded &&
+      (hasMoreTimelineHistory || remoteSession) &&
+      task?.id
+    ) {
       setBotHistoryReadyTaskId(task.id);
     }
   }, [botEventsLoaded, hasMoreTimelineHistory, remoteSession, task?.id]);
   const markBotHistoryReady = useCallback(() => {
     if (task?.id) setBotHistoryReadyTaskId(task.id);
   }, [task?.id]);
-  const botReadyToReveal = botEventsLoaded && botHistoryReadyTaskId === task?.id;
+  const botReadyToReveal =
+    botEventsLoaded && botHistoryReadyTaskId === task?.id;
   useLayoutEffect(() => {
     const container = mainBodyRef.current;
     if (!isBotConversation || !task?.id || botRevealed || !container) return;
@@ -4739,11 +5351,23 @@ function MainContentComponent({
     // Never leave the chat hidden if something above stalls.
     const timer = window.setTimeout(reveal, 3000);
     return () => window.clearTimeout(timer);
-  }, [activeSearchJump, botReadyToReveal, botRevealed, isBotConversation, task?.id]);
+  }, [
+    activeSearchJump,
+    botReadyToReveal,
+    botRevealed,
+    isBotConversation,
+    task?.id,
+  ]);
   // Only the reader's own scroll-up gesture opens the older history.
   useEffect(() => {
     const container = mainBodyRef.current;
-    if (!isBotConversation || !task?.id || !botRevealed || botHistoryUnlocked || !container) {
+    if (
+      !isBotConversation ||
+      !task?.id ||
+      !botRevealed ||
+      botHistoryUnlocked ||
+      !container
+    ) {
       return;
     }
     const taskId = task.id;
@@ -4752,13 +5376,22 @@ function MainContentComponent({
       if (event.deltaY < 0) unlock();
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "ArrowUp" || event.key === "PageUp" || event.key === "Home") unlock();
+      if (
+        event.key === "ArrowUp" ||
+        event.key === "PageUp" ||
+        event.key === "Home"
+      )
+        unlock();
     };
     container.addEventListener("wheel", onWheel, { passive: true });
     container.addEventListener("touchstart", unlock, { passive: true });
     // Dragging the scrollbar: a press to the right of the content area.
     const onPointerDown = (event: PointerEvent) => {
-      if (event.clientX - container.getBoundingClientRect().left >= container.clientWidth) unlock();
+      if (
+        event.clientX - container.getBoundingClientRect().left >=
+        container.clientWidth
+      )
+        unlock();
     };
     container.addEventListener("pointerdown", onPointerDown);
     container.addEventListener("keydown", onKeyDown);
@@ -4780,8 +5413,12 @@ function MainContentComponent({
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => {
       if (!pinnedToLatestRef.current) return;
-      const target = getAutoScrollTargetTop(container.scrollHeight, container.clientHeight);
-      if (Math.abs(container.scrollTop - target) >= 2) container.scrollTop = target;
+      const target = getAutoScrollTargetTop(
+        container.scrollHeight,
+        container.clientHeight,
+      );
+      if (Math.abs(container.scrollTop - target) >= 2)
+        container.scrollTop = target;
     });
     observer.observe(content);
     // The viewport shrinks too, e.g. when the composer grows a line.
@@ -4809,29 +5446,40 @@ function MainContentComponent({
         }
         resolve(base64);
       };
-      reader.onerror = () => reject(reader.error || new Error("Failed to read file data."));
+      reader.onerror = () =>
+        reject(reader.error || new Error("Failed to read file data."));
       reader.readAsDataURL(file);
     });
 
-  const appendPendingAttachments = (files: PendingAttachment[], isCurrentOwner: () => boolean) => {
+  const appendPendingAttachments = (
+    files: PendingAttachment[],
+    isCurrentOwner: () => boolean,
+  ) => {
     if (files.length === 0 || !isCurrentOwner()) return;
     setPendingAttachments((prev) => {
       // React may defer this updater until after another workspace is rendered.
       if (!isCurrentOwner()) return prev;
       const existingKeys = new Set(
-        prev.map((attachment) => attachment.path || `${attachment.name}-${attachment.size}`),
+        prev.map(
+          (attachment) =>
+            attachment.path || `${attachment.name}-${attachment.size}`,
+        ),
       );
       const next = [...prev];
       for (const file of files) {
         const key = file.path || `${file.name}-${file.size}`;
         if (existingKeys.has(key)) continue;
         if (next.length >= MAX_ATTACHMENTS) {
-          reportAttachmentError(`You can attach up to ${MAX_ATTACHMENTS} files.`);
+          reportAttachmentError(
+            `You can attach up to ${MAX_ATTACHMENTS} files.`,
+          );
           break;
         }
         next.push({
           ...file,
-          id: file.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          id:
+            file.id ||
+            `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         });
         existingKeys.add(key);
       }
@@ -4877,11 +5525,15 @@ function MainContentComponent({
   };
 
   const handleRemoveAttachment = (id: string) => {
-    const removed = pendingAttachments.find((attachment) => attachment.id === id);
+    const removed = pendingAttachments.find(
+      (attachment) => attachment.id === id,
+    );
     if (removed?.draftRefId) {
       void onReleaseDraftAttachment?.(removed.draftRefId);
     }
-    setPendingAttachments((prev) => prev.filter((attachment) => attachment.id !== id));
+    setPendingAttachments((prev) =>
+      prev.filter((attachment) => attachment.id !== id),
+    );
   };
 
   useEffect(() => {
@@ -4898,7 +5550,10 @@ function MainContentComponent({
       stagingAttachmentIdsRef.current.add(attachment.id);
       void onStageDraftAttachment(attachment).then((ref) => {
         stagingAttachmentIdsRef.current.delete(attachment.id);
-        if (!isCurrentOwner() || !pendingAttachmentIdsRef.current.has(attachment.id)) {
+        if (
+          !isCurrentOwner() ||
+          !pendingAttachmentIdsRef.current.has(attachment.id)
+        ) {
           if (ref?.refId) void onReleaseDraftAttachment?.(ref.refId);
           return;
         }
@@ -4914,7 +5569,8 @@ function MainContentComponent({
               : candidate,
           ),
         );
-        if (!ref) reportAttachmentError(`Could not save ${attachment.name} for later.`);
+        if (!ref)
+          reportAttachmentError(`Could not save ${attachment.name} for later.`);
       });
     }
   }, [
@@ -4942,7 +5598,9 @@ function MainContentComponent({
         .filter(
           (attachment) =>
             attachment.draftRefId &&
-            !draftSnapshot.attachments.some((ref) => ref.refId === attachment.draftRefId),
+            !draftSnapshot.attachments.some(
+              (ref) => ref.refId === attachment.draftRefId,
+            ),
         )
         .map((attachment): DraftAttachmentRef => ({
           refId: attachment.draftRefId as string,
@@ -4954,7 +5612,9 @@ function MainContentComponent({
         })),
     ];
     const deduped = [
-      ...new Map(nextRefs.map((attachment) => [attachment.refId, attachment])).values(),
+      ...new Map(
+        nextRefs.map((attachment) => [attachment.refId, attachment]),
+      ).values(),
     ];
     const signature = JSON.stringify(deduped);
     if (signature === lastDraftAttachmentSyncRef.current) return;
@@ -5039,7 +5699,10 @@ function MainContentComponent({
         text,
         pendingAttachments.map((entry) => entry.name),
       );
-      appendPendingAttachments([attachment], attachmentOwnerFenceRef.current.capture());
+      appendPendingAttachments(
+        [attachment],
+        attachmentOwnerFenceRef.current.capture(),
+      );
       setPastedTextNotice({ attachmentId: attachment.id, text });
       return;
     }
@@ -5070,15 +5733,21 @@ function MainContentComponent({
 
   const pastedTextNoticeActive =
     pastedTextNotice !== null &&
-    pendingAttachments.some((attachment) => attachment.id === pastedTextNotice.attachmentId);
+    pendingAttachments.some(
+      (attachment) => attachment.id === pastedTextNotice.attachmentId,
+    );
   const renderAttachmentPanel = () => {
     if (pendingAttachments.length === 0 && !attachmentError) return null;
     return (
       <div className="attachment-panel">
-        {attachmentError && <div className="attachment-error">{attachmentError}</div>}
+        {attachmentError && (
+          <div className="attachment-error">{attachmentError}</div>
+        )}
         {pastedTextNoticeActive && pastedTextNotice && (
           <div className="attachment-paste-notice">
-            <span>{t("flow.attachments.longPaste", "Long paste added as a file.")}</span>
+            <span>
+              {t("flow.attachments.longPaste", "Long paste added as a file.")}
+            </span>
             <button
               type="button"
               disabled={isUploadingAttachments}
@@ -5086,7 +5755,10 @@ function MainContentComponent({
                 handleRemoveAttachment(pastedTextNotice.attachmentId);
                 // Through the draft too, or the draft store puts the old text back.
                 pendingProgrammaticResizeRef.current = true;
-                const nextValue = appendPastedText(inputValue, pastedTextNotice.text);
+                const nextValue = appendPastedText(
+                  inputValue,
+                  pastedTextNotice.text,
+                );
                 setInputValue(nextValue);
                 recordDraftMutation(onDraftValueChange?.(nextValue));
                 setPastedTextNotice(null);
@@ -5113,7 +5785,9 @@ function MainContentComponent({
     );
   };
 
-  const importAttachmentsToWorkspace = async (): Promise<ImportedAttachment[]> => {
+  const importAttachmentsToWorkspace = async (): Promise<
+    ImportedAttachment[]
+  > => {
     if (pendingAttachments.length === 0) return [];
     if (!workspace) {
       throw new Error("Select a workspace before attaching files.");
@@ -5121,7 +5795,9 @@ function MainContentComponent({
     const pathAttachments = pendingAttachments.filter(
       (attachment) => attachment.path && !attachment.dataBase64,
     );
-    const dataAttachments = pendingAttachments.filter((attachment) => attachment.dataBase64);
+    const dataAttachments = pendingAttachments.filter(
+      (attachment) => attachment.dataBase64,
+    );
 
     const results: ImportedAttachment[] = [];
 
@@ -5168,7 +5844,8 @@ function MainContentComponent({
     if (
       pendingFollowUpSubmission &&
       task?.id === pendingFollowUpSubmission.taskId &&
-      pendingFollowUpSubmission.fingerprint === trimmedInput.replace(/\s+/g, " ").toLowerCase() &&
+      pendingFollowUpSubmission.fingerprint ===
+        trimmedInput.replace(/\s+/g, " ").toLowerCase() &&
       !hasAttachments
     ) {
       return;
@@ -5176,7 +5853,9 @@ function MainContentComponent({
     const unavailableAttachments = pendingAttachments.filter(
       (attachment) =>
         attachment.status === "unavailable" ||
-        (Boolean(attachment.draftRefId) && !attachment.path && !attachment.dataBase64),
+        (Boolean(attachment.draftRefId) &&
+          !attachment.path &&
+          !attachment.dataBase64),
     );
     const onboardingSlashCommand = parseOnboardingSlashCommand(trimmedInput);
     const appSlashCommand = parseLeadingMessageAppShortcut(trimmedInput);
@@ -5237,28 +5916,40 @@ function MainContentComponent({
       !hasAttachments &&
       !isBotConversation &&
       displayedInteractionMode.mode !== "chat" &&
-      /^(?:build|make|create) (?:me )?(?:a |an )?personal app\b/i.test(trimmedInput);
+      /^(?:build|make|create) (?:me )?(?:a |an )?personal app\b/i.test(
+        trimmedInput,
+      );
     if (
       appSlashCommand.shortcut?.name === "app" ||
       (explicitAppRequest && onOpenPersonalAppBuilder)
     ) {
       if (!onOpenPersonalAppBuilder || isBotConversation) {
-        setAttachmentError("Open My apps in the desktop app to build a personal app.");
+        setAttachmentError(
+          "Open My apps in the desktop app to build a personal app.",
+        );
         return;
       }
       if (hasAttachments || selectedIntegrationMentions.length) {
-        setAttachmentError("Describe the app first. You can import records after installing it.");
+        setAttachmentError(
+          "Describe the app first. You can import records after installing it.",
+        );
         return;
       }
       const request =
-        appSlashCommand.shortcut?.name === "app" ? appSlashCommand.args || "" : trimmedInput;
+        appSlashCommand.shortcut?.name === "app"
+          ? appSlashCommand.args || ""
+          : trimmedInput;
       onOpenPersonalAppBuilder(request);
       pendingProgrammaticResizeRef.current = true;
       setInputValue("");
       void onDraftAccepted?.(draftRevision);
       return;
     }
-    if (onboardingSlashCommand.matched && !hasAttachments && onStartOnboarding) {
+    if (
+      onboardingSlashCommand.matched &&
+      !hasAttachments &&
+      onStartOnboarding
+    ) {
       pendingProgrammaticResizeRef.current = true;
       setInputValue("");
       void onDraftAccepted?.(draftRevision);
@@ -5274,10 +5965,15 @@ function MainContentComponent({
       return;
     }
 
-    const inboxAskQuery = extractInboxAskQuery(inputValue, integrationMentionSpans);
+    const inboxAskQuery = extractInboxAskQuery(
+      inputValue,
+      integrationMentionSpans,
+    );
     if (inboxAskQuery !== null && onAskInbox) {
       if (hasAttachments) {
-        setAttachmentError("Inbox Agent Ask Inbox only accepts a text question.");
+        setAttachmentError(
+          "Inbox Agent Ask Inbox only accepts a text question.",
+        );
         return;
       }
       if (!inboxAskQuery) {
@@ -5303,7 +5999,10 @@ function MainContentComponent({
       return;
     }
 
-    if (appSlashCommand.matched && appSlashCommand.shortcut?.action === "side") {
+    if (
+      appSlashCommand.matched &&
+      appSlashCommand.shortcut?.action === "side"
+    ) {
       if (!task?.id || !onOpenSideChat) {
         setAttachmentError("/side needs an active task to reference.");
         return;
@@ -5416,7 +6115,10 @@ function MainContentComponent({
     const submittedPendingAttachments = pendingAttachments;
     const submittedIntegrationMentionSpans = integrationMentionSpans;
     const agentMentions = newLocalWorkspaceId
-      ? selectedAgentMentions(submittedInputValue, submittedIntegrationMentionSpans)
+      ? selectedAgentMentions(
+          submittedInputValue,
+          submittedIntegrationMentionSpans,
+        )
       : [];
     const submittedQuotedAssistantMessage = quotedAssistantMessage;
     const submittedWelcomeSuggestionDraft = activeWelcomeSuggestionDraft;
@@ -5507,7 +6209,8 @@ function MainContentComponent({
         },
         // Creating a task selects it before returning. Always retire the
         // original Home draft even if a different editor is now visible.
-        clearPersisted: () => onDraftAccepted?.(submittedDraftRevision, submittedDraft),
+        clearPersisted: () =>
+          onDraftAccepted?.(submittedDraftRevision, submittedDraft),
         restoreVisible: restoreAcceptedComposer,
       });
       if (accepted) {
@@ -5535,7 +6238,9 @@ function MainContentComponent({
           ? await captureTaskConnectorSelection({
               text: submittedInputValue,
               agentMentions,
-              attachmentRefIds: submittedPendingAttachments.map((item) => item.draftRefId),
+              attachmentRefIds: submittedPendingAttachments.map(
+                (item) => item.draftRefId,
+              ),
             })
           : undefined;
       const restoredDraft = taskConnectorSelection?.draft;
@@ -5562,7 +6267,10 @@ function MainContentComponent({
               if (!mimeType) return [];
               return [
                 {
-                  filePath: joinWorkspaceRelativePath(workspace.path, attachment.relativePath),
+                  filePath: joinWorkspaceRelativePath(
+                    workspace.path,
+                    attachment.relativePath,
+                  ),
                   mimeType: mimeType as ImageAttachment["mimeType"],
                   filename: attachment.fileName,
                   sizeBytes: attachment.size,
@@ -5570,9 +6278,15 @@ function MainContentComponent({
               ];
             })
           : [];
-      const imagePayload = nativeVisualAttachments.length > 0 ? nativeVisualAttachments : undefined;
+      const imagePayload =
+        nativeVisualAttachments.length > 0
+          ? nativeVisualAttachments
+          : undefined;
       const textPromptAttachments = importedAttachments.filter((attachment) => {
-        const mimeType = guessVisualAttachmentMimeType(attachment.fileName, attachment.mimeType);
+        const mimeType = guessVisualAttachmentMimeType(
+          attachment.fileName,
+          attachment.mimeType,
+        );
         return !isVideoVisualAttachmentMimeType(mimeType);
       });
 
@@ -5601,11 +6315,18 @@ function MainContentComponent({
           ? { integrationMentions: selectedIntegrationMentions }
           : {}),
         ...(agentMentions.length
-          ? { agentMentions, isSubmissionCurrent: taskConnectorSelection?.isCurrentOwner }
+          ? {
+              agentMentions,
+              isSubmissionCurrent: taskConnectorSelection?.isCurrentOwner,
+            }
           : {}),
       };
 
-      if (goalSlashCommand.matched && goalSlashCommand.action === "start" && onCreateTask) {
+      if (
+        goalSlashCommand.matched &&
+        goalSlashCommand.action === "start" &&
+        onCreateTask
+      ) {
         const objective = String(goalSlashCommand.objective || "").trim();
         if (!objective) {
           setAttachmentError("Add the goal after /goal.");
@@ -5634,7 +6355,9 @@ function MainContentComponent({
             executionMode: "execute",
             taskDomain,
             agentConfig: goalAgentConfig,
-            ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+            ...(newTaskAccessProfileId
+              ? { accessProfileId: newTaskAccessProfileId }
+              : {}),
             ...createMentionOptions,
           },
           imagePayload,
@@ -5655,9 +6378,10 @@ function MainContentComponent({
           resolveNewTaskAccessProfileId({
             remembered: readRememberedAccessProfileId(),
             defaultProfileId: defaultPermissionAccessMode,
-            availableProfileIds: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map(
-              (profile) => profile.id,
-            ),
+            availableProfileIds: [
+              ...BUILTIN_ACCESS_PROFILES,
+              ...accessProfiles,
+            ].map((profile) => profile.id),
           }),
         );
         setVerificationAgentEnabled(false);
@@ -5673,8 +6397,13 @@ function MainContentComponent({
         if (!onCreateTask) return;
         const shortcut = appSlashCommand.shortcut;
         const promptText = message.trim();
-        const hasTaskText = Boolean(appSlashCommand.args?.trim() || hasAttachments);
-        if ((shortcut.action === "plan" || shortcut.action === "cost") && !hasTaskText) {
+        const hasTaskText = Boolean(
+          appSlashCommand.args?.trim() || hasAttachments,
+        );
+        if (
+          (shortcut.action === "plan" || shortcut.action === "cost") &&
+          !hasTaskText
+        ) {
           setAttachmentError(`Add the task after /${shortcut.name}.`);
           sendFailed = true;
           return;
@@ -5701,13 +6430,17 @@ function MainContentComponent({
                     ? `Review the latest task or workspace changes and prepare a safe undo plan. Do not modify files, delete data, or run rollback commands unless I explicitly approve.\n\nContext:\n${promptText || "Use the current workspace and recent task context."}`
                     : `Create a compact continuation brief for this context. Preserve goals, decisions, open questions, constraints, and next actions without executing new work.\n\nContext:\n${promptText || "Use the current conversation and workspace context."}`;
 
-        const title = buildTaskTitle(`/${shortcut.name} ${appSlashCommand.args || ""}`.trim());
+        const title = buildTaskTitle(
+          `/${shortcut.name} ${appSlashCommand.args || ""}`.trim(),
+        );
         const options: CreateTaskOptions =
           shortcut.action === "plan"
             ? {
                 executionMode: "plan",
                 taskDomain,
-                ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+                ...(newTaskAccessProfileId
+                  ? { accessProfileId: newTaskAccessProfileId }
+                  : {}),
                 ...createMentionOptions,
               }
             : shortcut.action === "review"
@@ -5718,20 +6451,26 @@ function MainContentComponent({
                   multitaskMode: true,
                   multitaskLaneCount: 4,
                   multitaskAssignmentMode: "auto_split",
-                  ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+                  ...(newTaskAccessProfileId
+                    ? { accessProfileId: newTaskAccessProfileId }
+                    : {}),
                   ...createMentionOptions,
                 }
               : shortcut.action === "cost" || shortcut.action === "diagnostic"
                 ? {
                     executionMode: "analyze",
                     taskDomain,
-                    ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+                    ...(newTaskAccessProfileId
+                      ? { accessProfileId: newTaskAccessProfileId }
+                      : {}),
                     ...createMentionOptions,
                   }
                 : {
                     executionMode: "plan",
                     taskDomain,
-                    ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+                    ...(newTaskAccessProfileId
+                      ? { accessProfileId: newTaskAccessProfileId }
+                      : {}),
                     ...createMentionOptions,
                   };
         const created = await onCreateTask(
@@ -5758,29 +6497,39 @@ function MainContentComponent({
         selectedTaskId,
         selectedTaskExecutionMode: task?.agentConfig?.executionMode,
         forceFreshTask:
-          appSlashCommand.shortcut?.name === "schedule" || goalSlashCommand.action === "start",
+          appSlashCommand.shortcut?.name === "schedule" ||
+          goalSlashCommand.action === "start",
       });
 
       if (shouldCreateFreshTask && onCreateTask) {
         // Fresh task - create new task with optional autonomy enabled.
         const titleSource =
           trimmedInput ||
-          (pendingAttachments[0]?.name ? `Review ${pendingAttachments[0].name}` : "New task");
+          (pendingAttachments[0]?.name
+            ? `Review ${pendingAttachments[0].name}`
+            : "New task");
         const title = buildTaskTitle(titleSource);
         const modeOptions: CreateTaskOptions = {
           executionMode,
           taskDomain,
-          chronicleMode: chronicleEnabledForTask && !temporarySession ? "inherit" : "disabled",
+          chronicleMode:
+            chronicleEnabledForTask && !temporarySession
+              ? "inherit"
+              : "disabled",
           videoGenerationMode: taskDomain === "media" ? true : undefined,
           agentConfig: {
             interactionMode: selectedInteractionMode,
             ...(clarifyingCheckinsEnabled
               ? { humanInputPolicy: "legacy_interactive" as const }
               : {}),
-            ...(temporarySession ? { temporary: true, retainMemory: false } : {}),
+            ...(temporarySession
+              ? { temporary: true, retainMemory: false }
+              : {}),
           },
           ...createMentionOptions,
-          ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
+          ...(taskAccessProfileId
+            ? { accessProfileId: taskAccessProfileId }
+            : {}),
         };
         const baseOptions: CreateTaskOptions = collaborativeModeEnabled
           ? { ...modeOptions, collaborativeMode: true }
@@ -5818,9 +6567,10 @@ function MainContentComponent({
           resolveNewTaskAccessProfileId({
             remembered: readRememberedAccessProfileId(),
             defaultProfileId: defaultPermissionAccessMode,
-            availableProfileIds: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map(
-              (profile) => profile.id,
-            ),
+            availableProfileIds: [
+              ...BUILTIN_ACCESS_PROFILES,
+              ...accessProfiles,
+            ].map((profile) => profile.id),
           }),
         );
         setVerificationAgentEnabled(false);
@@ -5843,7 +6593,9 @@ function MainContentComponent({
         };
         // @Browser opens the visible in-app browser for this task right away.
         if (
-          selectedIntegrationMentions.some((mention) => mention.id === "builtin:browser-use") &&
+          selectedIntegrationMentions.some(
+            (mention) => mention.id === "builtin:browser-use",
+          ) &&
           task &&
           !remoteSession &&
           workspace?.path
@@ -5871,7 +6623,9 @@ function MainContentComponent({
               ? { waitForTurn: true }
               : {}),
             messageId,
-            ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
+            ...(taskAccessProfileId
+              ? { accessProfileId: taskAccessProfileId }
+              : {}),
           },
         );
         // The journal may acknowledge the message before IPC returns. Clear at
@@ -5890,7 +6644,9 @@ function MainContentComponent({
               modeSubmissionRevisionRef.current === submissionRevision
             ) {
               setInputValue((current) => current || trimmedInput);
-              setPendingAttachments((current) => (current.length ? current : pendingAttachments));
+              setPendingAttachments((current) =>
+                current.length ? current : pendingAttachments,
+              );
             }
             if (pendingFollowUpSubmissionRef.current?.messageId === messageId) {
               if (sent === false && !acceptance.hasReceipt())
@@ -5905,7 +6661,9 @@ function MainContentComponent({
             ) {
               setInputValue((current) => current || trimmedInput);
               reportAttachmentError(
-                error instanceof Error ? error.message : t("flow.composer.failedToSend", "Failed to send message."),
+                error instanceof Error
+                  ? error.message
+                  : t("flow.composer.failedToSend", "Failed to send message."),
               );
             }
             if (pendingFollowUpSubmissionRef.current?.messageId === messageId) {
@@ -5919,7 +6677,9 @@ function MainContentComponent({
         const feedback = async () => {
           if (
             normalizeSuggestionText(trimmedInput) !==
-            normalizeSuggestionText(submittedWelcomeSuggestionDraft.originalPrompt)
+            normalizeSuggestionText(
+              submittedWelcomeSuggestionDraft.originalPrompt,
+            )
           ) {
             await window.electronAPI
               .editSuggestion(
@@ -5947,7 +6707,8 @@ function MainContentComponent({
             if (!isTaskCreationAccepted(sent)) {
               if (
                 submittedFollowUpMessageId &&
-                pendingFollowUpSubmissionRef.current?.messageId === submittedFollowUpMessageId
+                pendingFollowUpSubmissionRef.current?.messageId ===
+                  submittedFollowUpMessageId
               ) {
                 pendingFollowUpSubmissionRef.current = null;
               }
@@ -5958,7 +6719,8 @@ function MainContentComponent({
             await clearAcceptedComposer();
             if (
               submittedFollowUpMessageId &&
-              pendingFollowUpSubmissionRef.current?.messageId === submittedFollowUpMessageId
+              pendingFollowUpSubmissionRef.current?.messageId ===
+                submittedFollowUpMessageId
             ) {
               pendingFollowUpSubmissionRef.current = null;
             }
@@ -5972,7 +6734,10 @@ function MainContentComponent({
     } catch (error) {
       console.error("Failed to send message:", error);
       sendFailed = true;
-      const baseError = error instanceof Error ? error.message : t("flow.composer.failedToSend", "Failed to send message.");
+      const baseError =
+        error instanceof Error
+          ? error.message
+          : t("flow.composer.failedToSend", "Failed to send message.");
       reportAttachmentError(baseError);
     } finally {
       setIsUploadingAttachments(false);
@@ -5998,9 +6763,15 @@ function MainContentComponent({
   };
 
   // The pages open in this session's browser, read when the @ menu opens.
-  const [mentionBrowserTabs, setMentionBrowserTabs] = useState<OpenBrowserTab[]>([]);
+  const [mentionBrowserTabs, setMentionBrowserTabs] = useState<
+    OpenBrowserTab[]
+  >([]);
   useEffect(() => {
-    if (!mentionOpen || !task?.id || typeof window.electronAPI?.listBrowserTabs !== "function") {
+    if (
+      !mentionOpen ||
+      !task?.id ||
+      typeof window.electronAPI?.listBrowserTabs !== "function"
+    ) {
       setMentionBrowserTabs([]);
       return;
     }
@@ -6027,8 +6798,11 @@ function MainContentComponent({
       options.push({
         type: "everyone",
         id: "everyone",
-         label: t("flow.mention.everybody", "Everybody"),
-         description: t("flow.mention.everybodyDesc", "Choose up to four active agents for this task"),
+        label: t("flow.mention.everybody", "Everybody"),
+        description: t(
+          "flow.mention.everybodyDesc",
+          "Choose up to four active agents for this task",
+        ),
         icon: "👥",
         color: "#64748b",
       });
@@ -6053,18 +6827,23 @@ function MainContentComponent({
         type: "agent",
         id: role.id,
         label: role.displayName,
-        description: newLocalWorkspaceId ? role.description : "Mention by name in this message",
+        description: newLocalWorkspaceId
+          ? role.description
+          : "Mention by name in this message",
         icon: role.icon,
         color: role.color,
       });
     });
 
     // Sessions come last, so the order of options matches the sections shown.
-    const sessionOptions: MentionOption[] = sessionMentionCandidates(mentionTasks, {
-      currentTaskId: task?.id,
-      query: mentionQuery,
-      limit: query ? 6 : 4,
-    }).map((session) => ({
+    const sessionOptions: MentionOption[] = sessionMentionCandidates(
+      mentionTasks,
+      {
+        currentTaskId: task?.id,
+        query: mentionQuery,
+        limit: query ? 6 : 4,
+      },
+    ).map((session) => ({
       type: "session",
       id: session.id,
       label: session.title,
@@ -6074,11 +6853,14 @@ function MainContentComponent({
     integrationMentionOptions
       .filter((option) => {
         if (!query) return true;
-        return (normalizedIntegrationMentionIndex.get(option.id) ?? "").includes(query);
+        return (
+          normalizedIntegrationMentionIndex.get(option.id) ?? ""
+        ).includes(query);
       })
       .sort((a, b) => {
         const rankDelta =
-          getIntegrationMentionSearchRank(a, query) - getIntegrationMentionSearchRank(b, query);
+          getIntegrationMentionSearchRank(a, query) -
+          getIntegrationMentionSearchRank(b, query);
         return rankDelta || a.label.localeCompare(b.label);
       })
       .forEach((integration) => {
@@ -6092,7 +6874,11 @@ function MainContentComponent({
       });
 
     // Pages open in this session's browser come before other sessions, as the sections are shown.
-    for (const tab of browserTabMentionCandidates(mentionBrowserTabs, mentionQuery, 6)) {
+    for (const tab of browserTabMentionCandidates(
+      mentionBrowserTabs,
+      mentionQuery,
+      6,
+    )) {
       options.push({
         type: "browser_tab",
         id: tab.tabId,
@@ -6122,7 +6908,8 @@ function MainContentComponent({
     void window.electronAPI
       .listTasks({ limit: 150, prioritizeSidebar: true })
       .then((tasks: unknown) => {
-        if (!cancelled && Array.isArray(tasks)) setMentionTasks(tasks as Task[]);
+        if (!cancelled && Array.isArray(tasks))
+          setMentionTasks(tasks as Task[]);
       })
       .catch(() => undefined);
     return () => {
@@ -6149,7 +6936,10 @@ function MainContentComponent({
   useEffect(() => {
     if (!mentionOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (mentionContainerRef.current && !mentionContainerRef.current.contains(e.target as Node)) {
+      if (
+        mentionContainerRef.current &&
+        !mentionContainerRef.current.contains(e.target as Node)
+      ) {
         setMentionOpen(false);
       }
     };
@@ -6195,7 +6985,10 @@ function MainContentComponent({
   useEffect(() => {
     if (!slashOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
-      if (mentionContainerRef.current && !mentionContainerRef.current.contains(e.target as Node)) {
+      if (
+        mentionContainerRef.current &&
+        !mentionContainerRef.current.contains(e.target as Node)
+      ) {
         setSlashOpen(false);
       }
     };
@@ -6213,7 +7006,8 @@ function MainContentComponent({
     if (slashIndex > 0 && uptoCursor[slashIndex - 1] !== "\n") return null;
     const query = uptoCursor.slice(slashIndex + 1);
     // No spaces or newlines allowed in query
-    if (query.includes(" ") || query.includes("\n") || query.includes("\r")) return null;
+    if (query.includes(" ") || query.includes("\n") || query.includes("\r"))
+      return null;
     return { query, start: slashIndex, end: cursor };
   };
 
@@ -6224,7 +7018,8 @@ function MainContentComponent({
       customSkills,
       pluginSlashCommands,
       includeOnboarding: Boolean(onStartOnboarding),
-      includePersonalApps: Boolean(onOpenPersonalAppBuilder) && !isBotConversation,
+      includePersonalApps:
+        Boolean(onOpenPersonalAppBuilder) && !isBotConversation,
     });
   }, [
     slashOpen,
@@ -6256,44 +7051,51 @@ function MainContentComponent({
     slashSelectedIndex,
   );
 
-  const updateMentionState = useCallback((value: string, cursor: number | null) => {
-    const mention = findMentionAtCursor(value, cursor);
-    if (!mention) {
-      // Only update state if it actually changed — avoids unnecessary re-renders
-      if (mentionOpenRef.current) setMentionOpen(false);
-      if (mentionQueryRef.current !== "") setMentionQuery("");
-      if (mentionTargetRef.current !== null) setMentionTarget(null);
-      return;
-    }
-    // Close slash if mention opens
-    if (slashOpenRef.current) setSlashOpen(false);
-    if (!mentionOpenRef.current) setMentionOpen(true);
-    if (mentionQueryRef.current !== mention.query) setMentionQuery(mention.query);
-    const prev = mentionTargetRef.current;
-    if (!prev || prev.start !== mention.start || prev.end !== mention.end) {
-      setMentionTarget({ start: mention.start, end: mention.end });
-    }
-    setMentionSelectedIndex(0);
-  }, []);
-
-  const updateSlashState = useCallback((value: string, cursor: number | null) => {
-    const slash = findSlashAtCursor(value, cursor);
-    if (!slash) {
+  const updateMentionState = useCallback(
+    (value: string, cursor: number | null) => {
+      const mention = findMentionAtCursor(value, cursor);
+      if (!mention) {
+        // Only update state if it actually changed — avoids unnecessary re-renders
+        if (mentionOpenRef.current) setMentionOpen(false);
+        if (mentionQueryRef.current !== "") setMentionQuery("");
+        if (mentionTargetRef.current !== null) setMentionTarget(null);
+        return;
+      }
+      // Close slash if mention opens
       if (slashOpenRef.current) setSlashOpen(false);
-      if (slashQueryRef.current !== "") setSlashQuery("");
-      if (slashTargetRef.current !== null) setSlashTarget(null);
-      return;
-    }
-    // Close mention if slash opens
-    if (mentionOpenRef.current) setMentionOpen(false);
-    if (!slashOpenRef.current) setSlashOpen(true);
-    if (slashQueryRef.current !== slash.query) setSlashQuery(slash.query);
-    const prev = slashTargetRef.current;
-    if (!prev || prev.start !== slash.start || prev.end !== slash.end) {
-      setSlashTarget({ start: slash.start, end: slash.end });
-    }
-    setSlashSelectedIndex(0);
-  }, []);
+      if (!mentionOpenRef.current) setMentionOpen(true);
+      if (mentionQueryRef.current !== mention.query)
+        setMentionQuery(mention.query);
+      const prev = mentionTargetRef.current;
+      if (!prev || prev.start !== mention.start || prev.end !== mention.end) {
+        setMentionTarget({ start: mention.start, end: mention.end });
+      }
+      setMentionSelectedIndex(0);
+    },
+    [],
+  );
+
+  const updateSlashState = useCallback(
+    (value: string, cursor: number | null) => {
+      const slash = findSlashAtCursor(value, cursor);
+      if (!slash) {
+        if (slashOpenRef.current) setSlashOpen(false);
+        if (slashQueryRef.current !== "") setSlashQuery("");
+        if (slashTargetRef.current !== null) setSlashTarget(null);
+        return;
+      }
+      // Close mention if slash opens
+      if (mentionOpenRef.current) setMentionOpen(false);
+      if (!slashOpenRef.current) setSlashOpen(true);
+      if (slashQueryRef.current !== slash.query) setSlashQuery(slash.query);
+      const prev = slashTargetRef.current;
+      if (!prev || prev.start !== slash.start || prev.end !== slash.end) {
+        setSlashTarget({ start: slash.start, end: slash.end });
+      }
+      setSlashSelectedIndex(0);
+    },
+    [],
+  );
 
   const handleSlashSelect = (option: SlashCommandOption) => {
     if (!slashTarget) return;
@@ -6372,7 +7174,9 @@ function MainContentComponent({
     autoResizeTextarea(undefined, shrink || value.length < inputValue.length);
     setInputValue(value);
     recordDraftMutation(onDraftValueChange?.(value));
-    recordDraftMutation(onDraftPatch?.({ mentions: nextIntegrationMentionSpans }));
+    recordDraftMutation(
+      onDraftPatch?.({ mentions: nextIntegrationMentionSpans }),
+    );
     setIntegrationMentionSpans(nextIntegrationMentionSpans);
     // Defer mention/slash autocomplete updates so typing stays responsive
     startTransition(() => {
@@ -6381,7 +7185,8 @@ function MainContentComponent({
     });
 
     // Debounced mode suggestion detection
-    if (modeSuggestionTimerRef.current) clearTimeout(modeSuggestionTimerRef.current);
+    if (modeSuggestionTimerRef.current)
+      clearTimeout(modeSuggestionTimerRef.current);
     if (!value.trim()) {
       setModeSuggestions([]);
       return;
@@ -6415,10 +7220,13 @@ function MainContentComponent({
     const delta = insertText.length - (end - start);
     const shifted = integrationMentionSpans.flatMap((span) => {
       if (span.end <= start) return [span];
-      if (span.start >= end) return [{ ...span, start: span.start + delta, end: span.end + delta }];
+      if (span.start >= end)
+        return [{ ...span, start: span.start + delta, end: span.end + delta }];
       return [];
     });
-    return newSpan ? [...shifted, newSpan].sort((a, b) => a.start - b.start) : shifted;
+    return newSpan
+      ? [...shifted, newSpan].sort((a, b) => a.start - b.start)
+      : shifted;
   };
 
   const handleMentionSelect = (option: MentionOption) => {
@@ -6453,7 +7261,8 @@ function MainContentComponent({
               promptHint: option.integration.promptHint,
             },
           }
-        : newLocalWorkspaceId && (option.type === "agent" || option.type === "everyone")
+        : newLocalWorkspaceId &&
+            (option.type === "agent" || option.type === "everyone")
           ? {
               spanId: crypto.randomUUID(),
               start: mentionTarget.start,
@@ -6484,7 +7293,8 @@ function MainContentComponent({
     requestAnimationFrame(() => {
       const input = promptInputRef.current;
       if (input) {
-        const cursorPosition = before.length + insertText.length + (needsSpace ? 1 : 0);
+        const cursorPosition =
+          before.length + insertText.length + (needsSpace ? 1 : 0);
         input.focus();
         input.setSelectionRange(cursorPosition, cursorPosition);
       }
@@ -6498,7 +7308,9 @@ function MainContentComponent({
       } else {
         setInteractionMode({ mode: "smart", executionOverride: "plan" });
       }
-      setModeSuggestions((prev) => prev.filter((s) => s.mode !== suggestion.mode));
+      setModeSuggestions((prev) =>
+        prev.filter((s) => s.mode !== suggestion.mode),
+      );
     },
     [setCollaborativeModeSelection],
   );
@@ -6544,15 +7356,25 @@ function MainContentComponent({
     const agentOptions = mentionOptions.filter(
       (option) => option.type === "agent" || option.type === "everyone",
     );
-    const integrationOptions = mentionOptions.filter((option) => option.type === "integration");
-    const sessionOptions = mentionOptions.filter((option) => option.type === "session");
-    const tabOptions = mentionOptions.filter((option) => option.type === "browser_tab");
+    const integrationOptions = mentionOptions.filter(
+      (option) => option.type === "integration",
+    );
+    const sessionOptions = mentionOptions.filter(
+      (option) => option.type === "session",
+    );
+    const tabOptions = mentionOptions.filter(
+      (option) => option.type === "browser_tab",
+    );
     let optionIndex = 0;
     const renderOption = (option: MentionOption) => {
       const index = optionIndex++;
-      const displayLabel = option.type === "everyone" ? t("flow.mention.everybody", "Everybody") : option.label;
+      const displayLabel =
+        option.type === "everyone"
+          ? t("flow.mention.everybody", "Everybody")
+          : option.label;
       const isIntegration = option.type === "integration" && option.integration;
-      const optionMascot = option.type === "agent" ? resolveBotMascot(option.icon) : null;
+      const optionMascot =
+        option.type === "agent" ? resolveBotMascot(option.icon) : null;
       return (
         <button
           key={`${option.type}-${option.id}`}
@@ -6585,13 +7407,18 @@ function MainContentComponent({
               className="mention-autocomplete-icon"
               style={{ backgroundColor: option.color || "#64748b" }}
             >
-              <ThemeIcon emoji={option.icon || "👥"} icon={<UsersIcon size={16} />} />
+              <ThemeIcon
+                emoji={option.icon || "👥"}
+                icon={<UsersIcon size={16} />}
+              />
             </span>
           )}
           <div className="mention-autocomplete-details">
             <span className="mention-autocomplete-name">{displayLabel}</span>
             {option.description && (
-              <span className="mention-autocomplete-desc">{option.description}</span>
+              <span className="mention-autocomplete-desc">
+                {option.description}
+              </span>
             )}
           </div>
         </button>
@@ -6601,7 +7428,9 @@ function MainContentComponent({
       <div className="mention-autocomplete-dropdown" ref={mentionDropdownRef}>
         {agentOptions.length > 0 && (
           <div className="mention-autocomplete-section">
-            <div className="mention-autocomplete-section-label">{t("flow.mention.agents", "Agents")}</div>
+            <div className="mention-autocomplete-section-label">
+              {t("flow.mention.agents", "Agents")}
+            </div>
             <div className="mention-autocomplete-section-list">
               {agentOptions.map(renderOption)}
             </div>
@@ -6609,7 +7438,9 @@ function MainContentComponent({
         )}
         {integrationOptions.length > 0 && (
           <div className="mention-autocomplete-section">
-            <div className="mention-autocomplete-section-label">{t("flow.mention.integrations", "Integrations")}</div>
+            <div className="mention-autocomplete-section-label">
+              {t("flow.mention.integrations", "Integrations")}
+            </div>
             <div className="mention-autocomplete-section-list">
               {integrationOptions.map(renderOption)}
             </div>
@@ -6617,8 +7448,12 @@ function MainContentComponent({
         )}
         {tabOptions.length > 0 && (
           <div className="mention-autocomplete-section">
-            <div className="mention-autocomplete-section-label">Open in the browser</div>
-            <div className="mention-autocomplete-section-list">{tabOptions.map(renderOption)}</div>
+            <div className="mention-autocomplete-section-label">
+              Open in the browser
+            </div>
+            <div className="mention-autocomplete-section-list">
+              {tabOptions.map(renderOption)}
+            </div>
           </div>
         )}
         {sessionOptions.length > 0 && (
@@ -6650,11 +7485,17 @@ function MainContentComponent({
             }}
             onMouseEnter={() => setSlashSelectedIndex(index)}
           >
-            <span className="mention-autocomplete-icon slash-command-icon">{option.icon}</span>
+            <span className="mention-autocomplete-icon slash-command-icon">
+              {option.icon}
+            </span>
             <div className="mention-autocomplete-details">
-              <span className="mention-autocomplete-name">/{option.commandName}</span>
+              <span className="mention-autocomplete-name">
+                /{option.commandName}
+              </span>
               {option.description && (
-                <span className="mention-autocomplete-desc">{option.description}</span>
+                <span className="mention-autocomplete-desc">
+                  {option.description}
+                </span>
               )}
             </div>
           </button>
@@ -6673,7 +7514,8 @@ function MainContentComponent({
         case "ArrowUp":
           e.preventDefault();
           setMentionSelectedIndex(
-            (prev) => (prev - 1 + mentionOptions.length) % mentionOptions.length,
+            (prev) =>
+              (prev - 1 + mentionOptions.length) % mentionOptions.length,
           );
           return;
         case "Enter":
@@ -6696,7 +7538,9 @@ function MainContentComponent({
           return;
         case "ArrowUp":
           e.preventDefault();
-          setSlashSelectedIndex((prev) => (prev - 1 + slashOptions.length) % slashOptions.length);
+          setSlashSelectedIndex(
+            (prev) => (prev - 1 + slashOptions.length) % slashOptions.length,
+          );
           return;
         case "Enter":
         case "Tab":
@@ -6742,20 +7586,33 @@ function MainContentComponent({
       // A saved Home draft can still be loading when the starter is first painted.
       const saved = await onReadDraftForSubmission?.();
       if (!isCurrentOwner()) return;
-      if (inputValueRef.current || saved?.text || draftSnapshotRef.current?.text) {
-        if (!fromGallery || !window.confirm("Replace your current draft with this example?"))
+      if (
+        inputValueRef.current ||
+        saved?.text ||
+        draftSnapshotRef.current?.text
+      ) {
+        if (
+          !fromGallery ||
+          !window.confirm("Replace your current draft with this example?")
+        )
           return;
       }
       handleQuickAction(prompt);
       promptInputRef.current?.focus();
     } catch {
       if (isCurrentOwner())
-        setAttachmentError("Could not check the saved draft. Please try again.");
+        setAttachmentError(
+          "Could not check the saved draft. Please try again.",
+        );
     }
   };
 
   const handleWelcomeTaskSuggestion = (suggestion: WelcomeTaskSuggestion) => {
-    if (suggestion.action.type === "url" && !onOpenWebLinkInSidebar && !onOpenBrowserView) {
+    if (
+      suggestion.action.type === "url" &&
+      !onOpenWebLinkInSidebar &&
+      !onOpenBrowserView
+    ) {
       return;
     }
     if (suggestion.action.type === "task") {
@@ -6789,7 +7646,9 @@ function MainContentComponent({
         promptInputRef.current?.setSelectionRange(position, position);
       }, 0);
     }
-    setWelcomeTaskSuggestions((current) => current.filter((item) => item.id !== suggestion.id));
+    setWelcomeTaskSuggestions((current) =>
+      current.filter((item) => item.id !== suggestion.id),
+    );
   };
 
   const handleDismissWelcomeTaskSuggestion = (
@@ -6797,13 +7656,21 @@ function MainContentComponent({
     suggestion: WelcomeTaskSuggestion,
   ) => {
     event.stopPropagation();
-    setWelcomeTaskSuggestions((current) => current.filter((item) => item.id !== suggestion.id));
-    if (activeWelcomeSuggestionDraft?.suggestionId === suggestion.feedback?.suggestionId) {
+    setWelcomeTaskSuggestions((current) =>
+      current.filter((item) => item.id !== suggestion.id),
+    );
+    if (
+      activeWelcomeSuggestionDraft?.suggestionId ===
+      suggestion.feedback?.suggestionId
+    ) {
       setActiveWelcomeSuggestionDraft(null);
     }
     if (suggestion.feedback?.kind === "proactive") {
       void window.electronAPI
-        .dismissSuggestion(suggestion.feedback.workspaceId, suggestion.feedback.suggestionId)
+        .dismissSuggestion(
+          suggestion.feedback.workspaceId,
+          suggestion.feedback.suggestionId,
+        )
         .catch(() => {
           // Best effort; local dismissal already keeps the row out of this welcome screen.
         });
@@ -6815,8 +7682,13 @@ function MainContentComponent({
     suggestion: WelcomeTaskSuggestion,
   ) => {
     event.stopPropagation();
-    setWelcomeTaskSuggestions((current) => current.filter((item) => item.id !== suggestion.id));
-    if (activeWelcomeSuggestionDraft?.suggestionId === suggestion.feedback?.suggestionId) {
+    setWelcomeTaskSuggestions((current) =>
+      current.filter((item) => item.id !== suggestion.id),
+    );
+    if (
+      activeWelcomeSuggestionDraft?.suggestionId ===
+      suggestion.feedback?.suggestionId
+    ) {
       setActiveWelcomeSuggestionDraft(null);
     }
     if (suggestion.feedback?.kind === "proactive") {
@@ -6836,19 +7708,29 @@ function MainContentComponent({
     if (!homeNextActionsEnabled) return null;
     const visibleSuggestions = welcomeTaskSuggestions.filter(
       (suggestion) =>
-        suggestion.action.type !== "url" || Boolean(onOpenWebLinkInSidebar || onOpenBrowserView),
+        suggestion.action.type !== "url" ||
+        Boolean(onOpenWebLinkInSidebar || onOpenBrowserView),
     );
     if (visibleSuggestions.length === 0) return null;
     return (
-      <section className="welcome-next-actions" aria-label={t("flow.welcome.nextActions", "Next actions")}>
+      <section
+        className="welcome-next-actions"
+        aria-label={t("flow.welcome.nextActions", "Next actions")}
+      >
         <div className="welcome-next-actions-header">
-          <span className="welcome-next-actions-title">{t("flow.welcome.nextActions", "Next actions")}</span>
+          <span className="welcome-next-actions-title">
+            {t("flow.welcome.nextActions", "Next actions")}
+          </span>
         </div>
         <div className="welcome-next-actions-list">
           {visibleSuggestions.map((suggestion) => {
             const Icon = iconForWelcomeAction(suggestion);
             const actionLabel = labelForWelcomeAction(suggestion.action);
-            const title = [suggestion.title, suggestion.whyNow, suggestion.description]
+            const title = [
+              suggestion.title,
+              suggestion.whyNow,
+              suggestion.description,
+            ]
               .concat(suggestion.evidence?.slice(0, 3) || [])
               .filter(Boolean)
               .join("\n");
@@ -6858,7 +7740,11 @@ function MainContentComponent({
               typeof suggestion.confidence === "number"
                 ? `${Math.round(suggestion.confidence * 100)}%`
                 : null,
-              suggestion.evidence?.length ? t("flow.welcome.signals", "{count} signals", { count: suggestion.evidence.length }) : null,
+              suggestion.evidence?.length
+                ? t("flow.welcome.signals", "{count} signals", {
+                    count: suggestion.evidence.length,
+                  })
+                : null,
             ].filter((value): value is string => Boolean(value));
             return (
               <div
@@ -6871,12 +7757,23 @@ function MainContentComponent({
                   onClick={() => handleWelcomeTaskSuggestion(suggestion)}
                   title={title}
                 >
-                  <Icon className="welcome-next-action-icon" size={16} aria-hidden="true" />
+                  <Icon
+                    className="welcome-next-action-icon"
+                    size={16}
+                    aria-hidden="true"
+                  />
                   <span className="welcome-next-action-copy">
-                    <span className="welcome-next-action-title">{suggestion.title}</span>
-                    <span className="welcome-next-action-why">{suggestion.whyNow}</span>
+                    <span className="welcome-next-action-title">
+                      {suggestion.title}
+                    </span>
+                    <span className="welcome-next-action-why">
+                      {suggestion.whyNow}
+                    </span>
                   </span>
-                  <span className="welcome-next-action-modules" aria-hidden="true">
+                  <span
+                    className="welcome-next-action-modules"
+                    aria-hidden="true"
+                  >
                     {metaChips.slice(0, 4).map((module) => (
                       <span key={module} className="welcome-next-action-module">
                         {module}
@@ -6887,8 +7784,12 @@ function MainContentComponent({
                 <button
                   type="button"
                   className="welcome-next-action-snooze"
-                  onClick={(event) => handleSnoozeWelcomeTaskSuggestion(event, suggestion)}
-                  aria-label={t("flow.welcome.snoozeItem", "Snooze {title}", { title: suggestion.title })}
+                  onClick={(event) =>
+                    handleSnoozeWelcomeTaskSuggestion(event, suggestion)
+                  }
+                  aria-label={t("flow.welcome.snoozeItem", "Snooze {title}", {
+                    title: suggestion.title,
+                  })}
                   title={t("flow.welcome.snooze", "Snooze for a day")}
                 >
                   <Clock size={14} aria-hidden="true" />
@@ -6896,8 +7797,12 @@ function MainContentComponent({
                 <button
                   type="button"
                   className="welcome-next-action-dismiss"
-                  onClick={(event) => handleDismissWelcomeTaskSuggestion(event, suggestion)}
-                  aria-label={t("flow.welcome.dismissItem", "Dismiss {title}", { title: suggestion.title })}
+                  onClick={(event) =>
+                    handleDismissWelcomeTaskSuggestion(event, suggestion)
+                  }
+                  aria-label={t("flow.welcome.dismissItem", "Dismiss {title}", {
+                    title: suggestion.title,
+                  })}
                   title={t("flow.welcome.dismiss", "Dismiss")}
                 >
                   <X size={14} aria-hidden="true" />
@@ -6953,24 +7858,40 @@ function MainContentComponent({
     if (!homeResearchVaultEnabled) {
       return null;
     }
-    if (!workspace?.path || workspace.isTemp || isTempWorkspaceId(workspace.id)) {
+    if (
+      !workspace?.path ||
+      workspace.isTemp ||
+      isTempWorkspaceId(workspace.id)
+    ) {
       return null;
     }
 
     const summary = llmWikiVaultSummary;
     const rootIndexFile =
       summary?.rootFiles.find(
-        (entry) => entry.path.endsWith("/index.md") || entry.path === "research/wiki/index.md",
+        (entry) =>
+          entry.path.endsWith("/index.md") ||
+          entry.path === "research/wiki/index.md",
       ) || summary?.rootFiles.find((entry) => entry.path.endsWith("index.md"));
 
     return (
-      <section className="vault-browser-panel" aria-label={t("flow.vault.title", "Research vault")}>
+      <section
+        className="vault-browser-panel"
+        aria-label={t("flow.vault.title", "Research vault")}
+      >
         <div className="vault-browser-header">
           <div>
-            <div className="vault-browser-kicker">{t("flow.vault.title", "Research vault")}</div>
-            <h2 className="vault-browser-heading">{summary?.displayPath || "research/wiki"}</h2>
+            <div className="vault-browser-kicker">
+              {t("flow.vault.title", "Research vault")}
+            </div>
+            <h2 className="vault-browser-heading">
+              {summary?.displayPath || "research/wiki"}
+            </h2>
             <p className="vault-browser-copy">
-              {t("flow.vault.copy", "Durable markdown notes, immutable raw captures, and generated outputs that stay in the workspace.")}
+              {t(
+                "flow.vault.copy",
+                "Durable markdown notes, immutable raw captures, and generated outputs that stay in the workspace.",
+              )}
             </p>
           </div>
           <div className="vault-browser-actions">
@@ -7022,25 +7943,47 @@ function MainContentComponent({
         </div>
 
         {llmWikiVaultLoading ? (
-          <div className="vault-browser-loading">{t("flow.vault.loading", "Loading vault summary...")}</div>
+          <div className="vault-browser-loading">
+            {t("flow.vault.loading", "Loading vault summary...")}
+          </div>
         ) : summary?.exists ? (
           <>
-            <div className="vault-browser-stats" role="list" aria-label={t("flow.vault.stats", "Vault stats")}>
+            <div
+              className="vault-browser-stats"
+              role="list"
+              aria-label={t("flow.vault.stats", "Vault stats")}
+            >
               <div className="vault-browser-stat" role="listitem">
-                <span className="vault-browser-stat-value">{summary.counts.pages}</span>
-                <span className="vault-browser-stat-label">{t("flow.vault.statPages", "pages")}</span>
+                <span className="vault-browser-stat-value">
+                  {summary.counts.pages}
+                </span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statPages", "pages")}
+                </span>
               </div>
               <div className="vault-browser-stat" role="listitem">
-                <span className="vault-browser-stat-value">{summary.counts.queries}</span>
-                <span className="vault-browser-stat-label">{t("flow.vault.statQueries", "queries")}</span>
+                <span className="vault-browser-stat-value">
+                  {summary.counts.queries}
+                </span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statQueries", "queries")}
+                </span>
               </div>
               <div className="vault-browser-stat" role="listitem">
-                <span className="vault-browser-stat-value">{summary.counts.rawSources}</span>
-                <span className="vault-browser-stat-label">{t("flow.vault.statRaw", "raw sources")}</span>
+                <span className="vault-browser-stat-value">
+                  {summary.counts.rawSources}
+                </span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statRaw", "raw sources")}
+                </span>
               </div>
               <div className="vault-browser-stat" role="listitem">
-                <span className="vault-browser-stat-value">{summary.counts.outputs}</span>
-                <span className="vault-browser-stat-label">{t("flow.vault.statOutputs", "outputs")}</span>
+                <span className="vault-browser-stat-value">
+                  {summary.counts.outputs}
+                </span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statOutputs", "outputs")}
+                </span>
               </div>
             </div>
 
@@ -7048,9 +7991,16 @@ function MainContentComponent({
               {renderVaultEntryGroup(
                 t("flow.vault.coreFiles", "Core files"),
                 summary.rootFiles,
-                t("flow.vault.coreFilesEmpty", "Initialize the vault to create index, inbox, log, and schema files."),
+                t(
+                  "flow.vault.coreFilesEmpty",
+                  "Initialize the vault to create index, inbox, log, and schema files.",
+                ),
               )}
-              {renderVaultEntryGroup(t("flow.vault.recentNotes", "Recent notes"), summary.recentPages, t("flow.vault.recentNotesEmpty", "No durable notes yet."))}
+              {renderVaultEntryGroup(
+                t("flow.vault.recentNotes", "Recent notes"),
+                summary.recentPages,
+                t("flow.vault.recentNotesEmpty", "No durable notes yet."),
+              )}
               {renderVaultEntryGroup(
                 t("flow.vault.recentQueries", "Recent queries"),
                 summary.recentQueries,
@@ -7059,7 +8009,10 @@ function MainContentComponent({
               {renderVaultEntryGroup(
                 t("flow.vault.recentOutputs", "Recent outputs"),
                 summary.recentOutputs,
-                t("flow.vault.recentOutputsEmpty", "No slide decks or charts yet."),
+                t(
+                  "flow.vault.recentOutputsEmpty",
+                  "No slide decks or charts yet.",
+                ),
               )}
               {renderVaultEntryGroup(
                 t("flow.vault.recentRaw", "Recent raw captures"),
@@ -7070,9 +8023,14 @@ function MainContentComponent({
           </>
         ) : (
           <div className="vault-browser-empty-state">
-            <div className="vault-browser-empty-title">{t("flow.vault.emptyTitle", "No research vault yet")}</div>
+            <div className="vault-browser-empty-title">
+              {t("flow.vault.emptyTitle", "No research vault yet")}
+            </div>
             <div className="vault-browser-empty-copy">
-              {t("flow.vault.emptyCopy", "Start with a normal prompt. ThWork will create the vault in this workspace and keep it durable.")}
+              {t(
+                "flow.vault.emptyCopy",
+                "Start with a normal prompt. ThWork will create the vault in this workspace and keep it durable.",
+              )}
             </div>
           </div>
         )}
@@ -7099,7 +8057,9 @@ function MainContentComponent({
       // A user may already have moved to a Home action before the first frame.
       if (active && active !== document.body && active !== focusAtOpen) return;
       const editing =
-        active && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
+        active &&
+        (active.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName));
       if (editing || active?.closest("[role='dialog'], dialog")) return;
       promptInputRef.current?.focus();
     });
@@ -7113,14 +8073,28 @@ function MainContentComponent({
   // The suggested next step is live only under the reply the conversation shows last,
   // once the run has stopped and before the user has said anything else.
   const nextActionMessageKey = useMemo(() => {
-    if (!task?.id || followUpHold || isTaskWorking || isReplayMode || !lastAssistantMessage?.id)
+    if (
+      !task?.id ||
+      followUpHold ||
+      isTaskWorking ||
+      isReplayMode ||
+      !lastAssistantMessage?.id
+    )
       return null;
     const index = filteredEvents.lastIndexOf(lastAssistantMessage);
     for (let i = index + 1; i < filteredEvents.length; i++) {
-      if (getEffectiveTaskEventType(filteredEvents[i]) === "user_message") return null;
+      if (getEffectiveTaskEventType(filteredEvents[i]) === "user_message")
+        return null;
     }
     return lastAssistantMessage.id;
-  }, [filteredEvents, followUpHold, isReplayMode, isTaskWorking, lastAssistantMessage, task?.id]);
+  }, [
+    filteredEvents,
+    followUpHold,
+    isReplayMode,
+    isTaskWorking,
+    lastAssistantMessage,
+    task?.id,
+  ]);
   const nextActionScope = useMemo<NextActionScope>(
     () => ({
       activeMessageKey: nextActionMessageKey,
@@ -7140,7 +8114,8 @@ function MainContentComponent({
     showHeaderTitle,
   } = useMemo(() => deriveTaskHeaderPresentation(task), [task]);
 
-  const isBuildTaskView = Boolean(task) && !isBotConversation && isBuildTask(task);
+  const isBuildTaskView =
+    Boolean(task) && !isBotConversation && isBuildTask(task);
   const buildPreviewPath = useMemo(
     () =>
       isBuildTaskView
@@ -7148,9 +8123,9 @@ function MainContentComponent({
             statusTaskEventUi.files,
             task?.agentConfig?.executionEnvironment ||
               task?.agentConfig?.executionEnvironmentBinding
-              ? (task.agentConfig.executionEnvironmentBinding?.exported ?? []).map(
-                  (file) => file.path,
-                )
+              ? (
+                  task.agentConfig.executionEnvironmentBinding?.exported ?? []
+                ).map((file) => file.path)
               : undefined,
           )
         : null,
@@ -7188,7 +8163,9 @@ function MainContentComponent({
   // Revisiting a finished build never pops it open.
   const autoOpenedBuildPreviewRef = useRef<Set<string>>(new Set());
   const buildIsRunning =
-    task?.status === "executing" || task?.status === "planning" || task?.status === "queued";
+    task?.status === "executing" ||
+    task?.status === "planning" ||
+    task?.status === "queued";
   useEffect(() => {
     if (!task?.id || !buildPreviewPath || !buildIsRunning) return;
     if (autoOpenedBuildPreviewRef.current.has(task.id)) return;
@@ -7209,21 +8186,30 @@ function MainContentComponent({
   const taskMarkdown = useMemo(() => {
     if (!task) return "";
     const promptText =
-      cleanedDisplayPrompt || task.userPrompt || task.rawPrompt || task.prompt || "";
+      cleanedDisplayPrompt ||
+      task.userPrompt ||
+      task.rawPrompt ||
+      task.prompt ||
+      "";
     return [
       `# ${task.title}`,
       "",
       `- Status: ${task.status}`,
       `- Task ID: ${task.id}`,
       task.sessionId ? `- Session ID: ${task.sessionId}` : null,
-      taskWorkingDirectory ? `- Working directory: ${taskWorkingDirectory}` : null,
+      taskWorkingDirectory
+        ? `- Working directory: ${taskWorkingDirectory}`
+        : null,
       `- Link: ${botDeeplink}`,
       task.semanticSummary ? `- Summary: ${task.semanticSummary}` : null,
       "",
       "## Conversation",
       "",
-      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "ThWork") ||
-        "_No messages yet._",
+      buildTaskTranscriptMarkdown(
+        events,
+        promptText,
+        agentContext.agentName || "ThWork",
+      ) || "_No messages yet._",
     ]
       .filter((line): line is string => line !== null)
       .join("\n");
@@ -7235,13 +8221,17 @@ function MainContentComponent({
     task,
     taskWorkingDirectory,
   ]);
-  const botMascotForSender = useMemo(() => buildBotMascotLookup(agentRoles), [agentRoles]);
+  const botMascotForSender = useMemo(
+    () => buildBotMascotLookup(agentRoles),
+    [agentRoles],
+  );
   const botConversationFirstMessageAt = useMemo(() => {
     if (!isBotConversation) return null;
     const greetings = new BotGreetingTracker();
     for (const event of events) {
       const message = toBotMessage(event);
-      if (message && greetings.isShown(event, message)) return message.timestamp;
+      if (message && greetings.isShown(event, message))
+        return message.timestamp;
       if (!message) greetings.isShown(event, null);
     }
     return null;
@@ -7251,7 +8241,9 @@ function MainContentComponent({
       <AssistantMessageContent
         message={text}
         markdownComponents={answerMarkdownComponents(
-          message.role === "bot" ? readSavedAnswerCitations(text, message.answerCitations) : [],
+          message.role === "bot"
+            ? readSavedAnswerCitations(text, message.answerCitations)
+            : [],
         )}
         workspacePath={workspace?.path}
         onOpenViewer={setViewerFilePath}
@@ -7272,7 +8264,9 @@ function MainContentComponent({
         if (type === "assistant_message" || type === "task_completed") {
           const message = getAssistantOrCompletionText(event);
           const displayMessage = formatAgentMessageProtocolForDisplay(message);
-          return displayMessage ? `### ${botName || "Bot"}\n\n${displayMessage}` : "";
+          return displayMessage
+            ? `### ${botName || "Bot"}\n\n${displayMessage}`
+            : "";
         }
         return "";
       })
@@ -7335,7 +8329,8 @@ function MainContentComponent({
       !task ||
       remoteSession ||
       !hasHostMethod("toggleTaskPin") ||
-      (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
+      (window.coworkBrowserHost === true &&
+        workspace?.permissions.write !== true)
     )
       return;
     closeTaskHeaderMenu();
@@ -7345,14 +8340,21 @@ function MainContentComponent({
     } catch (error) {
       console.error("Failed to toggle task pin from header:", error);
     }
-  }, [closeTaskHeaderMenu, onTasksChanged, remoteSession, task, workspace?.permissions.write]);
+  }, [
+    closeTaskHeaderMenu,
+    onTasksChanged,
+    remoteSession,
+    task,
+    workspace?.permissions.write,
+  ]);
 
   const handleTaskHeaderRename = useCallback(async () => {
     if (
       !task ||
       remoteSession ||
       !hasHostMethod("renameTask") ||
-      (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
+      (window.coworkBrowserHost === true &&
+        workspace?.permissions.write !== true)
     )
       return;
     closeTaskHeaderMenu();
@@ -7390,7 +8392,8 @@ function MainContentComponent({
       !task ||
       remoteSession ||
       !hasHostMethod("archiveTask") ||
-      (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
+      (window.coworkBrowserHost === true &&
+        workspace?.permissions.write !== true)
     )
       return;
     closeTaskHeaderMenu();
@@ -7421,7 +8424,8 @@ function MainContentComponent({
       !task ||
       remoteSession ||
       !hasHostMethod("forkTaskSession") ||
-      (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
+      (window.coworkBrowserHost === true &&
+        workspace?.permissions.write !== true)
     )
       return;
     closeTaskHeaderMenu();
@@ -7452,13 +8456,20 @@ function MainContentComponent({
       !task ||
       remoteSession ||
       !hasHostMethod("forkTaskSession") ||
-      (window.coworkBrowserHost === true && workspace?.permissions.write !== true) ||
+      (window.coworkBrowserHost === true &&
+        workspace?.permissions.write !== true) ||
       !onOpenSideChat
     )
       return;
     closeTaskHeaderMenu();
     await onOpenSideChat({ taskId: task.id });
-  }, [closeTaskHeaderMenu, onOpenSideChat, remoteSession, task, workspace?.permissions.write]);
+  }, [
+    closeTaskHeaderMenu,
+    onOpenSideChat,
+    remoteSession,
+    task,
+    workspace?.permissions.write,
+  ]);
 
   const handleForkTaskSessionFromEvent = useCallback(
     async (event: TaskEvent) => {
@@ -7467,7 +8478,8 @@ function MainContentComponent({
         remoteSession ||
         !event.id ||
         !hasHostMethod("forkTaskSession") ||
-        (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
+        (window.coworkBrowserHost === true &&
+          workspace?.permissions.write !== true)
       )
         return;
       try {
@@ -7484,7 +8496,13 @@ function MainContentComponent({
         void error;
       }
     },
-    [onSelectTask, onTasksChanged, remoteSession, task, workspace?.permissions.write],
+    [
+      onSelectTask,
+      onTasksChanged,
+      remoteSession,
+      task,
+      workspace?.permissions.write,
+    ],
   );
 
   const handleTaskHeaderAddAutomation = useCallback(() => {
@@ -7492,7 +8510,8 @@ function MainContentComponent({
       !task ||
       remoteSession ||
       !hasHostMethod("createRoutine") ||
-      (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
+      (window.coworkBrowserHost === true &&
+        workspace?.permissions.write !== true)
     )
       return;
     closeTaskHeaderMenu();
@@ -7500,10 +8519,22 @@ function MainContentComponent({
   }, [closeTaskHeaderMenu, remoteSession, task, workspace?.permissions.write]);
 
   const handleTaskHeaderOpenBrowser = useCallback(() => {
-    if (!task || remoteSession || !workspace?.path || !onOpenBrowserWorkbenchSidebar) return;
+    if (
+      !task ||
+      remoteSession ||
+      !workspace?.path ||
+      !onOpenBrowserWorkbenchSidebar
+    )
+      return;
     closeTaskHeaderMenu();
     onOpenBrowserWorkbenchSidebar();
-  }, [closeTaskHeaderMenu, onOpenBrowserWorkbenchSidebar, remoteSession, task, workspace?.path]);
+  }, [
+    closeTaskHeaderMenu,
+    onOpenBrowserWorkbenchSidebar,
+    remoteSession,
+    task,
+    workspace?.path,
+  ]);
   const taskHeaderOpenBrowserUnavailableReason = remoteSession
     ? "The browser workbench is unavailable for remote tasks."
     : !workspace?.path
@@ -7548,12 +8579,12 @@ function MainContentComponent({
     !isBotConversation &&
     !taskHeaderRoutineUnavailableReason &&
     (!task?.workspaceId || task.workspaceId === workspace?.id);
-  const { byPath: keptCurrentFiles, reload: reloadKeptCurrentFiles } = useKeptCurrentFiles(
-    workspace?.id,
-    keepCurrentAvailable,
-  );
+  const { byPath: keptCurrentFiles, reload: reloadKeptCurrentFiles } =
+    useKeptCurrentFiles(workspace?.id, keepCurrentAvailable);
   // Turns bookmarked in this session, listed in its "…" menu.
-  const sessionTurnBookmarks = useTurnBookmarks(isBotConversation ? undefined : task?.id);
+  const sessionTurnBookmarks = useTurnBookmarks(
+    isBotConversation ? undefined : task?.id,
+  );
   // What the latest error was, for the plain-language diagnosis under a failed session.
   const latestErrorFacts = useMemo(() => {
     let payload: Record<string, unknown> = {};
@@ -7571,29 +8602,40 @@ function MainContentComponent({
       providerStatus: payload.providerStatus,
       providerType: payload.providerType ?? task?.agentConfig?.providerType,
     };
-  }, [events, task?.error, task?.failureClass, task?.agentConfig?.providerType]);
+  }, [
+    events,
+    task?.error,
+    task?.failureClass,
+    task?.agentConfig?.providerType,
+  ]);
 
   // Pull requests this session opened, shown as chips beside the title.
-  const sessionPullRequests = useTaskPullRequests(isBotConversation ? undefined : task?.id, events);
+  const sessionPullRequests = useTaskPullRequests(
+    isBotConversation ? undefined : task?.id,
+    events,
+  );
   const [keepCurrentPath, setKeepCurrentPath] = useState<string | null>(null);
   useEffect(() => {
     setKeepCurrentPath(null);
   }, [task?.id]);
-  const keepFileCurrentValue = useMemo<KeepFileCurrentContextValue | null>(() => {
-    const root = keepCurrentWorkspacePath;
-    if (!keepCurrentAvailable || !root) return null;
-    return {
-      canKeepCurrent: (path) => workspaceFilePath(path, root) !== null,
-      keptCurrent: (path) => {
-        const relativePath = workspaceFilePath(path, root);
-        return relativePath ? (keptCurrentFiles.get(relativePath) ?? null) : null;
-      },
-      open: (path) => {
-        const relativePath = workspaceFilePath(path, root);
-        if (relativePath) setKeepCurrentPath(relativePath);
-      },
-    };
-  }, [keepCurrentAvailable, keepCurrentWorkspacePath, keptCurrentFiles]);
+  const keepFileCurrentValue =
+    useMemo<KeepFileCurrentContextValue | null>(() => {
+      const root = keepCurrentWorkspacePath;
+      if (!keepCurrentAvailable || !root) return null;
+      return {
+        canKeepCurrent: (path) => workspaceFilePath(path, root) !== null,
+        keptCurrent: (path) => {
+          const relativePath = workspaceFilePath(path, root);
+          return relativePath
+            ? (keptCurrentFiles.get(relativePath) ?? null)
+            : null;
+        },
+        open: (path) => {
+          const relativePath = workspaceFilePath(path, root);
+          if (relativePath) setKeepCurrentPath(relativePath);
+        },
+      };
+    }, [keepCurrentAvailable, keepCurrentWorkspacePath, keptCurrentFiles]);
 
   // Session diagnostics: opened from a failure row, the "…" menu or the command menu.
   const [showTaskDiagnostics, setShowTaskDiagnostics] = useState(false);
@@ -7615,7 +8657,9 @@ function MainContentComponent({
     sideChat: handleTaskHeaderSideChat,
     routine: handleTaskHeaderAddAutomation,
     copyMarkdown: () =>
-      copyTaskHeaderMenuText(isBotConversation ? botTranscriptMarkdown : taskMarkdown),
+      copyTaskHeaderMenuText(
+        isBotConversation ? botTranscriptMarkdown : taskMarkdown,
+      ),
     copyLink: () => copyTaskHeaderMenuText(botDeeplink),
     copyDirectory: () => copyTaskHeaderMenuText(taskWorkingDirectory),
   };
@@ -7623,11 +8667,13 @@ function MainContentComponent({
   sessionCommandRunnersRef.current = sessionCommandRunners;
   const sessionCommandTaskId = task?.id;
   const sessionCommandPinned = Boolean(task?.pinned);
-  const canMutateSessionFromMenu = !remoteSession && !taskHeaderTaskMutationUnavailableReason;
+  const canMutateSessionFromMenu =
+    !remoteSession && !taskHeaderTaskMutationUnavailableReason;
   const sessionCommands = useMemo<SessionCommand[]>(() => {
     if (!sessionCommandTaskId) return [];
     const labels = getConversationActionLabels(isBotConversation);
-    const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
+    const isMac =
+      typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
     const run = (name: keyof typeof sessionCommandRunnersRef.current) => () => {
       void sessionCommandRunnersRef.current[name]();
     };
@@ -7675,7 +8721,10 @@ function MainContentComponent({
     if (!taskHeaderRoutineUnavailableReason) {
       commands.push({
         id: "session-routine",
-          title: t("flow.menu.createRoutineFromSession", "Create routine from this session"),
+        title: t(
+          "flow.menu.createRoutineFromSession",
+          "Create routine from this session",
+        ),
         keywords: ["automation", "schedule", "repeat", "routine"],
         run: run("routine"),
       });
@@ -7745,7 +8794,10 @@ function MainContentComponent({
     for (const event of events) {
       if (getEffectiveTaskEventType(event) !== "user_message") continue;
       const cleanedEventMessage = getUserEventDisplayMessage(event);
-      if (cleanedEventMessage === trimmedPrompt || cleanedEventMessage.startsWith(trimmedPrompt)) {
+      if (
+        cleanedEventMessage === trimmedPrompt ||
+        cleanedEventMessage.startsWith(trimmedPrompt)
+      ) {
         return event.id || null;
       }
     }
@@ -7754,8 +8806,12 @@ function MainContentComponent({
 
   const initialPromptAttachmentMetadata = useMemo(() => {
     if (!initialPromptEventId) return [];
-    const initialPromptEvent = events.find((event) => event.id === initialPromptEventId);
-    return parseUserMessageAttachmentMetadata(initialPromptEvent?.payload?.images);
+    const initialPromptEvent = events.find(
+      (event) => event.id === initialPromptEventId,
+    );
+    return parseUserMessageAttachmentMetadata(
+      initialPromptEvent?.payload?.images,
+    );
   }, [events, initialPromptEventId]);
 
   const latestPauseEvent = useMemo(() => {
@@ -7782,7 +8838,8 @@ function MainContentComponent({
     if (!isLowSignalPauseMessage(pauseMessage, effectivePauseReasonCode)) {
       return pauseMessage;
     }
-    const assistantFallback = getAssistantOrCompletionText(lastAssistantMessage);
+    const assistantFallback =
+      getAssistantOrCompletionText(lastAssistantMessage);
     if (
       assistantFallback &&
       lastAssistantMessage &&
@@ -7791,10 +8848,21 @@ function MainContentComponent({
     ) {
       return assistantFallback;
     }
-    const eventFallback = buildPauseDecisionFallbackFromRecentEvents(events, latestPauseEvent);
+    const eventFallback = buildPauseDecisionFallbackFromRecentEvents(
+      events,
+      latestPauseEvent,
+    );
     if (eventFallback) return eventFallback;
-    return isLowSignalPauseMessage(pauseMessage, effectivePauseReasonCode) ? "" : pauseMessage;
-  }, [effectivePauseReasonCode, events, lastAssistantMessage, latestPauseEvent, task?.status]);
+    return isLowSignalPauseMessage(pauseMessage, effectivePauseReasonCode)
+      ? ""
+      : pauseMessage;
+  }, [
+    effectivePauseReasonCode,
+    events,
+    lastAssistantMessage,
+    latestPauseEvent,
+    task?.status,
+  ]);
   const fullAccessConfirmation = useFullAccessConfirmation();
   const applyPermissionProfileSelect = useCallback(
     (profileId: AccessProfileId) => {
@@ -7819,7 +8887,10 @@ function MainContentComponent({
         task?.status === "paused" &&
         (effectivePauseReasonCode === "shell_permission_required" ||
           effectivePauseReasonCode === "shell_permission_still_disabled");
-      const resolvedProfile = resolveAccessProfileDefinition(profile.id, accessProfiles);
+      const resolvedProfile = resolveAccessProfileDefinition(
+        profile.id,
+        accessProfiles,
+      );
       if (waitingForCommandTools && resolvedProfile.shellAccess !== false) {
         void onSendMessage(
           `Please continue using the ${resolvedProfile.label} access profile.`,
@@ -7829,32 +8900,50 @@ function MainContentComponent({
         );
       }
     },
-    [accessProfiles, effectivePauseReasonCode, onSendMessage, task?.id, task?.status],
+    [
+      accessProfiles,
+      effectivePauseReasonCode,
+      onSendMessage,
+      task?.id,
+      task?.status,
+    ],
   );
   const handlePermissionProfileSelect = useCallback(
     (profileId: AccessProfileId) => {
       const profile = resolveAccessProfileDefinition(profileId, accessProfiles);
       fullAccessConfirmation.request(
-        profile.sandbox === "danger-full-access" && profile.approval === "never",
+        profile.sandbox === "danger-full-access" &&
+          profile.approval === "never",
         () => applyPermissionProfileSelect(profileId),
       );
       setShowPermissionDropdown(false);
     },
-    [accessProfiles, applyPermissionProfileSelect, fullAccessConfirmation.request],
+    [
+      accessProfiles,
+      applyPermissionProfileSelect,
+      fullAccessConfirmation.request,
+    ],
   );
   const handleOpenAccessProfilePicker = useCallback(() => {
     setShowPermissionDropdown(true);
     window.requestAnimationFrame(() => {
-      permissionDropdownRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+      permissionDropdownRef.current
+        ?.querySelector<HTMLButtonElement>("button")
+        ?.focus();
     });
   }, []);
   // The status projection pairs requests with their resolutions. The last raw
   // request may already have been approved, denied or dismissed.
   const latestApprovalEvent = useMemo(() => {
     const id = taskStatusStripModel.blockingEventId;
-    if (!id || taskStatusStripModel.state !== "waiting_for_approval") return undefined;
+    if (!id || taskStatusStripModel.state !== "waiting_for_approval")
+      return undefined;
     return events.find((event) => event.id === id);
-  }, [events, taskStatusStripModel.blockingEventId, taskStatusStripModel.state]);
+  }, [
+    events,
+    taskStatusStripModel.blockingEventId,
+    taskStatusStripModel.state,
+  ]);
   const latestCompletionEvent = useMemo(() => {
     for (let i = events.length - 1; i >= 0; i -= 1) {
       const event = events[i];
@@ -7865,31 +8954,41 @@ function MainContentComponent({
     return undefined;
   }, [events]);
   const showPersistentNeedsUserActionBanner = useMemo(
-    () => shouldShowPersistentNeedsUserActionBanner(latestCompletionEvent?.payload),
+    () =>
+      shouldShowPersistentNeedsUserActionBanner(latestCompletionEvent?.payload),
     [latestCompletionEvent],
   );
   const hasNonConversationEvents = useMemo(() => {
     if (isChatTask) return false;
     return events.some((event) => {
       const effectiveType = getEffectiveTaskEventType(event);
-      return effectiveType !== "user_message" && effectiveType !== "assistant_message";
+      return (
+        effectiveType !== "user_message" &&
+        effectiveType !== "assistant_message"
+      );
     });
   }, [events, isChatTask]);
   const openingPromptInView = useMemo(
     () =>
       !onReturnToLatestMessages ||
-      rawEvents.some((event) => isTranscriptOpeningPrompt(event, trimmedPrompt)),
+      rawEvents.some((event) =>
+        isTranscriptOpeningPrompt(event, trimmedPrompt),
+      ),
     [onReturnToLatestMessages, rawEvents, trimmedPrompt],
   );
   const initialPromptBubble = useMemo(() => {
-    if (!trimmedPrompt || isBotConversation || !openingPromptInView) return null;
+    if (!trimmedPrompt || isBotConversation || !openingPromptInView)
+      return null;
     const initialIntegrationMentions = task?.agentConfig?.integrationMentions;
     const nonImageAttachmentNames = getAttachmentNamesWithoutImagePreviews(
       promptAttachmentNames,
       initialPromptAttachmentMetadata,
     );
     return (
-      <div className="chat-message user-message" data-session-find-root={SESSION_FIND_PROMPT_KEY}>
+      <div
+        className="chat-message user-message"
+        data-session-find-root={SESSION_FIND_PROMPT_KEY}
+      >
         <UserMessageImageGallery
           attachments={initialPromptAttachmentMetadata}
           workspacePath={workspace?.path}
@@ -7929,7 +9028,10 @@ function MainContentComponent({
           <TurnBookmarkButton
             active={sessionTurnBookmarks.isBookmarked(INITIAL_PROMPT_TURN_ID)}
             onToggle={() =>
-              sessionTurnBookmarks.toggle(INITIAL_PROMPT_TURN_ID, cleanedDisplayPrompt)
+              sessionTurnBookmarks.toggle(
+                INITIAL_PROMPT_TURN_ID,
+                cleanedDisplayPrompt,
+              )
             }
           />
         )}
@@ -7966,10 +9068,13 @@ function MainContentComponent({
   const pauseMessageInChat = Boolean(
     lastAssistantMessage &&
     effectivePauseMessage &&
-    effectivePauseMessage === getAssistantOrCompletionText(lastAssistantMessage),
+    effectivePauseMessage ===
+      getAssistantOrCompletionText(lastAssistantMessage),
   );
   const showTaskStrip =
-    taskStatusStripEnabled && !isBotConversation && taskStatusStripModel.visible;
+    taskStatusStripEnabled &&
+    !isBotConversation &&
+    taskStatusStripModel.visible;
   // An ordinary pause already has the assistant's explanation and a reply field.
   // Keep the remaining action beside its status. Specific recovery steps get their own banner.
   const pauseInStrip =
@@ -7984,10 +9089,11 @@ function MainContentComponent({
     !showSubAgentsStripButton &&
     !isReplayMode &&
     !remoteSession;
-  const stopPausedTask = pauseInStrip ? (onWrapUpTask ?? onStopTask) : undefined;
-  const [dismissedLegalWorkflowTaskId, setDismissedLegalWorkflowTaskId] = useState<string | null>(
-    null,
-  );
+  const stopPausedTask = pauseInStrip
+    ? (onWrapUpTask ?? onStopTask)
+    : undefined;
+  const [dismissedLegalWorkflowTaskId, setDismissedLegalWorkflowTaskId] =
+    useState<string | null>(null);
   const legalWorkflowInvocation = useMemo(
     () => parseLegalWorkflowSlashPrompt(trimmedPrompt),
     [trimmedPrompt],
@@ -7996,9 +9102,12 @@ function MainContentComponent({
     () =>
       events.some((event) => {
         if (getEffectiveTaskEventType(event) !== "user_message") return false;
-        if (initialPromptEventId && event.id === initialPromptEventId) return false;
+        if (initialPromptEventId && event.id === initialPromptEventId)
+          return false;
         const message =
-          typeof event.payload?.message === "string" ? event.payload.message.trim() : "";
+          typeof event.payload?.message === "string"
+            ? event.payload.message.trim()
+            : "";
         return message.length > 0;
       }),
     [events, initialPromptEventId],
@@ -8022,7 +9131,8 @@ function MainContentComponent({
     options: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map((profile) => ({
       id: profile.id,
       label: profile.label || getAccessProfileLabel(profile.id),
-      description: getAccessProfilePresentation(profile, approvalPromptsEnabled).description,
+      description: getAccessProfilePresentation(profile, approvalPromptsEnabled)
+        .description,
       danger: profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
     })),
     onSelect: (id) => handlePermissionProfileSelect(id as AccessProfileId),
@@ -8071,14 +9181,19 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setAutonomousModeSelection(!autonomousModeEnabled);
               }}
-              data-tooltip={t("flow.modes.autonomousTip", "Runs without asking for approval")}
+              data-tooltip={t(
+                "flow.modes.autonomousTip",
+                "Runs without asking for approval",
+              )}
               role="menuitemcheckbox"
               aria-checked={autonomousModeEnabled}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">{t("flow.modes.autonomous", "Autonomous")}</span>
+                  <span className="goal-mode-label">
+                    {t("flow.modes.autonomous", "Autonomous")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${autonomousModeEnabled ? "on" : ""}`}
@@ -8097,7 +9212,10 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setClarifyingCheckinsEnabled(!clarifyingCheckinsEnabled);
               }}
-              data-tooltip={t("flow.modes.checkinsTip", "Allow optional clarification pauses during this task")}
+              data-tooltip={t(
+                "flow.modes.checkinsTip",
+                "Allow optional clarification pauses during this task",
+              )}
               role="menuitemcheckbox"
               aria-checked={clarifyingCheckinsEnabled}
               disabled={autonomousModeEnabled}
@@ -8105,7 +9223,9 @@ function MainContentComponent({
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">{t("flow.modes.checkins", "Check-ins")}</span>
+                  <span className="goal-mode-label">
+                    {t("flow.modes.checkins", "Check-ins")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${clarifyingCheckinsEnabled ? "on" : ""}`}
@@ -8124,14 +9244,19 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setCollaborativeModeSelection(!collaborativeModeEnabled);
               }}
-              data-tooltip={t("flow.modes.collabTip", "Multiple agents share perspectives")}
+              data-tooltip={t(
+                "flow.modes.collabTip",
+                "Multiple agents share perspectives",
+              )}
               role="menuitemcheckbox"
               aria-checked={collaborativeModeEnabled}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">{t("flow.modes.collab", "Collab")}</span>
+                  <span className="goal-mode-label">
+                    {t("flow.modes.collab", "Collab")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${collaborativeModeEnabled ? "on" : ""}`}
@@ -8151,14 +9276,19 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setVerificationAgentEnabled(!verificationAgentEnabled);
               }}
-              data-tooltip={t("flow.modes.verifyTip", "Double-checks results before finishing")}
+              data-tooltip={t(
+                "flow.modes.verifyTip",
+                "Double-checks results before finishing",
+              )}
               role="menuitemcheckbox"
               aria-checked={verificationAgentEnabled}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">{t("flow.modes.verify", "Verify")}</span>
+                  <span className="goal-mode-label">
+                    {t("flow.modes.verify", "Verify")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${verificationAgentEnabled ? "on" : ""}`}
@@ -8177,7 +9307,10 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setChronicleEnabledForTask(!chronicleEnabledForTask);
               }}
-              data-tooltip={t("flow.modes.chronicleTip", "Allow Chronicle screen context for this task")}
+              data-tooltip={t(
+                "flow.modes.chronicleTip",
+                "Allow Chronicle screen context for this task",
+              )}
               role="menuitemcheckbox"
               aria-checked={chronicleEnabledForTask}
               data-overflow-menu-item
@@ -8226,7 +9359,6 @@ function MainContentComponent({
     </div>
   );
 
-
   if (!task) {
     const hasToday = isCalm && homeToday !== EMPTY_HOME_TODAY;
     const modelOnLeft = isTerminal && uiDensity !== "focused";
@@ -8264,7 +9396,9 @@ function MainContentComponent({
           >
             {isCalm && (
               <div className="calm-hero">
-                <p className="calm-hero-eyebrow">{formatHomeDate(new Date())}</p>
+                <p className="calm-hero-eyebrow">
+                  {formatHomeDate(new Date())}
+                </p>
                 <h1 className="calm-greeting">{homeGreeting(new Date())}</h1>
               </div>
             )}
@@ -8281,7 +9415,9 @@ function MainContentComponent({
                   alt="ThWork OS"
                   className="modern-logo-text logo-for-light"
                 />
-                <h1 className="focused-greeting">{agentContext.getMessage("welcomeSubtitle")}</h1>
+                <h1 className="focused-greeting">
+                  {agentContext.getMessage("welcomeSubtitle")}
+                </h1>
               </div>
             ) : (
               <div className="welcome-header-modern modern-only">
@@ -8296,15 +9432,22 @@ function MainContentComponent({
                     alt="ThWork OS"
                     className="modern-logo-text logo-for-light"
                   />
-                  <span className="modern-version">{appVersion ? `v${appVersion}` : ""}</span>
+                  <span className="modern-version">
+                    {appVersion ? `v${appVersion}` : ""}
+                  </span>
                 </div>
-                <p className="modern-subtitle">{agentContext.getMessage("welcomeSubtitle")}</p>
+                <p className="modern-subtitle">
+                  {agentContext.getMessage("welcomeSubtitle")}
+                </p>
               </div>
             )}
 
             {!isCalm && (
               <p className="welcome-positioning modern-only">
-                {t("flow.welcome.positioning", "Rent the model. Own everything else.")}
+                {t(
+                  "flow.welcome.positioning",
+                  "Rent the model. Own everything else.",
+                )}
               </p>
             )}
 
@@ -8323,20 +9466,27 @@ function MainContentComponent({
               </div>
 
               <div className="cli-header">
-                <div className="cli-version">{appVersion ? `v${appVersion}` : ""}</div>
+                <div className="cli-version">
+                  {appVersion ? `v${appVersion}` : ""}
+                </div>
               </div>
 
               {/* Terminal Info */}
               <div className="cli-info">
                 <div className="cli-line">
                   <span className="cli-prompt">$</span>
-                  <span className="cli-text" title={agentContext.getMessage("welcome")}>
+                  <span
+                    className="cli-text"
+                    title={agentContext.getMessage("welcome")}
+                  >
                     {agentContext.getMessage("welcome")}
                   </span>
                 </div>
                 <div className="cli-line cli-line-secondary">
                   <span className="cli-prompt">&gt;</span>
-                  <span className="cli-text">{agentContext.getMessage("welcomeSubtitle")}</span>
+                  <span className="cli-text">
+                    {agentContext.getMessage("welcomeSubtitle")}
+                  </span>
                 </div>
                 <div className="cli-line cli-line-disclosure">
                   <span className="cli-prompt">#</span>
@@ -8355,8 +9505,12 @@ function MainContentComponent({
               {uiDensity !== "focused" && (
                 <div className="cli-commands-header">
                   <span className="cli-prompt">&gt;</span>
-                  <span className="terminal-only">{t("flow.welcome.quickStartTerminal", "QUICK START")}</span>
-                  <span className="modern-only">{t("flow.welcome.quickStart", "Quick start")}</span>
+                  <span className="terminal-only">
+                    {t("flow.welcome.quickStartTerminal", "QUICK START")}
+                  </span>
+                  <span className="modern-only">
+                    {t("flow.welcome.quickStart", "Quick start")}
+                  </span>
                 </div>
               )}
               {uiDensity === "focused" ? (
@@ -8396,15 +9550,25 @@ function MainContentComponent({
                         "Let's organize the files in this folder together. Sort them by type and rename them with clear, consistent names.",
                       )
                     }
-                    title={t("flow.welcome.cardOrganizeDesc", "Let's sort and tidy up the workspace")}
+                    title={t(
+                      "flow.welcome.cardOrganizeDesc",
+                      "Let's sort and tidy up the workspace",
+                    )}
                   >
                     <ThemeIcon
                       className="quick-start-icon"
                       emoji="📁"
                       icon={<FolderIcon size={22} />}
                     />
-                    <span className="quick-start-title">{t("flow.welcome.cardOrganizeTitle", "Organize files")}</span>
-                    <span className="quick-start-desc">{t("flow.welcome.cardOrganizeDesc", "Let's sort and tidy up the workspace")}</span>
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardOrganizeTitle", "Organize files")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t(
+                        "flow.welcome.cardOrganizeDesc",
+                        "Let's sort and tidy up the workspace",
+                      )}
+                    </span>
                   </button>
                   <button
                     className="quick-start-card"
@@ -8413,15 +9577,25 @@ function MainContentComponent({
                         "Let's write a document together. I'll describe what I need and we can create it.",
                       )
                     }
-                    title={t("flow.welcome.cardWriteDesc", "Co-create reports, summaries, or notes")}
+                    title={t(
+                      "flow.welcome.cardWriteDesc",
+                      "Co-create reports, summaries, or notes",
+                    )}
                   >
                     <ThemeIcon
                       className="quick-start-icon"
                       emoji="📝"
                       icon={<EditIcon size={22} />}
                     />
-                    <span className="quick-start-title">{t("flow.welcome.cardWriteTitle", "Write together")}</span>
-                    <span className="quick-start-desc">{t("flow.welcome.cardWriteDesc", "Co-create reports, summaries, or notes")}</span>
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardWriteTitle", "Write together")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t(
+                        "flow.welcome.cardWriteDesc",
+                        "Co-create reports, summaries, or notes",
+                      )}
+                    </span>
                   </button>
                   <button
                     className="quick-start-card"
@@ -8430,16 +9604,24 @@ function MainContentComponent({
                         "Let's analyze the data files in this folder together. We'll summarize the key findings and create a report.",
                       )
                     }
-                    title={t("flow.welcome.cardDataDesc", "Work through spreadsheets or data files")}
+                    title={t(
+                      "flow.welcome.cardDataDesc",
+                      "Work through spreadsheets or data files",
+                    )}
                   >
                     <ThemeIcon
                       className="quick-start-icon"
                       emoji="📊"
                       icon={<ChartIcon size={22} />}
                     />
-                    <span className="quick-start-title">{t("flow.welcome.cardDataTitle", "Analyze data")}</span>
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardDataTitle", "Analyze data")}
+                    </span>
                     <span className="quick-start-desc">
-                      {t("flow.welcome.cardDataDesc", "Work through spreadsheets or data files")}
+                      {t(
+                        "flow.welcome.cardDataDesc",
+                        "Work through spreadsheets or data files",
+                      )}
                     </span>
                   </button>
                   <button
@@ -8449,15 +9631,25 @@ function MainContentComponent({
                         "Let's generate documentation for this project together. We can create a README, API docs, or code comments as needed.",
                       )
                     }
-                    title={t("flow.welcome.cardDocsDesc", "Build documentation for the project")}
+                    title={t(
+                      "flow.welcome.cardDocsDesc",
+                      "Build documentation for the project",
+                    )}
                   >
                     <ThemeIcon
                       className="quick-start-icon"
                       emoji="📖"
                       icon={<BookIcon size={22} />}
                     />
-                    <span className="quick-start-title">{t("flow.welcome.cardDocsTitle", "Generate docs")}</span>
-                    <span className="quick-start-desc">{t("flow.welcome.cardDocsDesc", "Build documentation for the project")}</span>
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardDocsTitle", "Generate docs")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t(
+                        "flow.welcome.cardDocsDesc",
+                        "Build documentation for the project",
+                      )}
+                    </span>
                   </button>
                   <button
                     className="quick-start-card"
@@ -8466,16 +9658,27 @@ function MainContentComponent({
                         "Research the top 3-5 competitors in a market I'll describe. For each, find their positioning, key features, pricing, strengths, and weaknesses. Then identify gaps I could exploit.",
                       )
                     }
-                    title={t("flow.welcome.cardCompetitorsDesc", "Analyze a market and find opportunities")}
+                    title={t(
+                      "flow.welcome.cardCompetitorsDesc",
+                      "Analyze a market and find opportunities",
+                    )}
                   >
                     <ThemeIcon
                       className="quick-start-icon"
                       emoji="🏁"
                       icon={<SearchIcon size={22} />}
                     />
-                    <span className="quick-start-title">{t("flow.welcome.cardCompetitorsTitle", "Research competitors")}</span>
+                    <span className="quick-start-title">
+                      {t(
+                        "flow.welcome.cardCompetitorsTitle",
+                        "Research competitors",
+                      )}
+                    </span>
                     <span className="quick-start-desc">
-                      {t("flow.welcome.cardCompetitorsDesc", "Analyze a market and find opportunities")}
+                      {t(
+                        "flow.welcome.cardCompetitorsDesc",
+                        "Analyze a market and find opportunities",
+                      )}
                     </span>
                   </button>
                   <button
@@ -8485,16 +9688,24 @@ function MainContentComponent({
                         "Help me validate a business idea. I'll describe the concept, and you'll assess the market size, competitors, unique angle, and give a go/no-go recommendation.",
                       )
                     }
-                    title={t("flow.welcome.cardValidateDesc", "Market size, competitors, and a go/no-go call")}
+                    title={t(
+                      "flow.welcome.cardValidateDesc",
+                      "Market size, competitors, and a go/no-go call",
+                    )}
                   >
                     <ThemeIcon
                       className="quick-start-icon"
                       emoji="💡"
                       icon={<ZapIcon size={22} />}
                     />
-                    <span className="quick-start-title">{t("flow.welcome.cardValidateTitle", "Validate an idea")}</span>
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardValidateTitle", "Validate an idea")}
+                    </span>
                     <span className="quick-start-desc">
-                      {t("flow.welcome.cardValidateDesc", "Market size, competitors, and a go/no-go call")}
+                      {t(
+                        "flow.welcome.cardValidateDesc",
+                        "Market size, competitors, and a go/no-go call",
+                      )}
                     </span>
                   </button>
                 </div>
@@ -8527,7 +9738,12 @@ function MainContentComponent({
                     <line x1="12" y1="19" x2="12" y2="23" />
                     <line x1="8" y1="23" x2="16" y2="23" />
                   </svg>
-                  <span>{t("flow.welcome.voiceNotConfigured", "Voice input is not configured.")}</span>
+                  <span>
+                    {t(
+                      "flow.welcome.voiceNotConfigured",
+                      "Voice input is not configured.",
+                    )}
+                  </span>
                   <button
                     className="voice-settings-link"
                     onClick={() => {
@@ -8572,15 +9788,22 @@ function MainContentComponent({
                 }}
               >
                 <span className="cli-input-prompt">~$</span>
-                <div className="mention-autocomplete-wrapper" ref={mentionContainerRef}>
+                <div
+                  className="mention-autocomplete-wrapper"
+                  ref={mentionContainerRef}
+                >
                   {showCliPlaceholder &&
                     (isTerminal ? (
                       <TypewriterPlaceholder phrases={placeholderPlaylist} />
                     ) : (
-                      <span className="work-home-placeholder" aria-hidden="true">
+                      <span
+                        className="work-home-placeholder"
+                        aria-hidden="true"
+                      >
                         {displayedInteractionMode.mode === "chat"
                           ? "Ask a question or share an idea…"
-                          : displayedInteractionMode.executionOverride === "plan"
+                          : displayedInteractionMode.executionOverride ===
+                              "plan"
                             ? "What would you like to plan?"
                             : "Describe a task, drop files or type / for skills…"}
                       </span>
@@ -8588,9 +9811,13 @@ function MainContentComponent({
                   <PromptComposerInput
                     ref={promptInputRef}
                     className={`welcome-input cli-input input-textarea${
-                      !hasCliInputContent ? " input-textarea-empty-placeholder" : ""
+                      !hasCliInputContent
+                        ? " input-textarea-empty-placeholder"
+                        : ""
                     }${
-                      inputValue.length > 0 && !hasCliInputContent ? " input-whitespace-only" : ""
+                      inputValue.length > 0 && !hasCliInputContent
+                        ? " input-whitespace-only"
+                        : ""
                     }`}
                     value={inputValue}
                     mentions={integrationMentionSpans}
@@ -8607,7 +9834,10 @@ function MainContentComponent({
                   {renderSlashDropdown()}
                 </div>
                 {showCliEmptyCursor && (
-                  <span className="cli-cursor active" style={{ left: cursorLeft }} />
+                  <span
+                    className="cli-cursor active"
+                    style={{ left: cursorLeft }}
+                  />
                 )}
               </div>
 
@@ -8635,37 +9865,53 @@ function MainContentComponent({
                   <button
                     className="attachment-btn attachment-btn-left"
                     onClick={handleAttachFiles}
-                    disabled={isUploadingAttachments || !hasHostMethod("selectFiles")}
+                    disabled={
+                      isUploadingAttachments || !hasHostMethod("selectFiles")
+                    }
                     title={
                       !hasHostMethod("selectFiles")
-                        ? t("flow.composer.fileUploadsUnavailable", "File uploads are unavailable on this host")
+                        ? t(
+                            "flow.composer.fileUploadsUnavailable",
+                            "File uploads are unavailable on this host",
+                          )
                         : t("flow.composer.addFiles", "Add files")
                     }
                     aria-label={t("flow.composer.addFiles", "Add files")}
                   >
                     <Plus size={24} aria-hidden="true" />
                   </button>
-                  {newLocalWorkspaceId && supportsTaskConnectors && onDraftPatch && createTask && (
-                    <NewTaskConnectors
-                      key={newLocalWorkspaceId}
-                      disabled={isPreparingMessage}
-                      connectorsOff={draftSnapshot?.connectorsOff ?? []}
-                      onToggle={(id, off) =>
-                        recordDraftMutation(
-                          onDraftPatch({
-                            connectorsOff: withConnectorOff(
-                              draftSnapshotRef.current?.connectorsOff,
-                              id,
-                              off,
-                            ),
-                          }),
-                        )
-                      }
-                      onReset={() => recordDraftMutation(onDraftPatch({ connectorsOff: [] }))}
-                      onRestoreDraft={onReadDraftForSubmission}
-                      onOpenSettings={onOpenSettings ? () => onOpenSettings("mcp") : undefined}
-                    />
-                  )}
+                  {newLocalWorkspaceId &&
+                    supportsTaskConnectors &&
+                    onDraftPatch &&
+                    createTask && (
+                      <NewTaskConnectors
+                        key={newLocalWorkspaceId}
+                        disabled={isPreparingMessage}
+                        connectorsOff={draftSnapshot?.connectorsOff ?? []}
+                        onToggle={(id, off) =>
+                          recordDraftMutation(
+                            onDraftPatch({
+                              connectorsOff: withConnectorOff(
+                                draftSnapshotRef.current?.connectorsOff,
+                                id,
+                                off,
+                              ),
+                            }),
+                          )
+                        }
+                        onReset={() =>
+                          recordDraftMutation(
+                            onDraftPatch({ connectorsOff: [] }),
+                          )
+                        }
+                        onRestoreDraft={onReadDraftForSubmission}
+                        onOpenSettings={
+                          onOpenSettings
+                            ? () => onOpenSettings("mcp")
+                            : undefined
+                        }
+                      />
+                    )}
                   {/* Calm keeps the task controls (mode, access, options) together on the
                       left; the right side holds only model, voice and send. */}
                   {isCalm && (
@@ -8684,23 +9930,34 @@ function MainContentComponent({
                       {renderWelcomeOverflowMenu()}
                     </>
                   )}
-                  <div className="permission-dropdown-container" ref={permissionDropdownRef}>
+                  <div
+                    className="permission-dropdown-container"
+                    ref={permissionDropdownRef}
+                  >
                     <button
                       type="button"
                       className={`permission-access-btn ${
-                        selectedProfileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess ? "full" : ""
+                        selectedProfileId ===
+                        BUILTIN_ACCESS_PROFILE_IDS.fullAccess
+                          ? "full"
+                          : ""
                       }`}
                       onClick={() => setShowPermissionDropdown((open) => !open)}
                       aria-haspopup="menu"
                       aria-expanded={showPermissionDropdown}
-                      aria-label={t("flow.permission.mode", "Permission access mode: {mode}", { mode: selectedAccessProfileLabel })}
+                      aria-label={t(
+                        "flow.permission.mode",
+                        "Permission access mode: {mode}",
+                        { mode: selectedAccessProfileLabel },
+                      )}
                       title={
                         profileConstraintNotice
                           ? `${selectedAccessProfileLabel} — ${profileConstraintNotice}`
                           : selectedAccessProfileLabel
                       }
                     >
-                      {selectedProfileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess ? (
+                      {selectedProfileId ===
+                      BUILTIN_ACCESS_PROFILE_IDS.fullAccess ? (
                         <ShieldAlert size={18} aria-hidden="true" />
                       ) : (
                         <ShieldCheck size={18} aria-hidden="true" />
@@ -8712,7 +9969,10 @@ function MainContentComponent({
                       <div
                         className="permission-access-dropdown"
                         role="menu"
-                        aria-label={t("flow.permission.profiles", "Permission access profiles")}
+                        aria-label={t(
+                          "flow.permission.profiles",
+                          "Permission access profiles",
+                        )}
                       >
                         {BUILTIN_ACCESS_PROFILES.map((profile) => {
                           const presentation = getAccessProfilePresentation(
@@ -8724,7 +9984,10 @@ function MainContentComponent({
                               key={profile.id}
                               type="button"
                               className={`permission-access-option ${
-                                profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess ? "danger" : ""
+                                profile.id ===
+                                BUILTIN_ACCESS_PROFILE_IDS.fullAccess
+                                  ? "danger"
+                                  : ""
                               } ${selectedProfileId === profile.id ? "active" : ""}`}
                               onClick={() => {
                                 handlePermissionProfileSelect(profile.id);
@@ -8733,7 +9996,8 @@ function MainContentComponent({
                               aria-checked={selectedProfileId === profile.id}
                               title={presentation.description}
                             >
-                              {profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess ? (
+                              {profile.id ===
+                              BUILTIN_ACCESS_PROFILE_IDS.fullAccess ? (
                                 <ShieldAlert size={16} aria-hidden="true" />
                               ) : (
                                 <ShieldCheck size={16} aria-hidden="true" />
@@ -8747,7 +10011,9 @@ function MainContentComponent({
                           );
                         })}
                         {accessProfiles.length > 0 && (
-                          <div className="permission-access-custom-label">{t("flow.permission.custom", "Custom profiles")}</div>
+                          <div className="permission-access-custom-label">
+                            {t("flow.permission.custom", "Custom profiles")}
+                          </div>
                         )}
                         {accessProfiles.map((profile) => {
                           const presentation = getAccessProfilePresentation(
@@ -8771,7 +10037,8 @@ function MainContentComponent({
                               <SlidersHorizontal size={16} aria-hidden="true" />
                               <span className="permission-access-option-copy">
                                 <span className="permission-access-option-title">
-                                  {profile.label || getAccessProfileLabel(profile.id)}
+                                  {profile.label ||
+                                    getAccessProfileLabel(profile.id)}
                                 </span>
                               </span>
                             </button>
@@ -8799,7 +10066,10 @@ function MainContentComponent({
                   {uiDensity !== "focused" && (
                     <>
                       {!isCalm && (
-                        <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
+                        <div
+                          className="workspace-dropdown-container"
+                          ref={workspaceDropdownRef}
+                        >
                           <button
                             className="folder-selector"
                             onClick={handleWorkspaceDropdownToggle}
@@ -8817,9 +10087,17 @@ function MainContentComponent({
                               <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
                             </svg>
                             <span>
-                              {workspace?.isTemp || isTempWorkspaceId(workspace?.id)
-                                ? t("flow.composer.workInFolder", "Work in a folder")
-                                : workspace?.name || t("flow.composer.workInFolder", "Work in a folder")}
+                              {workspace?.isTemp ||
+                              isTempWorkspaceId(workspace?.id)
+                                ? t(
+                                    "flow.composer.workInFolder",
+                                    "Work in a folder",
+                                  )
+                                : workspace?.name ||
+                                  t(
+                                    "flow.composer.workInFolder",
+                                    "Work in a folder",
+                                  )}
                             </span>
                             <svg
                               width="12"
@@ -8828,7 +10106,9 @@ function MainContentComponent({
                               fill="none"
                               stroke="currentColor"
                               strokeWidth="2"
-                              className={showWorkspaceDropdown ? "chevron-up" : ""}
+                              className={
+                                showWorkspaceDropdown ? "chevron-up" : ""
+                              }
                             >
                               <path d="M6 9l6 6 6-6" />
                             </svg>
@@ -8858,7 +10138,8 @@ function MainContentComponent({
                 <div className="input-right-actions">
                   {uiDensity === "focused" ? (
                     <>
-                      {(collaborativeModeEnabled || clarifyingCheckinsEnabled) && (
+                      {(collaborativeModeEnabled ||
+                        clarifyingCheckinsEnabled) && (
                         <button
                           className="active-mode-badge"
                           title={t("flow.modes.reset", "Click to reset mode")}
@@ -8867,7 +10148,9 @@ function MainContentComponent({
                             setClarifyingCheckinsEnabled(false);
                           }}
                         >
-                          {clarifyingCheckinsEnabled ? t("flow.modes.checkins", "Check-ins") : t("flow.modes.collab", "Collab")}
+                          {clarifyingCheckinsEnabled
+                            ? t("flow.modes.checkins", "Check-ins")
+                            : t("flow.modes.collab", "Collab")}
                           <svg
                             width="10"
                             height="10"
@@ -8886,14 +10169,25 @@ function MainContentComponent({
                       <button
                         className={`voice-input-btn ${voiceInput.state}`}
                         onClick={voiceInput.toggleRecording}
-                        disabled={isBrowserHost || voiceInput.state === "processing"}
+                        disabled={
+                          isBrowserHost || voiceInput.state === "processing"
+                        }
                         title={
                           isBrowserHost
-                            ? t("flow.composer.voiceDesktopApp", "Voice input is available in the desktop app")
+                            ? t(
+                                "flow.composer.voiceDesktopApp",
+                                "Voice input is available in the desktop app",
+                              )
                             : voiceInput.state === "idle"
-                              ? t("flow.composer.startVoice", "Start voice input")
+                              ? t(
+                                  "flow.composer.startVoice",
+                                  "Start voice input",
+                                )
                               : voiceInput.state === "recording"
-                                ? t("flow.composer.stopRecording", "Stop recording")
+                                ? t(
+                                    "flow.composer.stopRecording",
+                                    "Stop recording",
+                                  )
                                 : t("flow.composer.processing", "Processing...")
                         }
                       >
@@ -8931,7 +10225,8 @@ function MainContentComponent({
                         className="lets-go-btn lets-go-btn-sm"
                         onClick={handleSend}
                         disabled={
-                          (!inputValue.trim() && pendingAttachments.length === 0) ||
+                          (!inputValue.trim() &&
+                            pendingAttachments.length === 0) ||
                           isUploadingAttachments ||
                           isPreparingMessage
                         }
@@ -8945,7 +10240,10 @@ function MainContentComponent({
                     <>
                       {!modelOnLeft && welcomeModel}
                       {/* Skills Menu Button */}
-                      <div className="skills-menu-container" ref={skillsMenuRef}>
+                      <div
+                        className="skills-menu-container"
+                        ref={skillsMenuRef}
+                      >
                         <button
                           className={`skills-menu-btn ${showSkillsMenu ? "active" : ""}`}
                           onClick={() => setShowSkillsMenu(!showSkillsMenu)}
@@ -8955,7 +10253,9 @@ function MainContentComponent({
                         </button>
                         {showSkillsMenu && (
                           <div className="skills-dropdown">
-                            <div className="skills-dropdown-header">{t("flow.skills.customHeader", "Custom Skills")}</div>
+                            <div className="skills-dropdown-header">
+                              {t("flow.skills.customHeader", "Custom Skills")}
+                            </div>
                             <div className="skills-dropdown-search">
                               <svg
                                 width="14"
@@ -8970,9 +10270,14 @@ function MainContentComponent({
                               </svg>
                               <input
                                 type="text"
-                                placeholder={t("main.searchSkills", "Search skills...")}
+                                placeholder={t(
+                                  "main.searchSkills",
+                                  "Search skills...",
+                                )}
                                 value={skillsSearchQuery}
-                                onChange={(e) => setSkillsSearchQuery(e.target.value)}
+                                onChange={(e) =>
+                                  setSkillsSearchQuery(e.target.value)
+                                }
                                 autoFocus
                               />
                             </div>
@@ -8986,9 +10291,13 @@ function MainContentComponent({
                                       style={{ cursor: "pointer" }}
                                       onClick={() => handleSkillSelect(skill)}
                                     >
-                                      <span className="skills-dropdown-icon">{skill.icon}</span>
+                                      <span className="skills-dropdown-icon">
+                                        {skill.icon}
+                                      </span>
                                       <div className="skills-dropdown-info">
-                                        <span className="skills-dropdown-name">{skill.name}</span>
+                                        <span className="skills-dropdown-name">
+                                          {skill.name}
+                                        </span>
                                         <span className="skills-dropdown-desc">
                                           {skill.description}
                                         </span>
@@ -8998,11 +10307,20 @@ function MainContentComponent({
                                 </div>
                               ) : (
                                 <div className="skills-dropdown-empty">
-                                  {t("flow.skills.noMatch", 'No skills match "{query}"', { query: skillsSearchQuery })}
+                                  {t(
+                                    "flow.skills.noMatch",
+                                    'No skills match "{query}"',
+                                    { query: skillsSearchQuery },
+                                  )}
                                 </div>
                               )
                             ) : (
-                              <div className="skills-dropdown-empty">{t("flow.skills.noneYet", "No custom skills yet.")}</div>
+                              <div className="skills-dropdown-empty">
+                                {t(
+                                  "flow.skills.noneYet",
+                                  "No custom skills yet.",
+                                )}
+                              </div>
                             )}
                             <div className="skills-dropdown-footer">
                               <button
@@ -9024,7 +10342,12 @@ function MainContentComponent({
                                   <line x1="12" y1="5" x2="12" y2="19" />
                                   <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
-                                <span>{t("flow.skills.createNew", "Create New Skill")}</span>
+                                <span>
+                                  {t(
+                                    "flow.skills.createNew",
+                                    "Create New Skill",
+                                  )}
+                                </span>
                               </button>
                             </div>
                           </div>
@@ -9033,14 +10356,25 @@ function MainContentComponent({
                       <button
                         className={`voice-input-btn ${voiceInput.state}`}
                         onClick={voiceInput.toggleRecording}
-                        disabled={isBrowserHost || voiceInput.state === "processing"}
+                        disabled={
+                          isBrowserHost || voiceInput.state === "processing"
+                        }
                         title={
                           isBrowserHost
-                            ? t("flow.composer.voiceDesktopApp", "Voice input is available in the desktop app")
+                            ? t(
+                                "flow.composer.voiceDesktopApp",
+                                "Voice input is available in the desktop app",
+                              )
                             : voiceInput.state === "idle"
-                              ? t("flow.composer.startVoice", "Start voice input")
+                              ? t(
+                                  "flow.composer.startVoice",
+                                  "Start voice input",
+                                )
                               : voiceInput.state === "recording"
-                                ? t("flow.composer.stopRecording", "Stop recording")
+                                ? t(
+                                    "flow.composer.stopRecording",
+                                    "Stop recording",
+                                  )
                                 : t("flow.composer.processing", "Processing...")
                         }
                       >
@@ -9078,7 +10412,8 @@ function MainContentComponent({
                         className="lets-go-btn lets-go-btn-sm"
                         onClick={handleSend}
                         disabled={
-                          (!inputValue.trim() && pendingAttachments.length === 0) ||
+                          (!inputValue.trim() &&
+                            pendingAttachments.length === 0) ||
                           isUploadingAttachments ||
                           isPreparingMessage
                         }
@@ -9108,14 +10443,16 @@ function MainContentComponent({
                     aria-expanded={showWorkspaceDropdown}
                     title={
                       isBrowserHost
-                        ? workspace?.name || t("flow.welcome.selectProject", "Select project")
+                        ? workspace?.name ||
+                          t("flow.welcome.selectProject", "Select project")
                         : getWorkspaceStatusFolderLabel(workspace)
                     }
                   >
                     <FolderIcon size={15} />
                     <span className="calm-folder-label">
                       {isBrowserHost
-                        ? workspace?.name || t("flow.welcome.selectProject", "Select project")
+                        ? workspace?.name ||
+                          t("flow.welcome.selectProject", "Select project")
                         : getWorkspaceStatusFolderLabel(workspace)}
                     </span>
                     <ChevronDown size={12} aria-hidden="true" />
@@ -9127,7 +10464,9 @@ function MainContentComponent({
                       onSelect={handleWorkspaceSelect}
                       onSelectNewFolder={handleSelectNewFolder}
                       onUseTempWorkspace={
-                        canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
+                        canSwitchToTempWorkspace
+                          ? () => void handleUseTempWorkspace()
+                          : undefined
                       }
                       onRemove={handleWorkspaceRemove}
                       onClose={() => setShowWorkspaceDropdown(false)}
@@ -9139,7 +10478,10 @@ function MainContentComponent({
             {uiDensity === "focused" && !isCalm && (
               <div className="input-status-text welcome-input-status">
                 <div className="input-status-left">
-                  <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
+                  <div
+                    className="workspace-dropdown-container"
+                    ref={workspaceDropdownRef}
+                  >
                     <button
                       className="input-status-workspace"
                       onClick={handleWorkspaceDropdownToggle}
@@ -9147,14 +10489,16 @@ function MainContentComponent({
                       aria-expanded={showWorkspaceDropdown}
                       title={
                         isBrowserHost
-                          ? workspace?.name || t("flow.welcome.selectProject", "Select project")
+                          ? workspace?.name ||
+                            t("flow.welcome.selectProject", "Select project")
                           : getWorkspaceStatusFolderLabel(workspace)
                       }
                     >
                       <FolderIcon size={14} aria-hidden="true" />
                       <span className="input-status-workspace-path">
                         {isBrowserHost
-                          ? workspace?.name || t("flow.welcome.selectProject", "Select project")
+                          ? workspace?.name ||
+                            t("flow.welcome.selectProject", "Select project")
                           : getWorkspaceStatusFolderLabel(workspace)}
                       </span>
                     </button>
@@ -9165,7 +10509,9 @@ function MainContentComponent({
                         onSelect={handleWorkspaceSelect}
                         onSelectNewFolder={handleSelectNewFolder}
                         onUseTempWorkspace={
-                          canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
+                          canSwitchToTempWorkspace
+                            ? () => void handleUseTempWorkspace()
+                            : undefined
                         }
                         onRemove={handleWorkspaceRemove}
                         onClose={() => setShowWorkspaceDropdown(false)}
@@ -9188,7 +10534,10 @@ function MainContentComponent({
                       }}
                     />
                   </div>
-                  <div className="input-status-domain-wrap" ref={domainDropdownRef}>
+                  <div
+                    className="input-status-domain-wrap"
+                    ref={domainDropdownRef}
+                  >
                     <button
                       type="button"
                       className="input-status-domain"
@@ -9255,7 +10604,9 @@ function MainContentComponent({
                     </button>
                     {showSkillsMenu && (
                       <div className="skills-dropdown">
-                        <div className="skills-dropdown-header">{t("flow.skills.customHeader", "Custom Skills")}</div>
+                        <div className="skills-dropdown-header">
+                          {t("flow.skills.customHeader", "Custom Skills")}
+                        </div>
                         <div className="skills-dropdown-search">
                           <svg
                             width="14"
@@ -9270,9 +10621,14 @@ function MainContentComponent({
                           </svg>
                           <input
                             type="text"
-                            placeholder={t("main.searchSkills", "Search skills...")}
+                            placeholder={t(
+                              "main.searchSkills",
+                              "Search skills...",
+                            )}
                             value={skillsSearchQuery}
-                            onChange={(e) => setSkillsSearchQuery(e.target.value)}
+                            onChange={(e) =>
+                              setSkillsSearchQuery(e.target.value)
+                            }
                             autoFocus
                           />
                         </div>
@@ -9286,9 +10642,13 @@ function MainContentComponent({
                                   style={{ cursor: "pointer" }}
                                   onClick={() => handleSkillSelect(skill)}
                                 >
-                                  <span className="skills-dropdown-icon">{skill.icon}</span>
+                                  <span className="skills-dropdown-icon">
+                                    {skill.icon}
+                                  </span>
                                   <div className="skills-dropdown-info">
-                                    <span className="skills-dropdown-name">{skill.name}</span>
+                                    <span className="skills-dropdown-name">
+                                      {skill.name}
+                                    </span>
                                     <span className="skills-dropdown-desc">
                                       {skill.description}
                                     </span>
@@ -9298,11 +10658,17 @@ function MainContentComponent({
                             </div>
                           ) : (
                             <div className="skills-dropdown-empty">
-                            {t("flow.skills.noMatch", 'No skills match "{query}"', { query: skillsSearchQuery })}
+                              {t(
+                                "flow.skills.noMatch",
+                                'No skills match "{query}"',
+                                { query: skillsSearchQuery },
+                              )}
                             </div>
                           )
                         ) : (
-                          <div className="skills-dropdown-empty">{t("flow.skills.noneYet", "No custom skills yet.")}</div>
+                          <div className="skills-dropdown-empty">
+                            {t("flow.skills.noneYet", "No custom skills yet.")}
+                          </div>
                         )}
                         <div className="skills-dropdown-footer">
                           <button
@@ -9345,7 +10711,9 @@ function MainContentComponent({
                     ? (await onCreateTask(
                         title,
                         prompt,
-                        newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {},
+                        newTaskAccessProfileId
+                          ? { accessProfileId: newTaskAccessProfileId }
+                          : {},
                       )) !== false
                     : false
                 }
@@ -9364,7 +10732,9 @@ function MainContentComponent({
                   });
                   promptInputRef.current?.focus();
                 }}
-                onOpenLink={(url) => void window.electronAPI.openExternal(url).catch(() => {})}
+                onOpenLink={(url) =>
+                  void window.electronAPI.openExternal(url).catch(() => {})
+                }
                 feedEnabled={todayFeedEnabled}
                 checkedLine={
                   todayFeedEnabled
@@ -9379,7 +10749,9 @@ function MainContentComponent({
                   if (!onCreateTask) return null;
                   let createdId: string | null = null;
                   const created = await onCreateTask(title, prompt, {
-                    ...(newTaskAccessProfileId ? { accessProfileId: newTaskAccessProfileId } : {}),
+                    ...(newTaskAccessProfileId
+                      ? { accessProfileId: newTaskAccessProfileId }
+                      : {}),
                     openAfterCreate: false,
                     onCreated: (taskId) => {
                       createdId = taskId;
@@ -9415,8 +10787,8 @@ function MainContentComponent({
         {/* Suggestion hint in focused mode */}
         {uiDensity === "focused" && isTerminal && (
           <p className="welcome-hint">
-            Try: &quot;Help me organize my project files&quot; or &quot;Write a summary report
-            about...&quot;
+            Try: &quot;Help me organize my project files&quot; or &quot;Write a
+            summary report about...&quot;
           </p>
         )}
 
@@ -9427,7 +10799,9 @@ function MainContentComponent({
               skill={selectedSkillForParams.skill}
               onSubmit={handleSkillParamSubmit}
               onAskInChat={
-                selectedSkillForParams.launchMode === "slash" ? handleSkillAskInChat : undefined
+                selectedSkillForParams.launchMode === "slash"
+                  ? handleSkillAskInChat
+                  : undefined
               }
               onCancel={handleSkillParamCancel}
             />
@@ -9514,7 +10888,9 @@ function MainContentComponent({
         setStepFeedbackText={setStepFeedbackText}
         setViewerFilePath={setViewerFilePath}
         formatTime={formatTranscriptTime}
-        shouldRenderTimelineEventInStepFeed={shouldRenderTimelineEventInStepFeed}
+        shouldRenderTimelineEventInStepFeed={
+          shouldRenderTimelineEventInStepFeed
+        }
         toolCallPairing={toolCallPairing}
         hasEventDetails={hasEventDetails}
         isEventExpanded={isEventExpanded}
@@ -9531,7 +10907,9 @@ function MainContentComponent({
         rendererPerfLoggingEnabled={rendererPerfLoggingEnabled}
         taskSwitchId={taskSwitchId}
         hasMoreTimelineHistory={
-          isBotConversation && !botHistoryUnlocked ? false : hasMoreTimelineHistory
+          isBotConversation && !botHistoryUnlocked
+            ? false
+            : hasMoreTimelineHistory
         }
         isLoadingTimelineHistory={isLoadingTimelineHistory}
         timelineHistoryError={timelineHistoryError}
@@ -9568,18 +10946,27 @@ function MainContentComponent({
       {/* Header: in the app title bar when the shell provides a slot for it */}
       {renderMainHeader(
         <div className="main-header">
-          {!isBotConversation && (task?.parentTaskId || task?.branchFromTaskId) && onSelectTask && (
-            <button
-              type="button"
-              className="main-header-parent-thread-btn"
-              onClick={() => onSelectTask(task.parentTaskId || task.branchFromTaskId || null)}
-              title={t("flow.menu.backToParent", "Back to parent thread")}
-              aria-label={t("flow.menu.backToParent", "Back to parent thread")}
-            >
-              <MessageCircle size={14} strokeWidth={1.5} />
-              <span>{t("flow.menu.parentThread", "Parent thread")}</span>
-            </button>
-          )}
+          {!isBotConversation &&
+            (task?.parentTaskId || task?.branchFromTaskId) &&
+            onSelectTask && (
+              <button
+                type="button"
+                className="main-header-parent-thread-btn"
+                onClick={() =>
+                  onSelectTask(
+                    task.parentTaskId || task.branchFromTaskId || null,
+                  )
+                }
+                title={t("flow.menu.backToParent", "Back to parent thread")}
+                aria-label={t(
+                  "flow.menu.backToParent",
+                  "Back to parent thread",
+                )}
+              >
+                <MessageCircle size={14} strokeWidth={1.5} />
+                <span>{t("flow.menu.parentThread", "Parent thread")}</span>
+              </button>
+            )}
           <div className="main-header-title-group">
             {isBotConversation && (
               <button
@@ -9588,14 +10975,20 @@ function MainContentComponent({
                 disabled={Boolean(remoteSession) || !task?.assignedAgentRoleId}
                 onClick={() => setShowBotProfile(true)}
                 title={t("flow.menu.editBot", "Edit bot")}
-                aria-label={t("flow.menu.editBotName", "Edit bot {botName}", { botName })}
+                aria-label={t("flow.menu.editBotName", "Edit bot {botName}", {
+                  botName,
+                })}
               >
                 <span
                   className={`bot-conversation-identity-avatar${botMascot ? " bot-conversation-identity-avatar-mascot" : ""}`}
                   aria-hidden="true"
                 >
                   {botMascot ? (
-                    <BotMascot mascot={botMascot} size={30} expression={botMascotExpression} />
+                    <BotMascot
+                      mascot={botMascot}
+                      size={30}
+                      expression={botMascotExpression}
+                    />
                   ) : (
                     <BotGlyph size={17} />
                   )}
@@ -9612,26 +11005,36 @@ function MainContentComponent({
               !workspace.isTemp &&
               !isTempWorkspaceId(workspace.id) && (
                 <span className="main-header-crumb" title={workspace.path}>
-                  <span className="main-header-crumb-name">{workspace.name}</span>
+                  <span className="main-header-crumb-name">
+                    {workspace.name}
+                  </span>
                   <span className="main-header-crumb-sep" aria-hidden="true">
                     /
                   </span>
                 </span>
               )}
-            {!isBotConversation && (showHeaderTitle || task) && headerTitle.trim().length > 0 && (
-              <div className="main-header-title" title={headerTooltip}>
-                {headerTitle}
-              </div>
-            )}
+            {!isBotConversation &&
+              (showHeaderTitle || task) &&
+              headerTitle.trim().length > 0 && (
+                <div className="main-header-title" title={headerTooltip}>
+                  {headerTitle}
+                </div>
+              )}
             <SessionHeaderStatus
               status={sessionHeaderStatus}
               onViewSubAgents={remoteSession ? undefined : onViewSubAgents}
             />
             {task && !isBotConversation && sessionPullRequests.length > 0 && (
-              <PullRequestChips taskId={task.id} pullRequests={sessionPullRequests} />
+              <PullRequestChips
+                taskId={task.id}
+                pullRequests={sessionPullRequests}
+              />
             )}
             {task && (
-              <div className="main-header-task-menu-container" ref={taskHeaderMenuRef}>
+              <div
+                className="main-header-task-menu-container"
+                ref={taskHeaderMenuRef}
+              >
                 <button
                   type="button"
                   className={`main-header-task-menu-btn ${showTaskHeaderMenu ? "active" : ""}`}
@@ -9667,7 +11070,9 @@ function MainContentComponent({
                           type="button"
                           className="main-header-task-menu-item"
                           role="menuitem"
-                          disabled={Boolean(remoteSession) || !task.assignedAgentRoleId}
+                          disabled={
+                            Boolean(remoteSession) || !task.assignedAgentRoleId
+                          }
                           onClick={() => {
                             closeTaskHeaderMenu();
                             setShowBotProfile(true);
@@ -9680,14 +11085,20 @@ function MainContentComponent({
                           type="button"
                           className="main-header-task-menu-item"
                           role="menuitem"
-                          disabled={Boolean(remoteSession) || !task.assignedAgentRoleId}
+                          disabled={
+                            Boolean(remoteSession) || !task.assignedAgentRoleId
+                          }
                           onClick={() => {
                             closeTaskHeaderMenu();
-                            void onNewBotConversation?.(task.assignedAgentRoleId!);
+                            void onNewBotConversation?.(
+                              task.assignedAgentRoleId!,
+                            );
                           }}
                         >
                           <Plus size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.newConversation", "New conversation")}</span>
+                          <span>
+                            {t("flow.menu.newConversation", "New conversation")}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -9700,7 +11111,12 @@ function MainContentComponent({
                           aria-expanded={showBotHistory}
                         >
                           <History size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.conversationHistory", "Conversation history")}</span>
+                          <span>
+                            {t(
+                              "flow.menu.conversationHistory",
+                              "Conversation history",
+                            )}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -9714,7 +11130,10 @@ function MainContentComponent({
                           title={
                             taskHeaderTaskMutationUnavailableReason ??
                             (!hasHostMethod("toggleTaskPin")
-                              ? t("flow.menu.pinningUnavailable", "Pinning is not available on this browser host.")
+                              ? t(
+                                  "flow.menu.pinningUnavailable",
+                                  "Pinning is not available on this browser host.",
+                                )
                               : undefined)
                           }
                           onClick={handleTaskHeaderPin}
@@ -9724,7 +11143,11 @@ function MainContentComponent({
                           ) : (
                             <Pin size={17} aria-hidden="true" />
                           )}
-                          <span>{task.pinned ? actionLabels.unpin : actionLabels.pin}</span>
+                          <span>
+                            {task.pinned
+                              ? actionLabels.unpin
+                              : actionLabels.pin}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -9794,7 +11217,11 @@ function MainContentComponent({
                           ) : (
                             <Pin size={17} aria-hidden="true" />
                           )}
-                          <span>{task.pinned ? actionLabels.unpin : actionLabels.pin}</span>
+                          <span>
+                            {task.pinned
+                              ? actionLabels.unpin
+                              : actionLabels.pin}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -9839,7 +11266,10 @@ function MainContentComponent({
                           <ArchiveIcon size={17} aria-hidden="true" />
                           <span>{actionLabels.archive}</span>
                         </button>
-                        <div className="main-header-task-menu-divider" role="separator" />
+                        <div
+                          className="main-header-task-menu-divider"
+                          role="separator"
+                        />
                       </>
                     )}
                     {!remoteSession &&
@@ -9857,7 +11287,9 @@ function MainContentComponent({
                           }}
                         >
                           <ListTree size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.saveAsSkill", "Save as skill")}</span>
+                          <span>
+                            {t("flow.menu.saveAsSkill", "Save as skill")}
+                          </span>
                         </button>
                       )}
                     <button
@@ -9865,12 +11297,20 @@ function MainContentComponent({
                       className="main-header-task-menu-item"
                       role="menuitem"
                       disabled={
-                        Boolean(remoteSession) || !workspace?.path || !onOpenBrowserWorkbenchSidebar
+                        Boolean(remoteSession) ||
+                        !workspace?.path ||
+                        !onOpenBrowserWorkbenchSidebar
                       }
                       title={taskHeaderOpenBrowserUnavailableReason}
                       aria-label={
                         taskHeaderOpenBrowserUnavailableReason
-                          ? t("flow.menu.openBrowserUnavailable", "Open browser unavailable. {reason}", { reason: taskHeaderOpenBrowserUnavailableReason })
+                          ? t(
+                              "flow.menu.openBrowserUnavailable",
+                              "Open browser unavailable. {reason}",
+                              {
+                                reason: taskHeaderOpenBrowserUnavailableReason,
+                              },
+                            )
                           : t("flow.menu.openBrowser", "Open browser")
                       }
                       onClick={handleTaskHeaderOpenBrowser}
@@ -9878,11 +11318,13 @@ function MainContentComponent({
                       <Globe size={17} aria-hidden="true" />
                       <span>{t("flow.menu.openBrowser", "Open browser")}</span>
                     </button>
-                    {!remoteSession && workspace?.path && !onOpenBrowserWorkbenchSidebar && (
-                      <div className="main-header-task-menu-note" role="note">
-                        {taskHeaderOpenBrowserUnavailableReason}
-                      </div>
-                    )}
+                    {!remoteSession &&
+                      workspace?.path &&
+                      !onOpenBrowserWorkbenchSidebar && (
+                        <div className="main-header-task-menu-note" role="note">
+                          {taskHeaderOpenBrowserUnavailableReason}
+                        </div>
+                      )}
                     {!isBotConversation && (
                       <>
                         <button
@@ -9896,7 +11338,12 @@ function MainContentComponent({
                           }}
                         >
                           <Folder size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.copyWorkingDirectory", "Copy working directory")}</span>
+                          <span>
+                            {t(
+                              "flow.menu.copyWorkingDirectory",
+                              "Copy working directory",
+                            )}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -9932,12 +11379,16 @@ function MainContentComponent({
                       onClick={() => {
                         closeTaskHeaderMenu();
                         void copyTaskHeaderMenuText(
-                          isBotConversation ? botTranscriptMarkdown : taskMarkdown,
+                          isBotConversation
+                            ? botTranscriptMarkdown
+                            : taskMarkdown,
                         );
                       }}
                     >
                       <ClipboardCopy size={17} aria-hidden="true" />
-                      <span>{t("flow.menu.copyMarkdown", "Copy as Markdown")}</span>
+                      <span>
+                        {t("flow.menu.copyMarkdown", "Copy as Markdown")}
+                      </span>
                     </button>
                     {sessionHasDiagnostics && (
                       <button
@@ -9950,27 +11401,35 @@ function MainContentComponent({
                         }}
                       >
                         <Bug size={17} aria-hidden="true" />
-                        <span>{t("flow.menu.diagnosticsEllipsis", "Session diagnostics…")}</span>
+                        <span>
+                          {t(
+                            "flow.menu.diagnosticsEllipsis",
+                            "Session diagnostics…",
+                          )}
+                        </span>
                       </button>
                     )}
                     {/* Turns you bookmarked in this session: jump back to one. */}
                     {!isBotConversation &&
-                      sessionTurnBookmarks.bookmarks.slice(-10).map((bookmark) => (
-                        <button
-                          key={bookmark.eventId}
-                          type="button"
-                          className="main-header-task-menu-item"
-                          role="menuitem"
-                          title={`Jump to: ${bookmark.label}`}
-                          onClick={() => {
-                            closeTaskHeaderMenu();
-                            if (task) requestJumpToTurn(task.id, bookmark.eventId);
-                          }}
-                        >
-                          <BookmarkCheck size={17} aria-hidden="true" />
-                          <span>{bookmark.label}</span>
-                        </button>
-                      ))}
+                      sessionTurnBookmarks.bookmarks
+                        .slice(-10)
+                        .map((bookmark) => (
+                          <button
+                            key={bookmark.eventId}
+                            type="button"
+                            className="main-header-task-menu-item"
+                            role="menuitem"
+                            title={`Jump to: ${bookmark.label}`}
+                            onClick={() => {
+                              closeTaskHeaderMenu();
+                              if (task)
+                                requestJumpToTurn(task.id, bookmark.eventId);
+                            }}
+                          >
+                            <BookmarkCheck size={17} aria-hidden="true" />
+                            <span>{bookmark.label}</span>
+                          </button>
+                        ))}
                     {isBotConversation ? (
                       <>
                         <button
@@ -9981,7 +11440,14 @@ function MainContentComponent({
                           title={taskHeaderForkUnavailableReason}
                           aria-label={
                             taskHeaderForkUnavailableReason
-                              ? t("flow.menu.forkUnavailable", "{action} unavailable. {reason}", { action: actionLabels.fork, reason: taskHeaderForkUnavailableReason })
+                              ? t(
+                                  "flow.menu.forkUnavailable",
+                                  "{action} unavailable. {reason}",
+                                  {
+                                    action: actionLabels.fork,
+                                    reason: taskHeaderForkUnavailableReason,
+                                  },
+                                )
                               : actionLabels.fork
                           }
                           onClick={handleTaskHeaderFork}
@@ -9998,19 +11464,28 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? t("flow.menu.openSideChatUnavailable", "Open side chat unavailable. {reason}", { reason: taskHeaderForkUnavailableReason })
+                                ? t(
+                                    "flow.menu.openSideChatUnavailable",
+                                    "Open side chat unavailable. {reason}",
+                                    { reason: taskHeaderForkUnavailableReason },
+                                  )
                                 : t("flow.menu.openSideChat", "Open side chat")
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
+                            <span>
+                              {t("flow.menu.openSideChat", "Open side chat")}
+                            </span>
                           </button>
                         )}
                       </>
                     ) : (
                       <>
-                        <div className="main-header-task-menu-divider" role="separator" />
+                        <div
+                          className="main-header-task-menu-divider"
+                          role="separator"
+                        />
                         <button
                           type="button"
                           className="main-header-task-menu-item"
@@ -10019,7 +11494,14 @@ function MainContentComponent({
                           title={taskHeaderForkUnavailableReason}
                           aria-label={
                             taskHeaderForkUnavailableReason
-                              ? t("flow.menu.forkUnavailable", "{action} unavailable. {reason}", { action: actionLabels.fork, reason: taskHeaderForkUnavailableReason })
+                              ? t(
+                                  "flow.menu.forkUnavailable",
+                                  "{action} unavailable. {reason}",
+                                  {
+                                    action: actionLabels.fork,
+                                    reason: taskHeaderForkUnavailableReason,
+                                  },
+                                )
                               : actionLabels.fork
                           }
                           onClick={handleTaskHeaderFork}
@@ -10036,13 +11518,19 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? t("flow.menu.openSideChatUnavailable", "Open side chat unavailable. {reason}", { reason: taskHeaderForkUnavailableReason })
+                                ? t(
+                                    "flow.menu.openSideChatUnavailable",
+                                    "Open side chat unavailable. {reason}",
+                                    { reason: taskHeaderForkUnavailableReason },
+                                  )
                                 : t("flow.menu.openSideChat", "Open side chat")
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
+                            <span>
+                              {t("flow.menu.openSideChat", "Open side chat")}
+                            </span>
                           </button>
                         )}
                       </>
@@ -10060,13 +11548,22 @@ function MainContentComponent({
                       title={taskHeaderRoutineUnavailableReason}
                       aria-label={
                         taskHeaderRoutineUnavailableReason
-                          ? t("flow.menu.createRoutineUnavailable", "Create routine unavailable. {reason}", { reason: taskHeaderRoutineUnavailableReason })
+                          ? t(
+                              "flow.menu.createRoutineUnavailable",
+                              "Create routine unavailable. {reason}",
+                              { reason: taskHeaderRoutineUnavailableReason },
+                            )
                           : t("flow.menu.createRoutine", "Create routine")
                       }
                       onClick={handleTaskHeaderAddAutomation}
                     >
                       <Clock size={17} aria-hidden="true" />
-                      <span>{t("flow.menu.createRoutineEllipsis", "Create routine...")}</span>
+                      <span>
+                        {t(
+                          "flow.menu.createRoutineEllipsis",
+                          "Create routine...",
+                        )}
+                      </span>
                     </button>
                     {taskHeaderRoutineUnavailableReason && (
                       <div className="main-header-task-menu-note" role="note">
@@ -10075,7 +11572,10 @@ function MainContentComponent({
                     )}
                     {!isBotConversation && (
                       <>
-                        <div className="main-header-task-menu-divider" role="separator" />
+                        <div
+                          className="main-header-task-menu-divider"
+                          role="separator"
+                        />
                         <button
                           type="button"
                           className="main-header-task-menu-item"
@@ -10087,7 +11587,9 @@ function MainContentComponent({
                           }}
                         >
                           <ListTree size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.verboseTimeline", "Verbose timeline")}</span>
+                          <span>
+                            {t("flow.menu.verboseTimeline", "Verbose timeline")}
+                          </span>
                           {verboseSteps && (
                             <CheckIcon
                               className="main-header-task-menu-check"
@@ -10107,7 +11609,12 @@ function MainContentComponent({
                           }}
                         >
                           <Code size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.expandCodePreviews", "Expand code previews")}</span>
+                          <span>
+                            {t(
+                              "flow.menu.expandCodePreviews",
+                              "Expand code previews",
+                            )}
+                          </span>
                           {codePreviewsExpanded && (
                             <CheckIcon
                               className="main-header-task-menu-check"
@@ -10131,23 +11638,31 @@ function MainContentComponent({
                               }}
                             >
                               <Play size={17} aria-hidden="true" />
-                              <span>{t("flow.menu.replaySession", "Replay session")}</span>
+                              <span>
+                                {t("flow.menu.replaySession", "Replay session")}
+                              </span>
                             </button>
                           )}
-                        {replayControls?.isReplayMode && !replayControls.areControlsVisible && (
-                          <button
-                            type="button"
-                            className="main-header-task-menu-item"
-                            role="menuitem"
-                            onClick={() => {
-                              closeTaskHeaderMenu();
-                              replayControls.showControls();
-                            }}
-                          >
-                            <SlidersHorizontal size={17} aria-hidden="true" />
-                            <span>{t("flow.menu.showReplayControls", "Show replay controls")}</span>
-                          </button>
-                        )}
+                        {replayControls?.isReplayMode &&
+                          !replayControls.areControlsVisible && (
+                            <button
+                              type="button"
+                              className="main-header-task-menu-item"
+                              role="menuitem"
+                              onClick={() => {
+                                closeTaskHeaderMenu();
+                                replayControls.showControls();
+                              }}
+                            >
+                              <SlidersHorizontal size={17} aria-hidden="true" />
+                              <span>
+                                {t(
+                                  "flow.menu.showReplayControls",
+                                  "Show replay controls",
+                                )}
+                              </span>
+                            </button>
+                          )}
                       </>
                     )}
                     {hasTaskOutputs(taskOutputSummary) && onViewTaskOutputs && (
@@ -10157,11 +11672,16 @@ function MainContentComponent({
                         role="menuitem"
                         onClick={() => {
                           closeTaskHeaderMenu();
-                          onViewTaskOutputs(task.id, taskOutputSummary.primaryOutputPath);
+                          onViewTaskOutputs(
+                            task.id,
+                            taskOutputSummary.primaryOutputPath,
+                          );
                         }}
                       >
                         <FileText size={17} aria-hidden="true" />
-                        <span>{t("flow.menu.viewOutputs", "View outputs")}</span>
+                        <span>
+                          {t("flow.menu.viewOutputs", "View outputs")}
+                        </span>
                       </button>
                     )}
                     {isBotConversation && (
@@ -10178,7 +11698,14 @@ function MainContentComponent({
                       </button>
                     )}
                     {isBotConversation && showBotAdvanced && (
-                      <div id="bot-advanced-actions" role="group" aria-label={t("flow.menu.advancedActions", "Advanced actions")}>
+                      <div
+                        id="bot-advanced-actions"
+                        role="group"
+                        aria-label={t(
+                          "flow.menu.advancedActions",
+                          "Advanced actions",
+                        )}
+                      >
                         <button
                           type="button"
                           className="main-header-task-menu-item"
@@ -10190,7 +11717,12 @@ function MainContentComponent({
                           }}
                         >
                           <Folder size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.copyWorkingDirectory", "Copy working directory")}</span>
+                          <span>
+                            {t(
+                              "flow.menu.copyWorkingDirectory",
+                              "Copy working directory",
+                            )}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -10222,7 +11754,9 @@ function MainContentComponent({
           conversations={botConversations}
           loading={isLoadingBotConversations}
           selectedConversationProjection={conversationProjection}
-          onSelectConversation={onSelectBotConversation || onSelectTask || undefined}
+          onSelectConversation={
+            onSelectBotConversation || onSelectTask || undefined
+          }
           onNewConversation={onNewBotConversation}
         />
       )}
@@ -10255,23 +11789,28 @@ function MainContentComponent({
             className={`task-content${botRevealed ? "" : " bot-transcript-pending"}`}
             ref={taskContentRef}
           >
-            {isBotConversation && task && !remoteSession && !onReturnToLatestMessages && (
-              <BotEarlierConversations
-                key={task.id}
-                currentTask={task}
-                botName={botName || "Bot"}
-                botMascot={botMascot}
-                scrollContainerRef={mainBodyRef}
-                loadInitialPage={botEventsLoaded && !hasMoreTimelineHistory}
-                onInitialPageDone={markBotHistoryReady}
-                canLoadMore={
-                  botHistoryUnlocked && !hasMoreTimelineHistory && !isLoadingTimelineHistory
-                }
-                currentFirstMessageAt={botConversationFirstMessageAt}
-                renderMarkdown={renderBotHistoryMarkdown}
-                mascotForSender={botMascotForSender}
-              />
-            )}
+            {isBotConversation &&
+              task &&
+              !remoteSession &&
+              !onReturnToLatestMessages && (
+                <BotEarlierConversations
+                  key={task.id}
+                  currentTask={task}
+                  botName={botName || "Bot"}
+                  botMascot={botMascot}
+                  scrollContainerRef={mainBodyRef}
+                  loadInitialPage={botEventsLoaded && !hasMoreTimelineHistory}
+                  onInitialPageDone={markBotHistoryReady}
+                  canLoadMore={
+                    botHistoryUnlocked &&
+                    !hasMoreTimelineHistory &&
+                    !isLoadingTimelineHistory
+                  }
+                  currentFirstMessageAt={botConversationFirstMessageAt}
+                  renderMarkdown={renderBotHistoryMarkdown}
+                  mascotForSender={botMascotForSender}
+                />
+              )}
             {/* Always anchor the initial user prompt above the timeline. */}
             {initialPromptBubble}
             {isBotConversation && task && (
@@ -10357,8 +11896,11 @@ function MainContentComponent({
             {/* Timeline controls - show right after original prompt */}
             {!isBotConversation &&
               (hasNonConversationEvents || isTaskWorking || isTaskFinished) &&
-              (!turnHeadersShown || Boolean(isTaskWorking && continuationStatusChip)) && (
-                <div className={`timeline-controls ${turnHeadersShown ? "with-turn-headers" : ""}`}>
+              (!turnHeadersShown ||
+                Boolean(isTaskWorking && continuationStatusChip)) && (
+                <div
+                  className={`timeline-controls ${turnHeadersShown ? "with-turn-headers" : ""}`}
+                >
                   <div className="timeline-controls-status">
                     {turnHeadersShown ? null : canToggleCompletedTranscript ? (
                       <button
@@ -10369,11 +11911,17 @@ function MainContentComponent({
                         title={
                           transcriptMode === "delivery"
                             ? t("flow.timeline.showFull", "Show full timeline")
-                            : t("flow.timeline.showFinalOutput", "Show only final output")
+                            : t(
+                                "flow.timeline.showFinalOutput",
+                                "Show only final output",
+                              )
                         }
                       >
                         <span>{workDurationLabel}</span>
-                        <span className="timeline-controls-label-chevron" aria-hidden="true">
+                        <span
+                          className="timeline-controls-label-chevron"
+                          aria-hidden="true"
+                        >
                           <ChevronRight size={14} strokeWidth={2} />
                         </span>
                       </button>
@@ -10389,17 +11937,24 @@ function MainContentComponent({
                     {isTaskWorking && continuationStatusChip && (
                       <span
                         className="header-continuation-chip"
-                        title={t("flow.composer.continuationStatus", "Adaptive continuation status")}
+                        title={t(
+                          "flow.composer.continuationStatus",
+                          "Adaptive continuation status",
+                        )}
                       >
                         <span>{continuationStatusChip.window}</span>
                         {continuationStatusChip.progress && (
-                          <span className="header-continuation-chip-sep">·</span>
+                          <span className="header-continuation-chip-sep">
+                            ·
+                          </span>
                         )}
                         {continuationStatusChip.progress && (
                           <span>{continuationStatusChip.progress}</span>
                         )}
                         {continuationStatusChip.loopRisk && (
-                          <span className="header-continuation-chip-sep">·</span>
+                          <span className="header-continuation-chip-sep">
+                            ·
+                          </span>
                         )}
                         {continuationStatusChip.loopRisk && (
                           <span>{continuationStatusChip.loopRisk}</span>
@@ -10411,11 +11966,12 @@ function MainContentComponent({
               )}
 
             {/* Replay controls bar — shown when replay mode is active */}
-            {replayControls?.isReplayMode && replayControls.areControlsVisible && (
-              <Suspense fallback={null}>
-                <ReplayControlsBar controls={replayControls} />
-              </Suspense>
-            )}
+            {replayControls?.isReplayMode &&
+              replayControls.areControlsVisible && (
+                <Suspense fallback={null}>
+                  <ReplayControlsBar controls={replayControls} />
+                </Suspense>
+              )}
 
             {task &&
             (task.agentConfig?.executionEnvironment ||
@@ -10431,10 +11987,15 @@ function MainContentComponent({
             >
               {conversationFlow}
             </Suspense>
-            {task?.agentConfig?.goalMode && <GoalEvidencePanel goal={task.agentConfig.goalMode} />}
+            {task?.agentConfig?.goalMode && (
+              <GoalEvidencePanel goal={task.agentConfig.goalMode} />
+            )}
             {/* A bot's earlier conversations scroll in above instead. */}
             {!isBotConversation && (
-              <TaskSessionLineageFooter task={task} onSelectTask={onSelectTask} />
+              <TaskSessionLineageFooter
+                task={task}
+                onSelectTask={onSelectTask}
+              />
             )}
           </div>
         </div>
@@ -10451,7 +12012,9 @@ function MainContentComponent({
           key={saveSkillTaskId}
           taskId={saveSkillTaskId}
           onClose={() => setSaveSkillTaskId(undefined)}
-          onSaved={() => window.dispatchEvent(new Event(MESSAGE_SHORTCUTS_UPDATED_EVENT))}
+          onSaved={() =>
+            window.dispatchEvent(new Event(MESSAGE_SHORTCUTS_UPDATED_EVENT))
+          }
         />
       )}
       {showBotProfile && task?.assignedAgentRoleId && !remoteSession && (
@@ -10545,23 +12108,36 @@ function MainContentComponent({
               leading={isBuildTaskView ? <BuildStripBadge /> : undefined}
               actions={
                 stopPausedTask ? (
-                  <button type="button" className="task-status-strip-stop" onClick={stopPausedTask}>
+                  <button
+                    type="button"
+                    className="task-status-strip-stop"
+                    onClick={stopPausedTask}
+                  >
                     Stop task
                   </button>
-                ) : (isBuildTaskView && (buildChangedPaths.size > 0 || buildPreviewPath)) ||
+                ) : (isBuildTaskView &&
+                    (buildChangedPaths.size > 0 || buildPreviewPath)) ||
                   showSubAgentsStripButton ? (
                   <>
                     {showSubAgentsStripButton && onViewSubAgents && (
-                      <SubAgentsStripButton count={childTasks.length} onOpen={onViewSubAgents} />
-                    )}
-                    {!remoteSession && isBuildTaskView && buildChangedPaths.size > 0 && (
-                      <BuildChangesButton
-                        count={buildChangedPaths.size}
-                        onOpen={() => setBuildChangesOpen(true)}
+                      <SubAgentsStripButton
+                        count={childTasks.length}
+                        onOpen={onViewSubAgents}
                       />
                     )}
+                    {!remoteSession &&
+                      isBuildTaskView &&
+                      buildChangedPaths.size > 0 && (
+                        <BuildChangesButton
+                          count={buildChangedPaths.size}
+                          onOpen={() => setBuildChangesOpen(true)}
+                        />
+                      )}
                     {!remoteSession && isBuildTaskView && buildPreviewPath && (
-                      <BuildPreviewButton path={buildPreviewPath} onOpen={openWebArtifact} />
+                      <BuildPreviewButton
+                        path={buildPreviewPath}
+                        onOpen={openWebArtifact}
+                      />
                     )}
                   </>
                 ) : undefined
@@ -10592,15 +12168,31 @@ function MainContentComponent({
           {routineCreationNotice?.taskId === task.id && (
             <div className="task-automation-created-response" role="status">
               <div>
-                <strong>{t("flow.status.automationCreated", "Automation created")}</strong>
+                <strong>
+                  {t("flow.status.automationCreated", "Automation created")}
+                </strong>
                 <span>
-                  {t("flow.status.routineSaved", "{name} is saved with {trigger}.", { name: routineCreationNotice.name, trigger: routineCreationNotice.triggerSummary })}
+                  {t(
+                    "flow.status.routineSaved",
+                    "{name} is saved with {trigger}.",
+                    {
+                      name: routineCreationNotice.name,
+                      trigger: routineCreationNotice.triggerSummary,
+                    },
+                  )}
                 </span>
               </div>
               <button
                 type="button"
                 disabled={!onViewRoutine || !routineCreationNotice.routineId}
-                title={!onViewRoutine ? t("flow.status.automationLibraryUnavailable", "Automation Library navigation is unavailable.") : undefined}
+                title={
+                  !onViewRoutine
+                    ? t(
+                        "flow.status.automationLibraryUnavailable",
+                        "Automation Library navigation is unavailable.",
+                      )
+                    : undefined
+                }
                 onClick={() => {
                   if (routineCreationNotice.routineId)
                     onViewRoutine?.(routineCreationNotice.routineId);
@@ -10626,7 +12218,9 @@ function MainContentComponent({
               <ConnectorConnectCard
                 request={inputRequest}
                 onDecline={() => onDismissInputRequest(inputRequest.id)}
-                onOpenSettings={onOpenSettings ? () => onOpenSettings("mcp") : undefined}
+                onOpenSettings={
+                  onOpenSettings ? () => onOpenSettings("mcp") : undefined
+                }
               />
             ) : isPactAuthorizationInputRequest(inputRequest) ? (
               // A business sign-in is answered on the business's own page; the card can only
@@ -10653,7 +12247,9 @@ function MainContentComponent({
               >
                 <StructuredInputPromptCard
                   request={inputRequest}
-                  onSubmit={(answers) => onSubmitInputRequest(inputRequest.id, answers)}
+                  onSubmit={(answers) =>
+                    onSubmitInputRequest(inputRequest.id, answers)
+                  }
                   onDismiss={() => onDismissInputRequest(inputRequest.id)}
                 />
               </Suspense>
@@ -10673,7 +12269,12 @@ function MainContentComponent({
                 <line x1="12" y1="19" x2="12" y2="23" />
                 <line x1="8" y1="23" x2="16" y2="23" />
               </svg>
-              <span>{t("flow.welcome.voiceNotConfigured", "Voice input is not configured.")}</span>
+              <span>
+                {t(
+                  "flow.welcome.voiceNotConfigured",
+                  "Voice input is not configured.",
+                )}
+              </span>
               <button
                 className="voice-settings-link"
                 onClick={() => {
@@ -10704,9 +12305,15 @@ function MainContentComponent({
           {remoteSession && (
             <div className="task-status-banner task-status-banner-remote">
               <div className="task-status-banner-content">
-                <strong>{t("flow.status.remoteView", "Remote session view")}</strong>
+                <strong>
+                  {t("flow.status.remoteView", "Remote session view")}
+                </strong>
                 <span className="task-status-banner-detail">
-                  {t("flow.status.remoteViewDetail", "You are inspecting the live task history from {device}, not the current device.", { device: remoteSession.deviceName })}
+                  {t(
+                    "flow.status.remoteViewDetail",
+                    "You are inspecting the live task history from {device}, not the current device.",
+                    { device: remoteSession.deviceName },
+                  )}
                 </span>
               </div>
             </div>
@@ -10722,13 +12329,17 @@ function MainContentComponent({
                 markdownComponents={markdownComponents}
                 onStopTask={onWrapUpTask ?? onStopTask}
                 onResumeTask={
-                  remoteSession ? undefined : () => window.electronAPI.resumeTask(task.id)
+                  remoteSession
+                    ? undefined
+                    : () => window.electronAPI.resumeTask(task.id)
                 }
                 onOpenAccessProfilePicker={
                   remoteSession ? undefined : handleOpenAccessProfilePicker
                 }
                 onContinueWithoutCommands={
-                  remoteSession ? undefined : onContinueWithoutCommandsForPausedTask
+                  remoteSession
+                    ? undefined
+                    : onContinueWithoutCommandsForPausedTask
                 }
               />
             )}
@@ -10739,26 +12350,38 @@ function MainContentComponent({
                   {isBotHandoffWaiting
                     ? t("flow.status.waitingTeammate", "Waiting on a teammate")
                     : task.terminalStatus === "awaiting_approval"
-                      ? t("flow.status.blockedApproval", "Blocked - needs approval")
+                      ? t(
+                          "flow.status.blockedApproval",
+                          "Blocked - needs approval",
+                        )
                       : task.terminalStatus === "awaiting_verification"
-                        ? t("flow.status.verifying", "Verifying before completion")
-                        : t("flow.status.blockedYou", "Blocked - waiting on you")}
+                        ? t(
+                            "flow.status.verifying",
+                            "Verifying before completion",
+                          )
+                        : t(
+                            "flow.status.blockedYou",
+                            "Blocked - waiting on you",
+                          )}
                 </strong>
                 {isBotHandoffWaiting ? (
                   <span className="task-status-banner-detail">
-                    {t("flow.status.waitingTeammateDetail", "The conversation will continue when the teammate replies.")}
+                    {t(
+                      "flow.status.waitingTeammateDetail",
+                      "The conversation will continue when the teammate replies.",
+                    )}
                   </span>
                 ) : (
-                    latestApprovalEvent?.payload?.approval?.description &&
-                    task.terminalStatus === "awaiting_approval" && (
-                      <span className="task-status-banner-detail">
-                        {latestApprovalEvent.payload.approval.description}
-                      </span>
-                    )
-                  )}
-                </div>
+                  latestApprovalEvent?.payload?.approval?.description &&
+                  task.terminalStatus === "awaiting_approval" && (
+                    <span className="task-status-banner-detail">
+                      {latestApprovalEvent.payload.approval.description}
+                    </span>
+                  )
+                )}
               </div>
-            )}
+            </div>
+          )}
           {shouldShowCancelledTaskBanner({
             taskStatus: task.status,
             isBotConversation,
@@ -10767,9 +12390,15 @@ function MainContentComponent({
               <div className="task-status-banner-content">
                 <strong>{t("flow.status.cancelled", "Cancelled")}</strong>
                 <span className="task-status-banner-detail">
-                   {classifyRunOutcome(task).nextAction === "reconcile"
-                     ? t("flow.status.cancelledReconcile", "The task stopped. A change still needs to be checked.")
-                     : t("flow.status.cancelledDetail", "The task was stopped by you. No further work is running.")}
+                  {classifyRunOutcome(task).nextAction === "reconcile"
+                    ? t(
+                        "flow.status.cancelledReconcile",
+                        "The task stopped. A change still needs to be checked.",
+                      )
+                    : t(
+                        "flow.status.cancelledDetail",
+                        "The task was stopped by you. No further work is running.",
+                      )}
                 </span>
               </div>
             </div>
@@ -10796,9 +12425,14 @@ function MainContentComponent({
             classifyRunOutcome(task).nextAction !== "reconcile" && (
               <div className="task-status-banner task-status-banner-paused">
                 <div className="task-status-banner-content">
-                  <strong>{t("flow.status.resumeAvailable", "Resume available")}</strong>
+                  <strong>
+                    {t("flow.status.resumeAvailable", "Resume available")}
+                  </strong>
                   <span className="task-status-banner-detail">
-                    {t("flow.status.resumeDetail", "The task stopped before finishing, but its progress and outputs were preserved.")}
+                    {t(
+                      "flow.status.resumeDetail",
+                      "The task stopped before finishing, but its progress and outputs were preserved.",
+                    )}
                   </span>
                 </div>
               </div>
@@ -10811,14 +12445,21 @@ function MainContentComponent({
               showPersistentNeedsUserActionBanner) && (
               <div className="task-status-banner task-status-banner-blocked">
                 <div className="task-status-banner-content">
-                   <strong>{t("flow.status.completedActionRequired", "Completed - action required")}</strong>
-                   <span className="task-status-banner-detail">
-                     {task.outcomeReason !== "review_before_replay" &&
-                     typeof latestCompletionEvent?.payload?.verificationMessage === "string" &&
-                     latestCompletionEvent.payload.verificationMessage.trim().length > 0
-                       ? latestCompletionEvent.payload.verificationMessage
-                       : describeOutcomeFollowUp(task, classifyRunOutcome(task))}
-                   </span>
+                  <strong>
+                    {t(
+                      "flow.status.completedActionRequired",
+                      "Completed - action required",
+                    )}
+                  </strong>
+                  <span className="task-status-banner-detail">
+                    {task.outcomeReason !== "review_before_replay" &&
+                    typeof latestCompletionEvent?.payload
+                      ?.verificationMessage === "string" &&
+                    latestCompletionEvent.payload.verificationMessage.trim()
+                      .length > 0
+                      ? latestCompletionEvent.payload.verificationMessage
+                      : describeOutcomeFollowUp(task, classifyRunOutcome(task))}
+                  </span>
                 </div>
               </div>
             )}
@@ -10835,7 +12476,10 @@ function MainContentComponent({
               <div className="composer-quoted-assistant-copy">
                 <span className="composer-quoted-assistant-icon">↪</span>
                 <span className="composer-quoted-assistant-text">
-                  {summarizeQuotedAssistantMessage(quotedAssistantMessage.message, 420)}
+                  {summarizeQuotedAssistantMessage(
+                    quotedAssistantMessage.message,
+                    420,
+                  )}
                 </span>
               </div>
               <button
@@ -10843,10 +12487,15 @@ function MainContentComponent({
                 className="composer-quoted-assistant-clear"
                 onClick={() => {
                   setQuotedAssistantMessage(null);
-                  recordDraftMutation(onDraftPatch?.({ quotedAssistantMessage: undefined }));
+                  recordDraftMutation(
+                    onDraftPatch?.({ quotedAssistantMessage: undefined }),
+                  );
                 }}
                 title={t("flow.composer.removeQuoted", "Remove quoted message")}
-                aria-label={t("flow.composer.removeQuoted", "Remove quoted message")}
+                aria-label={t(
+                  "flow.composer.removeQuoted",
+                  "Remove quoted message",
+                )}
               >
                 <svg
                   width="14"
@@ -10868,7 +12517,10 @@ function MainContentComponent({
               disabled={isUploadingAttachments || !hasHostMethod("selectFiles")}
               title={
                 !hasHostMethod("selectFiles")
-                  ? t("flow.composer.fileUploadsUnavailable", "File uploads are unavailable on this host")
+                  ? t(
+                      "flow.composer.fileUploadsUnavailable",
+                      "File uploads are unavailable on this host",
+                    )
                   : t("flow.composer.attachFiles", "Attach files")
               }
               aria-label={t("flow.composer.attachFiles", "Attach files")}
@@ -10877,7 +12529,10 @@ function MainContentComponent({
             </button>
             {isCalm && <CalmAccessMenu access={calmAccess} placement="up" />}
             {uiDensity === "focused" && (
-              <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
+              <div
+                className="workspace-dropdown-container"
+                ref={workspaceDropdownRef}
+              >
                 {showWorkspaceDropdown && (
                   <WorkspaceDropdownMenu
                     workspaces={workspacesList}
@@ -10885,7 +12540,9 @@ function MainContentComponent({
                     onSelect={handleWorkspaceSelect}
                     onSelectNewFolder={handleSelectNewFolder}
                     onUseTempWorkspace={
-                      canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
+                      canSwitchToTempWorkspace
+                        ? () => void handleUseTempWorkspace()
+                        : undefined
                     }
                     onRemove={handleWorkspaceRemove}
                     onClose={() => setShowWorkspaceDropdown(false)}
@@ -10893,14 +12550,20 @@ function MainContentComponent({
                 )}
               </div>
             )}
-            <div className="mention-autocomplete-wrapper" ref={mentionContainerRef}>
+            <div
+              className="mention-autocomplete-wrapper"
+              ref={mentionContainerRef}
+            >
               <PromptComposerInput
                 ref={promptInputRef}
                 className="input-field input-textarea"
                 placeholder={
                   isBotConversation
                     ? t("main.messageBot", "Message {botName}", { botName })
-                    : t("main.placeholderActive", agentContext.getMessage("placeholderActive"))
+                    : t(
+                        "main.placeholderActive",
+                        agentContext.getMessage("placeholderActive"),
+                      )
                 }
                 value={inputValue}
                 mentions={integrationMentionSpans}
@@ -10935,10 +12598,17 @@ function MainContentComponent({
               <button
                 className={`voice-input-btn ${voiceInput.state}`}
                 onClick={voiceInput.toggleRecording}
-                disabled={isBrowserHost || voiceInput.state === "processing" || talkMode.isActive}
+                disabled={
+                  isBrowserHost ||
+                  voiceInput.state === "processing" ||
+                  talkMode.isActive
+                }
                 title={
                   isBrowserHost
-                    ? t("flow.composer.voiceDesktopApp", "Voice input is available in the desktop app")
+                    ? t(
+                        "flow.composer.voiceDesktopApp",
+                        "Voice input is available in the desktop app",
+                      )
                     : talkMode.isActive
                       ? t("flow.composer.talkModeActive", "Talk Mode active")
                       : voiceInput.state === "idle"
@@ -10962,7 +12632,12 @@ function MainContentComponent({
                     <path d="M12 6v6l4 2" />
                   </svg>
                 ) : voiceInput.state === "recording" ? (
-                  <Square size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                  <Square
+                    size={12}
+                    fill="currentColor"
+                    strokeWidth={0}
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Mic size={16} aria-hidden="true" />
                 )}
@@ -10973,7 +12648,8 @@ function MainContentComponent({
                   />
                 )}
               </button>
-              {((isTaskWorking && !followUpHold) || hasActiveStructuredInputRequest) &&
+              {((isTaskWorking && !followUpHold) ||
+                hasActiveStructuredInputRequest) &&
               onStopTask ? (
                 <div className="task-control-buttons">
                   <button
@@ -11010,7 +12686,11 @@ function MainContentComponent({
           )}
           {isTaskWorking && !followUpHold && !isBrowserHost && (
             <div className="composer-running-send-hint">
-              {runningSendHint(runningSendMode, isMacPlatform, canSendInBackground)}
+              {runningSendHint(
+                runningSendMode,
+                isMacPlatform,
+                canSendInBackground,
+              )}
             </div>
           )}
           <div className="input-below-actions">
@@ -11025,12 +12705,21 @@ function MainContentComponent({
                   onModelChange={onModelChange}
                   onOpenSettings={onOpenSettings}
                 />
-                <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
+                <div
+                  className="workspace-dropdown-container"
+                  ref={workspaceDropdownRef}
+                >
                   <button
                     className="folder-selector"
                     onClick={handleWorkspaceDropdownToggle}
                     disabled={isWorkspaceLocked}
-                    title={workspace?.path || t("flow.composer.selectWorkspaceFolder", "Select a workspace folder")}
+                    title={
+                      workspace?.path ||
+                      t(
+                        "flow.composer.selectWorkspaceFolder",
+                        "Select a workspace folder",
+                      )
+                    }
                   >
                     <svg
                       width="14"
@@ -11045,7 +12734,8 @@ function MainContentComponent({
                     <span>
                       {workspace?.isTemp || isTempWorkspaceId(workspace?.id)
                         ? t("flow.composer.workInFolder", "Work in a folder")
-                        : workspace?.name || t("flow.composer.workInFolder", "Work in a folder")}
+                        : workspace?.name ||
+                          t("flow.composer.workInFolder", "Work in a folder")}
                     </span>
                     <svg
                       width="12"
@@ -11066,7 +12756,9 @@ function MainContentComponent({
                       onSelect={handleWorkspaceSelect}
                       onSelectNewFolder={handleSelectNewFolder}
                       onUseTempWorkspace={
-                        canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
+                        canSwitchToTempWorkspace
+                          ? () => void handleUseTempWorkspace()
+                          : undefined
                       }
                       onRemove={handleWorkspaceRemove}
                       onClose={() => setShowWorkspaceDropdown(false)}
@@ -11077,10 +12769,14 @@ function MainContentComponent({
             )}
             <span className="keyboard-hint">
               {isPreparingMessage ? (
-                <span>{t("flow.composer.preparing", "Preparing your message...")}</span>
+                <span>
+                  {t("flow.composer.preparing", "Preparing your message...")}
+                </span>
               ) : (
                 <span>
-                  <kbd>Enter</kbd> {t("flow.composer.hintSend", "to send")} · <kbd>Shift+Enter</kbd> {t("flow.composer.hintNewLine", "for new line")}
+                  <kbd>Enter</kbd> {t("flow.composer.hintSend", "to send")} ·{" "}
+                  <kbd>Shift+Enter</kbd>{" "}
+                  {t("flow.composer.hintNewLine", "for new line")}
                 </span>
               )}
             </span>
@@ -11094,14 +12790,16 @@ function MainContentComponent({
               disabled={isWorkspaceLocked}
               title={
                 isBrowserHost
-                  ? workspace?.name || t("flow.welcome.selectProject", "Select project")
+                  ? workspace?.name ||
+                    t("flow.welcome.selectProject", "Select project")
                   : getWorkspaceStatusFolderLabel(workspace)
               }
             >
               <FolderIcon size={14} aria-hidden="true" />
               <span className="input-status-workspace-path">
                 {isBrowserHost
-                  ? workspace?.name || t("flow.welcome.selectProject", "Select project")
+                  ? workspace?.name ||
+                    t("flow.welcome.selectProject", "Select project")
                   : getWorkspaceStatusFolderLabel(workspace)}
               </span>
             </button>
@@ -11171,7 +12869,9 @@ function MainContentComponent({
             </div>
           </div>
         </div>
-        <div className="footer-disclaimer">{agentContext.getMessage("disclaimer")}</div>
+        <div className="footer-disclaimer">
+          {agentContext.getMessage("disclaimer")}
+        </div>
       </div>
 
       {showTaskDiagnostics && task && (
@@ -11192,8 +12892,12 @@ function MainContentComponent({
             onClose={() => setShowTaskAutomationModal(false)}
             onCreated={async (routine) => {
               await onTasksChanged?.();
-              const triggers = Array.isArray(routine?.triggers) ? routine.triggers : [];
-              const triggerSummary = triggers.some((trigger: Any) => trigger?.type === "schedule")
+              const triggers = Array.isArray(routine?.triggers)
+                ? routine.triggers
+                : [];
+              const triggerSummary = triggers.some(
+                (trigger: Any) => trigger?.type === "schedule",
+              )
                 ? "scheduled and manual triggers"
                 : "manual trigger";
               if (task) {
@@ -11215,7 +12919,9 @@ function MainContentComponent({
             skill={selectedSkillForParams.skill}
             onSubmit={handleSkillParamSubmit}
             onAskInChat={
-              selectedSkillForParams.launchMode === "slash" ? handleSkillAskInChat : undefined
+              selectedSkillForParams.launchMode === "slash"
+                ? handleSkillAskInChat
+                : undefined
             }
             onCancel={handleSkillParamCancel}
           />
@@ -11295,7 +13001,9 @@ function getMainContentInputRequestSignature(
   ].join(":");
 }
 
-function getMainContentInputRequestsSignature(inputRequests: InputRequest[] | undefined): string {
+function getMainContentInputRequestsSignature(
+  inputRequests: InputRequest[] | undefined,
+): string {
   if (!inputRequests?.length) return "none";
   return inputRequests
     .map((request) =>
@@ -11317,12 +13025,16 @@ function getRemoteSessionSignature(
   return `${remoteSession.deviceId}:${remoteSession.deviceName}`;
 }
 
-function areMainContentPropsEqual(prev: MainContentProps, next: MainContentProps): boolean {
+function areMainContentPropsEqual(
+  prev: MainContentProps,
+  next: MainContentProps,
+): boolean {
   return (
     prev.homeSessions === next.homeSessions &&
     prev.headerPlacement === next.headerPlacement &&
     prev.rightPanelOpen === next.rightPanelOpen &&
-    getMainContentTaskSignature(prev.task) === getMainContentTaskSignature(next.task) &&
+    getMainContentTaskSignature(prev.task) ===
+      getMainContentTaskSignature(next.task) &&
     prev.selectedTaskId === next.selectedTaskId &&
     prev.workspace?.path === next.workspace?.path &&
     prev.events === next.events &&

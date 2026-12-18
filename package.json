@@ -326,6 +326,7 @@
       "uuid": "11.1.1"
     },
     "baileys": {
+      "better-sqlite3": "$better-sqlite3",
       "libsignal": "6.0.1"
     },
     "botbuilder": {

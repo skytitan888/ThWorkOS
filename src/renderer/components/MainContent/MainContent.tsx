@@ -2044,7 +2044,7 @@ function MainContentComponent({
       } satisfies AccessProfileDefinition;
     }
     return BUILTIN_ACCESS_PROFILES[0];
-  }, [accessProfiles, selectedProfileId]);
+  }, [accessProfiles, selectedProfileId, t]);
   // Suggested tasks the agent proposed in this task (propose_task), shown under each turn.
   const taskProposals = useTaskProposals(task?.id, events);
   const suggestedTaskOptionsContext = useMemo<SuggestedTaskOptionsContext>(
@@ -2088,15 +2088,19 @@ function MainContentComponent({
   const selectedAccessProfilePresentation = getAccessProfilePresentation(
     selectedAccessProfile,
     approvalPromptsEnabled,
+    t,
   );
-  const selectedAccessProfileLabel = selectedAccessProfile.label;
+  const selectedAccessProfileLabel = selectedAccessProfilePresentation.label;
   const profileConstraintNotice = useMemo(() => {
     const notices: string[] = [];
-    if (
-      selectedProfileId &&
-      selectedAccessProfile.label === "Unavailable access profile"
-    ) {
-      return "This access profile is unavailable; execution will remain paused until you choose a valid profile.";
+    const profileExists = [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].some(
+      (profile) => profile.id === selectedProfileId,
+    );
+    if (selectedProfileId && !profileExists) {
+      return t(
+        "flow.access.unavailableNotice",
+        "This access profile is unavailable; execution will remain paused until you choose a valid profile.",
+      );
     }
 
     if (selectedAccessProfilePresentation.notice) {
@@ -2109,7 +2113,10 @@ function MainContentComponent({
       hasAccessProfileScope(selectedAccessProfile)
     ) {
       notices.push(
-        "Scoped rules force this profile to use a sandboxed execution boundary.",
+        t(
+          "flow.access.scopedSandboxNotice",
+          "Scoped rules force this profile to use a sandboxed execution boundary.",
+        ),
       );
     }
 
@@ -2124,7 +2131,10 @@ function MainContentComponent({
       !adminRuntime.allowedPermissionModes.includes(selectedLegacyMode)
     ) {
       notices.push(
-        "Administrator policy will constrain this profile to an allowed permission mode.",
+        t(
+          "flow.access.adminPermissionModeNotice",
+          "Administrator policy will constrain this profile to an allowed permission mode.",
+        ),
       );
     }
     if (
@@ -2134,7 +2144,10 @@ function MainContentComponent({
       selectedAccessProfile.shellAccess !== false
     ) {
       notices.push(
-        "Administrator policy requires sandboxing for shell commands.",
+        t(
+          "flow.access.adminShellSandboxNotice",
+          "Administrator policy requires sandboxing for shell commands.",
+        ),
       );
     }
     if (
@@ -2143,15 +2156,20 @@ function MainContentComponent({
       adminRuntime?.network?.defaultAction === "deny"
     ) {
       notices.push(
-        "Administrator policy denies network access unless a domain is explicitly allowed.",
+        t(
+          "flow.access.adminNetworkNotice",
+          "Administrator policy denies network access unless a domain is explicitly allowed.",
+        ),
       );
     }
     return notices.length > 0 ? notices.join(" ") : null;
   }, [
+    accessProfiles,
     adminRuntimePolicy,
     selectedAccessProfile,
     selectedAccessProfilePresentation.notice,
     selectedProfileId,
+    t,
   ]);
   const [modeSuggestions, setModeSuggestions] = useState<ModeSuggestion[]>([]);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
@@ -9128,13 +9146,19 @@ function MainContentComponent({
     notice: profileConstraintNotice,
     selectedId: selectedProfileId,
     isFullAccess: selectedProfileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
-    options: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map((profile) => ({
-      id: profile.id,
-      label: profile.label || getAccessProfileLabel(profile.id),
-      description: getAccessProfilePresentation(profile, approvalPromptsEnabled)
-        .description,
-      danger: profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
-    })),
+    options: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map((profile) => {
+      const presentation = getAccessProfilePresentation(
+        profile,
+        approvalPromptsEnabled,
+        t,
+      );
+      return {
+        id: profile.id,
+        label: presentation.label || getAccessProfileLabel(profile.id),
+        description: presentation.description,
+        danger: profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
+      };
+    }),
     onSelect: (id) => handlePermissionProfileSelect(id as AccessProfileId),
     onConfigure: () => onOpenSettings?.("system"),
   };
@@ -9335,14 +9359,19 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setTemporarySession(!temporarySession);
               }}
-              data-tooltip="No memory or Chronicle, and the session is deleted once you leave it"
+              data-tooltip={t(
+                "flow.access.temporaryOverflowTip",
+                "No memory or Chronicle, and the session is deleted once you leave it",
+              )}
               role="menuitemcheckbox"
               aria-checked={temporarySession}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">Temporary</span>
+                  <span className="goal-mode-label">
+                    {t("flow.access.temporarySession", "Temporary")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${temporarySession ? "on" : ""}`}
@@ -9801,11 +9830,20 @@ function MainContentComponent({
                         aria-hidden="true"
                       >
                         {displayedInteractionMode.mode === "chat"
-                          ? "Ask a question or share an idea…"
+                          ? t(
+                              "flow.welcome.placeholderChat",
+                              "Ask a question or share an idea…",
+                            )
                           : displayedInteractionMode.executionOverride ===
                               "plan"
-                            ? "What would you like to plan?"
-                            : "Describe a task, drop files or type / for skills…"}
+                            ? t(
+                                "flow.welcome.placeholderPlan",
+                                "What would you like to plan?",
+                              )
+                            : t(
+                                "flow.welcome.placeholderTask",
+                                "Describe a task, drop files or type / for skills…",
+                              )}
                       </span>
                     ))}
                   <PromptComposerInput
@@ -9978,6 +10016,7 @@ function MainContentComponent({
                           const presentation = getAccessProfilePresentation(
                             profile,
                             approvalPromptsEnabled,
+                            t,
                           );
                           return (
                             <button
@@ -10004,7 +10043,7 @@ function MainContentComponent({
                               )}
                               <span className="permission-access-option-copy">
                                 <span className="permission-access-option-title">
-                                  {profile.label}
+                                  {presentation.label}
                                 </span>
                               </span>
                             </button>
@@ -10019,6 +10058,7 @@ function MainContentComponent({
                           const presentation = getAccessProfilePresentation(
                             profile,
                             approvalPromptsEnabled,
+                            t,
                           );
                           return (
                             <button
@@ -10037,7 +10077,7 @@ function MainContentComponent({
                               <SlidersHorizontal size={16} aria-hidden="true" />
                               <span className="permission-access-option-copy">
                                 <span className="permission-access-option-title">
-                                  {profile.label ||
+                                  {presentation.label ||
                                     getAccessProfileLabel(profile.id)}
                                 </span>
                               </span>
@@ -10056,7 +10096,10 @@ function MainContentComponent({
                           <SlidersHorizontal size={16} aria-hidden="true" />
                           <span className="permission-access-option-copy">
                             <span className="permission-access-option-title">
-                              Configure custom profiles
+                              {t(
+                                "flow.permission.configureCustom",
+                                "Configure custom profiles",
+                              )}
                             </span>
                           </span>
                         </button>
@@ -10588,10 +10631,15 @@ function MainContentComponent({
                     className={`input-status-temporary${temporarySession ? " active" : ""}`}
                     aria-pressed={temporarySession}
                     onClick={() => setTemporarySession(!temporarySession)}
-                    title="Temporary: no memory or Chronicle, and the session is deleted once you leave it"
+                    title={t(
+                      "flow.access.temporaryTitle",
+                      "Temporary: no memory or Chronicle, and the session is deleted once you leave it",
+                    )}
                   >
                     <Hourglass size={13} aria-hidden="true" />
-                    <span>Temporary</span>
+                    <span>
+                      {t("flow.access.temporarySession", "Temporary")}
+                    </span>
                   </button>
                   <div className="skills-menu-container" ref={skillsMenuRef}>
                     <button

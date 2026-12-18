@@ -133,6 +133,11 @@ export function BuildAccessPicker({
   }, [open]);
 
   const selected = resolveAccessProfileDefinition(profileId, customProfiles);
+  const selectedPresentation = getAccessProfilePresentation(
+    selected,
+    approvalPromptsEnabled,
+    t,
+  );
   const isFull = profileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess;
 
   const choose = (id: AccessProfileId) => {
@@ -145,7 +150,11 @@ export function BuildAccessPicker({
   };
 
   const renderOption = (profile: AccessProfileDefinition, custom: boolean) => {
-    const presentation = getAccessProfilePresentation(profile, approvalPromptsEnabled);
+    const presentation = getAccessProfilePresentation(
+      profile,
+      approvalPromptsEnabled,
+      t,
+    );
     const danger = profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess;
     return (
       <button
@@ -168,7 +177,7 @@ export function BuildAccessPicker({
         )}
         <span className="permission-access-option-copy">
           <span className="permission-access-option-title">
-            {profile.label || getAccessProfileLabel(profile.id)}
+            {presentation.label || getAccessProfileLabel(profile.id)}
           </span>
         </span>
       </button>
@@ -185,16 +194,16 @@ export function BuildAccessPicker({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("build.access.ariaMode", "Permission access mode: {label}", {
-          label: selected.label,
+          label: selectedPresentation.label,
         })}
-        title={selected.label}
+        title={selectedPresentation.label}
       >
         {isFull ? (
           <ShieldAlert size={18} aria-hidden="true" />
         ) : (
           <ShieldCheck size={18} aria-hidden="true" />
         )}
-        <span>{selected.label}</span>
+        <span>{selectedPresentation.label}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (

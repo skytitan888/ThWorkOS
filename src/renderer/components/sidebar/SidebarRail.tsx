@@ -319,7 +319,11 @@ function SidebarRailComponent({
   const flagSettings = updateAvailable && !showUpdateItem;
 
   return (
-    <nav className="sidebar-rail" aria-label="Main" ref={navRef}>
+    <nav
+      className="sidebar-rail"
+      aria-label={moreMenuT("sidebar.main", "Main")}
+      ref={navRef}
+    >
       {layout.rail.map((destination) => (
         <RailButton
           key={destination.id}
@@ -340,8 +344,10 @@ function SidebarRailComponent({
             onClick={() => setMoreOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={moreOpen}
-            aria-label="More"
-            data-tooltip={moreOpen ? undefined : moreMenuT("sidebar.more", "More")}
+            aria-label={moreMenuT("sidebar.more", "More")}
+            data-tooltip={
+              moreOpen ? undefined : moreMenuT("sidebar.more", "More")
+            }
           >
             <RailItemContent icon={Ellipsis} active={activeIsHiddenInMore} />
           </button>
@@ -431,8 +437,11 @@ function SidebarRailComponent({
           type="button"
           className="sidebar-rail-btn sidebar-rail-update"
           onClick={onViewUpdate}
-          aria-label="Update available"
-          data-tooltip="An update is ready. Open update settings"
+          aria-label={moreMenuT("sidebar.updateAvailable", "Update available")}
+          data-tooltip={moreMenuT(
+            "sidebar.updateReady",
+            "An update is ready. Open update settings",
+          )}
         >
           <RailItemContent icon={CircleArrowUp} />
         </button>
@@ -443,13 +452,23 @@ function SidebarRailComponent({
         className={`sidebar-rail-btn${settingsActive ? " active" : ""}`}
         onClick={onOpenSettings}
         aria-current={settingsActive ? "page" : undefined}
-        aria-label={flagSettings ? "Settings, update available" : "Settings"}
+        aria-label={
+          flagSettings
+            ? moreMenuT(
+                "sidebar.settingsUpdateAvailable",
+                "Settings, update available",
+              )
+            : moreMenuT("settings.title", "Settings")
+        }
         data-tooltip={
           flagSettings
             ? updateSupported
-              ? "Update available"
-              : "An update is available but needs a newer macOS"
-            : "Settings"
+              ? moreMenuT("sidebar.updateAvailable", "Update available")
+              : moreMenuT(
+                  "sidebar.updateRequiresNewerMac",
+                  "An update is available but needs a newer macOS",
+                )
+            : moreMenuT("settings.title", "Settings")
         }
       >
         <RailItemContent

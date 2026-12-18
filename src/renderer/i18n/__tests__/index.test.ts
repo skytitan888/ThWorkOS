@@ -1,15 +1,18 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
- import {
-   SUPPORTED_LANGUAGES,
-   LANGUAGE_NAMES,
-   tr,
-   setLanguage,
-   getLanguage,
-   normalizeLanguage,
-   applyStoredLanguage,
-   subscribeLanguage,
-   warmZhMessages,
- } from "..";
+import {
+  SUPPORTED_LANGUAGES,
+  LANGUAGE_NAMES,
+  tr,
+  setLanguage,
+  getLanguage,
+  normalizeLanguage,
+  applyStoredLanguage,
+  applyStoredLanguageIfCurrent,
+  getLanguageSelectionRevision,
+  changeLanguage,
+  subscribeLanguage,
+  warmZhMessages,
+} from "..";
 
 describe("i18n", () => {
   afterEach(() => {
@@ -74,6 +77,19 @@ describe("i18n", () => {
     expect(getLanguage()).toBe("zh");
     applyStoredLanguage("en-US");
     expect(getLanguage()).toBe("en");
+  });
+
+  it("does not let a delayed startup settings response overwrite a newer language choice", async () => {
+    applyStoredLanguage("zh");
+    const startupRevision = getLanguageSelectionRevision();
+
+    await changeLanguage("en");
+    applyStoredLanguageIfCurrent("zh", startupRevision);
+    expect(getLanguage()).toBe("en");
+
+    const latestRevision = getLanguageSelectionRevision();
+    applyStoredLanguageIfCurrent("zh", latestRevision);
+    expect(getLanguage()).toBe("zh");
   });
 
   it("notifies subscribers exactly once per change", () => {

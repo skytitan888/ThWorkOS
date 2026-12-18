@@ -270,5 +270,59 @@ export const zhFragZl16: Record<string, string> = {
   "zl16.usage.from": "起",
   "zl16.usage.to": "止",
   "zl16.usage.topModelsBy": "按 {metric} 排列的热门模型",
-  "zl16.usage.apply": "应用"
+  "zl16.usage.apply": "应用",
+
+  // ── 首次运行、首页和高可见度导航 ──
+  "app.titlebar.back": "后退",
+  "app.titlebar.forward": "前进",
+  "app.titlebar.showSidebar": "显示侧边栏",
+  "app.titlebar.hideSidebar": "隐藏侧边栏",
+  "app.titlebar.searchTitle": "搜索会话、消息、文件和命令",
+  "app.titlebar.searchAndCommands": "搜索和命令",
+  "app.titlebar.searchLabel": "搜索 ThWork",
+  "sidebar.main": "主导航",
+  "sidebar.settingsUpdateAvailable": "设置，有可用更新",
+  "sidebar.updateAvailable": "有可用更新",
+  "sidebar.updateReady": "更新已就绪，打开更新设置",
+  "sidebar.updateRequiresNewerMac": "有可用更新，但需要更高版本的 macOS",
+  "flow.access.askForApprovalLabel": "询问后执行",
+  "flow.access.askForApprovalDesc": "允许写入工作区；跨越边界时需要你批准。",
+  "flow.access.approveForMeLabel": "自动安全审核",
+  "flow.access.approveForMeDesc":
+    "与“询问后执行”使用相同沙箱，并由自动安全审核处理请求。",
+  "flow.access.fullAccessLabel": "完全访问",
+  "flow.access.fullAccessDesc":
+    "无需常规确认即可进行本地和网络访问；需要明确同意的操作仍可能被阻止，可视化文件分析和终端读取仍可能征求同意，并受管理员及操作系统规则约束。",
+  "flow.access.inlineApprovalSuffix":
+    "需要批准的请求会以便捷的“拒绝 / 允许一次”卡片出现在任务中。",
+  "flow.access.unavailableNotice":
+    "此访问配置档不可用；在选择有效配置档之前，执行将保持暂停。",
+  "flow.access.scopedSandboxNotice":
+    "作用域规则会强制此配置档使用带沙箱的执行边界。",
+  "flow.access.adminPermissionModeNotice":
+    "管理员策略会将此配置档限制为允许的权限模式。",
+  "flow.access.adminShellSandboxNotice":
+    "管理员策略要求 shell 命令在沙箱中运行。",
+  "flow.access.adminNetworkNotice":
+    "除非明确允许某个域名，否则管理员策略会拒绝网络访问。",
+  "zl5.onboarding.switchToEnglish": "切换为英文",
+  "zl5.onboarding.switchToChinese": "切换为中文",
+  "zl5.onboarding.toolsPlaceholder":
+    "Gmail、Notion、Google 日历、GitHub、YouTube Studio……",
+  "zl5.onboarding.recapProfile": "个人资料",
+  "zl5.onboarding.recapTools": "工具",
+  "flow.welcome.placeholderChat": "问一个问题或分享你的想法……",
+  "flow.welcome.placeholderPlan": "你想规划什么？",
+  "flow.welcome.placeholderTask": "描述任务、拖入文件，或输入 / 使用技能……",
+  "flow.access.temporarySession": "临时会话",
+  "flow.access.temporaryOverflowTip":
+    "不保留记忆和 Chronicle，离开后会话将被删除",
+  "flow.access.temporaryTitle":
+    "临时会话：不保留记忆和 Chronicle，离开后会话将被删除",
+  "flow.permission.configureCustom": "配置自定义访问档",
+  "calm.mode.workMode": "工作模式",
+  "calm.mode.ask": "询问",
+  "calm.mode.askTip": "基于提供的内容讨论或起草，不执行外部操作",
+  "calm.mode.do": "执行",
+  "calm.mode.doTip": "在你的访问权限和批准设置允许的范围内使用工具完成任务",
 };

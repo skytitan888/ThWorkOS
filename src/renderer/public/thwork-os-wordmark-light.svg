@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="88" viewBox="0 0 360 88" fill="none">
+  <defs>
+    <linearGradient id="thworkWordmarkGradientLight" x1="16" y1="12" x2="72" y2="76" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F59A61"/>
+      <stop offset="0.52" stop-color="#EC6C6B"/>
+      <stop offset="1" stop-color="#D9577E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="44" cy="44" r="32" fill="url(#thworkWordmarkGradientLight)"/>
+  <path d="M29 30.5H59V38H48.5V60H39.5V38H29V30.5Z" fill="white" fill-opacity="0.98"/>
+  <text x="94" y="56" font-family="'Segoe UI Variable Display', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif" font-size="43" font-weight="700" letter-spacing="-1.2" fill="#1C1B19">ThWork<tspan dx="9" font-size="28" font-weight="550" letter-spacing="1.6" fill="#77716B">OS</tspan></text>
+</svg>

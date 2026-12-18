@@ -52,7 +52,12 @@ import { useInFlight } from "./hooks/useInFlight";
 import type { InFlightModel } from "./utils/in-flight";
 import { useBrowserTabAttention } from "./hooks/useBrowserTabAttention";
 import { useBrowserNotifications } from "./hooks/useBrowserNotifications";
-import { applyStoredLanguage, tr, useI18n } from "./i18n";
+import {
+  applyStoredLanguageIfCurrent,
+  getLanguageSelectionRevision,
+  tr,
+  useI18n,
+} from "./i18n";
 import { attentionWaitingByTask, type AttentionItem } from "../shared/attention";
 import { ArrowLeft, ArrowRight, Globe, Moon, PanelTop, SquareTerminal, Sun } from "lucide-react";
 import { TitleBarMoreMenu } from "./components/TitleBarMoreMenu";
@@ -4187,12 +4192,13 @@ export function App() {
 
   // Load appearance settings on mount
   useEffect(() => {
+    const selectionRevision = getLanguageSelectionRevision();
     const loadAppearanceSettings = async () => {
       if (!window.electronAPI?.getAppearanceSettings) {
         setDisclaimerAccepted(true);
         setOnboardingCompleted(true);
         setOnboardingCompletedAt(undefined);
-        applyStoredLanguage();
+        applyStoredLanguageIfCurrent(undefined, selectionRevision);
         return;
       }
       try {
@@ -4201,7 +4207,7 @@ export function App() {
           setDisclaimerAccepted(true);
           setOnboardingCompleted(true);
           setOnboardingCompletedAt(undefined);
-          applyStoredLanguage();
+          applyStoredLanguageIfCurrent(undefined, selectionRevision);
           return;
         }
         setThemeMode(settings.themeMode);
@@ -4229,10 +4235,10 @@ export function App() {
         setDisclaimerAccepted(settings.disclaimerAccepted ?? false);
         setOnboardingCompleted(firstTask.draft ? false : (settings.onboardingCompleted ?? false));
         setOnboardingCompletedAt(settings.onboardingCompletedAt);
-        applyStoredLanguage(settings.language);
+        applyStoredLanguageIfCurrent(settings.language, selectionRevision);
       } catch (error) {
         console.error("Failed to load appearance settings:", error);
-        applyStoredLanguage();
+        applyStoredLanguageIfCurrent(undefined, selectionRevision);
         setDisclaimerAccepted(false);
         setOnboardingCompleted(false);
         setOnboardingCompletedAt(undefined);
@@ -8929,7 +8935,7 @@ export function App() {
   const meetingRecorderState = meetingRecorder.available
     ? (meetingRecorder.status?.state ?? "idle")
     : null;
-  const { language } = useI18n();
+  const { language, t: titleBarT } = useI18n();
   const commandMenuActions = useMemo<CommandMenuActionSpec[]>(() => {
     const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
     return [
@@ -9632,8 +9638,8 @@ export function App() {
             className="title-bar-btn title-bar-history-btn"
             onClick={handleNavigateBack}
             disabled={!canNavigateBack}
-            title="Back"
-            aria-label="Back"
+            title={titleBarT("app.titlebar.back", "Back")}
+            aria-label={titleBarT("app.titlebar.back", "Back")}
           >
             <ArrowLeft size={18} strokeWidth={1.9} aria-hidden="true" />
           </button>
@@ -9642,8 +9648,8 @@ export function App() {
             className="title-bar-btn title-bar-history-btn"
             onClick={() => handleNavigateHistory(1)}
             disabled={!navigationAvailability.canGoForward}
-            title="Forward"
-            aria-label="Forward"
+            title={titleBarT("app.titlebar.forward", "Forward")}
+            aria-label={titleBarT("app.titlebar.forward", "Forward")}
           >
             <ArrowRight size={18} strokeWidth={1.9} aria-hidden="true" />
           </button>
@@ -9653,8 +9659,18 @@ export function App() {
             className="title-bar-btn title-bar-sidebar-toggle"
             onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
             hidden={!SIDEBAR_SHELL_VIEWS.has(currentView)}
-            title={leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
-            aria-label={leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+            title={titleBarT(
+              leftSidebarCollapsed
+                ? "app.titlebar.showSidebar"
+                : "app.titlebar.hideSidebar",
+              leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar",
+            )}
+            aria-label={titleBarT(
+              leftSidebarCollapsed
+                ? "app.titlebar.showSidebar"
+                : "app.titlebar.hideSidebar",
+              leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar",
+            )}
           >
             <svg
               aria-hidden="true"
@@ -9698,8 +9714,14 @@ export function App() {
             <button
               type="button"
               className="title-bar-btn title-bar-search"
-              title="Search sessions, messages, files and commands"
-              aria-label="Search and commands"
+              title={titleBarT(
+                "app.titlebar.searchTitle",
+                "Search sessions, messages, files and commands",
+              )}
+              aria-label={titleBarT(
+                "app.titlebar.searchAndCommands",
+                "Search and commands",
+              )}
               aria-haspopup="dialog"
               aria-keyshortcuts={macShortcuts ? "Meta+k" : "Control+k"}
               onClick={() => {
@@ -9709,7 +9731,9 @@ export function App() {
               }}
             >
               <MagnifyingGlassIcon size={16} aria-hidden="true" />
-              <span>Search CoWork</span>
+              <span>
+                {titleBarT("app.titlebar.searchLabel", "Search CoWork")}
+              </span>
               <kbd>{macShortcuts ? "⌘K" : "Ctrl K"}</kbd>
             </button>
           )}

@@ -72,6 +72,7 @@ export function warmZhMessages(): Promise<LocaleMessages> {
 // ThWork defaults to Chinese on a fresh install. Missing or unsupported
 // preferences do not turn it back into English; explicit "en" is preserved.
 let currentLanguage: SupportedLanguage = "zh";
+let userLanguageSelectionRevision = 0;
 const languageListeners = new Set<() => void>();
 
 const getLanguageSnapshot = (): SupportedLanguage => currentLanguage;
@@ -111,9 +112,24 @@ export function setLanguage(language: SupportedLanguage): void {
   languageListeners.forEach((listener) => listener());
   if (language === "zh") void warmZhMessages().catch(() => undefined);
 }
+/** Return the explicit user language selection version for startup loading. */
+export function getLanguageSelectionRevision(): number {
+  return userLanguageSelectionRevision;
+}
+
 /** Apply a persisted language value (from appearance settings) to the module. */
 export function applyStoredLanguage(value?: string | null): void {
   setLanguage(normalizeLanguage(value));
+}
+
+/** Apply startup settings unless the user made a newer explicit selection. */
+export function applyStoredLanguageIfCurrent(
+  value: string | null | undefined,
+  selectionRevision: number,
+): void {
+  if (selectionRevision === userLanguageSelectionRevision) {
+    applyStoredLanguage(value);
+  }
 }
 
 /**
@@ -177,6 +193,7 @@ export function useI18n(): I18nContext {
 }
 
 export async function changeLanguage(lang: SupportedLanguage): Promise<void> {
+  userLanguageSelectionRevision += 1;
   setLanguage(lang);
   try {
     if (typeof window !== "undefined" && window.electronAPI?.saveAppearanceSettings) {

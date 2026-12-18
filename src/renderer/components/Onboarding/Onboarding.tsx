@@ -1161,7 +1161,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         <label className="onboarding-form-label">{t("zl5.onboarding.coreAppsLabel", "Core apps and tools")}</label>
         <textarea
           className="onboarding-textarea"
-          placeholder="Gmail, Notion, Google Calendar, GitHub, YouTube Studio..."
+          placeholder={t(
+            "zl5.onboarding.toolsPlaceholder",
+            "Gmail, Notion, Google Calendar, GitHub, YouTube Studio...",
+          )}
           value={workflowToolsDraft}
           onChange={(e) => setWorkflowToolsDraft(e.target.value)}
           rows={4}
@@ -1530,8 +1533,14 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
                   <p>{onboarding.data.userContext || onboarding.data.workflowTools}</p>
                 </div>
                 <div className="onboarding-recap-edit-actions">
-                  {renderEditButton("Profile", "user_profile")}
-                  {renderEditButton("Tools", "tools")}
+                  {renderEditButton(
+                    t("zl5.onboarding.recapProfile", "Profile"),
+                    "user_profile",
+                  )}
+                  {renderEditButton(
+                    t("zl5.onboarding.recapTools", "Tools"),
+                    "tools",
+                  )}
                 </div>
               </section>
             )}

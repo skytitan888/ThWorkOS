@@ -19,7 +19,7 @@
   <strong>English</strong> &middot; <a href="i18n/README.zh-CN.md">简体中文</a>
 </p>
 
-CoWork OS is a free, open-source AI agent desktop app for macOS and Windows that does real work for you: files, documents, the browser, your inbox and scheduled jobs. It is a local-first alternative to Claude Cowork and OpenClaw: bring your own API key for OpenAI, Anthropic, Gemini, OpenRouter and other providers, or run local models through Ollama, and message it from WhatsApp, Telegram or Slack. You watch every step as it happens, and with the default **Ask for approval** profile the agent works freely inside your workspace but stops and asks before anything that leaves it: sending, network access, credentials, exports, or files outside the workspace. Use the model you choose; your workspace, memory, skills and history stay on your machine. Model providers may charge for usage and receive the data needed for the tasks you run. [What you own](docs/what-you-own.md)
+CoWork OS is a free, open-source alternative to Claude Cowork: an AI agent desktop app for macOS and Windows that does real work for you on your own computer, with files, documents, the browser, your inbox and scheduled jobs. Claude now runs Pro and Max tasks in Anthropic's cloud; CoWork OS runs them on your machine with the model you choose. Bring your own API key for OpenAI, Anthropic, Gemini, OpenRouter and other providers, or run local models through Ollama, and message it from WhatsApp, Telegram or Slack, which also makes it a desktop alternative to OpenClaw. Every action is visible as it happens, and with the default **Ask for approval** profile the agent works freely inside your workspace but stops and asks before anything that leaves it: sending, network access, credentials, exports, or files outside the workspace. Your workspace, memory, skills and history stay on your machine. Model providers may charge for usage and receive the data needed for the tasks you run. [What you own](docs/what-you-own.md)
 
 <p align="center">
   <img src="resources/branding/images/readme-demo.gif" alt="A task in CoWork OS: the plan fills in, the agent asks before running a command, and the finished spreadsheet opens beside the chat" width="820">
@@ -156,15 +156,15 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 
 | Signal | Current | All time |
 |---|---:|---:|
-| GitHub stars | 578 | n/a |
-| GitHub forks | 118 | n/a |
-| Installer/server downloads | 11,623 | 11,623 |
-| Download delta | +59 | n/a |
-| npm downloads | 515 (last week) | 12,667 |
-| GitHub views, last 14-ish days | 1,686 total / 890 unique | n/a |
-| GitHub clones, last 14-ish days | 9,660 total / 1,245 unique | n/a |
+| GitHub stars | 580 | n/a |
+| GitHub forks | 119 | n/a |
+| Installer/server downloads | 11,708 | 11,708 |
+| Download delta | +85 | n/a |
+| npm downloads | 571 (last week) | 12,730 |
+| GitHub views, last 14-ish days | 1,676 total / 890 unique | n/a |
+| GitHub clones, last 14-ish days | 9,634 total / 1,243 unique | n/a |
 
-Generated 2026-12-17T09:44:16.109Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2026-12-18T09:30:25.081Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
  ## License

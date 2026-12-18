@@ -22,14 +22,13 @@ describe("i18n", () => {
     expect(LANGUAGE_NAMES.en).toBe("English");
   });
 
-  it("returns the English fallback by default", () => {
-    expect(tr("sidebar.home", "Home")).toBe("Home");
-  });
-  it("keeps the English fallback for zh until the dictionary is warmed", () => {
-    setLanguage("zh");
+  it("uses Chinese for an absent stored preference", () => {
+    applyStoredLanguage(undefined);
     expect(getLanguage()).toBe("zh");
-    // The warm-up kicked off by setLanguage has not resolved yet.
-    expect(tr("sidebar.home", "Home")).toBe("Home");
+  });
+
+  it("keeps the English fallback for unknown keys before a dictionary is warmed", () => {
+    expect(tr("does.not.exist", "Fallback")).toBe("Fallback");
   });
 
   it("translates to Chinese after the dictionary is warmed", async () => {
@@ -55,19 +54,25 @@ describe("i18n", () => {
     expect(tr("does.not.exist", "Fallback")).toBe("Fallback");
   });
 
-  it("normalizes stored language codes", () => {
+  it("normalizes stored language codes and defaults unknown values to Chinese", () => {
     expect(normalizeLanguage("zh")).toBe("zh");
     expect(normalizeLanguage("zh-CN")).toBe("zh");
     expect(normalizeLanguage("zh_CN")).toBe("zh");
+    expect(normalizeLanguage("en")).toBe("en");
     expect(normalizeLanguage("en-US")).toBe("en");
-    expect(normalizeLanguage(undefined)).toBe("en");
-    expect(normalizeLanguage("fr")).toBe("en");
+    expect(normalizeLanguage(undefined)).toBe("zh");
+    expect(normalizeLanguage(null)).toBe("zh");
+    expect(normalizeLanguage("fr")).toBe("zh");
   });
 
-  it("applies stored language values", () => {
+  it("applies stored language values and preserves explicit English", () => {
+    applyStoredLanguage("en");
+    expect(getLanguage()).toBe("en");
     applyStoredLanguage("zh");
     expect(getLanguage()).toBe("zh");
     applyStoredLanguage(undefined);
+    expect(getLanguage()).toBe("zh");
+    applyStoredLanguage("en-US");
     expect(getLanguage()).toBe("en");
   });
 

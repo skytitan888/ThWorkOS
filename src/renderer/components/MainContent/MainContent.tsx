@@ -8268,16 +8268,16 @@ function MainContentComponent({
                 <h1 className="calm-greeting">{homeGreeting(new Date())}</h1>
               </div>
             )}
-            {/* Logo */}
+            {/* Brand and welcome heading */}
             {isCalm ? null : uiDensity === "focused" ? (
               <div className="welcome-header-focused modern-only">
                 <img
-                  src="./cowork-os-sl-dark-logo.png"
+                  src="./thwork-os-wordmark-dark.svg"
                   alt="ThWork OS"
                   className="modern-logo-text logo-for-dark"
                 />
                 <img
-                  src="./cowork-os-sl-color-logo.png"
+                  src="./thwork-os-wordmark-light.svg"
                   alt="ThWork OS"
                   className="modern-logo-text logo-for-light"
                 />
@@ -8287,12 +8287,12 @@ function MainContentComponent({
               <div className="welcome-header-modern modern-only">
                 <div className="modern-logo-container">
                   <img
-                    src="./cowork-os-sl-dark-logo.png"
+                    src="./thwork-os-wordmark-dark.svg"
                     alt="ThWork OS"
                     className="modern-logo-text logo-for-dark"
                   />
                   <img
-                    src="./cowork-os-sl-color-logo.png"
+                    src="./thwork-os-wordmark-light.svg"
                     alt="ThWork OS"
                     className="modern-logo-text logo-for-light"
                   />
@@ -8304,33 +8304,25 @@ function MainContentComponent({
 
             {!isCalm && (
               <p className="welcome-positioning modern-only">
-                Rent the model. Own everything else.
+                {t("flow.welcome.positioning", "Rent the model. Own everything else.")}
               </p>
             )}
 
             <div className="terminal-only">
               <div className="welcome-logo">
                 <img
-                  src="./cowork-os-sl-dark-logo.png"
+                  src="./thwork-os-wordmark-dark.svg"
                   alt="ThWork OS"
                   className="welcome-logo-img welcome-brand-wordmark logo-for-dark"
                 />
                 <img
-                  src="./cowork-os-sl-color-logo.png"
+                  src="./thwork-os-wordmark-light.svg"
                   alt="ThWork OS"
                   className="welcome-logo-img welcome-brand-wordmark logo-for-light"
                 />
               </div>
 
-              {/* ASCII Terminal Header */}
               <div className="cli-header">
-                <pre className="ascii-art">{`
-  ██████╗ ██████╗ ██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗      ██████╗ ███████╗
- ██╔════╝██╔═══██╗██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝     ██╔═══██╗██╔════╝
- ██║     ██║   ██║██║ █╗ ██║██║   ██║██████╔╝█████╔╝      ██║   ██║███████╗
- ██║     ██║   ██║██║███╗██║██║   ██║██╔══██╗██╔═██╗      ██║   ██║╚════██║
- ╚██████╗╚██████╔╝╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗     ╚██████╔╝███████║
-  ╚═════╝ ╚═════╝  ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝      ╚═════╝ ╚══════╝`}</pre>
                 <div className="cli-version">{appVersion ? `v${appVersion}` : ""}</div>
               </div>
 

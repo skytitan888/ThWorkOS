@@ -69,7 +69,9 @@ export function warmZhMessages(): Promise<LocaleMessages> {
   return zhImport;
 }
 
-let currentLanguage: SupportedLanguage = "en";
+// ThWork defaults to Chinese on a fresh install. Missing or unsupported
+// preferences do not turn it back into English; explicit "en" is preserved.
+let currentLanguage: SupportedLanguage = "zh";
 const languageListeners = new Set<() => void>();
 
 const getLanguageSnapshot = (): SupportedLanguage => currentLanguage;
@@ -81,10 +83,14 @@ export function subscribeLanguage(listener: () => void): () => void {
   };
 }
 
-/** Normalize a stored language code (e.g. "zh", "zh-CN") to a supported language. */
+/** Normalize a stored language code; unknown values use the ThWork Chinese default. */
 export function normalizeLanguage(value: unknown): SupportedLanguage {
-  if (value === "zh" || value === "zh-CN" || value === "zh_CN") return "zh";
-  return "en";
+  if (typeof value === "string") {
+    const normalized = value.toLowerCase().replace(/_/g, "-");
+    if (normalized === "zh" || normalized.startsWith("zh-")) return "zh";
+    if (normalized === "en" || normalized.startsWith("en-")) return "en";
+  }
+  return "zh";
 }
 
 export function getLanguage(): SupportedLanguage {
@@ -180,3 +186,10 @@ export async function changeLanguage(lang: SupportedLanguage): Promise<void> {
     // Non-critical; the UI can continue with the current language.
   }
 }
+
+// Chinese is the initial language, so setLanguage("zh") would early-return.
+// Warm the lazy dictionary explicitly and keep English available as fallback.
+if (typeof document !== "undefined") {
+  document.documentElement.lang = currentLanguage;
+}
+void warmZhMessages().catch(() => undefined);

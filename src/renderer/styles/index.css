@@ -322,7 +322,9 @@ button:focus-visible,
 }
 
 .modern-logo-text {
-  height: 90px;
+  height: 64px;
+PUT 20810.=20810:
+  height: 76px;
   width: auto;
   max-width: min(94vw, 780px);
   object-fit: contain;
@@ -17179,6 +17181,7 @@ a,
 
 .onboarding-theme-btn,
 .onboarding-music-btn,
+.onboarding-language-btn,
 .onboarding-skip-btn {
   display: inline-flex;
   align-items: center;
@@ -17197,7 +17200,8 @@ a,
 }
 
 .onboarding-theme-btn,
-.onboarding-music-btn {
+.onboarding-music-btn,
+.onboarding-language-btn {
   width: 44px;
   height: 44px;
   padding: 0;
@@ -17213,6 +17217,7 @@ a,
 
 .onboarding-theme-btn:hover,
 .onboarding-music-btn:hover,
+.onboarding-language-btn:hover,
 .onboarding-skip-btn:hover {
   border-color: rgba(255, 248, 245, 0.48);
   color: var(--onboarding-warm-white);
@@ -17240,6 +17245,11 @@ a,
     min-height: 40px;
     padding: 0 12px;
     font-size: 0.78rem;
+  }
+
+  .onboarding-language-btn {
+    width: 40px;
+    height: 40px;
   }
 
   .onboarding-control-once-hint {
@@ -18753,6 +18763,7 @@ a,
 
 .theme-light .onboarding-theme-btn,
 .theme-light .onboarding-music-btn,
+.theme-light .onboarding-language-btn,
 .theme-light .onboarding-skip-btn {
   border-color: rgba(26, 24, 23, 0.32);
   background: rgba(26, 24, 23, 0.07);
@@ -18761,6 +18772,7 @@ a,
 
 .theme-light .onboarding-theme-btn:hover,
 .theme-light .onboarding-music-btn:hover,
+.theme-light .onboarding-language-btn:hover,
 .theme-light .onboarding-skip-btn:hover {
   border-color: rgba(26, 24, 23, 0.4);
   color: #1a1817;

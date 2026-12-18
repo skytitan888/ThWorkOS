@@ -31,6 +31,7 @@ const DEFAULT_SETTINGS: AppearanceSettings = {
   themeMode: "system",
   visualTheme: "warm",
   accentColor: "cyan",
+  language: "zh",
   transparencyEffectsEnabled: true,
   uiDensity: "focused",
   timelineVerbosity: "summary",
@@ -189,6 +190,11 @@ export class AppearanceManager {
       if (!isValidAccentColor(settings.accentColor)) {
         settings.accentColor = DEFAULT_SETTINGS.accentColor;
       }
+      const normalizedLanguage = normalizeLanguage(settings.language);
+      if (settings.language !== normalizedLanguage) {
+        needsWrite = true;
+      }
+      settings.language = normalizedLanguage;
       if (typeof settings.transparencyEffectsEnabled !== "boolean") {
         settings.transparencyEffectsEnabled = DEFAULT_SETTINGS.transparencyEffectsEnabled;
         needsWrite = true;
@@ -356,7 +362,7 @@ export class AppearanceManager {
           typeof settings.transparencyEffectsEnabled === "boolean"
             ? settings.transparencyEffectsEnabled
             : existingSettings.transparencyEffectsEnabled,
-        language: settings.language ?? existingSettings.language,
+        language: normalizeLanguage(settings.language ?? existingSettings.language),
         disclaimerAccepted: settings.disclaimerAccepted ?? existingSettings.disclaimerAccepted,
         onboardingCompleted: settings.onboardingCompleted ?? existingSettings.onboardingCompleted,
         onboardingCompletedAt:
@@ -456,6 +462,14 @@ export function getDevLogCaptureEnabled(): boolean {
   } catch {
     return false;
   }
+}
+
+function normalizeLanguage(value: unknown): string {
+  if (typeof value === "string") {
+    const normalized = value.toLowerCase().replace(/_/g, "-");
+    if (normalized === "en" || normalized.startsWith("en-")) return "en";
+  }
+  return "zh";
 }
 
 function isValidThemeMode(value: unknown): value is ThemeMode {

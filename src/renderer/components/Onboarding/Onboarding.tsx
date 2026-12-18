@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useOnboardingFlow, SCRIPT } from "../../hooks/useOnboardingFlow";
 import { useVoiceInput } from "../../hooks/useVoiceInput";
-import { useI18n } from "../../i18n";
+import { changeLanguage, useI18n } from "../../i18n";
 import { AwakeningOrb } from "./AwakeningOrb";
 import { TypewriterText } from "./TypewriterText";
 import type { LLMProviderType } from "../../../shared/types";
@@ -190,34 +190,40 @@ const clearOnboardingUiDraft = (): void => {
   }
 };
 
-// Use shared starter missions — pick a subset for the onboarding final step
+// Stable ids keep React keys and dynamic i18n keys independent of English copy.
 const FINAL_TRY_SUGGESTIONS = [
-  { title: "Make a project tracker", prompt: ONBOARDING_FIRST_TASK_PROMPT },
+  { id: "project-tracker", title: "Make a project tracker", prompt: ONBOARDING_FIRST_TASK_PROMPT },
   {
+    id: "project-update",
     title: "Create a project update",
     prompt:
       "Create a project update from my Linear issues. Summarize progress, blockers, and next steps, and save the update as project-update.md in this workspace. Do not change any issues.",
   },
   {
+    id: "inbox-triage",
     title: "Triage my inbox",
     prompt:
       "Triage my Gmail inbox. Summarize messages needing a reply, decisions, and follow-ups. Save the summary as inbox-summary.md in this workspace. Do not send, archive, or change any messages.",
   },
   {
+    id: "first-file",
     title: "Make a useful first file",
     prompt:
       "Create a practical meeting preparation checklist with sections for objectives, source material, questions, and follow-ups. Save it as meeting-checklist.md in this workspace, then read the saved file to check it.",
   },
-  ...STARTER_MISSIONS.filter((mission) => mission.id === "decision-memo"),
+  ...STARTER_MISSIONS.filter((mission) => mission.id === "decision-memo").map((mission) => ({
+    id: mission.id,
+    title: mission.title,
+    prompt: mission.prompt,
+  })),
 ];
 export function Onboarding({ onComplete, workspaceId, initialDraft }: OnboardingProps) {
 
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const draftNotice =
     initialDraft && initialDraft.workspaceId !== (workspaceId ?? null)
       ? FIRST_TASK_WORKSPACE_CHANGED
       : initialDraft?.message;
-  const firstDraftRef = useRef(initialDraft?.prompt ?? ONBOARDING_FIRST_TASK_PROMPT);
   const exitRef = useRef<OnboardingExit>({ kind: "explore" });
   const handleFlowComplete = useCallback(
     (done: boolean) => {
@@ -228,9 +234,21 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     [onComplete],
   );
   const uiDraftRef = useRef<OnboardingUiDraft | null>(null);
-  const [inputValue, setInputValue] = useState(
-    initialDraft?.prompt ?? uiDraftRef.current?.inputValue ?? ONBOARDING_FIRST_TASK_PROMPT,
+  const automaticTaskPrompt = t(
+    "zl5.onboarding.defaultTaskPrompt",
+    ONBOARDING_FIRST_TASK_PROMPT,
   );
+  const restoredTaskPrompt = initialDraft
+    ? initialDraft.prompt
+    : uiDraftRef.current
+      ? uiDraftRef.current.inputValue
+      : undefined;
+  const hasRestoredTaskPrompt = typeof restoredTaskPrompt === "string";
+  const firstDraftRef = useRef(restoredTaskPrompt ?? automaticTaskPrompt);
+  const [inputValue, setInputValue] = useState(
+    restoredTaskPrompt ?? automaticTaskPrompt,
+  );
+  const automaticTaskPromptRef = useRef(!hasRestoredTaskPrompt);
   const [inputMode, setInputMode] = useState<"voice" | "keyboard">(
     uiDraftRef.current?.inputMode ?? "keyboard",
   );
@@ -264,6 +282,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
   // Voice input integration
   const voiceInput = useVoiceInput({
     onTranscript: (text) => {
+      if (onboarding.state === "first_result" || onboarding.state === "final_try") {
+        automaticTaskPromptRef.current = false;
+        firstDraftRef.current = `${inputValue ? `${inputValue} ` : ""}${text}`;
+      }
       setVoiceError(null);
       setInputValue((prev) => (prev ? `${prev} ${text}` : text));
     },
@@ -305,11 +327,16 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
   }, [isSensitiveInputState]);
 
   // A return from provider setup restores text only. Starting it always needs another click.
+  // While the prompt has not been edited, lazy-loaded dictionaries and explicit language
+  // changes may update it; personalization inputs are separate and must not be touched.
   useEffect(() => {
     if (onboarding.state !== "first_result" && onboarding.state !== "final_try") return;
     exitRef.current = { kind: "cancel" };
-    setInputValue(firstDraftRef.current);
-  }, [onboarding.state]);
+    if (automaticTaskPromptRef.current) {
+      firstDraftRef.current = automaticTaskPrompt;
+    }
+    setInputValue(automaticTaskPromptRef.current ? automaticTaskPrompt : firstDraftRef.current);
+  }, [automaticTaskPrompt, onboarding.state]);
 
   useEffect(() => {
     if (onboarding.state === "ask_user_profile") {
@@ -745,7 +772,6 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
   const handleContinueFromRecap = useCallback(() => {
     setVoiceError(null);
-    setInputValue("");
     onboarding.continueFromRecap();
   }, [onboarding]);
 
@@ -1592,27 +1618,35 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
       {onboarding.state === "first_result" && (
         <h1 className="onboarding-first-result-title">{t("zl5.onboarding.firstTaskTitle", "What would you like to get done?")}</h1>
       )}
-      <p className="onboarding-final-try-copy">{FINAL_TRY_HEADLINE}</p>
+      <p className="onboarding-final-try-copy">
+        {t("zl5.onboarding.choosePromptOrWrite", FINAL_TRY_HEADLINE)}
+      </p>
       {draftNotice && <p role="alert">{draftNotice}</p>}
       {onboarding.state === "first_result" && onboarding.currentText && (
         <p role="status">{onboarding.currentText}</p>
       )}
 
       <div className="onboarding-final-try-suggestions">
-        {FINAL_TRY_SUGGESTIONS.map((mission, suggestionIndex) => (
-          <button
-            key={mission.title}
-            className="onboarding-final-try-suggestion"
-            disabled={onboarding.preparingFirstResult}
-            onClick={() => {
-              selectFinalTrySuggestion(mission.prompt, setInputValue, () => setVoiceError(null));
-            }}
-          >
-            {suggestionIndex < 4
-              ? t(`zl5.onboarding.suggestion${suggestionIndex}`, mission.title)
-              : mission.title}
-          </button>
-        ))}
+        {FINAL_TRY_SUGGESTIONS.map((mission, suggestionIndex) => {
+          const prompt = t(
+            `zl5.onboarding.suggestionPrompt${suggestionIndex}`,
+            mission.prompt,
+          );
+          return (
+            <button
+              key={mission.id}
+              className="onboarding-final-try-suggestion"
+              disabled={onboarding.preparingFirstResult}
+              onClick={() => {
+                automaticTaskPromptRef.current = false;
+                firstDraftRef.current = prompt;
+                selectFinalTrySuggestion(prompt, setInputValue, () => setVoiceError(null));
+              }}
+            >
+              {t(`zl5.onboarding.suggestion${suggestionIndex}`, mission.title)}
+            </button>
+          );
+        })}
       </div>
 
       <div className="onboarding-final-try-input-row">
@@ -1623,7 +1657,11 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           className="onboarding-input onboarding-final-try-input"
           placeholder={t("zl5.onboarding.firstTaskPlaceholder", "Describe a task for your workspace…")}
           value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
+          onChange={(e) => {
+            automaticTaskPromptRef.current = false;
+            firstDraftRef.current = e.target.value;
+            setInputValue(e.target.value);
+          }}
           onKeyDown={handleKeyDown}
           autoFocus
         />
@@ -1711,7 +1749,6 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             onClick={() => {
               exitRef.current = { kind: "cancel" };
               firstDraftRef.current = inputValue;
-              setInputValue("");
               onboarding.personalizeFirst();
             }}
             disabled={onboarding.preparingFirstResult}
@@ -1721,7 +1758,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         )}
       </div>
 
-      <p className="onboarding-final-try-prompt">{FINAL_TRY_NEXT_STEP}</p>
+      <p className="onboarding-final-try-prompt">
+        {t("zl5.onboarding.startTaskExplanation", FINAL_TRY_NEXT_STEP)}
+      </p>
     </div>
   );
 
@@ -2055,6 +2094,26 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           type="button"
         >
           {t("zl5.onboarding.skipOnboarding", "Skip onboarding")}
+        </button>
+
+        <button
+          type="button"
+          className="onboarding-language-btn"
+          onClick={() => void changeLanguage(language === "zh" ? "en" : "zh")}
+          aria-label={t(
+            language === "zh"
+              ? "zl5.onboarding.switchToEnglish"
+              : "zl5.onboarding.switchToChinese",
+            language === "zh" ? "Switch to English" : "Switch to Chinese",
+          )}
+          title={t(
+            language === "zh"
+              ? "zl5.onboarding.switchToEnglish"
+              : "zl5.onboarding.switchToChinese",
+            language === "zh" ? "Switch to English" : "Switch to Chinese",
+          )}
+        >
+          {language === "zh" ? "EN" : "中"}
         </button>
 
         <div className="onboarding-control-btn-wrap">

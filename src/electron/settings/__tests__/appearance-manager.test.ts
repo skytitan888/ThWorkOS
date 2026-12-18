@@ -234,4 +234,36 @@ describe("AppearanceManager settings", () => {
 
     expect(AppearanceManager.loadSettings().commandOutputStyle).toBe("terminal");
   });
+  it("defaults missing and unsupported languages to Chinese", () => {
+    mocks.storedSettings = { themeMode: "system", visualTheme: "warm", accentColor: "cyan" };
+
+    expect(AppearanceManager.loadSettings().language).toBe("zh");
+    expect(mocks.repositorySave).toHaveBeenCalledWith(
+      "appearance",
+      expect.objectContaining({ language: "zh" }),
+    );
+
+    AppearanceManager.clearCache();
+    mocks.storedSettings.language = "fr";
+    expect(AppearanceManager.loadSettings().language).toBe("zh");
+  });
+
+  it("preserves explicit English and normalizes English regional codes", () => {
+    mocks.storedSettings = {
+      themeMode: "system",
+      visualTheme: "warm",
+      accentColor: "cyan",
+      language: "en",
+    };
+    expect(AppearanceManager.loadSettings().language).toBe("en");
+
+    AppearanceManager.saveSettings({ language: "en-US" });
+    AppearanceManager.clearCache();
+    expect(AppearanceManager.loadSettings().language).toBe("en");
+
+    AppearanceManager.saveSettings({ language: "zh-CN" });
+    AppearanceManager.clearCache();
+    expect(AppearanceManager.loadSettings().language).toBe("zh");
+  });
+
 });

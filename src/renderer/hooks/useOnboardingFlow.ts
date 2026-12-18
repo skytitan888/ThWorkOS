@@ -7,7 +7,7 @@ import {
 } from "../../shared/types";
 import { recommendChatGPTModelForPlan } from "../../shared/chatgpt-plan";
 import { GEMINI_DEFAULT_MODEL, OPENROUTER_FREE_MODEL_ID } from "../../shared/llm-provider-catalog";
-import { tr } from "../i18n";
+import { tr, useI18n } from "../i18n";
 import { KIMI_DEFAULT_MODEL } from "../../shared/kimi-models";
 import {
   deriveOnboardingPersonalityPreset,
@@ -77,7 +77,7 @@ export type OnboardingState =
   | "transitioning";
 
 // Conversation script - cinematic tone with clear product positioning
-const SCRIPT = {
+function createOnboardingScript() { return {
   greeting: [
     tr("onboarding.script.greeting", "Initializing..."),
     tr("onboarding.script.systemsOnline", "Systems online."),
@@ -230,7 +230,13 @@ const SCRIPT = {
     "onboarding.script.saveError",
     "I couldn't save your onboarding setup cleanly. Review the recap and try entering ThWork again.",
   ),
-};
+}; }
+
+// Resolve translated copy on every property access instead of freezing English
+// when this module is imported, before the lazy zh dictionary has loaded.
+const SCRIPT = new Proxy(createOnboardingScript(), {
+  get: (_target, property) => Reflect.get(createOnboardingScript(), property),
+});
 
 interface UseOnboardingOptions {
   onComplete: (dontShowAgain: boolean) => void | Promise<void>;
@@ -305,6 +311,39 @@ const INITIAL_ONBOARDING_DATA: OnboardingData = {
 };
 
 const ONBOARDING_RESUME_KEY = "cowork:onboarding:flow:v1";
+
+const RETRANSLATABLE_STATES: ReadonlySet<OnboardingState> = new Set([
+  "greeting",
+  "ask_name",
+  "confirm_name",
+  "ask_assistant_traits",
+  "confirm_assistant_traits",
+  "ask_user_profile",
+  "confirm_user_profile",
+  "ask_taste",
+  "confirm_taste",
+  "ask_time_drains",
+  "confirm_time_drains",
+  "ask_priorities",
+  "confirm_priorities",
+  "ask_tools",
+  "confirm_tools",
+  "ask_response_style",
+  "confirm_response_style",
+  "ask_additional_guidance",
+  "confirm_additional_guidance",
+  "ask_voice",
+  "confirm_voice",
+  "ask_work_style",
+  "reflect_style",
+  "ask_memory_trust",
+  "confirm_memory_trust",
+  "transition_setup",
+  "llm_confirmed",
+  "recap",
+  "final_try",
+  "completion",
+]);
 
 const getFallbackTextForState = (
   state: OnboardingState,
@@ -505,6 +544,7 @@ const clearResumeSnapshot = (): void => {
 };
 
 export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOptions) {
+  const { t } = useI18n();
   const [state, setState] = useState<OnboardingState>("first_result");
   const [firstResultMode, setFirstResultMode] = useState(true);
   const [preparingFirstResult, setPreparingFirstResult] = useState(false);
@@ -543,6 +583,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     error: SCRIPT.save_error,
   }));
   const asyncMutationTokenRef = useRef(0);
+  const previousTextTranslatorRef = useRef(t);
   const pendingLlmSettingsRef = useRef<Record<string, unknown> | null>(null);
 
   // Look for agent and coding-tool setups once; the import step is offered only when one exists.
@@ -2145,8 +2186,19 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
 
     const requiredUi = getRequiredUiForState(state);
     const fallbackText = getFallbackTextForState(state, data, greetingIndex);
+    const localizationChanged = previousTextTranslatorRef.current !== t;
+    previousTextTranslatorRef.current = t;
 
     if (!currentText && fallbackText) {
+      setCurrentText(fallbackText);
+    } else if (
+      localizationChanged &&
+      fallbackText &&
+      currentText !== fallbackText &&
+      RETRANSLATABLE_STATES.has(state)
+    ) {
+      // Only replace scripted narration. Provider/account errors, import choices,
+      // testing status and first-result output may contain asynchronous state.
       setCurrentText(fallbackText);
     }
     if (requiredUi.showInput && !showInput) {
@@ -2175,6 +2227,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     showApiInput,
     showPersonaOptions,
     showVoiceOptions,
+    t,
   ]);
 
   return {

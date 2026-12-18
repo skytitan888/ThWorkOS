@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Skills for Unity, Unreal Engine, and Godot game development including scripting, performance optimization, shader development, and build pipelines. Works playable-first: get a build someone can play, check it with two takes, and follow the workspace game brief in .cowork/GAME.md when there is one",
   "type": "pack",
-  "author": "CoWork OS",
+  "author": "ThWork OS",
   "keywords": [
     "gamedev",
     "unity",

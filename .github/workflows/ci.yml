@@ -316,18 +316,61 @@ jobs:
           COWORK_CHECK_RENDERER_PERF_BUDGETS: "1"
         run: npx vitest run src/renderer/utils/__tests__/renderer-perf-fixture.test.ts --maxWorkers=1
 
-      - name: Rebuild native modules for desktop E2E
-        if: matrix.shard == 1
+  first-run-e2e:
+    # Real Electron coverage must remain independently visible: unrelated Vitest
+    # shard failures must not skip the fresh-install language/home journey.
+    name: First-run Electron E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Install Electron and rebuild native modules
         run: npm run setup:native
 
-      - name: Run first-run language Electron E2E
-        if: matrix.shard == 1
+      - name: Install Electron system libraries
+        timeout-minutes: 9
         run: |
-          sudo apt-get install -y xvfb
-          xvfb-run -a npm run test:e2e:first-run
+          # A download that stops sending data gives up and moves to the next mirror, and apt
+          # waits for the dpkg lock instead of failing while another apt process finishes.
+          printf '%s\n' 'Acquire::Retries "3";' 'Acquire::http::Timeout "30";' 'DPkg::Lock::Timeout "60";' \
+            | sudo tee /etc/apt/apt.conf.d/99ci-install-deps > /dev/null
+          # Retry on Ubuntu's main archive if the runner's cloud mirror (Azure or EC2) stalls.
+          if ! timeout --verbose --kill-after=10s 180s npx playwright install-deps chromium; then
+            # timeout stops npx but not the apt-get it started as root, which keeps the apt
+            # and dpkg locks and fails the retry at once. Stop it and wait for the locks.
+            sudo pkill -x apt-get || true
+            for _ in $(seq 1 30); do
+              sudo fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock > /dev/null 2>&1 || break
+              sleep 2
+            done
+            # Finish anything the stopped install left half configured.
+            sudo dpkg --configure -a || true
+            if [ -f /etc/apt/apt-mirrors.txt ]; then
+              sudo sed -i -E 's|://[a-z0-9.-]+\.archive\.ubuntu\.com/|://archive.ubuntu.com/|g' /etc/apt/apt-mirrors.txt
+            fi
+            timeout --verbose --kill-after=10s 240s npx playwright install-deps chromium
+          fi
+
+      - name: Install Xvfb
+        run: sudo apt-get install -y xvfb
+
+      - name: Run first-run language Electron E2E
+        run: xvfb-run -a npm run test:e2e:first-run
 
       - name: Upload first-run E2E diagnostics
-        if: always() && matrix.shard == 1
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: first-run-language-e2e

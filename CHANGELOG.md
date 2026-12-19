@@ -5,6 +5,18 @@ All notable changes to CoWork OS will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.65-thwork.6] - 2026-12-19
+
+### Added
+
+- 新增首跑 Electron 端到端检查，覆盖全新简体中文配置、空聊天首页 ThWork 字标、切换英文并在重启后保留，以及不连接 AI 时继续或退出的路径。
+- 记录可复核的 [CI 测试基线](docs/test-baseline.md)：以精确提交上的成功 Actions 运行作为发布候选验证依据，并明确首跑 E2E 尚未覆盖所有设置页、AI Provider 页或另一台电脑的安装包验收。
+
+### Fixed
+
+- 保持生产环境全新安装默认简体中文和显式英文选择持久化，同时将测试模块隔离为英文，避免组件测试之间通过语言状态相互污染。
+- 同步语音原生依赖锁文件，准备 Linux CI 的 Electron sandbox helper，并修复格式敏感的渲染进程测试契约，恢复 Windows、macOS 构建及分片测试的可信结果。
+
 ## [0.5.65-thwork.5] - 2026-12-19
 
 ### Fixed

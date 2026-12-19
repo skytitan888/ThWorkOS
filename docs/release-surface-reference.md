@@ -7,6 +7,7 @@ Parentheses show the corresponding current development label for the same work c
 | Release | Primary work choices | Mission Control location |
 | --- | --- | --- |
 | v0.5.65-thwork.5 stable | Ask / Do | Standard: More > Mission Control; Calm: More > Mission Control |
+| v0.5.65-thwork.6 stable | Ask / Do | Standard: More > Mission Control; Calm: More > Mission Control |
 | v0.5.63 stable | Ask / Do | Standard: More > Mission Control; Calm: More > Mission Control |
 | v0.5.62 stable | Ask / Do | Standard: More > Mission Control; Calm: More > Mission Control |
 | v0.5.61 stable | Ask / Do | Standard: More > Mission Control; Calm: More > Mission Control |

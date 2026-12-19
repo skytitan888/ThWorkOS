@@ -44,6 +44,25 @@ test("a package version bump requires a matching stable surface snapshot", () =>
   );
 });
 
+test("prerelease package versions use a matching stable snapshot", () => {
+  const prerelease = {
+    ...manifests[0],
+    version: "v0.5.65-thwork.5",
+  };
+  const development = manifests[1];
+
+  assert.deepEqual(
+    validateReleaseSurfaceManifests([prerelease, development], "0.5.65-thwork.5"),
+    [],
+  );
+  assert.ok(
+    validateReleaseSurfaceManifests(
+      [{ ...prerelease, version: "not-a-release" }, development],
+      "0.5.65-thwork.5",
+    ).some((error) => error.includes("invalid version: not-a-release")),
+  );
+});
+
 test("every release keeps the existing chat and smart runtime values", () => {
   for (const manifest of manifests) {
     assert.deepEqual(manifest.interactionChoices.map((choice) => choice.runtimeValue).sort(), [

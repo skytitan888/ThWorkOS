@@ -7,10 +7,8 @@ const manifestsDir = resolve(repoRoot, "docs/release-surfaces");
 const outputPath = resolve(repoRoot, "docs/release-surface-reference.md");
 
 function versionTuple(version) {
-  return version
-    .replace(/^v/, "")
-    .split(".")
-    .map((part) => Number(part));
+  const [core] = version.replace(/^v/, "").split("-", 1);
+  return core.split(".").map((part) => Number(part));
 }
 
 function compareVersions(left, right) {
@@ -36,7 +34,10 @@ export function validateReleaseSurfaceManifests(manifests, packageVersion) {
   }
 
   for (const manifest of manifests) {
-    if (manifest.status === "stable" && !/^v\d+\.\d+\.\d+$/.test(manifest.version)) {
+    if (
+      manifest.status === "stable" &&
+      !/^v\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(manifest.version)
+    ) {
       errors.push(`Stable manifest has an invalid version: ${manifest.version}`);
     }
     if (manifest.status === "development" && manifest.version !== "unreleased") {

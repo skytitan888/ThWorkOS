@@ -24,6 +24,7 @@ const SETUP_PATTERNS = [
   /playwright install chromium/,
   /^python -m pip install\b/,
   /^sudo apt-get\b/,
+  /^sudo chown root:root\b/,
   /^echo\b/,
   /^npm run numbat:build$/,
   /^node scripts\/build_numbat_runtime\.mjs --verify-only$/,

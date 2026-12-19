@@ -128,7 +128,11 @@ function ComputerUseSettingsPanel() {
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.computeruse.loading", "Loading computer use…")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.computeruse.loading", "Loading computer use…")}
+      </div>
+    );
   }
 
   return (
@@ -142,7 +146,10 @@ function ComputerUseSettingsPanel() {
           Computer use
         </h3>
         <p className="settings-description">
-          {t("settingsx.computeruse.desc", "Native desktop control for the computer running CoWork OS. The agent targets one controlled window at a time through `screenshot()`, then uses screenshot-relative mouse, keyboard, scroll, and typing actions.")}
+          {t(
+            "settingsx.computeruse.desc",
+            "Native desktop control for the computer running CoWork OS. The agent targets one controlled window at a time through `screenshot()`, then uses screenshot-relative mouse, keyboard, scroll, and typing actions.",
+          )}
         </p>
       </div>
 
@@ -265,7 +272,9 @@ function ComputerUseSettingsPanel() {
             disabled={!status?.activeTaskId || ending}
             onClick={() => void endSession()}
           >
-            {ending ? t("settingsx.computeruse.ending", "Ending…") : t("settingsx.computeruse.endSession", "End session")}
+            {ending
+              ? t("settingsx.computeruse.ending", "Ending…")
+              : t("settingsx.computeruse.endSession", "End session")}
           </button>
         </div>
       </div>

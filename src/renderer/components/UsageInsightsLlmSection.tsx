@@ -64,7 +64,10 @@ export interface CostByModelRow {
 }
 
 function formatModelCost(row: CostByModelRow): string {
-  if (row.costKnown === false) return row.cost > 0 ? `$${row.cost.toFixed(4)}+` : tr("zl5.usageinsights.unknownCost", "Unknown");
+  if (row.costKnown === false)
+    return row.cost > 0
+      ? `$${row.cost.toFixed(4)}+`
+      : tr("zl5.usageinsights.unknownCost", "Unknown");
   return `$${row.cost.toFixed(4)}`;
 }
 
@@ -171,41 +174,67 @@ export function UsageInsightsLlmSection({
     <div className="insights-llm-section">
       <h3 className="insights-llm-section-title">{t("zl5.usageinsights.title", "LLM usage")}</h3>
       <p className="insights-llm-section-hint">
-        {t("zl5.usageinsights.successHint", "LLM call success measures completed model responses vs logged LLM errors (not task outcome).")}
+        {t(
+          "zl5.usageinsights.successHint",
+          "LLM call success measures completed model responses vs logged LLM errors (not task outcome).",
+        )}
       </p>
       {(ls.unpricedCallCount ?? 0) > 0 && (
         <p className="insights-llm-section-hint">
-          {t("zl5.usageinsights.unpricedNote", "{count} {word} used a model without a known price, so cost totals are a lower bound.", { count: ls.unpricedCallCount ?? 0, word: ls.unpricedCallCount === 1 ? "call" : "calls" })}
+          {t(
+            "zl5.usageinsights.unpricedNote",
+            "{count} {word} used a model without a known price, so cost totals are a lower bound.",
+            {
+              count: ls.unpricedCallCount ?? 0,
+              word: ls.unpricedCallCount === 1 ? "call" : "calls",
+            },
+          )}
         </p>
       )}
 
       <div className="insights-llm-kpi-grid">
         <div className="insights-hero-card insights-llm-kpi-card">
           <div className="insights-hero-value">{ls.totalLlmCalls}</div>
-          <div className="insights-hero-label">{t("zl5.usageinsights.kpiLlmCalls", "LLM calls")}</div>
+          <div className="insights-hero-label">
+            {t("zl5.usageinsights.kpiLlmCalls", "LLM calls")}
+          </div>
         </div>
         <div className="insights-hero-card insights-llm-kpi-card">
           <div className="insights-hero-value">{chargeablePct}</div>
-          <div className="insights-hero-label">{t("zl5.usageinsights.kpiChargeable", "Chargeable calls")}</div>
+          <div className="insights-hero-label">
+            {t("zl5.usageinsights.kpiChargeable", "Chargeable calls")}
+          </div>
         </div>
         <div className="insights-hero-card insights-llm-kpi-card">
           <div className="insights-hero-value">{successPct}</div>
-          <div className="insights-hero-label">{t("zl5.usageinsights.kpiSuccess", "LLM call success")}</div>
+          <div className="insights-hero-label">
+            {t("zl5.usageinsights.kpiSuccess", "LLM call success")}
+          </div>
         </div>
         <div className="insights-hero-card insights-llm-kpi-card">
           <div className="insights-hero-value">{ls.distinctTaskCount}</div>
-          <div className="insights-hero-label">{t("zl5.usageinsights.kpiTasks", "Tasks with LLM")}</div>
+          <div className="insights-hero-label">
+            {t("zl5.usageinsights.kpiTasks", "Tasks with LLM")}
+          </div>
         </div>
         <div className="insights-hero-card insights-llm-kpi-card">
           <div className="insights-hero-value">
             {ls.avgTokensPerCall !== null ? formatTokens(ls.avgTokensPerCall) : "\u2014"}
           </div>
-          <div className="insights-hero-label">{t("zl5.usageinsights.kpiAvgTokens", "Avg tokens / call")}</div>
+          <div className="insights-hero-label">
+            {t("zl5.usageinsights.kpiAvgTokens", "Avg tokens / call")}
+          </div>
         </div>
         <div className="insights-hero-card insights-llm-kpi-card">
           <div className="insights-hero-value">{cachePct}</div>
-          <div className="insights-hero-label">{t("zl5.usageinsights.kpiCacheRead", "Cache read (of prompt)")}</div>
-          {ls.totalCachedTokens === 0 && <div className="insights-hero-sub">{t("zl5.usageinsights.kpiNoCache", "No cache data yet")}</div>}
+          <div className="insights-hero-label">
+            {t("zl5.usageinsights.kpiCacheRead", "Cache read (of prompt)")}
+          </div>
+          {ls.totalCachedTokens === 0 && (
+            <div className="insights-hero-sub">
+              {t("zl5.usageinsights.kpiNoCache", "No cache data yet")}
+            </div>
+          )}
         </div>
       </div>
 
@@ -213,22 +242,31 @@ export function UsageInsightsLlmSection({
         <div className="insights-card" style={{ marginTop: 16 }}>
           <div className="insights-card-header">{t("zl5.usageinsights.jevTitle", "Jev usage")}</div>
           <div className="insights-card-header-sub">
-            {t("zl5.usageinsights.jevSub", "Provider-reported Jev units are tracked separately from LLM pricing.")}
+            {t(
+              "zl5.usageinsights.jevSub",
+              "Provider-reported Jev units are tracked separately from LLM pricing.",
+            )}
           </div>
           <div className="insights-llm-kpi-grid">
             <div className="insights-hero-card insights-llm-kpi-card">
               <div className="insights-hero-value">{jevSummary.totalJevCalls}</div>
-              <div className="insights-hero-label">{t("zl5.usageinsights.jevDecisions", "Jev decisions")}</div>
+              <div className="insights-hero-label">
+                {t("zl5.usageinsights.jevDecisions", "Jev decisions")}
+              </div>
             </div>
             <div className="insights-hero-card insights-llm-kpi-card">
               <div className="insights-hero-value">
                 {formatTokens(jevSummary.totalInputTokens + jevSummary.totalOutputTokens)}
               </div>
-              <div className="insights-hero-label">{t("zl5.usageinsights.jevTokens", "Jev tokens")}</div>
+              <div className="insights-hero-label">
+                {t("zl5.usageinsights.jevTokens", "Jev tokens")}
+              </div>
             </div>
             <div className="insights-hero-card insights-llm-kpi-card">
               <div className="insights-hero-value">{jevSummary.totalReportedCost.toFixed(6)}</div>
-              <div className="insights-hero-label">{t("zl5.usageinsights.jevCost", "Reported Jev cost")}</div>
+              <div className="insights-hero-label">
+                {t("zl5.usageinsights.jevCost", "Reported Jev cost")}
+              </div>
             </div>
             <div className="insights-hero-card insights-llm-kpi-card">
               <div className="insights-hero-value">
@@ -236,18 +274,24 @@ export function UsageInsightsLlmSection({
                   ? `${Math.round(jevSummary.avgLatencyMs)} ms`
                   : "\u2014"}
               </div>
-              <div className="insights-hero-label">{t("zl5.usageinsights.jevLatency", "Avg Jev latency")}</div>
+              <div className="insights-hero-label">
+                {t("zl5.usageinsights.jevLatency", "Avg Jev latency")}
+              </div>
             </div>
           </div>
           {jevSummary.byPurpose.length > 0 && (
-            <div className="insights-runtime-section-label">{t("zl5.usageinsights.jevByPurpose", "Decisions by purpose")}</div>
+            <div className="insights-runtime-section-label">
+              {t("zl5.usageinsights.jevByPurpose", "Decisions by purpose")}
+            </div>
           )}
           {jevSummary.byPurpose.slice(0, 8).map((row) => (
             <div className="insights-bar-row" key={row.purpose}>
               <span className="insights-bar-label" style={{ minWidth: 160 }}>
                 {row.purpose}
               </span>
-              <span className="insights-bar-value">{t("zl5.usageinsights.callsCount", "{count} calls", { count: row.calls })}</span>
+              <span className="insights-bar-value">
+                {t("zl5.usageinsights.callsCount", "{count} calls", { count: row.calls })}
+              </span>
             </div>
           ))}
         </div>
@@ -255,9 +299,14 @@ export function UsageInsightsLlmSection({
 
       {!hasLlmUsage && (
         <div className="insights-card insights-llm-empty-banner" role="status">
-          <p className="insights-llm-empty-title">{t("zl5.usageinsights.emptyTitle", "No LLM usage in this period")}</p>
+          <p className="insights-llm-empty-title">
+            {t("zl5.usageinsights.emptyTitle", "No LLM usage in this period")}
+          </p>
           <p className="insights-llm-empty-body">
-            {t("zl5.usageinsights.emptyBody", "Charts below stay hidden until at least one model call is recorded in this date range. Tool runs alone do not increment LLM metrics. Try a longer range (14d / 30d) if your tasks finished outside the last 7 days.")}
+            {t(
+              "zl5.usageinsights.emptyBody",
+              "Charts below stay hidden until at least one model call is recorded in this date range. Tool runs alone do not increment LLM metrics. Try a longer range (14d / 30d) if your tasks finished outside the last 7 days.",
+            )}
           </p>
         </div>
       )}
@@ -266,7 +315,9 @@ export function UsageInsightsLlmSection({
         <>
           <div className="insights-two-col insights-chart-row">
             <div className="insights-card insights-chart-card">
-              <div className="insights-card-header">{t("zl5.usageinsights.chartDaily", "LLM calls by day")}</div>
+              <div className="insights-card-header">
+                {t("zl5.usageinsights.chartDaily", "LLM calls by day")}
+              </div>
               <div className="insights-chart-wrap">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailyRows} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}>
@@ -284,7 +335,12 @@ export function UsageInsightsLlmSection({
                       allowDecimals={false}
                     />
                     <Tooltip {...tooltipProps} />
-                    <Bar dataKey="llmCalls" fill="#3b82f6" name={t("zl5.usageinsights.nameCalls", "Calls")} radius={[4, 4, 0, 0]}>
+                    <Bar
+                      dataKey="llmCalls"
+                      fill="#3b82f6"
+                      name={t("zl5.usageinsights.nameCalls", "Calls")}
+                      radius={[4, 4, 0, 0]}
+                    >
                       <LabelList
                         dataKey="llmCalls"
                         position="top"
@@ -299,8 +355,12 @@ export function UsageInsightsLlmSection({
             </div>
 
             <div className="insights-card insights-chart-card">
-              <div className="insights-card-header">{t("zl5.usageinsights.chartCostTrend", "Cost trend")}</div>
-              <div className="insights-card-header-sub">{t("zl5.usageinsights.chartCostTrendSub", "Daily cost and avg cost per call")}</div>
+              <div className="insights-card-header">
+                {t("zl5.usageinsights.chartCostTrend", "Cost trend")}
+              </div>
+              <div className="insights-card-header-sub">
+                {t("zl5.usageinsights.chartCostTrendSub", "Daily cost and avg cost per call")}
+              </div>
               <div className="insights-chart-wrap">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart
@@ -333,7 +393,8 @@ export function UsageInsightsLlmSection({
                         const numericValue = Number(value ?? 0);
                         const label = String(name ?? "");
                         if (label === dailyCostLabel) return [`$${numericValue.toFixed(4)}`, label];
-                        if (label === avgPerCallLabel) return [`$${numericValue.toFixed(4)}`, label];
+                        if (label === avgPerCallLabel)
+                          return [`$${numericValue.toFixed(4)}`, label];
                         return [value ?? "", label];
                       }}
                     />
@@ -364,7 +425,9 @@ export function UsageInsightsLlmSection({
 
           <div className="insights-two-col insights-chart-row">
             <div className="insights-card insights-chart-card">
-              <div className="insights-card-header">{t("zl5.usageinsights.chartByModel", "Calls by model")}</div>
+              <div className="insights-card-header">
+                {t("zl5.usageinsights.chartByModel", "Calls by model")}
+              </div>
               <div className="insights-chart-wrap insights-chart-wrap-tall">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
@@ -390,7 +453,12 @@ export function UsageInsightsLlmSection({
                       tick={{ fontSize: 10, fill: "var(--color-text-muted, #888)" }}
                     />
                     <Tooltip {...tooltipProps} />
-                    <Bar dataKey="calls" fill="#3b82f6" name={t("zl5.usageinsights.nameCalls", "Calls")} radius={[0, 4, 4, 0]}>
+                    <Bar
+                      dataKey="calls"
+                      fill="#3b82f6"
+                      name={t("zl5.usageinsights.nameCalls", "Calls")}
+                      radius={[0, 4, 4, 0]}
+                    >
                       <LabelList
                         dataKey="calls"
                         position="right"
@@ -407,7 +475,9 @@ export function UsageInsightsLlmSection({
               <div className="insights-card-header">
                 {t("zl5.usageinsights.chartProviderShare", "Provider share")}
                 <span className="insights-card-header-sub">
-                  {ls.totalCost > 0 ? t("zl5.usageinsights.shareCost", "Share of cost") : t("zl5.usageinsights.shareCalls", "Share of calls")}
+                  {ls.totalCost > 0
+                    ? t("zl5.usageinsights.shareCost", "Share of cost")
+                    : t("zl5.usageinsights.shareCalls", "Share of calls")}
                 </span>
               </div>
               <div className="insights-chart-wrap">
@@ -433,14 +503,18 @@ export function UsageInsightsLlmSection({
                     </PieChart>
                   </ResponsiveContainer>
                 ) : (
-                  <p className="insights-chart-empty">{t("zl5.usageinsights.noProviderData", "No provider data")}</p>
+                  <p className="insights-chart-empty">
+                    {t("zl5.usageinsights.noProviderData", "No provider data")}
+                  </p>
                 )}
               </div>
             </div>
           </div>
 
           <div className="insights-card insights-chart-card insights-model-table-card">
-            <div className="insights-card-header">{t("zl5.usageinsights.tableModel", "Model breakdown")}</div>
+            <div className="insights-card-header">
+              {t("zl5.usageinsights.tableModel", "Model breakdown")}
+            </div>
             <div className="insights-table-wrap">
               <table className="insights-data-table">
                 <thead>
@@ -475,7 +549,9 @@ export function UsageInsightsLlmSection({
 
           {providerTableRows.length > 0 && (
             <div className="insights-card insights-chart-card insights-model-table-card">
-              <div className="insights-card-header">{t("zl5.usageinsights.tableProvider", "Provider breakdown")}</div>
+              <div className="insights-card-header">
+                {t("zl5.usageinsights.tableProvider", "Provider breakdown")}
+              </div>
               <div className="insights-table-wrap">
                 <table className="insights-data-table">
                   <thead>

@@ -259,7 +259,9 @@ function schedulesRow(summary: BotCapabilitySummary, now: number): BotCapability
       }),
     );
   if (nextRunAt)
-    parts.push(tr("zl15.botCap.nextRunLabel", "next run {when}", { when: formatNextRun(nextRunAt, now) }));
+    parts.push(
+      tr("zl15.botCap.nextRunLabel", "next run {when}", { when: formatNextRun(nextRunAt, now) }),
+    );
   const details: string[] = [];
   if (responsibilities.paused) {
     details.push(
@@ -273,10 +275,7 @@ function schedulesRow(summary: BotCapabilitySummary, now: number): BotCapability
   if (runtime !== "running") {
     details.push(
       runtime === "disabled"
-        ? tr(
-            "zl15.botCap.schedulingOff",
-            "Scheduling is turned off, so nothing runs on its own.",
-          )
+        ? tr("zl15.botCap.schedulingOff", "Scheduling is turned off, so nothing runs on its own.")
         : tr(
             "zl15.botCap.schedulerNotRunning",
             "The scheduler isn't running, so nothing runs on its own right now.",
@@ -293,7 +292,9 @@ function schedulesRow(summary: BotCapabilitySummary, now: number): BotCapability
   return {
     id: "schedules",
     label: tr("zl15.botCap.schedules", "Schedules"),
-    summary: parts.length ? parts.join(" · ") : tr("zl15.botCap.runsOnlyWhenAsked", "Runs only when you ask"),
+    summary: parts.length
+      ? parts.join(" · ")
+      : tr("zl15.botCap.runsOnlyWhenAsked", "Runs only when you ask"),
     details,
     unavailable: summary.partial.includes("schedules"),
   };
@@ -335,10 +336,7 @@ function okRow(summary: BotCapabilitySummary): BotCapabilityRow {
   const reasons = Array.from(new Set(kinds.map((kind) => EXPLICIT_CONSENT_LABELS[kind])));
   const head =
     inChats === "refuses"
-      ? tr(
-          "zl15.botCap.neverAsks",
-          "Never asks: steps that need your OK are refused",
-        )
+      ? tr("zl15.botCap.neverAsks", "Never asks: steps that need your OK are refused")
       : tr("zl15.botCap.asksBefore", "Asks before {list}", {
           list: listWithMore(reasons, CONSENT_SHOWN),
         });
@@ -346,13 +344,19 @@ function okRow(summary: BotCapabilitySummary): BotCapabilityRow {
     inChats === "refuses"
       ? [
           {
-            lead: tr("zl15.botCap.accessNeverAsksLead", "Its access never asks, so these are refused:"),
+            lead: tr(
+              "zl15.botCap.accessNeverAsksLead",
+              "Its access never asks, so these are refused:",
+            ),
             items: reasons,
           },
         ]
       : [
           {
-            lead: tr("zl15.botCap.asksInChatsLead", "In chats you start, it asks you first before:"),
+            lead: tr(
+              "zl15.botCap.asksInChatsLead",
+              "In chats you start, it asks you first before:",
+            ),
             items: reasons,
           },
           tr(
@@ -384,7 +388,8 @@ function okRow(summary: BotCapabilitySummary): BotCapabilityRow {
       ),
     );
   }
-  if (denyAll) details.push(tr("zl15.botCap.everyToolOff", "Every tool is turned off for this bot."));
+  if (denyAll)
+    details.push(tr("zl15.botCap.everyToolOff", "Every tool is turned off for this bot."));
   else if (deniedTools.length)
     details.push(
       tr("zl15.botCap.turnOffForBot", "Turned off for this bot: {tools}.", {

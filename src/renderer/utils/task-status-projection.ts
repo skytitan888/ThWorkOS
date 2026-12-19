@@ -277,19 +277,26 @@ function activityLabel(event: TaskEvent, running: boolean): string {
     if (type === "tool_call") return friendlyToolRunningLabel(tool);
     return friendlyToolLaneCompletedLabel(tool, type === "tool_error" || eventIsFailure(event));
   }
-  if (type === "approval_requested") return tr("zl12.taskstatus.waitingForApproval", "Waiting for approval");
+  if (type === "approval_requested")
+    return tr("zl12.taskstatus.waitingForApproval", "Waiting for approval");
   if (type === "approval_denied") return tr("zl12.taskstatus.approvalDenied", "Approval denied");
   if (type === "approval_granted") return tr("zl12.taskstatus.approvalGranted", "Approval granted");
-  if (type === "input_request_created") return tr("zl12.taskstatus.waitingForInput", "Waiting for input");
-  if (type === "verification_started") return tr("zl12.taskstatus.checkingResults", "Checking results");
-  if (type === "verification_passed") return tr("zl12.taskstatus.verificationPassed", "Verification passed");
-  if (type === "verification_failed") return tr("zl12.taskstatus.verificationFailed", "Verification failed");
+  if (type === "input_request_created")
+    return tr("zl12.taskstatus.waitingForInput", "Waiting for input");
+  if (type === "verification_started")
+    return tr("zl12.taskstatus.checkingResults", "Checking results");
+  if (type === "verification_passed")
+    return tr("zl12.taskstatus.verificationPassed", "Verification passed");
+  if (type === "verification_failed")
+    return tr("zl12.taskstatus.verificationFailed", "Verification failed");
   if (type === "error" || type === "step_failed" || event.type === "timeline_error") {
     return tr("zl12.taskstatus.activityFailedEvent", "An activity failed");
   }
   return (
     inferTimelineSubStageLabel(type as TaskEvent["type"]) ||
-    (running ? tr("zl12.taskstatus.working", "Working") : tr("zl12.taskstatus.activityComplete", "Activity complete"))
+    (running
+      ? tr("zl12.taskstatus.working", "Working")
+      : tr("zl12.taskstatus.activityComplete", "Activity complete"))
   );
 }
 
@@ -636,11 +643,15 @@ function taskProviderRetryLabel(
     (typeof task.error === "string" ? TASK_PROVIDER_RETRY_RE.exec(task.error.trim()) : null) ??
     latestProviderRetryNotice(events);
   if (!match) return undefined;
-  return tr("zl12.taskstatus.providerRetry", "Model provider error. Trying again in {seconds}s (retry {retry} of {max})", {
-    seconds: match[3],
-    retry: match[1],
-    max: match[2],
-  });
+  return tr(
+    "zl12.taskstatus.providerRetry",
+    "Model provider error. Trying again in {seconds}s (retry {retry} of {max})",
+    {
+      seconds: match[3],
+      retry: match[1],
+      max: match[2],
+    },
+  );
 }
 
 export function deriveTaskStatusStrip(args: {
@@ -725,7 +736,8 @@ export function deriveTaskStatusStrip(args: {
 
   let primaryLabel = tr("zl12.taskstatus.working", "Working");
   if (outcome && (stopped || automaticWait)) primaryLabel = outcome.label;
-  else if (state === "waiting_for_approval") primaryLabel = tr("zl12.taskstatus.needsApproval", "Needs approval");
+  else if (state === "waiting_for_approval")
+    primaryLabel = tr("zl12.taskstatus.needsApproval", "Needs approval");
   else if (state === "waiting_for_input")
     primaryLabel = tr("zl12.taskstatus.waitingForInput", "Waiting for input");
   else if (state === "failed") primaryLabel = tr("zl12.taskstatus.failed", "Failed");

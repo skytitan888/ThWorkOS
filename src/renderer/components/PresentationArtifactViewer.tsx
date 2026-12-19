@@ -268,7 +268,10 @@ export function PresentationArtifactViewer({
         }
         if (result.data.fileType !== "pptx" || !result.data.presentationPreview) {
           setError(
-            t("art.pres.pptxOnly", "In-app preview is only available for PowerPoint presentations."),
+            t(
+              "art.pres.pptxOnly",
+              "In-app preview is only available for PowerPoint presentations.",
+            ),
           );
           return;
         }
@@ -280,7 +283,11 @@ export function PresentationArtifactViewer({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : t("art.pres.loadFailed", "Failed to load presentation"));
+          setError(
+            err instanceof Error
+              ? err.message
+              : t("art.pres.loadFailed", "Failed to load presentation"),
+          );
         }
       })
       .finally(() => {
@@ -353,7 +360,9 @@ export function PresentationArtifactViewer({
         })),
       ]);
     } catch {
-      setAttachmentError(t("art.pres.attachFailed", "Failed to add attachments. Please try again."));
+      setAttachmentError(
+        t("art.pres.attachFailed", "Failed to add attachments. Please try again."),
+      );
     }
   }, [workspacePath]);
 
@@ -445,7 +454,11 @@ export function PresentationArtifactViewer({
 
   const renderBody = () => {
     if (loading && !preview)
-      return <div className="presentation-artifact-state">{t("art.pres.loading", "Loading presentation...")}</div>;
+      return (
+        <div className="presentation-artifact-state">
+          {t("art.pres.loading", "Loading presentation...")}
+        </div>
+      );
     if (error)
       return <div className="presentation-artifact-state presentation-artifact-error">{error}</div>;
     if (!preview)

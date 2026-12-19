@@ -394,18 +394,18 @@ export class VoiceTaskController {
     const now = Date.now();
     const lastScroll =
       this.lastScroll && now - this.lastScroll.atMs <= REPEAT_WINDOW_MS ? this.lastScroll : null;
-    let outcome:
-      | {
-          readonly handled: boolean;
-          readonly executed: boolean;
-          readonly label?: string;
-          readonly scrollDeltaForRepeat?: number;
-        }
-      | null;
+    let outcome: {
+      readonly handled: boolean;
+      readonly executed: boolean;
+      readonly label?: string;
+      readonly scrollDeltaForRepeat?: number;
+    } | null;
     try {
       outcome = await runner(text, lastScroll ?? undefined);
     } catch (error) {
-      this.deps.log?.(`Instant command runner failed (${errorName(error)}); sending to a session instead.`);
+      this.deps.log?.(
+        `Instant command runner failed (${errorName(error)}); sending to a session instead.`,
+      );
       return false;
     }
     if (run !== this.run) return false;
@@ -414,11 +414,12 @@ export class VoiceTaskController {
       this.lastScroll = { dy: outcome.scrollDeltaForRepeat, atMs: now };
     }
     this.pending = null;
-    const message = outcome.executed ? (outcome.label ?? "Done") : "That's not a command I can run here.";
+    const message = outcome.executed
+      ? (outcome.label ?? "Done")
+      : "That's not a command I can run here.";
     await this.end(run, outcome.executed ? "done" : "error", message, DONE_VISIBLE_MS, false);
     return true;
   }
-
 
   private currentTarget(): VoiceTaskTarget | null {
     return this.targetIndex >= 0 ? (this.targets[this.targetIndex] ?? null) : null;

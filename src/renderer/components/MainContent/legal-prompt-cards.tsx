@@ -112,7 +112,10 @@ export function LegalDemandIntakePromptCard({
   const canSubmit = values.title.trim().length > 0;
 
   return (
-    <section className="legal-intake-card" aria-label={t("zl5.legalprompt.demandAria", "Demand letter details")}>
+    <section
+      className="legal-intake-card"
+      aria-label={t("zl5.legalprompt.demandAria", "Demand letter details")}
+    >
       <header className="legal-intake-card-header">
         <div className="legal-intake-card-title">
           <FileText size={18} aria-hidden="true" />
@@ -131,7 +134,11 @@ export function LegalDemandIntakePromptCard({
       <div className="legal-intake-card-body">
         <label className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.fTitle", "Short title for this matter")}</span>
-          {renderTextarea("title", t("zl5.legalprompt.fTitlePh", "e.g. Unpaid invoices - Acme Logistics"), 2)}
+          {renderTextarea(
+            "title",
+            t("zl5.legalprompt.fTitlePh", "e.g. Unpaid invoices - Acme Logistics"),
+            2,
+          )}
         </label>
 
         <div className="legal-intake-field legal-intake-field-full">
@@ -144,8 +151,12 @@ export function LegalDemandIntakePromptCard({
                 className={`legal-intake-type-option ${values.demandType === option.value ? "selected" : ""}`}
                 onClick={() => updateValue("demandType", option.value)}
               >
-                <span className="legal-intake-type-title">{t(`zl5.legalprompt.type.${option.value}.title`, option.title)}</span>
-                <span className="legal-intake-type-description">{t(`zl5.legalprompt.type.${option.value}.desc`, option.description)}</span>
+                <span className="legal-intake-type-title">
+                  {t(`zl5.legalprompt.type.${option.value}.title`, option.title)}
+                </span>
+                <span className="legal-intake-type-description">
+                  {t(`zl5.legalprompt.type.${option.value}.desc`, option.description)}
+                </span>
               </button>
             ))}
           </div>
@@ -176,7 +187,10 @@ export function LegalDemandIntakePromptCard({
           <input
             className="legal-intake-input"
             value={values.relationship}
-            placeholder={t("zl5.legalprompt.fRelationshipPh", "Customer, vendor, ex-employee, competitor; GC, CEO, counsel, individual")}
+            placeholder={t(
+              "zl5.legalprompt.fRelationshipPh",
+              "Customer, vendor, ex-employee, competitor; GC, CEO, counsel, individual",
+            )}
             onChange={(event) => updateValue("relationship", event.target.value)}
           />
         </label>
@@ -185,12 +199,19 @@ export function LegalDemandIntakePromptCard({
           <span>{t("zl5.legalprompt.fTone", "What tone should the letter strike?")}</span>
           <div className="legal-intake-chip-row">
             {LEGAL_DEMAND_TONE_OPTIONS.map((tone) =>
-              renderChip("tone", tone, t(`zl5.legalprompt.tone.${tone}`, tone[0].toUpperCase() + tone.slice(1))),
+              renderChip(
+                "tone",
+                tone,
+                t(`zl5.legalprompt.tone.${tone}`, tone[0].toUpperCase() + tone.slice(1)),
+              ),
             )}
           </div>
           {renderTextarea(
             "toneRationale",
-            t("zl5.legalprompt.fToneRationalePh", "One-line rationale - relationship, amount, litigation likelihood"),
+            t(
+              "zl5.legalprompt.fToneRationalePh",
+              "One-line rationale - relationship, amount, litigation likelihood",
+            ),
             2,
           )}
         </div>
@@ -198,27 +219,46 @@ export function LegalDemandIntakePromptCard({
         <div className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.fWindow", "How long do they get to respond or comply?")}</span>
           <div className="legal-intake-chip-row">
-            {LEGAL_DEMAND_RESPONSE_WINDOWS.map((win) => renderChip("responseWindow", win, t(RESPONSE_WINDOW_KEYS[win] ?? "zl5.legalprompt.windowUnknown", win)))}
+            {LEGAL_DEMAND_RESPONSE_WINDOWS.map((win) =>
+              renderChip(
+                "responseWindow",
+                win,
+                t(RESPONSE_WINDOW_KEYS[win] ?? "zl5.legalprompt.windowUnknown", win),
+              ),
+            )}
           </div>
         </div>
 
         <div className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.fMarking", "Settlement-communication marking")}</span>
           <div className="legal-intake-chip-row">
-            {LEGAL_DEMAND_MARKINGS.map((marking) => renderChip("settlementMarking", marking, t(MARKING_KEYS[marking] ?? "zl5.legalprompt.markingUnknown", marking)))}
+            {LEGAL_DEMAND_MARKINGS.map((marking) =>
+              renderChip(
+                "settlementMarking",
+                marking,
+                t(MARKING_KEYS[marking] ?? "zl5.legalprompt.markingUnknown", marking),
+              ),
+            )}
           </div>
         </div>
 
         <label className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.fTriggering", "Triggering event and evidence")}</span>
-          {renderTextarea("triggeringEvent", t("zl5.legalprompt.fTriggeringPh", "What happened, when, and what evidence exists?"), 4)}
+          {renderTextarea(
+            "triggeringEvent",
+            t("zl5.legalprompt.fTriggeringPh", "What happened, when, and what evidence exists?"),
+            4,
+          )}
         </label>
 
         <label className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.fBasis", "Legal / contractual basis")}</span>
           {renderTextarea(
             "legalBasis",
-            t("zl5.legalprompt.fBasisPh", "Contract sections, governing law, statutes, rules, placeholders to verify"),
+            t(
+              "zl5.legalprompt.fBasisPh",
+              "Contract sections, governing law, statutes, rules, placeholders to verify",
+            ),
             3,
           )}
         </label>
@@ -227,7 +267,10 @@ export function LegalDemandIntakePromptCard({
           <span>{t("zl5.legalprompt.fOutcome", "Desired outcome")}</span>
           {renderTextarea(
             "desiredOutcome",
-            t("zl5.legalprompt.fOutcomePh", "Payment of $X by date Y; cure within N days; stop activity Z"),
+            t(
+              "zl5.legalprompt.fOutcomePh",
+              "Payment of $X by date Y; cure within N days; stop activity Z",
+            ),
             3,
           )}
         </label>
@@ -236,7 +279,10 @@ export function LegalDemandIntakePromptCard({
           <span>{t("zl5.legalprompt.fPrior", "Prior outreach")}</span>
           {renderTextarea(
             "priorOutreach",
-            t("zl5.legalprompt.fPriorPh", "Informal asks, responses so far, why demand-letter escalation now"),
+            t(
+              "zl5.legalprompt.fPriorPh",
+              "Informal asks, responses so far, why demand-letter escalation now",
+            ),
             3,
           )}
         </label>
@@ -246,7 +292,10 @@ export function LegalDemandIntakePromptCard({
           <input
             className="legal-intake-input"
             value={values.delivery}
-            placeholder={t("zl5.legalprompt.fDeliveryPh", "Email, courier, certified mail, counsel")}
+            placeholder={t(
+              "zl5.legalprompt.fDeliveryPh",
+              "Email, courier, certified mail, counsel",
+            )}
             onChange={(event) => updateValue("delivery", event.target.value)}
           />
         </label>
@@ -263,15 +312,25 @@ export function LegalDemandIntakePromptCard({
 
         <label className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.fCopies", "Copies / seed documents / strategic notes")}</span>
-          {renderTextarea("copies", t("zl5.legalprompt.fCopiesPh", "Internal stakeholders, insurance carrier, counsel"), 2)}
+          {renderTextarea(
+            "copies",
+            t("zl5.legalprompt.fCopiesPh", "Internal stakeholders, insurance carrier, counsel"),
+            2,
+          )}
           {renderTextarea(
             "seedDocs",
-            t("zl5.legalprompt.fSeedPh", "Paths or notes for contracts, correspondence, invoices, evidence"),
+            t(
+              "zl5.legalprompt.fSeedPh",
+              "Paths or notes for contracts, correspondence, invoices, evidence",
+            ),
             2,
           )}
           {renderTextarea(
             "strategicNotes",
-            t("zl5.legalprompt.fStrategicPh", "Leverage, BATNA, downside tolerance, privilege filters, admissions risk"),
+            t(
+              "zl5.legalprompt.fStrategicPh",
+              "Leverage, BATNA, downside tolerance, privilege filters, admissions risk",
+            ),
             3,
           )}
         </label>
@@ -331,10 +390,15 @@ export function GenericLegalWorkflowPromptCard({
   );
 
   const hasAnyContext = Object.values(values).some((value) => value.trim().length > 0);
-  const commandLabel = invocation.commandName ? `/${invocation.commandName}` : t("zl5.legalprompt.commandFallback", "Legal workflow");
+  const commandLabel = invocation.commandName
+    ? `/${invocation.commandName}`
+    : t("zl5.legalprompt.commandFallback", "Legal workflow");
 
   return (
-    <section className="legal-intake-card" aria-label={t("zl5.legalprompt.workflowAria", "Legal workflow details")}>
+    <section
+      className="legal-intake-card"
+      aria-label={t("zl5.legalprompt.workflowAria", "Legal workflow details")}
+    >
       <header className="legal-intake-card-header">
         <div className="legal-intake-card-title">
           <FileText size={18} aria-hidden="true" />
@@ -367,7 +431,10 @@ export function GenericLegalWorkflowPromptCard({
           <input
             className="legal-intake-input"
             value={values.jurisdiction}
-            placeholder={t("zl5.legalprompt.gJurisdictionPh", "State, country, regulator, contract law")}
+            placeholder={t(
+              "zl5.legalprompt.gJurisdictionPh",
+              "State, country, regulator, contract law",
+            )}
             onChange={(event) => updateValue("jurisdiction", event.target.value)}
           />
         </label>
@@ -377,21 +444,31 @@ export function GenericLegalWorkflowPromptCard({
           <input
             className="legal-intake-input"
             value={values.roleOrSide}
-            placeholder={t("zl5.legalprompt.gRolePh", "Buyer, vendor, employer, plaintiff, professor, in-house")}
+            placeholder={t(
+              "zl5.legalprompt.gRolePh",
+              "Buyer, vendor, employer, plaintiff, professor, in-house",
+            )}
             onChange={(event) => updateValue("roleOrSide", event.target.value)}
           />
         </label>
 
         <label className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.gObjective", "Objective")}</span>
-          {renderTextarea("objective", t("zl5.legalprompt.gObjectivePh", "What should this workflow accomplish?"), 3)}
+          {renderTextarea(
+            "objective",
+            t("zl5.legalprompt.gObjectivePh", "What should this workflow accomplish?"),
+            3,
+          )}
         </label>
 
         <label className="legal-intake-field legal-intake-field-full">
           <span>{t("zl5.legalprompt.gFacts", "Key facts / timeline")}</span>
           {renderTextarea(
             "keyFacts",
-            t("zl5.legalprompt.gFactsPh", "Events, dates, business context, disputed points, known unknowns"),
+            t(
+              "zl5.legalprompt.gFactsPh",
+              "Events, dates, business context, disputed points, known unknowns",
+            ),
             4,
           )}
         </label>
@@ -400,7 +477,10 @@ export function GenericLegalWorkflowPromptCard({
           <span>{t("zl5.legalprompt.gDocs", "Documents / sources")}</span>
           {renderTextarea(
             "documents",
-            t("zl5.legalprompt.gDocsPh", "File paths, uploads, contract names, policies, correspondence, data sources"),
+            t(
+              "zl5.legalprompt.gDocsPh",
+              "File paths, uploads, contract names, policies, correspondence, data sources",
+            ),
             3,
           )}
         </label>
@@ -409,7 +489,10 @@ export function GenericLegalWorkflowPromptCard({
           <span>{t("zl5.legalprompt.gDeadlines", "Deadlines / risk triggers")}</span>
           {renderTextarea(
             "deadlines",
-            t("zl5.legalprompt.gDeadlinesPh", "Notice periods, filing dates, launch dates, board dates, regulator windows"),
+            t(
+              "zl5.legalprompt.gDeadlinesPh",
+              "Notice periods, filing dates, launch dates, board dates, regulator windows",
+            ),
             3,
           )}
         </label>
@@ -418,7 +501,10 @@ export function GenericLegalWorkflowPromptCard({
           <span>{t("zl5.legalprompt.gStakeholders", "Stakeholders / audience")}</span>
           {renderTextarea(
             "stakeholders",
-            t("zl5.legalprompt.gStakeholdersPh", "Decision-maker, reviewer, business owner, client, outside counsel"),
+            t(
+              "zl5.legalprompt.gStakeholdersPh",
+              "Decision-maker, reviewer, business owner, client, outside counsel",
+            ),
             3,
           )}
         </label>
@@ -427,7 +513,10 @@ export function GenericLegalWorkflowPromptCard({
           <span>{t("zl5.legalprompt.gConstraints", "Constraints / assumptions")}</span>
           {renderTextarea(
             "constraints",
-            t("zl5.legalprompt.gConstraintsPh", "Privilege filters, risk tolerance, deal posture, citation requirements, scope limits"),
+            t(
+              "zl5.legalprompt.gConstraintsPh",
+              "Privilege filters, risk tolerance, deal posture, citation requirements, scope limits",
+            ),
             3,
           )}
         </label>
@@ -436,7 +525,10 @@ export function GenericLegalWorkflowPromptCard({
           <span>{t("zl5.legalprompt.gOutput", "Output preferences / review notes")}</span>
           {renderTextarea(
             "outputPreferences",
-            t("zl5.legalprompt.gOutputPh", "Table, memo, checklist, email draft, redlines, escalation flags, questions to ask"),
+            t(
+              "zl5.legalprompt.gOutputPh",
+              "Table, memo, checklist, email draft, redlines, escalation flags, questions to ask",
+            ),
             3,
           )}
         </label>
@@ -444,7 +536,10 @@ export function GenericLegalWorkflowPromptCard({
 
       <footer className="legal-intake-card-footer">
         <span className="legal-intake-footer-note">
-          {t("zl5.legalprompt.footerBlankWorkflow", "Blank fields will be flagged before the workflow relies on them.")}
+          {t(
+            "zl5.legalprompt.footerBlankWorkflow",
+            "Blank fields will be flagged before the workflow relies on them.",
+          )}
         </span>
         <button
           type="button"

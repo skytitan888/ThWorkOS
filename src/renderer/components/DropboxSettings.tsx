@@ -84,7 +84,11 @@ export function DropboxSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.dropbox.loading", "Loading Dropbox settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("intg.dropbox.loading", "Loading Dropbox settings...")}
+      </div>
+    );
   }
 
   const statusLabel = !status?.configured
@@ -124,7 +128,9 @@ export function DropboxSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? t("intg.dropbox.checking", "Checking...") : t("intg.dropbox.refreshStatus", "Refresh Status")}
+            {statusLoading
+              ? t("intg.dropbox.checking", "Checking...")
+              : t("intg.dropbox.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -189,10 +195,14 @@ export function DropboxSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? t("intg.dropbox.testing", "Testing...") : t("intg.dropbox.testConn", "Test Connection")}
+            {testing
+              ? t("intg.dropbox.testing", "Testing...")
+              : t("intg.dropbox.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? t("intg.dropbox.saving", "Saving...") : t("intg.dropbox.saveSettings", "Save Settings")}
+            {saving
+              ? t("intg.dropbox.saving", "Saving...")
+              : t("intg.dropbox.saveSettings", "Save Settings")}
           </button>
         </div>
 

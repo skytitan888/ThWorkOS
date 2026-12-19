@@ -140,7 +140,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.approvaldraft.writeReviewInvalid": "写入审核无效。无法批准，请拒绝此请求。",
   "zl5.approvaldraft.permittedFile": "此责任范围可写入该文件。",
   "zl5.approvaldraft.notPermittedFile": "不允许写入该文件。",
-  "zl5.approvaldraft.onlyWriteTargets": "此责任范围仅可写入 {targets}。如确需写入额外文件，请允许。",
+  "zl5.approvaldraft.onlyWriteTargets":
+    "此责任范围仅可写入 {targets}。如确需写入额外文件，请允许。",
   "zl5.approvaldraft.noFiles": "无文件",
   "zl5.approvaldraft.target": "目标",
   "zl5.approvaldraft.contentSize": "内容大小",
@@ -156,7 +157,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.pact.loading": "正在加载 PACT 设置…",
   "zl5.pact.available": "可用",
   "zl5.pact.unavailable": "不可用",
-  "zl5.pact.intro": "让 ThWork 代表你与企业的自有智能体交互，使用你的身份，并仅在企业提供时，使用你批准的企业登录页账户权限。ThWork 永不查看你的密码，在发送任何更改账户的内容前会先询问。",
+  "zl5.pact.intro":
+    "让 ThWork 代表你与企业的自有智能体交互，使用你的身份，并仅在企业提供时，使用你批准的企业登录页账户权限。ThWork 永不查看你的密码，在发送任何更改账户的内容前会先询问。",
   "zl5.pact.permissionsPending": "{grants} 个已连接权限 · {pending} 个待登录",
   "zl5.pact.usePact": "在商业交互中使用 PACT",
   "zl5.pact.usePactHint": "当企业提供智能体时，与其对话。",
@@ -174,7 +176,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.pact.identitySaved": "身份设置已保存。",
   "zl5.pact.saveIdentity": "保存身份",
   "zl5.pact.providers": "提供商",
-  "zl5.pact.providersHint": "提供商在注册 ThWork 的颁发者时为其分配受众。添加它给你的受众；企业卡片永远无法提供。",
+  "zl5.pact.providersHint":
+    "提供商在注册 ThWork 的颁发者时为其分配受众。添加它给你的受众；企业卡片永远无法提供。",
   "zl5.pact.noProviders": "暂无提供商。",
   "zl5.pact.remove": "移除",
   "zl5.pact.providerOrigin": "提供商源",
@@ -185,7 +188,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.pact.noBusinesses": "暂无企业权限。ThWork 会在首次需要访问你在该企业的账户时，要求你登录。",
   "zl5.pact.connectedDate": "已连接 {date}",
   "zl5.pact.expiresDate": "到期 {date}",
-  "zl5.pact.disconnectConfirm": "断开 {name}？ThWork 将立即删除其存储的权限。企业不会被通知；如需在企业侧撤销，请使用企业自身的账户设置。",
+  "zl5.pact.disconnectConfirm":
+    "断开 {name}？ThWork 将立即删除其存储的权限。企业不会被通知；如需在企业侧撤销，请使用企业自身的账户设置。",
   "zl5.pact.disconnected": "已在本地断开。",
   "zl5.pact.disconnect": "断开",
   "zl5.pact.knownBusinesses": "已知企业：{names}",
@@ -211,7 +215,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.appforms.gmailDraftReview": "Gmail 草稿 · 需审核",
   "zl5.appforms.coworkReminder": "一次性 ThWork 提醒",
   "zl5.appforms.localText": "本地文本",
-  "zl5.appforms.gmailActionsHint": "Gmail 操作允许你选择账户并审核收件人、主题和正文。创建草稿会将审核后的内容保存到该邮箱。",
+  "zl5.appforms.gmailActionsHint":
+    "Gmail 操作允许你选择账户并审核收件人、主题和正文。创建草稿会将审核后的内容保存到该邮箱。",
   "zl5.appforms.messageFields": "消息字段",
   "zl5.appforms.recipient": "收件人",
   "zl5.appforms.subjectTemplate": "主题模板",
@@ -280,7 +285,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.gmaildraft.reportedFound": "你已报告在 Gmail 中找到此草稿。",
   "zl5.gmaildraft.reportedMissing": "你已报告在 Gmail 中未找到此草稿。",
   "zl5.gmaildraft.draftInProgress": "草稿创建中。你可以检查其状态。",
-  "zl5.gmaildraft.gmailMayHaveCreated": "Gmail 可能已创建此草稿。在执行进一步操作前，请检查该账户的草稿箱。",
+  "zl5.gmaildraft.gmailMayHaveCreated":
+    "Gmail 可能已创建此草稿。在执行进一步操作前，请检查该账户的草稿箱。",
   "zl5.gmaildraft.gmailAccount": "Gmail 账户",
   "zl5.gmaildraft.recipient": "收件人",
   "zl5.gmaildraft.noRecipient": "无收件人",
@@ -452,23 +458,28 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.browserworkbench.sendToAgent": "发送到智能体",
 
   // ── ChatGPTImport ──
-  "zl5.chatgptimport.selectJsonError": "请选择 JSON 文件。ChatGPT 导出中包含名为 conversations.json 的文件。",
+  "zl5.chatgptimport.selectJsonError":
+    "请选择 JSON 文件。ChatGPT 导出中包含名为 conversations.json 的文件。",
   "zl5.chatgptimport.selectFileError": "无法选择文件。请重试。",
   "zl5.chatgptimport.importFailedUnexpected": "导入意外失败。",
   "zl5.chatgptimport.cancelDidNotStart": "取消未开始。请重试。",
   "zl5.chatgptimport.title": "导入 ChatGPT 历史",
-  "zl5.chatgptimport.description": "ThWork 在此设备上读取你的 ChatGPT 导出，并将压缩后的对话文本发送到你配置的模型。当模型在远程运行时，该文本将离开你的设备。",
+  "zl5.chatgptimport.description":
+    "ThWork 在此设备上读取你的 ChatGPT 导出，并将压缩后的对话文本发送到你配置的模型。当模型在远程运行时，该文本将离开你的设备。",
   "zl5.chatgptimport.howToExport": "如何导出 ChatGPT 数据",
   "zl5.chatgptimport.openSettings": "打开 ChatGPT 设置",
   "zl5.chatgptimport.openSettingsBody": "前往 chatgpt.com，点击右上角头像，然后选择「设置」。",
   "zl5.chatgptimport.requestExport": "请求数据导出",
   "zl5.chatgptimport.requestExportBody": "前往「数据控制」并点击「导出数据」。点击「确认导出」。",
   "zl5.chatgptimport.downloadZip": "下载 ZIP 文件",
-  "zl5.chatgptimport.downloadZipBody": "OpenAI 会向你发送邮件附带下载链接。时间可能从几分钟到几小时不等。请下载并解压文件。",
+  "zl5.chatgptimport.downloadZipBody":
+    "OpenAI 会向你发送邮件附带下载链接。时间可能从几分钟到几小时不等。请下载并解压文件。",
   "zl5.chatgptimport.selectJson": "选择 conversations.json",
-  "zl5.chatgptimport.selectJsonBody": "在解压后的文件夹中找到名为 conversations.json 的文件。下一步将选择此文件。",
+  "zl5.chatgptimport.selectJsonBody":
+    "在解压后的文件夹中找到名为 conversations.json 的文件。下一步将选择此文件。",
   "zl5.chatgptimport.howCoWorkUses": "ThWork 如何使用导出",
-  "zl5.chatgptimport.howCoWorkUsesBody": "配置的模型从你的对话中提取记忆。将记忆标记为私有可控制 ThWork 如何共享已保存的记忆。",
+  "zl5.chatgptimport.howCoWorkUsesBody":
+    "配置的模型从你的对话中提取记忆。将记忆标记为私有可控制 ThWork 如何共享已保存的记忆。",
   "zl5.chatgptimport.exportReady": "我已准备好导出",
   "zl5.chatgptimport.cancel": "取消",
   "zl5.chatgptimport.selectJsonFile": "点击选择 conversations.json",
@@ -477,15 +488,19 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.chatgptimport.maxConversations": "最大导入对话数",
   "zl5.chatgptimport.allConversations": "所有对话",
   "zl5.chatgptimport.quickTest": "50（快速测试）",
-  "zl5.chatgptimport.moreConvHint": "更多对话意味着更好的记忆，但处理时间更长。每个对话需要一次 LLM 调用来提炼关键见解。",
+  "zl5.chatgptimport.moreConvHint":
+    "更多对话意味着更好的记忆，但处理时间更长。每个对话需要一次 LLM 调用来提炼关键见解。",
   "zl5.chatgptimport.markPrivate": "将所有导入记忆标记为私有",
-  "zl5.chatgptimport.markPrivateHint": "推荐。私有记忆永远不会通过网关渠道或共享上下文暴露。个人聊天记录应保持私有。",
+  "zl5.chatgptimport.markPrivateHint":
+    "推荐。私有记忆永远不会通过网关渠道或共享上下文暴露。个人聊天记录应保持私有。",
   "zl5.chatgptimport.distillationModel": "提炼模型",
   "zl5.chatgptimport.useCurrentModel": "使用当前模型",
   "zl5.chatgptimport.modelsFor": "{provider} 模型",
   "zl5.chatgptimport.enterModelId": "手动输入模型 ID…",
-  "zl5.chatgptimport.noCachedModels": "未找到缓存模型。请前往设置 → LLM 提供商并点击「刷新模型」加载可用模型。",
-  "zl5.chatgptimport.eachConvHint": "每个对话需要一次 LLM 调用。对于大批量导入，请选择更便宜 / 更快的模型以降低费用。",
+  "zl5.chatgptimport.noCachedModels":
+    "未找到缓存模型。请前往设置 → LLM 提供商并点击「刷新模型」加载可用模型。",
+  "zl5.chatgptimport.eachConvHint":
+    "每个对话需要一次 LLM 调用。对于大批量导入，请选择更便宜 / 更快的模型以降低费用。",
   "zl5.chatgptimport.modelId": "模型 ID",
   "zl5.chatgptimport.modelIdHint": "输入你的 {provider} 提供商的精确模型 ID。",
   "zl5.chatgptimport.startImport": "开始导入",
@@ -504,7 +519,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.chatgptimport.conversationsProcessedLabel": "段对话已处理",
   "zl5.chatgptimport.skippedTooShort": "跳过（过短）",
   "zl5.chatgptimport.securityReminder": "安全提醒",
-  "zl5.chatgptimport.deleteFiles": "请立即从你的电脑删除 conversations.json 文件和 ChatGPT 导出 ZIP。ThWork OS 已提取所有有用信息，不再需要源文件。",
+  "zl5.chatgptimport.deleteFiles":
+    "请立即从你的电脑删除 conversations.json 文件和 ChatGPT 导出 ZIP。ThWork OS 已提取所有有用信息，不再需要源文件。",
   "zl5.chatgptimport.convIssues": "{count} 段对话存在问题",
   "zl5.chatgptimport.moreIssues": "…还有 {count} 条",
   "zl5.chatgptimport.importCancelled": "导入已取消",
@@ -542,7 +558,8 @@ export const zhFragZl5: Record<string, string> = {
   "zl5.promptmemory.memoriesCreated": "条已创建",
   "zl5.promptmemory.skipped": "条跳过（重复或已过滤）",
   "zl5.promptmemory.entriesNotImported": "条未导入（达到上限）",
-  "zl5.promptmemory.moreMemories": "{provider} 表示还有更多记忆。请要求它继续，然后导入剩余部分——已添加的条目会被跳过。",
+  "zl5.promptmemory.moreMemories":
+    "{provider} 表示还有更多记忆。请要求它继续，然后导入剩余部分——已添加的条目会被跳过。",
   "zl5.promptmemory.done": "完成",
   "zl5.promptmemory.importTheRest": "导入剩余部分",
   "zl5.promptmemory.importAnother": "再导入一批",

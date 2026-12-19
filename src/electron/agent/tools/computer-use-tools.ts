@@ -969,7 +969,9 @@ export class ComputerUseTools {
    * Freefall's GUIDE_VERBS enforcement on both brain and client.
    */
   private guideModeEnabled(): boolean {
-    return BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true;
+    return (
+      BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true
+    );
   }
 
   private assertGuideModeAllows(toolName: string): void {
@@ -985,7 +987,13 @@ export class ComputerUseTools {
    * never sees the original capture size, since frames are downscaled).
    */
   private noteGhostCursor(x: number, y: number, capture: ComputerUseCaptureState): void {
-    ComputerViewService.getInstance().noteCursorPoint(this.taskId, x, y, capture.width, capture.height);
+    ComputerViewService.getInstance().noteCursorPoint(
+      this.taskId,
+      x,
+      y,
+      capture.width,
+      capture.height,
+    );
   }
 
   async screenshot(selection: ScreenshotSelection = {}): Promise<ComputerUseToolResult> {
@@ -1681,7 +1689,7 @@ export class ComputerUseTools {
         description:
           "Stamp a numbered badge at a point in the current screenshot so the person watching the live view " +
           "can see exactly what you are pointing at. Nothing is clicked or typed. Badges ride on the task's " +
-          "frames; refer to targets by their number in your reply (for example \"click Save, badge 2\").",
+          'frames; refer to targets by their number in your reply (for example "click Save, badge 2").',
         input_schema: {
           type: "object",
           properties: {

@@ -104,7 +104,13 @@ export function ContextualConnectorSetup({
             >
               {t("zl8.contextualconnector.back", "Back to task setup")}
             </button>
-            <Suspense fallback={<p role="status">{t("zl8.contextualconnector.opening", "Opening connector setup…")}</p>}>
+            <Suspense
+              fallback={
+                <p role="status">
+                  {t("zl8.contextualconnector.opening", "Opening connector setup…")}
+                </p>
+              }
+            >
               <ConnectorsSettings
                 key={selected.id}
                 initialSelection={selected.selection}

@@ -162,7 +162,9 @@ export function ActionBlock({
     (isActive && usefulLastStepLabel) ||
     (!isActive && compactSummary) ||
     usefulLastStepLabel ||
-    (isActive ? tr("zl12.actionblock.thinking", "Thinking") : summary || tr("zl12.actionblock.activity", "Activity"));
+    (isActive
+      ? tr("zl12.actionblock.thinking", "Thinking")
+      : summary || tr("zl12.actionblock.activity", "Activity"));
   // The header pairs a bold state label with a muted "latest activity" label. When the
   // latest activity resolves to the same text (a running block whose newest event has no
   // better label than "Working"), rendering both just repeats the state twice.
@@ -248,12 +250,16 @@ export function ActionBlock({
               {durationLabel ? (
                 <span
                   className="action-block-meta"
-                  title={tr("zl12.actionblock.metaTitle", "Duration: {duration}; {steps} activities, {tools} tool calls, {tokens} output tokens", {
-                    duration: durationLabel,
-                    steps: stepCount,
-                    tools: toolCallCount,
-                    tokens: formatTokenCount(outputTokens),
-                  })}
+                  title={tr(
+                    "zl12.actionblock.metaTitle",
+                    "Duration: {duration}; {steps} activities, {tools} tool calls, {tokens} output tokens",
+                    {
+                      duration: durationLabel,
+                      steps: stepCount,
+                      tools: toolCallCount,
+                      tokens: formatTokenCount(outputTokens),
+                    },
+                  )}
                 >
                   {durationLabel}
                 </span>

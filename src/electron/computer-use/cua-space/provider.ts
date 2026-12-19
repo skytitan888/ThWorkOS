@@ -494,7 +494,10 @@ export class CuaSpaceProvider implements ComputerUseProvider {
     return this.axFindFocusableElement(args);
   }
 
-  async axListElements(args: { pid: number; windowId?: number }): Promise<ComputerUseAxElementResult[]> {
+  async axListElements(args: {
+    pid: number;
+    windowId?: number;
+  }): Promise<ComputerUseAxElementResult[]> {
     return this.elementsFor(args.pid, args.windowId)
       .filter((element) => element.actions.length > 0)
       .map((element) => describeElement(element, args.pid));

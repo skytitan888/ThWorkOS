@@ -58,11 +58,17 @@ export function useSurfaceData(
     const load =
       typeof window === "undefined" ? undefined : window.electronAPI?.loadAnswerSurfaceData;
     if (!load) {
-      setState({ status: "unavailable", reason: tr("zl13.surface.dataDesktopOnly", "Data files are read in the desktop app.") });
+      setState({
+        status: "unavailable",
+        reason: tr("zl13.surface.dataDesktopOnly", "Data files are read in the desktop app."),
+      });
       return;
     }
     if (!taskId) {
-      setState({ status: "unavailable", reason: tr("zl13.surface.dataNeedsSavedAnswer", "Data loads once the answer is saved.") });
+      setState({
+        status: "unavailable",
+        reason: tr("zl13.surface.dataNeedsSavedAnswer", "Data loads once the answer is saved."),
+      });
       return;
     }
     let cancelled = false;
@@ -82,7 +88,10 @@ export function useSurfaceData(
         if (cancelled) return;
         setState({
           status: "unavailable",
-          reason: error instanceof Error ? error.message : tr("zl13.surface.dataLoadFailed", "The data could not be loaded."),
+          reason:
+            error instanceof Error
+              ? error.message
+              : tr("zl13.surface.dataLoadFailed", "The data could not be loaded."),
         });
       });
     return () => {

@@ -187,7 +187,10 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
         <div className="model-gallery-brand">
           <span className="model-gallery-title">{t("art.model.title", "3D models")}</span>
           {status?.configured && typeof status.balance === "number" && (
-            <span className="model-gallery-credits" title={t("art.model.creditsLeft", "Meshy credits left")}>
+            <span
+              className="model-gallery-credits"
+              title={t("art.model.creditsLeft", "Meshy credits left")}
+            >
               <Coins size={12} />
               {status.balance.toLocaleString()}
             </span>
@@ -244,9 +247,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
                   {typeof item.credits === "number"
                     ? ` · ${t("art.meshy.credits", "{count} cr", { count: item.credits })}`
                     : ""}
-                  {item.localPath
-                    ? ` · ${t("art.model.savedTag", "saved")}`
-                    : ""}
+                  {item.localPath ? ` · ${t("art.model.savedTag", "saved")}` : ""}
                 </span>
               </span>
             </button>

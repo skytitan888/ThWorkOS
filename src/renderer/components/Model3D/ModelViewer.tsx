@@ -174,21 +174,33 @@ export function ModelViewer({
       {stats && showStats && (
         <div
           className="model-viewer-stats"
-          title={t("art.model.statsTitle", "{vertices} vertices, {meshes} meshes, {materials} materials", {
-            vertices: stats.vertices.toLocaleString(),
-            meshes: stats.meshes,
-            materials: stats.materials,
-          })}
+          title={t(
+            "art.model.statsTitle",
+            "{vertices} vertices, {meshes} meshes, {materials} materials",
+            {
+              vertices: stats.vertices.toLocaleString(),
+              meshes: stats.meshes,
+              materials: stats.materials,
+            },
+          )}
         >
           {describeStats(stats)}
         </div>
       )}
       {stats && (
-        <div className="model-viewer-dock" role="toolbar" aria-label={t("art.model.controls", "3D view controls")}>
+        <div
+          className="model-viewer-dock"
+          role="toolbar"
+          aria-label={t("art.model.controls", "3D view controls")}
+        >
           {clips.length > 0 && (
             <>
               {clips.length <= MAX_CLIP_CHIPS ? (
-                <div className="model-clip-chips" role="radiogroup" aria-label={t("art.model.animation", "Animation")}>
+                <div
+                  className="model-clip-chips"
+                  role="radiogroup"
+                  aria-label={t("art.model.animation", "Animation")}
+                >
                   {clips.map((name, index) => (
                     <button
                       key={`${index}-${name}`}
@@ -217,7 +229,11 @@ export function ModelViewer({
                 </select>
               )}
               <ToolButton
-                label={paused ? t("art.model.playAnimation", "Play animation") : t("art.model.pauseAnimation", "Pause animation")}
+                label={
+                  paused
+                    ? t("art.model.playAnimation", "Play animation")
+                    : t("art.model.pauseAnimation", "Pause animation")
+                }
                 onClick={() => {
                   stageRef.current?.setPaused(!paused);
                   setPaused(!paused);
@@ -242,10 +258,17 @@ export function ModelViewer({
           >
             <Box size={15} />
           </ToolButton>
-          <ToolButton label={t("art.model.grid", "Grid")} pressed={grid} onClick={() => setGrid((on) => !on)}>
+          <ToolButton
+            label={t("art.model.grid", "Grid")}
+            pressed={grid}
+            onClick={() => setGrid((on) => !on)}
+          >
             <Grid3x3 size={15} />
           </ToolButton>
-          <ToolButton label={t("art.model.resetView", "Reset view")} onClick={() => stageRef.current?.resetView()}>
+          <ToolButton
+            label={t("art.model.resetView", "Reset view")}
+            onClick={() => stageRef.current?.resetView()}
+          >
             <RotateCcw size={15} />
           </ToolButton>
         </div>

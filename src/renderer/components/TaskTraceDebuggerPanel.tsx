@@ -394,7 +394,9 @@ export function TaskTraceDebuggerPanel({
               );
             })}
             {!listLoading && runs.length === 0 && (
-              <div className="task-trace-empty">{t("settingsx.tasktrace.noTraces", "No task traces match the current filters.")}</div>
+              <div className="task-trace-empty">
+                {t("settingsx.tasktrace.noTraces", "No task traces match the current filters.")}
+              </div>
             )}
           </div>
         </aside>
@@ -412,7 +414,9 @@ export function TaskTraceDebuggerPanel({
                   <div className="task-trace-session-actions">
                     <button type="button" className="task-trace-action-btn" onClick={handleCopyAll}>
                       <Copy size={14} />
-                      {copied ? t("settingsx.tasktrace.copied", "Copied") : t("settingsx.tasktrace.copyAll", "Copy all")}
+                      {copied
+                        ? t("settingsx.tasktrace.copied", "Copied")
+                        : t("settingsx.tasktrace.copyAll", "Copy all")}
                     </button>
                     <button
                       type="button"
@@ -535,9 +539,13 @@ export function TaskTraceDebuggerPanel({
               <div className="task-trace-content">
                 <div className="task-trace-feed">
                   {detailLoading ? (
-                    <div className="task-trace-empty">{t("settingsx.tasktrace.loadingDetail", "Loading trace detail…")}</div>
+                    <div className="task-trace-empty">
+                      {t("settingsx.tasktrace.loadingDetail", "Loading trace detail…")}
+                    </div>
                   ) : visibleRows.length === 0 ? (
-                    <div className="task-trace-empty">{t("settingsx.tasktrace.noRows", "No rows match the current view filters.")}</div>
+                    <div className="task-trace-empty">
+                      {t("settingsx.tasktrace.noRows", "No rows match the current view filters.")}
+                    </div>
                   ) : (
                     visibleRows.map((row) => (
                       <button
@@ -632,7 +640,9 @@ export function TaskTraceDebuggerPanel({
                       </div>
                     </>
                   ) : (
-                    <div className="task-trace-empty">{t("settingsx.tasktrace.selectRow", "Select a trace row to inspect it.")}</div>
+                    <div className="task-trace-empty">
+                      {t("settingsx.tasktrace.selectRow", "Select a trace row to inspect it.")}
+                    </div>
                   )}
                 </aside>
               </div>

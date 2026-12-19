@@ -83,7 +83,8 @@ export const zhFragZl1: Record<string, string> = {
   // Bedrock
   "zl1.settings.bedrockProviderCustom": "自定义",
   "zl1.settings.bedrockDescCustom": "当前已选（自定义）",
-  "zl1.settings.bedrockCredsCleared": "Bedrock 凭据已清除。请通过默认链（~/.aws/credentials、环境变量或 IAM 角色）配置 AWS 凭据，或输入访问密钥 + 秘密密钥，然后刷新模型。",
+  "zl1.settings.bedrockCredsCleared":
+    "Bedrock 凭据已清除。请通过默认链（~/.aws/credentials、环境变量或 IAM 角色）配置 AWS 凭据，或输入访问密钥 + 秘密密钥，然后刷新模型。",
   "zl1.settings.bedrockLoadFailed": "加载 Bedrock 模型失败。",
   "zl1.settings.resetCredsFailed": "重置提供方凭据失败",
   // JEV
@@ -100,7 +101,8 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.jevTypeSafeApi": "TypeSafe API",
   "zl1.settings.jevTeamSelection": "团队选择",
   "zl1.settings.jevTeamSelectionEnable": "使用 Jev 自动选择智能体团队",
-  "zl1.settings.jevTeamHintActive": "Jev 可建议团队。选择 Collab 或 /multitask 后，Jev 可分配角色和分工。",
+  "zl1.settings.jevTeamHintActive":
+    "Jev 可建议团队。选择 Collab 或 /multitask 后，Jev 可分配角色和分工。",
   "zl1.settings.jevTeamHint": "在 ThWork 启动多智能体协作任务时使用。",
   "zl1.settings.jevTeamHintDisabled": "启用 Jev 决策支持以开启自动团队选择。",
   "zl1.settings.jevHarnessEnable": "启用可选 JEV 框架",
@@ -108,8 +110,10 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.jevOff": "关闭",
   "zl1.settings.jevObserve": "观察",
   "zl1.settings.jevActive": "激活",
-  "zl1.settings.jevToolReviewActive": "使用 Jev 进行有界框架决策。令人担忧的审查可请求审批；不确定或不可用的审查保持建议性质，硬策略、权限和安全仍具有权威性。",
-  "zl1.settings.jevToolReviewObserve": "以有界、脱敏上下文观察选定高风险工具调用。观察不会更改权限、审批、安全决策或工具执行。",
+  "zl1.settings.jevToolReviewActive":
+    "使用 Jev 进行有界框架决策。令人担忧的审查可请求审批；不确定或不可用的审查保持建议性质，硬策略、权限和安全仍具有权威性。",
+  "zl1.settings.jevToolReviewObserve":
+    "以有界、脱敏上下文观察选定高风险工具调用。观察不会更改权限、审批、安全决策或工具执行。",
   "zl1.settings.jevActiveDecisions": "激活的框架决策",
   "zl1.settings.jevAdaptiveRouting": "自适应模型路由",
   "zl1.settings.jevAdaptiveStrategy": "自适应任务策略（单智能体、验证和团队建议）",
@@ -118,7 +122,8 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.jevContextCompaction": "上下文压缩保留建议",
   "zl1.settings.jevReranking": "合格技能/工具重新排序",
   "zl1.settings.jevOutputGuardrails": "输出和轨迹护栏",
-  "zl1.settings.jevRecommendationsHint": "这些建议有界且失败关闭。ThWork 策略、权限、审批、执行上限和验证仍具有权威性。压缩决策可重放，且从不删除已固定或活跃的工具对上下文。",
+  "zl1.settings.jevRecommendationsHint":
+    "这些建议有界且失败关闭。ThWork 策略、权限、审批、执行上限和验证仍具有权威性。压缩决策可重放，且从不删除已固定或活跃的工具对上下文。",
   "zl1.settings.jevTypesafeKeyLabel": "TypeSafe API 密钥",
   "zl1.settings.jevKeyStored": "已存储 TypeSafe 密钥；请输入替换密钥",
   "zl1.settings.jevKeyPlaceholder": "TypeSafe API 密钥",
@@ -158,8 +163,10 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.imageProviderOpenrouter": "OpenRouter",
   "zl1.settings.imageProviderCodex": "ChatGPT 订阅",
   "zl1.settings.imageProviderAutomatic": "自动",
-  "zl1.settings.imageRoutingOauth": "AI 模型中选择 ChatGPT 时，自动图像生成默认使用您的 ChatGPT 订阅。",
-  "zl1.settings.imageRoutingAuto": "使用最佳已配置的图像提供方。如果 AI 模型已登录 ChatGPT，自动图像生成将优先使用该订阅。",
+  "zl1.settings.imageRoutingOauth":
+    "AI 模型中选择 ChatGPT 时，自动图像生成默认使用您的 ChatGPT 订阅。",
+  "zl1.settings.imageRoutingAuto":
+    "使用最佳已配置的图像提供方。如果 AI 模型已登录 ChatGPT，自动图像生成将优先使用该订阅。",
   "zl1.settings.imageModelGeminiLabel": "nano-banana-2（Gemini 3.1 Flash Image）",
   "zl1.settings.imageTimeoutLabel": "回退前超时（秒）",
   "zl1.settings.imageTimeoutHint": "下一个图像提供方或部署仅在此超时后才尝试。",
@@ -171,14 +178,17 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.videoProviderLocal": "本地模型",
   "zl1.settings.imageAutoRoutingTitle": "自动图像路由",
   "zl1.settings.imageCurrentRoute": "当前路由：ChatGPT 订阅搭配 gpt-image-2。",
-  "zl1.settings.imagePickProviderHint": "仅当您希望图像生成忽略 AI 模型提供方时，才选择特定提供方选项卡。",
+  "zl1.settings.imagePickProviderHint":
+    "仅当您希望图像生成忽略 AI 模型提供方时，才选择特定提供方选项卡。",
   "zl1.settings.imageOpenaiTitle": "OpenAI GPT 图像",
-  "zl1.settings.imageOpenaiHint": "可选使用专用 API 密钥进行图像生成。留空则复用 AI 模型中的 OpenAI API 密钥。",
+  "zl1.settings.imageOpenaiHint":
+    "可选使用专用 API 密钥进行图像生成。留空则复用 AI 模型中的 OpenAI API 密钥。",
   "zl1.settings.imageApiKeyLabel": "API 密钥（图像专用，可选）",
   "zl1.settings.imageOpenaiKeyPlaceholder": "留空则使用 OpenAI API 密钥",
   "zl1.settings.imageDefaultModel": "默认模型",
   "zl1.settings.imageAzureTitle": "Azure OpenAI 图像",
-  "zl1.settings.imageAzureHint": "可选使用专用 Azure 资源进行图像生成。留空则复用 AI 模型中的 Azure 聊天凭据。",
+  "zl1.settings.imageAzureHint":
+    "可选使用专用 Azure 资源进行图像生成。留空则复用 AI 模型中的 Azure 聊天凭据。",
   "zl1.settings.imageAzureKeyPlaceholder": "留空则使用 Azure 聊天 API 密钥",
   "zl1.settings.imageAzureEndpoint": "端点（图像专用，可选）",
   "zl1.settings.imageAzureEndpointPlaceholder": "留空则使用 Azure 聊天端点",
@@ -187,10 +197,12 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.imageAzureApiVersion": "API 版本",
   "zl1.settings.imageAzureApiVersionPlaceholder": "2024-02-15-preview",
   "zl1.settings.imageGeminiTitle": "Gemini 图像",
-  "zl1.settings.imageGeminiHint": "可选使用专用 Gemini API 密钥进行图像生成。留空则复用 AI 模型中的 Gemini API 密钥。",
+  "zl1.settings.imageGeminiHint":
+    "可选使用专用 Gemini API 密钥进行图像生成。留空则复用 AI 模型中的 Gemini API 密钥。",
   "zl1.settings.imageApiKeyPlaceholder": "留空则使用 Gemini API 密钥",
   "zl1.settings.imageOpenrouterTitle": "OpenRouter 图像",
-  "zl1.settings.imageOpenrouterHint": "可选使用专用 OpenRouter 凭据进行图像生成。留空则复用 AI 模型中的 OpenRouter 设置。",
+  "zl1.settings.imageOpenrouterHint":
+    "可选使用专用 OpenRouter 凭据进行图像生成。留空则复用 AI 模型中的 OpenRouter 设置。",
   "zl1.settings.imageOpenrouterKeyPlaceholder": "留空则使用 OpenRouter API 密钥",
   "zl1.settings.imageOpenrouterBaseUrl": "基础 URL",
   "zl1.settings.imageOpenrouterBaseUrlPlaceholder": "https://openrouter.ai/api/v1",
@@ -198,7 +210,8 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.imageRefreshModels": "刷新图像模型",
   "zl1.settings.imageSelectModel": "选择图像模型...",
   "zl1.settings.imageOpenrouterModelPlaceholder": "meta/muse-image",
-  "zl1.settings.imageRefreshHint": "刷新可加载 OpenRouter 上所有当前可用的图像生成模型，包括 Meta Muse Image。也接受自定义模型 ID。",
+  "zl1.settings.imageRefreshHint":
+    "刷新可加载 OpenRouter 上所有当前可用的图像生成模型，包括 Meta Muse Image。也接受自定义模型 ID。",
   "zl1.settings.imageCodexTitle": "ChatGPT 订阅图像",
   "zl1.settings.imageCodexHint": "使用 AI 模型中配置的 ChatGPT 登录。",
   "zl1.settings.imageFallbackLabel": "回退提供方",
@@ -207,7 +220,8 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.imageFallbackModel": "回退模型",
   "zl1.settings.imageFallbackAuto": "自动（推荐）",
   "zl1.settings.videoOpenaiCompatTitle": "OpenAI 兼容",
-  "zl1.settings.videoOpenaiCompatHint": "任何支持 OpenAI 视频 API（POST /videos）的服务。输入其 API 根路径、文档中的模型名称和专用 API 密钥。支持文本转视频和图像转视频。",
+  "zl1.settings.videoOpenaiCompatHint":
+    "任何支持 OpenAI 视频 API（POST /videos）的服务。输入其 API 根路径、文档中的模型名称和专用 API 密钥。支持文本转视频和图像转视频。",
   "zl1.settings.videoApiKeyLabel": "API 密钥",
   "zl1.settings.videoApiKeyPlaceholder": "输入服务的 API 密钥",
   "zl1.settings.videoBaseUrl": "基础 URL",
@@ -221,13 +235,15 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.videoRatio11": "1:1（方形）",
   "zl1.settings.videoResolutionLabel": "默认分辨率",
   "zl1.settings.videoGeminiTitle": "Gemini Veo 3.1",
-  "zl1.settings.videoGeminiHint": "使用 AI 模型中配置的 Gemini API 密钥。通过长时运行操作支持文本转视频和图像转视频。",
+  "zl1.settings.videoGeminiHint":
+    "使用 AI 模型中配置的 Gemini API 密钥。通过长时运行操作支持文本转视频和图像转视频。",
   "zl1.settings.videoDefaultModelLabel": "默认模型",
   "zl1.settings.videoVeo31": "Veo 3.1（标准）",
   "zl1.settings.videoVeo31Fast": "Veo 3.1 快速预览",
   "zl1.settings.videoVeo3": "Veo 3",
   "zl1.settings.videoVertexTitle": "Vertex AI Veo 3 / 3.1",
-  "zl1.settings.videoVertexHint": "需要 Google Cloud 项目、位置和一个访问令牌。输出可保存到 GCS 存储桶。",
+  "zl1.settings.videoVertexHint":
+    "需要 Google Cloud 项目、位置和一个访问令牌。输出可保存到 GCS 存储桶。",
   "zl1.settings.videoGcpProjectId": "GCP 项目 ID",
   "zl1.settings.videoGcpProjectIdPlaceholder": "my-project-id",
   "zl1.settings.videoLocation": "位置",
@@ -235,20 +251,23 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.videoGcsUri": "输出 GCS URI（可选）",
   "zl1.settings.videoGcsUriPlaceholder": "gs://my-bucket/videos/",
   "zl1.settings.videoAccessToken": "访问令牌",
-  "zl1.settings.videoTokenHint": "OAuth 访问令牌约 1 小时后过期。生成失败时请重新粘贴新令牌。长时间使用请考虑服务账户密钥。",
+  "zl1.settings.videoTokenHint":
+    "OAuth 访问令牌约 1 小时后过期。生成失败时请重新粘贴新令牌。长时间使用请考虑服务账户密钥。",
   "zl1.settings.videoTokenPlaceholder": "ya29....",
   "zl1.settings.videoKlingHint": "专用 Kling API 密钥。支持文本转视频和图像转视频。",
   "zl1.settings.videoKlingKeyPlaceholder": "输入 Kling API 密钥",
   "zl1.settings.videoKlingBaseUrlPlaceholder": "https://api.klingai.com",
   "zl1.settings.videoKlingModelPlaceholder": "kling-v2",
   "zl1.settings.videoLocalTitle": "本地模型",
-  "zl1.settings.videoLocalHint": "在本机运行开源视频模型（Apple Silicon 上通过 mlx-video 运行 Wan 2.2）。无需 API 密钥，无单片段费用；短片段需数分钟。支持文本转视频和图像转视频。",
+  "zl1.settings.videoLocalHint":
+    "在本机运行开源视频模型（Apple Silicon 上通过 mlx-video 运行 Wan 2.2）。无需 API 密钥，无单片段费用；短片段需数分钟。支持文本转视频和图像转视频。",
   "zl1.settings.videoLocalPython": "Python 解释器",
   "zl1.settings.videoLocalPythonPlaceholder": "/path/to/venv/bin/python",
   "zl1.settings.videoLocalPythonHint": "安装 mlx-video 的环境。",
   "zl1.settings.videoLocalModelDir": "模型目录",
   "zl1.settings.videoLocalModelDirPlaceholder": "/path/to/wan2.2-ti2v-5b-mlx",
-  "zl1.settings.videoLocalModelDirHint": "转换后的 MLX 模型，内部需包含 google/umt5-xxl 分词器文件夹。",
+  "zl1.settings.videoLocalModelDirHint":
+    "转换后的 MLX 模型，内部需包含 google/umt5-xxl 分词器文件夹。",
   "zl1.settings.videoLocalStepsLabel": "采样步数",
   "zl1.settings.videoLocalStepsPlaceholder": "模型默认",
   "zl1.settings.videoLocalStepsHint": "步数越少渲染越快但细节越少。",
@@ -293,33 +312,41 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.getSubTokenA": "要获取，请安装 Claude Code，通过运行",
   "zl1.settings.getSubTokenB": "，然后运行",
   "zl1.settings.getSubTokenC": " 本地执行并在此粘贴生成的令牌。",
-  "zl1.settings.claudeSubNotice": "提供方提示：第三方框架使用可能消耗提供方控制的额外用量，而非您包含的订阅额度。使用此路由前请核实当前 Anthropic 资格、限制和计费条款。",
+  "zl1.settings.claudeSubNotice":
+    "提供方提示：第三方框架使用可能消耗提供方控制的额外用量，而非您包含的订阅额度。使用此路由前请核实当前 Anthropic 资格、限制和计费条款。",
   "zl1.settings.claudeSubTokenPlaceholder": "sk-ant-oat...",
   "zl1.settings.modelHeading": "模型",
   "zl1.settings.claudeModelDesc": "如果此选择器显示其他提供方的过期模型，请刷新 Claude 模型列表。",
   "zl1.settings.refreshModels": "刷新模型",
   // Gemini
   "zl1.settings.geminiApiKeyTitle": "Gemini API 密钥",
-  "zl1.settings.geminiModelDesc": "选择一个 Gemini 模型。输入您的 API 密钥并点击\"刷新模型\"以加载可用模型。",
+  "zl1.settings.geminiModelDesc":
+    '选择一个 Gemini 模型。输入您的 API 密钥并点击"刷新模型"以加载可用模型。',
   // OpenRouter
   "zl1.settings.openrouterAccountTitle": "OpenRouter 账户",
-  "zl1.settings.openrouterAccountDesc": "通过浏览器登录 OpenRouter，ThWork OS 将为您的账户保存密钥。无需复制密钥。首次登录从免费模型开始。",
+  "zl1.settings.openrouterAccountDesc":
+    "通过浏览器登录 OpenRouter，ThWork OS 将为您的账户保存密钥。无需复制密钥。首次登录从免费模型开始。",
   "zl1.settings.oauthDesktopOnly": "OAuth 登录仅在桌面应用中可用。",
   "zl1.settings.orWaiting": "等待 OpenRouter...",
   "zl1.settings.orSignInAgain": "再次使用 OpenRouter 登录",
   "zl1.settings.orSignIn": "使用 OpenRouter 登录",
   "zl1.settings.orSignedIn": "已登录。下方密钥为 ThWork OS 创建；可在",
-  "zl1.settings.oauthDesktopEnterKey": "OAuth 登录仅在桌面应用中可用。您也可以在下方输入 API 密钥。",
+  "zl1.settings.oauthDesktopEnterKey":
+    "OAuth 登录仅在桌面应用中可用。您也可以在下方输入 API 密钥。",
   "zl1.settings.orApiKeyTitle": "OpenRouter API 密钥",
   "zl1.settings.orPlaceholder": "sk-or-...",
   "zl1.settings.baseUrlHeading": "基础 URL",
   "zl1.settings.orBaseUrlDesc": "OpenRouter API 端点的可选覆盖。",
   "zl1.settings.orBaseUrlPlaceholder": "https://openrouter.ai/api/v1",
-  "zl1.settings.orModelDesc": "从 OpenRouter 目录中选择模型。输入您的 API 密钥并点击\"刷新模型\"以加载可用模型。",
-  "zl1.settings.orUnifiedApiHint": "OpenRouter 通过统一 API 提供来自不同提供方（Claude、GPT-4、Llama 等）的众多模型。",
+  "zl1.settings.orModelDesc":
+    '从 OpenRouter 目录中选择模型。输入您的 API 密钥并点击"刷新模型"以加载可用模型。',
+  "zl1.settings.orUnifiedApiHint":
+    "OpenRouter 通过统一 API 提供来自不同提供方（Claude、GPT-4、Llama 等）的众多模型。",
   "zl1.settings.paretoTitle": "Pareto 路由",
-  "zl1.settings.paretoDesc": "OpenRouter Pareto Code 路由器的可选最低编码分数。留空则使用 OpenRouter 默认高级层。",
-  "zl1.settings.paretoTierHint": "使用 0.66 及以上为高级层，0.33 到 0.65 为中级层，低于 0.33 为更经济的低层路由。",
+  "zl1.settings.paretoDesc":
+    "OpenRouter Pareto Code 路由器的可选最低编码分数。留空则使用 OpenRouter 默认高级层。",
+  "zl1.settings.paretoTierHint":
+    "使用 0.66 及以上为高级层，0.33 到 0.65 为中级层，低于 0.33 为更经济的低层路由。",
   // OpenAI
   "zl1.settings.openaiAuthTitle": "认证方式",
   "zl1.settings.openaiAuthDesc": "选择如何与 OpenAI 认证",
@@ -328,24 +355,31 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.openaiApiKeyTab": "API 密钥",
   "zl1.settings.chatgptAccountTitle": "ChatGPT 账户",
   "zl1.settings.connectedChatgpt": "已连接至 ChatGPT",
-  "zl1.settings.siwcConnectedDesc": "已通过\"使用 ChatGPT 登录\"连接。请求使用您的 ChatGPT 套餐包含的用量。",
-  "zl1.settings.siwcUsageHint": "您可以在 ChatGPT 设置中设置每周 ThWork OS 用量上限或撤销访问。此登录方式不支持图像生成。",
-  "zl1.settings.codexConnectedDesc": "您的 ChatGPT 账户已连接。您可以使用 Codex GPT 模型搭配您的订阅。",
-  "zl1.settings.codexLegacyHint": "旧版 Codex 登录：此非官方路由随时可能停止工作。请断开连接并改用\"使用 ChatGPT 登录\"。",
+  "zl1.settings.siwcConnectedDesc":
+    '已通过"使用 ChatGPT 登录"连接。请求使用您的 ChatGPT 套餐包含的用量。',
+  "zl1.settings.siwcUsageHint":
+    "您可以在 ChatGPT 设置中设置每周 ThWork OS 用量上限或撤销访问。此登录方式不支持图像生成。",
+  "zl1.settings.codexConnectedDesc":
+    "您的 ChatGPT 账户已连接。您可以使用 Codex GPT 模型搭配您的订阅。",
+  "zl1.settings.codexLegacyHint":
+    '旧版 Codex 登录：此非官方路由随时可能停止工作。请断开连接并改用"使用 ChatGPT 登录"。',
   "zl1.settings.oauthAccountChanges": "OAuth 账户更改仅在桌面应用中可用。",
   "zl1.settings.disconnecting": "断开中...",
   "zl1.settings.disconnectAccount": "断开账户",
-  "zl1.settings.siwcSignInDesc": "使用您的 ChatGPT 账户登录，以使用您的 ChatGPT Plus 或 Pro 套餐包含的用量。无需 API 密钥。",
+  "zl1.settings.siwcSignInDesc":
+    "使用您的 ChatGPT 账户登录，以使用您的 ChatGPT Plus 或 Pro 套餐包含的用量。无需 API 密钥。",
   "zl1.settings.waitingChatgpt": "等待 ChatGPT 登录...",
   "zl1.settings.signInChatgpt": "使用 ChatGPT 登录",
   "zl1.settings.legacyCodexOptionHint": "旧版选项：下方非官方 Codex 登录随时可能停止工作。",
   "zl1.settings.codexSignInDesc": "使用您的 ChatGPT 账户登录，以使用 Codex GPT 模型搭配您的订阅。",
-  "zl1.settings.codexUnofficialHint": "非官方：OpenAI 不支持第三方应用使用此 ChatGPT 登录方式，因此随时可能停止工作。OpenAI API 密钥是受支持的路由。",
+  "zl1.settings.codexUnofficialHint":
+    "非官方：OpenAI 不支持第三方应用使用此 ChatGPT 登录方式，因此随时可能停止工作。OpenAI API 密钥是受支持的路由。",
   "zl1.settings.connecting": "连接中...",
   "zl1.settings.useLegacyCodex": "使用旧版 Codex 登录",
   "zl1.settings.completeChatgptSignIn": "完成 ChatGPT 登录，然后返回此处。此请求在十五分钟后过期。",
   "zl1.settings.continueChatgptSignIn": "继续 ChatGPT 登录",
-  "zl1.settings.callbackPendingHint": "如果您的浏览器在本地回调页面完成但此屏幕仍显示待定，请在下方粘贴该页面的完整地址。",
+  "zl1.settings.callbackPendingHint":
+    "如果您的浏览器在本地回调页面完成但此屏幕仍显示待定，请在下方粘贴该页面的完整地址。",
   "zl1.settings.callbackUrlAria": "ChatGPT 回调 URL",
   "zl1.settings.callbackUrlPlaceholder": "http://localhost:1455/auth/callback?...",
   "zl1.settings.callbackNotSubmitted": "回调无法提交。",
@@ -355,14 +389,17 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.oauthDesktopConfigKey": "OAuth 登录仅在桌面应用中可用。您可以在此配置 API 密钥。",
   "zl1.settings.openaiApiKeyTitle": "OpenAI API 密钥",
   "zl1.settings.skPlaceholder": "sk-...",
-  "zl1.settings.openaiModelDescSiwc": "选择您 ChatGPT 套餐中包含的模型。点击\"刷新模型\"从 OpenAI 重新加载列表。",
+  "zl1.settings.openaiModelDescSiwc":
+    '选择您 ChatGPT 套餐中包含的模型。点击"刷新模型"从 OpenAI 重新加载列表。',
   "zl1.settings.openaiModelDescCodex": "选择与您的 ChatGPT 订阅搭配使用的 GPT 模型。",
   "zl1.settings.openaiModelDescNotSignedIn": "请先在上方登录 ChatGPT 以加载套餐中包含的模型。",
-  "zl1.settings.openaiModelDescApiKey": "选择一个 GPT 模型。输入您的 API 密钥并点击\"刷新模型\"以加载可用模型。",
+  "zl1.settings.openaiModelDescApiKey":
+    '选择一个 GPT 模型。输入您的 API 密钥并点击"刷新模型"以加载可用模型。',
   "zl1.settings.gpt61TerraDesc": "视觉推理、计算机操作和写作",
   "zl1.settings.openaiModelPlaceholder": "gpt-6-astra",
   "zl1.settings.openaiRequestControls": "OpenAI 请求控制",
-  "zl1.settings.openaiRequestControlsDesc": "适用于支持推理深度和响应冗长度的 OpenAI 模型。不支持的模型保持现有请求行为。",
+  "zl1.settings.openaiRequestControlsDesc":
+    "适用于支持推理深度和响应冗长度的 OpenAI 模型。不支持的模型保持现有请求行为。",
   "zl1.settings.reasoningEffortLabel": "推理深度",
   "zl1.settings.verbosityLabel": "响应冗长度",
   // Azure
@@ -377,7 +414,8 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.azureApiKeyDesc": "输入您的 Azure OpenAI 资源的 API 密钥。",
   "zl1.settings.azureApiKeyPlaceholder": "Azure API 密钥",
   "zl1.settings.azureDeploymentsTitle": "部署名称",
-  "zl1.settings.azureDeploymentsDesc": "输入您的 Azure 部署名称，每行一个。使用模型 ID 作为部署名称以启用模型特定控制。",
+  "zl1.settings.azureDeploymentsDesc":
+    "输入您的 Azure 部署名称，每行一个。使用模型 ID 作为部署名称以启用模型特定控制。",
   "zl1.settings.azureDefaultDeploymentTitle": "默认部署",
   "zl1.settings.azureDefaultDeploymentDesc": "可选。用于连接测试和初始选择。您可在主视图切换模型。",
   "zl1.settings.azureDefaultDeploymentPlaceholder": "gpt-4o-mini",
@@ -388,11 +426,15 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.azureReasoningDesc": "选择您的 Azure 部署支持的推理深度。",
   "zl1.settings.azureAnthropicEndpointTitle": "Azure Anthropic 端点",
   "zl1.settings.azureAnthropicEndpointDescA": "输入带 Anthropic 路径的 Azure 资源端点（例如",
-  "zl1.settings.azureAnthropicEndpointDescB": "）。API 使用 Anthropic Messages 格式，带 x-api-key 和 anthropic-version 头。",
-  "zl1.settings.azureAnthropicEndpointPlaceholder": "https://your-resource.openai.azure.com/anthropic",
+  "zl1.settings.azureAnthropicEndpointDescB":
+    "）。API 使用 Anthropic Messages 格式，带 x-api-key 和 anthropic-version 头。",
+  "zl1.settings.azureAnthropicEndpointPlaceholder":
+    "https://your-resource.openai.azure.com/anthropic",
   "zl1.settings.azureAnthropicApiKeyTitle": "Azure Anthropic API 密钥",
-  "zl1.settings.azureAnthropicApiKeyDesc": "输入您的 Azure OpenAI 资源的 API 密钥（与 Azure OpenAI 相同密钥）。",
-  "zl1.settings.azureAnthropicDeploymentsDesc": "输入一个或多个部署名称（每行一个），例如 claude-opus-4-6、claude-sonnet-4-6。",
+  "zl1.settings.azureAnthropicApiKeyDesc":
+    "输入您的 Azure OpenAI 资源的 API 密钥（与 Azure OpenAI 相同密钥）。",
+  "zl1.settings.azureAnthropicDeploymentsDesc":
+    "输入一个或多个部署名称（每行一个），例如 claude-opus-4-6、claude-sonnet-4-6。",
   "zl1.settings.azureAnthropicDefaultDeploymentDesc": "要使用的部署名称（例如 claude-opus-4-6）。",
   "zl1.settings.azureAnthropicDeploymentPlaceholder": "claude-opus-4-6",
   "zl1.settings.azureAnthropicApiVersionDesc": "Anthropic API 版本（默认 2023-06-01）。",
@@ -401,7 +443,8 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.groqPlaceholder": "gsk_...",
   "zl1.settings.groqBaseUrlDesc": "Groq API 端点的可选覆盖。",
   "zl1.settings.groqBaseUrlPlaceholder": "https://api.groq.com/openai/v1",
-  "zl1.settings.groqModelDesc": "选择一个 Groq 模型。输入您的 API 密钥并点击\"刷新模型\"以加载可用模型。",
+  "zl1.settings.groqModelDesc":
+    '选择一个 Groq 模型。输入您的 API 密钥并点击"刷新模型"以加载可用模型。',
   "zl1.settings.groqModelPlaceholder": "llama-3.1-8b-instant",
   // xAI / Grok
   "zl1.settings.grokAuthTitle": "Grok 认证",
@@ -410,12 +453,14 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.xaiApiKeyTab": "xAI API 密钥",
   "zl1.settings.grokAccountTitle": "Grok 账户",
   "zl1.settings.connectedGrok": "已连接至 Grok",
-  "zl1.settings.grokConnectedDesc": "您的 Grok 账户已连接。ThWork OS 将在模型调用前自动刷新 OAuth 会话。",
+  "zl1.settings.grokConnectedDesc":
+    "您的 Grok 账户已连接。ThWork OS 将在模型调用前自动刷新 OAuth 会话。",
   "zl1.settings.grokSignInDesc": "通过 xAI 登录以使用 Grok 4.3 及相关订阅模型，无需 API 密钥。",
   "zl1.settings.signInGrok": "使用 Grok 登录",
   "zl1.settings.xaiApiKeyTitle": "xAI API 密钥",
   "zl1.settings.xaiPlaceholder": "xai-...",
-  "zl1.settings.xaiBaseUrlDesc": "xAI API 端点的可选覆盖。OAuth 默认使用与 Hermes 相同的 Responses 兼容端点。",
+  "zl1.settings.xaiBaseUrlDesc":
+    "xAI API 端点的可选覆盖。OAuth 默认使用与 Hermes 相同的 Responses 兼容端点。",
   "zl1.settings.xaiBaseUrlPlaceholder": "https://api.x.ai/v1",
   "zl1.settings.xaiModelDesc": "选择一个 Grok 模型。OAuth 默认为 Grok 4.3。",
   "zl1.settings.xaiModelPlaceholder": "grok-4.3",
@@ -423,12 +468,14 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.deepseekApiKeyTitle": "DeepSeek API 密钥",
   "zl1.settings.deepseekBaseUrlDesc": "DeepSeek API 端点的可选覆盖。",
   "zl1.settings.deepseekBaseUrlPlaceholder": "https://api.deepseek.com",
-  "zl1.settings.deepseekModelDesc": "DeepSeek Chat 已启用智能体工具使用。DeepSeek Reasoner 在支持思考模式工具续接前保持隐藏。",
+  "zl1.settings.deepseekModelDesc":
+    "DeepSeek Chat 已启用智能体工具使用。DeepSeek Reasoner 在支持思考模式工具续接前保持隐藏。",
   "zl1.settings.deepseekModelPlaceholder": "deepseek-chat",
   // Kimi
   "zl1.settings.kimiApiKeyTitle": "Kimi API 密钥",
   "zl1.settings.kimiBaseUrlDesc": "Kimi API 端点的可选覆盖。",
-  "zl1.settings.kimiModelDesc": "选择一个 Kimi 模型。输入您的 API 密钥并点击\"刷新模型\"以加载可用模型。",
+  "zl1.settings.kimiModelDesc":
+    '选择一个 Kimi 模型。输入您的 API 密钥并点击"刷新模型"以加载可用模型。',
   // Pi
   "zl1.settings.piBackendTitle": "Pi 后端提供方",
   "zl1.settings.piBackendDescA": "选择要路由的 LLM 提供方",
@@ -439,16 +486,18 @@ export const zhFragZl1: Record<string, string> = {
   "zl1.settings.piModelDesc": "从 Pi 的模型注册表选择模型。",
   "zl1.settings.piModelPlaceholder": "claude-sonnet-4-5-20250514",
   // OpenAI-compatible
-  "zl1.settings.openaiCompatBaseUrlDesc": "输入您的 OpenAI 兼容 API 端点的基础 URL（例如 vLLM、LM Studio、LocalAI、text-generation-webui）。",
+  "zl1.settings.openaiCompatBaseUrlDesc":
+    "输入您的 OpenAI 兼容 API 端点的基础 URL（例如 vLLM、LM Studio、LocalAI、text-generation-webui）。",
   "zl1.settings.openaiCompatBaseUrlPlaceholder": "http://localhost:1234/v1",
   "zl1.settings.fetchModels": "获取模型",
   "zl1.settings.apiKeyOptionalHeading": "API 密钥（可选）",
   "zl1.settings.openaiCompatApiKeyDesc": "本地服务器 API 密钥可选。需要认证的远程端点必填。",
-  "zl1.settings.openaiCompatModelDesc": "选择模型或输入模型 ID。点击\"获取模型\"从端点加载可用模型。",
+  "zl1.settings.openaiCompatModelDesc": '选择模型或输入模型 ID。点击"获取模型"从端点加载可用模型。',
   "zl1.settings.modelNamePlaceholder": "model-name",
   // MOA presets
   "zl1.settings.moaTitle": "智能体混合预设",
-  "zl1.settings.moaDesc": "预设显示为虚拟模型。顾问不带工具运行；聚合器使用正常 ThWork 工具循环执行。",
+  "zl1.settings.moaDesc":
+    "预设显示为虚拟模型。顾问不带工具运行；聚合器使用正常 ThWork 工具循环执行。",
   "zl1.settings.moaAddPreset": "添加预设",
   "zl1.settings.moaSelectedPreset": "已选预设",
   "zl1.settings.moaDisabled": "（已禁用）",

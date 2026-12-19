@@ -364,7 +364,8 @@ export function SpreadsheetArtifactViewer({
   onUnsavedChange,
 }: SpreadsheetArtifactViewerProps) {
   const [loading, setLoading] = useState(true);
-  const t = (key: string, fallback: string, params?: Record<string, string | number>) => tr(key, fallback, params);
+  const t = (key: string, fallback: string, params?: Record<string, string | number>) =>
+    tr(key, fallback, params);
   const [error, setError] = useState<string | null>(null);
   const [fileData, setFileData] = useState<ViewerData | null>(null);
   const [workbookSession, setWorkbookSession] = useState<SpreadsheetWorkbookSession | null>(null);
@@ -488,7 +489,11 @@ export function SpreadsheetArtifactViewer({
     loadWorkbook()
       .catch((err: unknown) => {
         if (cancelled) return;
-        setError(err instanceof Error ? err.message : t("art.sheet.loadFailed", "Failed to load spreadsheet"));
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("art.sheet.loadFailed", "Failed to load spreadsheet"),
+        );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -512,7 +517,8 @@ export function SpreadsheetArtifactViewer({
   }, [preview]);
 
   useEffect(() => {
-    if (saveMessage !== t("art.copied", "Copied") && saveMessage !== t("art.saved", "Saved")) return;
+    if (saveMessage !== t("art.copied", "Copied") && saveMessage !== t("art.saved", "Saved"))
+      return;
     const timeout = window.setTimeout(() => {
       setSaveMessage((current) => (current === saveMessage ? "" : current));
     }, 2200);
@@ -1043,7 +1049,9 @@ export function SpreadsheetArtifactViewer({
         })),
       ]);
     } catch {
-      setAttachmentError(t("art.sheet.attachFailed", "Failed to add attachments. Please try again."));
+      setAttachmentError(
+        t("art.sheet.attachFailed", "Failed to add attachments. Please try again."),
+      );
     }
   }, [workspacePath]);
 
@@ -1320,11 +1328,15 @@ export function SpreadsheetArtifactViewer({
         }}
       >
         {loading ? (
-          <div className="spreadsheet-viewer-state">{t("art.sheet.loading", "Loading spreadsheet...")}</div>
+          <div className="spreadsheet-viewer-state">
+            {t("art.sheet.loading", "Loading spreadsheet...")}
+          </div>
         ) : error ? (
           <div className="spreadsheet-viewer-state spreadsheet-viewer-error">{error}</div>
         ) : !activeSheet ? (
-          <div className="spreadsheet-viewer-state">{t("art.sheet.noSheetData", "No sheet data available.")}</div>
+          <div className="spreadsheet-viewer-state">
+            {t("art.sheet.noSheetData", "No sheet data available.")}
+          </div>
         ) : (
           <table
             className="spreadsheet-viewer-grid"

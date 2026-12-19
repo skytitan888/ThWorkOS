@@ -6,7 +6,8 @@ export const zhFragZl12: Record<string, string> = {
   "zl12.actionblock.command": "命令活动",
   "zl12.actionblock.exploration": "探索活动",
   "zl12.actionblock.generate": "生成活动",
-  "zl12.actionblock.metaTitle": "时长：{duration}；{steps} 项活动，{tools} 次工具调用，{tokens} 输出 token",
+  "zl12.actionblock.metaTitle":
+    "时长：{duration}；{steps} 项活动，{tools} 次工具调用，{tokens} 输出 token",
   "zl12.actionblock.search": "搜索活动",
   "zl12.actionblock.thinking": "思考中",
   "zl12.actionblock.verify": "验证活动",

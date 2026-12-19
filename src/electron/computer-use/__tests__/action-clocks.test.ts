@@ -30,7 +30,13 @@ describe("action clocks (Freefall six-clock bench)", () => {
   it("records and reads entries back, newest last", () => {
     expect(readActionClocks()).toEqual([]);
     recordActionClock({ at: 1000, tool: "screenshot", observationMs: 40.5 });
-    recordActionClock({ at: 2000, tool: "click", observationMs: 30, dispatchMs: 12, feedbackMs: 45 });
+    recordActionClock({
+      at: 2000,
+      tool: "click",
+      observationMs: 30,
+      dispatchMs: 12,
+      feedbackMs: 45,
+    });
     const entries = readActionClocks();
     expect(entries).toHaveLength(2);
     expect(entries[0]!.tool).toBe("screenshot");
@@ -57,7 +63,10 @@ describe("action clocks (Freefall six-clock bench)", () => {
     }
     fs.writeFileSync(file, `${seed.join("\n")}\n`, "utf8");
     recordActionClock({ at: 999999, tool: "click", feedbackMs: 10 });
-    const lines = fs.readFileSync(file, "utf8").split("\n").filter((line) => line.length > 0);
+    const lines = fs
+      .readFileSync(file, "utf8")
+      .split("\n")
+      .filter((line) => line.length > 0);
     expect(lines).toHaveLength(MAX_CLOCK_ENTRIES);
     expect(JSON.parse(lines[lines.length - 1]!).at).toBe(999999);
     expect(JSON.parse(lines[0]!).at).toBe(1);

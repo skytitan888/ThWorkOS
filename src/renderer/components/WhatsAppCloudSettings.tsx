@@ -89,10 +89,11 @@ export function WhatsAppCloudSettings({
       defaultName="WhatsApp Business"
       description={
         <>
-          {tr("zl8.whatsappcloud.descA",
-            "Connects a WhatsApp Business number through Meta's Cloud API. This is separate from the personal WhatsApp channel. Meta must reach the webhook over public HTTPS, so expose the port below with a tunnel or reverse proxy, then subscribe the app to the ")}
-          <code>messages</code>{" "}
-          {tr("zl8.whatsappcloud.descB", "webhook field.")}
+          {tr(
+            "zl8.whatsappcloud.descA",
+            "Connects a WhatsApp Business number through Meta's Cloud API. This is separate from the personal WhatsApp channel. Meta must reach the webhook over public HTTPS, so expose the port below with a tunnel or reverse proxy, then subscribe the app to the ",
+          )}
+          <code>messages</code> {tr("zl8.whatsappcloud.descB", "webhook field.")}
         </>
       }
       fields={FIELDS}
@@ -102,8 +103,10 @@ export function WhatsAppCloudSettings({
             port: String(config.webhookPort ?? 3982),
           })}
           <code>{String(config.webhookPath ?? "/whatsapp-cloud/webhook")}</code>.{" "}
-          {tr("zl8.whatsappcloud.endpointB",
-            "Set the Meta callback URL to your public HTTPS address plus this path.")}
+          {tr(
+            "zl8.whatsappcloud.endpointB",
+            "Set the Meta callback URL to your public HTTPS address plus this path.",
+          )}
         </>
       )}
       onStatusChange={onStatusChange}

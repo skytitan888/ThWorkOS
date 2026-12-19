@@ -96,7 +96,9 @@ export function PersonalityInstructionsTab({
       </p>
 
       <div className="form-group">
-        <label htmlFor="about-user">{t("personality.instructions.aboutUser", "About the user")}</label>
+        <label htmlFor="about-user">
+          {t("personality.instructions.aboutUser", "About the user")}
+        </label>
         <p className="style-hint">
           {t("personality.instructions.aboutUserHint", "What should the assistant know about you?")}
         </p>
@@ -181,7 +183,10 @@ export function PersonalityInstructionsTab({
           <input
             type="text"
             className="settings-input"
-            placeholder={t("personality.instructions.rulePlaceholder", "e.g. Explain your reasoning step by step")}
+            placeholder={t(
+              "personality.instructions.rulePlaceholder",
+              "e.g. Explain your reasoning step by step",
+            )}
             value={newRuleText}
             onChange={(e) => setNewRuleText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addRule()}
@@ -213,7 +218,10 @@ export function PersonalityInstructionsTab({
           <input
             type="text"
             className="settings-input"
-            placeholder={t("personality.instructions.expertisePlaceholder", "e.g. TypeScript, React")}
+            placeholder={t(
+              "personality.instructions.expertisePlaceholder",
+              "e.g. TypeScript, React",
+            )}
             value={newExpertiseDomain}
             onChange={(e) => setNewExpertiseDomain(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addExpertise()}

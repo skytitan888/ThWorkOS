@@ -135,7 +135,9 @@ export function PullRequestDetails({
             )}
           </dd>
           <dt>{t("zl8.prchips.review", "Review")}</dt>
-          <dd>{status.review ? reviewText(status.review) : t("zl8.prchips.noReview", "No review yet")}</dd>
+          <dd>
+            {status.review ? reviewText(status.review) : t("zl8.prchips.noReview", "No review yet")}
+          </dd>
           <dt>{t("zl8.prchips.comments", "Comments")}</dt>
           <dd>{status.comments}</dd>
         </dl>
@@ -184,7 +186,8 @@ export function PullRequestDetails({
           className="prfu-link"
           onClick={() => void window.electronAPI?.openExternal?.(pr.url)}
         >
-          <ExternalLink size={12} aria-hidden="true" /> {t("zl8.prchips.openGithub", "Open on GitHub")}
+          <ExternalLink size={12} aria-hidden="true" />{" "}
+          {t("zl8.prchips.openGithub", "Open on GitHub")}
         </button>
         <button type="button" className="prfu-link" disabled={loading} onClick={onRefresh}>
           <RefreshCw size={12} aria-hidden="true" className={loading ? "prfu-spin" : undefined} />{" "}
@@ -192,7 +195,9 @@ export function PullRequestDetails({
         </button>
         {status && (
           <span className="prfu-updated">
-            {t("zl8.prchips.updated", "Updated {time}", { time: ago(status.fetchedAt, Date.now()) })}
+            {t("zl8.prchips.updated", "Updated {time}", {
+              time: ago(status.fetchedAt, Date.now()),
+            })}
           </span>
         )}
       </div>
@@ -281,7 +286,10 @@ export function PullRequestChips({
   const { entries, refresh } = usePullRequestStatus(taskId, pullRequests);
   if (pullRequests.length === 0) return null;
   return (
-    <div className="prfu-chips" aria-label={t("zl8.prchips.listAria", "Pull requests this session opened")}>
+    <div
+      className="prfu-chips"
+      aria-label={t("zl8.prchips.listAria", "Pull requests this session opened")}
+    >
       {pullRequests.map((pr) => (
         <PullRequestChip
           key={pr.url}

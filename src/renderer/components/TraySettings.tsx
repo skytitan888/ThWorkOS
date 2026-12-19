@@ -79,7 +79,9 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
     }
   };
 
-  const trayHeading = isMacOS ? t("tray.headingMenu", "Menu Bar") : t("tray.headingTray", "System Tray");
+  const trayHeading = isMacOS
+    ? t("tray.headingMenu", "Menu Bar")
+    : t("tray.headingTray", "System Tray");
   const trayLabel = isMacOS ? t("tray.labelMenu", "menu bar") : t("tray.labelTray", "system tray");
   const trayIconOn = settings?.enabled ?? false;
   const alertsOn = settings?.showNotifications ?? true;
@@ -98,7 +100,11 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
   }
 
   if (loading) {
-    return <div className="settings-loading">{t("tray.loadingSettings", "Loading {label} settings…", { label: trayLabel })}</div>;
+    return (
+      <div className="settings-loading">
+        {t("tray.loadingSettings", "Loading {label} settings…", { label: trayLabel })}
+      </div>
+    );
   }
 
   return (
@@ -122,7 +128,9 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
                 <span className="tray-settings-option-title">
-                  {isMacOS ? t("tray.showIconMenu", "Show menu bar icon") : t("tray.showIconTray", "Show system tray icon")}
+                  {isMacOS
+                    ? t("tray.showIconMenu", "Show menu bar icon")
+                    : t("tray.showIconTray", "Show system tray icon")}
                 </span>
                 <p className="tray-settings-option-desc">
                   {isMacOS
@@ -142,7 +150,11 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                   checked={trayIconOn}
                   onChange={(e) => void handleSave({ enabled: e.target.checked })}
                   disabled={saving}
-                    aria-label={isMacOS ? t("tray.showIconMenu", "Show menu bar icon") : t("tray.showIconTray", "Show system tray icon")}
+                  aria-label={
+                    isMacOS
+                      ? t("tray.showIconMenu", "Show menu bar icon")
+                      : t("tray.showIconTray", "Show system tray icon")
+                  }
                 />
                 <span className="toggle-slider" />
               </label>
@@ -153,7 +165,9 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
             <div className="settings-form-group tray-settings-option">
               <div className="tray-settings-option-inner">
                 <div className="tray-settings-option-text">
-                  <span className="tray-settings-option-title">{t("tray.showDockIcon", "Show Dock icon")}</span>
+                  <span className="tray-settings-option-title">
+                    {t("tray.showDockIcon", "Show Dock icon")}
+                  </span>
                   <p className="tray-settings-option-desc">
                     {trayIconOn
                       ? t(
@@ -183,9 +197,15 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.startMinimized", "Start with window closed")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.startMinimized", "Start with window closed")}
+                </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.startMinimizedDesc", "On launch, keep the main window hidden until you open it from the {label} menu or elsewhere.", { label: trayLabel })}
+                  {t(
+                    "tray.startMinimizedDesc",
+                    "On launch, keep the main window hidden until you open it from the {label} menu or elsewhere.",
+                    { label: trayLabel },
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -194,7 +214,7 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                   checked={settings?.startMinimized ?? false}
                   onChange={(e) => void handleSave({ startMinimized: e.target.checked })}
                   disabled={saving}
-                    aria-label={t("tray.startMinimizedAria", "Start with main window hidden")}
+                  aria-label={t("tray.startMinimizedAria", "Start with main window hidden")}
                 />
                 <span className="toggle-slider" />
               </label>
@@ -225,7 +245,10 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                   checked={isMacOS || trayIconOn ? (settings?.closeToTray ?? true) : false}
                   onChange={(e) => void handleSave({ closeToTray: e.target.checked })}
                   disabled={saving || (!isMacOS && !trayIconOn)}
-                  aria-label={t("tray.closeHidesAria", "Close window hides app instead of quitting")}
+                  aria-label={t(
+                    "tray.closeHidesAria",
+                    "Close window hides app instead of quitting",
+                  )}
                 />
                 <span className="toggle-slider" />
               </label>
@@ -252,7 +275,10 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                     checked={settings?.windowCaptureShortcut ?? true}
                     onChange={(e) => void handleSave({ windowCaptureShortcut: e.target.checked })}
                     disabled={saving}
-                  aria-label={t("tray.captureAria", "Capture the window in front with Shift Command 2")}
+                    aria-label={t(
+                      "tray.captureAria",
+                      "Capture the window in front with Shift Command 2",
+                    )}
                   />
                   <span className="toggle-slider" />
                 </label>
@@ -280,7 +306,10 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                     checked={settings?.dictationShortcut ?? false}
                     onChange={(e) => void handleSave({ dictationShortcut: e.target.checked })}
                     disabled={saving}
-                  aria-label={t("tray.dictationAria", "Dictate into any app with Control Shift Space")}
+                    aria-label={t(
+                      "tray.dictationAria",
+                      "Dictate into any app with Control Shift Space",
+                    )}
                   />
                   <span className="toggle-slider" />
                 </label>
@@ -309,7 +338,10 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                     checked={settings?.voiceTaskShortcut ?? false}
                     onChange={(e) => void handleSave({ voiceTaskShortcut: e.target.checked })}
                     disabled={saving}
-                  aria-label={t("tray.voiceTaskAria", "Start or steer a session by voice with Control Shift Return")}
+                    aria-label={t(
+                      "tray.voiceTaskAria",
+                      "Start or steer a session by voice with Control Shift Return",
+                    )}
                   />
                   <span className="toggle-slider" />
                 </label>
@@ -325,7 +357,10 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                   {t("tray.confirmQuit", "Ask before quitting while tasks run")}
                 </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.confirmQuitDesc", "Quitting stops any task that is still running. With this on, CoWork asks first.")}
+                  {t(
+                    "tray.confirmQuitDesc",
+                    "Quitting stops any task that is still running. With this on, CoWork asks first.",
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -348,7 +383,10 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
                   {t("tray.keepAwake", "Keep the computer awake while tasks run")}
                 </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.keepAwakeDesc", "Stops the computer from going to sleep on its own while a task is running. The display can still sleep, and closing the lid still puts it to sleep.")}
+                  {t(
+                    "tray.keepAwakeDesc",
+                    "Stops the computer from going to sleep on its own while a task is running. The display can still sleep, and closing the lid still puts it to sleep.",
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -367,9 +405,14 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.bannerNotifications", "Banner notifications")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.bannerNotifications", "Banner notifications")}
+                </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.bannerDesc", "Show short alerts for task updates, completions, and items that need your attention.")}
+                  {t(
+                    "tray.bannerDesc",
+                    "Show short alerts for task updates, completions, and items that need your attention.",
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -388,9 +431,14 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.whenTaskFinishes", "When a task finishes")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.whenTaskFinishes", "When a task finishes")}
+                </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.whenTaskFinishesDesc", "Alert you when a task you started finishes or fails. Scheduled tasks and bots follow their own notification settings.")}
+                  {t(
+                    "tray.whenTaskFinishesDesc",
+                    "Alert you when a task you started finishes or fails. Scheduled tasks and bots follow their own notification settings.",
+                  )}
                 </p>
               </div>
               <select
@@ -416,9 +464,14 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.approvalAlerts", "Approval alerts")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.approvalAlerts", "Approval alerts")}
+                </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.approvalAlertsDesc", "Alert you when a task is waiting for your approval. The request stays in your inbox either way.")}
+                  {t(
+                    "tray.approvalAlertsDesc",
+                    "Alert you when a task is waiting for your approval. The request stays in your inbox either way.",
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -437,9 +490,14 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.questionAlerts", "Question alerts")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.questionAlerts", "Question alerts")}
+                </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.questionAlertsDesc", "Alert you when a task asks a question or pauses for your input. The question stays in your inbox either way.")}
+                  {t(
+                    "tray.questionAlertsDesc",
+                    "Alert you when a task asks a question or pauses for your input. The question stays in your inbox either way.",
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -458,14 +516,19 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.alertSound", "Alert sound")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.alertSound", "Alert sound")}
+                </span>
                 <p className="tray-settings-option-desc">
                   {isMacOS
                     ? t(
                         "tray.alertSoundDescMac",
                         "The sound an alert plays. System default follows your macOS notification settings.",
                       )
-                    : t("tray.alertSoundDescWin", "Whether an alert plays the system notification sound.")}
+                    : t(
+                        "tray.alertSoundDescWin",
+                        "Whether an alert plays the system notification sound.",
+                      )}
                 </p>
               </div>
               <select
@@ -492,9 +555,14 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
           <div className="settings-form-group tray-settings-option">
             <div className="tray-settings-option-inner">
               <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">{t("tray.approvalSaved", "Approval saved notifications")}</span>
+                <span className="tray-settings-option-title">
+                  {t("tray.approvalSaved", "Approval saved notifications")}
+                </span>
                 <p className="tray-settings-option-desc">
-                  {t("tray.approvalSavedDesc", "Show a banner when an approval decision is saved for reuse, such as after using allow once or approve all. Off by default.")}
+                  {t(
+                    "tray.approvalSavedDesc",
+                    "Show a banner when an approval decision is saved for reuse, such as after using allow once or approve all. Off by default.",
+                  )}
                 </p>
               </div>
               <label className="settings-toggle tray-settings-toggle">
@@ -515,16 +583,25 @@ export function TraySettings({ onStatusChange }: TraySettingsProps) {
       </div>
 
       <div className="settings-section tray-settings-features">
-        <h4>{t("tray.featuresTitle", "What you get from the {label} icon", { label: trayHeading })}</h4>
+        <h4>
+          {t("tray.featuresTitle", "What you get from the {label} icon", { label: trayHeading })}
+        </h4>
         <div className="settings-callout info">
           <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
             <li>
               <strong>{t("tray.featureOpenMenu", "Open the menu:")}</strong>{" "}
-              {t("tray.featureOpenMenuDesc", "click the CoWork icon in the {label} to open the menu (channels, workspaces, quick task, window show/hide, settings, quit).", { label: trayLabel })}
+              {t(
+                "tray.featureOpenMenuDesc",
+                "click the CoWork icon in the {label} to open the menu (channels, workspaces, quick task, window show/hide, settings, quit).",
+                { label: trayLabel },
+              )}
             </li>
             <li>
               <strong>{t("tray.featureShowHide", "Show or hide the window:")}</strong>{" "}
-              {t("tray.featureShowHideDesc", "choose “Show Window” or “Hide Window” from that menu.")}
+              {t(
+                "tray.featureShowHideDesc",
+                "choose “Show Window” or “Hide Window” from that menu.",
+              )}
             </li>
           </ul>
         </div>

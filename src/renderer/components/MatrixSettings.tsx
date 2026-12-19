@@ -261,7 +261,11 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.matrix.loading", "Loading Matrix settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.matrix.loading", "Loading Matrix settings...")}
+      </div>
+    );
   }
 
   // No channel configured yet
@@ -271,7 +275,10 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
         <div className="settings-section">
           <h3>{t("settingsx.matrix.connectTitle", "Connect Matrix")}</h3>
           <p className="settings-description">
-            {t("settingsx.matrix.connectDesc", "Connect to a Matrix homeserver to receive and send messages. Matrix is a decentralized, open-source communication protocol.")}
+            {t(
+              "settingsx.matrix.connectDesc",
+              "Connect to a Matrix homeserver to receive and send messages. Matrix is a decentralized, open-source communication protocol.",
+            )}
           </p>
 
           <div className="settings-field">
@@ -294,7 +301,9 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
               value={homeserver}
               onChange={(e) => setHomeserver(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.matrix.hint.homeserver", "Your Matrix homeserver URL (include https://)")}</p>
+            <p className="settings-hint">
+              {t("intg.matrix.hint.homeserver", "Your Matrix homeserver URL (include https://)")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -306,7 +315,9 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
               value={userId}
               onChange={(e) => setUserId(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.matrix.hint.userId", "Your Matrix user ID (e.g., @user:matrix.org)")}</p>
+            <p className="settings-hint">
+              {t("intg.matrix.hint.userId", "Your Matrix user ID (e.g., @user:matrix.org)")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -355,16 +366,28 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">{t("intg.matrix.opt.pairingRec", "Pairing Code (Recommended)")}</option>
-              <option value="allowlist">{t("intg.matrix.opt.allowlistOnly", "Allowlist Only")}</option>
-              <option value="open">{t("intg.matrix.opt.openAnyone", "Open (Anyone can use)")}</option>
+              <option value="pairing">
+                {t("intg.matrix.opt.pairingRec", "Pairing Code (Recommended)")}
+              </option>
+              <option value="allowlist">
+                {t("intg.matrix.opt.allowlistOnly", "Allowlist Only")}
+              </option>
+              <option value="open">
+                {t("intg.matrix.opt.openAnyone", "Open (Anyone can use)")}
+              </option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                t("intg.matrix.hint.pairing", "Users must enter a code generated in this app to use the bot")}
+                t(
+                  "intg.matrix.hint.pairing",
+                  "Users must enter a code generated in this app to use the bot",
+                )}
               {securityMode === "allowlist" && "Only pre-approved Matrix user IDs can use the bot"}
               {securityMode === "open" &&
-                t("intg.matrix.hint.open", "Anyone who messages the bot can use it (not recommended)")}
+                t(
+                  "intg.matrix.hint.open",
+                  "Anyone who messages the bot can use it (not recommended)",
+                )}
             </p>
           </div>
 
@@ -383,7 +406,9 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving || !homeserver.trim() || !userId.trim() || !accessToken.trim()}
           >
-            {saving ? t("settingsx.matrix.adding", "Adding...") : t("settingsx.matrix.add", "Add Matrix")}
+            {saving
+              ? t("settingsx.matrix.adding", "Adding...")
+              : t("settingsx.matrix.add", "Add Matrix")}
           </button>
         </div>
 
@@ -424,14 +449,18 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? t("settingsx.matrix.disable", "Disable") : t("settingsx.matrix.enable", "Enable")}
+              {channel.enabled
+                ? t("settingsx.matrix.disable", "Disable")
+                : t("settingsx.matrix.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? t("settingsx.matrix.testing", "Testing...") : t("settingsx.matrix.test", "Test")}
+              {testing
+                ? t("settingsx.matrix.testing", "Testing...")
+                : t("settingsx.matrix.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
               {t("settingsx.matrix.remove", "Remove")}
@@ -463,7 +492,10 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
         <div className="settings-section">
           <h4>{t("intg.matrix.genPairingCode", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
-            {t("settingsx.matrix.genCodeDesc", "Generate a one-time code for a user to enter in Matrix to gain access.")}
+            {t(
+              "settingsx.matrix.genCodeDesc",
+              "Generate a one-time code for a user to enter in Matrix to gain access.",
+            )}
           </p>
           {pairingCode && pairingExpiresAt > 0 ? (
             <PairingCodeDisplay
@@ -478,7 +510,9 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? t("settingsx.matrix.generating", "Generating...") : t("settingsx.matrix.genCode", "Generate DM Code")}
+              {generatingCode
+                ? t("settingsx.matrix.generating", "Generating...")
+                : t("settingsx.matrix.genCode", "Generate DM Code")}
             </button>
           )}
         </div>
@@ -488,7 +522,10 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
       <div className="settings-section">
         <h4>{t("intg.matrix.ctxPolicies", "Context Policies")}</h4>
         <p className="settings-description">
-          {t("settingsx.matrix.policyDesc", "Configure different security settings for direct messages vs group chats.")}
+          {t(
+            "settingsx.matrix.policyDesc",
+            "Configure different security settings for direct messages vs group chats.",
+          )}
         </p>
         <ContextPolicySettings
           channelId={channel.id}
@@ -508,7 +545,9 @@ export function MatrixSettings({ onStatusChange }: MatrixSettingsProps) {
       <div className="settings-section">
         <h4>{t("intg.matrix.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">{t("settingsx.matrix.noUsers", "No users have connected yet.")}</p>
+          <p className="settings-description">
+            {t("settingsx.matrix.noUsers", "No users have connected yet.")}
+          </p>
         ) : (
           <div className="users-list">
             {users.map((user) => (

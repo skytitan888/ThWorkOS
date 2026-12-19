@@ -228,7 +228,10 @@ export function GoogleWorkspaceSettings() {
       setTestResult(result);
       await refreshStatus();
     } catch (error: Any) {
-      setTestResult({ success: false, error: error.message || t("zl9.gws.testFailed", "Failed to test connection") });
+      setTestResult({
+        success: false,
+        error: error.message || t("zl9.gws.testFailed", "Failed to test connection"),
+      });
     } finally {
       setTesting(false);
     }
@@ -239,7 +242,11 @@ export function GoogleWorkspaceSettings() {
   const ensureOAuthClient = (action: string) => {
     if (hasOAuthClient()) return true;
     setOauthError(
-      t("zl9.gws.needsOauthClient", "{action} needs the official ThWork Google OAuth client or a custom Google OAuth client ID in Advanced setup.", { action }),
+      t(
+        "zl9.gws.needsOauthClient",
+        "{action} needs the official ThWork Google OAuth client or a custom Google OAuth client ID in Advanced setup.",
+        { action },
+      ),
     );
     return false;
   };
@@ -289,7 +296,10 @@ export function GoogleWorkspaceSettings() {
       setSettings(payload);
       await refreshStatus();
     } catch (error: Any) {
-      setOauthError(error.message || t("zl9.gws.oauthFailed", "{mode} OAuth failed", { mode: modeLabel(currentMode) }));
+      setOauthError(
+        error.message ||
+          t("zl9.gws.oauthFailed", "{mode} OAuth failed", { mode: modeLabel(currentMode) }),
+      );
     } finally {
       setOauthBusy(false);
     }
@@ -344,7 +354,9 @@ export function GoogleWorkspaceSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.gws.loading", "Loading Google settings...")}</div>;
+    return (
+      <div className="settings-loading">{t("intg.gws.loading", "Loading Google settings...")}</div>
+    );
   }
 
   const connectedLabel = status?.connected
@@ -383,22 +395,33 @@ export function GoogleWorkspaceSettings() {
                     ? t("zl9.gws.notConnectedTitle", "Gmail is not connected")
                     : status.connected
                       ? connectedLabel || t("zl9.gws.connected", "Connected")
-                      : t("zl9.gws.credentialsSaved", "OAuth credentials are saved but not connected")}
+                      : t(
+                          "zl9.gws.credentialsSaved",
+                          "OAuth credentials are saved but not connected",
+                        )
+                }
               >
                 {statusLabel}
               </span>
             )}
             {statusLoading && !status && (
-              <span className="google-workspace-status-badge configured">{t("zl9.gws.checkingBadge", "Checking...")}</span>
+              <span className="google-workspace-status-badge configured">
+                {t("zl9.gws.checkingBadge", "Checking...")}
+              </span>
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? t("intg.gws.checking", "Checking...") : t("intg.gws.refreshStatus", "Refresh Status")}
+            {statusLoading
+              ? t("intg.gws.checking", "Checking...")
+              : t("intg.gws.refreshStatus", "Refresh Status")}
           </button>
         </div>
 
         <p className="settings-description">
-          {t("zl9.gws.aboutDesc", "Start with Gmail-only access for inbox search, thread reading, drafts, sending, labels, and Inbox Agent workflows. This same connection can be upgraded to full Google Workspace access for Drive, Calendar, Docs, Sheets, Slides, Tasks, and Chat.")}
+          {t(
+            "zl9.gws.aboutDesc",
+            "Start with Gmail-only access for inbox search, thread reading, drafts, sending, labels, and Inbox Agent workflows. This same connection can be upgraded to full Google Workspace access for Drive, Calendar, Docs, Sheets, Slides, Tasks, and Chat.",
+          )}
         </p>
 
         {hasConnectedAccount && (
@@ -421,7 +444,9 @@ export function GoogleWorkspaceSettings() {
                     <div>
                       <strong>{account.email}</strong>
                       <p className="settings-hint">
-                        {isActive ? t("zl9.gws.activeAccount", "Active account") : t("zl9.gws.connectedAccount", "Connected account")}
+                        {isActive
+                          ? t("zl9.gws.activeAccount", "Active account")
+                          : t("zl9.gws.connectedAccount", "Connected account")}
                       </p>
                     </div>
                     <div className="settings-actions">
@@ -477,19 +502,38 @@ export function GoogleWorkspaceSettings() {
           </div>
           <p className="settings-hint">
             {!settings?.clientId
-              ? t("zl9.gws.gmailOnlyUnavailable", "Gmail Only is temporarily unavailable while OAuth verification is in progress. Use Full Workspace with a custom OAuth client, or set up your own client ID below.")
-              : t("zl9.gws.scopeNotes", "Gmail Only requests Gmail scopes. Full Workspace also requests Drive, Calendar, Docs, Sheets, Slides, Tasks, and Chat scopes.")}
+              ? t(
+                  "zl9.gws.gmailOnlyUnavailable",
+                  "Gmail Only is temporarily unavailable while OAuth verification is in progress. Use Full Workspace with a custom OAuth client, or set up your own client ID below.",
+                )
+              : t(
+                  "zl9.gws.scopeNotes",
+                  "Gmail Only requests Gmail scopes. Full Workspace also requests Drive, Calendar, Docs, Sheets, Slides, Tasks, and Chat scopes.",
+                )}
           </p>
         </div>
 
-        {status?.error && <p className="settings-hint">{t("zl9.gws.statusCheck", "Status check: {detail}", { detail: status.error })}</p>}
+        {status?.error && (
+          <p className="settings-hint">
+            {t("zl9.gws.statusCheck", "Status check: {detail}", { detail: status.error })}
+          </p>
+        )}
         {status?.missingScopes?.length ? (
-          <p className="settings-hint">{t("zl9.gws.missingScopesLabel", "Missing scopes:")} {status.missingScopes.join(", ")}</p>
+          <p className="settings-hint">
+            {t("zl9.gws.missingScopesLabel", "Missing scopes:")} {status.missingScopes.join(", ")}
+          </p>
         ) : null}
-        {oauthError && <p className="settings-hint">{t("zl9.gws.oauthErrorLabel", "OAuth error:")} {oauthError}</p>}
+        {oauthError && (
+          <p className="settings-hint">
+            {t("zl9.gws.oauthErrorLabel", "OAuth error:")} {oauthError}
+          </p>
+        )}
         {linkCopied && (
           <p className="settings-hint">
-            {t("zl9.gws.linkCopied", "Link copied. Paste it into your browser to authorize; this panel updates after sign-in.")}
+            {t(
+              "zl9.gws.linkCopied",
+              "Link copied. Paste it into your browser to authorize; this panel updates after sign-in.",
+            )}
           </p>
         )}
 
@@ -500,7 +544,11 @@ export function GoogleWorkspaceSettings() {
             disabled={linkBusy || oauthBusy}
             title={t("zl9.gws.generateLinkTitle", "Generate an OAuth URL and copy it to clipboard")}
           >
-            {linkBusy ? t("zl9.gws.generating", "Generating...") : linkCopied ? t("zl9.gws.linkCopiedState", "Link Copied") : t("zl9.gws.copyAuthLink", "Copy Auth Link")}
+            {linkBusy
+              ? t("zl9.gws.generating", "Generating...")
+              : linkCopied
+                ? t("zl9.gws.linkCopiedState", "Link Copied")
+                : t("zl9.gws.copyAuthLink", "Copy Auth Link")}
           </button>
           <button
             className="btn-primary btn-sm"
@@ -523,8 +571,14 @@ export function GoogleWorkspaceSettings() {
 
         <p className="settings-description">
           {hasOfficialOAuthClient
-            ? t("zl9.gws.officialClientNote", "This build uses ThWork's official Google OAuth client automatically. Use this section only for self-hosted builds or a custom Google Cloud project.")
-            : t("zl9.gws.noOfficialClientNote", "This build does not include ThWork's official Google OAuth client. Add a custom Google OAuth client ID for development or self-hosted use.")}
+            ? t(
+                "zl9.gws.officialClientNote",
+                "This build uses ThWork's official Google OAuth client automatically. Use this section only for self-hosted builds or a custom Google Cloud project.",
+              )
+            : t(
+                "zl9.gws.noOfficialClientNote",
+                "This build does not include ThWork's official Google OAuth client. Add a custom Google OAuth client ID for development or self-hosted use.",
+              )}
         </p>
 
         <div className="settings-actions">
@@ -541,18 +595,34 @@ export function GoogleWorkspaceSettings() {
         <ol className="settings-setup-steps">
           <li>{t("zl9.gws.step1", "Create or select a Google Cloud project.")}</li>
           <li>
-            {t("zl9.gws.step2a", "Enable APIs:")} <strong>{t("zl9.gws.gmailApi", "Gmail API")}</strong> {t("zl9.gws.step2b", "for Gmail Only. For Full Workspace, also enable Drive, Calendar, Docs, Sheets, Slides, Tasks, and Chat APIs.")}
+            {t("zl9.gws.step2a", "Enable APIs:")}{" "}
+            <strong>{t("zl9.gws.gmailApi", "Gmail API")}</strong>{" "}
+            {t(
+              "zl9.gws.step2b",
+              "for Gmail Only. For Full Workspace, also enable Drive, Calendar, Docs, Sheets, Slides, Tasks, and Chat APIs.",
+            )}
           </li>
           <li>
-            {t("zl9.gws.step3", "Configure the OAuth consent screen. If the app is in testing mode, add every Gmail account you want to connect as a test user.")}
+            {t(
+              "zl9.gws.step3",
+              "Configure the OAuth consent screen. If the app is in testing mode, add every Gmail account you want to connect as a test user.",
+            )}
           </li>
           <li>
-            {t("zl9.gws.step4a", "Create an OAuth client ID. For desktop builds, use")} <strong>{t("zl9.gws.desktopApp", "Desktop app")}</strong> {t("zl9.gws.step4b", "If you use a web client for local development, add this redirect URI:")}
+            {t("zl9.gws.step4a", "Create an OAuth client ID. For desktop builds, use")}{" "}
+            <strong>{t("zl9.gws.desktopApp", "Desktop app")}</strong>{" "}
+            {t(
+              "zl9.gws.step4b",
+              "If you use a web client for local development, add this redirect URI:",
+            )}
             <br />
             <code>http://127.0.0.1:18766/oauth/callback</code>
           </li>
           <li>
-            {t("zl9.gws.step5", "Paste the Client ID below. Client Secret is optional and should be left blank for desktop clients.")}
+            {t(
+              "zl9.gws.step5",
+              "Paste the Client ID below. Client Secret is optional and should be left blank for desktop clients.",
+            )}
           </li>
         </ol>
 
@@ -600,7 +670,10 @@ export function GoogleWorkspaceSettings() {
             onChange={(e) => updateSettings({ loginHint: e.target.value || undefined })}
           />
           <p className="settings-hint">
-            {t("zl9.gws.loginHintNote", "Optional. Pre-selects this account on Google's sign-in page.")}
+            {t(
+              "zl9.gws.loginHintNote",
+              "Optional. Pre-selects this account on Google's sign-in page.",
+            )}
           </p>
         </div>
 
@@ -612,7 +685,9 @@ export function GoogleWorkspaceSettings() {
             value={effectiveScopes.join(" ")}
             onChange={(e) => updateSettings({ scopes: textToScopes(e.target.value) })}
           />
-          <p className="settings-hint">{t("zl9.gws.scopesHint", "Space-separated scopes used during OAuth.")}</p>
+          <p className="settings-hint">
+            {t("zl9.gws.scopesHint", "Space-separated scopes used during OAuth.")}
+          </p>
         </div>
 
         <div className="settings-field">
@@ -668,19 +743,31 @@ export function GoogleWorkspaceSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? t("intg.gws.testing", "Testing...") : t("intg.gws.testConn", "Test Connection")}
+            {testing
+              ? t("intg.gws.testing", "Testing...")
+              : t("intg.gws.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? t("intg.gws.saving", "Saving...") : t("intg.gws.saveSettings", "Save Settings")}
+            {saving
+              ? t("intg.gws.saving", "Saving...")
+              : t("intg.gws.saveSettings", "Save Settings")}
           </button>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
             {testResult.success ? (
-              <span>{testResult.name ? t("zl9.gws.connectedAs", "Connected as {name}", { name: testResult.name }) : t("zl9.gws.connected", "Connected")}</span>
+              <span>
+                {testResult.name
+                  ? t("zl9.gws.connectedAs", "Connected as {name}", { name: testResult.name })
+                  : t("zl9.gws.connected", "Connected")}
+              </span>
             ) : (
-              <span>{t("zl9.gws.connFailed", "Connection failed: {error}", { error: testResult.error ?? "" })}</span>
+              <span>
+                {t("zl9.gws.connFailed", "Connection failed: {error}", {
+                  error: testResult.error ?? "",
+                })}
+              </span>
             )}
           </div>
         )}

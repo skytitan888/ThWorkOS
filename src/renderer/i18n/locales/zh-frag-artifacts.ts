@@ -212,7 +212,8 @@ export const zhFragArtifacts: Record<string, string> = {
   "bots.hub.back": "返回代理列表",
   "bots.hub.add": "添加{label}",
   "bots.hub.addSlack": "添加 Slack 部署",
-  "bots.hub.slackEmpty": "尚未配置 Slack 部署。添加工作区/频道后，即可在工作发生的地方发布回复和进展。",
+  "bots.hub.slackEmpty":
+    "尚未配置 Slack 部署。添加工作区/频道后，即可在工作发生的地方发布回复和进展。",
   "bots.hub.addProfile": "添加配置",
   "bots.hub.startBlank": "从零开始",
   "bots.hub.skipToBuilder": "跳转到构建器",

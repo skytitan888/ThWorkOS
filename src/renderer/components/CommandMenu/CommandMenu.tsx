@@ -348,7 +348,11 @@ export function CommandMenu({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <ModalDialog className="command-menu" aria-label={t("cmd.ariaCommandMenu", "Command menu")} onClose={onClose}>
+      <ModalDialog
+        className="command-menu"
+        aria-label={t("cmd.ariaCommandMenu", "Command menu")}
+        onClose={onClose}
+      >
         <div className="command-menu-input-row">
           <span className="command-menu-input-icon" aria-hidden="true">
             <Search size={16} strokeWidth={1.75} />
@@ -449,7 +453,11 @@ export function CommandMenu({
           )}
         </div>
 
-        <div className="command-menu-scopes" role="tablist" aria-label={t("cmd.ariaSearchScope", "Search scope")}>
+        <div
+          className="command-menu-scopes"
+          role="tablist"
+          aria-label={t("cmd.ariaSearchScope", "Search scope")}
+        >
           {scopes.map((entry) => (
             <button
               key={entry.id}

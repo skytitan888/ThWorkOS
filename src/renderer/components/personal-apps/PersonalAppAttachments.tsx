@@ -18,11 +18,14 @@ export type AttachmentAPI = Pick<
 
 function encodeFile(file: File): Promise<string> {
   if (file.size > PERSONAL_APP_ATTACHMENT_MAX_BYTES)
-    return Promise.reject(new Error(tr("zl7.appattach.fileTooLarge", "Choose a file of 2 MiB or less.")));
+    return Promise.reject(
+      new Error(tr("zl7.appattach.fileTooLarge", "Choose a file of 2 MiB or less.")),
+    );
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(",", 2)[1] ?? "");
-    reader.onerror = reader.onabort = () => reject(new Error(tr("zl7.appattach.readFailed", "Could not read the selected file.")));
+    reader.onerror = reader.onabort = () =>
+      reject(new Error(tr("zl7.appattach.readFailed", "Could not read the selected file.")));
     reader.readAsDataURL(file);
   });
 }
@@ -72,7 +75,10 @@ export function PersonalAppAttachments({
   }, [api, workspaceId, appId, rowId, version]);
   const scope = { workspaceId, appId, rowId };
   return (
-    <section className="pa-box pa-stack" aria-label={t("zl7.appattach.sectionAria", "Record attachments")}>
+    <section
+      className="pa-box pa-stack"
+      aria-label={t("zl7.appattach.sectionAria", "Record attachments")}
+    >
       <div className="pa-heading">
         <h3>{t("zl7.appattach.heading", "Attachments")}</h3>
         <label className="pa-attachment-picker">
@@ -102,7 +108,10 @@ export function PersonalAppAttachments({
         </label>
       </div>
       <p>
-        {t("zl7.appattach.countLine", "{count} of {max} files \u00b7 up to 2 MiB each", { count: items.length, max: PERSONAL_APP_ATTACHMENT_MAX_PER_RECORD })}
+        {t("zl7.appattach.countLine", "{count} of {max} files \u00b7 up to 2 MiB each", {
+          count: items.length,
+          max: PERSONAL_APP_ATTACHMENT_MAX_PER_RECORD,
+        })}
       </p>
       {notice && <p role="status">{notice}</p>}
       <AppError>{loadError || error}</AppError>
@@ -121,7 +130,9 @@ export function PersonalAppAttachments({
               <div className="pa-actions">
                 <button
                   disabled={busy}
-                  aria-label={t("zl7.appattach.downloadAria", "Download {name}", { name: item.name })}
+                  aria-label={t("zl7.appattach.downloadAria", "Download {name}", {
+                    name: item.name,
+                  })}
                   onClick={() =>
                     void run(async () => {
                       downloadAttachment(
@@ -147,7 +158,11 @@ export function PersonalAppAttachments({
       {removing && (
         <ConfirmDialog
           title={t("zl7.appattach.confirmTitle", "Remove this attachment?")}
-          message={t("zl7.appattach.confirmMsg", "Remove the saved copy of {name} from this record?", { name: removing.name })}
+          message={t(
+            "zl7.appattach.confirmMsg",
+            "Remove the saved copy of {name} from this record?",
+            { name: removing.name },
+          )}
           confirmLabel={t("zl7.appattach.confirmLabel", "Remove attachment")}
           danger
           onCancel={() => setRemoving(undefined)}

@@ -91,7 +91,11 @@ export function ModelSourcePicker({
   };
 
   return (
-    <div className="model-dropdown-panel msp" role="dialog" aria-label={t("zl6.modelSourcePicker.chooseModel", "Choose a model")}>
+    <div
+      className="model-dropdown-panel msp"
+      role="dialog"
+      aria-label={t("zl6.modelSourcePicker.chooseModel", "Choose a model")}
+    >
       <div className="msp-header">
         <button
           type="button"
@@ -102,7 +106,9 @@ export function ModelSourcePicker({
         >
           <ChevronLeft size={16} aria-hidden="true" />
         </button>
-        <span className="msp-title">{t("zl6.modelSourcePicker.chooseModel", "Choose a model")}</span>
+        <span className="msp-title">
+          {t("zl6.modelSourcePicker.chooseModel", "Choose a model")}
+        </span>
         <button
           type="button"
           className="msp-icon-btn msp-manage"
@@ -115,7 +121,11 @@ export function ModelSourcePicker({
       </div>
 
       {providers.length > 1 && (
-        <div className="msp-sources" role="tablist" aria-label={t("zl6.modelSourcePicker.modelSources", "Model sources")}>
+        <div
+          className="msp-sources"
+          role="tablist"
+          aria-label={t("zl6.modelSourcePicker.modelSources", "Model sources")}
+        >
           {orderedProviders.map((provider) => {
             const active = provider.type === browsingProvider;
             return (
@@ -133,7 +143,10 @@ export function ModelSourcePicker({
                 </span>
                 <span>{provider.name}</span>
                 {provider.type === selectedProvider && (
-                  <span className="msp-source-dot" aria-label={t("zl6.modelSourcePicker.inUse", "in use")} />
+                  <span
+                    className="msp-source-dot"
+                    aria-label={t("zl6.modelSourcePicker.inUse", "in use")}
+                  />
                 )}
               </button>
             );
@@ -158,8 +171,12 @@ export function ModelSourcePicker({
               onClose();
             }
           }}
-          placeholder={t("zl6.modelSourcePicker.searchModels", "Search {name} models", { name: browsingLabel })}
-          aria-label={t("zl6.modelSourcePicker.searchModelsAria", "Search {name} models", { name: browsingLabel })}
+          placeholder={t("zl6.modelSourcePicker.searchModels", "Search {name} models", {
+            name: browsingLabel,
+          })}
+          aria-label={t("zl6.modelSourcePicker.searchModelsAria", "Search {name} models", {
+            name: browsingLabel,
+          })}
         />
         <span className="msp-search-count">{filteredModels.length}</span>
       </label>
@@ -186,7 +203,11 @@ export function ModelSourcePicker({
           </div>
         ) : filteredModels.length === 0 ? (
           <div className="msp-empty">
-            {query ? t("zl6.modelSourcePicker.noMatch", "No models match “{query}”", { query: search.trim() }) : t("zl6.modelSourcePicker.noModels", "No models available")}
+            {query
+              ? t("zl6.modelSourcePicker.noMatch", "No models match “{query}”", {
+                  query: search.trim(),
+                })
+              : t("zl6.modelSourcePicker.noModels", "No models available")}
           </div>
         ) : (
           filteredModels.map((model) => {

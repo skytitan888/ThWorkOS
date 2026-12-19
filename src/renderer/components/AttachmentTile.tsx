@@ -174,7 +174,9 @@ export function AttachmentTile({ attachment, onRemove, disabled }: AttachmentTil
           className="attachment-tile-image-button"
           onClick={() => canExpand && setLightboxOpen(true)}
           disabled={!canExpand}
-          aria-label={canExpand ? t("zl8.attachmenttile.previewAria", "Preview {name}", { name }) : name}
+          aria-label={
+            canExpand ? t("zl8.attachmenttile.previewAria", "Preview {name}", { name }) : name
+          }
         >
           <img src={previewSrc} alt={name} draggable={false} />
         </button>

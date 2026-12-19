@@ -8,7 +8,10 @@ import { tr, useI18n } from "../../i18n";
 
 export function recordTitle(row: PersonalAppRow, fields: PersonalAppField[]): string {
   const titleField = fields.find((field) => field.type === "text");
-  return (titleField && String(row.values[titleField.id] ?? "").trim()) || tr("zl6.paLayouts.untitled", "Untitled record");
+  return (
+    (titleField && String(row.values[titleField.id] ?? "").trim()) ||
+    tr("zl6.paLayouts.untitled", "Untitled record")
+  );
 }
 
 export function PersonalAppBoard({
@@ -134,9 +137,17 @@ export function PersonalAppCalendar({
     byDay.set(date, items);
   }
   return (
-    <section className="pa-stack" aria-label={t("zl6.paLayouts.calendarAria", "Record calendar")} aria-busy={loading}>
+    <section
+      className="pa-stack"
+      aria-label={t("zl6.paLayouts.calendarAria", "Record calendar")}
+      aria-busy={loading}
+    >
       <div className="pa-heading">
-        <h3>{undated ? t("zl6.paLayouts.undatedRecords", "Undated records") : monthLabel.format(first)}</h3>
+        <h3>
+          {undated
+            ? t("zl6.paLayouts.undatedRecords", "Undated records")
+            : monthLabel.format(first)}
+        </h3>
         <div className="pa-actions">
           <button
             aria-label={t("zl6.paLayouts.prevMonth", "Previous month")}
@@ -176,7 +187,9 @@ export function PersonalAppCalendar({
               <button onClick={() => onOpen(row)}>{recordTitle(row, fields)}</button>
             </li>
           ))}
-          {!rows.length && !loading && <li>{t("zl6.paLayouts.noUndated", "No undated records.")}</li>}
+          {!rows.length && !loading && (
+            <li>{t("zl6.paLayouts.noUndated", "No undated records.")}</li>
+          )}
         </ul>
       ) : (
         <div className="pa-calendar">
@@ -192,7 +205,9 @@ export function PersonalAppCalendar({
                   <time dateTime={date}>{Number(date.slice(-2))}</time>
                   <button
                     className="pa-quiet"
-                    aria-label={t("zl6.paLayouts.addRecordOn", "Add record on {date}", { date: dayLabel.format(new Date(date + "T00:00:00Z")) })}
+                    aria-label={t("zl6.paLayouts.addRecordOn", "Add record on {date}", {
+                      date: dayLabel.format(new Date(date + "T00:00:00Z")),
+                    })}
                     onClick={() => onAdd(date)}
                   >
                     <Plus size={13} />
@@ -256,7 +271,9 @@ export function PersonalAppChart({
                 const start = (point.value ?? 0) < 0 ? zero - width : zero;
                 return (
                   <tr key={point.group === null ? "missing" : "value:" + point.group}>
-                    <th scope="row">{point.group ?? t("zl6.paLayouts.unassignedChart", "Unassigned")}</th>
+                    <th scope="row">
+                      {point.group ?? t("zl6.paLayouts.unassignedChart", "Unassigned")}
+                    </th>
                     <td>
                       <span>{format(point.value)}</span>
                       <div className="pa-chart-track" aria-hidden="true">

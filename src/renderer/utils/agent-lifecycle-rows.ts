@@ -37,7 +37,8 @@ const LEADING_EMOJI_REGEX = /^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u;
  */
 export function resolveAgentDisplayName(title: string, fallback = "Agent"): string {
   const withoutMention = title.replace(/^@[^:]+:\s*/, "").replace(LEADING_EMOJI_REGEX, "");
-  const name = stripAgentRoleSuffix(withoutMention).trim() || tr("zl12.lifecycle.agentFallback", fallback);
+  const name =
+    stripAgentRoleSuffix(withoutMention).trim() || tr("zl12.lifecycle.agentFallback", fallback);
   if (name.length <= MAX_AGENT_NAME_LENGTH) return name;
   return `${name.slice(0, MAX_AGENT_NAME_LENGTH).trimEnd()}…`;
 }

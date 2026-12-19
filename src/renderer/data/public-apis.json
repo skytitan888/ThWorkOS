@@ -12,13 +12,7 @@
       "url": "https://catfact.ninja/docs?api-docs.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components",
-        "tags"
-      ],
+      "fields": ["openapi", "info", "paths", "components", "tags"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -34,12 +28,7 @@
       "url": "https://cataas.com/api/cats?tags=cute",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "tags",
-        "mimetype",
-        "createdAt"
-      ],
+      "fields": ["id", "tags", "mimetype", "createdAt"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -55,12 +44,7 @@
       "url": "https://api.thecatapi.com/v1/images/search",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "url",
-        "width",
-        "height"
-      ],
+      "fields": ["id", "url", "width", "height"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -76,10 +60,7 @@
       "url": "https://random.dog/woof.json",
       "source": "public-apis",
       "json_path": "fileSizeBytes",
-      "fields": [
-        "fileSizeBytes",
-        "url"
-      ],
+      "fields": ["fileSizeBytes", "url"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -95,10 +76,7 @@
       "url": "https://randomfox.ca/floof/",
       "source": "known-endpoint",
       "json_path": "image",
-      "fields": [
-        "image",
-        "link"
-      ],
+      "fields": ["image", "link"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -114,10 +92,7 @@
       "url": "https://randomfox.ca/floof",
       "source": "public-apis",
       "json_path": "image",
-      "fields": [
-        "image",
-        "link"
-      ],
+      "fields": ["image", "link"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -133,9 +108,7 @@
       "url": "https://xeno-canto.org/api/3/recordings",
       "source": "public-apis",
       "json_path": "message",
-      "fields": [
-        "message"
-      ],
+      "fields": ["message"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -151,9 +124,7 @@
       "url": "https://api.jikan.moe/v4/anime/1",
       "source": "known-endpoint",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -169,10 +140,7 @@
       "url": "https://api.jikan.moe/v4/top/anime?limit=1",
       "source": "known-endpoint",
       "json_path": "pagination",
-      "fields": [
-        "pagination",
-        "data"
-      ],
+      "fields": ["pagination", "data"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -188,16 +156,7 @@
       "url": "https://nekos.best/api/v2/endpoints",
       "source": "known-endpoint",
       "json_path": "lurk",
-      "fields": [
-        "lurk",
-        "shoot",
-        "sleep",
-        "clap",
-        "shrug",
-        "stare",
-        "wave",
-        "poke"
-      ],
+      "fields": ["lurk", "shoot", "sleep", "clap", "shrug", "stare", "wave", "poke"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -213,9 +172,7 @@
       "url": "https://nekos.best/api/v2/neko",
       "source": "known-endpoint",
       "json_path": "results",
-      "fields": [
-        "results"
-      ],
+      "fields": ["results"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -247,10 +204,7 @@
       "url": "https://colormagic.app/api/_payload.json?0db3f926-1e79-4c1a-8961-202cb53807e2",
       "source": "marcelscruz",
       "json_path": "data",
-      "fields": [
-        "data",
-        "prerenderedAt"
-      ],
+      "fields": ["data", "prerenderedAt"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -330,16 +284,7 @@
       "url": "https://media.lordicon.com/assets/icons/main/mobile-menu.json",
       "source": "public-apis",
       "json_path": "v",
-      "fields": [
-        "v",
-        "fr",
-        "ip",
-        "op",
-        "w",
-        "h",
-        "nm",
-        "ddd"
-      ],
+      "fields": ["v", "fr", "ip", "op", "w", "h", "nm", "ddd"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -380,10 +325,7 @@
       "url": "https://collectionapi.metmuseum.org/public/collection/v1/objects?departmentIds=1",
       "source": "public-apis",
       "json_path": "total",
-      "fields": [
-        "total",
-        "objectIDs"
-      ],
+      "fields": ["total", "objectIDs"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -399,10 +341,7 @@
       "url": "https://tierion.com/static/d/747/path---chainpoint-860-c90-ji1aqI4kRpdvolJLtiXk7HHE.json",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data",
-        "pageContext"
-      ],
+      "fields": ["data", "pageContext"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -418,12 +357,7 @@
       "url": "https://cleartracedata.com/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -463,11 +397,7 @@
       "url": "https://wealthville.net/api/v1/scores/top?limit=10",
       "source": "marcelscruz",
       "json_path": "as_of",
-      "fields": [
-        "as_of",
-        "methodology",
-        "scores"
-      ],
+      "fields": ["as_of", "methodology", "scores"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 60",
       "preferred": false,
@@ -483,12 +413,7 @@
       "url": "https://gita-api.vercel.app/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -504,12 +429,7 @@
       "url": "https://gutendex.com/books/?search=pride",
       "source": "known-endpoint",
       "json_path": "count",
-      "fields": [
-        "count",
-        "next",
-        "previous",
-        "results"
-      ],
+      "fields": ["count", "next", "previous", "results"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -525,12 +445,7 @@
       "url": "https://kdp-intelligence-api.vercel.app/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -546,16 +461,7 @@
       "url": "https://openlibrary.org/data.json",
       "source": "public-apis",
       "json_path": "body",
-      "fields": [
-        "body",
-        "title",
-        "m",
-        "key",
-        "type",
-        "latest_revision",
-        "revision",
-        "created"
-      ],
+      "fields": ["body", "title", "m", "key", "type", "latest_revision", "revision", "created"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -571,9 +477,7 @@
       "url": "https://stephen-king-api.onrender.com/api/books",
       "source": "marcelscruz",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -589,14 +493,7 @@
       "url": "https://legal.ge/api/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "tags",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "tags", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -637,11 +534,7 @@
       "url": "https://www.pickanagency.com/api/v1/search?service=SEO&city=Berlin&min_rating=4.5&limit=5",
       "source": "public-apis",
       "json_path": "count",
-      "fields": [
-        "count",
-        "results",
-        "meta"
-      ],
+      "fields": ["count", "results", "meta"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -682,11 +575,7 @@
       "url": "https://api.sunrise-sunset.org/json?lat=36.72&lng=-4.42&formatted=0",
       "source": "seed",
       "json_path": "results.sunrise",
-      "fields": [
-        "results",
-        "status",
-        "tzid"
-      ],
+      "fields": ["results", "status", "tzid"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -702,16 +591,7 @@
       "url": "https://timeapi.io/api/Time/current/zone?timeZone=UTC",
       "source": "seed",
       "json_path": "dateTime",
-      "fields": [
-        "year",
-        "month",
-        "day",
-        "hour",
-        "minute",
-        "seconds",
-        "milliSeconds",
-        "dateTime"
-      ],
+      "fields": ["year", "month", "day", "hour", "minute", "seconds", "milliSeconds", "dateTime"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -777,13 +657,7 @@
       "url": "https://the-calendar.net/api/holidays/us-federal/2026.json",
       "source": "public-apis",
       "json_path": "country",
-      "fields": [
-        "country",
-        "kind",
-        "year",
-        "source",
-        "holidays"
-      ],
+      "fields": ["country", "kind", "year", "source", "holidays"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -799,11 +673,7 @@
       "url": "https://www.gov.uk/bank-holidays.json",
       "source": "public-apis",
       "json_path": "england-and-wales",
-      "fields": [
-        "england-and-wales",
-        "scotland",
-        "northern-ireland"
-      ],
+      "fields": ["england-and-wales", "scotland", "northern-ireland"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -819,9 +689,7 @@
       "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot",
       "source": "seed",
       "json_path": "data.amount",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -837,9 +705,7 @@
       "url": "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd",
       "source": "seed",
       "json_path": "bitcoin.usd",
-      "fields": [
-        "bitcoin"
-      ],
+      "fields": ["bitcoin"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -880,12 +746,7 @@
       "url": "https://api.gemini.com/v1/pubticker/btcusd",
       "source": "seed",
       "json_path": "last",
-      "fields": [
-        "bid",
-        "ask",
-        "last",
-        "volume"
-      ],
+      "fields": ["bid", "ask", "last", "volume"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -901,10 +762,7 @@
       "url": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
       "source": "seed",
       "json_path": "result.XXBTZUSD.c.0",
-      "fields": [
-        "error",
-        "result"
-      ],
+      "fields": ["error", "result"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -920,14 +778,7 @@
       "url": "https://alpha.moss.land/api/health",
       "source": "public-apis",
       "json_path": "status",
-      "fields": [
-        "status",
-        "service",
-        "db",
-        "seo_pages",
-        "ts",
-        "worst_status"
-      ],
+      "fields": ["status", "service", "db", "seo_pages", "ts", "worst_status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -967,16 +818,7 @@
       "url": "https://blazephoenix.xyz/api",
       "source": "public-apis",
       "json_path": "ok",
-      "fields": [
-        "ok",
-        "name",
-        "version",
-        "description",
-        "endpoints",
-        "docs",
-        "sdk",
-        "contact"
-      ],
+      "fields": ["ok", "name", "version", "description", "endpoints", "docs", "sdk", "contact"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1016,12 +858,7 @@
       "url": "https://api.blockchain.com/v3/exchange/tickers/BTC-USD",
       "source": "known-endpoint",
       "json_path": "symbol",
-      "fields": [
-        "symbol",
-        "price_24h",
-        "volume_24h",
-        "last_trade_price"
-      ],
+      "fields": ["symbol", "price_24h", "volume_24h", "last_trade_price"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1037,16 +874,7 @@
       "url": "https://blockchain.info/ticker",
       "source": "known-endpoint",
       "json_path": "ARS",
-      "fields": [
-        "ARS",
-        "AUD",
-        "BRL",
-        "CAD",
-        "CHF",
-        "CLP",
-        "CNY",
-        "CZK"
-      ],
+      "fields": ["ARS", "AUD", "BRL", "CAD", "CHF", "CLP", "CNY", "CZK"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1062,11 +890,7 @@
       "url": "https://btcnode.uk/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths"
-      ],
+      "fields": ["openapi", "info", "paths"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1082,9 +906,7 @@
       "url": "https://api.coinbase.com/v2/prices/ETH-USD/spot",
       "source": "known-endpoint",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -1100,15 +922,7 @@
       "url": "https://coinlobster.com/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "security",
-        "tags",
-        "components",
-        "paths"
-      ],
+      "fields": ["openapi", "info", "servers", "security", "tags", "components", "paths"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1149,11 +963,7 @@
       "url": "https://api.alternative.me/fng/",
       "source": "known-endpoint",
       "json_path": "name",
-      "fields": [
-        "name",
-        "data",
-        "metadata"
-      ],
+      "fields": ["name", "data", "metadata"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1169,12 +979,7 @@
       "url": "https://api.monerometrics.net/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1190,13 +995,7 @@
       "url": "https://openchainbench.com/api/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1212,14 +1011,7 @@
       "url": "https://ophis.fi/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "externalDocs",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "externalDocs", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1235,15 +1027,7 @@
       "url": "https://vaultvision.tech/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "externalDocs",
-        "servers",
-        "tags",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "externalDocs", "servers", "tags", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1259,9 +1043,7 @@
       "url": "https://zennet.cloud/api/markets",
       "source": "public-apis",
       "json_path": "assets",
-      "fields": [
-        "assets"
-      ],
+      "fields": ["assets"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1277,10 +1059,7 @@
       "url": "https://latest.currency-api.pages.dev/v1/currencies/usd.json",
       "source": "seed",
       "json_path": "usd.eur",
-      "fields": [
-        "date",
-        "usd"
-      ],
+      "fields": ["date", "usd"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -1296,12 +1075,7 @@
       "url": "https://api.frankfurter.dev/v1/latest?from=USD&to=EUR",
       "source": "seed",
       "json_path": "rates.EUR",
-      "fields": [
-        "amount",
-        "base",
-        "date",
-        "rates"
-      ],
+      "fields": ["amount", "base", "date", "rates"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -1342,9 +1116,7 @@
       "url": "https://economia.awesomeapi.com.br/json/last/USD-BRL",
       "source": "known-endpoint",
       "json_path": "USDBRL",
-      "fields": [
-        "USDBRL"
-      ],
+      "fields": ["USDBRL"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1360,15 +1132,7 @@
       "url": "https://api.cambio-uruguay.com",
       "source": "marcelscruz",
       "json_path": "origin",
-      "fields": [
-        "origin",
-        "type",
-        "code",
-        "date",
-        "buy",
-        "name",
-        "sell"
-      ],
+      "fields": ["origin", "type", "code", "date", "buy", "name", "sell"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1384,10 +1148,7 @@
       "url": "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json",
       "source": "known-endpoint",
       "json_path": "date",
-      "fields": [
-        "date",
-        "usd"
-      ],
+      "fields": ["date", "usd"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1419,10 +1180,7 @@
       "url": "https://latest.currency-api.pages.dev/v1/currencies/eur.json",
       "source": "known-endpoint",
       "json_path": "date",
-      "fields": [
-        "date",
-        "eur"
-      ],
+      "fields": ["date", "eur"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1462,13 +1220,7 @@
       "url": "https://api.frankfurter.dev/v2/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1484,12 +1236,7 @@
       "url": "https://api.frankfurter.dev/v1/latest?from=GBP&to=USD",
       "source": "known-endpoint",
       "json_path": "amount",
-      "fields": [
-        "amount",
-        "base",
-        "date",
-        "rates"
-      ],
+      "fields": ["amount", "base", "date", "rates"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -1505,10 +1252,7 @@
       "url": "https://api.nbp.pl/api/cenyzlota",
       "source": "marcelscruz",
       "json_path": "data",
-      "fields": [
-        "data",
-        "cena"
-      ],
+      "fields": ["data", "cena"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1524,12 +1268,7 @@
       "url": "https://api.nbp.pl/api/exchangerates/tables/a/?format=json",
       "source": "known-endpoint",
       "json_path": "table",
-      "fields": [
-        "table",
-        "no",
-        "effectiveDate",
-        "rates"
-      ],
+      "fields": ["table", "no", "effectiveDate", "rates"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1545,12 +1284,7 @@
       "url": "https://api.nbp.pl/api/exchangerates/rates/a/usd/?format=json",
       "source": "known-endpoint",
       "json_path": "table",
-      "fields": [
-        "table",
-        "currency",
-        "code",
-        "rates"
-      ],
+      "fields": ["table", "currency", "code", "rates"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -1566,13 +1300,7 @@
       "url": "https://paralelo.bo/api/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1588,11 +1316,7 @@
       "url": "https://api.vatcomply.com/rates?base=USD",
       "source": "known-endpoint",
       "json_path": "date",
-      "fields": [
-        "date",
-        "base",
-        "rates"
-      ],
+      "fields": ["date", "base", "rates"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1608,11 +1332,7 @@
       "url": "https://api.vatcomply.com/rates?base=EUR",
       "source": "known-endpoint",
       "json_path": "date",
-      "fields": [
-        "date",
-        "base",
-        "rates"
-      ],
+      "fields": ["date", "base", "rates"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -1628,16 +1348,7 @@
       "url": "https://api.chess.com/pub/player/hikaru",
       "source": "seed",
       "json_path": "username",
-      "fields": [
-        "avatar",
-        "player_id",
-        "@id",
-        "url",
-        "name",
-        "username",
-        "title",
-        "followers"
-      ],
+      "fields": ["avatar", "player_id", "@id", "url", "name", "username", "title", "followers"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -1678,16 +1389,7 @@
       "url": "https://registry.npmjs.org/react/latest",
       "source": "seed",
       "json_path": "version",
-      "fields": [
-        "bugs",
-        "dist",
-        "main",
-        "name",
-        "engines",
-        "exports",
-        "gitHead",
-        "license"
-      ],
+      "fields": ["bugs", "dist", "main", "name", "engines", "exports", "gitHead", "license"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -1703,11 +1405,7 @@
       "url": "https://24pullrequests.com/projects.json",
       "source": "public-apis",
       "json_path": "description",
-      "fields": [
-        "description",
-        "github_url",
-        "main_language"
-      ],
+      "fields": ["description", "github_url", "main_language"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1764,16 +1462,7 @@
       "url": "https://api.chess.com/pub/player/magnuscarlsen",
       "source": "known-endpoint",
       "json_path": "avatar",
-      "fields": [
-        "avatar",
-        "player_id",
-        "@id",
-        "url",
-        "name",
-        "username",
-        "title",
-        "followers"
-      ],
+      "fields": ["avatar", "player_id", "@id", "url", "name", "username", "title", "followers"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -1805,13 +1494,7 @@
       "url": "https://status.digitalocean.com/api/v2/summary.json",
       "source": "public-apis",
       "json_path": "page",
-      "fields": [
-        "page",
-        "components",
-        "incidents",
-        "scheduled_maintenances",
-        "status"
-      ],
+      "fields": ["page", "components", "incidents", "scheduled_maintenances", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1827,12 +1510,7 @@
       "url": "https://status.digitalocean.com/index.json",
       "source": "public-apis",
       "json_path": "page",
-      "fields": [
-        "page",
-        "status",
-        "components",
-        "incidents"
-      ],
+      "fields": ["page", "status", "components", "incidents"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1848,12 +1526,7 @@
       "url": "https://api.digmyname.com/functions/v1/public-api/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths"
-      ],
+      "fields": ["openapi", "info", "servers", "paths"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1869,10 +1542,7 @@
       "url": "https://api.domainsdb.info",
       "source": "public-apis",
       "json_path": "message",
-      "fields": [
-        "message",
-        "status"
-      ],
+      "fields": ["message", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1888,13 +1558,7 @@
       "url": "https://extendsclass.com/json-storage.openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1910,12 +1574,7 @@
       "url": "https://formatjsononline.com/api/users/paginated?page=1&limit=2",
       "source": "marcelscruz",
       "json_path": "success",
-      "fields": [
-        "success",
-        "data",
-        "links",
-        "meta"
-      ],
+      "fields": ["success", "data", "links", "meta"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -1956,16 +1615,7 @@
       "url": "https://github.blog/wp-json/wp/v2/posts/31356",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2013,16 +1663,7 @@
       "url": "https://hipsum.co/wp-json/wp/v2/pages/5",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2038,9 +1679,7 @@
       "url": "https://httpbingo.org/ip",
       "source": "known-endpoint",
       "json_path": "origin",
-      "fields": [
-        "origin"
-      ],
+      "fields": ["origin"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -2072,9 +1711,7 @@
       "url": "https://platform.ifttt.com/index.json",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2090,9 +1727,7 @@
       "url": "https://api.ipify.org?format=json",
       "source": "public-apis",
       "json_path": "ip",
-      "fields": [
-        "ip"
-      ],
+      "fields": ["ip"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2149,16 +1784,7 @@
       "url": "https://myiprightnow.com/api/ip",
       "source": "public-apis",
       "json_path": "ip",
-      "fields": [
-        "ip",
-        "version",
-        "city",
-        "region",
-        "country",
-        "postalCode",
-        "timezone",
-        "network"
-      ],
+      "fields": ["ip", "version", "city", "region", "country", "postalCode", "timezone", "network"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2174,16 +1800,7 @@
       "url": "https://registry.npmjs.org/lodash/latest",
       "source": "known-endpoint",
       "json_path": "bugs",
-      "fields": [
-        "bugs",
-        "dist",
-        "icon",
-        "main",
-        "name",
-        "author",
-        "gitHead",
-        "license"
-      ],
+      "fields": ["bugs", "dist", "icon", "main", "name", "author", "gitHead", "license"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -2199,10 +1816,7 @@
       "url": "https://outagedeck.com/api/v1/providers?category=cloud&status=degraded&sort=severity",
       "source": "public-apis",
       "json_path": "meta",
-      "fields": [
-        "meta",
-        "data"
-      ],
+      "fields": ["meta", "data"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 120",
       "preferred": false,
@@ -2218,12 +1832,7 @@
       "url": "https://phone-specs-api-production.up.railway.app/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2239,11 +1848,7 @@
       "url": "https://postman-echo.com/get?foo=bar",
       "source": "known-endpoint",
       "json_path": "args",
-      "fields": [
-        "args",
-        "headers",
-        "url"
-      ],
+      "fields": ["args", "headers", "url"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2325,14 +1930,7 @@
       "url": "https://quickchart.io/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "tags",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "tags", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2348,14 +1946,7 @@
       "url": "https://reqres.in/api/",
       "source": "public-apis",
       "json_path": "name",
-      "fields": [
-        "name",
-        "version",
-        "description",
-        "documentation",
-        "endpoints",
-        "features"
-      ],
+      "fields": ["name", "version", "description", "documentation", "endpoints", "features"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2421,16 +2012,7 @@
       "url": "https://sqlable.com/wp-json/wp/v2/pages/226",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2471,16 +2053,7 @@
       "url": "https://yamline.com/wp-json/wp/v2/pages/50",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2496,10 +2069,7 @@
       "url": "https://api.datamuse.com/words?rel_syn=happy&max=5",
       "source": "seed",
       "json_path": "0.word",
-      "fields": [
-        "word",
-        "score"
-      ],
+      "fields": ["word", "score"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": true,
@@ -2515,13 +2085,7 @@
       "url": "https://api.dictionaryapi.dev/api/v2/entries/en/hello",
       "source": "seed",
       "json_path": "0.word",
-      "fields": [
-        "word",
-        "phonetics",
-        "meanings",
-        "license",
-        "sourceUrls"
-      ],
+      "fields": ["word", "phonetics", "meanings", "license", "sourceUrls"],
       "kind": "json-list",
       "rate_limit": "x-ratelimit-limit 450",
       "preferred": true,
@@ -2537,11 +2101,7 @@
       "url": "https://api.languagetool.org/v2/languages",
       "source": "seed",
       "json_path": "0.code",
-      "fields": [
-        "name",
-        "code",
-        "longCode"
-      ],
+      "fields": ["name", "code", "longCode"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": true,
@@ -2582,14 +2142,7 @@
       "url": "https://api.dictionaryapi.dev/api/v2/entries/en/world",
       "source": "known-endpoint",
       "json_path": "word",
-      "fields": [
-        "word",
-        "phonetic",
-        "phonetics",
-        "meanings",
-        "license",
-        "sourceUrls"
-      ],
+      "fields": ["word", "phonetic", "phonetics", "meanings", "license", "sourceUrls"],
       "kind": "json-list",
       "spec_only": false,
       "rate_limit": "x-ratelimit-limit 450",
@@ -2605,13 +2158,7 @@
       "url": "https://api.dictionaryapi.dev/api/v2/entries/en/hello",
       "source": "public-apis",
       "json_path": "word",
-      "fields": [
-        "word",
-        "phonetics",
-        "meanings",
-        "license",
-        "sourceUrls"
-      ],
+      "fields": ["word", "phonetics", "meanings", "license", "sourceUrls"],
       "kind": "json-list",
       "rate_limit": "x-ratelimit-limit 450",
       "preferred": false,
@@ -2627,9 +2174,7 @@
       "url": "https://api.urbandictionary.com/v0/define?term=api",
       "source": "known-endpoint",
       "json_path": "list",
-      "fields": [
-        "list"
-      ],
+      "fields": ["list"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2645,9 +2190,7 @@
       "url": "https://api.urbandictionary.com/v0/define?term=hello",
       "source": "known-endpoint",
       "json_path": "list",
-      "fields": [
-        "list"
-      ],
+      "fields": ["list"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -2679,11 +2222,7 @@
       "url": "https://en.wiktionary.org/api/rest_v1/page/definition/hello",
       "source": "known-endpoint",
       "json_path": "en",
-      "fields": [
-        "en",
-        "fr",
-        "ff"
-      ],
+      "fields": ["en", "fr", "ff"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2699,14 +2238,7 @@
       "url": "https://docforge-api.vercel.app/api",
       "source": "marcelscruz",
       "json_path": "name",
-      "fields": [
-        "name",
-        "version",
-        "status",
-        "timestamp",
-        "auth",
-        "endpoints"
-      ],
+      "fields": ["name", "version", "status", "timestamp", "auth", "endpoints"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2722,12 +2254,7 @@
       "url": "https://fastapi-calculadora.onrender.com/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2768,15 +2295,7 @@
       "url": "https://reportforge-api.vercel.app/api",
       "source": "marcelscruz",
       "json_path": "name",
-      "fields": [
-        "name",
-        "version",
-        "status",
-        "timestamp",
-        "description",
-        "auth",
-        "endpoints"
-      ],
+      "fields": ["name", "version", "status", "timestamp", "description", "auth", "endpoints"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2792,11 +2311,7 @@
       "url": "https://wakatime.com/api/v1/editors",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data",
-        "total",
-        "total_pages"
-      ],
+      "fields": ["data", "total", "total_pages"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2837,14 +2352,7 @@
       "url": "https://docs.mail.gw/_nuxt/manifest.c0c86816.json",
       "source": "public-apis",
       "json_path": "icons",
-      "fields": [
-        "icons",
-        "start_url",
-        "display",
-        "background_color",
-        "theme_color",
-        "lang"
-      ],
+      "fields": ["icons", "start_url", "display", "background_color", "theme_color", "lang"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2860,13 +2368,7 @@
       "url": "https://api.mail.tm",
       "source": "public-apis",
       "json_path": "@context",
-      "fields": [
-        "@context",
-        "@id",
-        "@type",
-        "domain",
-        "message"
-      ],
+      "fields": ["@context", "@id", "@type", "domain", "message"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -2898,15 +2400,7 @@
       "url": "https://api.chucknorris.io/jokes/random",
       "source": "seed",
       "json_path": "value",
-      "fields": [
-        "categories",
-        "created_at",
-        "icon_url",
-        "id",
-        "updated_at",
-        "url",
-        "value"
-      ],
+      "fields": ["categories", "created_at", "icon_url", "id", "updated_at", "url", "value"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -2922,16 +2416,7 @@
       "url": "https://v2.jokeapi.dev/joke/Programming?type=single",
       "source": "seed",
       "json_path": "joke",
-      "fields": [
-        "error",
-        "category",
-        "type",
-        "joke",
-        "flags",
-        "id",
-        "safe",
-        "lang"
-      ],
+      "fields": ["error", "category", "type", "joke", "flags", "id", "safe", "lang"],
       "kind": "json",
       "rate_limit": "retry-after 60",
       "preferred": true,
@@ -2972,16 +2457,7 @@
       "url": "https://rickandmortyapi.com/api/character/1",
       "source": "seed",
       "json_path": "name",
-      "fields": [
-        "id",
-        "name",
-        "status",
-        "species",
-        "type",
-        "gender",
-        "origin",
-        "location"
-      ],
+      "fields": ["id", "name", "status", "species", "type", "gender", "origin", "location"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -2997,16 +2473,7 @@
       "url": "https://api.tvmaze.com/shows/1",
       "source": "seed",
       "json_path": "name",
-      "fields": [
-        "id",
-        "url",
-        "name",
-        "type",
-        "language",
-        "genres",
-        "status",
-        "runtime"
-      ],
+      "fields": ["id", "url", "name", "type", "language", "genres", "status", "runtime"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -3022,15 +2489,7 @@
       "url": "https://api.cosmyday.com/events/upcoming?days=30&min_importance=60",
       "source": "public-apis",
       "json_path": "timezone",
-      "fields": [
-        "timezone",
-        "computed_with",
-        "covers",
-        "from",
-        "to",
-        "count",
-        "events"
-      ],
+      "fields": ["timezone", "computed_with", "covers", "from", "to", "count", "events"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3046,12 +2505,7 @@
       "url": "https://dbdaas.rajathjaiprakash.com/help",
       "source": "marcelscruz",
       "json_path": "name",
-      "fields": [
-        "name",
-        "description",
-        "endpoints",
-        "content_negotiation"
-      ],
+      "fields": ["name", "description", "endpoints", "content_negotiation"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3067,10 +2521,7 @@
       "url": "https://dbdaas.rajathjaiprakash.com/api/v2",
       "source": "marcelscruz",
       "json_path": "reason",
-      "fields": [
-        "reason",
-        "type"
-      ],
+      "fields": ["reason", "type"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3086,14 +2537,7 @@
       "url": "https://elonmu.sh/api",
       "source": "marcelscruz",
       "json_path": "source",
-      "fields": [
-        "source",
-        "title",
-        "description",
-        "url",
-        "urlImage",
-        "publishDate"
-      ],
+      "fields": ["source", "title", "description", "url", "urlImage", "publishDate"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3134,10 +2578,7 @@
       "url": "https://api.imgflip.com/get_memes",
       "source": "public-apis",
       "json_path": "success",
-      "fields": [
-        "success",
-        "data"
-      ],
+      "fields": ["success", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3169,13 +2610,7 @@
       "url": "https://justmeme.wtf/api/v1/templates",
       "source": "public-apis",
       "json_path": "success",
-      "fields": [
-        "success",
-        "templates",
-        "total",
-        "page",
-        "limit"
-      ],
+      "fields": ["success", "templates", "total", "page", "limit"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 60",
       "preferred": false,
@@ -3191,9 +2626,7 @@
       "url": "https://api.kanye.rest/",
       "source": "known-endpoint",
       "json_path": "quote",
-      "fields": [
-        "quote"
-      ],
+      "fields": ["quote"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3234,12 +2667,7 @@
       "url": "https://official-joke-api.appspot.com/jokes/ten",
       "source": "known-endpoint",
       "json_path": "type",
-      "fields": [
-        "type",
-        "setup",
-        "punchline",
-        "id"
-      ],
+      "fields": ["type", "setup", "punchline", "id"],
       "kind": "json-list",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3255,12 +2683,7 @@
       "url": "https://official-joke-api.appspot.com/random_joke",
       "source": "known-endpoint",
       "json_path": "type",
-      "fields": [
-        "type",
-        "setup",
-        "punchline",
-        "id"
-      ],
+      "fields": ["type", "setup", "punchline", "id"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3276,10 +2699,7 @@
       "url": "https://opentdb.com/api.php?amount=1",
       "source": "known-endpoint",
       "json_path": "response_code",
-      "fields": [
-        "response_code",
-        "results"
-      ],
+      "fields": ["response_code", "results"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3320,15 +2740,7 @@
       "url": "https://rickandmortyapi.com/api/location/1",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "name",
-        "type",
-        "dimension",
-        "residents",
-        "url",
-        "created"
-      ],
+      "fields": ["id", "name", "type", "dimension", "residents", "url", "created"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3344,12 +2756,7 @@
       "url": "https://api.sampleapis.com/movies/animation",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "title",
-        "posterURL",
-        "imdbId"
-      ],
+      "fields": ["id", "title", "posterURL", "imdbId"],
       "kind": "json-list",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3365,14 +2772,7 @@
       "url": "https://uselessfacts.jsph.pl/api/v2/facts/today",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "text",
-        "source",
-        "source_url",
-        "language",
-        "permalink"
-      ],
+      "fields": ["id", "text", "source", "source_url", "language", "permalink"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3388,14 +2788,7 @@
       "url": "https://uselessfacts.jsph.pl/api/v2/facts/random",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "text",
-        "source",
-        "source_url",
-        "language",
-        "permalink"
-      ],
+      "fields": ["id", "text", "source", "source_url", "language", "permalink"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3436,9 +2829,7 @@
       "url": "https://api.carbonintensity.org.uk/intensity",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3454,14 +2845,7 @@
       "url": "https://api.websitecarbon.com/data?bytes=12345678&green=1",
       "source": "public-apis",
       "json_path": "bytes",
-      "fields": [
-        "bytes",
-        "green",
-        "gco2e",
-        "rating",
-        "statistics",
-        "cleanerThan"
-      ],
+      "fields": ["bytes", "green", "gco2e", "rating", "statistics", "cleanerThan"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3502,13 +2886,7 @@
       "url": "https://casheva.com/api/v1/dolar",
       "source": "marcelscruz",
       "json_path": "ok",
-      "fields": [
-        "ok",
-        "actualizado",
-        "casas",
-        "fuente",
-        "condiciones"
-      ],
+      "fields": ["ok", "actualizado", "casas", "fuente", "condiciones"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3540,13 +2918,7 @@
       "url": "https://www.econdb.com/api",
       "source": "public-apis",
       "json_path": "sources",
-      "fields": [
-        "sources",
-        "datasets",
-        "series",
-        "maritime/vessels",
-        "retail/items"
-      ],
+      "fields": ["sources", "datasets", "series", "maritime/vessels", "retail/items"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3636,9 +3008,7 @@
       "url": "https://www.thecocktaildb.com/api/json/v1/1/random.php",
       "source": "known-endpoint",
       "json_path": "drinks",
-      "fields": [
-        "drinks"
-      ],
+      "fields": ["drinks"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3654,9 +3024,7 @@
       "url": "https://www.thecocktaildb.com/api/json/v1/1/search.php?s=margarita",
       "source": "known-endpoint",
       "json_path": "drinks",
-      "fields": [
-        "drinks"
-      ],
+      "fields": ["drinks"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3672,9 +3040,7 @@
       "url": "https://coffee.alexflipnote.dev/random.json",
       "source": "known-endpoint",
       "json_path": "file",
-      "fields": [
-        "file"
-      ],
+      "fields": ["file"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3690,9 +3056,7 @@
       "url": "https://www.themealdb.com/api/json/v1/1/random.php",
       "source": "known-endpoint",
       "json_path": "meals",
-      "fields": [
-        "meals"
-      ],
+      "fields": ["meals"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3708,9 +3072,7 @@
       "url": "https://www.themealdb.com/api/json/v1/1/search.php?s=Arrabiata",
       "source": "known-endpoint",
       "json_path": "meals",
-      "fields": [
-        "meals"
-      ],
+      "fields": ["meals"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3742,13 +3104,7 @@
       "url": "https://api.sampleapis.com/beers/ale",
       "source": "known-endpoint",
       "json_path": "price",
-      "fields": [
-        "price",
-        "name",
-        "rating",
-        "image",
-        "id"
-      ],
+      "fields": ["price", "name", "rating", "image", "id"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3764,13 +3120,7 @@
       "url": "https://api.sampleapis.com/coffee/hot",
       "source": "known-endpoint",
       "json_path": "title",
-      "fields": [
-        "title",
-        "description",
-        "ingredients",
-        "image",
-        "id"
-      ],
+      "fields": ["title", "description", "ingredients", "image", "id"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3811,11 +3161,7 @@
       "url": "https://api.astroworldmc.com/api/v1/mobs?search=creeper",
       "source": "public-apis",
       "json_path": "success",
-      "fields": [
-        "success",
-        "count",
-        "data"
-      ],
+      "fields": ["success", "count", "data"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 100",
       "preferred": false,
@@ -3831,12 +3177,7 @@
       "url": "https://deckofcardsapi.com/api/deck/new/shuffle/?deck_count=1",
       "source": "known-endpoint",
       "json_path": "success",
-      "fields": [
-        "success",
-        "deck_id",
-        "remaining",
-        "shuffled"
-      ],
+      "fields": ["success", "deck_id", "remaining", "shuffled"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -3852,11 +3193,7 @@
       "url": "https://digimon-api.vercel.app/api/digimon",
       "source": "public-apis",
       "json_path": "name",
-      "fields": [
-        "name",
-        "img",
-        "level"
-      ],
+      "fields": ["name", "img", "level"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3872,10 +3209,7 @@
       "url": "https://api.disneyapi.dev/character",
       "source": "public-apis",
       "json_path": "info",
-      "fields": [
-        "info",
-        "data"
-      ],
+      "fields": ["info", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -3941,10 +3275,7 @@
       "url": "https://eightballapi.com/api",
       "source": "marcelscruz",
       "json_path": "reading",
-      "fields": [
-        "reading",
-        "locale"
-      ],
+      "fields": ["reading", "locale"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4060,14 +3391,7 @@
       "url": "https://lichess.org/api/users/status?ids=lichess",
       "source": "known-endpoint",
       "json_path": "name",
-      "fields": [
-        "name",
-        "flair",
-        "patron",
-        "patronColor",
-        "id",
-        "online"
-      ],
+      "fields": ["name", "flair", "patron", "patronColor", "id", "online"],
       "kind": "json-list",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -4083,14 +3407,7 @@
       "url": "https://minecraft-serverhub.com/api/ping?host=play.hypixel.net&",
       "source": "marcelscruz",
       "json_path": "online",
-      "fields": [
-        "online",
-        "players",
-        "version",
-        "motd",
-        "favicon",
-        "ping"
-      ],
+      "fields": ["online", "players", "version", "motd", "favicon", "ping"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4106,12 +3423,7 @@
       "url": "https://www.moogleapi.com/api/characters",
       "source": "marcelscruz",
       "json_path": "items",
-      "fields": [
-        "items",
-        "totalCount",
-        "page",
-        "pageSize"
-      ],
+      "fields": ["items", "totalCount", "page", "pageSize"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4168,11 +3480,7 @@
       "url": "https://rickandmortyapi.com/api",
       "source": "public-apis",
       "json_path": "characters",
-      "fields": [
-        "characters",
-        "locations",
-        "episodes"
-      ],
+      "fields": ["characters", "locations", "episodes"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4236,16 +3544,7 @@
       "url": "https://xkcd.com/info.0.json",
       "source": "public-apis",
       "json_path": "month",
-      "fields": [
-        "month",
-        "num",
-        "link",
-        "year",
-        "news",
-        "safe_title",
-        "transcript",
-        "alt"
-      ],
+      "fields": ["month", "num", "link", "year", "news", "safe_title", "transcript", "alt"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4261,9 +3560,7 @@
       "url": "https://db.ygoprodeck.com/api/v7/cardinfo.php?name=Decode%20Talker",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4279,11 +3576,7 @@
       "url": "https://zelda.fanapis.com/api/games?limit=2",
       "source": "marcelscruz",
       "json_path": "success",
-      "fields": [
-        "success",
-        "count",
-        "data"
-      ],
+      "fields": ["success", "count", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4299,10 +3592,7 @@
       "url": "https://api.country.is/",
       "source": "seed",
       "json_path": "country",
-      "fields": [
-        "ip",
-        "country"
-      ],
+      "fields": ["ip", "country"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -4343,9 +3633,7 @@
       "url": "https://api.ipify.org?format=json",
       "source": "seed",
       "json_path": "ip",
-      "fields": [
-        "ip"
-      ],
+      "fields": ["ip"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -4386,10 +3674,7 @@
       "url": "https://geocoding-api.open-meteo.com/v1/search?name=Berlin&count=1",
       "source": "seed",
       "json_path": "results.0.latitude",
-      "fields": [
-        "results",
-        "generationtime_ms"
-      ],
+      "fields": ["results", "generationtime_ms"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -4405,12 +3690,7 @@
       "url": "https://api.zippopotam.us/us/90210",
       "source": "seed",
       "json_path": "places.0.latitude",
-      "fields": [
-        "country",
-        "country abbreviation",
-        "post code",
-        "places"
-      ],
+      "fields": ["country", "country abbreviation", "post code", "places"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -4426,9 +3706,7 @@
       "url": "https://bdapis.com/api/v2",
       "source": "public-apis",
       "json_path": "status",
-      "fields": [
-        "status"
-      ],
+      "fields": ["status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4444,10 +3722,7 @@
       "url": "https://bdapis.com/api",
       "source": "public-apis",
       "json_path": "status",
-      "fields": [
-        "status",
-        "data"
-      ],
+      "fields": ["status", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4463,16 +3738,7 @@
       "url": "https://cep.la/wp-json/wp/v2/pages/21",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4488,12 +3754,7 @@
       "url": "https://api.country.is/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4509,13 +3770,7 @@
       "url": "https://gis.ducks.org/data.json",
       "source": "public-apis",
       "json_path": "@context",
-      "fields": [
-        "@context",
-        "@type",
-        "conformsTo",
-        "describedBy",
-        "dataset"
-      ],
+      "fields": ["@context", "@type", "conformsTo", "describedBy", "dataset"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4556,9 +3811,7 @@
       "url": "https://get.geojs.io/v1/ip.json",
       "source": "known-endpoint",
       "json_path": "ip",
-      "fields": [
-        "ip"
-      ],
+      "fields": ["ip"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -4574,10 +3827,7 @@
       "url": "https://hackmyip.com/api/ip",
       "source": "public-apis",
       "json_path": "success",
-      "fields": [
-        "success",
-        "data"
-      ],
+      "fields": ["success", "data"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 100",
       "preferred": false,
@@ -4618,16 +3868,7 @@
       "url": "https://ipinfo.io",
       "source": "public-apis",
       "json_path": "ip",
-      "fields": [
-        "ip",
-        "hostname",
-        "city",
-        "region",
-        "country",
-        "loc",
-        "org",
-        "postal"
-      ],
+      "fields": ["ip", "hostname", "city", "region", "country", "loc", "org", "postal"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4643,10 +3884,7 @@
       "url": "https://ip.app",
       "source": "marcelscruz",
       "json_path": "ip",
-      "fields": [
-        "ip",
-        "ip_version"
-      ],
+      "fields": ["ip", "ip_version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4712,11 +3950,7 @@
       "url": "https://ip.guide/",
       "source": "known-endpoint",
       "json_path": "ip",
-      "fields": [
-        "ip",
-        "network",
-        "location"
-      ],
+      "fields": ["ip", "network", "location"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4732,9 +3966,7 @@
       "url": "https://api64.ipify.org?format=json",
       "source": "known-endpoint",
       "json_path": "ip",
-      "fields": [
-        "ip"
-      ],
+      "fields": ["ip"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -4750,10 +3982,7 @@
       "url": "https://api.latlng.work/api?q=Seattle,WA",
       "source": "public-apis",
       "json_path": "type",
-      "fields": [
-        "type",
-        "features"
-      ],
+      "fields": ["type", "features"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 60",
       "preferred": false,
@@ -4769,16 +3998,7 @@
       "url": "https://nominatim.openstreetmap.org/search?q=London&format=json&limit=1",
       "source": "known-endpoint",
       "json_path": "place_id",
-      "fields": [
-        "place_id",
-        "licence",
-        "osm_type",
-        "osm_id",
-        "lat",
-        "lon",
-        "class",
-        "type"
-      ],
+      "fields": ["place_id", "licence", "osm_type", "osm_id", "lat", "lon", "class", "type"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4794,10 +4014,7 @@
       "url": "https://api.opentopodata.org/v1/test-dataset?locations=56,123",
       "source": "public-apis",
       "json_path": "results",
-      "fields": [
-        "results",
-        "status"
-      ],
+      "fields": ["results", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4813,14 +4030,7 @@
       "url": "https://postalcodes.info/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "tags",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "tags", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4836,14 +4046,7 @@
       "url": "https://postali.app/api/v1/mx/cp/06700",
       "source": "public-apis",
       "json_path": "cp",
-      "fields": [
-        "cp",
-        "estado",
-        "estado_slug",
-        "municipio",
-        "municipio_slug",
-        "asentamientos"
-      ],
+      "fields": ["cp", "estado", "estado_slug", "municipio", "municipio_slug", "asentamientos"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4875,12 +4078,7 @@
       "url": "https://api.zippopotam.us/us/10001",
       "source": "known-endpoint",
       "json_path": "country",
-      "fields": [
-        "country",
-        "country abbreviation",
-        "post code",
-        "places"
-      ],
+      "fields": ["country", "country abbreviation", "post code", "places"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -4921,10 +4119,7 @@
       "url": "https://api.bnm.gov.my/api/specification/categories",
       "source": "public-apis",
       "json_path": "servers",
-      "fields": [
-        "servers",
-        "categories"
-      ],
+      "fields": ["servers", "categories"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4940,9 +4135,7 @@
       "url": "https://dadosabertos.bcb.gov.br/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -4983,14 +4176,7 @@
       "url": "https://dadosabertos.camara.leg.br/api/v2/api-docs",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "tags",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "tags", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "retry-after 30",
       "preferred": false,
@@ -5006,9 +4192,7 @@
       "url": "https://ckan.multimediagdansk.pl/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5024,9 +4208,7 @@
       "url": "https://otwartedane.gdynia.pl/api",
       "source": "marcelscruz",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5042,16 +4224,7 @@
       "url": "https://opendata.cityofnewyork.us/wp-json/wp/v2/pages/40",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5067,16 +4240,7 @@
       "url": "https://open.toronto.ca/wp-json/wp/v2/pages/2",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5092,11 +4256,7 @@
       "url": "https://mandi-api.onrender.com/v1",
       "source": "public-apis",
       "json_path": "success",
-      "fields": [
-        "success",
-        "message",
-        "endpoints"
-      ],
+      "fields": ["success", "message", "endpoints"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5112,9 +4272,7 @@
       "url": "https://data.ibb.gov.tr/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5130,9 +4288,7 @@
       "url": "https://neotimo.com/api/v1/neotimo/annuaire/routing/80438439400016",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5148,9 +4304,7 @@
       "url": "https://datos.gob.ar/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5182,9 +4336,7 @@
       "url": "https://data.gov.ie/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5225,9 +4377,7 @@
       "url": "https://www.data.qld.gov.au/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5243,9 +4393,7 @@
       "url": "https://datos.gob.es/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5261,11 +4409,7 @@
       "url": "https://opendata.swiss/api/3/action/package_search?fq=tags:economy",
       "source": "public-apis",
       "json_path": "help",
-      "fields": [
-        "help",
-        "success",
-        "result"
-      ],
+      "fields": ["help", "success", "result"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5305,14 +4449,7 @@
       "url": "https://api.tollmint.com",
       "source": "public-apis",
       "json_path": "service",
-      "fields": [
-        "service",
-        "description",
-        "website",
-        "products",
-        "start_here",
-        "payment"
-      ],
+      "fields": ["service", "description", "website", "products", "start_here", "payment"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5328,13 +4465,7 @@
       "url": "https://www.uspto.gov/data.json",
       "source": "public-apis",
       "json_path": "@type",
-      "fields": [
-        "@type",
-        "conformsTo",
-        "@context",
-        "describedBy",
-        "dataset"
-      ],
+      "fields": ["@type", "conformsTo", "@context", "describedBy", "dataset"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5350,10 +4481,7 @@
       "url": "https://api.covidtracking.com/v2/us/daily/2021-01-02.json",
       "source": "public-apis",
       "json_path": "meta",
-      "fields": [
-        "meta",
-        "data"
-      ],
+      "fields": ["meta", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5369,9 +4497,7 @@
       "url": "https://data.humdata.org/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5437,9 +4563,7 @@
       "url": "https://npiregistry.cms.hhs.gov/api",
       "source": "public-apis",
       "json_path": "Errors",
-      "fields": [
-        "Errors"
-      ],
+      "fields": ["Errors"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5455,9 +4579,7 @@
       "url": "https://www.opendata.nhs.scot/api",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version"
-      ],
+      "fields": ["version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5589,14 +4711,7 @@
       "url": "https://himalayas.app/jobs/api",
       "source": "marcelscruz",
       "json_path": "comments",
-      "fields": [
-        "comments",
-        "updatedAt",
-        "offset",
-        "limit",
-        "totalCount",
-        "jobs"
-      ],
+      "fields": ["comments", "updatedAt", "offset", "limit", "totalCount", "jobs"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5712,12 +4827,7 @@
       "url": "https://statlyte.com/api/v1/models",
       "source": "public-apis",
       "json_path": "updated_at",
-      "fields": [
-        "updated_at",
-        "source",
-        "count",
-        "models"
-      ],
+      "fields": ["updated_at", "source", "count", "models"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5733,14 +4843,7 @@
       "url": "https://tensorfeed.ai/api/agents/news",
       "source": "public-apis",
       "json_path": "ok",
-      "fields": [
-        "ok",
-        "source",
-        "updated",
-        "count",
-        "articles",
-        "sanitization"
-      ],
+      "fields": ["ok", "source", "updated", "count", "articles", "sanitization"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 120",
       "preferred": false,
@@ -5756,16 +4859,7 @@
       "url": "https://binaryjazz.us/wp-json/wp/v2/pages/182",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5781,16 +4875,7 @@
       "url": "https://musicbrainz.org/ws/2/artist/5b11f4ce-a62d-471e-81fc-a69a8278c7da?fmt=json",
       "source": "known-endpoint",
       "json_path": "ipis",
-      "fields": [
-        "type",
-        "isnis",
-        "disambiguation",
-        "id",
-        "name",
-        "ipis",
-        "sort-name",
-        "type-id"
-      ],
+      "fields": ["type", "isnis", "disambiguation", "id", "name", "ipis", "sort-name", "type-id"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 1200",
       "preferred": false,
@@ -5881,12 +4966,7 @@
       "url": "https://api.spaceflightnewsapi.net/v4/articles/?limit=1",
       "source": "seed",
       "json_path": "results.0.title",
-      "fields": [
-        "count",
-        "next",
-        "previous",
-        "results"
-      ],
+      "fields": ["count", "next", "previous", "results"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -5927,12 +5007,7 @@
       "url": "https://noozra.com/api/articles?category=tech&limit=5",
       "source": "public-apis",
       "json_path": "articles",
-      "fields": [
-        "articles",
-        "next_before",
-        "next_before_id",
-        "count"
-      ],
+      "fields": ["articles", "next_before", "next_before_id", "count"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -5980,10 +5055,7 @@
       "url": "https://api.botsarchive.com/getBotID.php",
       "source": "public-apis",
       "json_path": "ok",
-      "fields": [
-        "ok",
-        "message"
-      ],
+      "fields": ["ok", "message"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6015,10 +5087,7 @@
       "url": "https://collegescorecard.ed.gov/data/_payload.json?d2847bd9-1fde-4288-9b9e-4097fbc6d9e1",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data",
-        "prerenderedAt"
-      ],
+      "fields": ["data", "prerenderedAt"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6091,10 +5160,7 @@
       "url": "https://infranode.dev/api/v1/cities/berlin/weather",
       "source": "marcelscruz",
       "json_path": "data",
-      "fields": [
-        "data",
-        "meta"
-      ],
+      "fields": ["data", "meta"],
       "kind": "json",
       "rate_limit": "retry-after 60",
       "preferred": false,
@@ -6159,11 +5225,7 @@
       "url": "https://api.nobelprize.org/2.1/laureates",
       "source": "public-apis",
       "json_path": "laureates",
-      "fields": [
-        "laureates",
-        "meta",
-        "links"
-      ],
+      "fields": ["laureates", "meta", "links"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6179,11 +5241,7 @@
       "url": "https://onyx-actions.onrender.com/bazaar",
       "source": "public-apis",
       "json_path": "view",
-      "fields": [
-        "view",
-        "rows",
-        "stats"
-      ],
+      "fields": ["view", "rows", "stats"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6224,10 +5282,7 @@
       "url": "https://scholarships.grudged.io/scholarships.json",
       "source": "public-apis",
       "json_path": "meta",
-      "fields": [
-        "meta",
-        "results"
-      ],
+      "fields": ["meta", "results"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6243,13 +5298,7 @@
       "url": "https://api.opensanctions.org/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components",
-        "tags"
-      ],
+      "fields": ["openapi", "info", "paths", "components", "tags"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6265,16 +5314,7 @@
       "url": "https://sofiaplan.bg/wp-json/wp/v2/pages/7258",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6290,13 +5330,7 @@
       "url": "https://statisticsoftheworld.com/api/v1/countries",
       "source": "public-apis",
       "json_path": "count",
-      "fields": [
-        "count",
-        "total",
-        "offset",
-        "limit",
-        "data"
-      ],
+      "fields": ["count", "total", "offset", "limit", "data"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 1000",
       "preferred": false,
@@ -6337,9 +5371,7 @@
       "url": "https://opendata.umea.se/api/v2",
       "source": "public-apis",
       "json_path": "links",
-      "fields": [
-        "links"
-      ],
+      "fields": ["links"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6380,13 +5412,7 @@
       "url": "https://www.warnely.com/api/v1/countries",
       "source": "public-apis",
       "json_path": "count",
-      "fields": [
-        "count",
-        "methodology",
-        "licence",
-        "attribution",
-        "countries"
-      ],
+      "fields": ["count", "methodology", "licence", "attribution", "countries"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6418,10 +5444,7 @@
       "url": "https://api.datamuse.com/metrics",
       "source": "public-apis",
       "json_path": "key",
-      "fields": [
-        "key",
-        "value"
-      ],
+      "fields": ["key", "value"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6494,9 +5517,7 @@
       "url": "https://api.adviceslip.com/advice",
       "source": "marcelscruz",
       "json_path": "slip",
-      "fields": [
-        "slip"
-      ],
+      "fields": ["slip"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6528,14 +5549,7 @@
       "url": "https://indian-quotes-api.vercel.app/api/quotes/random",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "quote",
-        "tags",
-        "author_id",
-        "created_at",
-        "author"
-      ],
+      "fields": ["id", "quote", "tags", "author_id", "created_at", "author"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 100",
       "preferred": false,
@@ -6551,11 +5565,7 @@
       "url": "https://jokefather.com/api/jokes/random",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "setup",
-        "punchline"
-      ],
+      "fields": ["id", "setup", "punchline"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6571,9 +5581,7 @@
       "url": "https://kimiquotes.pages.dev/api",
       "source": "marcelscruz",
       "json_path": "message",
-      "fields": [
-        "message"
-      ],
+      "fields": ["message"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6589,10 +5597,7 @@
       "url": "https://personality.fyi/api/v1/types",
       "source": "public-apis",
       "json_path": "types",
-      "fields": [
-        "types",
-        "count"
-      ],
+      "fields": ["types", "count"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6608,16 +5613,7 @@
       "url": "https://quotesondesign.com/wp-json/wp/v2/pages/2333",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6633,11 +5629,7 @@
       "url": "https://zenquotes.io/api/v2",
       "source": "public-apis",
       "json_path": "q",
-      "fields": [
-        "q",
-        "a",
-        "h"
-      ],
+      "fields": ["q", "a", "h"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6653,12 +5645,7 @@
       "url": "https://zenquotes.io/api/quotes",
       "source": "public-apis",
       "json_path": "q",
-      "fields": [
-        "q",
-        "a",
-        "c",
-        "h"
-      ],
+      "fields": ["q", "a", "c", "h"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6674,14 +5661,7 @@
       "url": "https://picsum.photos/v2/list",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "author",
-        "width",
-        "height",
-        "url",
-        "download_url"
-      ],
+      "fields": ["id", "author", "width", "height", "url", "download_url"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6697,16 +5677,7 @@
       "url": "https://resmush.it/wp-json/wp/v2/pages/9",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6722,16 +5693,7 @@
       "url": "https://phphub.net/wp-json/wp/v2/pages/18",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6747,16 +5709,7 @@
       "url": "https://pythonium.net/wp-json/wp/v2/pages/13",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6772,16 +5725,7 @@
       "url": "https://softwium.com/wp-json/wp/v2/pages/175",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6797,11 +5741,7 @@
       "url": "https://api.artic.edu/api/v1/artworks/129884?fields=id,title,artist_display",
       "source": "seed",
       "json_path": "data.title",
-      "fields": [
-        "data",
-        "info",
-        "config"
-      ],
+      "fields": ["data", "info", "config"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -6867,10 +5807,7 @@
       "url": "https://api.fda.gov/drug/label.json?limit=1",
       "source": "seed",
       "json_path": "meta.disclaimer",
-      "fields": [
-        "meta",
-        "results"
-      ],
+      "fields": ["meta", "results"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -6886,9 +5823,7 @@
       "url": "https://api.carbonintensity.org.uk/intensity",
       "source": "seed",
       "json_path": "data.0.intensity.index",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -6904,12 +5839,7 @@
       "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_hour.geojson",
       "source": "seed",
       "json_path": "metadata.title",
-      "fields": [
-        "type",
-        "metadata",
-        "features",
-        "bbox"
-      ],
+      "fields": ["type", "metadata", "features", "bbox"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -6950,12 +5880,7 @@
       "url": "https://api.artic.edu/api/v1/artworks?limit=1",
       "source": "known-endpoint",
       "json_path": "pagination",
-      "fields": [
-        "pagination",
-        "data",
-        "info",
-        "config"
-      ],
+      "fields": ["pagination", "data", "info", "config"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -6971,12 +5896,7 @@
       "url": "https://api.crossref.org/works?query=climate&rows=1",
       "source": "known-endpoint",
       "json_path": "status",
-      "fields": [
-        "status",
-        "message-type",
-        "message-version",
-        "message"
-      ],
+      "fields": ["status", "message-type", "message-version", "message"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -6992,12 +5912,7 @@
       "url": "https://api.crossref.org/works/10.1037/0003-066X.59.1.29",
       "source": "known-endpoint",
       "json_path": "status",
-      "fields": [
-        "status",
-        "message-type",
-        "message-version",
-        "message"
-      ],
+      "fields": ["status", "message-type", "message-version", "message"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -7063,10 +5978,7 @@
       "url": "https://api.isevenapi.xyz/api/iseven/6/",
       "source": "public-apis",
       "json_path": "ad",
-      "fields": [
-        "ad",
-        "iseven"
-      ],
+      "fields": ["ad", "iseven"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7082,9 +5994,7 @@
       "url": "https://isro.vercel.app/api/spacecrafts",
       "source": "public-apis",
       "json_path": "spacecrafts",
-      "fields": [
-        "spacecrafts"
-      ],
+      "fields": ["spacecrafts"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7125,10 +6035,7 @@
       "url": "https://api.fda.gov/food/enforcement.json?limit=1",
       "source": "known-endpoint",
       "json_path": "meta",
-      "fields": [
-        "meta",
-        "results"
-      ],
+      "fields": ["meta", "results"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -7144,13 +6051,7 @@
       "url": "https://sat.terrestre.ar/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths",
-        "components"
-      ],
+      "fields": ["openapi", "info", "servers", "paths", "components"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7166,9 +6067,7 @@
       "url": "https://share.osf.io/api/v2",
       "source": "public-apis",
       "json_path": "data",
-      "fields": [
-        "data"
-      ],
+      "fields": ["data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7184,16 +6083,7 @@
       "url": "https://api.sunrise-sunset.org/v2?lat=36.7201600&lng=-4.4203400",
       "source": "public-apis",
       "json_path": "date",
-      "fields": [
-        "date",
-        "tzid",
-        "utc_offset",
-        "lat",
-        "lng",
-        "sunrise",
-        "sunset",
-        "solar_noon"
-      ],
+      "fields": ["date", "tzid", "utc_offset", "lat", "lng", "sunrise", "sunset", "solar_noon"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7209,15 +6099,7 @@
       "url": "https://tallytopia.com/api/v1/calculate/mortgage-payment?principal=300000&annualRate=7&years=30",
       "source": "public-apis",
       "json_path": "calculator",
-      "fields": [
-        "calculator",
-        "title",
-        "inputs",
-        "steps",
-        "result",
-        "disclaimer",
-        "docs"
-      ],
+      "fields": ["calculator", "title", "inputs", "steps", "result", "disclaimer", "docs"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7233,12 +6115,7 @@
       "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_day.geojson",
       "source": "known-endpoint",
       "json_path": "type",
-      "fields": [
-        "type",
-        "metadata",
-        "features",
-        "bbox"
-      ],
+      "fields": ["type", "metadata", "features", "bbox"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -7279,13 +6156,7 @@
       "url": "https://chronoverify.com/openapi.json",
       "source": "marcelscruz",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "paths",
-        "components",
-        "servers"
-      ],
+      "fields": ["openapi", "info", "paths", "components", "servers"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7301,14 +6172,7 @@
       "url": "https://api.dead-drop.xyz/api/v1/docs/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "tags",
-        "components",
-        "paths"
-      ],
+      "fields": ["openapi", "info", "servers", "tags", "components", "paths"],
       "kind": "openapi-spec",
       "rate_limit": "x-ratelimit-limit 100",
       "preferred": false,
@@ -7324,10 +6188,7 @@
       "url": "https://defend.network/api/v1/cves/latest.json",
       "source": "marcelscruz",
       "json_path": "meta",
-      "fields": [
-        "meta",
-        "cves"
-      ],
+      "fields": ["meta", "cves"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7449,15 +6310,7 @@
       "url": "https://f1api.dev/api/2026/11/race",
       "source": "marcelscruz",
       "json_path": "api",
-      "fields": [
-        "api",
-        "url",
-        "limit",
-        "offset",
-        "total",
-        "season",
-        "races"
-      ],
+      "fields": ["api", "url", "limit", "offset", "total", "season", "races"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7473,11 +6326,7 @@
       "url": "https://www.scorebat.com/api",
       "source": "public-apis",
       "json_path": "error",
-      "fields": [
-        "error",
-        "currentTime",
-        "response"
-      ],
+      "fields": ["error", "currentTime", "response"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7493,11 +6342,7 @@
       "url": "https://www.scorebat.com/api/v2",
       "source": "public-apis",
       "json_path": "error",
-      "fields": [
-        "error",
-        "currentTime",
-        "response"
-      ],
+      "fields": ["error", "currentTime", "response"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7554,11 +6399,7 @@
       "url": "https://racingalpha.co.uk/api/v1/today",
       "source": "marcelscruz",
       "json_path": "date",
-      "fields": [
-        "date",
-        "races",
-        "attribution"
-      ],
+      "fields": ["date", "races", "attribution"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7574,12 +6415,7 @@
       "url": "https://sportscore.com/api/widget/matches/?sport=football&limit=10",
       "source": "public-apis",
       "json_path": "sport",
-      "fields": [
-        "sport",
-        "count",
-        "matches",
-        "updated"
-      ],
+      "fields": ["sport", "count", "matches", "updated"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7595,9 +6431,7 @@
       "url": "https://api.squiggle.com.au/?q=teams",
       "source": "public-apis",
       "json_path": "teams",
-      "fields": [
-        "teams"
-      ],
+      "fields": ["teams"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7613,12 +6447,7 @@
       "url": "https://tourneyradar-api.vercel.app",
       "source": "public-apis",
       "json_path": "name",
-      "fields": [
-        "name",
-        "version",
-        "docs",
-        "endpoints"
-      ],
+      "fields": ["name", "version", "docs", "endpoints"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7634,10 +6463,7 @@
       "url": "https://dog.ceo/api/breeds/image/random",
       "source": "seed",
       "json_path": "message",
-      "fields": [
-        "message",
-        "status"
-      ],
+      "fields": ["message", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -7678,15 +6504,7 @@
       "url": "https://fakestoreapi.com/products/1",
       "source": "seed",
       "json_path": "title",
-      "fields": [
-        "id",
-        "title",
-        "price",
-        "description",
-        "category",
-        "image",
-        "rating"
-      ],
+      "fields": ["id", "title", "price", "description", "category", "image", "rating"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -7702,13 +6520,7 @@
       "url": "https://httpbingo.org/get",
       "source": "seed",
       "json_path": "url",
-      "fields": [
-        "args",
-        "headers",
-        "method",
-        "origin",
-        "url"
-      ],
+      "fields": ["args", "headers", "method", "origin", "url"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -7724,12 +6536,7 @@
       "url": "https://jsonplaceholder.typicode.com/posts/1",
       "source": "seed",
       "json_path": "id",
-      "fields": [
-        "userId",
-        "id",
-        "title",
-        "body"
-      ],
+      "fields": ["userId", "id", "title", "body"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 1000",
       "preferred": true,
@@ -7745,10 +6552,7 @@
       "url": "https://randomuser.me/api/?results=1",
       "source": "seed",
       "json_path": "results.0.login.uuid",
-      "fields": [
-        "results",
-        "info"
-      ],
+      "fields": ["results", "info"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -7764,13 +6568,7 @@
       "url": "https://addressmock.com/api/addresses?count=10&state=CA",
       "source": "public-apis",
       "json_path": "count",
-      "fields": [
-        "count",
-        "type",
-        "results",
-        "notice",
-        "docs"
-      ],
+      "fields": ["count", "type", "results", "notice", "docs"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7818,10 +6616,7 @@
       "url": "https://dog.ceo/api/breed/hound/images/random",
       "source": "known-endpoint",
       "json_path": "message",
-      "fields": [
-        "message",
-        "status"
-      ],
+      "fields": ["message", "status"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "unknown",
@@ -7837,16 +6632,7 @@
       "url": "https://dummyjson.com/users/1",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "firstName",
-        "lastName",
-        "maidenName",
-        "age",
-        "gender",
-        "email",
-        "phone"
-      ],
+      "fields": ["id", "firstName", "lastName", "maidenName", "age", "gender", "email", "phone"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "x-ratelimit-limit 100",
@@ -7862,16 +6648,7 @@
       "url": "https://jsoning.com/wp-json/wp/v2/pages/177",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7887,16 +6664,7 @@
       "url": "https://jsonplaceholder.typicode.com/users/1",
       "source": "known-endpoint",
       "json_path": "id",
-      "fields": [
-        "id",
-        "name",
-        "username",
-        "email",
-        "address",
-        "phone",
-        "website",
-        "company"
-      ],
+      "fields": ["id", "name", "username", "email", "address", "phone", "website", "company"],
       "kind": "json",
       "spec_only": false,
       "rate_limit": "x-ratelimit-limit 1000",
@@ -7912,16 +6680,7 @@
       "url": "https://mockae.com/wp-json/wp/v2/pages/10",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7937,11 +6696,7 @@
       "url": "https://api.restful-api.dev/objects/7",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "name",
-        "data"
-      ],
+      "fields": ["id", "name", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -7989,15 +6744,7 @@
       "url": "https://demo.totalshiftleft.ai/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "components",
-        "paths",
-        "servers",
-        "tags",
-        "externalDocs"
-      ],
+      "fields": ["openapi", "info", "components", "paths", "servers", "tags", "externalDocs"],
       "kind": "openapi-spec",
       "rate_limit": "x-ratelimit-limit 100",
       "preferred": false,
@@ -8045,11 +6792,7 @@
       "url": "https://whatthecommit.com/index.json",
       "source": "marcelscruz",
       "json_path": "hash",
-      "fields": [
-        "hash",
-        "commit_message",
-        "permalink"
-      ],
+      "fields": ["hash", "commit_message", "permalink"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8081,11 +6824,7 @@
       "url": "https://yesno.wtf/api",
       "source": "public-apis",
       "json_path": "answer",
-      "fields": [
-        "answer",
-        "forced",
-        "image"
-      ],
+      "fields": ["answer", "forced", "image"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8101,16 +6840,7 @@
       "url": "https://www.adsbexchange.com/wp-json/wp/v2/pages/443",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8126,16 +6856,7 @@
       "url": "https://www.bcferriesapi.ca/api",
       "source": "public-apis",
       "json_path": "BOW",
-      "fields": [
-        "BOW",
-        "DUK",
-        "FUL",
-        "HSB",
-        "LNG",
-        "NAN",
-        "SWB",
-        "TSA"
-      ],
+      "fields": ["BOW", "DUK", "FUL", "HSB", "LNG", "NAN", "SWB", "TSA"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8151,10 +6872,7 @@
       "url": "https://www.bcferriesapi.ca/v2",
       "source": "public-apis",
       "json_path": "capacityRoutes",
-      "fields": [
-        "capacityRoutes",
-        "nonCapacityRoutes"
-      ],
+      "fields": ["capacityRoutes", "nonCapacityRoutes"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8226,16 +6944,7 @@
       "url": "https://developer.metro.net/wp-json/wp/v2/pages/6",
       "source": "public-apis",
       "json_path": "id",
-      "fields": [
-        "id",
-        "date",
-        "date_gmt",
-        "guid",
-        "modified",
-        "modified_gmt",
-        "slug",
-        "status"
-      ],
+      "fields": ["id", "date", "date_gmt", "guid", "modified", "modified_gmt", "slug", "status"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8251,9 +6960,7 @@
       "url": "https://data.ratp.fr/api/v2",
       "source": "marcelscruz",
       "json_path": "links",
-      "fields": [
-        "links"
-      ],
+      "fields": ["links"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8269,11 +6976,7 @@
       "url": "https://transport.opendata.ch/v1",
       "source": "public-apis",
       "json_path": "date",
-      "fields": [
-        "date",
-        "author",
-        "version"
-      ],
+      "fields": ["date", "author", "version"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8289,12 +6992,7 @@
       "url": "https://myttc.ca/finch_station.json",
       "source": "public-apis",
       "json_path": "name",
-      "fields": [
-        "name",
-        "uri",
-        "stops",
-        "time"
-      ],
+      "fields": ["name", "uri", "stops", "time"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8310,10 +7008,7 @@
       "url": "https://autobodyshopnear.com/api/v1/public/shops/by-city?city=Houston&state=TX&limit=20&offset=0",
       "source": "public-apis",
       "json_path": "success",
-      "fields": [
-        "success",
-        "data"
-      ],
+      "fields": ["success", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8354,11 +7049,7 @@
       "url": "https://anapioficeandfire.com/api",
       "source": "public-apis",
       "json_path": "books",
-      "fields": [
-        "books",
-        "characters",
-        "houses"
-      ],
+      "fields": ["books", "characters", "houses"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8374,12 +7065,7 @@
       "url": "https://finalspaceapi.com/api/v0/",
       "source": "public-apis",
       "json_path": "type",
-      "fields": [
-        "type",
-        "name",
-        "path",
-        "fullUrl"
-      ],
+      "fields": ["type", "name", "path", "fullUrl"],
       "kind": "json-list",
       "rate_limit": "x-ratelimit-limit 500",
       "preferred": false,
@@ -8420,16 +7106,7 @@
       "url": "https://shoofaflam.tv/api/platforms.json",
       "source": "marcelscruz",
       "json_path": "id",
-      "fields": [
-        "id",
-        "name_ar",
-        "name_en",
-        "slug",
-        "color",
-        "logo_text",
-        "price_sa",
-        "price_eg"
-      ],
+      "fields": ["id", "name_ar", "name_en", "slug", "color", "logo_text", "price_sa", "price_eg"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8445,14 +7122,7 @@
       "url": "https://swapi.dev/api/",
       "source": "public-apis",
       "json_path": "people",
-      "fields": [
-        "people",
-        "planets",
-        "films",
-        "species",
-        "vehicles",
-        "starships"
-      ],
+      "fields": ["people", "planets", "films", "species", "vehicles", "starships"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8468,13 +7138,7 @@
       "url": "https://www.swapi.tech/api",
       "source": "public-apis",
       "json_path": "message",
-      "fields": [
-        "message",
-        "result",
-        "apiVersion",
-        "timestamp",
-        "support"
-      ],
+      "fields": ["message", "result", "apiVersion", "timestamp", "support"],
       "kind": "json",
       "rate_limit": "x-ratelimit-limit 100",
       "preferred": false,
@@ -8515,10 +7179,7 @@
       "url": "https://api.tvmaze.com/search/shows?q=girls",
       "source": "marcelscruz",
       "json_path": "score",
-      "fields": [
-        "score",
-        "show"
-      ],
+      "fields": ["score", "show"],
       "kind": "json-list",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8534,11 +7195,7 @@
       "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=60.10&lon=9.58",
       "source": "seed",
       "json_path": "properties.meta.updated_at",
-      "fields": [
-        "type",
-        "geometry",
-        "properties"
-      ],
+      "fields": ["type", "geometry", "properties"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -8604,12 +7261,7 @@
       "url": "https://wttr.in/London?format=j1",
       "source": "seed",
       "json_path": "current_condition.0.temp_C",
-      "fields": [
-        "current_condition",
-        "nearest_area",
-        "request",
-        "weather"
-      ],
+      "fields": ["current_condition", "nearest_area", "request", "weather"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": true,
@@ -8691,9 +7343,7 @@
       "url": "https://www.rainviewer.com/.well-known/api-catalog",
       "source": "public-apis",
       "json_path": "linkset",
-      "fields": [
-        "linkset"
-      ],
+      "fields": ["linkset"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8709,15 +7359,7 @@
       "url": "https://api.weather.gov/openapi.json",
       "source": "public-apis",
       "json_path": "openapi",
-      "fields": [
-        "openapi",
-        "info",
-        "servers",
-        "paths",
-        "components",
-        "security",
-        "externalDocs"
-      ],
+      "fields": ["openapi", "info", "servers", "paths", "components", "security", "externalDocs"],
       "kind": "openapi-spec",
       "rate_limit": "unknown",
       "preferred": false,
@@ -8733,15 +7375,7 @@
       "url": "https://worldtimeweather.com/api/v1/cities.json",
       "source": "public-apis",
       "json_path": "version",
-      "fields": [
-        "version",
-        "cities",
-        "timezones",
-        "endpoints",
-        "license",
-        "generated_at",
-        "data"
-      ],
+      "fields": ["version", "cities", "timezones", "endpoints", "license", "generated_at", "data"],
       "kind": "json",
       "rate_limit": "unknown",
       "preferred": false,

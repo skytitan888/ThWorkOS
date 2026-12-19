@@ -220,43 +220,60 @@ interface DragState {
  * without waiting for a reload. Only copy-heavy notices carry translations;
  * the rest fall through to the module-level English strings in SIDEBAR_NOTICES.
  */
- function noticeCopy(
-   t: I18nContext["t"],
-   notice: SidebarNotice,
- ): { label: string; title: string; description: string; cta?: string } {
-   switch (notice.id) {
-     case "google-search-ended-v1":
-       return {
-         label: t("notice.google.label", "Google search has ended"),
-         title: t("notice.google.title", "Web search moved off Google"),
-         description: t("notice.google.desc", "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings → AI Models → Web Search."),
-         cta: t("notice.google.cta", "Open settings"),
-       };
-     case "composer-predictions-v1":
-       return {
-         label: t("composer.predictionsLabel", "New: Composer predictions"),
-         title: t("composer.predictionsTitle", "Composer predictions"),
-         description: t("composer.predictionsDesc", "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings → Appearance → Composer."),
-         cta: t("composer.openSettings", "Open settings"),
-       };
-     case "meshy-3d-v1":
-       return {
-         label: t("notice.meshy.label", "New: 3D models with Meshy"),
-         title: t("notice.meshy.title", "3D models with Meshy"),
-         description: t("notice.meshy.desc", "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings → Connectors → Meshy."),
-         cta: t("notice.meshy.cta", "Set up"),
-       };
-     case "use-cases-gallery-v1":
-       return {
-         label: t("notice.gallery.label", "See how people use ThWork OS"),
-         title: t("notice.gallery.title", "See how people use ThWork OS"),
-         description: t("notice.gallery.desc", "Browse examples of real tasks. Pick one and it fills the composer for you."),
-         cta: undefined,
-       };
-     default:
-       return { label: notice.label, title: notice.title, description: notice.description, cta: notice.cta };
-   }
- }
+function noticeCopy(
+  t: I18nContext["t"],
+  notice: SidebarNotice,
+): { label: string; title: string; description: string; cta?: string } {
+  switch (notice.id) {
+    case "google-search-ended-v1":
+      return {
+        label: t("notice.google.label", "Google search has ended"),
+        title: t("notice.google.title", "Web search moved off Google"),
+        description: t(
+          "notice.google.desc",
+          "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings → AI Models → Web Search.",
+        ),
+        cta: t("notice.google.cta", "Open settings"),
+      };
+    case "composer-predictions-v1":
+      return {
+        label: t("composer.predictionsLabel", "New: Composer predictions"),
+        title: t("composer.predictionsTitle", "Composer predictions"),
+        description: t(
+          "composer.predictionsDesc",
+          "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings → Appearance → Composer.",
+        ),
+        cta: t("composer.openSettings", "Open settings"),
+      };
+    case "meshy-3d-v1":
+      return {
+        label: t("notice.meshy.label", "New: 3D models with Meshy"),
+        title: t("notice.meshy.title", "3D models with Meshy"),
+        description: t(
+          "notice.meshy.desc",
+          "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings → Connectors → Meshy.",
+        ),
+        cta: t("notice.meshy.cta", "Set up"),
+      };
+    case "use-cases-gallery-v1":
+      return {
+        label: t("notice.gallery.label", "See how people use ThWork OS"),
+        title: t("notice.gallery.title", "See how people use ThWork OS"),
+        description: t(
+          "notice.gallery.desc",
+          "Browse examples of real tasks. Pick one and it fills the composer for you.",
+        ),
+        cta: undefined,
+      };
+    default:
+      return {
+        label: notice.label,
+        title: notice.title,
+        description: notice.description,
+        cta: notice.cta,
+      };
+  }
+}
 
 export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () => void } = {}) {
   const { t } = useI18n();
@@ -291,7 +308,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
     .map((id) => visible.find((notice) => notice.id === id))
     .filter((notice): notice is SidebarNotice => Boolean(notice));
   const top = deck[0];
-   const topCopy = top ? noticeCopy(t, top) : null;
+  const topCopy = top ? noticeCopy(t, top) : null;
   const topIndex = top ? visible.indexOf(top) : -1;
   const [disclosure, setDisclosure] = useState<boolean | null>(null);
   // A change to a configured service needs to be visible without opening the tips.
@@ -574,7 +591,9 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
                     <span className="sidebar-notice-art-icon">
                       <Icon size={22} strokeWidth={1.7} aria-hidden />
                     </span>
-                    {notice.isNew && <span className="sidebar-notice-badge">{t("composer.newBadge", "New")}</span>}
+                    {notice.isNew && (
+                      <span className="sidebar-notice-badge">{t("composer.newBadge", "New")}</span>
+                    )}
                   </div>
                   <button
                     type="button"

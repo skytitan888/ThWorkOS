@@ -169,9 +169,14 @@ export function BotCollaborationHeader({
           </div>
         </div>
         {projection.collaborators.length > 0 && (
-          <div className="bot-collaboration-team" aria-label={t("zl6.botCollab.collaboratingBots", "Collaborating bots")}>
+          <div
+            className="bot-collaboration-team"
+            aria-label={t("zl6.botCollab.collaboratingBots", "Collaborating bots")}
+          >
             <Users size={14} aria-hidden="true" />
-            <span className="bot-collaboration-team-label">{t("zl6.botCollab.collaboratingWith", "Collaborating with")}</span>
+            <span className="bot-collaboration-team-label">
+              {t("zl6.botCollab.collaboratingWith", "Collaborating with")}
+            </span>
             {visibleCollaborators.map((label, index) => {
               const conversationId = collaboratorConversationIds.get(
                 normalizeCollaboratorLabel(label),
@@ -184,8 +189,12 @@ export function BotCollaborationHeader({
                     <button
                       type="button"
                       className="bot-collaboration-team-link"
-                      aria-label={t("zl6.botCollab.openConversation", "Open {name} conversation", { name: label })}
-                      title={t("zl6.botCollab.openConversation", "Open {name} conversation", { name: label })}
+                      aria-label={t("zl6.botCollab.openConversation", "Open {name} conversation", {
+                        name: label,
+                      })}
+                      title={t("zl6.botCollab.openConversation", "Open {name} conversation", {
+                        name: label,
+                      })}
                       onClick={() => void onOpenBotConversation?.(conversationId!)}
                     >
                       {label}
@@ -249,13 +258,20 @@ export function BotCollaborationHeader({
         <div id="bot-collaboration-details" className="bot-collaboration-details">
           {outcome && (
             <div className="bot-collaboration-outcome" data-testid="bot-collaboration-outcome">
-              <span className="bot-collaboration-detail-label">{t("zl6.botCollab.latestOutcome", "Latest outcome")}</span>
+              <span className="bot-collaboration-detail-label">
+                {t("zl6.botCollab.latestOutcome", "Latest outcome")}
+              </span>
               <span>{outcome.summary}</span>
             </div>
           )}
           {projection.handoffs.length > 0 && (
-            <div className="bot-collaboration-handoffs" aria-label={t("zl6.botCollab.recentHandoffsAria", "Recent bot handoffs")}>
-              <span className="bot-collaboration-detail-label">{t("zl6.botCollab.recentHandoffs", "Recent handoffs")}</span>
+            <div
+              className="bot-collaboration-handoffs"
+              aria-label={t("zl6.botCollab.recentHandoffsAria", "Recent bot handoffs")}
+            >
+              <span className="bot-collaboration-detail-label">
+                {t("zl6.botCollab.recentHandoffs", "Recent handoffs")}
+              </span>
               {projection.handoffs.map((handoff) => (
                 <div
                   className="bot-collaboration-handoff"
@@ -277,14 +293,21 @@ export function BotCollaborationHeader({
           )}
           {projection.collaborators.length > 0 && (
             <div className="bot-collaboration-detail-team">
-              <span className="bot-collaboration-detail-label">{t("zl6.botCollab.team", "Team")}</span>
+              <span className="bot-collaboration-detail-label">
+                {t("zl6.botCollab.team", "Team")}
+              </span>
               <span>{projection.collaborators.join(" · ")}</span>
             </div>
           )}
           {projection.teammates.length > 0 && (
             <div className="bot-collaboration-detail-team">
-              <span className="bot-collaboration-detail-label">{t("zl6.botCollab.teammateStatus", "Teammate status")}</span>
-              <div className="bot-collaboration-teammates" aria-label={t("zl6.botCollab.teammateStatus", "Teammate status")}>
+              <span className="bot-collaboration-detail-label">
+                {t("zl6.botCollab.teammateStatus", "Teammate status")}
+              </span>
+              <div
+                className="bot-collaboration-teammates"
+                aria-label={t("zl6.botCollab.teammateStatus", "Teammate status")}
+              >
                 {projection.teammates.map((teammate) => (
                   <div className="bot-collaboration-teammate" key={teammate.id}>
                     <span>{teammate.label}</span>

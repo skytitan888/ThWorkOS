@@ -222,7 +222,9 @@ export function WebArtifactViewer({
       })
       .catch((err: unknown) => {
         if (!cancelled)
-          setError(err instanceof Error ? err.message : t("art.web.loadFailed", "Failed to load web page"));
+          setError(
+            err instanceof Error ? err.message : t("art.web.loadFailed", "Failed to load web page"),
+          );
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -280,7 +282,9 @@ export function WebArtifactViewer({
       if (accepted === false) throw new Error("rejected");
       setBuildRequested(true);
     } catch {
-      setBuildRequestError(t("art.web.buildRequestFailed", "Could not ask for the build. Please try again."));
+      setBuildRequestError(
+        t("art.web.buildRequestFailed", "Could not ask for the build. Please try again."),
+      );
     }
   };
   useEffect(() => {
@@ -305,7 +309,9 @@ export function WebArtifactViewer({
       if (accepted === false) throw new Error("rejected");
       picker.reset();
     } catch {
-      setElementEditError(t("art.web.elementEditFailed", "Could not send the change. Please try again."));
+      setElementEditError(
+        t("art.web.elementEditFailed", "Could not send the change. Please try again."),
+      );
     } finally {
       setElementEditSending(false);
     }
@@ -394,7 +400,9 @@ export function WebArtifactViewer({
 
   const renderBody = () => {
     if (loading && !htmlContent)
-      return <div className="web-artifact-state">{t("art.web.loading", "Loading web page...")}</div>;
+      return (
+        <div className="web-artifact-state">{t("art.web.loading", "Loading web page...")}</div>
+      );
     if (error) return <div className="web-artifact-state web-artifact-error">{error}</div>;
     if (preview && !preview.canPreview && preview.needsBuild) {
       return (
@@ -438,7 +446,11 @@ export function WebArtifactViewer({
       );
     }
     if (!htmlContent)
-      return <div className="web-artifact-state">{t("art.web.noPreview", "No web preview available.")}</div>;
+      return (
+        <div className="web-artifact-state">
+          {t("art.web.noPreview", "No web preview available.")}
+        </div>
+      );
     return (
       <iframe
         ref={previewFrameRef}

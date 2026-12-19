@@ -130,7 +130,8 @@ function statusOf(task: Task, decision: AttentionItem | undefined): Omit<WorkRun
   const activity = classifyTaskActivity(task);
   if (activity?.category === "needs-you") return { status: "needs", statusLabel: activity.label };
   if (activity?.category === "running") return { status: "running", statusLabel: activity.label };
-  if (activity?.label === "Queued") return { status: "running", statusLabel: tr("zl15.work.queued", "Queued") };
+  if (activity?.label === "Queued")
+    return { status: "running", statusLabel: tr("zl15.work.queued", "Queued") };
   return { status: "review", statusLabel: tr("zl15.work.idle", "Idle") };
 }
 
@@ -189,7 +190,10 @@ export function buildWorkModel(input: {
   const projects = new Map(
     input.workspaces
       .filter((workspace) => !isSidebarRecentWorkspace(workspace))
-      .map((workspace) => [workspace.id, workspace.name || tr("zl15.work.untitledProject", "Untitled project")]),
+      .map((workspace) => [
+        workspace.id,
+        workspace.name || tr("zl15.work.untitledProject", "Untitled project"),
+      ]),
   );
   const decisions = decisionsByTask(input.attention);
 

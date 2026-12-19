@@ -104,7 +104,10 @@ export function DownloadShelf({ taskId, sessionId }: { taskId: string; sessionId
   const visible = [...downloads].reverse().slice(0, 4);
 
   return (
-    <div className="browser-workbench-downloads" aria-label={t("zl8.downloadshelf.aria", "Downloads")}>
+    <div
+      className="browser-workbench-downloads"
+      aria-label={t("zl8.downloadshelf.aria", "Downloads")}
+    >
       {visible.map((entry) => {
         const progress =
           entry.totalBytes > 0 ? Math.min(100, (entry.receivedBytes / entry.totalBytes) * 100) : 0;
@@ -122,7 +125,10 @@ export function DownloadShelf({ taskId, sessionId }: { taskId: string; sessionId
               <span className="browser-workbench-download-name">{entry.filename}</span>
               <span className="browser-workbench-download-status">
                 {confirmId === entry.id
-                  ? t("zl8.downloadshelf.dangerConfirm", "This file type can harm your computer. Open anyway?")
+                  ? t(
+                      "zl8.downloadshelf.dangerConfirm",
+                      "This file type can harm your computer. Open anyway?",
+                    )
                   : statusText(entry)}
               </span>
               {active && (
@@ -133,12 +139,20 @@ export function DownloadShelf({ taskId, sessionId }: { taskId: string; sessionId
             </span>
             <span className="browser-workbench-download-actions">
               {entry.state === "progressing" && (
-                <button type="button" title={t("zl8.downloadshelf.pause", "Pause")} onClick={() => void act(entry, "pause")}>
+                <button
+                  type="button"
+                  title={t("zl8.downloadshelf.pause", "Pause")}
+                  onClick={() => void act(entry, "pause")}
+                >
                   <Pause size={13} aria-hidden="true" />
                 </button>
               )}
               {entry.state === "paused" && (
-                <button type="button" title={t("zl8.downloadshelf.resume", "Resume")} onClick={() => void act(entry, "resume")}>
+                <button
+                  type="button"
+                  title={t("zl8.downloadshelf.resume", "Resume")}
+                  onClick={() => void act(entry, "resume")}
+                >
                   <Play size={13} aria-hidden="true" />
                 </button>
               )}
@@ -168,7 +182,11 @@ export function DownloadShelf({ taskId, sessionId }: { taskId: string; sessionId
                 ))}
               <button
                 type="button"
-                title={active ? t("zl8.downloadshelf.cancel", "Cancel") : t("zl8.downloadshelf.remove", "Remove from list")}
+                title={
+                  active
+                    ? t("zl8.downloadshelf.cancel", "Cancel")
+                    : t("zl8.downloadshelf.remove", "Remove from list")
+                }
                 onClick={() => void act(entry, active ? "cancel" : "clear")}
               >
                 <X size={13} aria-hidden="true" />

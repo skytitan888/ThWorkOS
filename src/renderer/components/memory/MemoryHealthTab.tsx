@@ -30,9 +30,11 @@ export function MemoryHealthView(props: MemoryHealthViewProps) {
   return (
     <div className="memory-knowledge memory-health">
       <p className="settings-form-hint">
-        {t("mem.health.hintA", "The same checks as")}{" "}
-        <code>npm run qa:memory-health</code>
-        {t("mem.health.hintB", " over this profile's whole memory database (every workspace). Counts only; no memory content is read out.")}
+        {t("mem.health.hintA", "The same checks as")} <code>npm run qa:memory-health</code>
+        {t(
+          "mem.health.hintB",
+          " over this profile's whole memory database (every workspace). Counts only; no memory content is read out.",
+        )}
       </p>
       <div className="memory-health-toolbar">
         <button
@@ -68,9 +70,7 @@ export function MemoryHealthView(props: MemoryHealthViewProps) {
         </div>
       )}
       {props.loading && !report ? (
-        <div className="settings-loading">
-          {t("mem.health.running", "Running checks...")}
-        </div>
+        <div className="settings-loading">{t("mem.health.running", "Running checks...")}</div>
       ) : null}
       {report && (
         <table className="memory-health-table">
@@ -154,10 +154,7 @@ export function MemoryHealthTab({
   if (!available) {
     return (
       <p className="settings-form-hint">
-        {t(
-          "mem.health.notConnected",
-          "Memory health is not connected to this browser host yet.",
-        )}
+        {t("mem.health.notConnected", "Memory health is not connected to this browser host yet.")}
       </p>
     );
   }

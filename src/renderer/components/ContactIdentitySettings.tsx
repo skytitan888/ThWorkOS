@@ -152,12 +152,17 @@ export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettings
       <div className="more-channels-header">
         <h2>{t("settingsx.contactidentity.title", "Identity Resolution")}</h2>
         <p className="settings-description">
-          {t("settingsx.contactidentity.desc", "Review mailbox-to-channel matches, search explicit handles, and see coverage across Slack, Teams, WhatsApp, Signal, iMessage, and CRM-linked records.")}
+          {t(
+            "settingsx.contactidentity.desc",
+            "Review mailbox-to-channel matches, search explicit handles, and see coverage across Slack, Teams, WhatsApp, Signal, iMessage, and CRM-linked records.",
+          )}
         </p>
       </div>
 
       {loading ? (
-        <div className="settings-card">{t("settingsx.contactidentity.loading", "Loading identity coverage…")}</div>
+        <div className="settings-card">
+          {t("settingsx.contactidentity.loading", "Loading identity coverage…")}
+        </div>
       ) : (
         <div style={{ display: "grid", gap: "16px" }}>
           <div>
@@ -215,7 +220,9 @@ export function ContactIdentitySettings({ workspaceId }: ContactIdentitySettings
                 onClick={() => void runManualSearch(manualSearchQuery)}
                 disabled={manualSearchLoading || !workspaceId || !manualSearchQuery.trim()}
               >
-                {manualSearchLoading ? t("settingsx.contactidentity.searching", "Searching...") : t("settingsx.contactidentity.search", "Search")}
+                {manualSearchLoading
+                  ? t("settingsx.contactidentity.searching", "Searching...")
+                  : t("settingsx.contactidentity.search", "Search")}
               </button>
             </div>
 

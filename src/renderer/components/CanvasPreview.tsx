@@ -131,7 +131,11 @@ const CanvasImage = memo(function CanvasImage({
       onClick={onOpenWindow}
       title={tr("zl9.canvas.openInWindowTip", "Click to open in window (O)")}
     >
-      <img src={src} alt={tr("zl9.canvas.altPreview", "Canvas Preview")} className="canvas-preview-image" />
+      <img
+        src={src}
+        alt={tr("zl9.canvas.altPreview", "Canvas Preview")}
+        className="canvas-preview-image"
+      />
       {dimensions.width > 0 && (
         <div className="canvas-preview-dimensions">
           {dimensions.width} × {dimensions.height}
@@ -245,7 +249,9 @@ export function CanvasPreview({
       // Check if session is closed
       if (sessionStatus === "closed") {
         setError(tr("zl9.canvas.sessionClosed", "Canvas session closed"));
-        setErrorDetails(tr("zl9.canvas.sessionTerminated", "The canvas session has been terminated"));
+        setErrorDetails(
+          tr("zl9.canvas.sessionTerminated", "The canvas session has been terminated"),
+        );
         setInitialLoadComplete(true);
         return;
       }
@@ -339,17 +345,26 @@ export function CanvasPreview({
 
         if (errorMessage.includes("not found") || errorMessage.includes("not open")) {
           userError = tr("zl9.canvas.windowUnavailable", "Canvas window not available");
-          details = tr("zl9.canvas.windowUnavailableDetail", "The canvas window may have been closed or not yet created");
+          details = tr(
+            "zl9.canvas.windowUnavailableDetail",
+            "The canvas window may have been closed or not yet created",
+          );
         } else if (errorMessage.includes("timeout") || errorMessage.includes("timed out")) {
           userError = tr("zl9.canvas.snapshotTimeout", "Snapshot timed out");
-          details = tr("zl9.canvas.snapshotTimeoutDetail", "The canvas took too long to respond. Try refreshing.");
+          details = tr(
+            "zl9.canvas.snapshotTimeoutDetail",
+            "The canvas took too long to respond. Try refreshing.",
+          );
         } else if (errorMessage.includes("destroyed")) {
           userError = tr("zl9.canvas.windowDestroyed", "Canvas window destroyed");
           details = tr("zl9.canvas.windowDestroyedDetail", "The canvas window has been closed");
           setSessionStatus("closed");
         } else if (errorMessage.includes("closed")) {
           userError = tr("zl9.canvas.sessionClosed", "Canvas session closed");
-          details = tr("zl9.canvas.sessionClosedDetail", "The canvas session is no longer available");
+          details = tr(
+            "zl9.canvas.sessionClosedDetail",
+            "The canvas session is no longer available",
+          );
           setSessionStatus("closed");
         }
 
@@ -415,7 +430,9 @@ export function CanvasPreview({
         case "session_closed":
           setSessionStatus("closed");
           setError(tr("zl9.canvas.sessionClosed", "Canvas session closed"));
-          setErrorDetails(tr("zl9.canvas.sessionTerminated", "The canvas session has been terminated"));
+          setErrorDetails(
+            tr("zl9.canvas.sessionTerminated", "The canvas session has been terminated"),
+          );
           if (refreshIntervalRef.current) {
             clearInterval(refreshIntervalRef.current);
             refreshIntervalRef.current = null;
@@ -635,7 +652,9 @@ export function CanvasPreview({
     try {
       const result = await window.electronAPI.canvasExportToFolder({ sessionId: session.id });
       if (!result) return;
-      setCopyFeedback(tr("zl9.canvas.exportedFiles", "Exported {count} files", { count: result.files.length }));
+      setCopyFeedback(
+        tr("zl9.canvas.exportedFiles", "Exported {count} files", { count: result.files.length }),
+      );
       setTimeout(() => setCopyFeedback(null), 2000);
     } catch (err) {
       console.error("Failed to export canvas folder:", err);
@@ -962,7 +981,9 @@ export function CanvasPreview({
           <span className="canvas-title-icon" aria-hidden="true">
             <ImageIcon size={14} strokeWidth={1.75} />
           </span>
-          <span className="canvas-title-text">{session.title || t("zl9.canvas.liveCanvas", "Live Canvas")}</span>
+          <span className="canvas-title-text">
+            {session.title || t("zl9.canvas.liveCanvas", "Live Canvas")}
+          </span>
           {getStatusIndicator()}
         </div>
         <div className="canvas-preview-actions">
@@ -984,7 +1005,10 @@ export function CanvasPreview({
               aria-pressed={isInteractiveMode}
               title={
                 isBrowserCanvas
-                  ? t("zl9.canvas.interactiveUnavailable", "Interactive preview unavailable for browser pages. Use Open in window.")
+                  ? t(
+                      "zl9.canvas.interactiveUnavailable",
+                      "Interactive preview unavailable for browser pages. Use Open in window.",
+                    )
                   : forceSnapshot
                     ? t("zl9.canvas.snapshotLocked", "Snapshot locked for previous canvases")
                     : isInteractiveMode
@@ -1000,7 +1024,11 @@ export function CanvasPreview({
               <button
                 className="canvas-action-btn"
                 onClick={handleTogglePause}
-                title={isPaused ? t("zl9.canvas.resumeRefresh", "Resume auto-refresh (P)") : t("zl9.canvas.pauseRefresh", "Pause auto-refresh (P)")}
+                title={
+                  isPaused
+                    ? t("zl9.canvas.resumeRefresh", "Resume auto-refresh (P)")
+                    : t("zl9.canvas.pauseRefresh", "Pause auto-refresh (P)")
+                }
               >
                 {isPaused ? (
                   <Play size={15} strokeWidth={1.75} />
@@ -1048,7 +1076,9 @@ export function CanvasPreview({
                         }}
                       >
                         <Copy size={14} strokeWidth={1.75} />
-                        <span className="canvas-menu-label">{t("flow.canvas.copyImage", "Copy image")}</span>
+                        <span className="canvas-menu-label">
+                          {t("flow.canvas.copyImage", "Copy image")}
+                        </span>
                         <kbd className="canvas-menu-kbd">C</kbd>
                       </button>
                       <button
@@ -1060,7 +1090,9 @@ export function CanvasPreview({
                         }}
                       >
                         <Download size={14} strokeWidth={1.75} />
-                        <span className="canvas-menu-label">{t("flow.canvas.savePng", "Save as PNG")}</span>
+                        <span className="canvas-menu-label">
+                          {t("flow.canvas.savePng", "Save as PNG")}
+                        </span>
                         <kbd className="canvas-menu-kbd">S</kbd>
                       </button>
                       <div className="canvas-menu-separator" role="separator" />
@@ -1068,15 +1100,21 @@ export function CanvasPreview({
                   )}
                   <button className="canvas-menu-item" role="menuitem" onClick={handleExportHTML}>
                     <FileCode2 size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">{t("flow.canvas.exportHtml", "Export HTML")}</span>
+                    <span className="canvas-menu-label">
+                      {t("flow.canvas.exportHtml", "Export HTML")}
+                    </span>
                   </button>
                   <button className="canvas-menu-item" role="menuitem" onClick={handleExportFolder}>
                     <FolderDown size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">{t("flow.canvas.exportFolder", "Export folder with media")}</span>
+                    <span className="canvas-menu-label">
+                      {t("flow.canvas.exportFolder", "Export folder with media")}
+                    </span>
                   </button>
                   <button className="canvas-menu-item" role="menuitem" onClick={handleOpenFolder}>
                     <FolderOpen size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">{t("flow.canvas.showInFinder", "Show in Finder")}</span>
+                    <span className="canvas-menu-label">
+                      {t("flow.canvas.showInFinder", "Show in Finder")}
+                    </span>
                   </button>
                   <div className="canvas-menu-separator" role="separator" />
                   <button
@@ -1085,7 +1123,9 @@ export function CanvasPreview({
                     onClick={handleOpenInBrowser}
                   >
                     <Globe size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">{t("flow.canvas.openDefaultBrowser", "Open in default browser")}</span>
+                    <span className="canvas-menu-label">
+                      {t("flow.canvas.openDefaultBrowser", "Open in default browser")}
+                    </span>
                     <kbd className="canvas-menu-kbd">B</kbd>
                   </button>
                   <button
@@ -1094,7 +1134,9 @@ export function CanvasPreview({
                     onClick={handleOpenBrowserCanvas}
                   >
                     <AppWindow size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">{t("flow.canvas.openBrowserView", "Open in browser view")}</span>
+                    <span className="canvas-menu-label">
+                      {t("flow.canvas.openBrowserView", "Open in browser view")}
+                    </span>
                   </button>
                   <div className="canvas-menu-separator" role="separator" />
                   <button
@@ -1107,7 +1149,9 @@ export function CanvasPreview({
                     }}
                   >
                     <History size={14} strokeWidth={1.75} />
-                    <span className="canvas-menu-label">{t("zl9.canvas.snapshotHistory", "Snapshot history")}</span>
+                    <span className="canvas-menu-label">
+                      {t("zl9.canvas.snapshotHistory", "Snapshot history")}
+                    </span>
                     {showHistory ? (
                       <Check className="canvas-menu-check" size={14} strokeWidth={2} />
                     ) : (
@@ -1134,7 +1178,9 @@ export function CanvasPreview({
                   {sessionStatus === "active" && !isInteractiveMode && (
                     <>
                       <div className="canvas-menu-separator" role="separator" />
-                      <div className="canvas-menu-section-label">{t("zl9.canvas.autoRefresh", "Auto-refresh")}</div>
+                      <div className="canvas-menu-section-label">
+                        {t("zl9.canvas.autoRefresh", "Auto-refresh")}
+                      </div>
                       <div className="canvas-refresh-segmented" role="radiogroup">
                         {REFRESH_RATE_OPTIONS.map((option) => (
                           <button
@@ -1144,7 +1190,9 @@ export function CanvasPreview({
                             className={`canvas-refresh-option ${refreshRate === option.value ? "active" : ""}`}
                             onClick={() => handleRefreshRateChange(option.value)}
                           >
-                            {option.value === 0 ? t("zl9.canvas.refreshManual", "Manual") : option.label}
+                            {option.value === 0
+                              ? t("zl9.canvas.refreshManual", "Manual")
+                              : option.label}
                           </button>
                         ))}
                       </div>
@@ -1158,7 +1206,11 @@ export function CanvasPreview({
           <button
             className="canvas-action-btn"
             onClick={handleMinimize}
-            title={isMinimized ? t("zl9.canvas.expand", "Expand (M)") : t("zl9.canvas.collapse", "Collapse (M)")}
+            title={
+              isMinimized
+                ? t("zl9.canvas.expand", "Expand (M)")
+                : t("zl9.canvas.collapse", "Collapse (M)")
+            }
           >
             {isMinimized ? (
               <ChevronsUpDown size={15} strokeWidth={1.75} />
@@ -1166,7 +1218,11 @@ export function CanvasPreview({
               <ChevronsDownUp size={15} strokeWidth={1.75} />
             )}
           </button>
-          <button className="canvas-action-btn" onClick={handleClose} title={t("zl9.canvas.closeCanvas", "Close canvas")}>
+          <button
+            className="canvas-action-btn"
+            onClick={handleClose}
+            title={t("zl9.canvas.closeCanvas", "Close canvas")}
+          >
             <X size={15} strokeWidth={1.75} />
           </button>
         </div>
@@ -1295,7 +1351,12 @@ export function CanvasPreview({
                       onClick={() => handleHistoryChange(actualIndex)}
                       title={formatHistoryTime(entry.timestamp)}
                     >
-                      <img src={entry.imageData} alt={t("zl9.canvas.snapshotAlt", "Snapshot {index}", { index: actualIndex + 1 })} />
+                      <img
+                        src={entry.imageData}
+                        alt={t("zl9.canvas.snapshotAlt", "Snapshot {index}", {
+                          index: actualIndex + 1,
+                        })}
+                      />
                     </button>
                   );
                 })}
@@ -1314,7 +1375,9 @@ export function CanvasPreview({
               </div>
               <div className="canvas-console-logs">
                 {consoleLogs.length === 0 ? (
-                  <div className="canvas-console-empty">{t("zl9.canvas.noConsole", "No console output")}</div>
+                  <div className="canvas-console-empty">
+                    {t("zl9.canvas.noConsole", "No console output")}
+                  </div>
                 ) : (
                   consoleLogs.map((log, idx) => (
                     <div key={idx} className={`console-log console-${log.type}`}>

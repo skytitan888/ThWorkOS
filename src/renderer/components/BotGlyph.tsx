@@ -43,7 +43,15 @@ export function BotGlyph({
       aria-hidden={ariaLabel ? undefined : true}
     >
       {/* Head */}
-      <rect x="5" y="7" width="14" height="10" rx="2" fill={filled ? "currentColor" : "none"} opacity={filled ? "0.15" : "1"} />
+      <rect
+        x="5"
+        y="7"
+        width="14"
+        height="10"
+        rx="2"
+        fill={filled ? "currentColor" : "none"}
+        opacity={filled ? "0.15" : "1"}
+      />
       {/* Eyes */}
       <circle cx="9.5" cy="12" r="1" fill="currentColor" />
       <circle cx="14.5" cy="12" r="1" fill="currentColor" />
@@ -51,7 +59,15 @@ export function BotGlyph({
       <line x1="12" y1="7" x2="12" y2="4" />
       <circle cx="12" cy="3" r="1" fill="currentColor" />
       {/* Body */}
-      <rect x="8" y="19" width="8" height="2" rx="1" fill={filled ? "currentColor" : "none"} opacity={filled ? "0.3" : "1"} />
+      <rect
+        x="8"
+        y="19"
+        width="8"
+        height="2"
+        rx="1"
+        fill={filled ? "currentColor" : "none"}
+        opacity={filled ? "0.3" : "1"}
+      />
     </svg>
   );
 }

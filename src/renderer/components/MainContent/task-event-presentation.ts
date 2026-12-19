@@ -201,7 +201,10 @@ export const getFailureEventText = (event: TaskEvent): string => {
   const path = getPayloadString(input, "path");
   const tool = getPayloadString(payload, "tool");
   if (tool && (url || path))
-    return tr("zl11.event.toolFailedFor", "{tool} failed for {target}", { tool, target: url || path });
+    return tr("zl11.event.toolFailedFor", "{tool} failed for {target}", {
+      tool,
+      target: url || path,
+    });
   if (url || path) return url || path;
   return getPayloadString(record(payload.step), "description");
 };
@@ -422,20 +425,28 @@ export function humanizeTimelineMessage(message: string): string {
   if (!message || typeof message !== "string") return message;
   const m = message.trim();
 
-  if (m === "Analyzing task requirements...") return tr("zl11.event.understandingRequest", "Understanding the request");
-  if (/^\[planning\]/i.test(m)) return tr("zl11.event.planningApproach", "Choosing the best planning approach");
-  if (/^\[skill-routing\]/i.test(m)) return tr("zl11.event.selectingSkills", "Selecting relevant skills");
-  if (/^Creating execution plan \(model:[^)]+\)\.\.\.$/i.test(m)) return tr("zl11.event.creatingPlan", "Creating execution plan");
-  if (/^Starting execution of \d+ steps$/i.test(m)) return tr("zl11.event.startingWork", "Starting the work");
+  if (m === "Analyzing task requirements...")
+    return tr("zl11.event.understandingRequest", "Understanding the request");
+  if (/^\[planning\]/i.test(m))
+    return tr("zl11.event.planningApproach", "Choosing the best planning approach");
+  if (/^\[skill-routing\]/i.test(m))
+    return tr("zl11.event.selectingSkills", "Selecting relevant skills");
+  if (/^Creating execution plan \(model:[^)]+\)\.\.\.$/i.test(m))
+    return tr("zl11.event.creatingPlan", "Creating execution plan");
+  if (/^Starting execution of \d+ steps$/i.test(m))
+    return tr("zl11.event.startingWork", "Starting the work");
   const executingStepMatch = /^Executing step \d+\/\d+:\s*(.+)$/i.exec(m);
   if (executingStepMatch?.[1]) {
     return formatTimelineActivityLabel(executingStepMatch[1]);
   }
   const completedStepMatch = /^Completed step [^:]+:\s*(.+)$/i.exec(m);
   if (completedStepMatch?.[1]) {
-    return tr("zl11.event.finishedStep", "Finished: {step}", { step: condenseStepText(completedStepMatch[1]) });
+    return tr("zl11.event.finishedStep", "Finished: {step}", {
+      step: condenseStepText(completedStepMatch[1]),
+    });
   }
-  if (m === "All steps completed") return tr("zl11.event.completedAllSteps", "Completed all planned steps");
+  if (m === "All steps completed")
+    return tr("zl11.event.completedAllSteps", "Completed all planned steps");
   if (m === "timeline_step_finished") return tr("zl11.event.stepFinished", "Step finished");
 
   // Raw JSON progress payloads (web search / fetch metadata)
@@ -463,28 +474,40 @@ export function humanizeTimelineMessage(message: string): string {
   }
 
   // Prompt budget / context optimization
-  if (/prompt budget applied$/i.test(m)) return tr("zl11.event.contextOptimized", "Optimized context to fit limits");
+  if (/prompt budget applied$/i.test(m))
+    return tr("zl11.event.contextOptimized", "Optimized context to fit limits");
 
   // Auto-waive completion gate messages
   if (m.includes("Auto-waived verification-only failed steps") && m.includes("partial_success")) {
-    return tr("zl11.event.verificationSkippedGoodEnough", "Completed with some verification steps skipped (results were good enough)");
+    return tr(
+      "zl11.event.verificationSkippedGoodEnough",
+      "Completed with some verification steps skipped (results were good enough)",
+    );
   }
   if (m.includes("Auto-waived budget-constrained failed steps") && m.includes("partial_success")) {
-    return tr("zl11.event.contextLimitSkipped", "Completed with some steps skipped (reached context limit)");
+    return tr(
+      "zl11.event.contextLimitSkipped",
+      "Completed with some steps skipped (reached context limit)",
+    );
   }
   if (
     m.includes("Auto-waived failed steps because the task already produced substantive outputs") &&
     m.includes("partial_success")
   ) {
-    return tr("zl11.event.usefulResultsSkipped", "Completed with some steps skipped (task already had useful results)");
+    return tr(
+      "zl11.event.usefulResultsSkipped",
+      "Completed with some steps skipped (task already had useful results)",
+    );
   }
 
   // Raw event type names that may appear as messages
-  if (m === "timeline_step_updated" || m === "progress_update") return tr("zl11.event.progressUpdate", "Progress update");
+  if (m === "timeline_step_updated" || m === "progress_update")
+    return tr("zl11.event.progressUpdate", "Progress update");
   if (m === "executing") return "Working";
 
   // Execution outcome messages
-  if (m === "Execution completed with partial results.") return tr("zl11.event.completedPartial", "Completed with partial results");
+  if (m === "Execution completed with partial results.")
+    return tr("zl11.event.completedPartial", "Completed with partial results");
   if (m.startsWith("Execution failed:") && m.includes("step(s) failed")) {
     const n = m.match(/(\d+)\s+step\(s\)\s+failed/)?.[1];
     return n
@@ -495,7 +518,10 @@ export function humanizeTimelineMessage(message: string): string {
     return tr("zl11.event.mainWorkDone", "Completed with some steps skipped (main work done)");
   }
   if (m.includes("Completed with warnings:") && m.includes("final deliverable was produced")) {
-    return tr("zl11.event.outputProduced", "Completed with some steps skipped (output was produced)");
+    return tr(
+      "zl11.event.outputProduced",
+      "Completed with some steps skipped (output was produced)",
+    );
   }
   if (m.includes("Completed with warnings:") && m.includes("majority of work succeeded")) {
     return tr("zl11.event.mostWorkDone", "Completed with some steps skipped (most work done)");
@@ -516,33 +542,43 @@ export function humanizeTimelineMessage(message: string): string {
   }
 
   // Other technical patterns
-  if (m.startsWith("execution_run_summary")) return tr("zl11.event.executionSummary", "Execution summary");
+  if (m.startsWith("execution_run_summary"))
+    return tr("zl11.event.executionSummary", "Execution summary");
   if (/^\[verified-mode\]/i.test(m))
     return m.replace(/^\[verified-mode\]\s*/i, "").trim() || "Verification";
-  if (m.includes("Suppressed raw tool-call markup")) return tr("zl11.event.cleanedModelOutput", "Cleaned up model output");
+  if (m.includes("Suppressed raw tool-call markup"))
+    return tr("zl11.event.cleanedModelOutput", "Cleaned up model output");
   if (m.includes("Security:") && m.includes("Suspicious output"))
     return tr("zl11.event.securityCheck", "Security check applied");
   if (m.includes("Security:") && m.includes("Potential injection"))
     return tr("zl11.event.securityCheck", "Security check applied");
-  if (m.includes("Pre-compaction memory flush saved")) return tr("zl11.event.freedContext", "Freed up context space");
+  if (m.includes("Pre-compaction memory flush saved"))
+    return tr("zl11.event.freedContext", "Freed up context space");
   if (m.includes("LLM route selected:")) return tr("zl11.event.selectedModel", "Selected model");
   if (m.includes("Creating execution plan")) return m; // Already friendly
-  if (m.includes("Step timeout detected")) return tr("zl11.event.stepTimeout", "Step took too long; finishing with best effort");
+  if (m.includes("Step timeout detected"))
+    return tr("zl11.event.stepTimeout", "Step took too long; finishing with best effort");
   if (m.includes("Wrap-up requested")) return tr("zl11.event.finishingUp", "Finishing up");
-  if (m.includes("Answer-first short-circuit")) return tr("zl11.event.answeredDirectlySimple", "Answered directly (simple prompt)");
+  if (m.includes("Answer-first short-circuit"))
+    return tr("zl11.event.answeredDirectlySimple", "Answered directly (simple prompt)");
   if (m.includes("Answer-first non-execute short-circuit"))
     return tr("zl11.event.answeredDirectlyNoExecution", "Answered directly (no execution needed)");
-  if (m.includes("Pre-flight framing failed")) return tr("zl11.event.continueExecution", "Continuing with execution");
-  if (m.includes("Answer-first pre-response failed")) return tr("zl11.event.continueFullExecution", "Continuing with full execution");
+  if (m.includes("Pre-flight framing failed"))
+    return tr("zl11.event.continueExecution", "Continuing with execution");
+  if (m.includes("Answer-first pre-response failed"))
+    return tr("zl11.event.continueFullExecution", "Continuing with full execution");
   if (m.includes("Applied /batch external=none policy"))
     return tr("zl11.event.batchMode", "Running in batch mode (no external tools)");
   if (m.includes("User granted explicit external side-effect approval"))
     return tr("zl11.event.approvedExternal", "Approved to use external tools");
   if (m.includes("External side-effect approval request failed"))
     return tr("zl11.event.approvalFailed", "Could not get approval for external tools");
-  if (m.includes("Normalized /") && m.includes("to deterministic skill")) return tr("zl11.event.runningSkill", "Running skill");
-  if (m.includes("Detected inline /") && m.includes("chain")) return tr("zl11.event.runningSkillChain", "Running skill chain");
-  if (m.includes("Step soft deadline reached")) return tr("zl11.event.stepTimeLimit", "Step time limit approached");
+  if (m.includes("Normalized /") && m.includes("to deterministic skill"))
+    return tr("zl11.event.runningSkill", "Running skill");
+  if (m.includes("Detected inline /") && m.includes("chain"))
+    return tr("zl11.event.runningSkillChain", "Running skill chain");
+  if (m.includes("Step soft deadline reached"))
+    return tr("zl11.event.stepTimeLimit", "Step time limit approached");
   if (m.includes("Key factual claims are missing evidence links")) {
     return tr("zl11.event.claimsNeedEvidence", "Some claims need evidence links");
   }

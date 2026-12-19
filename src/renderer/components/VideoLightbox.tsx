@@ -417,7 +417,11 @@ export function VideoLightbox({
               type="button"
               className="image-lightbox-btn"
               onClick={handleCopyPath}
-              title={copied ? t("zl6.videoLightbox.copied", "Copied") : t("zl6.videoLightbox.copyPath", "Copy file path")}
+              title={
+                copied
+                  ? t("zl6.videoLightbox.copied", "Copied")
+                  : t("zl6.videoLightbox.copyPath", "Copy file path")
+              }
               aria-label={t("zl6.videoLightbox.copyPath", "Copy file path")}
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -460,12 +464,20 @@ export function VideoLightbox({
 
       <div className="image-lightbox-stage video-lightbox-stage">
         {!src ? (
-          <div className="image-lightbox-spinner" aria-label={t("zl6.videoLightbox.loadingVideo", "Loading video")} />
+          <div
+            className="image-lightbox-spinner"
+            aria-label={t("zl6.videoLightbox.loadingVideo", "Loading video")}
+          />
         ) : playbackError ? (
           <div className="video-lightbox-error" onClick={(event) => event.stopPropagation()}>
-            <p className="video-lightbox-error-title">{t("zl6.videoLightbox.cantPlay", "This video can't be played here")}</p>
+            <p className="video-lightbox-error-title">
+              {t("zl6.videoLightbox.cantPlay", "This video can't be played here")}
+            </p>
             <p className="video-lightbox-error-detail">
-              {t("zl6.videoLightbox.cantPlayDetail", "The format or codec isn't supported by the built-in player.")}
+              {t(
+                "zl6.videoLightbox.cantPlayDetail",
+                "The format or codec isn't supported by the built-in player.",
+              )}
             </p>
             {onOpenExternal && (
               <button type="button" className="video-lightbox-error-btn" onClick={onOpenExternal}>
@@ -543,8 +555,20 @@ export function VideoLightbox({
             type="button"
             className="image-lightbox-btn video-lightbox-play"
             onClick={togglePlay}
-            title={playing ? t("zl6.videoLightbox.pauseSpace", "Pause (Space)") : ended ? t("zl6.videoLightbox.replaySpace", "Replay (Space)") : t("zl6.videoLightbox.playSpace", "Play (Space)")}
-            aria-label={playing ? t("zl6.videoLightbox.pause", "Pause") : ended ? t("zl6.videoLightbox.replay", "Replay") : t("zl6.videoLightbox.play", "Play")}
+            title={
+              playing
+                ? t("zl6.videoLightbox.pauseSpace", "Pause (Space)")
+                : ended
+                  ? t("zl6.videoLightbox.replaySpace", "Replay (Space)")
+                  : t("zl6.videoLightbox.playSpace", "Play (Space)")
+            }
+            aria-label={
+              playing
+                ? t("zl6.videoLightbox.pause", "Pause")
+                : ended
+                  ? t("zl6.videoLightbox.replay", "Replay")
+                  : t("zl6.videoLightbox.play", "Play")
+            }
           >
             {playing ? (
               <Pause size={16} fill="currentColor" />
@@ -620,7 +644,11 @@ export function VideoLightbox({
             onClick={toggleLoop}
             data-active={loop ? "true" : undefined}
             aria-pressed={loop}
-            title={loop ? t("zl6.videoLightbox.loopOn", "Loop on (R)") : t("zl6.videoLightbox.loopOff", "Loop off (R)")}
+            title={
+              loop
+                ? t("zl6.videoLightbox.loopOn", "Loop on (R)")
+                : t("zl6.videoLightbox.loopOff", "Loop off (R)")
+            }
             aria-label={t("zl6.videoLightbox.loop", "Loop")}
           >
             <Repeat size={15} />
@@ -630,8 +658,16 @@ export function VideoLightbox({
               type="button"
               className="image-lightbox-btn"
               onClick={toggleMute}
-              title={effectiveVolume === 0 ? t("zl6.videoLightbox.unmuteM", "Unmute (M)") : t("zl6.videoLightbox.muteM", "Mute (M)")}
-              aria-label={effectiveVolume === 0 ? t("zl6.videoLightbox.unmute", "Unmute") : t("zl6.videoLightbox.mute", "Mute")}
+              title={
+                effectiveVolume === 0
+                  ? t("zl6.videoLightbox.unmuteM", "Unmute (M)")
+                  : t("zl6.videoLightbox.muteM", "Mute (M)")
+              }
+              aria-label={
+                effectiveVolume === 0
+                  ? t("zl6.videoLightbox.unmute", "Unmute")
+                  : t("zl6.videoLightbox.mute", "Mute")
+              }
             >
               <VolumeIcon size={16} />
             </button>
@@ -662,8 +698,16 @@ export function VideoLightbox({
             type="button"
             className="image-lightbox-btn"
             onClick={toggleFullscreen}
-            title={fullscreen ? t("zl6.videoLightbox.exitFullScreenF", "Exit full screen (F)") : t("zl6.videoLightbox.fullScreenF", "Full screen (F)")}
-            aria-label={fullscreen ? t("zl6.videoLightbox.exitFullScreen", "Exit full screen") : t("zl6.videoLightbox.fullScreen", "Full screen")}
+            title={
+              fullscreen
+                ? t("zl6.videoLightbox.exitFullScreenF", "Exit full screen (F)")
+                : t("zl6.videoLightbox.fullScreenF", "Full screen (F)")
+            }
+            aria-label={
+              fullscreen
+                ? t("zl6.videoLightbox.exitFullScreen", "Exit full screen")
+                : t("zl6.videoLightbox.fullScreen", "Full screen")
+            }
           >
             {fullscreen ? <Minimize size={15} /> : <Maximize size={15} />}
           </button>

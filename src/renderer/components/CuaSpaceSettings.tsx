@@ -95,7 +95,10 @@ export function CuaSpaceSettings({
     <section className="settings-section" aria-label="Cua Space">
       <h3>Cua Space</h3>
       <p className="settings-description">
-        {t("zl7.cuaspace.desc", "Run Computer Use inside a Cua Space instead of on this computer. Screenshots, clicks and typing then happen in the Space, which you can watch from Cua Spaces. Your own windows are not touched while this is on.")}
+        {t(
+          "zl7.cuaspace.desc",
+          "Run Computer Use inside a Cua Space instead of on this computer. Screenshots, clicks and typing then happen in the Space, which you can watch from Cua Spaces. Your own windows are not touched while this is on.",
+        )}
       </p>
       {error ? (
         <div className="settings-error" role="alert">
@@ -121,7 +124,11 @@ export function CuaSpaceSettings({
           type="password"
           className="settings-input"
           autoComplete="off"
-          placeholder={settings?.tokenConfigured ? t("zl7.cuaspace.tokenPlaceholder", "Saved \u2014 enter a new token to replace it") : ""}
+          placeholder={
+            settings?.tokenConfigured
+              ? t("zl7.cuaspace.tokenPlaceholder", "Saved \u2014 enter a new token to replace it")
+              : ""
+          }
           value={token}
           disabled={busy || !settings}
           onChange={(e) => setToken(e.target.value)}
@@ -129,11 +136,17 @@ export function CuaSpaceSettings({
       </div>
       {dropsToken ? (
         <p className="settings-description" role="status">
-          {t("zl7.cuaspace.dropsTokenNote", "Saving a different Space address removes the saved token. Enter the token for the new Space.")}
+          {t(
+            "zl7.cuaspace.dropsTokenNote",
+            "Saving a different Space address removes the saved token. Enter the token for the new Space.",
+          )}
         </p>
       ) : null}
       <p className="settings-description">
-        {t("zl7.cuaspace.tokenNote", "A token is required unless the Space runs on this computer. Plain http is accepted only for this computer and private network addresses; use https anywhere else.")}
+        {t(
+          "zl7.cuaspace.tokenNote",
+          "A token is required unless the Space runs on this computer. Plain http is accepted only for this computer and private network addresses; use https anywhere else.",
+        )}
       </p>
       <label className="settings-description">
         <input

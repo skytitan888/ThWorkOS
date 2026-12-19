@@ -34,7 +34,11 @@ export class UnsupportedBrowserHostMethodError extends Error {
   readonly retryable = false;
 
   constructor(method: string) {
-    super(tr("zl14.hostBridge.unsupportedMethod", "The browser host does not support {method}.", { method }));
+    super(
+      tr("zl14.hostBridge.unsupportedMethod", "The browser host does not support {method}.", {
+        method,
+      }),
+    );
     this.name = "UnsupportedBrowserHostMethodError";
   }
 }
@@ -220,7 +224,12 @@ export function installBrowserHostBridge(
       !Object.hasOwn(snapshot, "settings") ||
       typeof snapshot.revision !== "string"
     ) {
-      throw new Error(tr("zl14.hostBridge.invalidSnapshot", "The host returned an invalid provider settings snapshot."));
+      throw new Error(
+        tr(
+          "zl14.hostBridge.invalidSnapshot",
+          "The host returned an invalid provider settings snapshot.",
+        ),
+      );
     }
     providerSettingsRevision = snapshot.revision;
     providerSettingsRevisionBlocked = false;
@@ -321,7 +330,12 @@ export function installBrowserHostBridge(
     const workspaces = await listWorkspaces();
     const workspace = workspaces.find((candidate) => candidate.id === workspaceId);
     if (!workspace) {
-      throw new Error(tr("zl14.hostBridge.workspaceUnavailable", "That workspace is unavailable to this browser session."));
+      throw new Error(
+        tr(
+          "zl14.hostBridge.workspaceUnavailable",
+          "That workspace is unavailable to this browser session.",
+        ),
+      );
     }
     // Workspace selection is renderer state. The browser host exposes no
     // separate workspace.select mutation, so this does not change host state.
@@ -409,13 +423,19 @@ export function installBrowserHostBridge(
 
   const getTaskEvents = async (taskId: string): Promise<TaskEvent[]> => {
     const task = await getTask(taskId);
-    if (!task) throw new Error(tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."));
+    if (!task)
+      throw new Error(
+        tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."),
+      );
     return (await readTaskEventSnapshot(task, 600)).events;
   };
 
   const getTaskTimelinePage: ElectronAPI["getTaskTimelinePage"] = async (request) => {
     const task = await getTask(request.taskId);
-    if (!task) throw new Error(tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."));
+    if (!task)
+      throw new Error(
+        tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."),
+      );
     const limit = normalizeTimelineLimit(request.limit);
     let events: TaskEvent[];
     let hasMoreHistory: boolean;
@@ -423,7 +443,8 @@ export function installBrowserHostBridge(
 
     if (request.cursor) {
       const beforeCursor = parseTimelineHistoryCursor(request.cursor);
-      if (!beforeCursor) throw new Error(tr("zl14.hostBridge.invalidCursor", "Invalid task timeline cursor."));
+      if (!beforeCursor)
+        throw new Error(tr("zl14.hostBridge.invalidCursor", "Invalid task timeline cursor."));
       const response = await rpc<unknown>("task.events.history", {
         taskId: task.id,
         workspaceId: task.workspaceId,
@@ -596,7 +617,13 @@ export function installBrowserHostBridge(
     const workspace = images?.length
       ? (await listWorkspaces()).find((candidate) => candidate.id === parsed.workspaceId)
       : undefined;
-    if (images?.length && !workspace) throw new Error(tr("zl14.hostBridge.attachmentWorkspaceUnavailable", "The attachment workspace is unavailable."));
+    if (images?.length && !workspace)
+      throw new Error(
+        tr(
+          "zl14.hostBridge.attachmentWorkspaceUnavailable",
+          "The attachment workspace is unavailable.",
+        ),
+      );
     const request = {
       ...taskInput,
       ...(images?.length ? { images: browserVisualAttachments(images, workspace!.path) } : {}),
@@ -657,11 +684,20 @@ export function installBrowserHostBridge(
       throw new Error("A follow-up message between 1 and 64,000 characters is required.");
     }
     const task = await getTask(taskId);
-    if (!task) throw new Error(tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."));
+    if (!task)
+      throw new Error(
+        tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."),
+      );
     const workspace = images?.length
       ? (await listWorkspaces()).find((candidate) => candidate.id === task.workspaceId)
       : undefined;
-    if (images?.length && !workspace) throw new Error(tr("zl14.hostBridge.attachmentWorkspaceUnavailable", "The attachment workspace is unavailable."));
+    if (images?.length && !workspace)
+      throw new Error(
+        tr(
+          "zl14.hostBridge.attachmentWorkspaceUnavailable",
+          "The attachment workspace is unavailable.",
+        ),
+      );
     const request = {
       taskId: task.id,
       workspaceId: task.workspaceId,
@@ -692,8 +728,14 @@ export function installBrowserHostBridge(
         clearPendingOperation(storageKey, existing.key);
         throw new Error(
           previous.state === "unavailable"
-            ? tr("zl14.hostBridge.followUpFailed", "The previous follow-up failed. Review its task history before sending again.")
-            : tr("zl14.hostBridge.followUpAccepted", "The previous follow-up was accepted. Review its task history before sending again."),
+            ? tr(
+                "zl14.hostBridge.followUpFailed",
+                "The previous follow-up failed. Review its task history before sending again.",
+              )
+            : tr(
+                "zl14.hostBridge.followUpAccepted",
+                "The previous follow-up was accepted. Review its task history before sending again.",
+              ),
         );
       }
     }
@@ -710,7 +752,10 @@ export function installBrowserHostBridge(
     if (priorReceipt.found && priorReceipt.state === "unavailable") {
       clearPendingOperation(storageKey, operation.key);
       throw new Error(
-        tr("zl14.hostBridge.followUpUndelivered", "The host could not deliver this follow-up. Review the message before retrying."),
+        tr(
+          "zl14.hostBridge.followUpUndelivered",
+          "The host could not deliver this follow-up. Review the message before retrying.",
+        ),
       );
     }
     const priorResult = followUpResult(priorReceipt);
@@ -730,7 +775,10 @@ export function installBrowserHostBridge(
       if (result.found && result.state === "unavailable") {
         clearPendingOperation(storageKey, operation.key);
         throw new Error(
-          tr("zl14.hostBridge.followUpUndelivered", "The host could not deliver this follow-up. Review the message before retrying."),
+          tr(
+            "zl14.hostBridge.followUpUndelivered",
+            "The host could not deliver this follow-up. Review the message before retrying.",
+          ),
         );
       }
       const normalized = followUpResult(result);
@@ -746,7 +794,10 @@ export function installBrowserHostBridge(
       if (reconciled?.found && reconciled.state === "unavailable") {
         clearPendingOperation(storageKey, operation.key);
         throw new Error(
-          tr("zl14.hostBridge.followUpUndelivered", "The host could not deliver this follow-up. Review the message before retrying."),
+          tr(
+            "zl14.hostBridge.followUpUndelivered",
+            "The host could not deliver this follow-up. Review the message before retrying.",
+          ),
         );
       }
       const reconciledResult = reconciled ? followUpResult(reconciled) : null;
@@ -763,7 +814,10 @@ export function installBrowserHostBridge(
 
   const cancelTask: ElectronAPI["cancelTask"] = async (taskId) => {
     const task = await getTask(taskId);
-    if (!task) throw new Error(tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."));
+    if (!task)
+      throw new Error(
+        tr("zl14.hostBridge.taskUnavailable", "This task is unavailable to the browser session."),
+      );
     const storageKey = await getOperationStorageKey("cancel", task.id);
     const pending = readPendingCancellation(storageKey);
     if (TERMINAL_TASK_STATUSES.has(task.status)) {
@@ -862,7 +916,12 @@ export function installBrowserHostBridge(
       window.localStorage.setItem(appearanceStorageKey, JSON.stringify(next));
       return { success: true };
     } catch {
-      throw new Error(tr("zl14.hostBridge.appearanceSaveFailed", "This browser could not save its local appearance preference."));
+      throw new Error(
+        tr(
+          "zl14.hostBridge.appearanceSaveFailed",
+          "This browser could not save its local appearance preference.",
+        ),
+      );
     }
   };
 
@@ -891,15 +950,21 @@ export function installBrowserHostBridge(
     getAppVersion: async () => ({ version: session.host.appVersion }),
     openExternal: (rawUrl: unknown) => {
       if (typeof rawUrl !== "string")
-        throw new Error(tr("zl14.hostBridge.urlScheme", "Only http, https, and mailto URLs are allowed."));
+        throw new Error(
+          tr("zl14.hostBridge.urlScheme", "Only http, https, and mailto URLs are allowed."),
+        );
       let url: URL;
       try {
         url = new URL(rawUrl);
       } catch {
-        throw new Error(tr("zl14.hostBridge.urlScheme", "Only http, https, and mailto URLs are allowed."));
+        throw new Error(
+          tr("zl14.hostBridge.urlScheme", "Only http, https, and mailto URLs are allowed."),
+        );
       }
       if (!["http:", "https:", "mailto:"].includes(url.protocol)) {
-        throw new Error(tr("zl14.hostBridge.urlScheme", "Only http, https, and mailto URLs are allowed."));
+        throw new Error(
+          tr("zl14.hostBridge.urlScheme", "Only http, https, and mailto URLs are allowed."),
+        );
       }
       window.open(url.toString(), "_blank", "noopener,noreferrer");
     },
@@ -907,7 +972,9 @@ export function installBrowserHostBridge(
     getSessionAutoApprove: async () => sessionAutoApprove,
     setSessionAutoApprove: async (enabled: unknown) => {
       if (typeof enabled !== "boolean") {
-        throw new TypeError(tr("zl14.hostBridge.autoApprovalBoolean", "Session auto-approval must be a boolean."));
+        throw new TypeError(
+          tr("zl14.hostBridge.autoApprovalBoolean", "Session auto-approval must be a boolean."),
+        );
       }
       sessionAutoApprove = enabled;
     },
@@ -1981,7 +2048,10 @@ class BrowserProviderNotReadyError extends Error {
 
   constructor() {
     super(
-      tr("zl14.hostBridge.configureProvider", "Choose and configure a model provider in Settings → AI & Models before starting a task."),
+      tr(
+        "zl14.hostBridge.configureProvider",
+        "Choose and configure a model provider in Settings → AI & Models before starting a task.",
+      ),
     );
     this.name = "BrowserProviderNotReadyError";
   }
@@ -2010,7 +2080,12 @@ function readStoredOperation(storageKey: string): PendingOperation | null {
   try {
     raw = window.localStorage.getItem(storageKey);
   } catch {
-    throw new Error(tr("zl14.hostBridge.localStorageUnavailable", "This browser cannot access local storage. The host was not sent a request."));
+    throw new Error(
+      tr(
+        "zl14.hostBridge.localStorageUnavailable",
+        "This browser cannot access local storage. The host was not sent a request.",
+      ),
+    );
   }
   if (raw === null) return null;
   let value: unknown;
@@ -2038,7 +2113,12 @@ function readPendingCancellation(storageKey: string): PendingCancellation | null
   try {
     value = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
   } catch {
-    throw new Error(tr("zl14.hostBridge.cancellationInvalid", "The saved cancellation request is invalid. The host was not sent a request."));
+    throw new Error(
+      tr(
+        "zl14.hostBridge.cancellationInvalid",
+        "The saved cancellation request is invalid. The host was not sent a request.",
+      ),
+    );
   }
   if (
     !isRecord(value) ||
@@ -2046,7 +2126,12 @@ function readPendingCancellation(storageKey: string): PendingCancellation | null
     !isTaskStatus(value.expectedStatus) ||
     !isValidTimestamp(value.expectedUpdatedAt)
   ) {
-    throw new Error(tr("zl14.hostBridge.cancellationInvalid", "The saved cancellation request is invalid. The host was not sent a request."));
+    throw new Error(
+      tr(
+        "zl14.hostBridge.cancellationInvalid",
+        "The saved cancellation request is invalid. The host was not sent a request.",
+      ),
+    );
   }
   return {
     ...operation,
@@ -2063,7 +2148,12 @@ function writePendingOperation(
   try {
     window.localStorage.setItem(storageKey, JSON.stringify(operation));
   } catch {
-    throw new Error(tr("zl14.hostBridge.requestKeySaveFailed", "This tab could not save the request key. The host was not sent a request."));
+    throw new Error(
+      tr(
+        "zl14.hostBridge.requestKeySaveFailed",
+        "This tab could not save the request key. The host was not sent a request.",
+      ),
+    );
   }
 }
 
@@ -2080,14 +2170,21 @@ function clearPendingOperation(storageKey: string, operationKey: string): void {
 
 function createOperationKey(): string {
   if (typeof crypto === "undefined" || typeof crypto.randomUUID !== "function") {
-    throw new Error(tr("zl14.hostBridge.requestKeyUnstable", "This browser cannot create a stable host request key."));
+    throw new Error(
+      tr(
+        "zl14.hostBridge.requestKeyUnstable",
+        "This browser cannot create a stable host request key.",
+      ),
+    );
   }
   return crypto.randomUUID();
 }
 
 async function fingerprintPayload(payload: unknown): Promise<string> {
   if (typeof crypto === "undefined" || !crypto.subtle) {
-    throw new Error(tr("zl14.hostBridge.reconcileFailed", "This browser cannot safely reconcile host requests."));
+    throw new Error(
+      tr("zl14.hostBridge.reconcileFailed", "This browser cannot safely reconcile host requests."),
+    );
   }
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
@@ -2153,7 +2250,13 @@ function parseTaskCreateRequest(value: unknown): {
   assignedAgentRoleId?: string;
   images?: unknown[];
 } {
-  if (!isRecord(value)) throw new Error(tr("zl14.hostBridge.taskCreationInvalid", "Task creation requires a title, prompt, and workspace."));
+  if (!isRecord(value))
+    throw new Error(
+      tr(
+        "zl14.hostBridge.taskCreationInvalid",
+        "Task creation requires a title, prompt, and workspace.",
+      ),
+    );
   const allowed = new Set([
     "title",
     "prompt",
@@ -2170,7 +2273,9 @@ function parseTaskCreateRequest(value: unknown): {
     throw new UnsupportedBrowserHostMethodError("task title generation options");
   }
   if (value.images !== undefined && (!Array.isArray(value.images) || value.images.length > 5))
-    throw new Error(tr("zl14.hostBridge.visualLimit", "Attach up to five visual files per message."));
+    throw new Error(
+      tr("zl14.hostBridge.visualLimit", "Attach up to five visual files per message."),
+    );
   if (value.agentConfig !== undefined && !isRecord(value.agentConfig))
     throw new Error(tr("zl14.hostBridge.invalidOptions", "Invalid task options."));
   if (
@@ -2189,7 +2294,9 @@ function parseTaskCreateRequest(value: unknown): {
     !workspaceId ||
     workspaceId.length > 128
   ) {
-    throw new Error(tr("zl14.hostBridge.taskFieldsInvalid", "Task title, instructions, or workspace is invalid."));
+    throw new Error(
+      tr("zl14.hostBridge.taskFieldsInvalid", "Task title, instructions, or workspace is invalid."),
+    );
   }
   return {
     title,
@@ -2325,7 +2432,10 @@ function followUpResult(
   if (!receipt.found) return null;
   if (receipt.state === "unavailable") {
     throw new Error(
-      tr("zl14.hostBridge.followUpUndelivered", "The host could not deliver this follow-up. Review the message before retrying."),
+      tr(
+        "zl14.hostBridge.followUpUndelivered",
+        "The host could not deliver this follow-up. Review the message before retrying.",
+      ),
     );
   }
   return {

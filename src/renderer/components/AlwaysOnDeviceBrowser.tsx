@@ -33,7 +33,9 @@ function pairingUrl(status: BrowserAppStatus, link: BrowserAppSignInLink): strin
     !readBrowserAppSignInCode(url.hash) ||
     link.expiresAt <= Date.now()
   ) {
-    throw new Error(tr("devices.alwaysOn.invalidPairing", "The host did not return a valid HTTPS pairing link."));
+    throw new Error(
+      tr("devices.alwaysOn.invalidPairing", "The host did not return a valid HTTPS pairing link."),
+    );
   }
   return url.href;
 }
@@ -76,7 +78,10 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
     } catch (error) {
       setFeedback({
         error: true,
-        text: error instanceof Error ? error.message : tr("devices.alwaysOn.actionFailed", "The host action failed."),
+        text:
+          error instanceof Error
+            ? error.message
+            : tr("devices.alwaysOn.actionFailed", "The host action failed."),
       });
     } finally {
       setBusy(false);
@@ -89,7 +94,10 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
     await navigator.clipboard.writeText(pairingUrl(status, link));
     setFeedback({
       error: false,
-      text: t("devices.alwaysOn.copied", "One-use link copied. Open it in the browser you want to pair within 90 seconds."),
+      text: t(
+        "devices.alwaysOn.copied",
+        "One-use link copied. Open it in the browser you want to pair within 90 seconds.",
+      ),
     });
   }
 
@@ -98,7 +106,10 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
   }
 
   return (
-    <section className="dp-support-card" aria-label={t("devices.alwaysOn.eyebrow", "Always-on automations")}>
+    <section
+      className="dp-support-card"
+      aria-label={t("devices.alwaysOn.eyebrow", "Always-on automations")}
+    >
       <div className="dp-support-header">
         <div>
           <span className="dp-support-eyebrow">
@@ -126,9 +137,19 @@ export function AlwaysOnDeviceBrowser({ device }: { device: ManagedDevice }) {
           )}
         </p>
       ) : status?.enabled ? (
-        <p>{t("devices.alwaysOn.httpsHint", "Configure the host’s HTTPS address to pair a browser on another device.")}</p>
+        <p>
+          {t(
+            "devices.alwaysOn.httpsHint",
+            "Configure the host’s HTTPS address to pair a browser on another device.",
+          )}
+        </p>
       ) : status && !status.canChangeEnabled ? (
-        <p>{t("devices.alwaysOn.enableHint", "Enable browser access and an HTTPS address in the host’s configuration.")}</p>
+        <p>
+          {t(
+            "devices.alwaysOn.enableHint",
+            "Enable browser access and an HTTPS address in the host’s configuration.",
+          )}
+        </p>
       ) : null}
       <div className="dp-device-actions">
         {canPair && (

@@ -31,7 +31,9 @@ type GitDiffState = { request: GitDiffRequest } & (
 );
 
 function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : tr("views.git.repoRequestFailed", "The repository request failed.");
+  return error instanceof Error
+    ? error.message
+    : tr("views.git.repoRequestFailed", "The repository request failed.");
 }
 
 function fileStatusLabel(file: BrowserGitFileStatus): string {
@@ -48,7 +50,9 @@ export function GitChangesPanel({ workspace }: GitChangesPanelProps) {
   if (!workspace) {
     return (
       <main className="main-content git-changes-view">
-        <div className="git-changes-empty">{t("views.git.chooseProject", "Choose a project to view its Git changes.")}</div>
+        <div className="git-changes-empty">
+          {t("views.git.chooseProject", "Choose a project to view its Git changes.")}
+        </div>
       </main>
     );
   }
@@ -109,7 +113,10 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
     setError(null);
     try {
       const next = await api.status(workspaceId);
-      if (next.workspaceId !== workspaceId) throw new Error(t("views.git.hostWorkspaceMismatch", "The host returned another workspace."));
+      if (next.workspaceId !== workspaceId)
+        throw new Error(
+          t("views.git.hostWorkspaceMismatch", "The host returned another workspace."),
+        );
       if (requestId !== statusRequestId.current) return;
       setStatus(next);
       setSelectedPath((current) =>
@@ -200,7 +207,9 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
       setCommitMessage("");
       setNotice(
         result.commitSha
-          ? t("views.git.commitCreated", "Created commit {sha}.", { sha: result.commitSha.slice(0, 8) })
+          ? t("views.git.commitCreated", "Created commit {sha}.", {
+              sha: result.commitSha.slice(0, 8),
+            })
           : t("views.git.commitCompleted", "Commit completed."),
       );
       await refresh();
@@ -262,7 +271,11 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
       )}
       {status?.filesTruncated && (
         <div className="git-changes-message muted" role="status">
-          {t("views.git.filesTruncated", "Showing the first {count} changed files. Refresh after reducing the change set to commit safely.", { count: status.files.length })}
+          {t(
+            "views.git.filesTruncated",
+            "Showing the first {count} changed files. Refresh after reducing the change set to commit safely.",
+            { count: status.files.length },
+          )}
         </div>
       )}
 
@@ -270,20 +283,32 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
         <section className="git-changes-empty" role="status">
           <GitBranch size={22} aria-hidden="true" />
           <strong>{t("views.git.notRepo", "This project is not a Git repository.")}</strong>
-          <span>{t("views.git.notRepoHint", "Open a Git-backed project to review and commit changes here.")}</span>
+          <span>
+            {t(
+              "views.git.notRepoHint",
+              "Open a Git-backed project to review and commit changes here.",
+            )}
+          </span>
         </section>
       ) : (
         <div className="git-changes-layout">
-          <section className="git-changes-files" aria-label={t("views.git.changedFilesAria", "Changed files")}>
+          <section
+            className="git-changes-files"
+            aria-label={t("views.git.changedFilesAria", "Changed files")}
+          >
             <div className="git-changes-section-title">
               <h2>{t("views.git.changes", "Changes")}</h2>
               <span>{status?.changedFiles ?? 0}</span>
             </div>
             {loading && !status ? (
-              <div className="git-changes-empty">{t("views.git.loadingRepo", "Loading repository…")}</div>
+              <div className="git-changes-empty">
+                {t("views.git.loadingRepo", "Loading repository…")}
+              </div>
             ) : !status ? (
               <div className="git-changes-empty">
-                {error ? t("views.git.statusFailed", "Git status could not be loaded.") : t("views.git.loadingRepo", "Loading repository…")}
+                {error
+                  ? t("views.git.statusFailed", "Git status could not be loaded.")
+                  : t("views.git.loadingRepo", "Loading repository…")}
               </div>
             ) : status.files.length ? (
               <ul>
@@ -309,7 +334,10 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
                     {file.conflicted ? (
                       <span
                         className="git-changes-action-reason"
-                        title={t("views.git.resolveTitle", "Resolve conflicts in the desktop app first")}
+                        title={t(
+                          "views.git.resolveTitle",
+                          "Resolve conflicts in the desktop app first",
+                        )}
                       >
                         {t("views.git.resolveDesktop", "Resolve in desktop")}
                       </span>
@@ -321,7 +349,9 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
                         disabled={!writeAvailable || committing || busyPath !== null}
                         title={writeReason ?? t("views.git.unstageTitle", "Unstage this file")}
                       >
-                        {busyPath === file.path ? t("views.git.working", "Working…") : t("views.git.unstage", "Unstage")}
+                        {busyPath === file.path
+                          ? t("views.git.working", "Working…")
+                          : t("views.git.unstage", "Unstage")}
                       </button>
                     ) : (
                       <button
@@ -331,7 +361,9 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
                         disabled={!writeAvailable || committing || busyPath !== null}
                         title={writeReason ?? t("views.git.stageTitle", "Stage this file")}
                       >
-                        {busyPath === file.path ? t("views.git.working", "Working…") : t("views.git.stage", "Stage")}
+                        {busyPath === file.path
+                          ? t("views.git.working", "Working…")
+                          : t("views.git.stage", "Stage")}
                       </button>
                     )}
                   </li>
@@ -342,7 +374,10 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
             )}
           </section>
 
-          <section className="git-changes-detail" aria-label={t("views.git.selectedChangeAria", "Selected change")}>
+          <section
+            className="git-changes-detail"
+            aria-label={t("views.git.selectedChangeAria", "Selected change")}
+          >
             {selectedFile ? (
               <>
                 <div className="git-changes-detail-header">
@@ -350,7 +385,11 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
                     <span>{fileStatusLabel(selectedFile)}</span>
                     <h2>{selectedFile.path}</h2>
                   </div>
-                  <div className="git-changes-diff-tabs" role="tablist" aria-label={t("views.git.diffVersionAria", "Diff version")}>
+                  <div
+                    className="git-changes-diff-tabs"
+                    role="tablist"
+                    aria-label={t("views.git.diffVersionAria", "Diff version")}
+                  >
                     <button
                       type="button"
                       role="tab"
@@ -382,7 +421,9 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
                     {selectedDiff.result.diff || t("views.git.noDiff", "No changes in this diff.")}
                   </pre>
                 ) : (
-                  <pre className="git-changes-diff-empty">{t("views.git.loadingDiff", "Loading diff…")}</pre>
+                  <pre className="git-changes-diff-empty">
+                    {t("views.git.loadingDiff", "Loading diff…")}
+                  </pre>
                 )}
               </>
             ) : (
@@ -396,9 +437,13 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
           <form className="git-changes-commit" onSubmit={(event) => void commit(event)}>
             <div className="git-changes-section-title">
               <h2>{t("views.git.commitStaged", "Commit staged changes")}</h2>
-              <span>{t("views.git.filesCount", "{count} files", { count: status?.stagedChanges ?? 0 })}</span>
+              <span>
+                {t("views.git.filesCount", "{count} files", { count: status?.stagedChanges ?? 0 })}
+              </span>
             </div>
-            <label htmlFor="git-commit-message">{t("views.git.commitMessageLabel", "Commit message")}</label>
+            <label htmlFor="git-commit-message">
+              {t("views.git.commitMessageLabel", "Commit message")}
+            </label>
             <textarea
               id="git-commit-message"
               value={commitMessage}
@@ -408,11 +453,17 @@ function GitWorkspaceChanges({ workspace, api }: { workspace: Workspace; api: Br
               disabled={!writeAvailable || committing}
             />
             <button type="submit" disabled={commitDisabled} title={writeReason}>
-              {committing ? t("views.git.committing", "Committing…") : t("views.git.commitStaged", "Commit staged changes")}
+              {committing
+                ? t("views.git.committing", "Committing…")
+                : t("views.git.commitStaged", "Commit staged changes")}
             </button>
-            {stagedFiles.length > 0 && <small>{t("views.git.onlyStaged", "Only staged files will be included.")}</small>}
+            {stagedFiles.length > 0 && (
+              <small>{t("views.git.onlyStaged", "Only staged files will be included.")}</small>
+            )}
             {status?.conflictedFiles ? (
-              <small>{t("views.git.resolveConflicts", "Resolve merge conflicts before committing.")}</small>
+              <small>
+                {t("views.git.resolveConflicts", "Resolve merge conflicts before committing.")}
+              </small>
             ) : null}
           </form>
         </div>

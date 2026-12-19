@@ -38,12 +38,11 @@ for (const file of findFiles(RENDERER)) {
   while ((m = trRe.exec(content)) !== null) usedKeys.add(m[1]);
 }
 
- // Collect all zh keys from locale files
- const LOCALES = path.join(RENDERER, "i18n", "locales");
- // Single-line entries:  "key": "value",
- // Multi-line entries:   "key":          (value on the next line)
- const zhKeyRe = new RegExp('^[ ]*"([^"]+)":[ ]*(?:"|$)', "gm");
- const zhKeys = new Set();
+// Collect all zh keys from locale files. Match the key and colon only so
+// formatting may freely choose the quote style or place the value on the next line.
+const LOCALES = path.join(RENDERER, "i18n", "locales");
+const zhKeyRe = /^[ \t]*["']([^"']+)["'][ \t]*:/gm;
+const zhKeys = new Set();
 
 for (const file of fs.readdirSync(LOCALES)) {
   if (!file.startsWith("zh")) continue;

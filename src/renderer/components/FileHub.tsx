@@ -257,18 +257,21 @@ function DesktopFileHub({
   const currentListing = listing?.request === request ? listing : null;
   const previewArtifact = viewerTarget?.artifact;
   const visibleFiles = showRecent ? recentFiles : (currentListing?.files ?? []);
-  let emptyMessage = browsingFolders && currentFolder
-    ? tr("views.filehub.emptyFolder", "This folder is empty")
-    : tr("views.filehub.noFiles", "No files found");
+  let emptyMessage =
+    browsingFolders && currentFolder
+      ? tr("views.filehub.emptyFolder", "This folder is empty")
+      : tr("views.filehub.noFiles", "No files found");
   if (!showRecent) {
     if (!currentListing) emptyMessage = tr("views.filehub.loading", "Loading files…");
-    else if (currentListing.failed) emptyMessage = tr("views.filehub.loadFailed", "Files could not be loaded.");
+    else if (currentListing.failed)
+      emptyMessage = tr("views.filehub.loadFailed", "Files could not be loaded.");
     else if (query) emptyMessage = tr("views.filehub.noMatch", "No files match your search");
   }
   const parentFolderName =
     folderTrail.length > 1
       ? folderTrail[folderTrail.length - 2].name
-      : lastPathSegment(String(currentFolder?.metadata?.workspacePath || "")) || tr("views.filehub.workspace", "Workspace");
+      : lastPathSegment(String(currentFolder?.metadata?.workspacePath || "")) ||
+        tr("views.filehub.workspace", "Workspace");
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -288,9 +291,11 @@ function DesktopFileHub({
           <Search size={14} style={{ color: "var(--text-tertiary, #666)", flexShrink: 0 }} />
           <input
             type="search"
-            aria-label={artifactTab
-              ? tr("views.filehub.aria.searchArtifacts", "Search artifact filenames")
-              : tr("views.filehub.aria.searchAll", "Search files across all sources")}
+            aria-label={
+              artifactTab
+                ? tr("views.filehub.aria.searchArtifacts", "Search artifact filenames")
+                : tr("views.filehub.aria.searchAll", "Search files across all sources")
+            }
             maxLength={1000}
             value={searchQuery}
             onChange={(e) => {
@@ -300,9 +305,11 @@ function DesktopFileHub({
                 setShowRecent(false);
               }
             }}
-            placeholder={artifactTab
-              ? tr("views.filehub.ph.searchArtifacts", "Search artifact filenames...")
-              : tr("views.filehub.ph.searchAll", "Search files across all sources...")}
+            placeholder={
+              artifactTab
+                ? tr("views.filehub.ph.searchArtifacts", "Search artifact filenames...")
+                : tr("views.filehub.ph.searchAll", "Search files across all sources...")
+            }
             style={{
               flex: 1,
               border: "none",
@@ -1044,7 +1051,11 @@ function BrowserFilePreview({
           <strong style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {preview.name}
           </strong>
-          <button aria-label={tr("views.filehub.aria.closePreview", "Close preview")} onClick={onClose} style={smallIconButton}>
+          <button
+            aria-label={tr("views.filehub.aria.closePreview", "Close preview")}
+            onClick={onClose}
+            style={smallIconButton}
+          >
             <X size={16} />
           </button>
         </header>

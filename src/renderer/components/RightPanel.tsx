@@ -551,7 +551,10 @@ const CostSection = memo(function CostSection({
       {expanded && (
         <div className="cli-section-content">
           {summary.hasUsage ? (
-            <div className="collab-agents-stat-grid" aria-label={tr("views.rightpanel.aria.taskCost", "Task cost")}>
+            <div
+              className="collab-agents-stat-grid"
+              aria-label={tr("views.rightpanel.aria.taskCost", "Task cost")}
+            >
               <div>
                 <span>{finished ? "Total" : "Spent so far"}</span>
                 <strong
@@ -1332,7 +1335,10 @@ const FolderSection = memo(
                       type="button"
                       className="cli-file-more"
                       aria-label={`More actions for ${file.path.split("/").pop() || file.path}`}
-                      title={tr("views.rightpanel.fileMenu.openWith", "Open with another app, show in Finder…")}
+                      title={tr(
+                        "views.rightpanel.fileMenu.openWith",
+                        "Open with another app, show in Finder…",
+                      )}
                       onClick={(event) => {
                         event.stopPropagation();
                         openFileActionMenuAt(event.currentTarget, file.path);
@@ -1631,7 +1637,9 @@ const ContextSection = memo(
                 <div className="cli-context-group">
                   <div className="cli-context-label">
                     <span className="terminal-only"># tools_used:</span>
-                    <span className="modern-only">{tr("views.rightpanel.toolsUsed", "Tools used")}</span>
+                    <span className="modern-only">
+                      {tr("views.rightpanel.toolsUsed", "Tools used")}
+                    </span>
                   </div>
                   <div className="cli-context-tool-usage-list">
                     {toolUsage.map((tool, index) => (
@@ -1648,7 +1656,9 @@ const ContextSection = memo(
                 <div className="cli-context-group">
                   <div className="cli-context-label">
                     <span className="terminal-only"># files_read:</span>
-                    <span className="modern-only">{tr("views.rightpanel.filesRead", "Files read")}</span>
+                    <span className="modern-only">
+                      {tr("views.rightpanel.filesRead", "Files read")}
+                    </span>
                   </div>
                   {/* Same four-row window as Tools used; the rest scroll. */}
                   <div className="cli-context-file-list">
@@ -1785,7 +1795,10 @@ const CollaborativeAgentsSection = memo(
                   <strong>{totals.total} background agents</strong>
                   <span>{statusSummary || "No status yet"}</span>
                 </div>
-                <div className="collab-agents-stat-grid" aria-label={tr("views.rightpanel.aria.subAgentTotals", "Sub-agent totals")}>
+                <div
+                  className="collab-agents-stat-grid"
+                  aria-label={tr("views.rightpanel.aria.subAgentTotals", "Sub-agent totals")}
+                >
                   <div>
                     <span>Runtime</span>
                     <strong>{formatRightPanelDuration(totals.wallDurationMs)}</strong>
@@ -2855,7 +2868,9 @@ function RightPanelComponent({
         </span>
         <span className="cli-footer-text">
           <span className="terminal-only">{agentContext.getUiCopy("rightFooterText")}</span>
-          <span className="modern-only">{tr("views.rightpanel.localWorkOnly", "Local work only")}</span>
+          <span className="modern-only">
+            {tr("views.rightpanel.localWorkOnly", "Local work only")}
+          </span>
         </span>
       </div>
 

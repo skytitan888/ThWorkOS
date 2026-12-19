@@ -107,7 +107,7 @@ export function MarkdownImagePreview({
       cancelled = true;
     };
   }, [localPath, trimmedSrc, workspacePath]);
-  const label = title || alt || fileName || localPath || t("art.img.label","Image");
+  const label = title || alt || fileName || localPath || t("art.img.label", "Image");
 
   if (!trimmedSrc) return null;
   if (quiet && (loading || error || !displaySrc)) return null;
@@ -126,7 +126,7 @@ export function MarkdownImagePreview({
               event.stopPropagation();
               setIsExpanded(true);
             }}
-            title={t("art.img.openLarger","Open larger preview")}
+            title={t("art.img.openLarger", "Open larger preview")}
             aria-label={`Open larger preview for ${label}`}
           >
             <img

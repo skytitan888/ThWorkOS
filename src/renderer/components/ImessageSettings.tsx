@@ -232,14 +232,20 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
       <div className="imessage-settings">
         <div className="settings-section">
           <h3>{t("intg.imessage.title", "iMessage")}</h3>
-          <div className="settings-warning">{t("settingsx.imessage.macOnly", "iMessage integration is only available on macOS.")}</div>
+          <div className="settings-warning">
+            {t("settingsx.imessage.macOnly", "iMessage integration is only available on macOS.")}
+          </div>
         </div>
       </div>
     );
   }
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.imessage.loading", "Loading iMessage settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.imessage.loading", "Loading iMessage settings...")}
+      </div>
+    );
   }
 
   // No channel configured yet
@@ -249,38 +255,55 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
         <div className="settings-section">
           <h3>{t("settingsx.imessage.connectTitle", "Connect iMessage")}</h3>
           <p className="settings-description">
-            {t("settingsx.imessage.connectDesc", "Connect iMessage to receive and send messages. Requires the imsg CLI tool and macOS permissions.")}
+            {t(
+              "settingsx.imessage.connectDesc",
+              "Connect iMessage to receive and send messages. Requires the imsg CLI tool and macOS permissions.",
+            )}
           </p>
 
           <div className="settings-callout info">
             <strong>{t("intg.imessage.setupInstructions", "Setup Instructions:")}</strong>
             <ol style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
-               <li style={{ marginBottom: "8px" }}>
-                 <strong>{t("intg.imessage.setup.installCli", "Install imsg CLI:")}</strong>
-                 <br />
-                 <code style={{ display: "inline-block", marginTop: "4px" }}>
-                   brew install steipete/tap/imsg
-                 </code>
-               </li>
-               <li style={{ marginBottom: "8px" }}>
-                 <strong>{t("intg.imessage.setup.fda", "Grant Full Disk Access:")}</strong>
-                 <br />
-                 <span style={{ fontSize: "13px" }}>
-                   {t("intg.imessage.setup.fdaBody", "imsg needs Full Disk Access to read the Messages database.")}
-                   <br />
-                   {t("intg.imessage.setup.fdaOpen", "Open ")}
-                   <strong>{t("intg.imessage.setup.fdaPath", "System Settings > Privacy & Security > Full Disk Access")}</strong>
-                   <br />
-                   {t("intg.imessage.setup.fdaTerminal", "Enable access for your Terminal application (or ThWork OS if running as app)")}
-                 </span>
-               </li>
-               <li style={{ marginBottom: "8px" }}>
-                 <strong>{t("intg.imessage.setup.signin", "Sign into Messages:")}</strong>
-                 <br />
-                 <span style={{ fontSize: "13px" }}>
-                   {t("intg.imessage.setup.signinBody", "Open the Messages app and sign in with your Apple ID")}
-                 </span>
-               </li>
+              <li style={{ marginBottom: "8px" }}>
+                <strong>{t("intg.imessage.setup.installCli", "Install imsg CLI:")}</strong>
+                <br />
+                <code style={{ display: "inline-block", marginTop: "4px" }}>
+                  brew install steipete/tap/imsg
+                </code>
+              </li>
+              <li style={{ marginBottom: "8px" }}>
+                <strong>{t("intg.imessage.setup.fda", "Grant Full Disk Access:")}</strong>
+                <br />
+                <span style={{ fontSize: "13px" }}>
+                  {t(
+                    "intg.imessage.setup.fdaBody",
+                    "imsg needs Full Disk Access to read the Messages database.",
+                  )}
+                  <br />
+                  {t("intg.imessage.setup.fdaOpen", "Open ")}
+                  <strong>
+                    {t(
+                      "intg.imessage.setup.fdaPath",
+                      "System Settings > Privacy & Security > Full Disk Access",
+                    )}
+                  </strong>
+                  <br />
+                  {t(
+                    "intg.imessage.setup.fdaTerminal",
+                    "Enable access for your Terminal application (or ThWork OS if running as app)",
+                  )}
+                </span>
+              </li>
+              <li style={{ marginBottom: "8px" }}>
+                <strong>{t("intg.imessage.setup.signin", "Sign into Messages:")}</strong>
+                <br />
+                <span style={{ fontSize: "13px" }}>
+                  {t(
+                    "intg.imessage.setup.signinBody",
+                    "Open the Messages app and sign in with your Apple ID",
+                  )}
+                </span>
+              </li>
             </ol>
           </div>
 
@@ -302,11 +325,22 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="open">{t("intg.imessage.opt.openAnyone", "Open (anyone can message)")}</option>
-              <option value="allowlist">{t("intg.imessage.opt.allowlistContacts", "Allowlist (specific contacts only)")}</option>
-              <option value="pairing">{t("intg.imessage.opt.pairingCode", "Pairing (require code to connect)")}</option>
+              <option value="open">
+                {t("intg.imessage.opt.openAnyone", "Open (anyone can message)")}
+              </option>
+              <option value="allowlist">
+                {t("intg.imessage.opt.allowlistContacts", "Allowlist (specific contacts only)")}
+              </option>
+              <option value="pairing">
+                {t("intg.imessage.opt.pairingCode", "Pairing (require code to connect)")}
+              </option>
             </select>
-            <p className="settings-hint">{t("intg.imessage.hint.security", "Controls who can interact with your bot via iMessage")}</p>
+            <p className="settings-hint">
+              {t(
+                "intg.imessage.hint.security",
+                "Controls who can interact with your bot via iMessage",
+              )}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -318,10 +352,14 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
             >
               <option value="open">{t("intg.imessage.opt.open", "Open")}</option>
               <option value="allowlist">{t("intg.imessage.opt.allowlist", "Allowlist")}</option>
-              <option value="pairing">{t("intg.imessage.opt.pairingDefault", "Pairing (default)")}</option>
+              <option value="pairing">
+                {t("intg.imessage.opt.pairingDefault", "Pairing (default)")}
+              </option>
               <option value="disabled">{t("intg.imessage.opt.disabled", "Disabled")}</option>
             </select>
-            <p className="settings-hint">{t("intg.imessage.hint.dm", "How to handle direct messages")}</p>
+            <p className="settings-hint">
+              {t("intg.imessage.hint.dm", "How to handle direct messages")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -332,10 +370,14 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               onChange={(e) => setGroupPolicy(e.target.value as GroupPolicy)}
             >
               <option value="open">{t("intg.imessage.opt.open", "Open")}</option>
-              <option value="allowlist">{t("intg.imessage.opt.allowlistDefault", "Allowlist (default)")}</option>
+              <option value="allowlist">
+                {t("intg.imessage.opt.allowlistDefault", "Allowlist (default)")}
+              </option>
               <option value="disabled">{t("intg.imessage.opt.disabled", "Disabled")}</option>
             </select>
-            <p className="settings-hint">{t("intg.imessage.hint.group", "How to handle group messages")}</p>
+            <p className="settings-hint">
+              {t("intg.imessage.hint.group", "How to handle group messages")}
+            </p>
           </div>
 
           {(securityMode === "allowlist" ||
@@ -350,9 +392,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
                 value={allowedContacts}
                 onChange={(e) => setAllowedContacts(e.target.value)}
               />
-               <p className="settings-hint">
-                 {t("intg.imessage.hint.allowedContacts", "Comma-separated phone numbers (E.164) or email addresses")}
-               </p>
+              <p className="settings-hint">
+                {t(
+                  "intg.imessage.hint.allowedContacts",
+                  "Comma-separated phone numbers (E.164) or email addresses",
+                )}
+              </p>
             </div>
           )}
 
@@ -365,7 +410,9 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               value={cliPath}
               onChange={(e) => setCliPath(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.imessage.hint.cliPath", "Path to the imsg CLI. Leave empty to use default.")}</p>
+            <p className="settings-hint">
+              {t("intg.imessage.hint.cliPath", "Path to the imsg CLI. Leave empty to use default.")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -377,9 +424,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               value={dbPath}
               onChange={(e) => setDbPath(e.target.value)}
             />
-               <p className="settings-hint">
-                 {t("intg.imessage.hint.dbPath", "Path to Messages database. Leave empty for default location.")}
-               </p>
+            <p className="settings-hint">
+              {t(
+                "intg.imessage.hint.dbPath",
+                "Path to Messages database. Leave empty for default location.",
+              )}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -394,9 +444,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
                 <span className="toggle-slider" />
               </label>
             </div>
-               <p className="settings-hint">
-                 {t("intg.imessage.hint.ambient2", "When enabled, iMessage messages are ingested into the local log but only commands (messages starting with \"/\") are processed.")}
-               </p>
+            <p className="settings-hint">
+              {t(
+                "intg.imessage.hint.ambient2",
+                'When enabled, iMessage messages are ingested into the local log but only commands (messages starting with "/") are processed.',
+              )}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -437,7 +490,9 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
 
           {testResult && (
             <div className={`settings-callout ${testResult.success ? "success" : "error"}`}>
-              {testResult.success ? t("intg.imessage.connSuccess", "Connection successful!") : testResult.error}
+              {testResult.success
+                ? t("intg.imessage.connSuccess", "Connection successful!")
+                : testResult.error}
             </div>
           )}
 
@@ -446,7 +501,9 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving || !channelName.trim()}
           >
-            {saving ? t("settingsx.imessage.connecting", "Connecting...") : t("settingsx.imessage.connect", "Connect iMessage")}
+            {saving
+              ? t("settingsx.imessage.connecting", "Connecting...")
+              : t("settingsx.imessage.connect", "Connect iMessage")}
           </button>
         </div>
       </div>
@@ -458,7 +515,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
     <div className="imessage-settings">
       <div className="settings-section">
         <h3>{t("intg.imessage.title", "iMessage")}</h3>
-        <p className="settings-description">{t("settingsx.imessage.manageDesc", "Manage your iMessage connection and access settings.")}</p>
+        <p className="settings-description">
+          {t(
+            "settingsx.imessage.manageDesc",
+            "Manage your iMessage connection and access settings.",
+          )}
+        </p>
 
         <div className="settings-status">
           <div className="status-row">
@@ -470,7 +532,7 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
                   ? t("intg.imessage.st.connecting", "Connecting...")
                   : channel.status === "error"
                     ? t("intg.imessage.st.error", "Error")
-                     : t("intg.imessage.st.disconnected", "Disconnected")}
+                    : t("intg.imessage.st.disconnected", "Disconnected")}
             </span>
           </div>
           {channel.botUsername && (
@@ -487,7 +549,11 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
             onClick={handleToggleEnabled}
             disabled={saving}
           >
-            {saving ? t("settingsx.imessage.updating", "Updating...") : channel.enabled ? t("settingsx.imessage.disable", "Disable") : t("settingsx.imessage.enable", "Enable")}
+            {saving
+              ? t("settingsx.imessage.updating", "Updating...")
+              : channel.enabled
+                ? t("settingsx.imessage.disable", "Disable")
+                : t("settingsx.imessage.enable", "Enable")}
           </button>
 
           <button
@@ -495,7 +561,9 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
             onClick={handleTestConnection}
             disabled={testing || !channel.enabled}
           >
-            {testing ? t("settingsx.imessage.testing", "Testing...") : t("settingsx.imessage.test", "Test Connection")}
+            {testing
+              ? t("settingsx.imessage.testing", "Testing...")
+              : t("settingsx.imessage.test", "Test Connection")}
           </button>
 
           <button
@@ -509,7 +577,9 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
 
         {testResult && (
           <div className={`settings-callout ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? t("intg.imessage.connTestSuccess", "Connection test successful!") : testResult.error}
+            {testResult.success
+              ? t("intg.imessage.connTestSuccess", "Connection test successful!")
+              : testResult.error}
           </div>
         )}
       </div>
@@ -524,9 +594,15 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
             value={securityMode}
             onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
           >
-            <option value="open">{t("intg.imessage.opt.openAnyone", "Open (anyone can message)")}</option>
-            <option value="allowlist">{t("intg.imessage.opt.allowlistContacts", "Allowlist (specific contacts only)")}</option>
-            <option value="pairing">{t("intg.imessage.opt.pairingCode", "Pairing (require code to connect)")}</option>
+            <option value="open">
+              {t("intg.imessage.opt.openAnyone", "Open (anyone can message)")}
+            </option>
+            <option value="allowlist">
+              {t("intg.imessage.opt.allowlistContacts", "Allowlist (specific contacts only)")}
+            </option>
+            <option value="pairing">
+              {t("intg.imessage.opt.pairingCode", "Pairing (require code to connect)")}
+            </option>
           </select>
         </div>
 
@@ -536,9 +612,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
             {pairingCode ? (
               <div className="pairing-code">
                 <code>{pairingCode}</code>
-                 <p className="settings-hint">
-                   {t("intg.imessage.codeShareHint", "Share this code with users who want to connect. It expires in 5 minutes.")}
-                 </p>
+                <p className="settings-hint">
+                  {t(
+                    "intg.imessage.codeShareHint",
+                    "Share this code with users who want to connect. It expires in 5 minutes.",
+                  )}
+                </p>
               </div>
             ) : (
               <button className="settings-button" onClick={handleGeneratePairingCode}>
@@ -567,9 +646,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               <span className="toggle-slider" />
             </label>
           </div>
-           <p className="settings-hint">
-             {t("intg.imessage.hint.ambient", "Ingest messages into the local log, but only process explicit commands (messages starting with \"/\").")}
-           </p>
+          <p className="settings-hint">
+            {t(
+              "intg.imessage.hint.ambient",
+              'Ingest messages into the local log, but only process explicit commands (messages starting with "/").',
+            )}
+          </p>
         </div>
 
         <div className="settings-field">
@@ -587,9 +669,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               <span className="toggle-slider" />
             </label>
           </div>
-           <p className="settings-hint">
-             {t("intg.imessage.hint.captureSelf", "Ingest messages sent by the local Messages account (direction=outgoing_user). These are log-only to avoid loops.")}
-           </p>
+          <p className="settings-hint">
+            {t(
+              "intg.imessage.hint.captureSelf",
+              "Ingest messages sent by the local Messages account (direction=outgoing_user). These are log-only to avoid loops.",
+            )}
+          </p>
         </div>
 
         <div className="settings-field">
@@ -607,7 +692,12 @@ export function ImessageSettings({ onStatusChange }: ImessageSettingsProps) {
               <span className="toggle-slider" />
             </label>
           </div>
-           <p className="settings-hint">{t("intg.imessage.hint.silentUnauth", "Do not send \"pairing required\" / \"unauthorized\" replies.")}</p>
+          <p className="settings-hint">
+            {t(
+              "intg.imessage.hint.silentUnauth",
+              'Do not send "pairing required" / "unauthorized" replies.',
+            )}
+          </p>
         </div>
       </div>
 

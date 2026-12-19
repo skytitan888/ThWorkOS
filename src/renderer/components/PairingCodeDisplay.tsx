@@ -90,7 +90,11 @@ export function PairingCodeDisplay({
             className="copy-button"
             onClick={handleCopy}
             disabled={isExpired}
-            title={copied ? t("zl8.pairingcode.copied", "Copied!") : t("zl8.pairingcode.copy", "Copy to clipboard")}
+            title={
+              copied
+                ? t("zl8.pairingcode.copied", "Copied!")
+                : t("zl8.pairingcode.copy", "Copy to clipboard")
+            }
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
           </button>
@@ -103,7 +107,9 @@ export function PairingCodeDisplay({
           <span className="status-expired">{t("zl8.pairingcode.expired", "Code expired")}</span>
         ) : (
           <span className={`status-timer ${isExpiringSoon ? "warning" : ""}`}>
-            {t("zl8.pairingcode.expiresIn", "Expires in {time}", { time: formatTime(secondsRemaining) })}
+            {t("zl8.pairingcode.expiresIn", "Expires in {time}", {
+              time: formatTime(secondsRemaining),
+            })}
           </span>
         )}
       </div>
@@ -118,7 +124,9 @@ export function PairingCodeDisplay({
         ) : (
           <>
             <RefreshIcon />
-            {isExpired ? t("zl8.pairingcode.generateNew", "Generate New Code") : t("zl8.pairingcode.regenerate", "Regenerate")}
+            {isExpired
+              ? t("zl8.pairingcode.generateNew", "Generate New Code")
+              : t("zl8.pairingcode.regenerate", "Regenerate")}
           </>
         )}
       </button>
@@ -126,8 +134,10 @@ export function PairingCodeDisplay({
       {/* Instructions */}
       <div className="pairing-instructions">
         <p>
-          {t("zl8.pairingcode.instructions",
-            "Share this code with the user who wants to connect. They should send this code as a message to pair their account.")}
+          {t(
+            "zl8.pairingcode.instructions",
+            "Share this code with the user who wants to connect. They should send this code as a message to pair their account.",
+          )}
         </p>
       </div>
 

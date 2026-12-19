@@ -60,7 +60,11 @@ export function SpreadsheetFormatBar({
   };
   const knownFormat = SPREADSHEET_NUMBER_FORMATS.some((choice) => choice.numFmt === numFmt);
   return (
-    <div className="spreadsheet-format-bar" role="toolbar" aria-label={t("zl7.sformat.toolbarAria", "Cell formatting")}>
+    <div
+      className="spreadsheet-format-bar"
+      role="toolbar"
+      aria-label={t("zl7.sformat.toolbarAria", "Cell formatting")}
+    >
       <button
         type="button"
         className={`spreadsheet-format-btn${bold ? " active" : ""}`}

@@ -312,9 +312,11 @@ export function RightPanelFrame({
       <div
         className="right-panel-frame-header"
         onPointerDown={handleGripPointerDown}
-        title={floating
-          ? t("zl8.rightpanelframe.dragDock", "Drag to the right edge to dock")
-          : t("zl8.rightpanelframe.dragFloat", "Drag left to float")}
+        title={
+          floating
+            ? t("zl8.rightpanelframe.dragDock", "Drag to the right edge to dock")
+            : t("zl8.rightpanelframe.dragFloat", "Drag left to float")
+        }
       >
         <span className="right-panel-frame-grip" aria-hidden="true">
           <GripHorizontal size={14} />
@@ -328,10 +330,7 @@ export function RightPanelFrame({
             title={
               canDock
                 ? t("zl8.rightpanelframe.dock", "Dock panel")
-                : t(
-                    "zl8.rightpanelframe.noRoom",
-                    "Not enough room to dock beside the open file",
-                  )
+                : t("zl8.rightpanelframe.noRoom", "Not enough room to dock beside the open file")
             }
             disabled={!canDock}
             onClick={() => onModeChange("docked")}

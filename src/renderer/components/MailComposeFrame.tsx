@@ -399,7 +399,12 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
               <Copy size={15} aria-hidden="true" />
             )}
           </button>
-          <button type="button" className="mail-compose-icon-btn" title={t("mail.compose.openInMailbox", "Open in mailbox")} disabled>
+          <button
+            type="button"
+            className="mail-compose-icon-btn"
+            title={t("mail.compose.openInMailbox", "Open in mailbox")}
+            disabled
+          >
             <ExternalLink size={15} aria-hidden="true" />
           </button>
           <button
@@ -408,7 +413,9 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
             onClick={handleSend}
             disabled={sendDisabled}
             title={
-              !sendCapabilityAvailable ? t("mail.compose.noSendCapability", "This mailbox account cannot send email yet.") : undefined
+              !sendCapabilityAvailable
+                ? t("mail.compose.noSendCapability", "This mailbox account cannot send email yet.")
+                : undefined
             }
           >
             {isSending ? (
@@ -533,9 +540,16 @@ export const MailComposeFrame = memo(function MailComposeFrame({ frame }: MailCo
           ) : isSaving ? (
             <span>{t("mail.compose.saving", "Saving...")}</span>
           ) : !hasRecipients ? (
-            <span>{t("mail.compose.addRecipient", "Add at least one recipient before sending.")}</span>
+            <span>
+              {t("mail.compose.addRecipient", "Add at least one recipient before sending.")}
+            </span>
           ) : !sendCapabilityAvailable ? (
-            <span>{t("mail.compose.connectMailbox", "Connect a send-capable mailbox account to send this draft.")}</span>
+            <span>
+              {t(
+                "mail.compose.connectMailbox",
+                "Connect a send-capable mailbox account to send this draft.",
+              )}
+            </span>
           ) : draft.latestError ? (
             <span className="mail-compose-error">{draft.latestError}</span>
           ) : (

@@ -44,9 +44,13 @@ export function useRoutineSchedulePreview(schedule: CronSchedule | null, debounc
           nextRunAtMs: null,
           scheduler: null,
           timeZone: null,
-          error: t("zl8.rsp.cronTooLong", "Shorten the cron expression to {max} characters or fewer.", {
-            max: MAX_CRON_EXPRESSION_LENGTH,
-          }),
+          error: t(
+            "zl8.rsp.cronTooLong",
+            "Shorten the cron expression to {max} characters or fewer.",
+            {
+              max: MAX_CRON_EXPRESSION_LENGTH,
+            },
+          ),
         },
       });
       return;
@@ -70,7 +74,10 @@ export function useRoutineSchedulePreview(schedule: CronSchedule | null, debounc
           nextRunAtMs: null,
           timeZone: null,
           scheduler: null,
-          error: t("zl8.rsp.schedUnreachable", "Couldn’t reach the scheduler. Check the connection and try again."),
+          error: t(
+            "zl8.rsp.schedUnreachable",
+            "Couldn’t reach the scheduler. Check the connection and try again.",
+          ),
         };
       }
       if (id !== version) return;
@@ -127,8 +134,7 @@ function RunnerStatus({ scheduler }: { scheduler: CronSchedulerObservation | nul
   return (
     <p>
       {runnerNames[scheduler.runnerKind]}
-      {scheduler.runnerHost &&
-        t("zl8.rsp.onHost", " on {host}", { host: scheduler.runnerHost })}
+      {scheduler.runnerHost && t("zl8.rsp.onHost", " on {host}", { host: scheduler.runnerHost })}
       {" · "}
       {runnerStates[scheduler.state]}
       {t("zl8.rsp.checkedAt", " · Checked ")}

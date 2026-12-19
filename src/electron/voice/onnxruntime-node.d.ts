@@ -5,7 +5,10 @@
  */
 declare module "onnxruntime-node" {
   export class InferenceSession {
-    static create(modelPath: string, options?: { executionMode?: string }): Promise<InferenceSession>;
+    static create(
+      modelPath: string,
+      options?: { executionMode?: string },
+    ): Promise<InferenceSession>;
     run(feeds: Record<string, unknown>): Promise<Record<string, unknown>>;
     end(): void;
   }

@@ -34,13 +34,23 @@ export function ChronicleExcludedApps({
 }) {
   const { t } = useI18n();
   return (
-    <div className="settings-section chronicle-excluded" aria-label={t("zl6.chronicleTimeline.neverCaptureAria", "Apps Chronicle never captures")}>
-      <div className="computer-use-status-title">{t("zl6.chronicleTimeline.neverCapture", "Never capture these apps")}</div>
+    <div
+      className="settings-section chronicle-excluded"
+      aria-label={t("zl6.chronicleTimeline.neverCaptureAria", "Apps Chronicle never captures")}
+    >
+      <div className="computer-use-status-title">
+        {t("zl6.chronicleTimeline.neverCapture", "Never capture these apps")}
+      </div>
       <p className="settings-description">
-        {t("zl6.chronicleTimeline.excludedDesc", "While one of these apps is in front, Chronicle skips the capture. Other windows visible at the same time can still appear in captures taken while a different app is in front. Add an app from the timeline below.")}
+        {t(
+          "zl6.chronicleTimeline.excludedDesc",
+          "While one of these apps is in front, Chronicle skips the capture. Other windows visible at the same time can still appear in captures taken while a different app is in front. Add an app from the timeline below.",
+        )}
       </p>
       {apps.length === 0 ? (
-        <div className="chronicle-excluded-empty">{t("zl6.chronicleTimeline.noExcluded", "No apps excluded.")}</div>
+        <div className="chronicle-excluded-empty">
+          {t("zl6.chronicleTimeline.noExcluded", "No apps excluded.")}
+        </div>
       ) : (
         <ul className="chronicle-excluded-list">
           {apps.map((app) => (
@@ -54,7 +64,11 @@ export function ChronicleExcludedApps({
                 className="button-secondary chronicle-small-button"
                 onClick={() => onRemove(app.bundleId)}
                 disabled={disabled}
-                aria-label={t("zl6.chronicleTimeline.captureAgain", "Let Chronicle capture {name} again", { name: app.name })}
+                aria-label={t(
+                  "zl6.chronicleTimeline.captureAgain",
+                  "Let Chronicle capture {name} again",
+                  { name: app.name },
+                )}
               >
                 {t("zl6.chronicleTimeline.remove", "Remove")}
               </button>
@@ -121,12 +135,21 @@ export function ChronicleTimeline({
     });
 
   return (
-    <div className="settings-section chronicle-timeline" aria-label={t("zl6.chronicleTimeline.timelineAria", "Chronicle timeline")}>
+    <div
+      className="settings-section chronicle-timeline"
+      aria-label={t("zl6.chronicleTimeline.timelineAria", "Chronicle timeline")}
+    >
       <div className="computer-use-active-row">
         <div>
-          <div className="computer-use-status-title">{t("zl6.chronicleTimeline.recentTimeline", "Recent timeline")}</div>
+          <div className="computer-use-status-title">
+            {t("zl6.chronicleTimeline.recentTimeline", "Recent timeline")}
+          </div>
           <div className="computer-use-session-id">
-            {t("zl6.chronicleTimeline.capturedIn", "What Chronicle captured in the last {minutes} minutes, newest first. Frames are deleted as they age out.", { minutes: settings.retentionMinutes })}
+            {t(
+              "zl6.chronicleTimeline.capturedIn",
+              "What Chronicle captured in the last {minutes} minutes, newest first. Frames are deleted as they age out.",
+              { minutes: settings.retentionMinutes },
+            )}
           </div>
         </div>
         <div className="computer-use-active-actions">
@@ -156,7 +179,10 @@ export function ChronicleTimeline({
         <div className="chronicle-timeline-empty">
           {settings.enabled && !settings.paused
             ? t("zl6.chronicleTimeline.nothingCaptured", "Nothing captured yet.")
-            : t("zl6.chronicleTimeline.offOrPaused", "Chronicle is off or paused, so nothing is being captured.")}
+            : t(
+                "zl6.chronicleTimeline.offOrPaused",
+                "Chronicle is off or paused, so nothing is being captured.",
+              )}
         </div>
       ) : (
         <ol className="chronicle-timeline-list">
@@ -192,10 +218,16 @@ export function ChronicleTimeline({
                       className="button-secondary chronicle-small-button"
                       onClick={() => void exclude(frame)}
                       disabled={busy !== null}
-                      title={t("zl6.chronicleTimeline.neverCaptureFrame", "Never capture {name}, and delete its frames", { name: frame.appName })}
+                      title={t(
+                        "zl6.chronicleTimeline.neverCaptureFrame",
+                        "Never capture {name}, and delete its frames",
+                        { name: frame.appName },
+                      )}
                     >
                       <EyeOff size={14} strokeWidth={2} aria-hidden="true" />
-                      {t("zl6.chronicleTimeline.dontCapture", "Don't capture {name}", { name: frame.appName })}
+                      {t("zl6.chronicleTimeline.dontCapture", "Don't capture {name}", {
+                        name: frame.appName,
+                      })}
                     </button>
                   ) : null}
                   <button
@@ -207,7 +239,9 @@ export function ChronicleTimeline({
                       })
                     }
                     disabled={busy !== null}
-                    aria-label={t("zl6.chronicleTimeline.deleteFrame", "Delete the {time} frame", { time: formatFrameTime(frame.capturedAt) })}
+                    aria-label={t("zl6.chronicleTimeline.deleteFrame", "Delete the {time} frame", {
+                      time: formatFrameTime(frame.capturedAt),
+                    })}
                   >
                     <Trash2 size={14} strokeWidth={2} aria-hidden="true" />
                   </button>
@@ -221,7 +255,10 @@ export function ChronicleTimeline({
       {confirmClear ? (
         <ConfirmDialog
           title={t("zl6.chronicleTimeline.clearTimelineTitle", "Clear the timeline?")}
-          message={t("zl6.chronicleTimeline.clearTimelineMsg", "Every frame Chronicle is holding is deleted. Capture goes on as set.")}
+          message={t(
+            "zl6.chronicleTimeline.clearTimelineMsg",
+            "Every frame Chronicle is holding is deleted. Capture goes on as set.",
+          )}
           confirmLabel={t("zl6.chronicleTimeline.clearConfirm", "Clear timeline")}
           onConfirm={() => {
             setConfirmClear(false);

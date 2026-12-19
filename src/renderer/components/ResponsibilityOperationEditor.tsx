@@ -121,7 +121,10 @@ export function ResponsibilityOperationEditor({
 }) {
   const choices = responsibilityOperationChoices(effect);
   const selected = choices.find((choice) => choiceKey(choice) === choiceKey(operation));
-  const noun = effect === "read" ? tr("zl14.responsibility.source", "Source") : tr("zl14.responsibility.action", "Action");
+  const noun =
+    effect === "read"
+      ? tr("zl14.responsibility.source", "Source")
+      : tr("zl14.responsibility.action", "Action");
   return (
     <>
       <label>
@@ -148,34 +151,50 @@ export function ResponsibilityOperationEditor({
         </select>
         {!selected && (
           <small>
-            {tr("zl14.responsibility.noAdapter", "This saved operation has no supported adapter. Choose a supported {noun} to use it.", {
-              noun: noun.toLowerCase(),
-            })}
+            {tr(
+              "zl14.responsibility.noAdapter",
+              "This saved operation has no supported adapter. Choose a supported {noun} to use it.",
+              {
+                noun: noun.toLowerCase(),
+              },
+            )}
           </small>
         )}
       </label>
       <label>
-        {selected?.resourceLabel ?? tr("zl14.responsibility.savedResourceScope", "Saved resource scope")}
+        {selected?.resourceLabel ??
+          tr("zl14.responsibility.savedResourceScope", "Saved resource scope")}
         {selected?.connectorId === "mailbox" ? (
           <>
             <select
-              aria-label={tr("zl14.responsibility.mailboxAccountFor", "Mailbox account for {noun} {index}", {
-                noun: noun.toLowerCase(),
-                index: index + 1,
-              })}
+              aria-label={tr(
+                "zl14.responsibility.mailboxAccountFor",
+                "Mailbox account for {noun} {index}",
+                {
+                  noun: noun.toLowerCase(),
+                  index: index + 1,
+                },
+              )}
               required
               value={operation.resourceId}
               onChange={(event) => onChange({ ...operation, resourceId: event.target.value })}
             >
               <option value="" disabled>
-                {tr("zl14.responsibility.chooseMailboxAccount", "Choose a configured mailbox account")}
+                {tr(
+                  "zl14.responsibility.chooseMailboxAccount",
+                  "Choose a configured mailbox account",
+                )}
               </option>
               {operation.resourceId &&
                 !mailboxAccounts.some((account) => account.id === operation.resourceId) && (
                   <option value={operation.resourceId} disabled>
-                    {tr("zl14.responsibility.savedAccountUnavailable", "Saved account unavailable · {id}", {
-                      id: operation.resourceId,
-                    })}
+                    {tr(
+                      "zl14.responsibility.savedAccountUnavailable",
+                      "Saved account unavailable · {id}",
+                      {
+                        id: operation.resourceId,
+                      },
+                    )}
                   </option>
                 )}
               {mailboxAccounts.map((account) => (
@@ -185,7 +204,11 @@ export function ResponsibilityOperationEditor({
               ))}
             </select>
             <small>
-              {selected.resourceHint} {tr("zl14.responsibility.onlyConfiguredAccounts", "Only configured accounts are selectable.")}
+              {selected.resourceHint}{" "}
+              {tr(
+                "zl14.responsibility.onlyConfiguredAccounts",
+                "Only configured accounts are selectable.",
+              )}
             </small>
           </>
         ) : (

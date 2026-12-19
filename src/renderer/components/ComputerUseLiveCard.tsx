@@ -158,9 +158,13 @@ export function ComputerUseLiveCardView({
       className={`computer-use-live-icon-button${request ? " is-primary" : ""}`}
       onClick={onTakeOver}
       disabled={busy || waiting}
-      title={t("zl8.culive.takeOverTitle", "Take over: {agent} stops using this computer until you hand it back", {
-        agent: agentName,
-      })}
+      title={t(
+        "zl8.culive.takeOverTitle",
+        "Take over: {agent} stops using this computer until you hand it back",
+        {
+          agent: agentName,
+        },
+      )}
       aria-label={t("zl8.culive.takeOver", "Take over")}
     >
       <Hand size={13} />
@@ -283,17 +287,17 @@ export function ComputerUseLiveCardView({
                     </button>
                   </div>
                 </div>
-              <div className="computer-use-live-overlay-stage">
-                <img
-                  className="computer-use-live-overlay-image"
-                  src={frame.dataUrl}
-                  alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
-                />
-                {frame.cursor ? <GhostCursor cursor={frame.cursor} /> : null}
-                {frame.labels && frame.labels.length > 0 ? (
-                  <NumberedLabels labels={frame.labels} />
-                ) : null}
-              </div>
+                <div className="computer-use-live-overlay-stage">
+                  <img
+                    className="computer-use-live-overlay-image"
+                    src={frame.dataUrl}
+                    alt={t("zl8.culive.liveViewAlt", "Live view of {where}", { where })}
+                  />
+                  {frame.cursor ? <GhostCursor cursor={frame.cursor} /> : null}
+                  {frame.labels && frame.labels.length > 0 ? (
+                    <NumberedLabels labels={frame.labels} />
+                  ) : null}
+                </div>
               </div>
             </ModalDialog>,
             document.body,

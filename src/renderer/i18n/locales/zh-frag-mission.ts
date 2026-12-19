@@ -154,10 +154,12 @@ export const zhFragMission: Record<string, string> = {
   "mem.import.groupLabel": "导入记忆",
   "mem.import.fromAssistant": "来自其他助手",
   "mem.import.fromAssistantHint": "粘贴其他助手记得的关于你的内容",
-  "mem.import.chatgptNotConnected": "基于文件的对话导入尚未连接到此浏览器主机。请使用「来自其他助手」。",
+  "mem.import.chatgptNotConnected":
+    "基于文件的对话导入尚未连接到此浏览器主机。请使用「来自其他助手」。",
   "mem.import.chatgptHint": "导入 ChatGPT 数据导出的对话",
   "mem.import.chatgptExport": "ChatGPT 导出",
-  "mem.import.folderHint": "将 markdown 笔记（其他智能体的记忆文件夹、任意笔记文件夹）导入记忆文件夹收件箱",
+  "mem.import.folderHint":
+    "将 markdown 笔记（其他智能体的记忆文件夹、任意笔记文件夹）导入记忆文件夹收件箱",
   "mem.import.folderOff": "请开启记忆文件夹以导入笔记。",
   "mem.import.importing": "正在导入...",
   "mem.import.folderOfNotes": "笔记文件夹",
@@ -190,9 +192,11 @@ export const zhFragMission: Record<string, string> = {
   "mem.folder.openFile": "打开文件",
   "mem.folder.moreEntries": "文件中还有更多条目；打开文件查看全部。",
   "mem.folder.bots": "机器人",
-  "mem.folder.botsHint": "每个机器人保存的关于其职责和你的期望。机器人只使用自己的记忆，在自己的对话中。",
+  "mem.folder.botsHint":
+    "每个机器人保存的关于其职责和你的期望。机器人只使用自己的记忆，在自己的对话中。",
   "mem.folder.unreviewed": "未审核",
-  "mem.folder.unreviewedHint": "ThWork 在读取不受信任的内容后保存，或从文件夹导入。在你保留之前不会用于回复。",
+  "mem.folder.unreviewedHint":
+    "ThWork 在读取不受信任的内容后保存，或从文件夹导入。在你保留之前不会用于回复。",
 
   // ── Memory: Dreams ──
   "mem.dreams.loadingDiff": "正在加载差异...",
@@ -216,7 +220,8 @@ export const zhFragMission: Record<string, string> = {
   "mem.dreams.undo": "撤销",
   "mem.dreams.cannotUndo": "无法撤销：{note}",
   "mem.dreams.memoryFolder": "记忆文件夹",
-  "mem.dreams.hint": "梦境保持记忆文件夹的准确性。安全更改会自动提交并可撤销；你写的内容、MEMORY.md 或收件箱的更改会在此等待。",
+  "mem.dreams.hint":
+    "梦境保持记忆文件夹的准确性。安全更改会自动提交并可撤销；你写的内容、MEMORY.md 或收件箱的更改会在此等待。",
   "mem.dreams.loadingDreams": "正在加载梦境...",
   "mem.dreams.noProposals": "暂无待审核的梦境提案。",
   "mem.dreams.recentChanges": "最近的梦境更改",
@@ -239,7 +244,8 @@ export const zhFragMission: Record<string, string> = {
   "mem.sync.toPush": "{count} 个待推送",
   "mem.sync.toPull": "{count} 个待拉取",
   "mem.sync.lastError": "上次错误：{error}",
-  "mem.sync.hint": "将记忆文件夹与你拥有的私有 git 仓库同步，使同一记忆存在于你的每台机器上。ThWork 使用你自己的 git 凭据（credential helper 或 SSH agent），不存储任何凭据。梦境审核分支永远不会推送。",
+  "mem.sync.hint":
+    "将记忆文件夹与你拥有的私有 git 仓库同步，使同一记忆存在于你的每台机器上。ThWork 使用你自己的 git 凭据（credential helper 或 SSH agent），不存储任何凭据。梦境审核分支永远不会推送。",
   "mem.sync.repoUrl": "仓库 URL",
   "mem.sync.save": "保存",
   "mem.sync.urlHint": "一个不含密码或 token 的 https、ssh 或 user@host:path URL。留空可关闭同步。",
@@ -268,11 +274,12 @@ export const zhFragMission: Record<string, string> = {
   "mem.team.nameDup": "另一个团队仓库已使用此名称。",
   "mem.team.enterPath": "请输入团队仓库的文件夹。",
   "mem.team.check": "请检查",
-  "mem.team.added": "团队仓库 \"{name}\" 已添加。",
-  "mem.team.hint": "团队共享的只读记忆：你从团队克隆的记忆文件夹。ThWork 将其与你自己的记忆一起读取，从不写入。带有远程的团队文件夹在没有本地编辑时每隔 10 分钟更新一次。",
+  "mem.team.added": '团队仓库 "{name}" 已添加。',
+  "mem.team.hint":
+    "团队共享的只读记忆：你从团队克隆的记忆文件夹。ThWork 将其与你自己的记忆一起读取，从不写入。带有远程的团队文件夹在没有本地编辑时每隔 10 分钟更新一次。",
   "mem.team.none": "暂无团队记忆。",
   "mem.team.remove": "移除团队仓库 {name}",
-  "mem.team.removed": "团队仓库 \"{name}\" 已移除。",
+  "mem.team.removed": '团队仓库 "{name}" 已移除。',
   "mem.team.removeBtn": "移除",
   "mem.team.maxHint": "最多 {max} 个团队仓库；需移除一个才能添加新的。",
   "mem.team.addRepo": "添加团队仓库",
@@ -281,10 +288,11 @@ export const zhFragMission: Record<string, string> = {
   "mem.team.folderLabel": "团队仓库文件夹",
   "mem.team.addBtn": "添加",
   "mem.team.onlyHere": "仅用于此工作区",
-  "mem.team.folderHint": "文件夹必须是一个记忆文件夹（含 MEMORY.md 的 git 仓库），在你的工作区之外，且不同于你自己的记忆文件夹。",
+  "mem.team.folderHint":
+    "文件夹必须是一个记忆文件夹（含 MEMORY.md 的 git 仓库），在你的工作区之外，且不同于你自己的记忆文件夹。",
 
   // ── Memory: Card ──
-  "mem.card.importFrom": " 来自 \"{name}\"",
+  "mem.card.importFrom": ' 来自 "{name}"',
   "mem.card.noNotes": "未找到 markdown 笔记",
   "mem.card.alreadyHas": "你的记忆中已有",
   "mem.card.noneKept": "均未保留",
@@ -294,7 +302,8 @@ export const zhFragMission: Record<string, string> = {
   "mem.card.duplicates": "个重复项",
   "mem.card.skipped": "{count} 个已跳过",
   "mem.card.sizeLimit": "达到大小限制，部分笔记未读取",
-  "mem.card.imported": "已导入 {label}{from}到收件箱{extra}。在「ThWork 知道的内容」中保留你需要的。",
+  "mem.card.imported":
+    "已导入 {label}{from}到收件箱{extra}。在「ThWork 知道的内容」中保留你需要的。",
   "mem.card.note": "条笔记",
   "mem.card.notes": "条笔记",
   "mem.card.extra": "（{list}）",
@@ -440,7 +449,8 @@ export const zhFragMission: Record<string, string> = {
   "mem.kit.openError": "无法打开工作区套件文件。",
 
   // ── Memory: Awareness ──
-  "mem.awareness.hint": "ThWork 可以观察哪些本地信号，将其提升为信念、加入提示词并用于心跳（所有工作区）。",
+  "mem.awareness.hint":
+    "ThWork 可以观察哪些本地信号，将其提升为信念、加入提示词并用于心跳（所有工作区）。",
   "mem.awareness.browserNote": " 这些适用于你的主机；设备信号仅在其收集器运行时才收集。",
   "mem.awareness.source": "来源",
   "mem.awareness.enabled": "启用",
@@ -487,12 +497,14 @@ export const zhFragMission: Record<string, string> = {
   "mem.sources.actionFailed": "导入的记忆操作失败。",
   "mem.sources.loadError": "加载已导入的记忆失败。",
   "mem.sources.confirmDelete": "删除此已导入的记忆条目？此操作不可撤销。",
-  "mem.sources.confirmDeleteAll": "确定要删除所有已导入的记忆吗？原生记忆不受影响。此操作不可撤销。",
+  "mem.sources.confirmDeleteAll":
+    "确定要删除所有已导入的记忆吗？原生记忆不受影响。此操作不可撤销。",
   "mem.sources.chronicleTitle": "Chronicle 观察",
   "mem.sources.chronicleDeleteUnavailable": "Chronicle 删除功能尚未连接到此浏览器主机。",
   "mem.sources.clearing": "正在清除...",
   "mem.sources.clearAll": "全部清除",
-  "mem.sources.chronicleHint": "Chronicle 中任务实际使用的屏幕上下文。Chronicle 本身在设置 → 工具中配置。",
+  "mem.sources.chronicleHint":
+    "Chronicle 中任务实际使用的屏幕上下文。Chronicle 本身在设置 → 工具中配置。",
   "mem.sources.screenContext": "屏幕上下文",
   "mem.sources.noOcr": "暂无 OCR 文本缓存。",
   "mem.sources.memoryLinked": "记忆已关联",

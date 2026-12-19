@@ -57,8 +57,8 @@ export class UpdateCancelledError extends Error {
 
 export class UpdateManager {
   private mainWindow: BrowserWindow | null = null;
-   private repoOwner = "skytitan888";
-   private repoName = "ThWorkOS";
+  private repoOwner = "skytitan888";
+  private repoName = "ThWorkOS";
   private isUpdating = false;
   private updaterEventsConfigured = false;
   /** Signature check started by the update-downloaded handler, awaited by electronUpdaterUpdate. */

@@ -169,7 +169,9 @@ export function BrowserView({ initialUrl, onBack }: BrowserViewProps) {
             webpreferences="contextIsolation=yes, nodeIntegration=no"
           />
         ) : (
-          <div className="browser-empty">{t("zl6.browserView.enterUrlAbove", "Enter a URL above to start browsing.")}</div>
+          <div className="browser-empty">
+            {t("zl6.browserView.enterUrlAbove", "Enter a URL above to start browsing.")}
+          </div>
         )}
       </div>
     </div>

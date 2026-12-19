@@ -75,7 +75,9 @@ export function SecretsSettingsPanel() {
     return (
       <div className="settings-section">
         <h3>{t("settingsx.secrets.title", "Secrets")}</h3>
-        <p className="settings-description">{t("settingsx.secrets.stored", "Secrets are kept by the CoWork desktop app.")}</p>
+        <p className="settings-description">
+          {t("settingsx.secrets.stored", "Secrets are kept by the CoWork desktop app.")}
+        </p>
       </div>
     );
   }
@@ -87,7 +89,10 @@ export function SecretsSettingsPanel() {
       <div className="settings-section">
         <h3>{t("settingsx.secrets.title2", "Secrets")}</h3>
         <p className="settings-description">
-          {t("settingsx.secrets.desc", "API keys and tokens the agent can use without ever seeing them. Each one is only sent to the sites you list for it, and CoWork asks you before each use. A task that needs one you haven't added asks for it in the session.")}
+          {t(
+            "settingsx.secrets.desc",
+            "API keys and tokens the agent can use without ever seeing them. Each one is only sent to the sites you list for it, and CoWork asks you before each use. A task that needs one you haven't added asks for it in the session.",
+          )}
         </p>
       </div>
 
@@ -160,7 +165,9 @@ export function SecretsSettingsPanel() {
       <div className="settings-section">
         <h3>{t("settingsx.secrets.saved", "Saved secrets")}</h3>
         {secrets === null ? (
-          <div className="settings-loading">{t("settingsx.secrets.loading", "Loading secrets…")}</div>
+          <div className="settings-loading">
+            {t("settingsx.secrets.loading", "Loading secrets…")}
+          </div>
         ) : secrets.length === 0 ? (
           <p className="settings-hint">No secrets yet.</p>
         ) : (

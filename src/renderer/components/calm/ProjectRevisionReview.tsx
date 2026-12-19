@@ -26,7 +26,9 @@ export function ProjectMarkdown({ text }: { text: string }) {
   return (
     <>
       <button type="button" className="project-panel-link" onClick={() => setSource(!source)}>
-        {source ? t("zl6.projectRevision.showFormatted", "Show formatted text") : t("zl6.projectRevision.showSource", "Show source")}
+        {source
+          ? t("zl6.projectRevision.showFormatted", "Show formatted text")
+          : t("zl6.projectRevision.showSource", "Show source")}
       </button>
       {source ? (
         <pre>{text}</pre>
@@ -59,13 +61,22 @@ function ProjectBytes({ bytes }: { bytes: Uint8Array }) {
   const pages = Math.ceil(bytes.length / BYTE_PAGE);
   return (
     <>
-      <p>{t("zl6.projectRevision.binaryFile", "Binary file · {count} bytes. Review its raw contents below.", { count: bytes.length.toLocaleString() })}</p>
+      <p>
+        {t(
+          "zl6.projectRevision.binaryFile",
+          "Binary file · {count} bytes. Review its raw contents below.",
+          { count: bytes.length.toLocaleString() },
+        )}
+      </p>
       <div className="project-panel-actions">
         <button disabled={!page} type="button" onClick={() => setPage(page - 1)}>
           {t("zl6.projectRevision.previous", "Previous")}
         </button>
         <span>
-          {t("zl6.projectRevision.pageOf", "Page {current} of {total}", { current: page + 1, total: pages })}
+          {t("zl6.projectRevision.pageOf", "Page {current} of {total}", {
+            current: page + 1,
+            total: pages,
+          })}
         </span>
         <button disabled={page + 1 >= pages} type="button" onClick={() => setPage(page + 1)}>
           {t("zl6.projectRevision.next", "Next")}
@@ -112,7 +123,10 @@ function ProjectPdf({
               {t("zl6.projectRevision.prevPage", "Previous page")}
             </button>
             <span>
-              {t("zl6.projectRevision.pageOf", "Page {current} of {total}", { current: page + 1, total: count })}
+              {t("zl6.projectRevision.pageOf", "Page {current} of {total}", {
+                current: page + 1,
+                total: count,
+              })}
             </span>
             <input
               type="range"
@@ -126,7 +140,9 @@ function ProjectPdf({
               {t("zl6.projectRevision.nextPage", "Next page")}
             </button>
           </div>
-          <p className="project-panel-meta">{t("zl6.projectRevision.acceptanceApplies", "Acceptance applies to the whole PDF.")}</p>
+          <p className="project-panel-meta">
+            {t("zl6.projectRevision.acceptanceApplies", "Acceptance applies to the whole PDF.")}
+          </p>
         </>
       )}
       <PDFDocumentSurface
@@ -138,7 +154,8 @@ function ProjectPdf({
         visiblePageIndex={!count || paged ? page : null}
         onPageCountChange={(total) => {
           setCount(total);
-          if (!total) onError(tr("zl6.projectRevision.noPages", "This PDF has no pages to review."));
+          if (!total)
+            onError(tr("zl6.projectRevision.noPages", "This PDF has no pages to review."));
         }}
         onPageRendered={(index, total) => {
           if (total > MAX_CONTINUOUS_PAGES) {
@@ -148,7 +165,12 @@ function ProjectPdf({
           }
         }}
         onRenderError={() =>
-          onError(tr("zl6.projectRevision.pdfDisplayFailed", "Could not display this PDF. Check the file before accepting."))
+          onError(
+            tr(
+              "zl6.projectRevision.pdfDisplayFailed",
+              "Could not display this PDF. Check the file before accepting.",
+            ),
+          )
         }
       />
     </>
@@ -258,15 +280,23 @@ export function ProjectRevisionReview({
         <div className="project-review-body">
           {preview?.check && (
             <p className="project-panel-help">
-              <strong>{t("zl6.projectRevision.reviewGuidance", "Review guidance")}</strong> · {preview.check}
+              <strong>{t("zl6.projectRevision.reviewGuidance", "Review guidance")}</strong> ·{" "}
+              {preview.check}
             </p>
           )}
           {preview?.changed && (
             <p role="status" className="project-review-change">
-              {t("zl6.projectRevision.fileChanged", "This file changed after delivery. The original review applies only to the original bytes.")}
+              {t(
+                "zl6.projectRevision.fileChanged",
+                "This file changed after delivery. The original review applies only to the original bytes.",
+              )}
               {content
                 ? t("zl6.projectRevision.reviewingCurrent", " You are reviewing the current file.")
-                : !preview.issue && t("zl6.projectRevision.openCurrent", " Open the current revision for a separate review.")}
+                : !preview.issue &&
+                  t(
+                    "zl6.projectRevision.openCurrent",
+                    " Open the current revision for a separate review.",
+                  )}
             </p>
           )}
           <div className="project-review-digests">
@@ -295,7 +325,9 @@ export function ProjectRevisionReview({
               </button>
             </div>
           )}
-          {!error && !preview && <p role="status">{t("zl6.projectRevision.verifying", "Verifying the file…")}</p>}
+          {!error && !preview && (
+            <p role="status">{t("zl6.projectRevision.verifying", "Verifying the file…")}</p>
+          )}
           {content && (
             <article
               key={preview?.content?.reviewId}
@@ -317,7 +349,9 @@ export function ProjectRevisionReview({
                   onLoad={() => setOpened(true)}
                   onError={() => {
                     setOpened(false);
-                    setError(t("zl6.projectRevision.imageFailed", "This image could not be displayed."));
+                    setError(
+                      t("zl6.projectRevision.imageFailed", "This image could not be displayed."),
+                    );
                   }}
                 />
               )}
@@ -337,11 +371,17 @@ export function ProjectRevisionReview({
           )}
           {preview && preview.history.length > 0 && (
             <details className="project-review-history" open={preview.changed}>
-              <summary>{t("zl6.projectRevision.acceptanceHistory", "Acceptance history ({count})", { count: preview.history.length })}</summary>
+              <summary>
+                {t("zl6.projectRevision.acceptanceHistory", "Acceptance history ({count})", {
+                  count: preview.history.length,
+                })}
+              </summary>
               {preview.history.map((item) => (
                 <p key={item.reviewedSha256}>
-                  {item.reviewedSha256 === revision.sha256 ? t("zl6.projectRevision.original", "Original") : t("zl6.projectRevision.revision", "Revision")} ·{" "}
-                  {new Date(item.acceptedAt).toLocaleString()}
+                  {item.reviewedSha256 === revision.sha256
+                    ? t("zl6.projectRevision.original", "Original")
+                    : t("zl6.projectRevision.revision", "Revision")}{" "}
+                  · {new Date(item.acceptedAt).toLocaleString()}
                   <code>{item.reviewedSha256}</code>
                 </p>
               ))}
@@ -356,7 +396,9 @@ export function ProjectRevisionReview({
           )}
           {accepted && !error && (
             <p role="status" className="project-panel-notice">
-              {t("zl6.projectRevision.acceptedOn", "Accepted this revision on {date}", { date: new Date(accepted.acceptedAt).toLocaleString() })}
+              {t("zl6.projectRevision.acceptedOn", "Accepted this revision on {date}", {
+                date: new Date(accepted.acceptedAt).toLocaleString(),
+              })}
             </p>
           )}
           <div className="project-panel-actions">
@@ -376,7 +418,9 @@ export function ProjectRevisionReview({
                   disabled={!opened || saving}
                   onClick={() => void accept()}
                 >
-                  {saving ? t("zl6.projectRevision.accepting", "Accepting…") : t("zl6.projectRevision.acceptRevision", "Accept this revision")}
+                  {saving
+                    ? t("zl6.projectRevision.accepting", "Accepting…")
+                    : t("zl6.projectRevision.acceptRevision", "Accept this revision")}
                 </button>
               )
             )}

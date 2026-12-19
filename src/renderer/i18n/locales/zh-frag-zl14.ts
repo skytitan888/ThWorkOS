@@ -5,8 +5,10 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.addTools.channelSettingsDesktop": "频道和系统设置可在桌面应用中访问。",
   "zl14.addTools.connectorSetupUnavailable": "连接器与原生集成的配置在此浏览器宿主中不可用。",
   "zl14.addTools.connectorsReadOnly": "连接器配置与账号更改可在桌面应用中进行。",
-  "zl14.addTools.customizeReadOnlyBrowse": "可在此查看已安装的包并浏览目录。安装或更改包需要桌面应用。",
-  "zl14.addTools.customizeReadOnlyToggle": "可在此查看并启用已安装的包和技能。安装或导入包需要桌面应用。",
+  "zl14.addTools.customizeReadOnlyBrowse":
+    "可在此查看已安装的包并浏览目录。安装或更改包需要桌面应用。",
+  "zl14.addTools.customizeReadOnlyToggle":
+    "可在此查看并启用已安装的包和技能。安装或导入包需要桌面应用。",
   "zl14.addTools.desktopSetupRequired": "需要桌面端配置",
   "zl14.addTools.featurePackUnavailable": "功能包详情在此浏览器宿主中不可用。",
   "zl14.addTools.mcpUnavailable": "MCP 服务器管理在此浏览器宿主中不可用。",
@@ -29,8 +31,10 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.agentDriving.takeoverPrompt": "CoWork 正在控制此标签页。如需自己使用页面，请接管。",
   "zl14.agentDriving.youHaveControl": "控制权在你手中。CoWork 在此浏览器中已暂停。",
   "zl14.agentMail.somethingWentWrong": "出错了。请重试。",
-  "zl14.automationSubtabs.requireDesktopApp": "在此浏览器宿主上，这些自动化部分需要桌面应用：{names}。",
-  "zl14.automationSubtabs.unavailableOnBrowserHost": "${AUTOMATION_SUBTABS.find((item) => item.key === tab)!.label} 在此浏览器宿主上不可用。请打开桌面应用以使用。",
+  "zl14.automationSubtabs.requireDesktopApp":
+    "在此浏览器宿主上，这些自动化部分需要桌面应用：{names}。",
+  "zl14.automationSubtabs.unavailableOnBrowserHost":
+    "${AUTOMATION_SUBTABS.find((item) => item.key === tab)!.label} 在此浏览器宿主上不可用。请打开桌面应用以使用。",
   "zl14.botWork.captured": "捕获于 {time}",
   "zl14.botWork.checkAgain": "重新检查",
   "zl14.botWork.checking": "正在检查已保存的证据与当前输出文件…",
@@ -52,7 +56,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.botWork.noSummaryRecorded": "未记录摘要。",
   "zl14.botWork.open": "打开",
   "zl14.botWork.optional": "可选",
-  "zl14.botWork.presenceCheckNote": "文件存在性与修订检查完成于 {time}。内容质量与外部投递需要各自的证明。",
+  "zl14.botWork.presenceCheckNote":
+    "文件存在性与修订检查完成于 {time}。内容质量与外部投递需要各自的证明。",
   "zl14.botWork.recorded": "已记录",
   "zl14.botWork.required": "必需",
   "zl14.botWork.result": "结果",
@@ -79,7 +84,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.channelOwner.couldNotSaveAccountIds": "无法保存账号 ID。",
   "zl14.channelOwner.notMe": "不是我",
   "zl14.channelOwner.oneIdPerLine": "每行一个 ID",
-  "zl14.channelOwner.ownerDescription": "CoWork 仅从你自己的私聊了解你。其他人的消息以及所有群聊消息，都将作为关于他们的信息保留，而非关于你的。请在此列出你自己的账号 ID，这样你的私聊才会被算作你本人。",
+  "zl14.channelOwner.ownerDescription":
+    "CoWork 仅从你自己的私聊了解你。其他人的消息以及所有群聊消息，都将作为关于他们的信息保留，而非关于你的。请在此列出你自己的账号 ID，这样你的私聊才会被算作你本人。",
   "zl14.channelOwner.saveAccountIds": "保存账号 ID",
   "zl14.channelOwner.saving": "正在保存…",
   "zl14.channelOwner.thisIsMe": "这就是我",
@@ -158,7 +164,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.folderImport.alreadyImported": "已导入此应用。",
   "zl14.folderImport.chooseReadyRecord": "请选择一条已准备好供审阅的记录。",
   "zl14.folderImport.noText": "该文件不包含文本。",
-  "zl14.folderImport.requestLimitReached": "已达到请求上限。请等待后再重试其余已选文件，或手动填写其字段。",
+  "zl14.folderImport.requestLimitReached":
+    "已达到请求上限。请等待后再重试其余已选文件，或手动填写其字段。",
   "zl14.folderImport.sameSourceAs": "与 {name} 同源",
   "zl14.hostBridge.appearanceSaveFailed": "此浏览器无法保存本地外观偏好。",
   "zl14.hostBridge.attachmentWorkspaceUnavailable": "附件工作区不可用。",
@@ -174,7 +181,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.hostBridge.invalidResponse": "浏览器宿主对 {method} 返回了无效响应。",
   "zl14.hostBridge.invalidSnapshot": "宿主返回了无效的提供商设置快照。",
   "zl14.hostBridge.localStorageUnavailable": "此浏览器无法访问本地存储。未向宿主发送请求。",
-  "zl14.hostBridge.providerSettingsReload": "此页面打开后模型提供商设置已变更。请重新加载 AI 与模型查看最新值，然后重新应用你的更改。",
+  "zl14.hostBridge.providerSettingsReload":
+    "此页面打开后模型提供商设置已变更。请重新加载 AI 与模型查看最新值，然后重新应用你的更改。",
   "zl14.hostBridge.reconcileFailed": "此浏览器无法安全地对账宿主请求。",
   "zl14.hostBridge.requestKeySaveFailed": "此标签页无法保存请求密钥。未向宿主发送请求。",
   "zl14.hostBridge.requestKeyUnstable": "此浏览器无法生成稳定的宿主请求密钥。",
@@ -182,7 +190,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.hostBridge.taskCreationInvalid": "创建任务需要标题、提示词和工作区。",
   "zl14.hostBridge.taskFieldsInvalid": "任务标题、说明或工作区无效。",
   "zl14.hostBridge.taskUnavailable": "此任务对浏览器会话不可用。",
-  "zl14.hostBridge.unresolvedSession": "先前的浏览器会话有一个未确认的任务请求，因此本次会话正阻止新任务。请重新打开原先配对的会话并重试该操作，以便 CoWork 核对已保存的回执。请勿清除浏览器存储。如果无法访问该会话，请联系管理员对该请求进行对账。",
+  "zl14.hostBridge.unresolvedSession":
+    "先前的浏览器会话有一个未确认的任务请求，因此本次会话正阻止新任务。请重新打开原先配对的会话并重试该操作，以便 CoWork 核对已保存的回执。请勿清除浏览器存储。如果无法访问该会话，请联系管理员对该请求进行对账。",
   "zl14.hostBridge.unsupportedMethod": "浏览器宿主不支持 {method}。",
   "zl14.hostBridge.urlScheme": "只允许 http、https 和 mailto 链接。",
   "zl14.hostBridge.visualLimit": "每条消息最多附加 5 个视觉文件。",
@@ -228,7 +237,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.profileMenu.cancel": "取消",
   "zl14.profileMenu.clearBrowsingData": "清除浏览数据…",
   "zl14.profileMenu.clearData": "清除数据",
-  "zl14.profileMenu.clearDataRangeNote": "此范围内访问过的网站的 Cookie 和网站存储将被清除。缓存文件将全部清除（不限时间）。",
+  "zl14.profileMenu.clearDataRangeNote":
+    "此范围内访问过的网站的 Cookie 和网站存储将被清除。缓存文件将全部清除（不限时间）。",
   "zl14.profileMenu.cookies": "Cookie（会使你从网站退出登录）",
   "zl14.profileMenu.couldNotClearBrowsingData": "无法清除浏览数据",
   "zl14.profileMenu.notificationsFrom": "来自以下网站的通知",
@@ -257,7 +267,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.responsibility.mailboxThreadHint": "先确认对话属于此精确账号后才会读取。",
   "zl14.responsibility.mailboxThreads": "邮箱账号对话",
   "zl14.responsibility.mailboxThreadsHint": "从此精确账号读取已缓存的对话摘要。",
-  "zl14.responsibility.noAdapter": "此已保存的操作没有受支持的适配器。请选择受支持的 {noun} 才能使用。",
+  "zl14.responsibility.noAdapter":
+    "此已保存的操作没有受支持的适配器。请选择受支持的 {noun} 才能使用。",
   "zl14.responsibility.onlyConfiguredAccounts": "只能选择已配置的账号。",
   "zl14.responsibility.savedAccountUnavailable": "已保存账号不可用 · {id}",
   "zl14.responsibility.savedResourceScope": "已保存的资源范围",
@@ -294,7 +305,8 @@ export const zhFragZl14: Record<string, string> = {
   "zl14.surfaceActions.openLinkTitle": "打开此链接？",
   "zl14.surfaceActions.sendTitle": "发送此消息？",
   "zl14.surfaceActions.sourceFromButton": "来自此回答中的按钮。",
-  "zl14.surfaceActions.sourceFromPage": "此回答中的交互页面正在请求。页面未经你的同意无法发送任何内容或打开链接。",
+  "zl14.surfaceActions.sourceFromPage":
+    "此回答中的交互页面正在请求。页面未经你的同意无法发送任何内容或打开链接。",
   "zl14.workday.addSkillRequired": "请至少添加一个技能",
   "zl14.workday.agentDescriptionRequired": "请为代理填写描述",
   "zl14.workday.agentNameRequired": "请为代理填写名称",

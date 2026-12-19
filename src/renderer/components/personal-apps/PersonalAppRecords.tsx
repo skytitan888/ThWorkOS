@@ -31,7 +31,8 @@ import { tr, useI18n } from "../../i18n";
 
 function formatValue(value: PersonalAppValue | undefined, field?: PersonalAppField): string {
   if (value == null || value === "") return "—";
-  if (typeof value === "boolean") return value ? tr("zl6.paRecords.yes", "Yes") : tr("zl6.paRecords.no", "No");
+  if (typeof value === "boolean")
+    return value ? tr("zl6.paRecords.yes", "Yes") : tr("zl6.paRecords.no", "No");
   if (typeof value === "number") {
     if (field?.type === "currency" && field.currency) {
       return value.toLocaleString(undefined, { style: "currency", currency: field.currency });
@@ -114,9 +115,13 @@ function RecordActions({
               }
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? t("zl6.paRecords.copied", "Copied") : t("zl6.paRecords.copyDraft", "Copy draft")}
+              {copied
+                ? t("zl6.paRecords.copied", "Copied")
+                : t("zl6.paRecords.copyDraft", "Copy draft")}
             </button>
-            <button onClick={() => setText(null)}>{t("zl6.paRecords.closeDraft", "Close draft")}</button>
+            <button onClick={() => setText(null)}>
+              {t("zl6.paRecords.closeDraft", "Close draft")}
+            </button>
           </div>
           <AppError>{error}</AppError>
         </div>
@@ -160,7 +165,10 @@ function LinkedRecords({
   }, [api, workspaceId, appId, rowId]);
   if (!results.length && !error) return null;
   return (
-    <section className="pa-box pa-stack" aria-label={t("zl6.paRecords.linkedRecordsAria", "Linked records")}>
+    <section
+      className="pa-box pa-stack"
+      aria-label={t("zl6.paRecords.linkedRecordsAria", "Linked records")}
+    >
       <h3>{t("zl6.paRecords.linkedRecords", "Linked records")}</h3>
       <AppError>{error}</AppError>
       <ul className="pa-stack">
@@ -174,7 +182,12 @@ function LinkedRecords({
         ))}
       </ul>
       {results.length === 100 && (
-        <p>{t("zl6.paRecords.showingLinks", "Showing up to 100 links. Search the related collection for more.")}</p>
+        <p>
+          {t(
+            "zl6.paRecords.showingLinks",
+            "Showing up to 100 links. Search the related collection for more.",
+          )}
+        </p>
       )}
     </section>
   );
@@ -231,7 +244,8 @@ export function PersonalAppRecords(props: PersonalAppRecordsProps) {
       active = false;
     };
   }, [getRow, workspaceId, appId, initialRowId]);
-  if (loadingRecord) return <p role="status">{tr("zl6.paRecords.openingRecord", "Opening record…")}</p>;
+  if (loadingRecord)
+    return <p role="status">{tr("zl6.paRecords.openingRecord", "Opening record…")}</p>;
   const scopeId = collectionId === PRIMARY_PERSONAL_APP_COLLECTION ? undefined : collectionId;
   const viewApp = scopeId
     ? { ...app, definition: { ...definition, ...active, name: definition.name } }
@@ -432,7 +446,10 @@ function CollectionRecords({
           setDetail(saved);
           setNotice(
             saved.alreadyImported
-              ? tr("zl6.paRecords.alreadyImported", "This source was already imported. Opened the existing record.")
+              ? tr(
+                  "zl6.paRecords.alreadyImported",
+                  "This source was already imported. Opened the existing record.",
+                )
               : tr("zl6.paRecords.recordSaved", "Record saved."),
           );
         }}
@@ -490,7 +507,11 @@ function CollectionRecords({
               </button>
             </div>
           </div>
-          {detail.sourceName && <p>{tr("zl6.paRecords.sourceFile", "Source file · {name}", { name: detail.sourceName })}</p>}
+          {detail.sourceName && (
+            <p>
+              {tr("zl6.paRecords.sourceFile", "Source file · {name}", { name: detail.sourceName })}
+            </p>
+          )}
           <dl className="pa-record-detail">
             {definition.fields.map((field) => (
               <div key={field.id}>
@@ -503,7 +524,8 @@ function CollectionRecords({
                       className="pa-quiet"
                       onClick={() => onOpenLink(String(detail.values[field.id]))}
                     >
-                      {detail.relationLabels?.[field.id] ?? tr("zl6.paRecords.openLinked", "Open linked record")}
+                      {detail.relationLabels?.[field.id] ??
+                        tr("zl6.paRecords.openLinked", "Open linked record")}
                     </button>
                   ) : (
                     (detail.relationLabels?.[field.id] ??
@@ -628,10 +650,13 @@ function CollectionRecords({
       <div className="pa-heading">
         <div className="pa-stats">
           <strong>{result ? total.toLocaleString() : "…"}</strong>{" "}
-          {total === 1 ? tr("zl6.paRecords.recordOne", "record") : tr("zl6.paRecords.recordMany", "records")}
+          {total === 1
+            ? tr("zl6.paRecords.recordOne", "record")
+            : tr("zl6.paRecords.recordMany", "records")}
           {sum !== null && (
             <span className="pa-total">
-              {summaryField?.label} {tr("zl6.paRecords.total", "total")} <b>{formatValue(sum, summaryField)}</b>
+              {summaryField?.label} {tr("zl6.paRecords.total", "total")}{" "}
+              <b>{formatValue(sum, summaryField)}</b>
             </span>
           )}
         </div>
@@ -640,7 +665,9 @@ function CollectionRecords({
       {loadError ? (
         <>
           <AppError>{loadError}</AppError>
-          <button onClick={() => setReload((count) => count + 1)}>{tr("zl6.paRecords.retry", "Retry")}</button>
+          <button onClick={() => setReload((count) => count + 1)}>
+            {tr("zl6.paRecords.retry", "Retry")}
+          </button>
         </>
       ) : calendar && layoutField ? (
         <PersonalAppCalendar
@@ -722,12 +749,17 @@ function CollectionRecords({
                 <tr>
                   <td className="pa-table-empty" colSpan={fields.length + 1}>
                     <h3>
-                      {result.totalUnfiltered ? tr("zl6.paRecords.noMatching", "No matching records") : tr("zl6.paRecords.addFirst", "Add your first record")}
+                      {result.totalUnfiltered
+                        ? tr("zl6.paRecords.noMatching", "No matching records")
+                        : tr("zl6.paRecords.addFirst", "Add your first record")}
                     </h3>
                     <p>
                       {result.totalUnfiltered
                         ? tr("zl6.paRecords.tryAnother", "Try another view or search.")
-                        : tr("zl6.paRecords.useAddRecord", "Use Add record to enter details or fill them from a source.")}
+                        : tr(
+                            "zl6.paRecords.useAddRecord",
+                            "Use Add record to enter details or fill them from a source.",
+                          )}
                     </p>
                   </td>
                 </tr>
@@ -764,7 +796,10 @@ function CollectionRecords({
             {tr("zl6.paRecords.previous", "Previous")}
           </button>
           <span>
-            {tr("zl6.paRecords.pageOf", "Page {current} of {total}", { current: visiblePage + 1, total: lastPage + 1 })}
+            {tr("zl6.paRecords.pageOf", "Page {current} of {total}", {
+              current: visiblePage + 1,
+              total: lastPage + 1,
+            })}
           </span>
           <button disabled={visiblePage >= lastPage} onClick={() => setPage(visiblePage + 1)}>
             {tr("zl6.paRecords.next", "Next")}

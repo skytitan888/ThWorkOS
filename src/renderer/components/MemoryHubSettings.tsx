@@ -160,7 +160,9 @@ export function MemoryHubSettings(props?: {
   if (loading || !features) {
     return (
       <div className="settings-section">
-        <div className="settings-loading">{t("settingsx.memoryhub.loading", "Loading memory settings...")}</div>
+        <div className="settings-loading">
+          {t("settingsx.memoryhub.loading", "Loading memory settings...")}
+        </div>
       </div>
     );
   }

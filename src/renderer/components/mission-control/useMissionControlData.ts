@@ -110,10 +110,34 @@ export interface HeartbeatStatusInfo {
 }
 
 export const BOARD_COLUMNS: MissionColumn[] = [
-  { id: "inbox", label: "Not started", i18nKey: "zl15.mc.colNotStarted", color: "#91918e", boardColumn: "backlog" },
-  { id: "assigned", label: "Ready to start", i18nKey: "zl15.mc.colReadyToStart", color: "#f7b955", boardColumn: "todo" },
-  { id: "in_progress", label: "Working", i18nKey: "zl15.mc.colWorking", color: "#529cca", boardColumn: "in_progress" },
-  { id: "review", label: "Needs review", i18nKey: "zl15.mc.colNeedsReview", color: "#b07cd8", boardColumn: "review" },
+  {
+    id: "inbox",
+    label: "Not started",
+    i18nKey: "zl15.mc.colNotStarted",
+    color: "#91918e",
+    boardColumn: "backlog",
+  },
+  {
+    id: "assigned",
+    label: "Ready to start",
+    i18nKey: "zl15.mc.colReadyToStart",
+    color: "#f7b955",
+    boardColumn: "todo",
+  },
+  {
+    id: "in_progress",
+    label: "Working",
+    i18nKey: "zl15.mc.colWorking",
+    color: "#529cca",
+    boardColumn: "in_progress",
+  },
+  {
+    id: "review",
+    label: "Needs review",
+    i18nKey: "zl15.mc.colNeedsReview",
+    color: "#b07cd8",
+    boardColumn: "review",
+  },
   { id: "done", label: "Done", i18nKey: "zl15.mc.colDone", color: "#4db076", boardColumn: "done" },
 ];
 
@@ -207,7 +231,9 @@ export function getTaskDueInfo(dueDate?: number, now = Date.now()): TaskDueInfo 
     }
     if (Math.abs(diffMinutes) < 24 * 60) {
       return {
-        label: tr("zl15.mc.overdueHours", "{n}h overdue", { n: Math.ceil(Math.abs(diffMinutes) / 60) }),
+        label: tr("zl15.mc.overdueHours", "{n}h overdue", {
+          n: Math.ceil(Math.abs(diffMinutes) / 60),
+        }),
         tone: "overdue",
         isOverdue: true,
         isDueSoon: false,
@@ -237,7 +263,12 @@ export function getTaskDueInfo(dueDate?: number, now = Date.now()): TaskDueInfo 
     };
   }
   if (diffDays <= 7) {
-    return { label: tr("zl15.mc.dueInDays", "Due in {n}d", { n: diffDays }), tone: "muted", isOverdue: false, isDueSoon: false };
+    return {
+      label: tr("zl15.mc.dueInDays", "Due in {n}d", { n: diffDays }),
+      tone: "muted",
+      isOverdue: false,
+      isDueSoon: false,
+    };
   }
   return {
     label: new Date(dueDate).toLocaleDateString(),
@@ -354,20 +385,25 @@ export function resolveTaskAttentionReason(
   // A queue snapshot can be older than the final result. Closed approvals cannot be answered.
   const outcome = classifyRunOutcome(task);
   if (isFinishedTask(task)) return null;
-  if (outcome.exitCode !== null) return outcome.kind === "failed" ? tr("zl15.mc.attRunFailed", "Run failed") : outcome.label;
+  if (outcome.exitCode !== null)
+    return outcome.kind === "failed" ? tr("zl15.mc.attRunFailed", "Run failed") : outcome.label;
   if (task.terminalStatus === "awaiting_verification") return null;
   if (waitingReason) return waitingReason;
-  if (task.terminalStatus === "awaiting_approval") return tr("zl15.mc.attAwaitingApproval", "Awaiting approval");
+  if (task.terminalStatus === "awaiting_approval")
+    return tr("zl15.mc.attAwaitingApproval", "Awaiting approval");
   if (task.terminalStatus === "needs_user_action" || task.awaitingUserInputReasonCode)
     return tr("zl15.mc.attWaitingOnYou", "Waiting on you");
   if (task.status === "blocked") return tr("zl15.mc.attBlocked", "Blocked");
   if (task.status === "paused") return tr("zl15.mc.attPaused", "Paused");
-  if (task.failureClass === "dependency_unavailable") return tr("zl15.mc.attDependencyUnavailable", "Dependency unavailable");
-  if (task.failureClass === "provider_quota") return tr("zl15.mc.attProviderQuota", "Provider quota issue");
+  if (task.failureClass === "dependency_unavailable")
+    return tr("zl15.mc.attDependencyUnavailable", "Dependency unavailable");
+  if (task.failureClass === "provider_quota")
+    return tr("zl15.mc.attProviderQuota", "Provider quota issue");
   if (task.failureClass === "user_blocker") return tr("zl15.mc.attNeedsDecision", "Needs decision");
   if (!task.assignedAgentRoleId) return tr("zl15.mc.attNeedsOwner", "Needs owner");
   if (resolveTaskDueInfo(task, now)?.isOverdue) return tr("zl15.mc.attOverdue", "Overdue");
-  if (resolveMissionColumnForTask(task) === "review") return tr("zl15.mc.attNeedsReview", "Needs review");
+  if (resolveMissionColumnForTask(task) === "review")
+    return tr("zl15.mc.attNeedsReview", "Needs review");
   if (isTaskStaleForUi(task, now)) return tr("zl15.mc.attStale", "Stale");
   return null;
 }
@@ -1724,7 +1760,10 @@ export function useMissionControlData(
     const diff = now - timestamp;
     const abs = Math.abs(diff);
     const fromNow = (v: number, u: string) => tr("zl15.mc.relFromNow", "{v}{u} from now", { v, u });
-    if (abs < 60000) return diff < 0 ? tr("zl15.mc.relInLessThanMinute", "in <1m") : tr("zl15.mc.relJustNow", "just now");
+    if (abs < 60000)
+      return diff < 0
+        ? tr("zl15.mc.relInLessThanMinute", "in <1m")
+        : tr("zl15.mc.relJustNow", "just now");
     if (abs < 3600000) {
       const m = Math.floor(abs / 60000);
       return diff < 0 ? fromNow(m, "m") : tr("zl15.mc.relMinutesAgo", "{m}m ago", { m });

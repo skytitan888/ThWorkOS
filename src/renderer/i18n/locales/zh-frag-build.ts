@@ -48,7 +48,8 @@ export const zhFragBuild: Record<string, string> = {
   "build.files.inputHint": "来自此文件夹，每行一个路径",
   "build.files.resultLabel": "结果文件",
   "build.files.resultHint": "来自它的工作文件夹，每行一个路径",
-  "build.files.note": "只有列出的文件会被复制进去。结果在电脑删除前保存。需要 Docker、Podman 或 Cua Spaces。",
+  "build.files.note":
+    "只有列出的文件会被复制进去。结果在电脑删除前保存。需要 Docker、Podman 或 Cua Spaces。",
   "build.compareCheck.placeholder": "每个变体完成前先运行检查，例如 npm test（可选）",
   "build.compareCheck.ariaLabel": "每个变体的检查命令",
 

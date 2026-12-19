@@ -169,10 +169,12 @@ export class VoiceService extends EventEmitter {
           });
           break;
         case "local-model":
-          audioBuffer = (await this.localModelBackend.synthesize(text, {
-            language: this.settings.language,
-            speechRate: this.settings.speechRate,
-          })).audio;
+          audioBuffer = (
+            await this.localModelBackend.synthesize(text, {
+              language: this.settings.language,
+              speechRate: this.settings.speechRate,
+            })
+          ).audio;
           break;
         default:
           throw new Error(`Unknown TTS provider: ${this.settings.ttsProvider}`);
@@ -244,9 +246,11 @@ export class VoiceService extends EventEmitter {
           });
           break;
         case "local-model":
-          transcript = (await this.localModelBackend.transcribe(audioData, {
-            language: this.settings.language,
-          })).transcript;
+          transcript = (
+            await this.localModelBackend.transcribe(audioData, {
+              language: this.settings.language,
+            })
+          ).transcript;
           break;
         case "elevenlabs":
           // ElevenLabs doesn't have an STT API - redirect to OpenAI if key available

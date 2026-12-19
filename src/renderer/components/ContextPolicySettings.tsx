@@ -179,8 +179,14 @@ export function ContextPolicySettings({
         <h4>{t("zl7.ctxpolicy.securityTitle", "Security Mode")}</h4>
         <p className="section-description">
           {activeTab === "dm"
-            ? t("zl7.ctxpolicy.securityDescDm", "How users are authorized to interact in direct messages")
-            : t("zl7.ctxpolicy.securityDescGroup", "How users are authorized to interact in group chats")}
+            ? t(
+                "zl7.ctxpolicy.securityDescDm",
+                "How users are authorized to interact in direct messages",
+              )
+            : t(
+                "zl7.ctxpolicy.securityDescGroup",
+                "How users are authorized to interact in group chats",
+              )}
         </p>
         <div className="security-mode-options">
           {SECURITY_MODES.map((mode) => (
@@ -211,7 +217,10 @@ export function ContextPolicySettings({
           <div className="warning-banner">
             <WarningIcon />
             <span>
-              {t("zl7.ctxpolicy.openWarning", "Open mode allows anyone to interact with the bot. Use only in trusted environments.")}
+              {t(
+                "zl7.ctxpolicy.openWarning",
+                "Open mode allows anyone to interact with the bot. Use only in trusted environments.",
+              )}
             </span>
           </div>
         )}
@@ -221,7 +230,10 @@ export function ContextPolicySettings({
       <div className="settings-section">
         <h4>{t("zl7.ctxpolicy.restrictionsTitle", "Tool Restrictions")}</h4>
         <p className="section-description">
-          {t("zl7.ctxpolicy.restrictionsDesc", "Restrict which tool groups are available in this context")}
+          {t(
+            "zl7.ctxpolicy.restrictionsDesc",
+            "Restrict which tool groups are available in this context",
+          )}
         </p>
         <div className="tool-restrictions">
           {TOOL_GROUPS.map((group) => {
@@ -241,9 +253,13 @@ export function ContextPolicySettings({
                 </div>
                 <div className="tool-content">
                   <span className="tool-name">{toolI18n[group.id]?.name ?? group.name}</span>
-                  <span className="tool-description">{toolI18n[group.id]?.description ?? group.description}</span>
+                  <span className="tool-description">
+                    {toolI18n[group.id]?.description ?? group.description}
+                  </span>
                   {isDefaultDenied && !isDenied && (
-                    <span className="tool-warning">{t("zl7.ctxpolicy.groupWarning", "Not recommended for groups")}</span>
+                    <span className="tool-warning">
+                      {t("zl7.ctxpolicy.groupWarning", "Not recommended for groups")}
+                    </span>
                   )}
                 </div>
               </label>

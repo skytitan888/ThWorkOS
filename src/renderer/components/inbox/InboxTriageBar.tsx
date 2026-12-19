@@ -60,9 +60,7 @@ export function InboxTriageBar({
           onChange={(event) => onToggleUnreadOnly(event.target.checked)}
         />
         <span className="ibx-switch-track" aria-hidden />
-        <span className="ibx-switch-label">
-          {t("zl8.inboxtriage.unreadOnly", "Unread only")}
-        </span>
+        <span className="ibx-switch-label">{t("zl8.inboxtriage.unreadOnly", "Unread only")}</span>
       </label>
     </div>
   );

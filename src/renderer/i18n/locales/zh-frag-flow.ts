@@ -114,7 +114,7 @@ export const zhFragFlow: Record<string, string> = {
   "flow.permission.unavailableLabel": "不可用的访问配置档",
   "flow.skills.createNew": "新建技能",
   "flow.skills.customHeader": "自定义技能",
-  "flow.skills.noMatch": "没有匹配 \"{query}\" 的技能",
+  "flow.skills.noMatch": '没有匹配 "{query}" 的技能',
   "flow.skills.noneYet": "尚无自定义技能。",
   "flow.skills.title": "技能",
   "flow.status.automationCreated": "已创建自动化",
@@ -211,7 +211,8 @@ export const zhFragFlow: Record<string, string> = {
   "mc.board.cyclePriority": "切换优先级",
   "mc.board.history": "历史",
   "mc.board.newWorkItem": "新工作项",
-  "mc.board.noMatches": "没有匹配当前筛选条件的看板任务。运行时队列项可能仍在运行，或等待在此看板视图之外。",
+  "mc.board.noMatches":
+    "没有匹配当前筛选条件的看板任务。运行时队列项可能仍在运行，或等待在此看板视图之外。",
   "mc.board.noNeedAttention": "没有需要关注的任务",
   "mc.board.openDetails": "查看详情",
   "mc.board.overdue": "{count} 项已逾期",

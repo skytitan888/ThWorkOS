@@ -93,10 +93,8 @@ function controlNotice(control: BotWorkControlState): string | null {
   }
   const running = receipt.stillActiveTaskIds.length;
   if (receipt.action === "pause_bot")
-    return tr("bots.work.pausedNotice", "Paused. Scheduled and new work won't start{keep}." , {
-      keep: running
-        ? `; ${plural(running, "running item")} keep going`
-        : "",
+    return tr("bots.work.pausedNotice", "Paused. Scheduled and new work won't start{keep}.", {
+      keep: running ? `; ${plural(running, "running item")} keep going` : "",
     });
   if (receipt.action === "resume_bot")
     return tr("bots.work.resumedNotice", "Resumed. Scheduled work will run again.");
@@ -111,20 +109,22 @@ function controlNotice(control: BotWorkControlState): string | null {
 }
 
 function itemState(item: BotWorkItem): string {
-   if (item.schedulePaused === "bot")
-     return tr("bots.work.pausedWithBot", "Paused with the bot — won't run until resumed");
-   if (item.schedulePaused === "responsibility")
-     return tr("bots.work.pausedUntilResumed", "Paused — won't run until resumed");
-   const outcome = classifyRunOutcome(item);
-   if (outcome.exitCode !== null || item.terminalStatus === "awaiting_verification")
-     return [outcome.label, describeOutcomeFollowUp(item, outcome)].filter(Boolean).join(" · ");
-   if (item.waitingKind === "approval")
-     return tr("bots.work.waitingApproval", "Waiting for your approval");
-   if (item.waitingKind === "input") return tr("bots.work.hasQuestion", "Has a question for you");
+  if (item.schedulePaused === "bot")
+    return tr("bots.work.pausedWithBot", "Paused with the bot — won't run until resumed");
+  if (item.schedulePaused === "responsibility")
+    return tr("bots.work.pausedUntilResumed", "Paused — won't run until resumed");
+  const outcome = classifyRunOutcome(item);
+  if (outcome.exitCode !== null || item.terminalStatus === "awaiting_verification")
+    return [outcome.label, describeOutcomeFollowUp(item, outcome)].filter(Boolean).join(" · ");
+  if (item.waitingKind === "approval")
+    return tr("bots.work.waitingApproval", "Waiting for your approval");
+  if (item.waitingKind === "input") return tr("bots.work.hasQuestion", "Has a question for you");
   if (item.waitingReason) return item.waitingReason;
   if (item.waitingKind === "child") return tr("bots.work.waitingTeammate", "Waiting on a teammate");
-  if (item.waitingKind === "external") return tr("bots.work.waitingDependency", "Waiting on a dependency");
-  if (item.waitingKind === "reconnect") return tr("bots.work.waitingReconnect", "Waiting to reconnect");
+  if (item.waitingKind === "external")
+    return tr("bots.work.waitingDependency", "Waiting on a dependency");
+  if (item.waitingKind === "reconnect")
+    return tr("bots.work.waitingReconnect", "Waiting to reconnect");
   if (item.status === "scheduled")
     return item.scheduleId
       ? tr("bots.work.scheduled", "Scheduled")
@@ -370,7 +370,8 @@ export function BotWorkDialog({
     onClose();
   };
   const titleFor = (taskId: string) =>
-    current?.items.find((item) => item.taskId === taskId)?.title ?? t("bots.work.workItem", "Work item");
+    current?.items.find((item) => item.taskId === taskId)?.title ??
+    t("bots.work.workItem", "Work item");
   const currentWorkspace = workspaces.find((workspace) => workspace.id === workspaceId);
 
   return createPortal(
@@ -410,7 +411,10 @@ export function BotWorkDialog({
               title={
                 paused
                   ? t("bots.work.resumeHint", "Let scheduled and new work start again")
-                  : t("bots.work.pauseHint", "Scheduled and new work won't start. Running work keeps going.")
+                  : t(
+                      "bots.work.pauseHint",
+                      "Scheduled and new work won't start. Running work keeps going.",
+                    )
               }
               onClick={() =>
                 void controls.start(
@@ -422,7 +426,9 @@ export function BotWorkDialog({
               }
             >
               {paused ? <Play size={14} /> : <Pause size={14} />}
-              {paused ? t("bots.work.resumeBot", "Resume bot") : t("bots.work.pauseBot", "Pause bot")}
+              {paused
+                ? t("bots.work.resumeBot", "Resume bot")
+                : t("bots.work.pauseBot", "Pause bot")}
             </button>
           )}
           <div className="bot-work-menu" ref={menuRef}>
@@ -464,7 +470,10 @@ export function BotWorkDialog({
                   >
                     {t("bots.work.stopAllPause", "Stop all and pause")}
                     <small>
-                      {t("bots.work.stopAllPauseNote", "Stops running work and keeps the bot paused")}
+                      {t(
+                        "bots.work.stopAllPauseNote",
+                        "Stops running work and keeps the bot paused",
+                      )}
                     </small>
                   </button>
                 )}
@@ -478,9 +487,7 @@ export function BotWorkDialog({
                     }}
                   >
                     {t("bots.work.botMemory", "What this bot knows")}
-                    <small>
-                      {t("bots.work.botMemoryNote", "Open memory for this workspace")}
-                    </small>
+                    <small>{t("bots.work.botMemoryNote", "Open memory for this workspace")}</small>
                   </button>
                 )}
               </div>
@@ -528,7 +535,9 @@ export function BotWorkDialog({
           </span>
         )}
         {!controlAvailable && (
-          <span className="bot-work-muted">{t("bots.work.controlsUnavailable", "Controls unavailable here")}</span>
+          <span className="bot-work-muted">
+            {t("bots.work.controlsUnavailable", "Controls unavailable here")}
+          </span>
         )}
         {control.futureError && <span className="bot-work-muted">{control.futureError}</span>}
       </div>
@@ -547,7 +556,9 @@ export function BotWorkDialog({
           <span className="bot-work-notice-actions">
             {!!(control.receipt?.tasks.length || control.stopped.length) && (
               <button type="button" onClick={() => setShowDetails((open) => !open)}>
-                {showDetails ? t("bots.work.hideDetails", "Hide details") : t("bots.work.details", "Details")}
+                {showDetails
+                  ? t("bots.work.hideDetails", "Hide details")
+                  : t("bots.work.details", "Details")}
               </button>
             )}
             {controlLocked && !control.busy && (
@@ -613,7 +624,11 @@ export function BotWorkDialog({
           )}
         </div>
       )}
-      <div className="bot-work-tabs" role="tablist" aria-label={t("bots.work.viewsAria", "Bot work views")}>
+      <div
+        className="bot-work-tabs"
+        role="tablist"
+        aria-label={t("bots.work.viewsAria", "Bot work views")}
+      >
         {tabs.map((entry) => {
           const count = entry.id === "setup" ? undefined : counts?.[entry.id];
           return (
@@ -721,7 +736,10 @@ export function BotWorkDialog({
                 <div>
                   <h3>{t("bots.work.memory", "Memory")}</h3>
                   <p className="bot-work-muted">
-                    {t("bots.work.memoryDesc", "What this bot can recall in this workspace. Correct or remove anything.")}
+                    {t(
+                      "bots.work.memoryDesc",
+                      "What this bot can recall in this workspace. Correct or remove anything.",
+                    )}
                   </p>
                 </div>
                 <button type="button" onClick={() => onOpenContext(workspaceId)}>
@@ -758,10 +776,20 @@ export function BotWorkDialog({
                     current.scheduleRuntime !== "running") && (
                     <p className="bot-work-notice subtle">
                       {current.scheduleAvailability === "unavailable"
-                        ? t("bots.work.schedulerUnavailable", "The scheduler isn't available in this runtime, so saved times won't run here.")
-                        : t("bots.work.schedulerNotRunning", "The scheduler is {state}, so saved times won't run yet.", {
-                            state: current.scheduleRuntime === "disabled" ? "turned off" : "not running",
-                          })}
+                        ? t(
+                            "bots.work.schedulerUnavailable",
+                            "The scheduler isn't available in this runtime, so saved times won't run here.",
+                          )
+                        : t(
+                            "bots.work.schedulerNotRunning",
+                            "The scheduler is {state}, so saved times won't run yet.",
+                            {
+                              state:
+                                current.scheduleRuntime === "disabled"
+                                  ? "turned off"
+                                  : "not running",
+                            },
+                          )}
                     </p>
                   )}
                 {current.items.length === 0 && (
@@ -792,7 +820,9 @@ export function BotWorkDialog({
                               <em>{t("bots.work.delegated", "Delegated")}</em>
                             )}
                             {item.conversation && <em>{t("bots.work.chat", "Chat")}</em>}
-                            {item.schedulePaused && <em className="paused">{t("bots.work.paused", "Paused")}</em>}
+                            {item.schedulePaused && (
+                              <em className="paused">{t("bots.work.paused", "Paused")}</em>
+                            )}
                             {!item.scheduleId && <time>{ago(item.updatedAt)}</time>}
                           </span>
                         </div>
@@ -826,7 +856,9 @@ export function BotWorkDialog({
                                 className={view === "needs_you" ? "bot-work-primary" : undefined}
                                 onClick={() => openTask(item.taskId)}
                               >
-                                {view === "needs_you" ? t("bots.work.respond", "Respond") : t("bots.work.open", "Open")}
+                                {view === "needs_you"
+                                  ? t("bots.work.respond", "Respond")
+                                  : t("bots.work.open", "Open")}
                               </button>
                             )}
                             {active && (
@@ -854,7 +886,9 @@ export function BotWorkDialog({
                       void loaderRef.current?.load(true);
                     }}
                   >
-                    {loading ? t("bots.work.loading", "Loading…") : t("bots.work.loadMore", "Load more")}
+                    {loading
+                      ? t("bots.work.loading", "Loading…")
+                      : t("bots.work.loadMore", "Load more")}
                   </button>
                 )}
               </>

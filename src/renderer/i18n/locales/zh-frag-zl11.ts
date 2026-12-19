@@ -25,13 +25,15 @@ export const zhFragZl11: Record<string, string> = {
   "zl11.cards.discoverBrowse.prompt": "搜索网页,了解我将描述的某个主题的最新新闻。",
   "zl11.cards.discoverBrowse.title": "我能浏览网页",
   "zl11.cards.discoverDocuments.desc": "文档、PDF、幻灯片和电子表格",
-  "zl11.cards.discoverDocuments.prompt": "告诉我你能在这个工作区创建哪些类型的文档、PDF、幻灯片和电子表格。",
+  "zl11.cards.discoverDocuments.prompt":
+    "告诉我你能在这个工作区创建哪些类型的文档、PDF、幻灯片和电子表格。",
   "zl11.cards.discoverDocuments.title": "我能创建文件",
   "zl11.cards.discoverFiles.desc": "把文件拖到此处,或让我指向一个文件夹",
   "zl11.cards.discoverFiles.prompt": "给我看看当前工作区里有哪些文件。",
   "zl11.cards.discoverFiles.title": "我能读取你的文件",
   "zl11.cards.discoverImages.desc": "上传截图、设计稿或照片",
-  "zl11.cards.discoverImages.prompt": "我想分析一张图片或截图。告诉我你能检查什么,以及我上传时最好包含哪些细节。",
+  "zl11.cards.discoverImages.prompt":
+    "我想分析一张图片或截图。告诉我你能检查什么,以及我上传时最好包含哪些细节。",
   "zl11.cards.discoverImages.title": "我能查看图片",
   "zl11.cards.discoverMemory.desc": "我会随时间学习你的偏好",
   "zl11.cards.discoverMemory.prompt": "你记得关于我和我的偏好有哪些事情?",
@@ -39,7 +41,8 @@ export const zhFragZl11: Record<string, string> = {
   "zl11.cards.discoverMultimodel.desc": "使用 Claude、GPT、Gemini 或本地模型",
   "zl11.cards.discoverMultimodel.title": "切换 AI 模型",
   "zl11.cards.discoverTests.desc": "构建、检查、测试并解释失败原因",
-  "zl11.cards.discoverTests.prompt": "检查这个项目的质量问题。查看可用脚本,推荐合适的构建、lint 或测试命令,并运行最安全的针对性检查。",
+  "zl11.cards.discoverTests.prompt":
+    "检查这个项目的质量问题。查看可用脚本,推荐合适的构建、lint 或测试命令,并运行最安全的针对性检查。",
   "zl11.cards.discoverTests.title": "我能运行检查",
   "zl11.cards.discoverVault.desc": "保存调研、来源和长期笔记",
   "zl11.cards.discoverVault.title": "我能积累知识库",
@@ -148,5 +151,6 @@ export const zhFragZl11: Record<string, string> = {
   "zl11.workhome.workOnQuestion": "你想做什么?",
   "zl11.workhome.writeBrief": "写一份简报",
   "zl11.workhome.writeBriefDetail": "把粗略笔记变成决策",
-  "zl11.workhome.writeBriefPrompt": "把我的笔记整理成一份一页简报。以决策开头,比较各选项,并指出缺失的证据。\n\n",
+  "zl11.workhome.writeBriefPrompt":
+    "把我的笔记整理成一份一页简报。以决策开头,比较各选项,并指出缺失的证据。\n\n",
 };

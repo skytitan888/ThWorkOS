@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SecureSettingsRepository } from "../../database/SecureSettingsRepository";
-import {
-  ComputerUseAppNotes,
-  MAX_APP_NOTES_APPS,
-  MAX_NOTES_PER_APP,
-} from "../app-notes";
+import { ComputerUseAppNotes, MAX_APP_NOTES_APPS, MAX_NOTES_PER_APP } from "../app-notes";
 
 vi.mock("electron", () => ({}));
 

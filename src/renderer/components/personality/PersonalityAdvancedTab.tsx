@@ -176,7 +176,10 @@ export function PersonalityAdvancedTab({
       <div className="personality-preview-test">
         <h4>{t("personality.advanced.previewTitle", "Personality Preview")}</h4>
         <p className="style-hint">
-          {t("personality.advanced.previewHint", "Preview the system prompt for the selected context.")}
+          {t(
+            "personality.advanced.previewHint",
+            "Preview the system prompt for the selected context.",
+          )}
         </p>
         <div className="preview-controls">
           <select

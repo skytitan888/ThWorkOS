@@ -41,18 +41,35 @@ function kindLabel(kind: string | null): string | null {
   return KIND_LABELS[kind as MemoryHubKind] ?? null;
 }
 
-const KEEP_ACTIONS: ReadonlyArray<{ target: MemoryRepoKeepTarget; labelKey: string; label: string; titleKey: string; title: string }> =
-  [
-    { target: "me", labelKey: "mem.folder.keepMe", label: "Keep: about me", titleKey: "mem.folder.keepMeTitle", title: "Keep it as yours in me.md" },
-    { target: "lessons", labelKey: "mem.folder.keepLessons", label: "Keep: lesson", titleKey: "mem.folder.keepLessonsTitle", title: "Keep it as yours in lessons.md" },
-    {
-      target: "workspace",
-      labelKey: "mem.folder.keepWorkspace",
-      label: "Keep: this workspace",
-      titleKey: "mem.folder.keepWorkspaceTitle",
-      title: "Keep it as yours in this workspace's file",
-    },
-  ];
+const KEEP_ACTIONS: ReadonlyArray<{
+  target: MemoryRepoKeepTarget;
+  labelKey: string;
+  label: string;
+  titleKey: string;
+  title: string;
+}> = [
+  {
+    target: "me",
+    labelKey: "mem.folder.keepMe",
+    label: "Keep: about me",
+    titleKey: "mem.folder.keepMeTitle",
+    title: "Keep it as yours in me.md",
+  },
+  {
+    target: "lessons",
+    labelKey: "mem.folder.keepLessons",
+    label: "Keep: lesson",
+    titleKey: "mem.folder.keepLessonsTitle",
+    title: "Keep it as yours in lessons.md",
+  },
+  {
+    target: "workspace",
+    labelKey: "mem.folder.keepWorkspace",
+    label: "Keep: this workspace",
+    titleKey: "mem.folder.keepWorkspaceTitle",
+    title: "Keep it as yours in this workspace's file",
+  },
+];
 
 function FolderEntryRow({
   entry,
@@ -115,9 +132,7 @@ function FolderEntryRow({
           </span>
         )}
         {kind && <span className="memory-knowledge-kind">{kind}</span>}
-        {entry.added && (
-          <span>{t("mem.folder.added", "Added {date}", { date: entry.added })}</span>
-        )}
+        {entry.added && <span>{t("mem.folder.added", "Added {date}", { date: entry.added })}</span>}
         {entry.taskId &&
           (props.onOpenTask ? (
             <button

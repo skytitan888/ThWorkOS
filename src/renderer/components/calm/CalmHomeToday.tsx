@@ -233,7 +233,10 @@ export function CalmHomeToday({
       .catch(() => false);
     if (!saved) {
       setRatings((all) => ({ ...all, [card.id]: current ?? null }));
-      setErrors((all) => ({ ...all, [card.id]: tr("zl15.calm.ratingSaveFailed", "The rating couldn't be saved.") }));
+      setErrors((all) => ({
+        ...all,
+        [card.id]: tr("zl15.calm.ratingSaveFailed", "The rating couldn't be saved."),
+      }));
     }
   };
 
@@ -316,14 +319,19 @@ export function CalmHomeToday({
         if (status === "not_found") {
           setErrors((current) => ({
             ...current,
-            [card.id]: tr("zl15.calm.questionAlreadyAnswered", "This question was already answered or closed."),
+            [card.id]: tr(
+              "zl15.calm.questionAlreadyAnswered",
+              "This question was already answered or closed.",
+            ),
           }));
           return;
         }
         foldAway(card, {
           id: `acted:${card.id}`,
           title: card.title,
-          outcome: tr("zl15.calm.outcomeAnswered", "Answered: {label}", { label: action.optionLabel }),
+          outcome: tr("zl15.calm.outcomeAnswered", "Answered: {label}", {
+            label: action.optionLabel,
+          }),
           at: Date.now(),
           // The row opens the session, where the agent goes on with the answer.
           ...(card.primary.action.type === "open-session"
@@ -412,7 +420,9 @@ export function CalmHomeToday({
         const row: HomeTodayHandledRow = {
           id: "acted:mail-drafts",
           title: tr("zl15.calm.replyDrafts", "Reply drafts"),
-          outcome: action.enabled ? tr("zl15.calm.turnedOn", "Turned on") : tr("zl15.calm.turnedOff", "Turned off"),
+          outcome: action.enabled
+            ? tr("zl15.calm.turnedOn", "Turned on")
+            : tr("zl15.calm.turnedOff", "Turned off"),
           at: Date.now(),
         };
         // Turning it on answers the offer; turning it off leaves this draft where it is.
@@ -433,7 +443,10 @@ export function CalmHomeToday({
         });
       }
     } catch {
-      setErrors((current) => ({ ...current, [card.id]: tr("zl15.calm.genericError", "That didn't go through. Try again.") }));
+      setErrors((current) => ({
+        ...current,
+        [card.id]: tr("zl15.calm.genericError", "That didn't go through. Try again."),
+      }));
     } finally {
       setBusy((current) => (current === card.id ? null : current));
     }
@@ -450,7 +463,10 @@ export function CalmHomeToday({
       setSavedBodies((current) => ({ ...current, [card.id]: { text, base } }));
       setEditing(null);
     } catch {
-      setErrors((current) => ({ ...current, [card.id]: tr("zl15.calm.draftSaveFailed", "The draft couldn't be saved.") }));
+      setErrors((current) => ({
+        ...current,
+        [card.id]: tr("zl15.calm.draftSaveFailed", "The draft couldn't be saved."),
+      }));
     } finally {
       setBusy((current) => (current === card.id ? null : current));
     }
@@ -469,7 +485,10 @@ export function CalmHomeToday({
       }
       signals.unresolve(row.undoSend.cardId, row.id);
     } catch {
-      setErrors((current) => ({ ...current, [row.id]: tr("zl15.calm.genericError", "That didn't go through. Try again.") }));
+      setErrors((current) => ({
+        ...current,
+        [row.id]: tr("zl15.calm.genericError", "That didn't go through. Try again."),
+      }));
     } finally {
       setBusy((current) => (current === row.id ? null : current));
     }
@@ -493,7 +512,10 @@ export function CalmHomeToday({
         at: Date.now(),
       });
     } catch {
-      setErrors((current) => ({ ...current, [row.id]: tr("zl15.calm.genericError", "That didn't go through. Try again.") }));
+      setErrors((current) => ({
+        ...current,
+        [row.id]: tr("zl15.calm.genericError", "That didn't go through. Try again."),
+      }));
     } finally {
       setBusy((current) => (current === row.id ? null : current));
     }
@@ -611,7 +633,11 @@ export function CalmHomeToday({
           </p>
         )}
         {card.choices && (
-          <div className="calm-today-card-choices" role="group" aria-label={tr("zl15.calm.answer", "Answer")}>
+          <div
+            className="calm-today-card-choices"
+            role="group"
+            aria-label={tr("zl15.calm.answer", "Answer")}
+          >
             {card.choices.map((choice) => (
               <button
                 key={choice.label}
@@ -680,11 +706,18 @@ export function CalmHomeToday({
               </button>
             ))}
             {feedEnabled && card.rating && signals.rateSuggestion && (
-              <span className="calm-today-card-rating" role="group" aria-label={tr("zl15.calm.rateThisIdea", "Rate this idea")}>
+              <span
+                className="calm-today-card-rating"
+                role="group"
+                aria-label={tr("zl15.calm.rateThisIdea", "Rate this idea")}
+              >
                 {(["up", "down"] as const).map((value) => {
                   const shown = card.id in ratings ? ratings[card.id] : card.rating?.value;
                   const ThumbIcon = value === "up" ? ThumbsUp : ThumbsDown;
-                  const label = value === "up" ? tr("zl15.calm.moreIdeas", "More ideas like this") : tr("zl15.calm.fewerIdeas", "Fewer ideas like this");
+                  const label =
+                    value === "up"
+                      ? tr("zl15.calm.moreIdeas", "More ideas like this")
+                      : tr("zl15.calm.fewerIdeas", "Fewer ideas like this");
                   return (
                     <button
                       key={value}
@@ -730,7 +763,10 @@ export function CalmHomeToday({
       {feedEnabled && checkedLine && <p className="calm-today-checked">{checkedLine}</p>}
 
       {showList && (
-        <ul className="calm-today-list" aria-label={tr("zl15.calm.everythingWaiting", "Everything waiting")}>
+        <ul
+          className="calm-today-list"
+          aria-label={tr("zl15.calm.everythingWaiting", "Everything waiting")}
+        >
           {today.needsYou.map((card) => {
             const Icon = ICONS[card.icon] || Sparkles;
             return (
@@ -799,7 +835,9 @@ export function CalmHomeToday({
                 </span>
                 <span className="calm-today-handled-title">{row.title}</span>
                 <span className="calm-today-handled-outcome">
-                  {row.undoSend && row.undoSend.until > now ? tr("zl15.calm.sending", "Sending") : row.outcome}
+                  {row.undoSend && row.undoSend.until > now
+                    ? tr("zl15.calm.sending", "Sending")
+                    : row.outcome}
                 </span>
                 <span className="calm-today-handled-time">
                   {formatHomeSessionTime(row.at, now)}
@@ -828,7 +866,9 @@ export function CalmHomeToday({
                         type="button"
                         className="calm-today-handled-undo"
                         disabled={busy === row.id}
-                        aria-label={tr("zl15.calm.undoReopen", 'Undo: reopen "{title}"', { title: row.title })}
+                        aria-label={tr("zl15.calm.undoReopen", 'Undo: reopen "{title}"', {
+                          title: row.title,
+                        })}
                         onClick={() => void undoRow(row)}
                       >
                         {tr("zl15.calm.undo", "Undo")}
@@ -839,7 +879,11 @@ export function CalmHomeToday({
                         type="button"
                         className="calm-today-handled-undo"
                         disabled={busy === row.id}
-                        aria-label={tr("zl15.calm.undoSendReply", "Undo: don't send the reply to \"{title}\"", { title: row.title })}
+                        aria-label={tr(
+                          "zl15.calm.undoSendReply",
+                          'Undo: don\'t send the reply to "{title}"',
+                          { title: row.title },
+                        )}
                         onClick={() => void undoSendRow(row)}
                       >
                         {tr("zl15.calm.undo", "Undo")}

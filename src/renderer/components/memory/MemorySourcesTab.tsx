@@ -105,9 +105,13 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
                 <thead>
                   <tr>
                     <th>{t("mem.sources.colSource", "Source")}</th>
-                    <th className="memory-health-num">{t("mem.sources.colWorkspace", "This workspace")}</th>
+                    <th className="memory-health-num">
+                      {t("mem.sources.colWorkspace", "This workspace")}
+                    </th>
                     <th className="memory-health-num">{t("mem.sources.colGlobal", "Global")}</th>
-                    <th className="memory-health-num">{t("mem.sources.colContacts", "Contacts")}</th>
+                    <th className="memory-health-num">
+                      {t("mem.sources.colContacts", "Contacts")}
+                    </th>
                     <th />
                   </tr>
                 </thead>
@@ -150,9 +154,13 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
                 <thead>
                   <tr>
                     <th>{t("mem.sources.writtenBy", "Written by")}</th>
-                    <th className="memory-health-num">{t("mem.sources.colWorkspace", "This workspace")}</th>
+                    <th className="memory-health-num">
+                      {t("mem.sources.colWorkspace", "This workspace")}
+                    </th>
                     <th className="memory-health-num">{t("mem.sources.colGlobal", "Global")}</th>
-                    <th className="memory-health-num">{t("mem.sources.colContacts", "Contacts")}</th>
+                    <th className="memory-health-num">
+                      {t("mem.sources.colContacts", "Contacts")}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -181,9 +189,13 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
               <span className="memory-knowledge-count">{report.archive.total}</span>
             </h4>
             <p className="settings-form-hint">
-              {t("mem.sources.archiveHint", "Task history of this workspace ({count} private). By capture origin:", {
-                count: report.archive.private,
-              })}
+              {t(
+                "mem.sources.archiveHint",
+                "Task history of this workspace ({count} private). By capture origin:",
+                {
+                  count: report.archive.private,
+                },
+              )}
             </p>
             <KeyCountList
               rows={report.archive.byOrigin}
@@ -210,20 +222,23 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
               </dd>
               <dt>{t("mem.sources.chronicle", "Chronicle (screen context)")}</dt>
               <dd>
-                {report.chronicle.enabled
-                  ? t("mem.sources.on", "On")
-                  : t("mem.sources.off", "Off")},{" "}
+                {report.chronicle.enabled ? t("mem.sources.on", "On") : t("mem.sources.off", "Off")}
+                ,{" "}
                 {t("mem.sources.chronicleEntries", "{count} private archive entries", {
                   count: report.chronicle.archiveRows,
                 })}
               </dd>
               <dt>{t("mem.sources.knowledgeGraph", "Knowledge graph")}</dt>
               <dd>
-                {t("mem.sources.graphCounts", "{entities} entities, {edges} relationships, {observations} observations", {
-                  entities: report.knowledgeGraph.entities,
-                  edges: report.knowledgeGraph.edges,
-                  observations: report.knowledgeGraph.observations,
-                })}
+                {t(
+                  "mem.sources.graphCounts",
+                  "{entities} entities, {edges} relationships, {observations} observations",
+                  {
+                    entities: report.knowledgeGraph.entities,
+                    edges: report.knowledgeGraph.edges,
+                    observations: report.knowledgeGraph.observations,
+                  },
+                )}
               </dd>
             </dl>
             {report.knowledgeGraph.byType.length > 0 && (

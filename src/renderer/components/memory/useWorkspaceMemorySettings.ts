@@ -23,7 +23,6 @@ export interface WorkspaceMemorySettingsState {
   clear: (taskId?: string) => Promise<void>;
 }
 
-
 function errorText(error: unknown, fallback: string): string {
   return error instanceof Error && error.message ? error.message : fallback;
 }
@@ -75,7 +74,10 @@ export function useWorkspaceMemorySettings(
       setSessions(scope?.tasks || []);
       setStats(loadedStats);
     } catch (error) {
-      if (isCurrent()) setLoadError(errorText(error, tr("zl13.mem.loadFailed", "Failed to load memory settings.")));
+      if (isCurrent())
+        setLoadError(
+          errorText(error, tr("zl13.mem.loadFailed", "Failed to load memory settings.")),
+        );
     } finally {
       if (isCurrent()) setLoading(false);
     }
@@ -104,7 +106,9 @@ export function useWorkspaceMemorySettings(
       callbacks.current.onSettingsChanged?.();
     } catch (error) {
       if (active.current === workspaceId)
-        callbacks.current.onError(errorText(error, tr("zl13.mem.saveFailed", "Failed to save memory settings.")));
+        callbacks.current.onError(
+          errorText(error, tr("zl13.mem.saveFailed", "Failed to save memory settings.")),
+        );
     } finally {
       if (active.current === workspaceId) setSaving(false);
     }
@@ -117,13 +121,18 @@ export function useWorkspaceMemorySettings(
       setClearing(true);
       if (!hasHostMethod("getMemoryClearScope"))
         throw new Error(
-          tr("zl13.mem.runtimeUpdateNeeded", "Update the app runtime to preview the affected sessions before clearing memory."),
+          tr(
+            "zl13.mem.runtimeUpdateNeeded",
+            "Update the app runtime to preview the affected sessions before clearing memory.",
+          ),
         );
       const scope = await window.electronAPI.getMemoryClearScope(workspaceId);
       if (active.current !== workspaceId) return;
       const session = taskId ? scope.tasks.find((task) => task.id === taskId) : undefined;
       if (taskId && !session)
-        throw new Error(tr("zl13.mem.sessionGone", "This session is no longer in the selected workspace."));
+        throw new Error(
+          tr("zl13.mem.sessionGone", "This session is no longer in the selected workspace."),
+        );
       const message = session
         ? tr(
             "zl13.mem.clearSessionConfirm",
@@ -142,7 +151,10 @@ export function useWorkspaceMemorySettings(
       if (active.current !== workspaceId) return;
       const lines = describePurgeCounts(result?.counts);
       setClearSummary({
-        lines: lines.length > 0 ? lines : [tr("zl13.mem.nothingStored", "Nothing was stored for this workspace.")],
+        lines:
+          lines.length > 0
+            ? lines
+            : [tr("zl13.mem.nothingStored", "Nothing was stored for this workspace.")],
         notes: Array.isArray(result?.notes) ? result.notes : [],
         errors: Object.entries(result?.errors ?? {}).map(([store, message]) =>
           tr("zl13.mem.storeError", "{store}: {message}", { store, message: String(message) }),
@@ -151,7 +163,9 @@ export function useWorkspaceMemorySettings(
       await load();
     } catch (error) {
       if (active.current === workspaceId)
-        callbacks.current.onError(errorText(error, tr("zl13.mem.clearFailed", "Failed to clear memory.")));
+        callbacks.current.onError(
+          errorText(error, tr("zl13.mem.clearFailed", "Failed to clear memory.")),
+        );
     } finally {
       if (active.current === workspaceId) setClearing(false);
     }

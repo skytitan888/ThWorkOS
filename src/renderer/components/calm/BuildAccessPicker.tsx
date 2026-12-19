@@ -133,11 +133,7 @@ export function BuildAccessPicker({
   }, [open]);
 
   const selected = resolveAccessProfileDefinition(profileId, customProfiles);
-  const selectedPresentation = getAccessProfilePresentation(
-    selected,
-    approvalPromptsEnabled,
-    t,
-  );
+  const selectedPresentation = getAccessProfilePresentation(selected, approvalPromptsEnabled, t);
   const isFull = profileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess;
 
   const choose = (id: AccessProfileId) => {
@@ -150,11 +146,7 @@ export function BuildAccessPicker({
   };
 
   const renderOption = (profile: AccessProfileDefinition, custom: boolean) => {
-    const presentation = getAccessProfilePresentation(
-      profile,
-      approvalPromptsEnabled,
-      t,
-    );
+    const presentation = getAccessProfilePresentation(profile, approvalPromptsEnabled, t);
     const danger = profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess;
     return (
       <button

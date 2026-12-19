@@ -59,7 +59,6 @@ export function dreamSkipReason(reason: string | undefined): string {
   return (reason && SKIP_REASONS[reason]) || reason || "skipped";
 }
 
-
 /** The hint of the Dreaming row: how often it runs, what it may cost and today's use. */
 export function dreamScheduleHint(
   dailyBudget: number,
@@ -70,10 +69,14 @@ export function dreamScheduleHint(
         count: report.tokensUsedToday.toLocaleString("en-US"),
       })
     : "";
-  return tr("zl13.dream.scheduleHint", "About once a day with your model provider: up to {budget} tokens/day{used}.", {
-    budget: dailyBudget.toLocaleString("en-US"),
-    used,
-  });
+  return tr(
+    "zl13.dream.scheduleHint",
+    "About once a day with your model provider: up to {budget} tokens/day{used}.",
+    {
+      budget: dailyBudget.toLocaleString("en-US"),
+      used,
+    },
+  );
 }
 
 /** The second line of the Dreaming row: it depends on Background upkeep (Advanced). */
@@ -98,7 +101,9 @@ export function dreamOutcomeText(dream: MemoryRepoDreamSummary): string {
   if (dream.status === "skipped") return dreamSkipReason(dream.skipReason);
   const parts = [tr("zl13.dream.appliedCount", "{count} applied", { count: dream.autoCount })];
   if (dream.reviewStatus === "pending")
-    parts.push(tr("zl13.dream.waitingReview", "{count} waiting for review", { count: dream.reviewCount }));
+    parts.push(
+      tr("zl13.dream.waitingReview", "{count} waiting for review", { count: dream.reviewCount }),
+    );
   else if (dream.reviewCount > 0 && dream.reviewStatus) {
     parts.push(
       dream.reviewStatus === "stale"
@@ -147,7 +152,8 @@ export function dreamNowMessage(result: MemoryRepoDreamNowResult): {
     return {
       tone: "error",
       text: tr("zl13.dream.nowFailed", "Dream failed: {error}", {
-        error: result.error || result.dream?.error || tr("zl13.dream.unknownError", "unknown error"),
+        error:
+          result.error || result.dream?.error || tr("zl13.dream.unknownError", "unknown error"),
       }),
     };
   }

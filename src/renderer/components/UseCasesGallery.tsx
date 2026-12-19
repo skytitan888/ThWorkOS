@@ -598,7 +598,6 @@ interface UseCasesGalleryProps {
   contained?: boolean;
 }
 
-
 export function UseCasesGallery({ open, ...props }: UseCasesGalleryProps) {
   return open ? <GalleryDialog {...props} /> : null;
 }
@@ -646,7 +645,6 @@ function GalleryDialog({
     onClose();
   }
 
-
   const items =
     category === "cowork"
       ? COWORK_USE_CASES
@@ -672,7 +670,12 @@ function GalleryDialog({
       <div className="use-cases-dialog">
         <div className="use-cases-header">
           <h2 id={id}>{t("zl8.usecases.title", "See how people use ThWork OS")}</h2>
-          <button type="button" className="use-cases-close" onClick={close} aria-label={t("zl8.usecases.close", "Close")}>
+          <button
+            type="button"
+            className="use-cases-close"
+            onClick={close}
+            aria-label={t("zl8.usecases.close", "Close")}
+          >
             <X size={20} />
           </button>
         </div>
@@ -718,8 +721,21 @@ function GalleryDialog({
         </div>
         {category === "finished" ? (
           <div className="use-cases-examples">
-            <Suspense fallback={<p role="status">{t("zl8.usecases.loading", "Loading examples…")}</p>}>
-              <FinishedWork expanded={expanded} onToggleSize={() => setExpanded(!expanded)} onDraft={onSelect ? (prompt: string) => { onSelect(prompt, "finished"); close(); } : undefined} />
+            <Suspense
+              fallback={<p role="status">{t("zl8.usecases.loading", "Loading examples…")}</p>}
+            >
+              <FinishedWork
+                expanded={expanded}
+                onToggleSize={() => setExpanded(!expanded)}
+                onDraft={
+                  onSelect
+                    ? (prompt: string) => {
+                        onSelect(prompt, "finished");
+                        close();
+                      }
+                    : undefined
+                }
+              />
             </Suspense>
           </div>
         ) : (

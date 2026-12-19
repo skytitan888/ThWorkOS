@@ -37,10 +37,12 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
     }
   }, [data.selectedIssueId, issue, issueId, setSelectedIssueId]);
 
-  if (!issue) return <div className="mc-v2-empty">{t("mc.issuedetail.notFound", "Issue not found")}</div>;
+  if (!issue)
+    return <div className="mc-v2-empty">{t("mc.issuedetail.notFound", "Issue not found")}</div>;
 
-  const goalName =
-    issue.goalId ? goals.find((g) => g.id === issue.goalId)?.title : t("mc.issuedetail.noGoal", "No goal");
+  const goalName = issue.goalId
+    ? goals.find((g) => g.id === issue.goalId)?.title
+    : t("mc.issuedetail.noGoal", "No goal");
   const projectName = issue.projectId
     ? projects.find((p) => p.id === issue.projectId)?.name
     : t("mc.issuedetail.noProject", "No project");
@@ -153,9 +155,7 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
                       </div>
                       <div className="mc-v2-ops-row-subtitle">
                         {formatRelativeTime(run.updatedAt)}
-                        {run.taskId
-                          ? t("mc.issuedetail.taskLinkedSuffix", " · task linked")
-                          : ""}
+                        {run.taskId ? t("mc.issuedetail.taskLinkedSuffix", " · task linked") : ""}
                       </div>
                     </div>
                     <span className={`mc-v2-ops-pill status-${run.status}`}>{run.status}</span>
@@ -213,9 +213,7 @@ export function MCIssueDetail({ data, issueId }: MCIssueDetailProps) {
               {selectedIssueRun.error && (
                 <div className="mc-v2-ops-row">
                   <div>
-                    <div className="mc-v2-ops-row-title">
-                      {t("mc.issuedetail.error", "Error")}
-                    </div>
+                    <div className="mc-v2-ops-row-title">{t("mc.issuedetail.error", "Error")}</div>
                     <div className="mc-v2-ops-row-subtitle">{selectedIssueRun.error}</div>
                   </div>
                 </div>

@@ -54,9 +54,7 @@ function BriefItem({
       style={item.taskId ? { cursor: "pointer" } : undefined}
     >
       <div className="mc-v2-brief-item-top">
-        <span className="mc-v2-brief-kicker">
-          {cat ? t(cat.key, cat.label) : null}
-        </span>
+        <span className="mc-v2-brief-kicker">{cat ? t(cat.key, cat.label) : null}</span>
         <span className="mc-v2-feed-time">{formatRelativeTime(item.timestamp)}</span>
       </div>
       <h3>{item.title}</h3>
@@ -225,7 +223,8 @@ function RuntimeTaskList({
                   : t(
                       "mc.overview.outsideScopeTitle",
                       "Task is outside the current Mission Control workspace filter",
-                    )}
+                    )
+              }
             >
               <span>
                 {numbered ? `${index + 1}. ` : ""}
@@ -439,18 +438,28 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
           <h2>{t("mc.overview.globalRuntimeQueueTitle", "Global Runtime Queue")}</h2>
           <p>
             {queueStatusState === "loading"
-              ? t("mc.overview.qLoadingRuntime", "Loading the runtime queue from the task executor.")
+              ? t(
+                  "mc.overview.qLoadingRuntime",
+                  "Loading the runtime queue from the task executor.",
+                )
               : queueStatusState === "unavailable" || queueStatusState === "error"
                 ? t(
                     "mc.overview.qStatusUnavailable",
                     "Runtime queue status is unavailable, so Mission Control cannot confirm whether tasks are running or waiting.",
                   )
                 : runtimeQueueTotal === 0
-                  ? t("mc.overview.qNoTasks", "No tasks are running or waiting for an execution slot.")
-                  : t("mc.overview.qRunningWaitingSummary", "{running} running and {waiting} waiting globally in the same queue shown in chat.", {
-                      running: runtimeRunningCount,
-                      waiting: runtimeQueuedCount,
-                    })}
+                  ? t(
+                      "mc.overview.qNoTasks",
+                      "No tasks are running or waiting for an execution slot.",
+                    )
+                  : t(
+                      "mc.overview.qRunningWaitingSummary",
+                      "{running} running and {waiting} waiting globally in the same queue shown in chat.",
+                      {
+                        running: runtimeRunningCount,
+                        waiting: runtimeQueuedCount,
+                      },
+                    )}
           </p>
         </div>
         <div className="mc-v2-runtime-groups">
@@ -515,11 +524,17 @@ export function MCOverviewTab({ data, onOpenAttention }: MCOverviewTabProps) {
         {/* With the queue, decisions live in Needs You; this keeps Mission Control's own flags,
             such as failed runs and blocked work. */}
         <BriefSection
-          title={needsYouItems ? t("mc.overview.flagged", "Flagged") : t("mc.overview.needsAttentionTitle", "Needs Attention")}
+          title={
+            needsYouItems
+              ? t("mc.overview.flagged", "Flagged")
+              : t("mc.overview.needsAttentionTitle", "Needs Attention")
+          }
           items={attention}
-          empty={needsYouItems
-            ? t("mc.overview.nothingFlagged", "Nothing flagged right now.")
-            : t("mc.overview.noActionNeeded", "No action-needed items right now.")}
+          empty={
+            needsYouItems
+              ? t("mc.overview.nothingFlagged", "Nothing flagged right now.")
+              : t("mc.overview.noActionNeeded", "No action-needed items right now.")
+          }
           formatRelativeTime={formatRelativeTime}
           onOpenTask={openTask}
         />

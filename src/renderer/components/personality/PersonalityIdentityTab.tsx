@@ -51,7 +51,9 @@ export function PersonalityIdentityTab({
             onClick={onSave}
             disabled={saving || !config.agentName?.trim()}
           >
-            {saving ? t("personality.identity.saving", "Saving...") : t("personality.identity.save", "Save")}
+            {saving
+              ? t("personality.identity.saving", "Saving...")
+              : t("personality.identity.save", "Save")}
           </button>
         </div>
       </div>
@@ -82,7 +84,9 @@ export function PersonalityIdentityTab({
             maxLength={50}
           />
           <button className="button-primary" onClick={onSave} disabled={saving}>
-            {saving ? t("personality.identity.saving", "Saving...") : t("personality.identity.save", "Save")}
+            {saving
+              ? t("personality.identity.saving", "Saving...")
+              : t("personality.identity.save", "Save")}
           </button>
         </div>
       </div>

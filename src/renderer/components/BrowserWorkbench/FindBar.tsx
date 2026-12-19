@@ -82,10 +82,18 @@ export const FindBar = forwardRef<FindBarHandle, FindBarProps>(function FindBar(
       >
         <CaseSensitive size={14} aria-hidden="true" />
       </button>
-      <button type="button" title={t("zl7.findbar.prevMatch", "Previous match")} onClick={() => find(false, true)}>
+      <button
+        type="button"
+        title={t("zl7.findbar.prevMatch", "Previous match")}
+        onClick={() => find(false, true)}
+      >
         <ChevronUp size={14} aria-hidden="true" />
       </button>
-      <button type="button" title={t("zl7.findbar.nextMatch", "Next match")} onClick={() => find(true, true)}>
+      <button
+        type="button"
+        title={t("zl7.findbar.nextMatch", "Next match")}
+        onClick={() => find(true, true)}
+      >
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       <button type="button" title={t("zl7.findbar.close", "Close find bar")} onClick={onClose}>

@@ -268,7 +268,10 @@ function primary(platform: NodeJS.Platform): string {
   return platform === "darwin" ? "command" : "control";
 }
 
-function pressChord(kind: InstantCommandKind, platform: NodeJS.Platform): {
+function pressChord(
+  kind: InstantCommandKind,
+  platform: NodeJS.Platform,
+): {
   keyText: string;
   modifiers: string[];
 } {
@@ -365,20 +368,19 @@ export function isInstantPlanSafe(plan: InstantPlan): { safe: boolean; reason?: 
 }
 
 /** The provider surface the executor needs, so callers can inject a fake. */
-export interface InstantCommandProvider
-  extends Pick<
-    import("./provider").ComputerUseProvider,
-    | "getFrontmost"
-    | "listWindows"
-    | "listApps"
-    | "scrollAtPoint"
-    | "typeText"
-    | "pressKeys"
-    | "activateApp"
-    | "screenshot"
-    | "mouseClick"
-    | "axListElements"
-  > {}
+export interface InstantCommandProvider extends Pick<
+  import("./provider").ComputerUseProvider,
+  | "getFrontmost"
+  | "listWindows"
+  | "listApps"
+  | "scrollAtPoint"
+  | "typeText"
+  | "pressKeys"
+  | "activateApp"
+  | "screenshot"
+  | "mouseClick"
+  | "axListElements"
+> {}
 
 export interface InstantCommandDeps {
   readonly provider: InstantCommandProvider;
@@ -418,7 +420,8 @@ async function resolveTarget(deps: InstantCommandDeps): Promise<{
 } | null> {
   const frontmost = await deps.provider.getFrontmost();
   if (!frontmost || typeof frontmost.pid !== "number") return null;
-  if (typeof frontmost.windowId === "number") return { pid: frontmost.pid, windowId: frontmost.windowId };
+  if (typeof frontmost.windowId === "number")
+    return { pid: frontmost.pid, windowId: frontmost.windowId };
   const windows = await deps.provider.listWindows(frontmost.pid);
   const focused =
     windows.find((w) => w.isFocused && !w.isMinimized) ??
@@ -587,7 +590,10 @@ export async function runInstantCommand(
         if (!deps.provider.axListElements) {
           return { handled: true, executed: false, reason: "no_element_list" };
         }
-        const described = await deps.provider.axListElements({ pid: target.pid, windowId: target.windowId });
+        const described = await deps.provider.axListElements({
+          pid: target.pid,
+          windowId: target.windowId,
+        });
         const mapped = described
           .filter(
             (element) =>
@@ -616,7 +622,9 @@ export async function runInstantCommand(
           : outcome;
       }
       case "clickNumber": {
-        const hit = context?.numberedElements ? findByNumber(context.numberedElements, plan.n) : undefined;
+        const hit = context?.numberedElements
+          ? findByNumber(context.numberedElements, plan.n)
+          : undefined;
         // Without a numbering context this is just a phrase; leave it to the model.
         if (!hit) return { handled: false, executed: false, reason: "not_a_command" };
         const target = await resolveTarget(deps);
@@ -635,7 +643,10 @@ export async function runInstantCommand(
 }
 
 function describeChord(plan: Extract<InstantPlan, { verb: "press" }>): string {
-  return [ ...plan.modifiers.map((m) => m.slice(0, 4).toUpperCase()), plan.keyText.toUpperCase() ].join("+");
+  return [
+    ...plan.modifiers.map((m) => m.slice(0, 4).toUpperCase()),
+    plan.keyText.toUpperCase(),
+  ].join("+");
 }
 
 function truncate(text: string): string {

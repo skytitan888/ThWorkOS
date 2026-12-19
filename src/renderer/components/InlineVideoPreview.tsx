@@ -58,7 +58,7 @@ export function InlineVideoPreview({
         const response = await window.electronAPI.readFileForViewer(filePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setError(response.error || t("art.vid.loadError","Failed to load video preview"));
+          setError(response.error || t("art.vid.loadError", "Failed to load video preview"));
           return;
         }
         if (response.data.fileType !== "video" || !response.data.playbackUrl) {
@@ -68,7 +68,9 @@ export function InlineVideoPreview({
         setResult(response.data);
       } catch (e: unknown) {
         if (cancelled) return;
-        setError(e instanceof Error ? e.message : t("art.vid.loadError","Failed to load video preview"));
+        setError(
+          e instanceof Error ? e.message : t("art.vid.loadError", "Failed to load video preview"),
+        );
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -187,7 +189,11 @@ export function InlineVideoPreview({
               </div>
             </div>
             <div className="inline-video-header-actions">
-              <button className="inline-video-action-btn" onClick={handleOpen} title={t("art.vid.openPreview","Open preview")}>
+              <button
+                className="inline-video-action-btn"
+                onClick={handleOpen}
+                title={t("art.vid.openPreview", "Open preview")}
+              >
                 <svg
                   width="16"
                   height="16"

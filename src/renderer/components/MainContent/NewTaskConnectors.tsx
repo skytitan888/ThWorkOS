@@ -138,9 +138,13 @@ export function NewTaskConnectors({
         )}
         {count >= MAX_CONNECTORS_OFF && (
           <p role="status">
-            {t("zl8.newtaskconnectors.maxOff", "Up to {count} connectors can be turned off per task.", {
-              count: MAX_CONNECTORS_OFF,
-            })}
+            {t(
+              "zl8.newtaskconnectors.maxOff",
+              "Up to {count} connectors can be turned off per task.",
+              {
+                count: MAX_CONNECTORS_OFF,
+              },
+            )}
           </p>
         )}
         {count > 0 && choices && !failed && (

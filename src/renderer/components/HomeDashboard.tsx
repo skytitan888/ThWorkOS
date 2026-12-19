@@ -452,25 +452,29 @@ function HomeFilePreview({
 
 function getTaskStatusInfo(task: Task): { icon: "live" | "complete" | "paused"; label: string } {
   if (isActiveSessionStatus(task.status)) {
-    if (task.source === "cron") return { icon: "live", label: tr("views.home.statusScheduledRun", "Scheduled run") };
+    if (task.source === "cron")
+      return { icon: "live", label: tr("views.home.statusScheduledRun", "Scheduled run") };
     if (task.source === "improvement" || task.source === "subconscious") {
-      return { icon: "live", label: tr("views.home.statusWorkflowRun", "Workflow Intelligence run") };
+      return {
+        icon: "live",
+        label: tr("views.home.statusWorkflowRun", "Workflow Intelligence run"),
+      };
     }
     return { icon: "live", label: tr("views.home.statusWorking", "Working") };
   }
-   if (task.status === "paused" || task.status === "blocked")
-     return { icon: "paused", label: tr("views.home.statusAwaitingReply", "Awaiting reply") };
-   const outcome = classifyRunOutcome(task);
-   if (outcome.kind === "waiting" && task.terminalStatus === "awaiting_verification") {
-     return { icon: "live", label: outcome.label };
-   }
-   if (task.status === "completed")
-     return { icon: "complete", label: tr("views.home.statusComplete", "Complete") };
-   if (task.status === "failed")
-     return { icon: "paused", label: tr("views.home.statusNeedsAttention", "Needs attention") };
-   if (task.status === "cancelled")
-     return { icon: "complete", label: tr("views.home.statusCancelled", "Cancelled") };
-   return { icon: outcome.successful ? "complete" : "paused", label: outcome.label };
+  if (task.status === "paused" || task.status === "blocked")
+    return { icon: "paused", label: tr("views.home.statusAwaitingReply", "Awaiting reply") };
+  const outcome = classifyRunOutcome(task);
+  if (outcome.kind === "waiting" && task.terminalStatus === "awaiting_verification") {
+    return { icon: "live", label: outcome.label };
+  }
+  if (task.status === "completed")
+    return { icon: "complete", label: tr("views.home.statusComplete", "Complete") };
+  if (task.status === "failed")
+    return { icon: "paused", label: tr("views.home.statusNeedsAttention", "Needs attention") };
+  if (task.status === "cancelled")
+    return { icon: "complete", label: tr("views.home.statusCancelled", "Cancelled") };
+  return { icon: outcome.successful ? "complete" : "paused", label: outcome.label };
 }
 
 function getTaskTone(task: Task): "live" | "queued" | "done" | "attention" {
@@ -584,7 +588,11 @@ export function HomeDashboard({
         setCompanionSuggestions(suggestions);
       } catch (error) {
         if (cancelled) return;
-        setCompanionError(error instanceof Error ? error.message : t("views.home.inboxLoadFailed", "Failed to load inbox"));
+        setCompanionError(
+          error instanceof Error
+            ? error.message
+            : t("views.home.inboxLoadFailed", "Failed to load inbox"),
+        );
         setCompanionSuggestions([]);
       } finally {
         if (!cancelled) setCompanionLoading(false);
@@ -709,7 +717,9 @@ export function HomeDashboard({
         return {
           id: `task-result:${task.id}`,
           kind: "task_result" as const,
-          title: t("views.home.automationCompleted", "Automation completed: {title}", { title: task.title }),
+          title: t("views.home.automationCompleted", "Automation completed: {title}", {
+            title: task.title,
+          }),
           description,
           createdAt: task.completedAt || task.updatedAt || task.createdAt,
           sourceTaskId: task.id,
@@ -866,7 +876,11 @@ export function HomeDashboard({
             type="button"
             className="home-model-access"
             onClick={onOpenModelSettings}
-            aria-label={t("views.home.manageModelAria", "Manage model access. Current route: {provider}, {model}", { provider: selectedProviderName, model: selectedModel })}
+            aria-label={t(
+              "views.home.manageModelAria",
+              "Manage model access. Current route: {provider}, {model}",
+              { provider: selectedProviderName, model: selectedModel },
+            )}
           >
             <BotGlyph size={17} />
             <span className="home-model-access-copy">
@@ -929,7 +943,12 @@ export function HomeDashboard({
             <div className="home-automation-inbox-header">
               <div>
                 <h3>{t("views.home.companionInbox", "Companion Inbox")}</h3>
-                <p>{t("views.home.companionInboxDesc", "Suggestions, summaries, and completed outputs from the automation core.")}</p>
+                <p>
+                  {t(
+                    "views.home.companionInboxDesc",
+                    "Suggestions, summaries, and completed outputs from the automation core.",
+                  )}
+                </p>
               </div>
               <button
                 type="button"
@@ -947,12 +966,17 @@ export function HomeDashboard({
               </button>
             </div>
             {companionLoading && companionInboxItems.length === 0 ? (
-              <div className="home-automation-inbox-empty">{t("views.home.loadingInbox", "Loading companion inbox...")}</div>
+              <div className="home-automation-inbox-empty">
+                {t("views.home.loadingInbox", "Loading companion inbox...")}
+              </div>
             ) : companionError && companionInboxItems.length === 0 ? (
               <div className="home-automation-inbox-empty">{companionError}</div>
             ) : companionInboxItems.length === 0 ? (
               <div className="home-automation-inbox-empty">
-                {t("views.home.inboxEmpty", "No automation messages yet. When heartbeat, reflection, or memory produce suggestions or completed work, they will surface here like an inbox.")}
+                {t(
+                  "views.home.inboxEmpty",
+                  "No automation messages yet. When heartbeat, reflection, or memory produce suggestions or completed work, they will surface here like an inbox.",
+                )}
               </div>
             ) : (
               <>
@@ -983,7 +1007,9 @@ export function HomeDashboard({
                       </span>
                     </div>
                     <div className="home-automation-inbox-reader-subject">
-                      {t("views.home.subject", "Subject: {title}", { title: selectedCompanionItem.title })}
+                      {t("views.home.subject", "Subject: {title}", {
+                        title: selectedCompanionItem.title,
+                      })}
                     </div>
                     <div className="home-automation-inbox-reader-body markdown-content">
                       <ReactMarkdown remarkPlugins={inboxMarkdownPlugins}>
@@ -1004,7 +1030,9 @@ export function HomeDashboard({
                           <p>
                             {selectedCompanionItem.outputLabel}
                             {selectedCompanionItem.outputLocationLabel
-                              ? t("views.home.inLocation", " in {place}", { place: selectedCompanionItem.outputLocationLabel })
+                              ? t("views.home.inLocation", " in {place}", {
+                                  place: selectedCompanionItem.outputLocationLabel,
+                                })
                               : ""}
                           </p>
                         </div>
@@ -1014,7 +1042,9 @@ export function HomeDashboard({
                         {isCompanionTaskResultItem(selectedCompanionItem)
                           ? selectedCompanionItem.terminalLabel
                           : selectedCompanionItem.urgency
-                            ? t("views.home.priority", "Priority: {level}", { level: selectedCompanionItem.urgency })
+                            ? t("views.home.priority", "Priority: {level}", {
+                                level: selectedCompanionItem.urgency,
+                              })
                             : t("views.home.inboxItem", "Inbox item")}
                       </span>
                       {isCompanionTaskResultItem(selectedCompanionItem) && (
@@ -1024,17 +1054,22 @@ export function HomeDashboard({
                         {!isCompanionTaskResultItem(selectedCompanionItem) &&
                         selectedCompanionItem.workspaceScope === "all"
                           ? t("views.home.allWorkspaces", "All workspaces")
-                          : selectedCompanionItem.workspaceName || t("views.home.currentWorkspace", "Current workspace")}
+                          : selectedCompanionItem.workspaceName ||
+                            t("views.home.currentWorkspace", "Current workspace")}
                       </span>
                       {isCompanionTaskResultItem(selectedCompanionItem) &&
                         selectedCompanionItem.outputCount && (
                           <span>
                             {selectedCompanionItem.outputCount === 1
                               ? t("views.home.outputOne", "1 output")
-                              : t("views.home.outputMany", "{count} outputs", { count: selectedCompanionItem.outputCount })}
+                              : t("views.home.outputMany", "{count} outputs", {
+                                  count: selectedCompanionItem.outputCount,
+                                })}
                           </span>
                         )}
-                        {selectedCompanionItem.sourceTaskId && <span>{t("views.home.relatedTask", "Related task available")}</span>}
+                      {selectedCompanionItem.sourceTaskId && (
+                        <span>{t("views.home.relatedTask", "Related task available")}</span>
+                      )}
                     </div>
                     <div className="home-automation-inbox-actions">
                       {selectedCompanionItem.sourceTaskId && (
@@ -1110,7 +1145,9 @@ export function HomeDashboard({
                                     : t("views.home.pillCompanion", "Companion")}
                             </span>
                             <strong className="home-automation-inbox-item-sender-name">
-                              {item.sourceEntity || item.workspaceName || t("views.home.senderHeartbeat", "Heartbeat")}
+                              {item.sourceEntity ||
+                                item.workspaceName ||
+                                t("views.home.senderHeartbeat", "Heartbeat")}
                             </strong>
                           </div>
                           <span className="home-automation-inbox-time">
@@ -1125,19 +1162,24 @@ export function HomeDashboard({
                           {isCompanionTaskResultItem(item)
                             ? item.terminalLabel
                             : item.urgency
-                              ? t("views.home.priority", "Priority: {level}", { level: item.urgency })
+                              ? t("views.home.priority", "Priority: {level}", {
+                                  level: item.urgency,
+                                })
                               : t("views.home.inboxItem", "Inbox item")}
                         </span>
                         {isCompanionTaskResultItem(item) && <span>{item.automationTag}</span>}
                         <span>
                           {!isCompanionTaskResultItem(item) && item.workspaceScope === "all"
                             ? t("views.home.allWorkspaces", "All workspaces")
-                            : item.workspaceName || t("views.home.currentWorkspace", "Current workspace")}
+                            : item.workspaceName ||
+                              t("views.home.currentWorkspace", "Current workspace")}
                         </span>
                         {isCompanionTaskResultItem(item) && item.outputLabel && (
                           <span>{item.outputLabel}</span>
                         )}
-                        {item.sourceTaskId && <span>{t("views.home.taskLinked", "Task linked")}</span>}
+                        {item.sourceTaskId && (
+                          <span>{t("views.home.taskLinked", "Task linked")}</span>
+                        )}
                         {!isCompanionTaskResultItem(item) && item.read === false && (
                           <span>{t("views.home.unread", "Unread")}</span>
                         )}
@@ -1155,7 +1197,9 @@ export function HomeDashboard({
               </div>
               <div className="home-auto-card-copy">
                 <strong>{t("views.home.triggeredWork", "Triggered Work")}</strong>
-                <span>{t("views.home.recurring", "{count} recurring", { count: automationGroups.cron })}</span>
+                <span>
+                  {t("views.home.recurring", "{count} recurring", { count: automationGroups.cron })}
+                </span>
               </div>
             </button>
             <button type="button" className="home-auto-card" onClick={onOpenMissionControl}>
@@ -1164,7 +1208,11 @@ export function HomeDashboard({
               </div>
               <div className="home-auto-card-copy">
                 <strong>{t("views.home.coreAutomation", "Core automation")}</strong>
-                <span>{t("views.home.heartbeatReviews", "{count} heartbeat reviews", { count: automationGroups.heartbeat })}</span>
+                <span>
+                  {t("views.home.heartbeatReviews", "{count} heartbeat reviews", {
+                    count: automationGroups.heartbeat,
+                  })}
+                </span>
               </div>
             </button>
             <button type="button" className="home-auto-card" onClick={onOpenEventTriggers}>
@@ -1173,7 +1221,11 @@ export function HomeDashboard({
               </div>
               <div className="home-auto-card-copy">
                 <strong>{t("views.home.triggers", "Triggers")}</strong>
-                <span>{t("views.home.triggersCount", "{count} triggers", { count: automationGroups.hook + automationGroups.api })}</span>
+                <span>
+                  {t("views.home.triggersCount", "{count} triggers", {
+                    count: automationGroups.hook + automationGroups.api,
+                  })}
+                </span>
               </div>
             </button>
             <button type="button" className="home-auto-card" onClick={onOpenSelfImprove}>
@@ -1182,7 +1234,11 @@ export function HomeDashboard({
               </div>
               <div className="home-auto-card-copy">
                 <strong>{t("views.home.workflowIntelligence", "Workflow Intelligence")}</strong>
-                <span>{t("views.home.coreRuns", "{count} core runs", { count: automationGroups.improvement })}</span>
+                <span>
+                  {t("views.home.coreRuns", "{count} core runs", {
+                    count: automationGroups.improvement,
+                  })}
+                </span>
               </div>
             </button>
           </div>
@@ -1192,7 +1248,9 @@ export function HomeDashboard({
                 <span>
                   {automatedTasks.length === 1
                     ? t("views.home.automatedTaskOne", "1 automated task")
-                    : t("views.home.automatedTaskMany", "{count} automated tasks", { count: automatedTasks.length })}
+                    : t("views.home.automatedTaskMany", "{count} automated tasks", {
+                        count: automatedTasks.length,
+                      })}
                 </span>
               </div>
               <div className="home-automation-list" onScroll={handleAutomationListScroll}>
@@ -1227,12 +1285,16 @@ export function HomeDashboard({
                       <div className="home-automation-mail-row-preview">{preview}</div>
                       <div className="home-automation-mail-row-meta">
                         <span>{status.label}</span>
-                        {task.resultSummary?.trim() && <span>{t("views.home.resultReady", "Result ready")}</span>}
+                        {task.resultSummary?.trim() && (
+                          <span>{t("views.home.resultReady", "Result ready")}</span>
+                        )}
                         {resolveTaskOutputSummaryFromTask(task)?.outputCount ? (
                           <span>
                             {resolveTaskOutputSummaryFromTask(task)?.outputCount === 1
                               ? t("views.home.outputOne", "1 output")
-                              : t("views.home.outputMany", "{count} outputs", { count: resolveTaskOutputSummaryFromTask(task)?.outputCount ?? 0 })}
+                              : t("views.home.outputMany", "{count} outputs", {
+                                  count: resolveTaskOutputSummaryFromTask(task)?.outputCount ?? 0,
+                                })}
                           </span>
                         ) : null}
                       </div>
@@ -1247,7 +1309,9 @@ export function HomeDashboard({
                 )}
               </div>
               <div className="home-automation-panel-footer">
-                <span>{t("views.home.openRowHint", "Click a row to open the task in normal task view.")}</span>
+                <span>
+                  {t("views.home.openRowHint", "Click a row to open the task in normal task view.")}
+                </span>
               </div>
             </div>
           )}
@@ -1270,7 +1334,11 @@ export function HomeDashboard({
               aria-label={
                 hasHomeFileTarget(recentHubFiles.length, recentOutputs.length)
                   ? t("views.home.viewAllFiles", "View all files")
-                  : t("views.home.viewAllFilesUnavailable", "View all files unavailable: no files are available yet")}
+                  : t(
+                      "views.home.viewAllFilesUnavailable",
+                      "View all files unavailable: no files are available yet",
+                    )
+              }
             >
               {t("views.home.viewAllFiles", "View all files")} <ArrowRight size={14} />
             </button>
@@ -1310,14 +1378,23 @@ export function HomeDashboard({
                 />
                 <div className="home-file-thumb-label">
                   <strong>{file.name}</strong>
-                  <span>{file.isDirectory ? t("views.home.folder", "Folder") : formatFileSize(file.size)}</span>
+                  <span>
+                    {file.isDirectory
+                      ? t("views.home.folder", "Folder")
+                      : formatFileSize(file.size)}
+                  </span>
                 </div>
               </button>
             ))}
             {recentOutputs.length === 0 && recentHubFiles.length === 0 && (
               <div className="home-empty-state home-empty-wide">
                 <FileText size={18} />
-                <span>{t("views.home.filesEmpty", "No files yet. Completed sessions with artifacts will show up here.")}</span>
+                <span>
+                  {t(
+                    "views.home.filesEmpty",
+                    "No files yet. Completed sessions with artifacts will show up here.",
+                  )}
+                </span>
               </div>
             )}
           </div>

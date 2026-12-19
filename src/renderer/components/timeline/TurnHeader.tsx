@@ -51,7 +51,11 @@ export function TurnHeader({ turn, onToggle }: TurnHeaderProps) {
         className="turn-header-label turn-header-toggle"
         onClick={onToggle}
         aria-expanded={turn.expanded}
-        title={turn.expanded ? tr("zl12.turnheader.hideWork", "Hide the work for this turn") : tr("zl12.turnheader.showWork", "Show the work for this turn")}
+        title={
+          turn.expanded
+            ? tr("zl12.turnheader.hideWork", "Hide the work for this turn")
+            : tr("zl12.turnheader.showWork", "Show the work for this turn")
+        }
       >
         <span className={isWorking ? "work-sweep" : undefined}>{label}</span>
         {receipt}

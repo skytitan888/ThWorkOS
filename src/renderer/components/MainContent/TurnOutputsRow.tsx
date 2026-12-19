@@ -35,10 +35,13 @@ function getFileName(filePath: string): string {
 
 export function describeTurnOutputs(files: TurnOutputFile[]): string {
   const count = files.length;
-  const noun = count === 1 ? tr("zl7.turnoutputs.nounFile", "file") : tr("zl7.turnoutputs.nounFiles", "files");
-  if (files.every((file) => file.action === "updated")) return tr("zl7.turnoutputs.updated", "Updated {count} {noun}", { count, noun });
+  const noun =
+    count === 1 ? tr("zl7.turnoutputs.nounFile", "file") : tr("zl7.turnoutputs.nounFiles", "files");
+  if (files.every((file) => file.action === "updated"))
+    return tr("zl7.turnoutputs.updated", "Updated {count} {noun}", { count, noun });
   // A turn that both made and edited files: "Created" would call the edited ones new.
-  if (files.some((file) => file.action === "updated")) return tr("zl7.turnoutputs.changed", "Changed {count} {noun}", { count, noun });
+  if (files.some((file) => file.action === "updated"))
+    return tr("zl7.turnoutputs.changed", "Changed {count} {noun}", { count, noun });
   return tr("zl7.turnoutputs.created", "Created {count} {noun}", { count, noun });
 }
 
@@ -64,8 +67,15 @@ export function describeUndoBlock(changeSet: TurnChangeSet): string | null {
   const blocked = changeSet.files.filter((file) => file.blocked);
   if (blocked.length === 0) return null;
   const first = blocked[0];
-  const more = blocked.length > 1 ? tr("zl7.turnoutputs.andMore", " (and {count} more)", { count: blocked.length - 1 }) : "";
-  return tr("zl7.turnoutputs.cantUndo", "Can't undo: {file} {block}{more}", { file: getFileName(first.displayPath), block: TURN_FILE_UNDO_BLOCK_TEXT[first.blocked!], more });
+  const more =
+    blocked.length > 1
+      ? tr("zl7.turnoutputs.andMore", " (and {count} more)", { count: blocked.length - 1 })
+      : "";
+  return tr("zl7.turnoutputs.cantUndo", "Can't undo: {file} {block}{more}", {
+    file: getFileName(first.displayPath),
+    block: TURN_FILE_UNDO_BLOCK_TEXT[first.blocked!],
+    more,
+  });
 }
 
 function kindText(kind: TurnFileChange["kind"]): string {
@@ -97,18 +107,28 @@ function TurnUndoConfirm({
 }) {
   const { t } = useI18n();
   return (
-    <div className="turn-undo-confirm" role="group" aria-label={t("zl7.turnoutputs.confirmAria", "Undo this turn's file changes")}>
+    <div
+      className="turn-undo-confirm"
+      role="group"
+      aria-label={t("zl7.turnoutputs.confirmAria", "Undo this turn's file changes")}
+    >
       <div className="turn-undo-confirm-title">
         {changeSet.files.length === 1
           ? t("zl7.turnoutputs.undoOne", "Put this file back as it was before this turn?")
-          : t("zl7.turnoutputs.undoMany", "Put these {count} files back as they were before this turn?", { count: changeSet.files.length })}
+          : t(
+              "zl7.turnoutputs.undoMany",
+              "Put these {count} files back as they were before this turn?",
+              { count: changeSet.files.length },
+            )}
       </div>
       <ul className="turn-undo-files">
         {changeSet.files.map((file) => (
           <li key={file.path} className="turn-undo-file" title={file.path}>
             <TruncatedText className="turn-undo-file-name" mode="start" text={file.displayPath} />
             <span className="turn-undo-file-meta">
-              {file.kind === "created" ? t("zl7.turnoutputs.moveToTrash", "moves to the Trash") : kindText(file.kind)}
+              {file.kind === "created"
+                ? t("zl7.turnoutputs.moveToTrash", "moves to the Trash")
+                : kindText(file.kind)}
               {typeof file.added === "number" && typeof file.removed === "number"
                 ? ` · +${file.added} −${file.removed}`
                 : ""}
@@ -118,7 +138,10 @@ function TurnUndoConfirm({
         ))}
       </ul>
       <div className="turn-undo-confirm-note">
-        {t("zl7.turnoutputs.notUndoneNote", "Changes made by commands or other apps are not undone.")}
+        {t(
+          "zl7.turnoutputs.notUndoneNote",
+          "Changes made by commands or other apps are not undone.",
+        )}
       </div>
       {error && (
         <div className="turn-undo-confirm-error" role="alert">
@@ -132,7 +155,9 @@ function TurnUndoConfirm({
           onClick={onConfirm}
           disabled={busy || !changeSet.canUndo}
         >
-          {busy ? t("zl7.turnoutputs.undoing", "Undoing\u2026") : t("zl7.turnoutputs.undoChanges", "Undo changes")}
+          {busy
+            ? t("zl7.turnoutputs.undoing", "Undoing\u2026")
+            : t("zl7.turnoutputs.undoChanges", "Undo changes")}
         </button>
         <button
           type="button"
@@ -250,7 +275,10 @@ export function TurnOutputsRow({
     try {
       const result = await onUndo();
       if (result.ok) setConfirming(false);
-      else setError(result.error || t("zl7.turnoutputs.undoFailed", "These changes could not be undone."));
+      else
+        setError(
+          result.error || t("zl7.turnoutputs.undoFailed", "These changes could not be undone."),
+        );
     } finally {
       setBusy(false);
     }
@@ -259,7 +287,11 @@ export function TurnOutputsRow({
   const hiddenCount = Math.max(0, files.length - MAX_VISIBLE_FILES);
 
   return (
-    <div className="turn-outputs" role="group" aria-label={t("zl7.turnoutputs.regionAria", "Files from this turn")}>
+    <div
+      className="turn-outputs"
+      role="group"
+      aria-label={t("zl7.turnoutputs.regionAria", "Files from this turn")}
+    >
       <span className="turn-outputs-label">{describeTurnOutputs(files)}</span>
       <span className="turn-outputs-files">
         {visibleFiles.map((file) => {
@@ -289,10 +321,17 @@ export function TurnOutputsRow({
             </button>
           );
         })}
-        {hiddenCount > 0 && <span className="turn-outputs-more">{t("zl7.turnoutputs.more", "+{count} more", { count: hiddenCount })}</span>}
+        {hiddenCount > 0 && (
+          <span className="turn-outputs-more">
+            {t("zl7.turnoutputs.more", "+{count} more", { count: hiddenCount })}
+          </span>
+        )}
       </span>
       {lineChanges && (
-        <span className="turn-outputs-lines" aria-label={t("zl7.turnoutputs.linesAria", "Lines added and removed")}>
+        <span
+          className="turn-outputs-lines"
+          aria-label={t("zl7.turnoutputs.linesAria", "Lines added and removed")}
+        >
           <span className="turn-outputs-lines-added">+{lineChanges.added}</span>{" "}
           <span className="turn-outputs-lines-removed">−{lineChanges.removed}</span>
         </span>
@@ -324,7 +363,10 @@ export function TurnOutputsRow({
         <button
           type="button"
           className="turn-outputs-review"
-          title={t("zl7.turnoutputs.reviewTitle", "See each change and put back one file or one change")}
+          title={t(
+            "zl7.turnoutputs.reviewTitle",
+            "See each change and put back one file or one change",
+          )}
           onClick={() => {
             setReviewTurnKey(changeSet.turnKey);
             setReviewing(true);
@@ -348,7 +390,10 @@ export function TurnOutputsRow({
           type="button"
           className="turn-outputs-undo"
           aria-expanded={confirming}
-          title={undoBlock ?? t("zl7.turnoutputs.undoTitle", "Put the files this turn changed back as they were")}
+          title={
+            undoBlock ??
+            t("zl7.turnoutputs.undoTitle", "Put the files this turn changed back as they were")
+          }
           onClick={() => {
             setError(null);
             setConfirming((open) => !open);

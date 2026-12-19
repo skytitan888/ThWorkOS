@@ -187,11 +187,25 @@ export function ToolbarMenu({
       </button>
       {open && !useNativeMenu && (
         <div className="browser-workbench-tab-menu browser-workbench-toolbar-popover" role="menu">
-          {item(t("zl8.toolbarmenu.annotate", "Annotate screenshot"), ImagePlus, onAnnotateScreenshot, { disabled: !hasPage })}
-          {item(t("zl8.toolbarmenu.saveScreenshot", "Save screenshot"), Camera, onScreenshot, { disabled: !hasPage })}
-          {item(t("zl8.toolbarmenu.openSystemBrowser", "Open in system browser"), ExternalLink, onOpenExternal, { disabled: !hasPage })}
+          {item(
+            t("zl8.toolbarmenu.annotate", "Annotate screenshot"),
+            ImagePlus,
+            onAnnotateScreenshot,
+            { disabled: !hasPage },
+          )}
+          {item(t("zl8.toolbarmenu.saveScreenshot", "Save screenshot"), Camera, onScreenshot, {
+            disabled: !hasPage,
+          })}
+          {item(
+            t("zl8.toolbarmenu.openSystemBrowser", "Open in system browser"),
+            ExternalLink,
+            onOpenExternal,
+            { disabled: !hasPage },
+          )}
           <div className="browser-workbench-tab-menu-separator" />
-          <div className="browser-workbench-menu-heading">{t("zl8.toolbarmenu.appearance", "Appearance")}</div>
+          <div className="browser-workbench-menu-heading">
+            {t("zl8.toolbarmenu.appearance", "Appearance")}
+          </div>
           {item(t("zl8.toolbarmenu.matchApp", "Match app"), SunMoon, () => onColorScheme(null), {
             checked: colorScheme === null,
           })}
@@ -202,7 +216,9 @@ export function ToolbarMenu({
             checked: colorScheme === "dark",
           })}
           <div className="browser-workbench-tab-menu-separator" />
-          <div className="browser-workbench-menu-heading">{t("zl8.toolbarmenu.pageSize", "Page size")}</div>
+          <div className="browser-workbench-menu-heading">
+            {t("zl8.toolbarmenu.pageSize", "Page size")}
+          </div>
           {item(t("zl8.toolbarmenu.fitToPanel", "Fit to panel"), Maximize, () => onViewport(null), {
             checked: activeViewport === null,
           })}
@@ -217,10 +233,17 @@ export function ToolbarMenu({
             </span>
           ))}
           <div className="browser-workbench-tab-menu-separator" />
-          {item(t("zl8.toolbarmenu.outlines", "Element outlines"), ScanLine, onToggleSnapshotOverlay, {
-            checked: snapshotOverlay,
+          {item(
+            t("zl8.toolbarmenu.outlines", "Element outlines"),
+            ScanLine,
+            onToggleSnapshotOverlay,
+            {
+              checked: snapshotOverlay,
+            },
+          )}
+          {item(t("zl8.toolbarmenu.diagnostics", "Diagnostics"), Activity, onToggleDiagnostics, {
+            checked: diagnosticsOpen,
           })}
-          {item(t("zl8.toolbarmenu.diagnostics", "Diagnostics"), Activity, onToggleDiagnostics, { checked: diagnosticsOpen })}
         </div>
       )}
     </div>

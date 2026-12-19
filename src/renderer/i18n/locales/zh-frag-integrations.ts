@@ -48,11 +48,12 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.slack.setupInstructions": "设置说明",
   "intg.slack.step2": "为每个你希望 ThWork 加入的工作区创建一个新应用。",
   "intg.slack.step3": "启用 Socket Mode，并创建一个带有 `connections:write` 的应用 Token。",
-  "intg.slack.step4": "添加 `app_mentions:read`、`chat:write`、`im:history`、`im:read`、`im:write`、`users:read` 和 `files:write` 机器人权限。",
+  "intg.slack.step4":
+    "添加 `app_mentions:read`、`chat:write`、`im:history`、`im:read`、`im:write`、`users:read` 和 `files:write` 机器人权限。",
   "intg.slack.step5": "订阅 `app_mention` 和 `message.im`，然后将应用安装到工作区。",
   "intg.slack.securityMode": "安全模式",
   "intg.slack.progressUpdates": "进度更新",
-  "intg.slack.removeConfirm": "移除 Slack 工作区 \"{name}\"？",
+  "intg.slack.removeConfirm": '移除 Slack 工作区 "{name}"？',
 
   // --- Discord ---
   "intg.discord.title": "Discord",
@@ -120,7 +121,8 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.teammeeting.never": "从未",
   "intg.teammeeting.loading": "正在加载 Teams 会议设置…",
   "intg.teammeeting.title": "Teams 会议转录",
-  "intg.teammeeting.desc": "保存你组织的 Teams 会议转录为本地 Markdown 笔记，agent 可读取。录屏仅列出列表，只有你要求时才下载。需要具有委托 Calendars.Read、OnlineMeetings.Read、OnlineMeetingTranscript.Read.All 和 OnlineMeetingRecording.Read.All（需管理员同意）的 Azure 应用注册、http://localhost:18767 的重定向 URI，以及租户转录 API 访问权限。",
+  "intg.teammeeting.desc":
+    "保存你组织的 Teams 会议转录为本地 Markdown 笔记，agent 可读取。录屏仅列出列表，只有你要求时才下载。需要具有委托 Calendars.Read、OnlineMeetings.Read、OnlineMeetingTranscript.Read.All 和 OnlineMeetingRecording.Read.All（需管理员同意）的 Azure 应用注册、http://localhost:18767 的重定向 URI，以及租户转录 API 访问权限。",
   "intg.teammeeting.lblClientId": "应用（客户端）ID",
   "intg.teammeeting.lblTenant": "租户（可选）",
   "intg.teammeeting.phTenant": "organizations 或你的租户 ID",
@@ -141,7 +143,8 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.teammeeting.lblPollInterval": "检查新转录的间隔（分钟）",
   "intg.teammeeting.lblLookback": "回溯时间（小时）",
   "intg.teammeeting.lblNotificationUrl": "公共通知 URL（可选）",
-  "intg.teammeeting.notificationHint": "可选。设置后，ThWork 会在 {port} 端口订阅 Graph 变更通知，以便更快收到新转录。订阅会自动续期；轮询无论如何都会继续进行。",
+  "intg.teammeeting.notificationHint":
+    "可选。设置后，ThWork 会在 {port} 端口订阅 Graph 变更通知，以便更快收到新转录。订阅会自动续期；轮询无论如何都会继续进行。",
   "intg.teammeeting.subscriptionActive": "订阅有效至 {a}；上次通知 {b}。",
   "intg.teammeeting.lblNotificationPort": "通知端口",
   "intg.teammeeting.saved": "已保存。",
@@ -186,36 +189,43 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.whatsapp.lblChannelName": "频道名称",
   "intg.whatsapp.opt.openAnyone": "开放（任何人可发消息）",
   "intg.whatsapp.opt.allowlistNums": "允许列表（仅限指定号码）",
-  "intg.whatsapp.hintIngest2": "在自聊模式下，将你其他 WhatsApp 聊天的消息摄取到本地日志，不进行回复。",
+  "intg.whatsapp.hintIngest2":
+    "在自聊模式下，将你其他 WhatsApp 聊天的消息摄取到本地日志，不进行回复。",
   "intg.whatsapp.opt.pairingCode": "配对（需要连接码）",
   "intg.whatsapp.hintSecurityMode": "控制谁可以通过 WhatsApp 与你的机器人互动",
   "intg.whatsapp.lblAllowedNumbers": "允许的电话",
   "intg.whatsapp.hintAllowedNumbers": "逗号分隔的电话号码（E.164 格式，不带 +）",
   "intg.whatsapp.selfChatMode": "自聊模式",
-  "intg.whatsapp.hintSelfChat": "如果你使用的是自己的 WhatsApp 号码（给自己发消息），请启用此项。机器人回复将添加前缀，以便与你的消息区分。",
+  "intg.whatsapp.hintSelfChat":
+    "如果你使用的是自己的 WhatsApp 号码（给自己发消息），请启用此项。机器人回复将添加前缀，以便与你的消息区分。",
   "intg.whatsapp.lblResponsePrefix": "回复前缀",
-  "intg.whatsapp.hintResponsePrefix": "添加到机器人消息的前缀（例如 \"🤖\" 或 \"[ThWork]\"）",
+  "intg.whatsapp.hintResponsePrefix": '添加到机器人消息的前缀（例如 "🤖" 或 "[ThWork]"）',
   "intg.whatsapp.ingestOtherChats": "摄取其他聊天（仅日志）",
-  "intg.whatsapp.hintIngest": "启用后，ThWork OS 会将你其他 WhatsApp 聊天的消息摄取到本地日志（用于定时摘要/跟进），但不会在自聊之外回复。",
+  "intg.whatsapp.hintIngest":
+    "启用后，ThWork OS 会将你其他 WhatsApp 聊天的消息摄取到本地日志（用于定时摘要/跟进），但不会在自聊之外回复。",
   "intg.whatsapp.tipLead": "提示：",
-  "intg.whatsapp.tip": "为获得最佳体验，请为机器人使用单独的 WhatsApp 号码。这样机器人将显示为单独联系人，而不是给你自己发消息。",
+  "intg.whatsapp.tip":
+    "为获得最佳体验，请为机器人使用单独的 WhatsApp 号码。这样机器人将显示为单独联系人，而不是给你自己发消息。",
   "intg.whatsapp.connectedAs": "已连接为 {number}",
   "intg.whatsapp.connFailed": "连接失败",
   "intg.whatsapp.howItWorks": "工作原理",
-  "intg.whatsapp.step1": "点击上方的 \"连接 WhatsApp\"",
+  "intg.whatsapp.step1": '点击上方的 "连接 WhatsApp"',
   "intg.whatsapp.step2": "将会出现一个 QR 码",
   "intg.whatsapp.step3": "在手机上打开 WhatsApp",
   "intg.whatsapp.step4": "进入 设置 > 已关联的设备",
-  "intg.whatsapp.step5": "点击 \"关联设备\" 并扫描 QR 码",
+  "intg.whatsapp.step5": '点击 "关联设备" 并扫描 QR 码',
   "intg.whatsapp.noteLabel": "注意：",
-  "intg.whatsapp.noteLogout": "如果你在另一个 WhatsApp Web 实例上使用同一账户，WhatsApp Web 会话可能会被登出。",
+  "intg.whatsapp.noteLogout":
+    "如果你在另一个 WhatsApp Web 实例上使用同一账户，WhatsApp Web 会话可能会被登出。",
   "intg.whatsapp.generatingQr": "正在生成 QR 码…",
   "intg.whatsapp.waitingQr": "正在等待 QR 码…",
   "intg.whatsapp.qrHint": "QR 码会自动刷新。如果无法使用，请尝试移除并重新添加该频道。",
   "intg.whatsapp.selfChatModeEnabled": "启用自聊模式",
-  "intg.whatsapp.hintSelfChat2": "如果你使用的是自己的 WhatsApp 号码，请启用此项。机器人回复将添加前缀，以便与你的消息区分。",
+  "intg.whatsapp.hintSelfChat2":
+    "如果你使用的是自己的 WhatsApp 号码，请启用此项。机器人回复将添加前缀，以便与你的消息区分。",
   "intg.whatsapp.save": "保存",
-  "intg.whatsapp.tip2": "为获得最佳体验，请为机器人使用单独的 WhatsApp 号码，然后禁用自聊模式——你的机器人将显示为单独联系人。",
+  "intg.whatsapp.tip2":
+    "为获得最佳体验，请为机器人使用单独的 WhatsApp 号码，然后禁用自聊模式——你的机器人将显示为单独联系人。",
   "intg.whatsapp.connSuccess": "✓ 连接成功",
   "intg.whatsapp.failed": "✗ {msg}",
   "intg.whatsapp.securityMode": "安全模式",
@@ -225,8 +235,10 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.whatsapp.genCodeTitle": "生成私聊配对码",
   "intg.whatsapp.pairHint": "用户应在 5 分钟内将此代码发送给机器人",
   "intg.whatsapp.selfChatModeTitle": "自聊模式",
-  "intg.whatsapp.hintSelfChat3": "如果你使用的是自己的 WhatsApp 号码，请启用此项。机器人回复将添加前缀，以便与你的消息区分。",
-  "intg.whatsapp.hintIngest3": "在自聊模式下，将你其他 WhatsApp 聊天的消息摄取到本地日志，不进行回复。",
+  "intg.whatsapp.hintSelfChat3":
+    "如果你使用的是自己的 WhatsApp 号码，请启用此项。机器人回复将添加前缀，以便与你的消息区分。",
+  "intg.whatsapp.hintIngest3":
+    "在自聊模式下，将你其他 WhatsApp 聊天的消息摄取到本地日志，不进行回复。",
   "intg.whatsapp.authorizedUsers": "已授权用户",
   "intg.whatsapp.st.allowed": "✓ 已允许",
   "intg.whatsapp.st.pending": "○ 待审批",
@@ -511,18 +523,21 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.imessage.opt.allowlistDefault": "允许列表（默认）",
   "intg.imessage.codeShareHint": "将此代码分享给想要连接的用户，5 分钟内有效。",
   "intg.imessage.hint.ambient": "将消息摄取到本地日志，但只处理显式命令（以 / 开头的消息）。",
-  "intg.imessage.hint.captureSelf": "摄取本地 Messages 账户发送的消息（direction=outgoing_user）。为避免循环，仅记录日志。",
+  "intg.imessage.hint.captureSelf":
+    "摄取本地 Messages 账户发送的消息（direction=outgoing_user）。为避免循环，仅记录日志。",
   "intg.imessage.setup.installCli": "安装 imsg CLI：",
   "intg.imessage.setup.fda": "授予完全磁盘访问权限：",
   "intg.imessage.setup.fdaBody": "imsg 需要完全磁盘访问权限才能读取 Messages 数据库。",
   "intg.imessage.setup.fdaOpen": "打开",
   "intg.imessage.setup.fdaPath": "系统设置 > 隐私与安全性 > 完全磁盘访问权限",
-  "intg.imessage.setup.fdaTerminal": "为你的终端应用启用访问权限（如果以应用方式运行则为 ThWork OS）",
+  "intg.imessage.setup.fdaTerminal":
+    "为你的终端应用启用访问权限（如果以应用方式运行则为 ThWork OS）",
   "intg.imessage.setup.signin": "登录 Messages：",
   "intg.imessage.setup.signinBody": "打开 Messages 应用并使用你的 Apple ID 登录",
   "intg.imessage.hint.allowedContacts": "逗号分隔的电话号码（E.164）或邮箱地址",
   "intg.imessage.hint.dbPath": "Messages 数据库的路径。留空使用默认位置。",
-  "intg.imessage.hint.ambient2": "启用后，iMessage 消息会摄取到本地日志，但只处理命令（以 / 开头的消息）。",
+  "intg.imessage.hint.ambient2":
+    "启用后，iMessage 消息会摄取到本地日志，但只处理命令（以 / 开头的消息）。",
 
   // --- BlueBubbles ---
   "intg.bb.title": "BlueBubbles",
@@ -568,7 +583,8 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.webhook.opt.pairing": "需要配对码",
   "intg.webhook.opt.allowlist": "仅允许列表",
   "intg.webhook.opt.open": "开放访问",
-  "intg.webhook.hint.security": "未知发件人不会收到回复。要配对，请在此生成代码并让对方以消息形式发送。",
+  "intg.webhook.hint.security":
+    "未知发件人不会收到回复。要配对，请在此生成代码并让对方以消息形式发送。",
   "intg.webhook.generating": "生成中…",
   "intg.webhook.genPairing": "生成私聊配对码",
   "intg.webhook.revoke": "撤销所有访问权限",
@@ -597,7 +613,8 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.agentmail.save": "保存",
   "intg.agentmail.enable": "启用 AgentMail",
   "intg.agentmail.realtimeSync": "启用实时 WebSocket 同步",
-  "intg.agentmail.desc": "原生 AgentMail 支持，包括工作区 pod、收件箱配置、域名、列表、收件箱范围 API 密钥、REST 同步和实时事件流。",
+  "intg.agentmail.desc":
+    "原生 AgentMail 支持，包括工作区 pod、收件箱配置、域名、列表、收件箱范围 API 密钥、REST 同步和实时事件流。",
   "intg.agentmail.workspacePod": "工作区 Pod",
   "intg.agentmail.inboxes": "收件箱",
   "intg.agentmail.domains": "域名",
@@ -661,7 +678,8 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.onedrive.saving": "保存中…",
   "intg.onedrive.saveSettings": "保存设置",
   "intg.onedrive.quickUsage": "快速使用",
-  "intg.onedrive.desc": "使用 Microsoft Graph 访问 Token 将 agent 连接到 OneDrive，然后使用内置的 `onedrive_action` 工具搜索和管理文件。",
+  "intg.onedrive.desc":
+    "使用 Microsoft Graph 访问 Token 将 agent 连接到 OneDrive，然后使用内置的 `onedrive_action` 工具搜索和管理文件。",
   "intg.onedrive.hint.token": "使用具有 Files.ReadWrite 或 Files.Read 范围的访问 Token。",
   "intg.onedrive.hint.driveId": "留空使用默认 Drive。",
   "intg.onedrive.openAzure": "打开 Azure 门户",
@@ -823,13 +841,16 @@ export const zhFragIntegrations: Record<string, string> = {
   "intg.search.googleNotice": "Google 的说明",
   "intg.search.phSearxngConfigured": "已配置的 SearXNG URL",
   "intg.search.searxngHint1": "JSON 输出必须在实例的 ",
-  "intg.search.searxngHint2": " 中启用。无需商业 API 密钥。清除此 URL 并保存即移除该提供商。SearXNG 查询不会回退到其他提供商。 ",
+  "intg.search.searxngHint2":
+    " 中启用。无需商业 API 密钥。清除此 URL 并保存即移除该提供商。SearXNG 查询不会回退到其他提供商。 ",
   "intg.search.searxngGuide": "SearXNG API 指南",
   "intg.search.allowPrivate": "允许使用私有或本地实例（例如 localhost 或家庭/服务器局域网）",
   "intg.search.useKeenable": "使用 Keenable 进行网络搜索",
-  "intg.search.keenableHint": "无需密钥也可使用，每个 IP 地址每小时限制 1,000 次搜索。添加密钥可解除该限制。无密钥使用时 Keenable 会记录并存储搜索查询，并遵循其默认数据策略。 ",
+  "intg.search.keenableHint":
+    "无需密钥也可使用，每个 IP 地址每小时限制 1,000 次搜索。添加密钥可解除该限制。无密钥使用时 Keenable 会记录并存储搜索查询，并遵循其默认数据策略。 ",
   "intg.search.keenableKeyLink": "获取 Keenable API 密钥",
-  "intg.search.ddgDesc": "DuckDuckGo 搜索开箱即用，无需任何配置。仅在无已配置的提供商可用或被明确选中时使用。",
+  "intg.search.ddgDesc":
+    "DuckDuckGo 搜索开箱即用，无需任何配置。仅在无已配置的提供商可用或被明确选中时使用。",
   "intg.search.connSuccess": "✓ 连接成功",
   "intg.search.ends": "结束于 ",
   "intg.search.strictNone": "严格：不将查询发送到其他任何提供商",

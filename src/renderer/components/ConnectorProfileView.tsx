@@ -217,9 +217,13 @@ export function ConnectorProfileView({
         : t("views.connector.btn.installConnect", "Install & Connect");
     }
     if (isConnected) {
-      return isConnecting ? t("views.connector.btn.disconnecting", "Disconnecting...") : t("views.connector.btn.disconnect", "Disconnect");
+      return isConnecting
+        ? t("views.connector.btn.disconnecting", "Disconnecting...")
+        : t("views.connector.btn.disconnect", "Disconnect");
     }
-    return isConnecting ? t("views.connector.btn.connecting", "Connecting...") : t("views.connector.btn.connect", "Connect");
+    return isConnecting
+      ? t("views.connector.btn.connecting", "Connecting...")
+      : t("views.connector.btn.connect", "Connect");
   };
 
   const handleUpdate = async () => {
@@ -274,11 +278,21 @@ export function ConnectorProfileView({
       >
         {/* Top nav: Back + Close */}
         <div className="cm-profile-nav">
-          <button type="button" className="cm-profile-back" onClick={onClose} aria-label={t("views.connector.back", "Back")}>
+          <button
+            type="button"
+            className="cm-profile-back"
+            onClick={onClose}
+            aria-label={t("views.connector.back", "Back")}
+          >
             <ArrowLeft size={18} strokeWidth={2} />
             <span>{t("views.connector.back", "Back")}</span>
           </button>
-          <button type="button" className="mcp-modal-close" onClick={onClose} aria-label={t("views.connector.close", "Close")}>
+          <button
+            type="button"
+            className="mcp-modal-close"
+            onClick={onClose}
+            aria-label={t("views.connector.close", "Close")}
+          >
             ×
           </button>
         </div>
@@ -302,7 +316,9 @@ export function ConnectorProfileView({
                 onClick={handleUpdate}
                 disabled={updating}
               >
-                {updating ? t("views.connector.btn.updating", "Updating...") : t("views.connector.btn.update", "Update")}
+                {updating
+                  ? t("views.connector.btn.updating", "Updating...")
+                  : t("views.connector.btn.update", "Update")}
               </button>
             )}
             <button
@@ -358,7 +374,9 @@ export function ConnectorProfileView({
           {/* Example cards */}
           {examples.length > 0 && (
             <div className="cm-profile-examples">
-              <h3 className="cm-profile-section-label">{t("views.connector.examples", "Examples")}</h3>
+              <h3 className="cm-profile-section-label">
+                {t("views.connector.examples", "Examples")}
+              </h3>
               <div className="cm-profile-examples-grid">
                 {examples.map((ex, i) => (
                   <div key={i} className="cm-example-card">
@@ -386,7 +404,9 @@ export function ConnectorProfileView({
           {/* Key features */}
           {keyFeatures.length > 0 && (
             <div className="cm-profile-features">
-              <h3 className="cm-profile-section-label">{t("views.connector.keyFeatures", "Key features")}</h3>
+              <h3 className="cm-profile-section-label">
+                {t("views.connector.keyFeatures", "Key features")}
+              </h3>
               <ul className="cm-profile-features-list">
                 {keyFeatures.map((f, i) => (
                   <li key={i}>
@@ -402,7 +422,9 @@ export function ConnectorProfileView({
             <div className="cm-profile-developed-by">
               {author && (
                 <p className="cm-profile-developed-by-text">
-                  <span className="cm-profile-developed-by-label">{t("views.connector.developedBy", "Developed by")}</span>{" "}
+                  <span className="cm-profile-developed-by-label">
+                    {t("views.connector.developedBy", "Developed by")}
+                  </span>{" "}
                   {homepage ? (
                     <a
                       href={homepage}
@@ -428,7 +450,8 @@ export function ConnectorProfileView({
           {toolNames.length > 0 && (
             <div className="cm-profile-tools">
               <h3 className="cm-profile-section-label">
-                {t("views.connector.tools", "Tools")} <span className="cm-profile-tools-badge">{toolNames.length}</span>
+                {t("views.connector.tools", "Tools")}{" "}
+                <span className="cm-profile-tools-badge">{toolNames.length}</span>
               </h3>
               <div className="cm-profile-tools-pills">
                 {toolNames.map((name) => (
@@ -443,27 +466,39 @@ export function ConnectorProfileView({
           {/* Details */}
           {(version || author || homepage || connectorUrl) && (
             <div className="cm-profile-details">
-              <h3 className="cm-profile-section-label">{t("views.connector.details", "Details")}</h3>
+              <h3 className="cm-profile-section-label">
+                {t("views.connector.details", "Details")}
+              </h3>
               <div className="cm-profile-details-grid">
                 <div className="cm-profile-details-col">
                   {version && (
                     <div className="cm-profile-detail-row">
-                      <span className="cm-profile-detail-label">{t("views.connector.version", "Version")}</span>
+                      <span className="cm-profile-detail-label">
+                        {t("views.connector.version", "Version")}
+                      </span>
                       <span className="cm-profile-detail-value">
                         {version}
                         {updateInfo && (
-                          <span className="cm-profile-update-badge">{t("views.connector.updateAvailable", "Update available")}</span>
+                          <span className="cm-profile-update-badge">
+                            {t("views.connector.updateAvailable", "Update available")}
+                          </span>
                         )}
                       </span>
                     </div>
                   )}
                   <div className="cm-profile-detail-row">
-                    <span className="cm-profile-detail-label">{t("views.connector.capabilities", "Capabilities")}</span>
-                    <span className="cm-profile-detail-value">{t("views.connector.interactive", "Interactive")}</span>
+                    <span className="cm-profile-detail-label">
+                      {t("views.connector.capabilities", "Capabilities")}
+                    </span>
+                    <span className="cm-profile-detail-value">
+                      {t("views.connector.interactive", "Interactive")}
+                    </span>
                   </div>
                   {(homepage || registryEntry?.repository) && (
                     <div className="cm-profile-detail-row">
-                      <span className="cm-profile-detail-label">{t("views.connector.moreInfo", "More info")}</span>
+                      <span className="cm-profile-detail-label">
+                        {t("views.connector.moreInfo", "More info")}
+                      </span>
                       <span className="cm-profile-detail-links">
                         {homepage && (
                           <a
@@ -494,7 +529,9 @@ export function ConnectorProfileView({
                 <div className="cm-profile-details-col">
                   {author && (
                     <div className="cm-profile-detail-row">
-                      <span className="cm-profile-detail-label">{t("views.connector.author", "Author")}</span>
+                      <span className="cm-profile-detail-label">
+                        {t("views.connector.author", "Author")}
+                      </span>
                       <span className="cm-profile-detail-value">
                         {homepage ? (
                           <a
@@ -514,7 +551,9 @@ export function ConnectorProfileView({
                   )}
                   {connectorUrl && (
                     <div className="cm-profile-detail-row">
-                      <span className="cm-profile-detail-label">{t("views.connector.connectorUrl", "Connector URL")}</span>
+                      <span className="cm-profile-detail-label">
+                        {t("views.connector.connectorUrl", "Connector URL")}
+                      </span>
                       <span className="cm-profile-detail-value cm-profile-detail-url">
                         <code>{connectorUrl}</code>
                         <button
@@ -545,10 +584,16 @@ export function ConnectorProfileView({
                 className="mcp-status-dot"
                 style={{ backgroundColor: getStatusColor(isBlocked ? "error" : serverStatus) }}
               />
-              {isBlocked ? t("views.connector.blockedByAdmin", "Blocked by administrator") : getStatusText(serverStatus)}
+              {isBlocked
+                ? t("views.connector.blockedByAdmin", "Blocked by administrator")
+                : getStatusText(serverStatus)}
             </span>
             {isConnected && status?.tools && status.tools.length > 0 && (
-              <span className="cm-profile-tools-count">{t("views.connector.toolsAvailable", "{count} tools available", { count: status.tools.length })}</span>
+              <span className="cm-profile-tools-count">
+                {t("views.connector.toolsAvailable", "{count} tools available", {
+                  count: status.tools.length,
+                })}
+              </span>
             )}
           </div>
         )}

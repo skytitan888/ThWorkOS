@@ -48,7 +48,6 @@ const ESTIMATE_OPTIONS = [
   { value: "2400", key: "mc.taskdetail.est1w", label: "1 week" },
 ];
 
-
 function statusTone(status: string): string {
   return `status-${status.replace(/[^a-z0-9_-]/gi, "-")}`;
 }
@@ -328,7 +327,9 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
         <div className="mc-v2-task-summary-item">
           <span>{t("mc.taskdetail.sumOwner", "Owner")}</span>
           <strong>
-            {assignedAgent ? assignedAgent.displayName : t("mc.taskdetail.unassigned", "Unassigned")}
+            {assignedAgent
+              ? assignedAgent.displayName
+              : t("mc.taskdetail.unassigned", "Unassigned")}
           </strong>
           {assignedAgent && (
             <small className={`mc-v2-summary-status ${ownerStatus}`}>{ownerStatus}</small>
@@ -551,7 +552,8 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
                   <div className="mc-v2-learning-next">
                     <span>{t("mc.taskdetail.next", "Next")}</span>
                     <strong>
-                      {progress.nextAction || t("mc.taskdetail.noFollowUp", "No follow-up required")}
+                      {progress.nextAction ||
+                        t("mc.taskdetail.noFollowUp", "No follow-up required")}
                     </strong>
                   </div>
                 </div>
@@ -642,7 +644,10 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
           <input
             type="search"
             className="mc-v2-recall-input"
-            placeholder={t("mc.taskdetail.recallPlaceholder", "Search ThWork memory, tasks, messages, and files")}
+            placeholder={t(
+              "mc.taskdetail.recallPlaceholder",
+              "Search ThWork memory, tasks, messages, and files",
+            )}
             value={recallQuery}
             onChange={(e) => setRecallQuery(e.target.value)}
           />
@@ -659,7 +664,9 @@ export function MCTaskDetail({ data, taskId, onOpenTask }: MCTaskDetailProps) {
             ))}
           </select>
           <button type="submit" className="mc-v2-recall-submit" disabled={recallLoading}>
-            {recallLoading ? t("mc.taskdetail.searching", "Searching...") : t("mc.taskdetail.search", "Search")}
+            {recallLoading
+              ? t("mc.taskdetail.searching", "Searching...")
+              : t("mc.taskdetail.search", "Search")}
           </button>
         </form>
         {recallError && <div className="mc-v2-error">{recallError}</div>}

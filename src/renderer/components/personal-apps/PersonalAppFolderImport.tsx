@@ -111,26 +111,33 @@ export function PersonalAppFolderImport({
       );
     });
   const extract = () =>
-    operate(t("zl6.paFolderImport.extractingSelected", "Extracting selected files…"), async (signal) => {
-      await extractFolderSelection(
-        api,
-        app,
-        candidates,
-        signal,
-        patch,
-        (file, delay) => {
-          setProgress(
-            delay
-              ? t("zl6.paFolderImport.waitingCapacity", "Waiting for model capacity. {name} resumes after {time}.", {
-                  name: file.name,
-                  time: new Date(Date.now() + delay).toLocaleTimeString(),
-                })
-              : t("zl6.paFolderImport.extracting", "Extracting {name}…", { name: file.name }),
-          );
-        },
-        collectionId,
-      );
-    });
+    operate(
+      t("zl6.paFolderImport.extractingSelected", "Extracting selected files…"),
+      async (signal) => {
+        await extractFolderSelection(
+          api,
+          app,
+          candidates,
+          signal,
+          patch,
+          (file, delay) => {
+            setProgress(
+              delay
+                ? t(
+                    "zl6.paFolderImport.waitingCapacity",
+                    "Waiting for model capacity. {name} resumes after {time}.",
+                    {
+                      name: file.name,
+                      time: new Date(Date.now() + delay).toLocaleTimeString(),
+                    },
+                  )
+                : t("zl6.paFolderImport.extracting", "Extracting {name}…", { name: file.name }),
+            );
+          },
+          collectionId,
+        );
+      },
+    );
   const save = (items: FolderCandidate[]) =>
     operate(t("zl6.paFolderImport.saving", "Saving reviewed records…"), async (signal) => {
       let count = 0;
@@ -191,14 +198,24 @@ export function PersonalAppFolderImport({
       <header className="pa-heading">
         <div>
           <h3>
-            <FolderOpen size={17} /> {t("zl6.paFolderImport.importFrom", "Import from {name}", { name: folder.folderName })}
+            <FolderOpen size={17} />{" "}
+            {t("zl6.paFolderImport.importFrom", "Import from {name}", { name: folder.folderName })}
           </h3>
           <p>
             {folder.files.length}{" "}
-            {t(folder.files.length === 1 ? "zl6.paFolderImport.supportedFile" : "zl6.paFolderImport.supportedFiles", folder.files.length === 1 ? "supported file" : "supported files")}
+            {t(
+              folder.files.length === 1
+                ? "zl6.paFolderImport.supportedFile"
+                : "zl6.paFolderImport.supportedFiles",
+              folder.files.length === 1 ? "supported file" : "supported files",
+            )}
             {folder.skipped > 0 &&
-              " · " + folder.skipped + " " + t("zl6.paFolderImport.entriesSkipped", "entries skipped")}
-            {folder.truncated && t("zl6.paFolderImport.listingLimit", " · Folder listing limit reached")}
+              " · " +
+                folder.skipped +
+                " " +
+                t("zl6.paFolderImport.entriesSkipped", "entries skipped")}
+            {folder.truncated &&
+              t("zl6.paFolderImport.listingLimit", " · Folder listing limit reached")}
           </p>
         </div>
         <button
@@ -215,7 +232,9 @@ export function PersonalAppFolderImport({
           {folder.files.length ? (
             <>
               <div className="pa-heading">
-                <h4>{t("zl6.paFolderImport.selectFilesHeading", "Select files to read locally")}</h4>
+                <h4>
+                  {t("zl6.paFolderImport.selectFilesHeading", "Select files to read locally")}
+                </h4>
                 <button
                   onClick={() =>
                     setPicked(
@@ -225,10 +244,17 @@ export function PersonalAppFolderImport({
                     )
                   }
                 >
-                  {picked.size === folder.files.length ? t("zl6.paFolderImport.clearSelection", "Clear selection") : t("zl6.paFolderImport.selectAll", "Select all")}
+                  {picked.size === folder.files.length
+                    ? t("zl6.paFolderImport.clearSelection", "Clear selection")
+                    : t("zl6.paFolderImport.selectAll", "Select all")}
                 </button>
               </div>
-              <p>{t("zl6.paFolderImport.eachFileNote", "Each selected file becomes one record, including CSV files.")}</p>
+              <p>
+                {t(
+                  "zl6.paFolderImport.eachFileNote",
+                  "Each selected file becomes one record, including CSV files.",
+                )}
+              </p>
               <div className="pa-pick-list">
                 {folder.files.map((file) => (
                   <label key={file.id}>
@@ -258,7 +284,12 @@ export function PersonalAppFolderImport({
           ) : (
             <div className="pa-empty">
               <h4>{t("zl6.paFolderImport.noSupportedFiles", "No supported files")}</h4>
-              <p>{t("zl6.paFolderImport.noSupportedHint", "Choose a folder containing text-based PDFs, text files, Markdown or CSV.")}</p>
+              <p>
+                {t(
+                  "zl6.paFolderImport.noSupportedHint",
+                  "Choose a folder containing text-based PDFs, text files, Markdown or CSV.",
+                )}
+              </p>
             </div>
           )}
         </>
@@ -267,17 +298,25 @@ export function PersonalAppFolderImport({
           <section className="pa-box pa-stack">
             <div className="pa-heading">
               <h4>{t("zl6.paFolderImport.extractOrEnter", "Extract or enter records")}</h4>
-              <span className="pa-version">{t("zl6.paFolderImport.selectedForExtraction", "{count} selected for extraction", { count: selectedCount })}</span>
+              <span className="pa-version">
+                {t("zl6.paFolderImport.selectedForExtraction", "{count} selected for extraction", {
+                  count: selectedCount,
+                })}
+              </span>
             </div>
             <p>
-              {t("zl6.paFolderImport.extractExplain", "Review the source text below. Extraction sends each selected file’s displayed text and this app’s field definitions to your configured model. You can also enter the fields yourself.")}
+              {t(
+                "zl6.paFolderImport.extractExplain",
+                "Review the source text below. Extraction sends each selected file’s displayed text and this app’s field definitions to your configured model. You can also enter the fields yourself.",
+              )}
             </p>
             <div className="pa-actions">
               <button disabled={busy || !selectedCount} onClick={extract}>
                 <Sparkles size={15} />
                 {t("zl6.paFolderImport.extractWithModel", "Extract selected with model")}
               </button>
-              {activity === t("zl6.paFolderImport.extractingSelected", "Extracting selected files…") && (
+              {activity ===
+                t("zl6.paFolderImport.extractingSelected", "Extracting selected files…") && (
                 <button
                   disabled={stopping}
                   onClick={() => {
@@ -295,11 +334,18 @@ export function PersonalAppFolderImport({
             </div>
           </section>
           {activity && (
-            <p role="status">{stopping ? t("zl6.paFolderImport.stopping", "Stopping extraction…") : progress || activity}</p>
+            <p role="status">
+              {stopping
+                ? t("zl6.paFolderImport.stopping", "Stopping extraction…")
+                : progress || activity}
+            </p>
           )}
           {candidates.length > 0 && (
             <div className="pa-import-layout">
-              <div className="pa-import-list" aria-label={t("zl6.paFolderImport.selectedFilesAria", "Selected files")}>
+              <div
+                className="pa-import-list"
+                aria-label={t("zl6.paFolderImport.selectedFilesAria", "Selected files")}
+              >
                 {candidates.map((item) => (
                   <div
                     key={item.file.id}
@@ -307,14 +353,20 @@ export function PersonalAppFolderImport({
                   >
                     <input
                       type="checkbox"
-                      aria-label={t("zl6.paFolderImport.includeInExtraction", "Include {name} in extraction", { name: item.file.name })}
+                      aria-label={t(
+                        "zl6.paFolderImport.includeInExtraction",
+                        "Include {name} in extraction",
+                        { name: item.file.name },
+                      )}
                       disabled={busy || !canExtract(item)}
                       checked={item.selected && canExtract(item)}
                       onChange={(event) => patch(item.file.id, { selected: event.target.checked })}
                     />
                     <button
                       aria-pressed={item.file.id === active?.file.id}
-                      aria-label={t("zl6.paFolderImport.reviewFile", "Review {name}", { name: item.file.name })}
+                      aria-label={t("zl6.paFolderImport.reviewFile", "Review {name}", {
+                        name: item.file.name,
+                      })}
                       onClick={() => {
                         setActiveId(item.file.id);
                         setNotice("");
@@ -329,7 +381,9 @@ export function PersonalAppFolderImport({
               {active && (
                 <section
                   className="pa-box pa-stack"
-                  aria-label={t("zl6.paFolderImport.fileReview", "File review for {name}", { name: active.file.name })}
+                  aria-label={t("zl6.paFolderImport.fileReview", "File review for {name}", {
+                    name: active.file.name,
+                  })}
                 >
                   <div className="pa-heading">
                     <h4>{active.file.name}</h4>
@@ -344,7 +398,9 @@ export function PersonalAppFolderImport({
                           })
                         }
                       >
-                        {active.skipped ? t("zl6.paFolderImport.includeFile", "Include file") : t("zl6.paFolderImport.skipFile", "Skip file")}
+                        {active.skipped
+                          ? t("zl6.paFolderImport.includeFile", "Include file")
+                          : t("zl6.paFolderImport.skipFile", "Skip file")}
                       </button>
                     )}
                   </div>
@@ -369,7 +425,9 @@ export function PersonalAppFolderImport({
                   )}
                   {savedRow && (
                     <details className="pa-action-mapping" key={active.file.id}>
-                      <summary>{t("zl6.paFolderImport.viewSavedRecord", "View saved record")}</summary>
+                      <summary>
+                        {t("zl6.paFolderImport.viewSavedRecord", "View saved record")}
+                      </summary>
                       <dl className="pa-record-detail">
                         {app.definition.fields.map((field) => (
                           <div key={field.id}>

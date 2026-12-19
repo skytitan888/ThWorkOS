@@ -25,9 +25,7 @@ export function DreamDiff({ state }: { state: DreamDiffState | undefined }) {
   const { t } = useI18n();
   if (!state || state.loading)
     return (
-      <div className="settings-loading">
-        {t("mem.dreams.loadingDiff", "Loading the diff...")}
-      </div>
+      <div className="settings-loading">{t("mem.dreams.loadingDiff", "Loading the diff...")}</div>
     );
   if (state.error) {
     return (
@@ -169,8 +167,8 @@ function AutomaticDream(props: MemoryRepoDreamsViewProps & { dream: MemoryRepoDr
         <span className="memory-knowledge-count">
           {dream.trigger === "manual"
             ? t("mem.dreams.dreamNow", "Dream now")
-            : t("mem.dreams.daily", "Daily")},{" "}
-          {formatRelative(dream.startedAt)}
+            : t("mem.dreams.daily", "Daily")}
+          , {formatRelative(dream.startedAt)}
         </span>
       </div>
       {dream.summary && <div className="memory-review-proposed">{dream.summary}</div>}
@@ -330,10 +328,7 @@ export function MemoryRepoDreamsSection({
     } catch (loadError) {
       if (current !== generation.current) return;
       setError(
-        dreamErrorMessage(
-          loadError,
-          t("mem.dreams.loadError", "Failed to load the dreams."),
-        ),
+        dreamErrorMessage(loadError, t("mem.dreams.loadError", "Failed to load the dreams.")),
       );
     } finally {
       if (current === generation.current) setLoading(false);
@@ -376,11 +371,7 @@ export function MemoryRepoDreamsSection({
     try {
       const result = await run();
       if (result.ok) setNotice(done);
-      else
-        setError(
-          result.error ||
-            t("mem.dreams.noChange", "The memory folder did not change."),
-        );
+      else setError(result.error || t("mem.dreams.noChange", "The memory folder did not change."));
     } catch (actionError) {
       setError(
         dreamErrorMessage(

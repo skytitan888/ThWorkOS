@@ -18,7 +18,8 @@ function fakeProvider(overrides: Partial<InstantCommandProvider> = {}): {
   calls: Call[];
 } {
   const calls: Call[] = [];
-  const rec = <T>(method: string) =>
+  const rec =
+    <T>(method: string) =>
     (...args: unknown[]) => {
       calls.push({ method, args });
       return Promise.resolve(undefined as T);
@@ -101,9 +102,9 @@ describe("matchInstantCommand", () => {
   });
   it("matches again only with a prior scroll", () => {
     expect(matchInstantCommand("again")).toBeNull();
-    expect(
-      matchInstantCommand("again", { lastScroll: { dy: 120, atMs: Date.now() } })?.kind,
-    ).toBe("repeat");
+    expect(matchInstantCommand("again", { lastScroll: { dy: 120, atMs: Date.now() } })?.kind).toBe(
+      "repeat",
+    );
   });
   it("matches a screenshot command", () => {
     expect(matchInstantCommand("screenshot")?.kind).toBe("screenshot");
@@ -250,11 +251,9 @@ describe("runInstantCommand", () => {
     const { provider, calls } = fakeProvider();
     const deps: InstantCommandDeps = { provider, platform: "darwin" };
     const first = await runInstantCommand("scroll down", deps);
-    const again = await runInstantCommand(
-      "again",
-      deps,
-      { lastScroll: { dy: first.scrollDeltaForRepeat ?? 360, atMs: Date.now() } },
-    );
+    const again = await runInstantCommand("again", deps, {
+      lastScroll: { dy: first.scrollDeltaForRepeat ?? 360, atMs: Date.now() },
+    });
     expect(again.executed).toBe(true);
     expect(calls.filter((c) => c.method === "scrollAtPoint")).toHaveLength(2);
   });

@@ -69,7 +69,10 @@ export function BotWorkResultCard({
       <p>{item.resultSummary || tr("zl14.botWork.noSummaryRecorded", "No summary recorded.")}</p>
       <div className="bot-result-row">
         <span className={`bot-result-verdict ${item.verification}`}>
-          {tr(`zl14.botWork.verification.${item.verification}`, verificationLabels[item.verification])}
+          {tr(
+            `zl14.botWork.verification.${item.verification}`,
+            verificationLabels[item.verification],
+          )}
         </span>
         <button
           type="button"
@@ -95,7 +98,9 @@ export function BotWorkResultCard({
       {open && (
         <div aria-live="polite">
           {state.loading && (
-            <p>{tr("zl14.botWork.checking", "Checking saved evidence and current output files…")}</p>
+            <p>
+              {tr("zl14.botWork.checking", "Checking saved evidence and current output files…")}
+            </p>
           )}
           {state.error && <p role="alert">{state.error}</p>}
           {!state.loading && (
@@ -110,10 +115,14 @@ export function BotWorkResultCard({
                   <h4>{tr("zl14.botWork.goal", "Goal")}</h4>
                   <p>{result.contract.objective}</p>
                   <p className="bot-work-note">
-                    {tr("zl14.botWork.contractRevisionNote", "Saved contract revision {version} · {status}", {
-                      version: result.contract.version,
-                      status: result.contract.status,
-                    })}
+                    {tr(
+                      "zl14.botWork.contractRevisionNote",
+                      "Saved contract revision {version} · {status}",
+                      {
+                        version: result.contract.version,
+                        status: result.contract.status,
+                      },
+                    )}
                   </p>
                   <h4>{tr("zl14.botWork.checks", "Checks")}</h4>
                   <ul>
@@ -133,7 +142,12 @@ export function BotWorkResultCard({
                   </ul>
                 </>
               ) : (
-                <p>{tr("zl14.botWork.noOutcomeContract", "No outcome contract was saved for this work.")}</p>
+                <p>
+                  {tr(
+                    "zl14.botWork.noOutcomeContract",
+                    "No outcome contract was saved for this work.",
+                  )}
+                </p>
               )}
               <h4>{tr("zl14.botWork.files", "Files")}</h4>
               {result.outputs.length ? (
@@ -155,7 +169,12 @@ export function BotWorkResultCard({
                   ))}
                 </ul>
               ) : (
-                <p>{tr("zl14.botWork.noArtifacts", "No artifact revisions were saved for this work.")}</p>
+                <p>
+                  {tr(
+                    "zl14.botWork.noArtifacts",
+                    "No artifact revisions were saved for this work.",
+                  )}
+                </p>
               )}
               <p className="bot-work-note">
                 {tr(
@@ -175,7 +194,9 @@ export function BotWorkResultCard({
                           e.sourceType,
                           e.status,
                           e.basis && e.basis !== "unknown" ? e.basis : "",
-                          tr("zl14.botWork.captured", "captured {time}", { time: formatAge(e.capturedAt) }),
+                          tr("zl14.botWork.captured", "captured {time}", {
+                            time: formatAge(e.capturedAt),
+                          }),
                           e.dataAsOf !== undefined
                             ? tr("zl14.botWork.sourceDataUpdated", "source data updated {time}", {
                                 time: formatAge(e.dataAsOf),

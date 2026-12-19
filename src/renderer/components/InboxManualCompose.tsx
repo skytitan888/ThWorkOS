@@ -47,7 +47,11 @@ export function InboxManualCompose({
   return (
     <div className="ibx-compose" aria-busy={busy}>
       <div className="ibx-compose-head">
-        <div className="ibx-segmented" role="group" aria-label={t("inbox.compose.modeGroup", "Compose mode")}>
+        <div
+          className="ibx-segmented"
+          role="group"
+          aria-label={t("inbox.compose.modeGroup", "Compose mode")}
+        >
           {(["reply", "reply_all", "forward"] as const).map((mode) => (
             <button
               key={mode}
@@ -138,7 +142,9 @@ export function InboxManualCompose({
             onClick={() => onSend(draft)}
           >
             <Send size={13} />
-            {draft.mode === "forward" ? t("inbox.compose.forward", "Forward") : t("inbox.compose.send", "Send")}
+            {draft.mode === "forward"
+              ? t("inbox.compose.forward", "Forward")
+              : t("inbox.compose.send", "Send")}
           </button>
         </div>
       </div>

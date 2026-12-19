@@ -212,12 +212,17 @@ export const WebAccessSettingsPanel: React.FC = () => {
         {t("settingsx.webaccess.title", "Web Access")}
       </h2>
       <p className="settings-description">
-        {t("settingsx.webaccess.desc", "Use ThWork OS from a web browser. Web Access runs a listener on this computer; turn on the full app to open your workspace, chats, files, Git and terminal in any browser.")}
+        {t(
+          "settingsx.webaccess.desc",
+          "Use ThWork OS from a web browser. Web Access runs a listener on this computer; turn on the full app to open your workspace, chats, files, Git and terminal in any browser.",
+        )}
       </p>
 
       <div className="settings-group">
         <div className="settings-section-header">
-          <span className="settings-label">{t("intg.webaccess.enableLabel", "Enable Web Access")}</span>
+          <span className="settings-label">
+            {t("intg.webaccess.enableLabel", "Enable Web Access")}
+          </span>
           <label className="settings-toggle">
             <input
               type="checkbox"
@@ -283,7 +288,9 @@ export const WebAccessSettingsPanel: React.FC = () => {
                   </code>
                   <button className="settings-button small" onClick={copyToken}>
                     {copied ? <Check size={12} /> : <Copy size={12} />}
-                    {copied ? t("settingsx.webaccess.copied", "Copied") : t("settingsx.webaccess.copy", "Copy")}
+                    {copied
+                      ? t("settingsx.webaccess.copied", "Copied")
+                      : t("settingsx.webaccess.copy", "Copy")}
                   </button>
                 </div>
               </div>
@@ -293,7 +300,9 @@ export const WebAccessSettingsPanel: React.FC = () => {
               <div className="settings-field">
                 <label>{t("intg.webaccess.lblStatus", "Status")}</label>
                 <div style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
-                  {t("intg.webaccess.connectedClients", "{count} connected client(s)", { count: status.connectedClients })}
+                  {t("intg.webaccess.connectedClients", "{count} connected client(s)", {
+                    count: status.connectedClients,
+                  })}
                   {status.startedAt && (
                     <> &middot; Started {new Date(status.startedAt).toLocaleTimeString()}</>
                   )}
@@ -302,7 +311,9 @@ export const WebAccessSettingsPanel: React.FC = () => {
             )}
 
             <div className="settings-section-header">
-              <span className="settings-label">{t("intg.webaccess.fullApp", "Full app in the browser")}</span>
+              <span className="settings-label">
+                {t("intg.webaccess.fullApp", "Full app in the browser")}
+              </span>
               <label className="settings-toggle">
                 <input
                   type="checkbox"
@@ -356,7 +367,9 @@ export const WebAccessSettingsPanel: React.FC = () => {
                       <code>{appUrl}</code> &middot;{" "}
                       {signedInBrowsers === 1
                         ? t("intg.webaccess.oneBrowserSignedIn", "1 browser signed in")
-                        : t("intg.webaccess.browsersSignedIn", "{count} browsers signed in", { count: signedInBrowsers })}
+                        : t("intg.webaccess.browsersSignedIn", "{count} browsers signed in", {
+                            count: signedInBrowsers,
+                          })}
                     </div>
                     {notice && (
                       <p className="settings-hint" role="status">
@@ -380,7 +393,9 @@ export const WebAccessSettingsPanel: React.FC = () => {
                 )}
 
                 <div className="settings-field">
-                  <label htmlFor="web-access-public-origin">{t("intg.webaccess.publicHttps", "Public HTTPS address")}</label>
+                  <label htmlFor="web-access-public-origin">
+                    {t("intg.webaccess.publicHttps", "Public HTTPS address")}
+                  </label>
                   <input
                     id="web-access-public-origin"
                     type="url"

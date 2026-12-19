@@ -52,21 +52,79 @@ function splitByScript(text: string): Array<{ type: "zh" | "latin"; content: str
  * In production, use a full pinyin table or `pypinyin` via native binding.
  */
 const ZH_PINYIN_COMMON: Record<string, string> = {
-  你: "ni3", 好: "hao3", 的: "de5", 我: "wo3", 是: "shi4",
-  不: "bu4", 在: "zai4", 有: "you3", 人: "ren2", 这: "zhe4",
-  那: "na4", 他: "ta1", 她: "ta1", 它: "ta1", 们: "men5",
-  个: "ge4", 了: "le5", 说: "shuo1", 做: "zuo4", 来: "lai2",
-  去: "qu4", 看: "kan4", 想: "xiang3", 问: "wen4", 答: "da1",
-  案: "an4", 请: "qing3", 给: "gei3", 代: "dai4", 码: "ma3",
-  程: "cheng2", 序: "xu4", 运: "yun4", 行: "xing2", 计: "ji4",
-  算: "suan4", 机: "ji1", 电: "dian4", 脑: "nao3", 工: "gong1",
-  具: "ju4", 设: "she4", 备: "bei4", 网: "wang3", 络: "luo4",
-  服: "fu2", 务: "wu4", 数: "shu4", 据: "ju4", 库: "ku4",
-  学: "xue2", 习: "xi2", 开: "kai1", 发: "fa1", 测: "ce4",
-  试: "shi4", 部: "bu4", 署: "shu4", 安: "an1", 全: "quan2",
-  保: "bao3", 密: "mi4", 权: "quan2", 限: "xian4", 管: "guan3",
-  理: "li3", 控: "kong3", 制: "zhi4", 分: "fen1",
-  析: "xi1", 调: "diao4", 度: "du4", 任: "ren4",
+  你: "ni3",
+  好: "hao3",
+  的: "de5",
+  我: "wo3",
+  是: "shi4",
+  不: "bu4",
+  在: "zai4",
+  有: "you3",
+  人: "ren2",
+  这: "zhe4",
+  那: "na4",
+  他: "ta1",
+  她: "ta1",
+  它: "ta1",
+  们: "men5",
+  个: "ge4",
+  了: "le5",
+  说: "shuo1",
+  做: "zuo4",
+  来: "lai2",
+  去: "qu4",
+  看: "kan4",
+  想: "xiang3",
+  问: "wen4",
+  答: "da1",
+  案: "an4",
+  请: "qing3",
+  给: "gei3",
+  代: "dai4",
+  码: "ma3",
+  程: "cheng2",
+  序: "xu4",
+  运: "yun4",
+  行: "xing2",
+  计: "ji4",
+  算: "suan4",
+  机: "ji1",
+  电: "dian4",
+  脑: "nao3",
+  工: "gong1",
+  具: "ju4",
+  设: "she4",
+  备: "bei4",
+  网: "wang3",
+  络: "luo4",
+  服: "fu2",
+  务: "wu4",
+  数: "shu4",
+  据: "ju4",
+  库: "ku4",
+  学: "xue2",
+  习: "xi2",
+  开: "kai1",
+  发: "fa1",
+  测: "ce4",
+  试: "shi4",
+  部: "bu4",
+  署: "shu4",
+  安: "an1",
+  全: "quan2",
+  保: "bao3",
+  密: "mi4",
+  权: "quan2",
+  限: "xian4",
+  管: "guan3",
+  理: "li3",
+  控: "kong3",
+  制: "zhi4",
+  分: "fen1",
+  析: "xi1",
+  调: "diao4",
+  度: "du4",
+  任: "ren4",
 };
 
 /**
@@ -130,7 +188,9 @@ export function textToPhonemes(text: string): G2PResult {
     }
   }
 
-  logger.debug(`G2P: "${text.slice(0, 40)}" → [${tokens.slice(0, 10).join(", ")}...] (${language})`);
+  logger.debug(
+    `G2P: "${text.slice(0, 40)}" → [${tokens.slice(0, 10).join(", ")}...] (${language})`,
+  );
 
   return { tokens, text, language };
 }
@@ -143,10 +203,6 @@ export function textToPhonemes(text: string): G2PResult {
  * @param unkId - ID for unknown tokens.
  * @returns Array of token IDs.
  */
-export function tokensToIds(
-  tokens: string[],
-  vocab: Map<string, number>,
-  unkId = 0,
-): number[] {
+export function tokensToIds(tokens: string[], vocab: Map<string, number>, unkId = 0): number[] {
   return tokens.map((t) => vocab.get(t) ?? unkId);
 }

@@ -61,7 +61,10 @@ export function BotCapabilitySection({
   }
   const rows = botCapabilityRows(summary, { memorySaved, now });
   return (
-    <section className="bot-details-section" aria-label={t("zl8.botcapability.aria", "What it can do")}>
+    <section
+      className="bot-details-section"
+      aria-label={t("zl8.botcapability.aria", "What it can do")}
+    >
       <h3 className="bot-details-section-heading">
         <ListChecks size={13} />
         <span>{t("zl8.botcapability.title", "What it can do")}</span>

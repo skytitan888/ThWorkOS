@@ -57,7 +57,8 @@ export function RelationInput({
           label:
             chosen?.id === value
               ? chosen.label
-              : (currentLabel ?? t("zl8.personalapprelations.currentRecord", "Current linked record")),
+              : (currentLabel ??
+                t("zl8.personalapprelations.currentRecord", "Current linked record")),
         }
       : undefined;
   return (
@@ -95,7 +96,10 @@ export function RelationInput({
       </select>
       {error && (
         <small role="alert">
-          {t("zl8.personalapprelations.loadError", "Could not load linked records. Search again to retry.")}
+          {t(
+            "zl8.personalapprelations.loadError",
+            "Could not load linked records. Search again to retry.",
+          )}
         </small>
       )}
     </span>

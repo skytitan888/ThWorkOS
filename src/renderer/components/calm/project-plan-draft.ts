@@ -121,7 +121,8 @@ export function isPlanDraftChanged(draft: PlanDraft, plan?: WorkspaceProjectPlan
 
 /** The first thing the person must fix before the plan can be saved, in plain words. */
 export function planDraftProblem(draft: PlanDraft): string | null {
-  if (!draft.goal.trim()) return tr("zl14.planDraft.goalRequired", "Say what the project should achieve.");
+  if (!draft.goal.trim())
+    return tr("zl14.planDraft.goalRequired", "Say what the project should achieve.");
   if (draft.tasks.length === 0) return tr("zl14.planDraft.addTask", "Add at least one task.");
   for (const [index, task] of draft.tasks.entries()) {
     const name = task.title.trim()
@@ -129,15 +130,19 @@ export function planDraftProblem(draft: PlanDraft): string | null {
       : tr("zl14.planDraft.taskFallback", "Task {index}", { index: index + 1 });
     if (!task.title.trim())
       return tr("zl14.planDraft.nameTask", "Give task {index} a name.", { index: index + 1 });
-    if (!task.output.trim()) return tr("zl14.planDraft.sayOutput", "Say what {name} delivers.", { name });
-    if (!task.check.trim()) return tr("zl14.planDraft.sayCheck", "Say when {name} is done.", { name });
+    if (!task.output.trim())
+      return tr("zl14.planDraft.sayOutput", "Say what {name} delivers.", { name });
+    if (!task.check.trim())
+      return tr("zl14.planDraft.sayCheck", "Say when {name} is done.", { name });
     if (!task.instructions.trim())
       return tr("zl14.planDraft.addInstructions", "Add instructions for {name}.", { name });
   }
   try {
     normalizeProjectPlanTasks(draft.tasks);
   } catch (error) {
-    return error instanceof Error ? error.message : tr("zl14.planDraft.cannotSave", "This plan cannot be saved.");
+    return error instanceof Error
+      ? error.message
+      : tr("zl14.planDraft.cannotSave", "This plan cannot be saved.");
   }
   return null;
 }

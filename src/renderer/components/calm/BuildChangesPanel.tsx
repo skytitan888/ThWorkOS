@@ -72,7 +72,10 @@ export function BuildChangesPanel({
         </header>
 
         <div className="build-changes-body">
-          <nav className="build-changes-files" aria-label={t("zl7.buildchanges.filesAria", "Changed files")}>
+          <nav
+            className="build-changes-files"
+            aria-label={t("zl7.buildchanges.filesAria", "Changed files")}
+          >
             {changes.map((change) => (
               <button
                 key={change.path}
@@ -115,15 +118,24 @@ export function BuildChangesPanel({
                   <p className="build-changes-empty">
                     {selected.status === "deleted"
                       ? t("zl7.buildchanges.deletedNote", "This file was deleted.")
-                      : t("zl7.buildchanges.noLineChanges", "No line changes recorded for this file.")}
+                      : t(
+                          "zl7.buildchanges.noLineChanges",
+                          "No line changes recorded for this file.",
+                        )}
                   </p>
                 ) : (
                   selected.hunks.map((hunk, index) => (
                     <div className="build-changes-hunk" key={index}>
                       <div className="build-changes-hunk-label">
                         {hunk.kind === "write"
-                          ? t("zl7.buildchanges.hunkWrite", "write {index} of {count}", { index: index + 1, count: selected.hunks.length })
-                          : t("zl7.buildchanges.hunkEdit", "edit {index} of {count}", { index: index + 1, count: selected.hunks.length })}
+                          ? t("zl7.buildchanges.hunkWrite", "write {index} of {count}", {
+                              index: index + 1,
+                              count: selected.hunks.length,
+                            })
+                          : t("zl7.buildchanges.hunkEdit", "edit {index} of {count}", {
+                              index: index + 1,
+                              count: selected.hunks.length,
+                            })}
                         {hunk.truncated && t("zl7.buildchanges.shownPart", " \u00b7 shown in part")}
                       </div>
                       <pre className="build-changes-lines">
@@ -147,7 +159,9 @@ export function BuildChangesPanel({
                 )}
               </>
             ) : (
-              <p className="build-changes-empty">{t("zl7.buildchanges.noChangesYet", "This build has not changed any files yet.")}</p>
+              <p className="build-changes-empty">
+                {t("zl7.buildchanges.noChangesYet", "This build has not changed any files yet.")}
+              </p>
             )}
           </div>
         </div>

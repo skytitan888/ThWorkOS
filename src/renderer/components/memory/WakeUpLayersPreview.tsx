@@ -30,8 +30,7 @@ export function WakeUpLayersView({ preview }: { preview: MemoryLayerPreviewPaylo
           </div>
           <p className="settings-form-hint">{layer.description}</p>
           <div className="memory-hub-caption">
-            {layer.budget.usedTokens}{" "}
-            {t("mem.wakeup.tokensUsed", "tokens used")}
+            {layer.budget.usedTokens} {t("mem.wakeup.tokensUsed", "tokens used")}
             {layer.budget.excludedCount > 0
               ? ` • ${layer.budget.excludedCount} ${
                   layer.budget.excludedCount === 1
@@ -82,10 +81,7 @@ export function WakeUpLayersPreview({
       .catch((error: unknown) => {
         if (!cancelled)
           report.current(
-            errorText(
-              error,
-              t("mem.wakeup.loadError", "Failed to load memory layer preview."),
-            ),
+            errorText(error, t("mem.wakeup.loadError", "Failed to load memory layer preview.")),
           );
       });
     return () => {

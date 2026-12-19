@@ -111,7 +111,9 @@ export async function readFolderSelection(
       if (priorFile) {
         item.state = "duplicate";
         item.duplicateOfId = priorFile.id;
-        item.message = tr("zl14.folderImport.sameSourceAs", "Same source as {name}", { name: priorFile.name });
+        item.message = tr("zl14.folderImport.sameSourceAs", "Same source as {name}", {
+          name: priorFile.name,
+        });
       } else {
         seen.set(normalized, file);
         const existing = await api.findImportedSource({
@@ -230,7 +232,10 @@ export async function saveFolderCandidate(
   collectionId?: string,
 ): Promise<PersonalAppRow> {
   signal.throwIfAborted();
-  if (!canEdit(item)) throw new Error(tr("zl14.folderImport.chooseReadyRecord", "Choose a record that is ready to review."));
+  if (!canEdit(item))
+    throw new Error(
+      tr("zl14.folderImport.chooseReadyRecord", "Choose a record that is ready to review."),
+    );
   return api.saveRow({
     workspaceId: app.workspaceId,
     appId: app.id,

@@ -81,15 +81,15 @@ export function getBotConversationHistoryStatusLabel(
   if (task.status === "completed") return tr("bots.history.completed", "Completed");
   if (task.status === "cancelled" && task.resultSummary?.trim())
     return tr("bots.history.completed", "Completed");
-   if (task.status === "failed" || task.status === "cancelled") {
-     return tr("bots.history.unavailable", "Unavailable — reopen to retry");
-   }
-   if (task.status === "pending" || task.status === "queued") {
-     return tr("bots.history.ready", "Ready for another message");
-   }
-   if (task.status === "planning" || task.status === "executing") {
-     return tr("bots.history.working", "Working on latest message");
-   }
+  if (task.status === "failed" || task.status === "cancelled") {
+    return tr("bots.history.unavailable", "Unavailable — reopen to retry");
+  }
+  if (task.status === "pending" || task.status === "queued") {
+    return tr("bots.history.ready", "Ready for another message");
+  }
+  if (task.status === "planning" || task.status === "executing") {
+    return tr("bots.history.working", "Working on latest message");
+  }
   if (
     (task.status === "blocked" || task.status === "paused" || task.status === "interrupted") &&
     /^waiting for .+? to reply(?: before finishing this conversation)?\.?$/i.test(
@@ -151,7 +151,10 @@ export function BotConversationHistory({
     );
 
   return (
-    <section className="bot-conversation-history" aria-label={t("bots.history.aria", "{name} conversation history", { name: botName })}>
+    <section
+      className="bot-conversation-history"
+      aria-label={t("bots.history.aria", "{name} conversation history", { name: botName })}
+    >
       <div className="bot-conversation-history-heading">
         <h2 className="bot-conversation-history-title">
           {t("bots.history.title", "Conversation history")}
@@ -178,7 +181,12 @@ export function BotConversationHistory({
           <span className="bot-conversation-history-empty-icon" aria-hidden="true">
             <BotGlyph size={20} />
           </span>
-          <span>{t("bots.history.empty", "No conversations yet. Start one to keep this bot’s work together.")}</span>
+          <span>
+            {t(
+              "bots.history.empty",
+              "No conversations yet. Start one to keep this bot’s work together.",
+            )}
+          </span>
         </div>
       ) : (
         <ul className="bot-conversation-history-list">

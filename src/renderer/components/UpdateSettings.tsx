@@ -32,7 +32,11 @@ function describeUpdateCheck(info: UpdateInfo): string {
   const checked = new Date(info.provenance.checkedAt).toLocaleString();
   if (info.provenance.source === "unavailable") {
     const reason = info.provenance.networkError ? ` (${info.provenance.networkError})` : "";
-    return tr("zl9.update.couldntVerify", "Couldn't verify origin/main at {checked}{reason}. Check your Git connection and try again.", { checked, reason });
+    return tr(
+      "zl9.update.couldntVerify",
+      "Couldn't verify origin/main at {checked}{reason}. Check your Git connection and try again.",
+      { checked, reason },
+    );
   }
   if (info.sourceUpdateStatus === "current" || info.sourceUpdateStatus === "new_target") {
     return tr("zl9.update.checkedAgainst", "Checked {checked} against origin/main.", { checked });
@@ -162,7 +166,11 @@ export function UpdateSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.update.loading", "Loading version info...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.update.loading", "Loading version info...")}
+      </div>
+    );
   }
 
   return (
@@ -170,10 +178,16 @@ export function UpdateSettings() {
       <div className="settings-section">
         <h3>{t("settingsx.update.about", "About ThWork OS")}</h3>
         <p className="settings-description">
-          {t("settingsx.update.aboutDesc", "ThWork OS is the free, open-source AI super app for real work. Its multi-provider agent harness keeps tools, skills, memory, agents, approvals, artifacts, and workflows in one workspace while you use supported accounts, APIs, gateways, cloud credentials, or local models.")}
+          {t(
+            "settingsx.update.aboutDesc",
+            "ThWork OS is the free, open-source AI super app for real work. Its multi-provider agent harness keeps tools, skills, memory, agents, approvals, artifacts, and workflows in one workspace while you use supported accounts, APIs, gateways, cloud credentials, or local models.",
+          )}
         </p>
         <p className="settings-description">
-          {t("settingsx.update.license", "ThWork OS is MIT-licensed and does not require a subscription. Model eligibility, limits, and usage charges remain with each provider.")}
+          {t(
+            "settingsx.update.license",
+            "ThWork OS is MIT-licensed and does not require a subscription. Model eligibility, limits, and usage charges remain with each provider.",
+          )}
         </p>
         <div className="update-actions">
           <a
@@ -206,9 +220,17 @@ export function UpdateSettings() {
       <div className="settings-section">
         <h3>{t("settingsx.update.currentVersion", "Current Version")}</h3>
         <div className="version-info">
-          <div className="version-number">v{versionInfo?.version || t("zl9.update.unknown", "Unknown")}</div>
-          {versionInfo?.isDev && <span className="version-badge dev">{t("zl9.update.devMode", "Development Mode")}</span>}
-          {versionInfo?.isNpmGlobal && <span className="version-badge npm">{t("zl9.update.npmInstalled", "Installed via npm")}</span>}
+          <div className="version-number">
+            v{versionInfo?.version || t("zl9.update.unknown", "Unknown")}
+          </div>
+          {versionInfo?.isDev && (
+            <span className="version-badge dev">{t("zl9.update.devMode", "Development Mode")}</span>
+          )}
+          {versionInfo?.isNpmGlobal && (
+            <span className="version-badge npm">
+              {t("zl9.update.npmInstalled", "Installed via npm")}
+            </span>
+          )}
           {versionInfo?.isGitRepo && (
             <div className="git-info">
               <span className="git-branch">{versionInfo.gitBranch}</span>
@@ -226,8 +248,14 @@ export function UpdateSettings() {
           {versionInfo?.isNpmGlobal
             ? t("settingsx.update.npmNote", "Updates will be installed via npm.")
             : versionInfo?.isGitRepo
-              ? t("settingsx.update.gitNote", "Updates will be pulled from GitHub and rebuilt automatically.")
-              : t("settingsx.update.autoNote", "Updates will be downloaded and installed automatically.")}
+              ? t(
+                  "settingsx.update.gitNote",
+                  "Updates will be pulled from GitHub and rebuilt automatically.",
+                )
+              : t(
+                  "settingsx.update.autoNote",
+                  "Updates will be downloaded and installed automatically.",
+                )}
         </p>
 
         <div className="update-actions">
@@ -236,7 +264,9 @@ export function UpdateSettings() {
             onClick={handleCheckForUpdates}
             disabled={checking || updating}
           >
-            {checking ? t("settingsx.update.checking", "Checking...") : t("settingsx.update.checkBtn", "Check for Updates")}
+            {checking
+              ? t("settingsx.update.checking", "Checking...")
+              : t("settingsx.update.checkBtn", "Check for Updates")}
           </button>
         </div>
 
@@ -249,16 +279,28 @@ export function UpdateSettings() {
                   <span>{t("zl9.update.availableTitle", "Update Available!")}</span>
                 </div>
                 <div className="update-versions">
-                  <span className="current">{t("zl9.update.current", "Current: {version}", { version: updateInfo.currentVersion })}</span>
+                  <span className="current">
+                    {t("zl9.update.current", "Current: {version}", {
+                      version: updateInfo.currentVersion,
+                    })}
+                  </span>
                   <span className="arrow">→</span>
-                  <span className="latest">{t("zl9.update.latest", "Latest: {version}", { version: updateInfo.latestVersion })}</span>
+                  <span className="latest">
+                    {t("zl9.update.latest", "Latest: {version}", {
+                      version: updateInfo.latestVersion,
+                    })}
+                  </span>
                 </div>
                 {updateInfo.supported === false && (
                   <div className="update-error" role="alert">
                     <XCircle size={16} strokeWidth={2} />
                     <div>
                       <strong>
-                        {t("zl9.update.requiresSystem", "This update requires {label}.", { label: updateInfo.minimumSystemLabel || t("zl9.update.newerMacOS", "a newer macOS") })}
+                        {t("zl9.update.requiresSystem", "This update requires {label}.", {
+                          label:
+                            updateInfo.minimumSystemLabel ||
+                            t("zl9.update.newerMacOS", "a newer macOS"),
+                        })}
                       </strong>
                       <div>{updateInfo.unsupportedReason}</div>
                       {updateInfo.recoveryCommand && (
@@ -271,7 +313,9 @@ export function UpdateSettings() {
                 )}
                 {updateInfo.publishedAt && (
                   <div className="update-date">
-                    {t("zl9.update.released", "Released: {date}", { date: new Date(updateInfo.publishedAt).toLocaleDateString() })}
+                    {t("zl9.update.released", "Released: {date}", {
+                      date: new Date(updateInfo.publishedAt).toLocaleDateString(),
+                    })}
                   </div>
                 )}
                 {updateInfo.releaseNotes && (
@@ -389,13 +433,20 @@ export function UpdateSettings() {
               </label>
             </div>
             <p className="settings-hint">
-              {t("zl9.update.autoDownloadHint", "New versions download and are verified in the background. You choose when to relaunch.")}
+              {t(
+                "zl9.update.autoDownloadHint",
+                "New versions download and are verified in the background. You choose when to relaunch.",
+              )}
             </p>
           </div>
           {preferences.skippedVersion && (
             <div className="settings-field">
               <div className="settings-checkbox-label">
-                <span>{t("zl9.update.skippingVersion", "Skipping version {version}", { version: preferences.skippedVersion })}</span>
+                <span>
+                  {t("zl9.update.skippingVersion", "Skipping version {version}", {
+                    version: preferences.skippedVersion,
+                  })}
+                </span>
                 <button
                   className="button-secondary"
                   onClick={() => void savePreferences({ skippedVersion: null })}
@@ -412,7 +463,10 @@ export function UpdateSettings() {
         <h3>{t("settingsx.update.manual", "Manual Update")}</h3>
         <p className="settings-description">
           {t("zl9.update.manualA", "You can also manually update by running")}{" "}
-          {versionInfo?.isNpmGlobal ? t("zl9.update.thisCommand", "this command") : t("zl9.update.theseCommands", "these commands")} {t("zl9.update.inTerminal", "in the terminal:")}
+          {versionInfo?.isNpmGlobal
+            ? t("zl9.update.thisCommand", "this command")
+            : t("zl9.update.theseCommands", "these commands")}{" "}
+          {t("zl9.update.inTerminal", "in the terminal:")}
         </p>
         <div className="manual-update-commands">
           {versionInfo?.isNpmGlobal ? (
@@ -426,7 +480,9 @@ export function UpdateSettings() {
             </code>
           )}
         </div>
-        <p className="settings-hint">{t("zl9.update.restartHint", "After updating, restart the application to apply changes.")}</p>
+        <p className="settings-hint">
+          {t("zl9.update.restartHint", "After updating, restart the application to apply changes.")}
+        </p>
       </div>
     </div>
   );

@@ -126,7 +126,9 @@ export function InboxFilterMenu({
             </div>
           </div>
           <div className="ibx-pop-section">
-            <div className="ibx-pop-title">{t("zl6.inboxFilterMenu.sortAndLayout", "Sort and layout")}</div>
+            <div className="ibx-pop-title">
+              {t("zl6.inboxFilterMenu.sortAndLayout", "Sort and layout")}
+            </div>
             <div className="ibx-pop-body ibx-pop-stack">
               <div className="ibx-segmented ibx-segmented--block" role="group" aria-label="Sort">
                 {(
@@ -175,7 +177,10 @@ export function InboxFilterMenu({
               icon={<Sparkles size={14} />}
               onSelect={onReclassifyBacklog}
               disabled={reclassifyDisabled}
-              title={t("zl6.inboxFilterMenu.reclassifyTitle", "Re-run AI triage on threads already in the mailbox")}
+              title={t(
+                "zl6.inboxFilterMenu.reclassifyTitle",
+                "Re-run AI triage on threads already in the mailbox",
+              )}
             />
           </div>
         </>

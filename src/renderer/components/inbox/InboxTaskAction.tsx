@@ -49,9 +49,13 @@ export function InboxTaskAction({
           type="button"
           className="ibx-btn ibx-btn--ghost ibx-toolbar-task"
           onClick={() => onOpen(link.taskId)}
-          title={t("zl8.inboxtaskaction.openTaskTitle", "Open the task for this email: {taskTitle}", {
-            taskTitle: link.taskTitle,
-          })}
+          title={t(
+            "zl8.inboxtaskaction.openTaskTitle",
+            "Open the task for this email: {taskTitle}",
+            {
+              taskTitle: link.taskTitle,
+            },
+          )}
           data-task-id={link.taskId}
         >
           <ArrowUpRight size={13} />

@@ -21,8 +21,14 @@ export function PersonalityMemoryTab({ onOpenMemoryHub }: PersonalityMemoryTabPr
           "personality.memory.desc",
           "What ThWork remembers about you (your name, preferences, rules and commitments) now lives in ",
         )}
-        <strong>{t("personality.memory.settingsPath", "Settings > Memory > What ThWork knows")}</strong>
-        . {t("personality.memory.desc2", "Each fact shows where it came from, and you can edit, pin or forget it there.")}
+        <strong>
+          {t("personality.memory.settingsPath", "Settings > Memory > What ThWork knows")}
+        </strong>
+        .{" "}
+        {t(
+          "personality.memory.desc2",
+          "Each fact shows where it came from, and you can edit, pin or forget it there.",
+        )}
       </p>
       {onOpenMemoryHub ? (
         <button type="button" className="button-primary" onClick={onOpenMemoryHub}>

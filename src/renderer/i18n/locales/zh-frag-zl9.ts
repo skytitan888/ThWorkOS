@@ -24,7 +24,7 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.teams.stepConfA": "在 Bot 资源中，前往",
   "zl9.teams.confBold": "配置",
   "zl9.teams.stepConfB": "查找 Microsoft App ID",
-  "zl9.teams.stepPwd": "点击\"管理密码\"进入应用注册，然后创建新的客户端密钥",
+  "zl9.teams.stepPwd": '点击"管理密码"进入应用注册，然后创建新的客户端密钥',
   "zl9.teams.stepChA": "在",
   "zl9.teams.channelsBold": "通道",
   "zl9.teams.stepChB": "中，添加 Microsoft Teams 作为通道",
@@ -111,7 +111,7 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.canvas.statusPaused": "已暂停",
   "zl9.canvas.liveCanvas": "实时画布",
   "zl9.canvas.backToLive": "返回实时",
-  "zl9.canvas.interactiveUnavailable": "浏览器页面无法使用可交互预览。请使用\"在窗口中打开\"。",
+  "zl9.canvas.interactiveUnavailable": '浏览器页面无法使用可交互预览。请使用"在窗口中打开"。',
   "zl9.canvas.snapshotLocked": "之前的画布锁定为快照",
   "zl9.canvas.switchToSnapshot": "切换到快照视图 (I)",
   "zl9.canvas.interactPage": "与页面交互 (I)",
@@ -142,17 +142,18 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.worktree.autoClean": "合并后自动清理",
   "zl9.worktree.autoCleanDesc": "成功合并后删除 worktree 目录和分支。",
   "zl9.worktree.branchPrefix": "分支前缀",
-  "zl9.worktree.branchPrefixDesc": "自动生成分支名的前缀（例如 \"cowork/\" 会创建形如 \"cowork/fix-login-abc123\" 的分支）。",
+  "zl9.worktree.branchPrefixDesc":
+    '自动生成分支名的前缀（例如 "cowork/" 会创建形如 "cowork/fix-login-abc123" 的分支）。',
   "zl9.worktree.commitPrefix": "提交消息前缀",
   "zl9.worktree.commitPrefixDesc": "自动生成提交消息的前缀。",
   "zl9.worktree.saved": "设置已保存",
 
   // ── ExtensionsSettings ──
-  "zl9.extensions.enabled": "扩展\"{name}\"已启用",
+  "zl9.extensions.enabled": '扩展"{name}"已启用',
   "zl9.extensions.enableFailed": "启用扩展失败",
-  "zl9.extensions.disabled": "扩展\"{name}\"已禁用",
+  "zl9.extensions.disabled": '扩展"{name}"已禁用',
   "zl9.extensions.disableFailed": "禁用扩展失败",
-  "zl9.extensions.reloaded": "扩展\"{name}\"已重新加载",
+  "zl9.extensions.reloaded": '扩展"{name}"已重新加载',
   "zl9.extensions.reloadFailed": "重新加载扩展失败",
   "zl9.extensions.discovered": "扩展已发现并加载",
   "zl9.extensions.tunnelStarted": "隧道已启动：{url}",
@@ -213,9 +214,10 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.bb.phChannelName": "通过 BlueBubbles 的 iMessage",
   "zl9.bb.phPassword": "你的 BlueBubbles 服务器密码",
   "zl9.bb.phWebhookSecret": "默认为服务器密码",
-  "zl9.bb.ambientHint": "启用后，消息会摄入本地日志，但只有命令（以 \"/\" 开头的消息）会被处理。",
-  "zl9.bb.captureSelfHint": "将你 iMessage 账号发出的消息摄入日志（作为 outgoing_user），以便更好地提取后续内容。",
-  "zl9.bb.silentHint": "不发送\"需要配对\"或\"未授权\"的回复（适用于环境摄入）。",
+  "zl9.bb.ambientHint": '启用后，消息会摄入本地日志，但只有命令（以 "/" 开头的消息）会被处理。',
+  "zl9.bb.captureSelfHint":
+    "将你 iMessage 账号发出的消息摄入日志（作为 outgoing_user），以便更好地提取后续内容。",
+  "zl9.bb.silentHint": '不发送"需要配对"或"未授权"的回复（适用于环境摄入）。',
   "zl9.bb.hintPairing": "用户必须输入在此应用中生成的代码才能使用机器人",
   "zl9.bb.hintAllowlist": "仅预先批准的联系人可以使用该机器人",
   "zl9.bb.hintOpen": "任何向机器人发送消息的人都可以使用（不推荐）",
@@ -239,7 +241,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.bb.stPending": "○●待处理",
 
   // ── UpdateSettings ──
-  "zl9.update.couldntVerify": "无法在 {checked}{reason} 验证 origin/main。请检查你的 Git 连接并重试。",
+  "zl9.update.couldntVerify":
+    "无法在 {checked}{reason} 验证 origin/main。请检查你的 Git 连接并重试。",
   "zl9.update.checkedAgainst": "已将 {checked} 与 origin/main 对照检查。",
   "zl9.update.checkedAt": "已检查 {checked}。",
   "zl9.update.viewSource": "查看源码",
@@ -274,7 +277,8 @@ export const zhFragZl9: Record<string, string> = {
 
   // ── GoogleWorkspaceSettings ──
   "zl9.gws.testFailed": "连接测试失败",
-  "zl9.gws.needsOauthClient": "{action} 需要官方 ThWork Google OAuth 客户端或高级设置中的自定义 Google OAuth 客户端 ID。",
+  "zl9.gws.needsOauthClient":
+    "{action} 需要官方 ThWork Google OAuth 客户端或高级设置中的自定义 Google OAuth 客户端 ID。",
   "zl9.gws.oauthFailed": "{mode} OAuth 失败",
   "zl9.gws.oauthLinkFailed": "生成 OAuth 链接失败",
   "zl9.gws.connectedAs": "已连接为 {name}",
@@ -282,7 +286,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.gws.notConnectedTitle": "Gmail 未连接",
   "zl9.gws.credentialsSaved": "OAuth 凭据已保存但未连接",
   "zl9.gws.checkingBadge": "检查中...",
-  "zl9.gws.aboutDesc": "从仅限 Gmail 的访问权限开始，支持收件箱搜索、线程阅读、草稿、发送、标签和收件箱代理工作流。同一连接可升级为完整的 Google Workspace 访问权限，包括 Drive、日历、Docs、Sheets、Slides、任务和 Chat。",
+  "zl9.gws.aboutDesc":
+    "从仅限 Gmail 的访问权限开始，支持收件箱搜索、线程阅读、草稿、发送、标签和收件箱代理工作流。同一连接可升级为完整的 Google Workspace 访问权限，包括 Drive、日历、Docs、Sheets、Slides、任务和 Chat。",
   "zl9.gws.activeAccount": "活动账号",
   "zl9.gws.connectedAccount": "已连接账号",
   "zl9.gws.use": "使用",
@@ -290,8 +295,10 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.gws.gmailOnlyNeedsOauth": "仅限 Gmail 需要 OAuth 客户端",
   "zl9.gws.gmailOnly": "仅限 Gmail",
   "zl9.gws.fullWorkspace": "完整 Workspace",
-  "zl9.gws.gmailOnlyUnavailable": "在 OAuth 验证期间，\"仅限 Gmail\"暂时不可用。请使用完整 Workspace 和自定义 OAuth 客户端，或在下方设置你自己的客户端 ID。",
-  "zl9.gws.scopeNotes": "仅限 Gmail 请求 Gmail 作用域。完整 Workspace 还请求 Drive、日历、Docs、Sheets、Slides、任务和 Chat 作用域。",
+  "zl9.gws.gmailOnlyUnavailable":
+    '在 OAuth 验证期间，"仅限 Gmail"暂时不可用。请使用完整 Workspace 和自定义 OAuth 客户端，或在下方设置你自己的客户端 ID。',
+  "zl9.gws.scopeNotes":
+    "仅限 Gmail 请求 Gmail 作用域。完整 Workspace 还请求 Drive、日历、Docs、Sheets、Slides、任务和 Chat 作用域。",
   "zl9.gws.statusCheck": "状态检查：{detail}",
   "zl9.gws.missingScopesLabel": "缺少的作用域：",
   "zl9.gws.oauthErrorLabel": "OAuth 错误：",
@@ -303,12 +310,15 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.gws.connecting": "连接中...",
   "zl9.gws.addAccount": "添加 {mode} 账号",
   "zl9.gws.connectMode": "连接 {mode}",
-  "zl9.gws.officialClientNote": "此版本自动使用 ThWork 的官方 Google OAuth 客户端。仅自托管版本或自定义 Google Cloud 项目使用此部分。",
-  "zl9.gws.noOfficialClientNote": "此版本不包含 ThWork 的官方 Google OAuth 客户端。请添加自定义 Google OAuth 客户端 ID 用于开发或自托管使用。",
+  "zl9.gws.officialClientNote":
+    "此版本自动使用 ThWork 的官方 Google OAuth 客户端。仅自托管版本或自定义 Google Cloud 项目使用此部分。",
+  "zl9.gws.noOfficialClientNote":
+    "此版本不包含 ThWork 的官方 Google OAuth 客户端。请添加自定义 Google OAuth 客户端 ID 用于开发或自托管使用。",
   "zl9.gws.openCloudConsole": "打开 Google Cloud 控制台",
   "zl9.gws.step2a": "启用 API：",
   "zl9.gws.gmailApi": "Gmail API",
-  "zl9.gws.step2b": "用于仅限 Gmail。对于完整 Workspace，还需启用 Drive、日历、Docs、Sheets、Slides、任务和 Chat API。",
+  "zl9.gws.step2b":
+    "用于仅限 Gmail。对于完整 Workspace，还需启用 Drive、日历、Docs、Sheets、Slides、任务和 Chat API。",
   "zl9.gws.step4a": "创建 OAuth 客户端 ID。桌面版本请使用",
   "zl9.gws.desktopApp": "桌面应用",
   "zl9.gws.step4b": "如果你在本地开发中使用 Web 客户端，请添加此重定向 URI：",
@@ -345,7 +355,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.chronicle.never": "从未",
   "zl9.chronicle.scopeAll": "所有显示器",
   "zl9.chronicle.scopeFrontmost": "最前显示器",
-  "zl9.chronicle.desktopCardDesc": "Chronicle 捕获正在运行 ThWork 的桌面上的近期屏幕上下文。请在桌面应用中配置。",
+  "zl9.chronicle.desktopCardDesc":
+    "Chronicle 捕获正在运行 ThWork 的桌面上的近期屏幕上下文。请在桌面应用中配置。",
   "zl9.chronicle.loadFailed": "加载 Chronicle 设置失败",
   "zl9.chronicle.saveFailed": "保存 Chronicle 设置失败",
   "zl9.chronicle.previewStatus": "预览状态",
@@ -377,7 +388,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.chronicle.bgMemories": "在后台生成基于 Chronicle 的记忆",
   "zl9.chronicle.workspacePrivacy": "遵守工作区记忆隐私和自动捕获设置",
   "zl9.chronicle.consentTitle": "开启 Chronicle？",
-  "zl9.chronicle.consentMsg": "Chronicle 会捕获此桌面上的近期屏幕上下文。在你不想作为上下文使用的敏感内容打开前，请保持关闭。屏幕衍生的文本不可信，可能包含提示注入尝试。",
+  "zl9.chronicle.consentMsg":
+    "Chronicle 会捕获此桌面上的近期屏幕上下文。在你不想作为上下文使用的敏感内容打开前，请保持关闭。屏幕衍生的文本不可信，可能包含提示注入尝试。",
   "zl9.chronicle.consentConfirm": "开启 Chronicle",
 
   // ── CustomizePanel ──
@@ -389,8 +401,10 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.customize.securityWarning": "安全警告",
   "zl9.customize.browseStore": "浏览插件商店",
   "zl9.customize.sidebarNote": "启用内置工作流，如法务、SMB、财务和其他领域包。",
-  "zl9.customize.browserHostFull": "此浏览器宿主可以显示已安装包的详细信息，并切换包和技能的状态。安装、导入和创建包需要桌面应用。",
-  "zl9.customize.browserHostView": "此浏览器宿主可以显示已安装包的详细信息。更改包和技能状态、安装、导入和创建包需要桌面应用。",
+  "zl9.customize.browserHostFull":
+    "此浏览器宿主可以显示已安装包的详细信息，并切换包和技能的状态。安装、导入和创建包需要桌面应用。",
+  "zl9.customize.browserHostView":
+    "此浏览器宿主可以显示已安装包的详细信息。更改包和技能状态、安装、导入和创建包需要桌面应用。",
   "zl9.customize.searchPh": "搜索包和技能...",
   "zl9.customize.connectorDesktopOnly": "连接器设置仅在桌面应用中可用。",
   "zl9.customize.connectors": "连接器",
@@ -416,7 +430,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.customize.setUp": "设置 {name}",
   "zl9.customize.commands": "命令",
   "zl9.customize.agents": "代理",
-  "zl9.customize.commandsHint": "使用这些快捷方式按名称触发工作流。随时在聊天窗口输入 / 搜索你的命令列表。",
+  "zl9.customize.commandsHint":
+    "使用这些快捷方式按名称触发工作流。随时在聊天窗口输入 / 搜索你的命令列表。",
   "zl9.customize.noCommands": "此包中没有命令",
   "zl9.customize.skillQuarantined": "已隔离包中的技能无法启用",
   "zl9.customize.skillStateDesktop": "在桌面应用中更改包技能状态",
@@ -468,13 +483,15 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.skillhub.a11yRegistry": "搜索 ThWork 注册表",
   "zl9.skillhub.searching": "搜索中...",
   "zl9.skillhub.search": "搜索",
-  "zl9.skillhub.noResultsRegistry": "未返回结果。注册表可能没有匹配项或搜索不可用；请尝试其他术语或刷新。",
+  "zl9.skillhub.noResultsRegistry":
+    "未返回结果。注册表可能没有匹配项或搜索不可用；请尝试其他术语或刷新。",
   "zl9.skillhub.searchingRegistry": "正在搜索注册表...",
   "zl9.skillhub.registryEmpty": "搜索 ThWork 注册表，发现并安装精选技能。",
   "zl9.skillhub.phClawHub": "搜索 ClawHub 技能...",
   "zl9.skillhub.a11yClawHub": "搜索 ClawHub 技能",
   "zl9.skillhub.topDownloads": "下载排行",
-  "zl9.skillhub.noResultsClawHub": "未返回结果。ClawHub 可能没有匹配项或搜索不可用；请尝试确切的 slug 或在上方粘贴 ClawHub 页面 URL。",
+  "zl9.skillhub.noResultsClawHub":
+    "未返回结果。ClawHub 可能没有匹配项或搜索不可用；请尝试确切的 slug 或在上方粘贴 ClawHub 页面 URL。",
   "zl9.skillhub.searchingClawHub": "正在搜索 ClawHub...",
   "zl9.skillhub.loadingPopular": "加载热门 ClawHub 技能...",
   "zl9.skillhub.clawHubEmpty": "按名称或 slug 搜索 ClawHub，或在上方粘贴 ClawHub 页面 URL。",
@@ -492,7 +509,7 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.skillhub.removeDesktopOnlySkills": "在桌面应用中移除技能",
   "zl9.skillhub.uninstalling": "卸载中...",
   "zl9.skillhub.uninstall": "卸载",
-  "zl9.skillhub.uninstallConfirm": "确定要卸载\"{id}\"吗？",
+  "zl9.skillhub.uninstallConfirm": '确定要卸载"{id}"吗？',
   "zl9.skillhub.missingBins": "缺少的二进制：{items}",
   "zl9.skillhub.missingEnv": "缺少的环境变量：{items}",
   "zl9.skillhub.noManaged": "尚未安装受管理的技能。",
@@ -539,7 +556,7 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.pa.unpinName": "取消固定 {name}",
   "zl9.pa.pinName": "固定 {name}",
   "zl9.pa.restoreApp": "恢复应用",
-  "zl9.pa.appUnavailableRetry": "此应用不可用。请从\"我的应用\"重新打开再试。",
+  "zl9.pa.appUnavailableRetry": '此应用不可用。请从"我的应用"重新打开再试。',
   "zl9.pa.loadingApp": "加载应用中…",
   "zl9.pa.appUnavailable": "应用在此工作区不可用",
   "zl9.pa.viewMyApps": "查看我的应用",
@@ -567,8 +584,10 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.pa.desktopOnly": "请打开桌面应用以使用个人应用。",
 
   // ── BotFormDialog ──
-  "zl9.botform.cuaNoNetwork": "Cua 无法强制执行\"无网络\"。请选择 Docker / Podman 计算机进行离线工作。",
-  "zl9.botform.hostNeeded": "运行位置需要一个来自你的 SSH 配置的 SSH 主机，例如 my-server 或 me@example.com。",
+  "zl9.botform.cuaNoNetwork":
+    'Cua 无法强制执行"无网络"。请选择 Docker / Podman 计算机进行离线工作。',
+  "zl9.botform.hostNeeded":
+    "运行位置需要一个来自你的 SSH 配置的 SSH 主机，例如 my-server 或 me@example.com。",
   "zl9.botform.groupName": "共享桌面的名称只能使用小写字母、数字和连字符，例如 research-team。",
   "zl9.botform.loadingBot": "加载机器人中…",
   "zl9.botform.character": "角色",
@@ -586,7 +605,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.botform.freshPerTask": "每个任务使用全新计算机",
   "zl9.botform.existingSpace": "现有 Space",
   "zl9.botform.phSpaceId": "Space ID；留空则创建一个",
-  "zl9.botform.spaceRequires": "需要 Cua Spaces 和装有 Python 与 Chromium 的 Linux Space。现有 Space 会被保留。",
+  "zl9.botform.spaceRequires":
+    "需要 Cua Spaces 和装有 Python 与 Chromium 的 Linux Space。现有 Space 会被保留。",
   "zl9.botform.inputFiles": "输入文件",
   "zl9.botform.inputFilesHint": "每行一个工作区路径",
   "zl9.botform.resultFiles": "结果文件",
@@ -596,7 +616,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.botform.phThisComputer": "这台计算机",
   "zl9.botform.sharedDesktop": "共享桌面",
   "zl9.botform.phOwnDesktop": "它自己的桌面",
-  "zl9.botform.sharedDesktopHint": "留空表示仅此机器人使用的桌面。此处同名机器人共享一个桌面：它们的文件、浏览器和登录状态，因此任何机器人都可以替其他机器人在那里操作。",
+  "zl9.botform.sharedDesktopHint":
+    "留空表示仅此机器人使用的桌面。此处同名机器人共享一个桌面：它们的文件、浏览器和登录状态，因此任何机器人都可以替其他机器人在那里操作。",
   "zl9.botform.network": "网络",
   "zl9.botform.networkNarrowest": "共享桌面采用其机器人中最严格的设置。",
   "zl9.botform.files": "文件",
@@ -613,7 +634,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.box.mcpConnectFailed": "Box 已连接，但 Box MCP 无法连接：{error}",
   "zl9.box.oauthFailed": "Box OAuth 失败",
   "zl9.box.checkingBadge": "检查中…",
-  "zl9.box.connectDesc": "通过 OAuth 或访问令牌将代理连接到 Box。原生 box_action 工具处理基本文件操作；托管 Box MCP 增加 Box AI、Hubs、引用和更广泛的 Box 工具集。",
+  "zl9.box.connectDesc":
+    "通过 OAuth 或访问令牌将代理连接到 Box。原生 box_action 工具处理基本文件操作；托管 Box MCP 增加 Box AI、Hubs、引用和更广泛的 Box 工具集。",
   "zl9.box.statusCheck": "状态检查：{detail}",
   "zl9.box.mcpErrorLabel": "Box MCP：{detail}",
   "zl9.box.mcpConnected": "Box MCP 已连接。",
@@ -632,13 +654,16 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.box.connectedAs": "已连接为 {name}",
   "zl9.box.connected": "已连接",
   "zl9.box.connFailed": "连接失败：{error}",
-  "zl9.box.brainDesc": "从一个 Box 文件夹保持有界的本地公司索引。变更文件增量同步，并用其 Box URL 引用。不会自动提升为精选记忆。",
+  "zl9.box.brainDesc":
+    "从一个 Box 文件夹保持有界的本地公司索引。变更文件增量同步，并用其 Box URL 引用。不会自动提升为精选记忆。",
   "zl9.box.enabled": "已启用",
   "zl9.box.off": "关闭",
-  "zl9.box.brainSyncHint": "这是可选功能。它通过托管 MCP 读取 Box，仅写入私有本地记忆；从不写回 Box。",
+  "zl9.box.brainSyncHint":
+    "这是可选功能。它通过托管 MCP 读取 Box，仅写入私有本地记忆；从不写回 Box。",
   "zl9.box.localIndexWorkspace": "本地索引工作区",
   "zl9.box.noWorkspace": "没有可用的非临时工作区",
-  "zl9.box.importedMemories": "已导入的 Box 记忆仍可通过全局导入召回供其他工作区使用，而此工作区拥有源和同步状态。",
+  "zl9.box.importedMemories":
+    "已导入的 Box 记忆仍可通过全局导入召回供其他工作区使用，而此工作区拥有源和同步状态。",
   "zl9.box.folderId": "Box 文件夹 ID",
   "zl9.box.phRoot": "0（Box 根目录）",
   "zl9.box.rootA": "使用",
@@ -647,12 +672,15 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.box.syncIntervalHint": "最少 5 分钟；首次运行在 ThWork 连接到 Box MCP 后开始。",
   "zl9.box.maxFiles": "每次运行最多文件数",
   "zl9.box.indexDocText": "索引文档文本",
-  "zl9.box.indexOffHint": "关闭时，索引仅保留元数据和源链接。大文件有界，绝不会作为任意二进制下载。",
+  "zl9.box.indexOffHint":
+    "关闭时，索引仅保留元数据和源链接。大文件有界，绝不会作为任意二进制下载。",
   "zl9.box.useAiSummaries": "使用 Box AI 摘要",
-  "zl9.box.aiSummariesHint": "在可用时使用 Box AI，然后回退到 Box 文件内容。AI 调用按运行限速并设上限。",
+  "zl9.box.aiSummariesHint":
+    "在可用时使用 Box AI，然后回退到 Box 文件内容。AI 调用按运行限速并设上限。",
   "zl9.box.maxTextPerFile": "每文件最大文本量",
   "zl9.box.dreamingReview": "运行 Dreaming 审查通道",
-  "zl9.box.dreamingHint": "同步后，新增或变更文件可触发 Dreaming 运行，记录候选笔记（冲突、过期策略、工作流、未闭环）。这些候选项尚无审查界面，也绝不会自动提升为记忆。",
+  "zl9.box.dreamingHint":
+    "同步后，新增或变更文件可触发 Dreaming 运行，记录候选笔记（冲突、过期策略、工作流、未闭环）。这些候选项尚无审查界面，也绝不会自动提升为记忆。",
   "zl9.box.syncing": "同步 Box Brain 中...",
   "zl9.box.syncNow": "立即同步 Box Brain",
   "zl9.box.refreshBrain": "刷新 Brain 状态",
@@ -679,10 +707,10 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.gc.chatApiConfig": "Chat API 配置",
   "zl9.gc.set": "设置",
   "zl9.gc.appStatus": "应用状态",
-  "zl9.gc.toLive": "为 \"Live\"",
+  "zl9.gc.toLive": '为 "Live"',
   "zl9.gc.under": "在",
   "zl9.gc.connectionSettings": "连接设置",
-  "zl9.gc.selectHttpEndpoint": "选择 \"HTTP 端点 URL\"",
+  "zl9.gc.selectHttpEndpoint": '选择 "HTTP 端点 URL"',
   "zl9.gc.enterWebhookUrl": "输入你的公共 webhook URL（测试时用 ngrok）",
   "zl9.gc.setNgrok": "设置 ngrok 或隧道以暴露本地 webhook：",
   "zl9.gc.useHttpsUrl": "使用 HTTPS URL 作为 webhook 端点",
@@ -715,12 +743,15 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.pw.bwUnlocked": "Bitwarden 已为密钥解锁，直到你锁定它或空闲 30 分钟。",
   "zl9.pw.bwLocked": "Bitwarden 已锁定。存储为 bw:// 引用的密钥在你解锁前将不可用。",
   "zl9.pw.testFailed": "测试失败。",
-  "zl9.pw.intro": "将提供商密钥和连接器密钥保存在你的密码管理器中。在任何 API 密钥字段，或 MCP 服务器的环境变量和请求头中，粘贴引用而不是密钥：",
+  "zl9.pw.intro":
+    "将提供商密钥和连接器密钥保存在你的密码管理器中。在任何 API 密钥字段，或 MCP 服务器的环境变量和请求头中，粘贴引用而不是密钥：",
   "zl9.pw.forOp": "用于 1Password，",
   "zl9.pw.forBws": "用于 Bitwarden Secrets Manager，或",
-  "zl9.pw.forBw": "用于 Bitwarden 条目。ThWork 在需要时读取值，并最多在内存中保留 10 分钟；绝不会被保存。",
+  "zl9.pw.forBw":
+    "用于 Bitwarden 条目。ThWork 在需要时读取值，并最多在内存中保留 10 分钟；绝不会被保存。",
   "zl9.pw.opCli": "1Password 命令行（op）",
-  "zl9.pw.opHint": "开启 1Password 应用的 CLI 集成后，ThWork 会向应用请求每个密钥，你在那里批准。对于无人值守的运行，如",
+  "zl9.pw.opHint":
+    "开启 1Password 应用的 CLI 集成后，ThWork 会向应用请求每个密钥，你在那里批准。对于无人值守的运行，如",
   "zl9.pw.orScheduled": "或计划任务，请添加服务账号令牌。",
   "zl9.pw.svcAccountToken": "服务账号令牌（可选）",
   "zl9.pw.savedNewToken": "已保存 — 输入新令牌以替换",
@@ -735,7 +766,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.pw.bwsTokenRemoved": "访问令牌已移除。",
   "zl9.pw.bwCli": "Bitwarden 命令行（bw）",
   "zl9.pw.bwSignIn": "登录一次，使用",
-  "zl9.pw.bwSessionInfo": "在终端中，然后在此处解锁。会话保留在内存中，当你锁定、退出 ThWork 或空闲 30 分钟后结束。对于",
+  "zl9.pw.bwSessionInfo":
+    "在终端中，然后在此处解锁。会话保留在内存中，当你锁定、退出 ThWork 或空闲 30 分钟后结束。对于",
   "zl9.pw.bwSet": "设置",
   "zl9.pw.bwFrom": "来自",
   "zl9.pw.bwUnlockedState": "已为密钥解锁。",
@@ -929,11 +961,13 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.skills.uncategorized": "未分类",
   "zl9.skills.extDirs": "外部技能目录",
   "zl9.skills.addDirectory": "添加目录",
-  "zl9.skills.extDirsHint": "外部目录以只读方式加载。托管安装仍会进入主 ThWork 技能文件夹，并优先于这些共享路径。",
+  "zl9.skills.extDirsHint":
+    "外部目录以只读方式加载。托管安装仍会进入主 ThWork 技能文件夹，并优先于这些共享路径。",
   "zl9.skills.open": "打开",
   "zl9.skills.remove": "移除",
   "zl9.skills.none": "未找到自定义技能。",
-  "zl9.skills.noneHint": "点击\"新建技能\"创建你的第一个技能，或点击\"打开文件夹\"手动添加技能 JSON 文件。",
+  "zl9.skills.noneHint":
+    '点击"新建技能"创建你的第一个技能，或点击"打开文件夹"手动添加技能 JSON 文件。',
   "zl9.skills.behavior": "行为",
   "zl9.skills.use": "使用",
   "zl9.skills.edit": "编辑",
@@ -1036,11 +1070,14 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.routine.managedEnvLabel": "托管环境 ID",
   "zl9.routine.approvalPolicy": "审批策略",
   "zl9.routine.connectorPolicy": "连接器策略",
-  "zl9.routine.webhookUnavailable": "Webhook 响应在此浏览器主机上不可用。请在桌面应用中配置 API 钩子。",
-  "zl9.routine.apiHooksUnavailable": "API 钩子在此浏览器主机上不可用。请在桌面应用中配置 API 触发器。",
+  "zl9.routine.webhookUnavailable":
+    "Webhook 响应在此浏览器主机上不可用。请在桌面应用中配置 API 钩子。",
+  "zl9.routine.apiHooksUnavailable":
+    "API 钩子在此浏览器主机上不可用。请在桌面应用中配置 API 触发器。",
   "zl9.routine.unavailableAccount": "不可用的已保存账号",
-  "zl9.routine.listLoadFailed": "无法加载例程列表。请使用\"重新加载\"重试。",
-  "zl9.routine.noRoutines": "尚无例程。创建一个以从单个顶层自动化定义编译调度、webhook 和事件触发器。",
+  "zl9.routine.listLoadFailed": '无法加载例程列表。请使用"重新加载"重试。',
+  "zl9.routine.noRoutines":
+    "尚无例程。创建一个以从单个顶层自动化定义编译调度、webhook 和事件触发器。",
   "zl9.routine.enabled": "已启用",
   "zl9.routine.disabled": "已禁用",
   "zl9.routine.outputChip": "输出：{kind}",
@@ -1048,7 +1085,8 @@ export const zhFragZl9: Record<string, string> = {
   "zl9.routine.copyUrl": "复制 URL",
   "zl9.routine.copyToken": "复制令牌",
   "zl9.routine.rotateToken": "轮换令牌",
-  "zl9.routine.apiEndpointUnavailable": "此例程有 API 触发器，但其端点在此浏览器主机上不可用。请在桌面应用中查看或更改钩子端点。",
+  "zl9.routine.apiEndpointUnavailable":
+    "此例程有 API 触发器，但其端点在此浏览器主机上不可用。请在桌面应用中查看或更改钩子端点。",
   "zl9.routine.taskChip": "任务：{id}",
   "zl9.routine.sessionChip": "会话：{id}",
 };

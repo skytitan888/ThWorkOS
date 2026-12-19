@@ -237,7 +237,14 @@ export function buildInFlight(input: {
     if (!group) {
       group =
         groupId === YOU_GROUP_ID || !agent
-          ? { id: YOU_GROUP_ID, kind: "you", name: tr("zl12.inflight.youGroup", "You"), items: [], count: 0, needsYou: 0 }
+          ? {
+              id: YOU_GROUP_ID,
+              kind: "you",
+              name: tr("zl12.inflight.youGroup", "You"),
+              items: [],
+              count: 0,
+              needsYou: 0,
+            }
           : {
               id: groupId,
               kind: "agent",

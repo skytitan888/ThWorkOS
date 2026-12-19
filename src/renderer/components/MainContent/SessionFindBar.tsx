@@ -84,7 +84,12 @@ export function SessionFindBar({
       >
         <ChevronDown size={14} aria-hidden="true" />
       </button>
-      <button type="button" title={t("zl7.sessionfind.close", "Close")} aria-label={t("zl7.sessionfind.closeFind", "Close find")} onClick={onClose}>
+      <button
+        type="button"
+        title={t("zl7.sessionfind.close", "Close")}
+        aria-label={t("zl7.sessionfind.closeFind", "Close find")}
+        onClick={onClose}
+      >
         <X size={14} aria-hidden="true" />
       </button>
       {hasEarlierHistory && query.trim() && (
@@ -94,7 +99,9 @@ export function SessionFindBar({
           disabled={isLoadingEarlierHistory}
           onClick={onLoadEarlierHistory}
         >
-          {isLoadingEarlierHistory ? t("zl7.sessionfind.loadingEarlier", "Loading earlier messages\u2026") : t("zl7.sessionfind.searchEarlier", "Search earlier messages")}
+          {isLoadingEarlierHistory
+            ? t("zl7.sessionfind.loadingEarlier", "Loading earlier messages\u2026")
+            : t("zl7.sessionfind.searchEarlier", "Search earlier messages")}
         </button>
       )}
     </div>

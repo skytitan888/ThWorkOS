@@ -13,7 +13,10 @@ export function ExportRiskReview({ approval }: { approval: ApprovalRequest }) {
   const chain = buildExportRiskChain(context);
   if (!chain) return null;
   return (
-    <section className="export-risk-review" aria-label={tr("zl14.exportRisk.ariaLabel", "Export risk explanation")}>
+    <section
+      className="export-risk-review"
+      aria-label={tr("zl14.exportRisk.ariaLabel", "Export risk explanation")}
+    >
       <h4>{tr("zl14.exportRisk.sourceAndDestination", "Source and destination")}</h4>
       <dl>
         <dt>{tr("zl14.exportRisk.sourceContext", "Source context")}</dt>

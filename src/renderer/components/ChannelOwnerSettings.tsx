@@ -119,7 +119,9 @@ export function ChannelOwnerSettings({ channel, users = [], onSaved }: ChannelOw
         </div>
         {hasChanges ? (
           <button className="button-primary" onClick={handleSave} disabled={saving}>
-            {saving ? tr("zl14.channelOwner.saving", "Saving...") : tr("zl14.channelOwner.saveAccountIds", "Save Account IDs")}
+            {saving
+              ? tr("zl14.channelOwner.saving", "Saving...")
+              : tr("zl14.channelOwner.saveAccountIds", "Save Account IDs")}
           </button>
         ) : null}
 
@@ -134,7 +136,11 @@ export function ChannelOwnerSettings({ channel, users = [], onSaved }: ChannelOw
                     <span className="user-username">
                       <code>{user.channelUserId}</code>
                     </span>
-                    {isOwner ? <span className="user-status allowed">{tr("zl14.channelOwner.you", "You")}</span> : null}
+                    {isOwner ? (
+                      <span className="user-status allowed">
+                        {tr("zl14.channelOwner.you", "You")}
+                      </span>
+                    ) : null}
                   </div>
                   <button
                     className="button-small button-secondary"
@@ -143,7 +149,9 @@ export function ChannelOwnerSettings({ channel, users = [], onSaved }: ChannelOw
                       isOwner ? removeOwner(user.channelUserId) : markAsMe(user.channelUserId)
                     }
                   >
-                    {isOwner ? tr("zl14.channelOwner.notMe", "Not me") : tr("zl14.channelOwner.thisIsMe", "This is me")}
+                    {isOwner
+                      ? tr("zl14.channelOwner.notMe", "Not me")
+                      : tr("zl14.channelOwner.thisIsMe", "This is me")}
                   </button>
                 </div>
               );

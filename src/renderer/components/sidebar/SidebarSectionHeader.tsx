@@ -153,8 +153,8 @@ export function SidebarSectionHeader({
                 setMenuOpen(false);
                 onMove(1);
               }}
-              >
-                {t("zl7.sidebarsection.moveDown", "Move down")}
+            >
+              {t("zl7.sidebarsection.moveDown", "Move down")}
             </button>
           )}
           <button
@@ -193,8 +193,14 @@ export function SessionSectionMenuItems({
   const [creating, setCreating] = useState(false);
   const [draft, setDraft] = useState("");
   return (
-    <div className="sidebar-session-section-items" role="group" aria-label={t("zl7.sidebarsection.moveTo", "Move to section")}>
-      <div className="sidebar-session-section-label">{t("zl7.sidebarsection.moveTo", "Move to section")}</div>
+    <div
+      className="sidebar-session-section-items"
+      role="group"
+      aria-label={t("zl7.sidebarsection.moveTo", "Move to section")}
+    >
+      <div className="sidebar-session-section-label">
+        {t("zl7.sidebarsection.moveTo", "Move to section")}
+      </div>
       {sections.map((section) => (
         <button
           key={section.id}

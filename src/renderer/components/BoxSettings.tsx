@@ -116,17 +116,27 @@ export function BoxSettings() {
   const handleBrainSync = async () => {
     const workspaceId = brainSettings.workspaceId || workspaces[0]?.id;
     if (!workspaceId) {
-      setBrainError(t("zl9.box.needWorkspace", "Create or select a non-temporary workspace before syncing Box Brain."));
+      setBrainError(
+        t(
+          "zl9.box.needWorkspace",
+          "Create or select a non-temporary workspace before syncing Box Brain.",
+        ),
+      );
       return;
     }
     setBrainSyncing(true);
     setBrainError(null);
     try {
       const result = await window.electronAPI.syncBoxBrainNow(workspaceId);
-      if (!result.success) setBrainError(result.error || t("zl9.box.brainSyncFailed", "Box Brain sync failed"));
+      if (!result.success)
+        setBrainError(result.error || t("zl9.box.brainSyncFailed", "Box Brain sync failed"));
       await refreshBrainStatus(workspaceId);
     } catch (error: unknown) {
-      setBrainError(error instanceof Error ? error.message : t("zl9.box.brainSyncFailed", "Box Brain sync failed"));
+      setBrainError(
+        error instanceof Error
+          ? error.message
+          : t("zl9.box.brainSyncFailed", "Box Brain sync failed"),
+      );
     } finally {
       setBrainSyncing(false);
     }
@@ -157,7 +167,10 @@ export function BoxSettings() {
     } catch (error: unknown) {
       setTestResult({
         success: false,
-        error: error instanceof Error ? error.message : t("zl9.box.testFailed", "Failed to test connection"),
+        error:
+          error instanceof Error
+            ? error.message
+            : t("zl9.box.testFailed", "Failed to test connection"),
       });
     } finally {
       setTesting(false);
@@ -175,7 +188,9 @@ export function BoxSettings() {
     if (!currentSettings) return;
 
     if (!currentSettings.clientId || !currentSettings.clientSecret) {
-      setOauthError(t("zl9.box.enterOauthFirst", "Enter the Box OAuth client ID and client secret first."));
+      setOauthError(
+        t("zl9.box.enterOauthFirst", "Enter the Box OAuth client ID and client secret first."),
+      );
       return;
     }
 
@@ -203,19 +218,27 @@ export function BoxSettings() {
       const saveResult = await window.electronAPI.saveBoxSettings(payload);
       setSettings(payload);
       if (saveResult?.mcp?.error) {
-        setOauthError(t("zl9.box.mcpConnectFailed", "Box connected, but Box MCP could not connect: {error}", { error: saveResult.mcp.error }));
+        setOauthError(
+          t("zl9.box.mcpConnectFailed", "Box connected, but Box MCP could not connect: {error}", {
+            error: saveResult.mcp.error,
+          }),
+        );
       }
       await refreshStatus();
       await refreshBrainStatus(payload.brain?.workspaceId);
     } catch (error: unknown) {
-      setOauthError(error instanceof Error ? error.message : t("zl9.box.oauthFailed", "Box OAuth failed"));
+      setOauthError(
+        error instanceof Error ? error.message : t("zl9.box.oauthFailed", "Box OAuth failed"),
+      );
     } finally {
       setOauthBusy(false);
     }
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.box.loading", "Loading Box settings...")}</div>;
+    return (
+      <div className="settings-loading">{t("intg.box.loading", "Loading Box settings...")}</div>
+    );
   }
 
   const statusLabel = !status?.configured
@@ -251,19 +274,36 @@ export function BoxSettings() {
               </span>
             )}
             {statusLoading && !status && (
-              <span className="box-status-badge configured">{t("zl9.box.checkingBadge", "Checking…")}</span>
+              <span className="box-status-badge configured">
+                {t("zl9.box.checkingBadge", "Checking…")}
+              </span>
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? t("intg.box.checking", "Checking...") : t("intg.box.refreshStatus", "Refresh Status")}
+            {statusLoading
+              ? t("intg.box.checking", "Checking...")
+              : t("intg.box.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
-          {t("zl9.box.connectDesc", "Connect the agent to Box with OAuth or an access token. The native `box_action` tool handles basic file operations; hosted Box MCP adds Box AI, Hubs, citations, and the broader Box toolset.")}
+          {t(
+            "zl9.box.connectDesc",
+            "Connect the agent to Box with OAuth or an access token. The native `box_action` tool handles basic file operations; hosted Box MCP adds Box AI, Hubs, citations, and the broader Box toolset.",
+          )}
         </p>
-        {status?.error && <p className="settings-hint">{t("zl9.box.statusCheck", "Status check: {detail}", { detail: status.error })}</p>}
-        {status?.mcpError && <p className="settings-hint">{t("zl9.box.mcpErrorLabel", "Box MCP: {detail}", { detail: status.mcpError })}</p>}
-        {status?.mcpConnected && <p className="settings-hint">{t("zl9.box.mcpConnected", "Box MCP is connected.")}</p>}
+        {status?.error && (
+          <p className="settings-hint">
+            {t("zl9.box.statusCheck", "Status check: {detail}", { detail: status.error })}
+          </p>
+        )}
+        {status?.mcpError && (
+          <p className="settings-hint">
+            {t("zl9.box.mcpErrorLabel", "Box MCP: {detail}", { detail: status.mcpError })}
+          </p>
+        )}
+        {status?.mcpConnected && (
+          <p className="settings-hint">{t("zl9.box.mcpConnected", "Box MCP is connected.")}</p>
+        )}
         <div className="settings-actions">
           <button
             className="btn-secondary btn-sm"
@@ -313,7 +353,10 @@ export function BoxSettings() {
             }
           />
           <p className="settings-hint">
-            {t("zl9.box.tokenHint", "Use a developer token or OAuth access token with required scopes.")}
+            {t(
+              "zl9.box.tokenHint",
+              "Use a developer token or OAuth access token with required scopes.",
+            )}
           </p>
         </div>
 
@@ -338,7 +381,9 @@ export function BoxSettings() {
             onChange={(e) => updateSettings({ clientSecret: e.target.value || undefined })}
           />
           <p className="settings-hint">
-            {t("zl9.box.redirectA", "In Box Admin Console, add")} <code>http://127.0.0.1:18765/oauth/callback</code> {t("zl9.box.redirectB", "to the app's redirect URIs before starting OAuth.")}
+            {t("zl9.box.redirectA", "In Box Admin Console, add")}{" "}
+            <code>http://127.0.0.1:18765/oauth/callback</code>{" "}
+            {t("zl9.box.redirectB", "to the app's redirect URIs before starting OAuth.")}
           </p>
         </div>
 
@@ -352,7 +397,8 @@ export function BoxSettings() {
             onChange={(e) => updateSettings({ scopes: parseScopes(e.target.value) })}
           />
           <p className="settings-hint">
-            {t("zl9.box.docgenA", "Add")} <code>docgen.readwrite</code> {t("zl9.box.docgenB", "only when your Box plan supports Doc Gen.")}
+            {t("zl9.box.docgenA", "Add")} <code>docgen.readwrite</code>{" "}
+            {t("zl9.box.docgenB", "only when your Box plan supports Doc Gen.")}
           </p>
         </div>
 
@@ -362,7 +408,9 @@ export function BoxSettings() {
             onClick={handleBoxOAuth}
             disabled={oauthBusy || !settings.clientId || !settings.clientSecret}
           >
-            {oauthBusy ? t("intg.box.openingBox", "Opening Box...") : t("intg.box.connectOAuth", "Connect with Box OAuth")}
+            {oauthBusy
+              ? t("intg.box.openingBox", "Opening Box...")
+              : t("intg.box.connectOAuth", "Connect with Box OAuth")}
           </button>
         </div>
         {oauthError && <p className="settings-hint">{oauthError}</p>}
@@ -378,7 +426,11 @@ export function BoxSettings() {
             <span className="toggle-slider" />
           </label>
           <p className="settings-hint">
-            {t("zl9.box.mcpUses", "Uses")} <code>https://mcp.box.com</code> {t("zl9.box.mcpFor", "for Box AI, Hubs, search, citations, and advanced Box operations. Saving reconnects the MCP server.")}
+            {t("zl9.box.mcpUses", "Uses")} <code>https://mcp.box.com</code>{" "}
+            {t(
+              "zl9.box.mcpFor",
+              "for Box AI, Hubs, search, citations, and advanced Box operations. Saving reconnects the MCP server.",
+            )}
           </p>
         </div>
 
@@ -400,19 +452,31 @@ export function BoxSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? t("intg.box.testing", "Testing...") : t("intg.box.testConn", "Test Connection")}
+            {testing
+              ? t("intg.box.testing", "Testing...")
+              : t("intg.box.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? t("intg.box.saving", "Saving...") : t("intg.box.saveSettings", "Save Settings")}
+            {saving
+              ? t("intg.box.saving", "Saving...")
+              : t("intg.box.saveSettings", "Save Settings")}
           </button>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
             {testResult.success ? (
-              <span>{testResult.name ? t("zl9.box.connectedAs", "Connected as {name}", { name: testResult.name }) : t("zl9.box.connected", "Connected")}</span>
+              <span>
+                {testResult.name
+                  ? t("zl9.box.connectedAs", "Connected as {name}", { name: testResult.name })
+                  : t("zl9.box.connected", "Connected")}
+              </span>
             ) : (
-              <span>{t("zl9.box.connFailed", "Connection failed: {error}", { error: testResult.error ?? "" })}</span>
+              <span>
+                {t("zl9.box.connFailed", "Connection failed: {error}", {
+                  error: testResult.error ?? "",
+                })}
+              </span>
             )}
           </div>
         )}
@@ -423,7 +487,10 @@ export function BoxSettings() {
           <div>
             <h3>{t("intg.box.boxBrain", "Box Brain")}</h3>
             <p className="settings-description">
-              {t("zl9.box.brainDesc", "Keep a bounded, local company index from one Box folder. Changed files are synced incrementally and cited with their Box URLs. Nothing is promoted to curated memory automatically.")}
+              {t(
+                "zl9.box.brainDesc",
+                "Keep a bounded, local company index from one Box folder. Changed files are synced incrementally and cited with their Box URLs. Nothing is promoted to curated memory automatically.",
+              )}
             </p>
           </div>
           <span className={`box-status-badge ${brainStatus?.enabled ? "connected" : "configured"}`}>
@@ -442,12 +509,17 @@ export function BoxSettings() {
             <span className="toggle-slider" />
           </label>
           <p className="settings-hint">
-            {t("zl9.box.brainSyncHint", "This is opt-in. It reads Box through Hosted MCP and writes only private local memory; it never writes back to Box.")}
+            {t(
+              "zl9.box.brainSyncHint",
+              "This is opt-in. It reads Box through Hosted MCP and writes only private local memory; it never writes back to Box.",
+            )}
           </p>
         </div>
 
         <div className="settings-field">
-          <label htmlFor="box-brain-workspace">{t("zl9.box.localIndexWorkspace", "Local index workspace")}</label>
+          <label htmlFor="box-brain-workspace">
+            {t("zl9.box.localIndexWorkspace", "Local index workspace")}
+          </label>
           <select
             id="box-brain-workspace"
             className="settings-input"
@@ -456,7 +528,9 @@ export function BoxSettings() {
             disabled={workspaces.length === 0}
           >
             {workspaces.length === 0 ? (
-              <option value="">{t("zl9.box.noWorkspace", "No non-temporary workspace available")}</option>
+              <option value="">
+                {t("zl9.box.noWorkspace", "No non-temporary workspace available")}
+              </option>
             ) : (
               workspaces.map((workspace) => (
                 <option key={workspace.id} value={workspace.id}>
@@ -466,7 +540,10 @@ export function BoxSettings() {
             )}
           </select>
           <p className="settings-hint">
-            {t("zl9.box.importedMemories", "Imported Box memories remain available to other workspaces through global imported recall, while this workspace owns the source and sync state.")}
+            {t(
+              "zl9.box.importedMemories",
+              "Imported Box memories remain available to other workspaces through global imported recall, while this workspace owns the source and sync state.",
+            )}
           </p>
         </div>
 
@@ -481,12 +558,15 @@ export function BoxSettings() {
             onChange={(e) => updateBrainSettings({ rootFolderId: e.target.value })}
           />
           <p className="settings-hint">
-            {t("zl9.box.rootA", "Use")} <code>0</code> {t("zl9.box.rootB", "for the Box root or paste a specific folder ID.")}
+            {t("zl9.box.rootA", "Use")} <code>0</code>{" "}
+            {t("zl9.box.rootB", "for the Box root or paste a specific folder ID.")}
           </p>
         </div>
 
         <div className="settings-field">
-          <label htmlFor="box-brain-interval">{t("zl9.box.syncInterval", "Sync interval (minutes)")}</label>
+          <label htmlFor="box-brain-interval">
+            {t("zl9.box.syncInterval", "Sync interval (minutes)")}
+          </label>
           <input
             id="box-brain-interval"
             type="number"
@@ -497,12 +577,17 @@ export function BoxSettings() {
             onChange={(e) => updateBrainSettings({ syncIntervalMinutes: Number(e.target.value) })}
           />
           <p className="settings-hint">
-            {t("zl9.box.syncIntervalHint", "Minimum 5 minutes; the first run starts after ThWork connects to Box MCP.")}
+            {t(
+              "zl9.box.syncIntervalHint",
+              "Minimum 5 minutes; the first run starts after ThWork connects to Box MCP.",
+            )}
           </p>
         </div>
 
         <div className="settings-field">
-          <label htmlFor="box-brain-max-items">{t("zl9.box.maxFiles", "Maximum files per run")}</label>
+          <label htmlFor="box-brain-max-items">
+            {t("zl9.box.maxFiles", "Maximum files per run")}
+          </label>
           <input
             id="box-brain-max-items"
             type="number"
@@ -525,7 +610,10 @@ export function BoxSettings() {
             <span className="toggle-slider" />
           </label>
           <p className="settings-hint">
-            {t("zl9.box.indexOffHint", "When off, the index keeps metadata and source links only. Large files are bounded and never downloaded as arbitrary binaries.")}
+            {t(
+              "zl9.box.indexOffHint",
+              "When off, the index keeps metadata and source links only. Large files are bounded and never downloaded as arbitrary binaries.",
+            )}
           </p>
         </div>
 
@@ -540,12 +628,17 @@ export function BoxSettings() {
             <span className="toggle-slider" />
           </label>
           <p className="settings-hint">
-            {t("zl9.box.aiSummariesHint", "Uses Box AI when available, then falls back to Box file content. AI calls are paced and capped per run.")}
+            {t(
+              "zl9.box.aiSummariesHint",
+              "Uses Box AI when available, then falls back to Box file content. AI calls are paced and capped per run.",
+            )}
           </p>
         </div>
 
         <div className="settings-field">
-          <label htmlFor="box-brain-max-chars">{t("zl9.box.maxTextPerFile", "Maximum text per file")}</label>
+          <label htmlFor="box-brain-max-chars">
+            {t("zl9.box.maxTextPerFile", "Maximum text per file")}
+          </label>
           <input
             id="box-brain-max-chars"
             type="number"
@@ -568,7 +661,10 @@ export function BoxSettings() {
             <span className="toggle-slider" />
           </label>
           <p className="settings-hint">
-            {t("zl9.box.dreamingHint", "After a sync, new or changed files can trigger a Dreaming run that records candidate notes (conflicts, stale policies, workflows, open loops). There is no review screen for these candidates yet, and they are never promoted to memory automatically.")}
+            {t(
+              "zl9.box.dreamingHint",
+              "After a sync, new or changed files can trigger a Dreaming run that records candidate notes (conflicts, stale policies, workflows, open loops). There is no review screen for these candidates yet, and they are never promoted to memory automatically.",
+            )}
           </p>
         </div>
 
@@ -583,7 +679,9 @@ export function BoxSettings() {
               workspaces.length === 0
             }
           >
-            {brainSyncing ? t("zl9.box.syncing", "Syncing Box Brain...") : t("zl9.box.syncNow", "Sync Box Brain Now")}
+            {brainSyncing
+              ? t("zl9.box.syncing", "Syncing Box Brain...")
+              : t("zl9.box.syncNow", "Sync Box Brain Now")}
           </button>
           <button
             className="btn-secondary btn-sm"
@@ -594,18 +692,28 @@ export function BoxSettings() {
           </button>
         </div>
 
-        {brainError && <p className="settings-hint warning">{t("zl9.box.brainErrorLabel", "Box Brain:")} {brainError}</p>}
+        {brainError && (
+          <p className="settings-hint warning">
+            {t("zl9.box.brainErrorLabel", "Box Brain:")} {brainError}
+          </p>
+        )}
         {brainStatus && (
           <p className="settings-hint">
-            {t("zl9.box.lastRun", "Last run:")} {formatTimestamp(brainStatus.lastRunAt)} · {t("zl9.box.indexed", "indexed")}{" "}
-            {brainStatus.lastIndexedCount} · {t("zl9.box.unchanged", "unchanged")} {brainStatus.lastUnchangedCount} · {t("zl9.box.deleted", "deleted")}{" "}
-            {brainStatus.lastDeletedCount}
-            {brainStatus.lastError ? ` · ${t("zl9.box.errorLabel", "error:")} ${brainStatus.lastError}` : ""}
+            {t("zl9.box.lastRun", "Last run:")} {formatTimestamp(brainStatus.lastRunAt)} ·{" "}
+            {t("zl9.box.indexed", "indexed")} {brainStatus.lastIndexedCount} ·{" "}
+            {t("zl9.box.unchanged", "unchanged")} {brainStatus.lastUnchangedCount} ·{" "}
+            {t("zl9.box.deleted", "deleted")} {brainStatus.lastDeletedCount}
+            {brainStatus.lastError
+              ? ` · ${t("zl9.box.errorLabel", "error:")} ${brainStatus.lastError}`
+              : ""}
           </p>
         )}
         {!status?.mcpConnected && (
           <p className="settings-hint">
-            {t("zl9.box.connectMcpFirst", "Connect and save Hosted Box MCP above before starting the background index.")}
+            {t(
+              "zl9.box.connectMcpFirst",
+              "Connect and save Hosted Box MCP above before starting the background index.",
+            )}
           </p>
         )}
       </div>

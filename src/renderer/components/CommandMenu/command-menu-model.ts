@@ -463,7 +463,9 @@ export function buildCommandMenuSections(sources: CommandMenuSources): CommandMe
   if (wants("sessions")) {
     sections.push({
       id: "sessions",
-      label: hasQuery ? tr("cmd.scope.sessions", "Sessions") : tr("cmd.recentSessions", "Recent sessions"),
+      label: hasQuery
+        ? tr("cmd.scope.sessions", "Sessions")
+        : tr("cmd.recentSessions", "Recent sessions"),
       items: buildSessionItems(sources.tasks, query, limitFor("sessions")),
     });
   }

@@ -64,7 +64,8 @@ export function useTasteProfile(): UseTasteProfile {
       const next = await api.getTasteProfile();
       if (mountedRef.current) setView(next);
     } catch (err) {
-      if (mountedRef.current) setError(messageOf(err, tr("zl13.taste.loadFailed", "Couldn't load your taste.")));
+      if (mountedRef.current)
+        setError(messageOf(err, tr("zl13.taste.loadFailed", "Couldn't load your taste.")));
     } finally {
       if (mountedRef.current) setLoading(false);
     }
@@ -86,7 +87,8 @@ export function useTasteProfile(): UseTasteProfile {
         if (mountedRef.current) setView(next);
         return next;
       } catch (err) {
-        if (mountedRef.current) setError(messageOf(err, tr("zl13.taste.saveFailed", "Couldn't save your taste.")));
+        if (mountedRef.current)
+          setError(messageOf(err, tr("zl13.taste.saveFailed", "Couldn't save your taste.")));
         return null;
       } finally {
         if (mountedRef.current) setSaving(false);
@@ -104,7 +106,8 @@ export function useTasteProfile(): UseTasteProfile {
       setView(result.view);
       setSkipped(result.skipped);
     } catch (err) {
-      if (mountedRef.current) setError(messageOf(err, tr("zl13.taste.addImagesFailed", "Couldn't add those images.")));
+      if (mountedRef.current)
+        setError(messageOf(err, tr("zl13.taste.addImagesFailed", "Couldn't add those images.")));
     }
   }, [api]);
 
@@ -115,11 +118,13 @@ export function useTasteProfile(): UseTasteProfile {
     try {
       const result = await api.describeTaste();
       if (!mountedRef.current) return result;
-      if (!result.success) setError(result.error ?? tr("zl13.taste.describeFailed", "Couldn't describe your taste."));
+      if (!result.success)
+        setError(result.error ?? tr("zl13.taste.describeFailed", "Couldn't describe your taste."));
       await reload();
       return result;
     } catch (err) {
-      if (mountedRef.current) setError(messageOf(err, tr("zl13.taste.describeFailed", "Couldn't describe your taste.")));
+      if (mountedRef.current)
+        setError(messageOf(err, tr("zl13.taste.describeFailed", "Couldn't describe your taste.")));
       return null;
     } finally {
       if (mountedRef.current) setDescribing(false);

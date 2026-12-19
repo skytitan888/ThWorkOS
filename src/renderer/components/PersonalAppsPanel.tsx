@@ -203,12 +203,16 @@ function AppHistory({
         <div className="pa-actions">
           {reviewRequired && (
             <button disabled={busy} onClick={() => void reviewRestore()}>
-              {migration ? tr("zl9.pa.refreshMigration", "Refresh migration preview") : tr("zl9.pa.reviewRecordChanges", "Review record changes")}
+              {migration
+                ? tr("zl9.pa.refreshMigration", "Refresh migration preview")
+                : tr("zl9.pa.reviewRecordChanges", "Review record changes")}
             </button>
           )}
           {migration?.recoveryAvailable && (
             <button disabled={busy} onClick={() => void reviewRestore(!skipRecovery)}>
-              {skipRecovery ? tr("zl9.pa.reviewOriginalValues", "Review with original values") : tr("zl9.pa.reviewSchemaOnly", "Review schema only")}
+              {skipRecovery
+                ? tr("zl9.pa.reviewOriginalValues", "Review with original values")
+                : tr("zl9.pa.reviewSchemaOnly", "Review schema only")}
             </button>
           )}
           {(!reviewRequired || migration) && (
@@ -345,7 +349,11 @@ function AppWorkspace({
         <nav className="pa-bar" aria-label={t("zl9.pa.navLabel", "Personal apps navigation")}>
           <div className="pa-actions">
             {page.kind !== "library" && (
-              <button className="pa-back" onClick={back} aria-label={t("zl9.pa.backLabel", "Back to personal apps")}>
+              <button
+                className="pa-back"
+                onClick={back}
+                aria-label={t("zl9.pa.backLabel", "Back to personal apps")}
+              >
                 <ArrowLeft size={17} />
               </button>
             )}
@@ -353,7 +361,11 @@ function AppWorkspace({
             <span>{t("personalapps.title", "Personal apps")}</span>
           </div>
           {onPickWorkspace ? (
-            <button className="pa-folder" onClick={onPickWorkspace} title={t("zl9.pa.chooseWorkspace", "Choose workspace")}>
+            <button
+              className="pa-folder"
+              onClick={onPickWorkspace}
+              title={t("zl9.pa.chooseWorkspace", "Choose workspace")}
+            >
               <FolderOpen size={15} />
               {workspace.name}
             </button>
@@ -365,7 +377,9 @@ function AppWorkspace({
           )}
         </nav>
         <AppError>{error || loadError}</AppError>
-        {!!loadError && <button onClick={() => setRefresh((n) => n + 1)}>{t("zl9.pa.retry", "Retry")}</button>}
+        {!!loadError && (
+          <button onClick={() => setRefresh((n) => n + 1)}>{t("zl9.pa.retry", "Retry")}</button>
+        )}
         {announcement && (
           <p className="pa-status" role="status">
             {announcement}
@@ -376,7 +390,13 @@ function AppWorkspace({
             <header className="pa-heading pa-hero">
               <div>
                 <h2>{t("personalapps.title", "Personal apps")}</h2>
-                <p>{t("personalapps.subtitle", "Build small tools for the things you track in {name}.", { name: workspace.name })}</p>
+                <p>
+                  {t(
+                    "personalapps.subtitle",
+                    "Build small tools for the things you track in {name}.",
+                    { name: workspace.name },
+                  )}
+                </p>
               </div>
               <div className="pa-actions">
                 <button disabled={busy} onClick={() => fileInput.current?.click()}>
@@ -403,9 +423,15 @@ function AppWorkspace({
             />
             <section className="pa-stack">
               <div className="pa-heading">
-                <h3>{archived ? t("personalapps.archivedApps", "Archived apps") : t("personalapps.myApps", "My apps")}</h3>
+                <h3>
+                  {archived
+                    ? t("personalapps.archivedApps", "Archived apps")
+                    : t("personalapps.myApps", "My apps")}
+                </h3>
                 <button onClick={() => setArchived(!archived)}>
-                  {archived ? t("personalapps.showActive", "Show active apps") : t("personalapps.viewArchived", "View archived")}
+                  {archived
+                    ? t("personalapps.showActive", "Show active apps")
+                    : t("personalapps.viewArchived", "View archived")}
                 </button>
               </div>
               {!loaded ? (
@@ -415,8 +441,19 @@ function AppWorkspace({
                   <div className="pa-symbol">
                     <Layers3 size={24} />
                   </div>
-                  <h3>{archived ? t("personalapps.noArchived", "No archived apps") : t("personalapps.empty", "No apps installed yet")}</h3>
-                  {!archived && <p>{t("personalapps.emptyDesc", "Create an app from a description or install a template.")}</p>}
+                  <h3>
+                    {archived
+                      ? t("personalapps.noArchived", "No archived apps")
+                      : t("personalapps.empty", "No apps installed yet")}
+                  </h3>
+                  {!archived && (
+                    <p>
+                      {t(
+                        "personalapps.emptyDesc",
+                        "Create an app from a description or install a template.",
+                      )}
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div className="pa-grid">
@@ -436,7 +473,15 @@ function AppWorkspace({
                             <button
                               className="pa-icon"
                               disabled={busy}
-                              aria-label={item.pinned ? t("zl9.pa.unpinName", "Unpin {name}", { name: item.definition.name }) : t("zl9.pa.pinName", "Pin {name}", { name: item.definition.name })}
+                              aria-label={
+                                item.pinned
+                                  ? t("zl9.pa.unpinName", "Unpin {name}", {
+                                      name: item.definition.name,
+                                    })
+                                  : t("zl9.pa.pinName", "Pin {name}", {
+                                      name: item.definition.name,
+                                    })
+                              }
                               aria-pressed={item.pinned}
                               onClick={() => void pin(item)}
                             >
@@ -495,7 +540,9 @@ function AppWorkspace({
                       </span>
                       <span>
                         <strong>{t(`personalapps.template.${slug}.name`, template.name)}</strong>
-                        <small>{t(`personalapps.template.${slug}.desc`, template.description ?? "")}</small>
+                        <small>
+                          {t(`personalapps.template.${slug}.desc`, template.description ?? "")}
+                        </small>
                       </span>
                       <ArrowUpRight size={15} />
                     </button>
@@ -506,7 +553,12 @@ function AppWorkspace({
           </div>
         ) : page.kind === "author" ? (
           page.appId && !app ? (
-            <p>{t("zl9.pa.appUnavailableRetry", "This app is unavailable. Reopen it from My apps to try again.")}</p>
+            <p>
+              {t(
+                "zl9.pa.appUnavailableRetry",
+                "This app is unavailable. Reopen it from My apps to try again.",
+              )}
+            </p>
           ) : (
             <AppAuthor
               key={page.appId ?? page.template?.name ?? "new"}
@@ -531,13 +583,17 @@ function AppWorkspace({
             <header className="pa-hero pa-stack">
               <div className="pa-heading">
                 <h2>{app.definition.name}</h2>
-                <span className="pa-version">{t("zl9.pa.versionN", "Version {n}", { n: app.revision })}</span>
+                <span className="pa-version">
+                  {t("zl9.pa.versionN", "Version {n}", { n: app.revision })}
+                </span>
               </div>
               {app.definition.description && <p>{app.definition.description}</p>}
               <div className="pa-actions">
                 <button disabled={busy} onClick={() => void pin(app)}>
                   {app.pinned ? <PinOff size={14} /> : <Pin size={14} />}
-                  {app.pinned ? t("zl9.pa.unpin", "Unpin") : t("zl9.pa.pinSidebar", "Pin to sidebar")}
+                  {app.pinned
+                    ? t("zl9.pa.unpin", "Unpin")
+                    : t("zl9.pa.pinSidebar", "Pin to sidebar")}
                 </button>
                 <button onClick={() => navigate({ kind: "author", appId: app.id })}>
                   <Pencil size={14} />
@@ -559,11 +615,16 @@ function AppWorkspace({
                   {t("zl9.pa.exportTemplate", "Export template")}
                 </button>
                 <button onClick={() => setManageOpen(!manageOpen)} aria-expanded={manageOpen}>
-                <button onClick={() => setManageOpen(!manageOpen)} aria-expanded={manageOpen}>{t("zl9.pa.manageApp", "Manage app")}</button>
+                  <button onClick={() => setManageOpen(!manageOpen)} aria-expanded={manageOpen}>
+                    {t("zl9.pa.manageApp", "Manage app")}
+                  </button>
                 </button>
               </div>
               {manageOpen && (
-                <div className="pa-actions pa-manage" aria-label={t("zl9.pa.appManagement", "App management")}>
+                <div
+                  className="pa-actions pa-manage"
+                  aria-label={t("zl9.pa.appManagement", "App management")}
+                >
                   <button disabled={busy} onClick={() => updateFileInput.current?.click()}>
                     <Upload size={15} />
                     {t("zl9.pa.updateFromTemplate", "Update from template")}
@@ -599,7 +660,9 @@ function AppWorkspace({
                           appId: app.id,
                         });
                         downloadJson(data, app.definition.name, ".records.json");
-                        setAnnouncement(t("zl9.pa.exportedWithRecords", "App and records exported."));
+                        setAnnouncement(
+                          t("zl9.pa.exportedWithRecords", "App and records exported."),
+                        );
                       })
                     }
                   >
@@ -637,7 +700,10 @@ function AppWorkspace({
         {exportPreview && (
           <ConfirmDialog
             title={t("zl9.pa.exportDialogTitle", "Export app template")}
-            message={t("zl9.pa.exportDialogMsg", "This file contains the fields, views, and draft text shown below. Recipients start with empty records.")}
+            message={t(
+              "zl9.pa.exportDialogMsg",
+              "This file contains the fields, views, and draft text shown below. Recipients start with empty records.",
+            )}
             confirmLabel={t("zl9.pa.downloadTemplate", "Download template")}
             onCancel={() => setExportPreview(null)}
             onConfirm={() => {
@@ -646,15 +712,24 @@ function AppWorkspace({
               setAnnouncement(t("zl9.pa.templateExported", "Template exported without records."));
             }}
           >
-            <pre className="pa-export-json" tabIndex={0} aria-label={t("zl9.pa.templateContents", "Template contents")}>
+            <pre
+              className="pa-export-json"
+              tabIndex={0}
+              aria-label={t("zl9.pa.templateContents", "Template contents")}
+            >
               {JSON.stringify(exportPreview, null, 2)}
             </pre>
           </ConfirmDialog>
         )}
         {archiveTarget && (
           <ConfirmDialog
-            title={t("zl9.pa.archiveTitle", "Archive {name}?", { name: archiveTarget.definition.name })}
-            message={t("zl9.pa.archiveMsg", "Your records stay in this workspace. Restore the app from Archived apps.")}
+            title={t("zl9.pa.archiveTitle", "Archive {name}?", {
+              name: archiveTarget.definition.name,
+            })}
+            message={t(
+              "zl9.pa.archiveMsg",
+              "Your records stay in this workspace. Restore the app from Archived apps.",
+            )}
             confirmLabel={t("zl9.pa.archiveApp", "Archive app")}
             onCancel={() => setArchiveTarget(null)}
             onConfirm={() => {
@@ -685,9 +760,16 @@ export function PersonalAppsPanel(props: PersonalAppsPanelProps) {
         <div className="pa-container pa-empty">
           <FolderOpen size={28} />
           <h2>{tr("zl9.pa.selectWorkspace", "Select a workspace")}</h2>
-          <p>{tr("zl9.pa.workspaceBelongs", "Personal apps and their records belong to a workspace.")}</p>
+          <p>
+            {tr(
+              "zl9.pa.workspaceBelongs",
+              "Personal apps and their records belong to a workspace.",
+            )}
+          </p>
           {props.onPickWorkspace && (
-            <button onClick={props.onPickWorkspace}>{tr("zl9.pa.chooseWorkspace", "Choose workspace")}</button>
+            <button onClick={props.onPickWorkspace}>
+              {tr("zl9.pa.chooseWorkspace", "Choose workspace")}
+            </button>
           )}
         </div>
       </main>

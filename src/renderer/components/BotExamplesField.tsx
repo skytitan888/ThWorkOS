@@ -63,7 +63,11 @@ export function BotExamplesField({ examples, onChange, disabled = false }: BotEx
         }
       }
     } catch (cause) {
-      setNotice(cause instanceof Error ? cause.message : t("zl8.botexamples.importFailed", "The file could not be imported."));
+      setNotice(
+        cause instanceof Error
+          ? cause.message
+          : t("zl8.botexamples.importFailed", "The file could not be imported."),
+      );
     } finally {
       setImporting(false);
     }
@@ -72,7 +76,8 @@ export function BotExamplesField({ examples, onChange, disabled = false }: BotEx
   return (
     <div className="bot-form-field bot-examples-field">
       <span id="bot-examples-label">
-        {t("zl8.botexamples.label", "Examples to match")} <small>{t("zl8.botexamples.optional", "optional")}</small>
+        {t("zl8.botexamples.label", "Examples to match")}{" "}
+        <small>{t("zl8.botexamples.optional", "optional")}</small>
       </span>
       <small className="bot-form-hint">
         {t(

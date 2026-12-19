@@ -53,17 +53,27 @@ export function ConnectorConnectCard({
       if (result?.status === "cancelled") setState("cancelled");
     } catch (signInError) {
       setState("error");
-      setError(signInError instanceof Error ? signInError.message : t("zl8.connectorconnect.signInNotFinished", "The sign-in did not finish."));
+      setError(
+        signInError instanceof Error
+          ? signInError.message
+          : t("zl8.connectorconnect.signInNotFinished", "The sign-in did not finish."),
+      );
     }
   }, [target]);
 
   if (!target) return null;
   const question =
     request.questions.find((entry) => entry.id === "connector_connect")?.question ??
-    t("zl8.connectorconnect.signInTo", "Sign in to {name} to continue.", { name: target.serverName });
+    t("zl8.connectorconnect.signInTo", "Sign in to {name} to continue.", {
+      name: target.serverName,
+    });
 
   return (
-    <div className="input-request-composer-shell" role="region" aria-label={t("zl8.connectorconnect.aria", "Sign-in needed")}>
+    <div
+      className="input-request-composer-shell"
+      role="region"
+      aria-label={t("zl8.connectorconnect.aria", "Sign-in needed")}
+    >
       <div className="input-request-card input-request-card-inline connector-connect-card">
         <div className="input-request-progress">
           <span className="input-request-header">
@@ -73,14 +83,29 @@ export function ConnectorConnectCard({
         <div className="input-request-title">{question}</div>
         <div className="input-request-hint">
           {state === "signing_in"
-            ? t("zl8.connectorconnect.finishSignIn", "Finish signing in in your browser. The task continues as soon as it is connected.")
+            ? t(
+                "zl8.connectorconnect.finishSignIn",
+                "Finish signing in in your browser. The task continues as soon as it is connected.",
+              )
             : state === "cancelled"
               ? t("zl8.connectorconnect.cancelled", "The sign-in was cancelled. You can try again.")
               : canSignInHere
-                ? t("zl8.connectorconnect.signOnOwn", "Sign in on {name}'s own page. CoWork never sees your password.", { name: target.serverName })
+                ? t(
+                    "zl8.connectorconnect.signOnOwn",
+                    "Sign in on {name}'s own page. CoWork never sees your password.",
+                    { name: target.serverName },
+                  )
                 : native
-                  ? t("zl8.connectorconnect.reconnectIntegrations", "Reconnect {name} in Settings > Integrations. The task continues as soon as it is connected.", { name: target.serverName })
-                  : t("zl8.connectorconnect.reconnectMcp", "Reconnect {name} in Settings > MCP Servers. The task continues as soon as it is connected.", { name: target.serverName })}
+                  ? t(
+                      "zl8.connectorconnect.reconnectIntegrations",
+                      "Reconnect {name} in Settings > Integrations. The task continues as soon as it is connected.",
+                      { name: target.serverName },
+                    )
+                  : t(
+                      "zl8.connectorconnect.reconnectMcp",
+                      "Reconnect {name} in Settings > MCP Servers. The task continues as soon as it is connected.",
+                      { name: target.serverName },
+                    )}
         </div>
         {error && (
           <div className="input-request-hint connector-connect-error" role="alert">
@@ -107,7 +132,9 @@ export function ConnectorConnectCard({
               disabled={state === "signing_in"}
               onClick={() => void signIn()}
             >
-              {state === "signing_in" ? t("zl8.connectorconnect.signingIn", "Signing in…") : t("zl8.connectorconnect.signIn", "Sign in")}
+              {state === "signing_in"
+                ? t("zl8.connectorconnect.signingIn", "Signing in…")
+                : t("zl8.connectorconnect.signIn", "Sign in")}
             </button>
           )}
         </div>

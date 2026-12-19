@@ -76,7 +76,11 @@ export function ErrorDiagnosisStrip({
 
   const steps = diagnosis.steps.filter((step) => step !== "retry" || canSend);
   return (
-    <div className="error-diagnosis" role="group" aria-label={t("zl8.errordiag.aria", "What happened")}>
+    <div
+      className="error-diagnosis"
+      role="group"
+      aria-label={t("zl8.errordiag.aria", "What happened")}
+    >
       <div className="error-diagnosis-title">{diagnosis.title}</div>
       <div className="error-diagnosis-detail">{diagnosis.detail}</div>
       <div className="error-diagnosis-steps">

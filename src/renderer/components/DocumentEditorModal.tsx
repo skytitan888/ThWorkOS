@@ -52,9 +52,9 @@ function summarizeTaskEvent(event: TaskEvent): TaskFeedItem | null {
     const snapshot = { ...event.payload, status };
     const outcome = classifyRunOutcome(snapshot);
     return {
-       text: outcome.successful
-         ? tr("views.docedit.statusCompleted", "Edit applied successfully")
-         : [outcome.label, describeOutcomeFollowUp(snapshot, outcome)].filter(Boolean).join(" · "),
+      text: outcome.successful
+        ? tr("views.docedit.statusCompleted", "Edit applied successfully")
+        : [outcome.label, describeOutcomeFollowUp(snapshot, outcome)].filter(Boolean).join(" · "),
       kind: "status",
     };
   }
@@ -110,7 +110,10 @@ export function DocumentEditorModal({
       setSession(result);
       setSelection(null);
     } catch (loadError: unknown) {
-      setError(ipcErrorMessage(loadError) || t("views.docedit.openFailed", "Failed to open document editor"));
+      setError(
+        ipcErrorMessage(loadError) ||
+          t("views.docedit.openFailed", "Failed to open document editor"),
+      );
     } finally {
       setLoading(false);
     }
@@ -215,7 +218,11 @@ export function DocumentEditorModal({
       setActiveTask(task);
       setInstruction("");
     } catch (submitError: unknown) {
-      setError(submitError instanceof Error ? submitError.message : t("views.docedit.startFailed", "Failed to start edit task"));
+      setError(
+        submitError instanceof Error
+          ? submitError.message
+          : t("views.docedit.startFailed", "Failed to start edit task"),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -259,7 +266,10 @@ export function DocumentEditorModal({
             <div className="document-editor-subtitle">
               {session?.fileType === "pdf"
                 ? t("views.docedit.pdfHint", "Drag a region on the page and describe the change.")
-                : t("views.docedit.docxHint", "Drag across blocks to select a section and describe the change.")}
+                : t(
+                    "views.docedit.docxHint",
+                    "Drag across blocks to select a section and describe the change.",
+                  )}
             </div>
           </div>
           <div className="document-editor-header-actions">
@@ -286,7 +296,9 @@ export function DocumentEditorModal({
         <div className="document-editor-body">
           <div className="document-editor-main">
             {loading ? (
-              <div className="document-editor-empty">{t("views.docedit.loading", "Loading document…")}</div>
+              <div className="document-editor-empty">
+                {t("views.docedit.loading", "Loading document…")}
+              </div>
             ) : error ? (
               <div className="document-editor-error">{error}</div>
             ) : session?.fileType === "pdf" && session.pdfDataBase64 ? (
@@ -303,13 +315,17 @@ export function DocumentEditorModal({
                 onSelectionChange={setSelection}
               />
             ) : (
-              <div className="document-editor-empty">{t("views.docedit.notEditable", "This document is not editable inline.")}</div>
+              <div className="document-editor-empty">
+                {t("views.docedit.notEditable", "This document is not editable inline.")}
+              </div>
             )}
           </div>
 
           <aside className="document-editor-sidebar">
             <div className="document-editor-panel">
-              <div className="document-editor-panel-title">{t("views.docedit.versions", "Versions")}</div>
+              <div className="document-editor-panel-title">
+                {t("views.docedit.versions", "Versions")}
+              </div>
               <div className="document-editor-versions">
                 {(session?.versions || []).map((version) => (
                   <button
@@ -325,15 +341,20 @@ export function DocumentEditorModal({
             </div>
 
             <div className="document-editor-panel">
-              <div className="document-editor-panel-title">{t("views.docedit.selection", "Selection")}</div>
+              <div className="document-editor-panel-title">
+                {t("views.docedit.selection", "Selection")}
+              </div>
               <div className="document-editor-selection-copy">
-                {selection?.excerpt || t("views.docedit.selectHint", "Select a PDF region or DOCX blocks to begin.")}
+                {selection?.excerpt ||
+                  t("views.docedit.selectHint", "Select a PDF region or DOCX blocks to begin.")}
               </div>
             </div>
 
             {session?.fileType === "pdf" && session.pdfReviewSummary && (
               <div className="document-editor-panel">
-                <div className="document-editor-panel-title">{t("views.docedit.pdfReview", "PDF review")}</div>
+                <div className="document-editor-panel-title">
+                  {t("views.docedit.pdfReview", "PDF review")}
+                </div>
                 <div className="document-editor-pdf-stats">
                   <div>
                     <span>{t("views.docedit.pages", "Pages")}</span>
@@ -368,24 +389,35 @@ export function DocumentEditorModal({
                 </div>
                 {session.pdfReviewSummary.truncatedPages && (
                   <div className="document-editor-pdf-note">
-                    {t("views.docedit.previewLimited", "Preview limited to the first extracted pages.")}
+                    {t(
+                      "views.docedit.previewLimited",
+                      "Preview limited to the first extracted pages.",
+                    )}
                   </div>
                 )}
                 {session.pdfReviewSummary.imageHeavy && (
                   <div className="document-editor-pdf-note">
-                    {t("views.docedit.imageHeavy", "Image-heavy PDF detected. OCR-first extraction was used when available.")}
+                    {t(
+                      "views.docedit.imageHeavy",
+                      "Image-heavy PDF detected. OCR-first extraction was used when available.",
+                    )}
                   </div>
                 )}
               </div>
             )}
 
             <div className="document-editor-panel">
-              <div className="document-editor-panel-title">{t("views.docedit.describeChange", "Describe the change")}</div>
+              <div className="document-editor-panel-title">
+                {t("views.docedit.describeChange", "Describe the change")}
+              </div>
               <textarea
                 className="document-editor-textarea"
                 value={instruction}
                 onChange={(event) => setInstruction(event.target.value)}
-                placeholder={t("views.docedit.instructionPlaceholder", "Turn this section into a chart, rewrite the paragraph, tighten the language, update the title...")}
+                placeholder={t(
+                  "views.docedit.instructionPlaceholder",
+                  "Turn this section into a chart, rewrite the paragraph, tighten the language, update the title...",
+                )}
               />
               <button
                 type="button"
@@ -393,12 +425,16 @@ export function DocumentEditorModal({
                 onClick={() => void handleSubmit()}
                 disabled={!canSubmit || submitting}
               >
-                {submitting ? t("views.docedit.starting", "Starting edit…") : t("views.docedit.apply", "Apply edit")}
+                {submitting
+                  ? t("views.docedit.starting", "Starting edit…")
+                  : t("views.docedit.apply", "Apply edit")}
               </button>
             </div>
 
             <div className="document-editor-panel">
-              <div className="document-editor-panel-title">{t("views.docedit.taskTimeline", "Task timeline")}</div>
+              <div className="document-editor-panel-title">
+                {t("views.docedit.taskTimeline", "Task timeline")}
+              </div>
               {activeTask ? (
                 <>
                   <div className="document-editor-task-header">
@@ -415,9 +451,9 @@ export function DocumentEditorModal({
                   <div className="document-editor-task-feed" ref={taskFeedRef}>
                     {taskFeed.length === 0 ? (
                       <div className="document-editor-task-item document-editor-task-item--status">
-                         {outcome && outcome.exitCode !== null
-                           ? describeOutcomeFollowUp(activeTask, outcome) || outcome.label
-                           : t("views.docedit.waiting", "Waiting for updates…")}
+                        {outcome && outcome.exitCode !== null
+                          ? describeOutcomeFollowUp(activeTask, outcome) || outcome.label
+                          : t("views.docedit.waiting", "Waiting for updates…")}
                       </div>
                     ) : (
                       taskFeed.map((item, index) => (
@@ -433,7 +469,9 @@ export function DocumentEditorModal({
                   </div>
                 </>
               ) : (
-                <div className="document-editor-task-empty">{t("views.docedit.noTask", "No edit task started yet.")}</div>
+                <div className="document-editor-task-empty">
+                  {t("views.docedit.noTask", "No edit task started yet.")}
+                </div>
               )}
             </div>
           </aside>

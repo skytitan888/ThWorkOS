@@ -28,7 +28,7 @@ export const zhFragZl3: Record<string, string> = {
   "zl3.sidebar.filterRunning": "运行中",
   "zl3.sidebar.filterNeedsYou": "需要你",
   "zl3.sidebar.filterAll": "全部",
-  "zl3.sidebar.filterMatching": "{label} 会话匹配 \"{query}\"",
+  "zl3.sidebar.filterMatching": '{label} 会话匹配 "{query}"',
   "zl3.sidebar.clearFilter": "清除筛选：{label}",
 
   // ── 侧栏：浏览器通知 / 提示 ──
@@ -166,7 +166,8 @@ export const zhFragZl3: Record<string, string> = {
   "zl3.sidebar.clearSearch": "清除会话搜索",
   "zl3.sidebar.clear": "清除",
   "zl3.sidebar.showStoppedSessions": "显示已停止的会话",
-  "zl3.sidebar.groupByActivityHint": "需要先处理的会话排在最前，然后跨项目按天分组，每条结果依次列出",
+  "zl3.sidebar.groupByActivityHint":
+    "需要先处理的会话排在最前，然后跨项目按天分组，每条结果依次列出",
   "zl3.sidebar.groupByActivity": "按活动分组",
   "zl3.sidebar.archived": "已归档",
 
@@ -257,7 +258,8 @@ export const zhFragZl3: Record<string, string> = {
   "zl3.guardrail.noBlockedDomains": "尚未配置拦截域名。",
   "zl3.guardrail.domainPrecedence": "域名优先级：先应用拦截域名，再应用允许域名白名单。",
   "zl3.guardrail.noDomainsConfigured": "尚未配置任何域名。所有浏览器导航都将被拦截！",
-  "zl3.guardrail.domainHint": "使用 *.example.com 可允许其所有子域名。未配置任何域名时，所有导航都会被拦截。",
+  "zl3.guardrail.domainHint":
+    "使用 *.example.com 可允许其所有子域名。未配置任何域名时，所有导航都会被拦截。",
 
   // ── 护栏：自适应风格 / 渠道人设 ──
   "zl3.guardrail.adaptiveStyle": "自适应风格",
@@ -301,7 +303,8 @@ export const zhFragZl3: Record<string, string> = {
   "zl3.adminpolicies.orgName": "组织名称",
   "zl3.adminpolicies.orgNamePlaceholder": "我的组织",
   "zl3.adminpolicies.orgPluginDir": "组织插件目录",
-  "zl3.adminpolicies.orgPluginDirHint": "存放组织托管插件包的目录。此处的插件包以 \"organization\"（组织）作用域加载。",
+  "zl3.adminpolicies.orgPluginDirHint":
+    '存放组织托管插件包的目录。此处的插件包以 "organization"（组织）作用域加载。',
   "zl3.adminpolicies.blockedPacks": "拦截的插件包",
   "zl3.adminpolicies.blockedPacksHint": "逗号分隔的插件包 ID，禁止使用。",
   "zl3.adminpolicies.requiredPacks": "必需的插件包",
@@ -330,7 +333,8 @@ export const zhFragZl3: Record<string, string> = {
   "zl3.adminpolicies.profileBuiltin": "Numbat 内置",
   "zl3.adminpolicies.profileCustom": "自定义目录",
   "zl3.adminpolicies.customRuleDirs": "自定义规则目录",
-  "zl3.adminpolicies.customRuleDirsHint": "逗号分隔的绝对路径目录。不安全的属主或权限会在运行时被拒绝。",
+  "zl3.adminpolicies.customRuleDirsHint":
+    "逗号分隔的绝对路径目录。不安全的属主或权限会在运行时被拒绝。",
   "zl3.adminpolicies.failurePolicy": "运行时失败策略",
   "zl3.adminpolicies.failOpen": "失败放行并附诊断信息",
   "zl3.adminpolicies.denyHighRisk": "拒绝高风险操作",
@@ -362,10 +366,10 @@ export const zhFragZl3: Record<string, string> = {
   "zl3.teams.itemSpawned": "已为以下任务派生：{title}",
 
   // ── 团队面板：确认提示 ──
-  "zl3.teams.deleteTeamConfirm": "删除团队 \"{name}\"？这将同时删除其运行与条目。",
+  "zl3.teams.deleteTeamConfirm": '删除团队 "{name}"？这将同时删除其运行与条目。',
   "zl3.teams.removeMemberConfirm": "将该团队中的 {member} 移除？",
   "zl3.teams.member": "成员",
-  "zl3.teams.deleteItemConfirm": "删除条目 \"{title}\"？",
+  "zl3.teams.deleteItemConfirm": '删除条目 "{title}"？',
 
   // ── 团队面板：运行 / 条目状态 ──
   "zl3.teams.statusPending": "等待中",

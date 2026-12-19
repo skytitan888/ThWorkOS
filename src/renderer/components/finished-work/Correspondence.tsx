@@ -16,7 +16,9 @@ export function Email() {
   return (
     <article className="fw-email">
       <h4>{subject}</h4>
-      <p className="fw-recipient">{t("zl15.fw.toNameDraft", "To {name} · Draft", { name: "Filipa" })}</p>
+      <p className="fw-recipient">
+        {t("zl15.fw.toNameDraft", "To {name} · Draft", { name: "Filipa" })}
+      </p>
       {message.map((line) => (
         <p key={line}>{line}</p>
       ))}
@@ -93,7 +95,9 @@ export function Research() {
       <h4>{finding}</h4>
       <p>{attendance}</p>
       <details>
-        <summary>{t("zl15.fw.checkBookingLedger", "Check the booking ledger and sign-in sheets")}</summary>
+        <summary>
+          {t("zl15.fw.checkBookingLedger", "Check the booking ledger and sign-in sheets")}
+        </summary>
         <table>
           <caption>{source}</caption>
           <thead>

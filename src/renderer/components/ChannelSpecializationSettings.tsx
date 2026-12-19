@@ -68,7 +68,11 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
   useEffect(() => {
     void load().catch((err) => {
       console.error("Failed to load channel specializations:", err);
-      setError(err instanceof Error ? err.message : t("zl5.channelspec.loadError", "Failed to load specializations"));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl5.channelspec.loadError", "Failed to load specializations"),
+      );
     });
   }, [load, t]);
   useEffect(() => {
@@ -144,7 +148,11 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
     } catch (err) {
       console.error("Failed to save channel specialization:", err);
       setError(err instanceof Error ? err.message : "Failed to save specialization");
-      setError(err instanceof Error ? err.message : t("zl5.channelspec.saveError", "Failed to save specialization"));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl5.channelspec.saveError", "Failed to save specialization"),
+      );
       setSaving(false);
     }
   };
@@ -160,7 +168,11 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
     } catch (err) {
       console.error("Failed to delete channel specialization:", err);
       setError(err instanceof Error ? err.message : "Failed to delete specialization");
-      setError(err instanceof Error ? err.message : t("zl5.channelspec.deleteError", "Failed to delete specialization"));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl5.channelspec.deleteError", "Failed to delete specialization"),
+      );
       setSaving(false);
     }
   };
@@ -173,7 +185,10 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
   return (
     <div className="settings-section">
       <h4>{t("zl5.channelspec.title", "Channel Specialization")}</h4>
-      {t("zl5.channelspec.description", "Route a channel, group, or topic to a workspace and agent role with optional guidance.")}
+      {t(
+        "zl5.channelspec.description",
+        "Route a channel, group, or topic to a workspace and agent role with optional guidance.",
+      )}
 
       {specializations.length > 0 && (
         <div className="settings-field">
@@ -185,9 +200,17 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
               setFormOpen(Boolean(event.target.value));
             }}
           >
-            <option value="">{t("zl5.channelspec.chooseEdit", "Choose a specialization to edit")}</option>
+            <option value="">
+              {t("zl5.channelspec.chooseEdit", "Choose a specialization to edit")}
+            </option>
             {specializations.map((item) => (
-              <option value="">{item.name || item.threadId || item.chatId || t("zl5.channelspec.channelDefault", "Channel default")}{!item.enabled ? ` ${t("zl5.channelspec.disabled", "(disabled)")}` : ""}</option>
+              <option value="">
+                {item.name ||
+                  item.threadId ||
+                  item.chatId ||
+                  t("zl5.channelspec.channelDefault", "Channel default")}
+                {!item.enabled ? ` ${t("zl5.channelspec.disabled", "(disabled)")}` : ""}
+              </option>
             ))}
           </select>
         </div>
@@ -197,10 +220,7 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
         <>
           <div className="settings-field">
             <label>{t("zl5.channelspec.chatGroup", "Chat or group")}</label>
-            <select
-              value={chatId}
-              onChange={(event) => setChatId(event.target.value)}
-            >
+            <select value={chatId} onChange={(event) => setChatId(event.target.value)}>
               <option value="">{t("zl5.channelspec.wholeChannel", "Whole channel default")}</option>
               {chats.map((chat) => (
                 <option value="">{formatChatLabel(chat)}</option>
@@ -228,16 +248,16 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder={t("zl5.channelspec.displayNamePlaceholder", "Support group, research topic, etc.")}
+              placeholder={t(
+                "zl5.channelspec.displayNamePlaceholder",
+                "Support group, research topic, etc.",
+              )}
             />
           </div>
 
           <div className="settings-field">
             <label>{t("zl5.channelspec.workspace", "Workspace")}</label>
-            <select
-              value={workspaceId}
-              onChange={(event) => setWorkspaceId(event.target.value)}
-            >
+            <select value={workspaceId} onChange={(event) => setWorkspaceId(event.target.value)}>
               <option value="">{t("zl5.channelspec.channelDefault", "Channel default")}</option>
               {workspaces.map((workspace) => (
                 <option value="">{workspace.name}</option>
@@ -247,10 +267,7 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
 
           <div className="settings-field">
             <label>{t("zl5.channelspec.agentRole", "Agent role")}</label>
-            <select
-              value={agentRoleId}
-              onChange={(event) => setAgentRoleId(event.target.value)}
-            >
+            <select value={agentRoleId} onChange={(event) => setAgentRoleId(event.target.value)}>
               <option value="">{t("zl5.channelspec.channelDefault", "Channel default")}</option>
               {agentRoles.map((role) => (
                 <option value="">{role.displayName || role.name}</option>
@@ -263,7 +280,10 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
             <textarea
               value={systemGuidance}
               onChange={(event) => setSystemGuidance(event.target.value)}
-              placeholder={t("zl5.channelspec.guidancePlaceholder", "Instructions added to new tasks from this scope")}
+              placeholder={t(
+                "zl5.channelspec.guidancePlaceholder",
+                "Instructions added to new tasks from this scope",
+              )}
               rows={4}
             />
           </div>
@@ -290,7 +310,10 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
               checked={allowSharedContextMemory}
               onChange={(event) => setAllowSharedContextMemory(event.target.checked)}
             />
-            {t("zl5.channelspec.allowSharedMemory", "Allow shared memory context for this group/topic")}
+            {t(
+              "zl5.channelspec.allowSharedMemory",
+              "Allow shared memory context for this group/topic",
+            )}
           </label>
 
           <label className="settings-checkbox">
@@ -304,14 +327,21 @@ export function ChannelSpecializationSettings({ channelId }: ChannelSpecializati
 
           {duplicateScope && (
             <p className="settings-hint warning">
-              {t("zl5.channelspec.duplicateScopeWarning", "Saving will replace the existing specialization for this scope.")}
+              {t(
+                "zl5.channelspec.duplicateScopeWarning",
+                "Saving will replace the existing specialization for this scope.",
+              )}
             </p>
           )}
           {error && <p className="settings-hint warning">{error}</p>}
 
           <div className="settings-actions">
             <button className="button-primary" onClick={handleSave} disabled={saving}>
-              {saving ? t("zl5.channelspec.saving", "Saving...") : selectedId ? t("zl5.channelspec.updateSpec", "Update Specialization") : t("zl5.channelspec.saveSpec", "Save Specialization")}
+              {saving
+                ? t("zl5.channelspec.saving", "Saving...")
+                : selectedId
+                  ? t("zl5.channelspec.updateSpec", "Update Specialization")
+                  : t("zl5.channelspec.saveSpec", "Save Specialization")}
             </button>
             <button className="button-danger" onClick={handleDelete} disabled={saving}>
               {t("zl5.channelspec.delete", "Delete")}

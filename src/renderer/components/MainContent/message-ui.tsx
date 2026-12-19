@@ -345,7 +345,9 @@ export function CollapsibleUserBubble({ children }: { children: React.ReactNode 
       </div>
       {needsCollapse && (
         <button className="user-bubble-expand-btn" onClick={() => setExpanded(!expanded)}>
-          {collapsed ? t("zl8.messageui.showMore", "Show more") : t("zl8.messageui.showLess", "Show less")}
+          {collapsed
+            ? t("zl8.messageui.showMore", "Show more")
+            : t("zl8.messageui.showLess", "Show less")}
         </button>
       )}
     </>

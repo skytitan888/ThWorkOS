@@ -39,13 +39,20 @@ export function InteractionModePicker({
         {interactionModeLabel(selection)}
       </button>
       {open && (
-      <div className="input-status-mode-dropdown" role="menu" aria-label={t("zl7.intermod.workMode", "Work mode")}>
+        <div
+          className="input-status-mode-dropdown"
+          role="menu"
+          aria-label={t("zl7.intermod.workMode", "Work mode")}
+        >
           <button
             type="button"
             role="menuitemradio"
             aria-checked={isDo}
             className={`input-status-mode-option ${isDo ? "active" : ""}`}
-            title={t("zl7.intermod.doDesc", "Work on the task using the tools allowed by your access and approval settings")}
+            title={t(
+              "zl7.intermod.doDesc",
+              "Work on the task using the tools allowed by your access and approval settings",
+            )}
             onClick={() => onChange({ mode: "smart" })}
           >
             <Sparkles size={14} aria-hidden />
@@ -56,7 +63,10 @@ export function InteractionModePicker({
             role="menuitemradio"
             aria-checked={isAsk}
             className={`input-status-mode-option ${isAsk ? "active" : ""}`}
-            title={t("zl7.intermod.askDesc", "Discuss or draft using your conversation and supplied content; no external actions")}
+            title={t(
+              "zl7.intermod.askDesc",
+              "Discuss or draft using your conversation and supplied content; no external actions",
+            )}
             onClick={() => onChange({ mode: "chat" })}
           >
             <MessageCircle size={14} aria-hidden />
@@ -67,7 +77,10 @@ export function InteractionModePicker({
             role="menuitemradio"
             aria-checked={isPlan}
             className={`input-status-mode-option ${isPlan ? "active" : ""}`}
-            title={t("zl7.intermod.planDesc", "Plan the work without mutating tools; can ask structured questions before anything runs")}
+            title={t(
+              "zl7.intermod.planDesc",
+              "Plan the work without mutating tools; can ask structured questions before anything runs",
+            )}
             onClick={() => onChange({ mode: "smart", executionOverride: "plan" })}
           >
             <ListTodo size={14} aria-hidden />

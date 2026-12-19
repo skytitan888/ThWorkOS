@@ -79,13 +79,17 @@ function FileActionMenu({
       ref={menuRef}
       className="file-action-menu"
       role="menu"
-      aria-label={t("views.fileaction.aria", "Actions for {name}", { name: path.split(/[\\\\/]/).pop() || path })}
+      aria-label={t("views.fileaction.aria", "Actions for {name}", {
+        name: path.split(/[\\\\/]/).pop() || path,
+      })}
       style={{ top: position.top, left: position.left }}
     >
       {onOpenInPanel && (
         <button type="button" role="menuitem" onClick={() => run(() => onOpenInPanel(path))}>
           <PanelRight size={14} aria-hidden="true" />
-          {opensInPanel ? t("views.fileaction.openSidePanel", "Open in side panel") : t("views.fileaction.preview", "Preview")}
+          {opensInPanel
+            ? t("views.fileaction.openSidePanel", "Open in side panel")
+            : t("views.fileaction.preview", "Preview")}
         </button>
       )}
       <button
@@ -107,7 +111,9 @@ function FileActionMenu({
       {keepCurrent?.canKeepCurrent(path) && (
         <button type="button" role="menuitem" onClick={() => run(() => keepCurrent.open(path))}>
           <RefreshCw size={14} aria-hidden="true" />
-          {kept ? t("views.fileaction.keptCurrent", "Kept current…") : t("views.fileaction.keepCurrent", "Keep current…")}
+          {kept
+            ? t("views.fileaction.keptCurrent", "Kept current…")
+            : t("views.fileaction.keepCurrent", "Keep current…")}
         </button>
       )}
       <div className="file-action-menu-separator" role="separator" />

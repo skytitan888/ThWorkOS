@@ -1060,7 +1060,12 @@ export function ConnectorsSettings({
       await invokeMcpApi("installMCPServer", connector.registryId);
       await loadData();
     } catch (error: Any) {
-      alert(t("zl9.connectors.installFailed", "Failed to install {name}: {error}", { name: connector.name, error: error.message }));
+      alert(
+        t("zl9.connectors.installFailed", "Failed to install {name}: {error}", {
+          name: connector.name,
+          error: error.message,
+        }),
+      );
     } finally {
       setInstallingId(null);
     }
@@ -1079,7 +1084,11 @@ export function ConnectorsSettings({
       await loadData();
     } catch (error: Any) {
       setPendingInstall(null);
-      alert(t("zl9.connectors.installConnectorFailed", "Failed to install connector: {error}", { error: error.message }));
+      alert(
+        t("zl9.connectors.installConnectorFailed", "Failed to install connector: {error}", {
+          error: error.message,
+        }),
+      );
     } finally {
       setInstallingId(null);
     }
@@ -1145,7 +1154,9 @@ export function ConnectorsSettings({
       setCustomCommand("");
       setCustomArgs("");
     } catch (error: Any) {
-      alert(t("zl9.connectors.addFailed", "Failed to add connector: {error}", { error: error.message }));
+      alert(
+        t("zl9.connectors.addFailed", "Failed to add connector: {error}", { error: error.message }),
+      );
     } finally {
       setCustomSaving(false);
     }
@@ -1179,7 +1190,11 @@ export function ConnectorsSettings({
   }, [connectorRows, initialSelection, settings]);
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.connectors.loading", "Loading connector settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.connectors.loading", "Loading connector settings...")}
+      </div>
+    );
   }
 
   const connectedCount = connectorRows.filter((r) => r.status?.status === "connected").length;
@@ -1232,8 +1247,16 @@ export function ConnectorsSettings({
           {(
             [
               { key: "all", label: t("zl9.connectors.filterAll", "All"), count: allCount },
-              { key: "connected", label: t("zl9.connectors.filterConnected", "Connected"), count: connectedCount },
-              { key: "available", label: t("zl9.connectors.filterAvailable", "Available"), count: availableCount },
+              {
+                key: "connected",
+                label: t("zl9.connectors.filterConnected", "Connected"),
+                count: connectedCount,
+              },
+              {
+                key: "available",
+                label: t("zl9.connectors.filterAvailable", "Available"),
+                count: availableCount,
+              },
             ] as const
           ).map(({ key, label, count }) => (
             <button
@@ -1277,8 +1300,12 @@ export function ConnectorsSettings({
           >
             <option value="">{t("zl9.connectors.allCategories", "All categories")}</option>
             <option value="crm">CRM</option>
-            <option value="productivity">{t("zl9.connectors.catProductivity", "Productivity")}</option>
-            <option value="communication">{t("zl9.connectors.catCommunication", "Communication")}</option>
+            <option value="productivity">
+              {t("zl9.connectors.catProductivity", "Productivity")}
+            </option>
+            <option value="communication">
+              {t("zl9.connectors.catCommunication", "Communication")}
+            </option>
             <option value="finance">{t("zl9.connectors.catFinance", "Finance")}</option>
             <option value="legal">{t("zl9.connectors.catLegal", "Legal")}</option>
             <option value="devtools">{t("zl9.connectors.catDevTools", "Dev Tools")}</option>
@@ -1292,7 +1319,9 @@ export function ConnectorsSettings({
       {showIntegrationResults && (
         <>
           <div className="cm-section-divider">
-            <span className="cm-section-label">{t("zl9.connectors.storageProductivity", "Storage & Productivity")}</span>
+            <span className="cm-section-label">
+              {t("zl9.connectors.storageProductivity", "Storage & Productivity")}
+            </span>
           </div>
           <div className="cm-grid">
             {filteredIntegrations.map((integration) => (
@@ -1315,7 +1344,9 @@ export function ConnectorsSettings({
           </div>
           {showMcpDivider && (
             <div className="cm-section-divider">
-              <span className="cm-section-label">{t("zl9.connectors.mcpConnectors", "MCP connectors")}</span>
+              <span className="cm-section-label">
+                {t("zl9.connectors.mcpConnectors", "MCP connectors")}
+              </span>
             </div>
           )}
         </>
@@ -1333,7 +1364,10 @@ export function ConnectorsSettings({
                 onClick={() => setDetailConnector({ connector, config, status })}
               >
                 {isConnected && (
-                  <span className="cm-card-connected-badge" aria-label={t("zl9.connectors.statusConnected", "Connected")}>
+                  <span
+                    className="cm-card-connected-badge"
+                    aria-label={t("zl9.connectors.statusConnected", "Connected")}
+                  >
                     ✓
                   </span>
                 )}
@@ -1468,7 +1502,9 @@ export function ConnectorsSettings({
                 />
               </div>
               <div className="settings-field">
-                <label className="settings-label">{t("zl9.connectors.commandLabel", "Command")}</label>
+                <label className="settings-label">
+                  {t("zl9.connectors.commandLabel", "Command")}
+                </label>
                 <input
                   className="settings-input"
                   type="text"
@@ -1478,7 +1514,9 @@ export function ConnectorsSettings({
                 />
               </div>
               <div className="settings-field">
-                <label className="settings-label">{t("zl9.connectors.argsLabel", "Arguments (space-separated)")}</label>
+                <label className="settings-label">
+                  {t("zl9.connectors.argsLabel", "Arguments (space-separated)")}
+                </label>
                 <input
                   className="settings-input"
                   type="text"
@@ -1500,7 +1538,9 @@ export function ConnectorsSettings({
                 onClick={handleSaveCustom}
                 disabled={customSaving || !customName.trim() || !customCommand.trim()}
               >
-                {customSaving ? t("settingsx.connectors.adding", "Adding...") : t("settingsx.connectors.add", "Add connector")}
+                {customSaving
+                  ? t("settingsx.connectors.adding", "Adding...")
+                  : t("settingsx.connectors.add", "Add connector")}
               </button>
             </div>
           </ModalDialog>

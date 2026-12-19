@@ -468,15 +468,14 @@ function renderCompactionDetails(event: TaskEvent): React.ReactNode {
       ) : null}
       {summary ? (
         <>
-          <div className="context-summary-header">
-            {tr("flow.compaction.summary", "Summary")}
-          </div>
+          <div className="context-summary-header">{tr("flow.compaction.summary", "Summary")}</div>
           <div className="context-summary-body">{summary}</div>
         </>
       ) : null}
       {isFailure ? (
         <div className="event-details-failure">
-          {details.error || tr("flow.compaction.incomplete", "Context compaction did not complete.")}
+          {details.error ||
+            tr("flow.compaction.incomplete", "Context compaction did not complete.")}
         </div>
       ) : null}
     </div>
@@ -753,7 +752,7 @@ export function renderEventTitle(
         : path;
     return path ? (
       <span>
-        {tr("flow.createdColon", "Created:")}{ " "}
+        {tr("flow.createdColon", "Created:")}{" "}
         <ClickableFilePath path={path} workspacePath={workspacePath} onOpenViewer={onOpenViewer} />
         {label && label !== path && <span className="event-title-meta"> ({label})</span>}
       </span>
@@ -771,7 +770,9 @@ export function renderEventTitle(
 
   if (event.type === "timeline_step_updated" && effectiveType === "progress_update") {
     const rawMsg =
-      typeof event.payload?.message === "string" ? event.payload.message : tr("flow.progressUpdate", "Progress update");
+      typeof event.payload?.message === "string"
+        ? event.payload.message
+        : tr("flow.progressUpdate", "Progress update");
     if (rawMsg === "Thinking...") {
       return (
         <span className="thinking-title">
@@ -812,10 +813,17 @@ export function renderEventTitle(
       ).length;
       if (unverified === 0) return tr("flow.agent.interruptConfirmed", "Interruption confirmed");
       return unverified === 1
-        ? tr("flow.agent.stoppedOneInFlight", "Stopped. 1 call was in flight; its result was not verified")
-        : tr("flow.agent.stoppedInFlight", "Stopped. {count} calls were in flight; their results were not verified", {
-            count: unverified,
-          });
+        ? tr(
+            "flow.agent.stoppedOneInFlight",
+            "Stopped. 1 call was in flight; its result was not verified",
+          )
+        : tr(
+            "flow.agent.stoppedInFlight",
+            "Stopped. {count} calls were in flight; their results were not verified",
+            {
+              count: unverified,
+            },
+          );
     }
     case "agent_completed":
       return tr("flow.agent.closed", "Closed an agent");
@@ -839,7 +847,9 @@ export function renderEventTitle(
       if (codeBlockRun) {
         const command = codeBlockRun.command.split("\n")[0];
         return command.includes("`")
-          ? tr("flow.followUpTerminalOutput", "Follow-up: terminal output of {command}", { command })
+          ? tr("flow.followUpTerminalOutput", "Follow-up: terminal output of {command}", {
+              command,
+            })
           : tr("flow.followUpTerminalOutput", "Follow-up: terminal output of {command}", {
               command: `\`${command}\``,
             });
@@ -856,7 +866,7 @@ export function renderEventTitle(
       return (
         formatTimelineActivityLabel(
           sanitizeToolCallTextFromAssistant(getStepStartedDetail()).text ||
-          tr("flow.gettingStarted", "Getting started..."),
+            tr("flow.gettingStarted", "Getting started..."),
         ) || tr("flow.gettingStartedPlain", "Getting started")
       );
     case "step_completed":
@@ -953,9 +963,10 @@ export function renderEventTitle(
 
         // Error-first title for schedule failures.
         if (!success && result?.error) {
-          const errorMsg = typeof result.error === "string"
-            ? result.error
-            : tr("flow.unknownError", "Unknown error");
+          const errorMsg =
+            typeof result.error === "string"
+              ? result.error
+              : tr("flow.unknownError", "Unknown error");
           const clipped = errorMsg.slice(0, 80) + (errorMsg.length > 80 ? "..." : "");
           return `schedule_task issue: ${clipped}`;
         }
@@ -964,7 +975,8 @@ export function renderEventTitle(
         const job = result?.job;
         if (job && typeof job === "object") {
           const jobName =
-            String((job as Payload).name || "").trim() || tr("flow.scheduledTask", "Scheduled task");
+            String((job as Payload).name || "").trim() ||
+            tr("flow.scheduledTask", "Scheduled task");
           const scheduleDesc = describeScheduleShort(payloadRecord(payloadRecord(job).schedule));
           const nextRunAtMs = payloadRecord(payloadRecord(job).state).nextRunAtMs;
           const next =
@@ -1054,9 +1066,7 @@ export function renderEventTitle(
           : tr("flow.pointedPlace", "the place you pointed to");
       return (
         <span>
-          {aap.changed
-            ? tr("flow.changed", "Changed")
-            : tr("flow.addressed", "Addressed")}{" "}
+          {aap.changed ? tr("flow.changed", "Changed") : tr("flow.addressed", "Addressed")}{" "}
           <span className="event-title-meta">{anchor}</span>
           {typeof aap.annotationId === "string" && typeof aap.undoToken === "string" ? (
             <AnnotationUndoButton annotationId={aap.annotationId} undoToken={aap.undoToken} />
@@ -1099,7 +1109,7 @@ export function renderEventTitle(
       const acType = typeof acp.type === "string" ? acp.type : "artifact";
       return acPath ? (
         <span>
-          {tr("flow.createdColon", "Created:")}{ " "}
+          {tr("flow.createdColon", "Created:")}{" "}
           <ClickableFilePath
             path={acPath}
             workspacePath={workspacePath}
@@ -1108,16 +1118,17 @@ export function renderEventTitle(
           <span className="event-title-meta"> ({acType})</span>
         </span>
       ) : (
-      tr("flow.createdType", "Created {type}", { type: acType })
+        tr("flow.createdType", "Created {type}", { type: acType })
       );
     }
     case "diagram_created": {
       const title =
-        typeof event.payload?.title === "string" ? event.payload.title : tr("flow.diagram", "Diagram");
+        typeof event.payload?.title === "string"
+          ? event.payload.title
+          : tr("flow.diagram", "Diagram");
       return (
         <span>
-          {tr("flow.diagramColon", "Diagram:")}{" "}
-          <span className="event-title-meta">{title}</span>
+          {tr("flow.diagramColon", "Diagram:")} <span className="event-title-meta">{title}</span>
         </span>
       );
     }
@@ -1137,7 +1148,9 @@ export function renderEventTitle(
     case "approval_denied": {
       const receipt = options?.approvalReceipt;
       if (!receipt) {
-        return effectiveType === "approval_granted" ? tr("flow.approvalGranted", "Approval granted") : tr("flow.approvalDenied", "Approval denied");
+        return effectiveType === "approval_granted"
+          ? tr("flow.approvalGranted", "Approval granted")
+          : tr("flow.approvalDenied", "Approval denied");
       }
       // A node, not a string: string titles are parsed as markdown and a command is not.
       return (
@@ -1203,10 +1216,14 @@ export function renderEventTitle(
       const attempt = event.payload?.attempt;
       const maxAttempts = event.payload?.maxAttempts;
       if (typeof attempt === "number" && typeof maxAttempts === "number") {
-        return `${getMessage("verifyFailed", msgCtx)} ${tr("flow.attemptOf", "attempt {n} of {max}", {
-          n: attempt,
-          max: maxAttempts,
-        })}`;
+        return `${getMessage("verifyFailed", msgCtx)} ${tr(
+          "flow.attemptOf",
+          "attempt {n} of {max}",
+          {
+            n: attempt,
+            max: maxAttempts,
+          },
+        )}`;
       }
       return getMessage("verifyFailed", msgCtx);
     }
@@ -1306,7 +1323,10 @@ export function renderEventDetails(
         {briefBody ? (
           <div className="agent-spawn-brief">
             <div className="agent-spawn-brief-label">
-              {getSpawnAgentLabel(event, isSpawnEvent ? undefined : tr("flow.theAgent", "The agent"))}
+              {getSpawnAgentLabel(
+                event,
+                isSpawnEvent ? undefined : tr("flow.theAgent", "The agent"),
+              )}
             </div>
             <div className="agent-spawn-brief-instructions">{briefBody}</div>
           </div>
@@ -1389,9 +1409,7 @@ export function renderEventDetails(
           </div>
         ) : null}
         {typeof maxParallel === "number" && maxParallel > 1 ? (
-          <div>
-            {tr("flow.tasksParallel", "{count} tasks in parallel", { count: maxParallel })}
-          </div>
+          <div>{tr("flow.tasksParallel", "{count} tasks in parallel", { count: maxParallel })}</div>
         ) : null}
       </div>
     );
@@ -1402,9 +1420,7 @@ export function renderEventDetails(
     if (!refs.length) return null;
     return (
       <div className="event-details evidence-event-details">
-        <div className="evidence-event-details-title">
-          {tr("flow.evidence", "Evidence")}
-        </div>
+        <div className="evidence-event-details-title">{tr("flow.evidence", "Evidence")}</div>
         <div className="evidence-event-details-scroll">
           <ul className="evidence-event-details-list">
             {refs.map((entry: Payload, index: number) => {
@@ -1492,16 +1508,14 @@ export function renderEventDetails(
         : [];
       return (
         <div className="event-details completion-output-card">
-           <div className="completion-output-header">
-             {outcome.label}
-           </div>
-           <div className="completion-output-subtitle">
-             {describeOutcomeFollowUp(snapshot, outcome) ||
-               tr(
-                 "flow.completeVerification",
-                 "Complete the pending verification items to fully close this task.",
-               )}
-           </div>
+          <div className="completion-output-header">{outcome.label}</div>
+          <div className="completion-output-subtitle">
+            {describeOutcomeFollowUp(snapshot, outcome) ||
+              tr(
+                "flow.completeVerification",
+                "Complete the pending verification items to fully close this task.",
+              )}
+          </div>
           {pendingChecklist.length > 0 && (
             <ul style={{ marginTop: 8, paddingLeft: 18 }}>
               {pendingChecklist.map((item, idx) => (
@@ -1843,9 +1857,7 @@ export function renderEventDetails(
             </div>
           )}
           {event.payload?.reason && (
-            <div>
-              {tr("flow.note", "Note: {text}", { text: String(event.payload.reason) })}
-            </div>
+            <div>{tr("flow.note", "Note: {text}", { text: String(event.payload.reason) })}</div>
           )}
           <div className="pact-evidence-note">
             {tr(

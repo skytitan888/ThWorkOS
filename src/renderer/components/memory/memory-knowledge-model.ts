@@ -254,7 +254,10 @@ export async function editKnowledgeItem(
       notice: tr("zl13.mem.updated", "Memory updated."),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, tr("zl13.mem.updateFailed", "Failed to update the memory.")) };
+    return {
+      items,
+      error: errorMessage(error, tr("zl13.mem.updateFailed", "Failed to update the memory.")),
+    };
   }
 }
 
@@ -279,7 +282,10 @@ export async function toggleKnowledgePin(
         : tr("zl13.knowledge.unpinned", "Memory unpinned."),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, tr("zl13.knowledge.pinFailed", "Failed to update the pin.")) };
+    return {
+      items,
+      error: errorMessage(error, tr("zl13.knowledge.pinFailed", "Failed to update the pin.")),
+    };
   }
 }
 
@@ -292,7 +298,10 @@ export async function deleteKnowledgeItem(
 ): Promise<KnowledgeFlowResult> {
   if (
     !confirm(
-      tr("zl13.knowledge.forgetConfirm", "Forget this memory? CoWork stops using it right away, and its earlier versions are erased too."),
+      tr(
+        "zl13.knowledge.forgetConfirm",
+        "Forget this memory? CoWork stops using it right away, and its earlier versions are erased too.",
+      ),
     )
   ) {
     return { items, cancelled: true };
@@ -300,9 +309,15 @@ export async function deleteKnowledgeItem(
   try {
     const result = await api.deleteMemoryItem({ workspaceId, id: item.id });
     if (!result.success) return { items, error: result.error };
-    return { items: items.filter((entry) => entry.id !== item.id), notice: tr("zl13.mem.forgotten", "Memory forgotten.") };
+    return {
+      items: items.filter((entry) => entry.id !== item.id),
+      notice: tr("zl13.mem.forgotten", "Memory forgotten."),
+    };
   } catch (error) {
-    return { items, error: errorMessage(error, tr("zl13.mem.forgetFailed", "Failed to forget the memory.")) };
+    return {
+      items,
+      error: errorMessage(error, tr("zl13.mem.forgetFailed", "Failed to forget the memory.")),
+    };
   }
 }
 
@@ -313,7 +328,11 @@ export async function addKnowledgeItem(
   draft: { content: string; kind: MemoryHubAddableKind; scope: "global" | "workspace" },
 ): Promise<KnowledgeFlowResult> {
   const content = draft.content.trim();
-  if (!content) return { items, error: tr("zl13.knowledge.typeToRemember", "Type what CoWork should remember.") };
+  if (!content)
+    return {
+      items,
+      error: tr("zl13.knowledge.typeToRemember", "Type what CoWork should remember."),
+    };
   try {
     const result = await api.addMemoryItem({ workspaceId, ...draft, content });
     if (!result.success) return { items, error: result.error };
@@ -337,7 +356,10 @@ export async function addKnowledgeItem(
           : tr("zl13.knowledge.added", "Memory added."),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, tr("zl13.knowledge.addFailed", "Failed to add the memory.")) };
+    return {
+      items,
+      error: errorMessage(error, tr("zl13.knowledge.addFailed", "Failed to add the memory.")),
+    };
   }
 }
 
@@ -378,7 +400,13 @@ export async function clearGlobalKnowledge(
             }),
     };
   } catch (error) {
-    return { items, error: errorMessage(error, tr("zl13.knowledge.clearFailed", "Failed to clear global memories.")) };
+    return {
+      items,
+      error: errorMessage(
+        error,
+        tr("zl13.knowledge.clearFailed", "Failed to clear global memories."),
+      ),
+    };
   }
 }
 
@@ -393,7 +421,10 @@ export function describePurgeCounts(counts: Record<string, number> | undefined):
     transcripts: tr("zl13.knowledge.purgeTranscripts", "transcript records"),
     topicFiles: tr("zl13.knowledge.purgeTopicFiles", "topic files"),
     dailySummaries: tr("zl13.knowledge.purgeDailySummaries", "daily summaries"),
-    chronicleObservations: tr("zl13.knowledge.purgeChronicleObservations", "Chronicle observations"),
+    chronicleObservations: tr(
+      "zl13.knowledge.purgeChronicleObservations",
+      "Chronicle observations",
+    ),
     dreaming: tr("zl13.knowledge.purgeDreaming", "dreaming records"),
     coreMemoryCandidates: tr("zl13.knowledge.purgeCoreMemoryCandidates", "core memory candidates"),
     playbookEvidence: tr("zl13.knowledge.purgePlaybookEvidence", "playbook evidence rows"),

@@ -186,7 +186,7 @@ export function useHomeTodaySignals(enabled: boolean): HomeTodaySignals {
 
   const acceptCalendarProposal = useCallback(async (proposalId: string) => {
     const api = window.electronAPI;
-      if (typeof api.acceptCalendarProposal !== "function") return calendarUnavailable();
+    if (typeof api.acceptCalendarProposal !== "function") return calendarUnavailable();
     const outcome = await api.acceptCalendarProposal(proposalId);
     return outcome.ok ? ({ ok: true } as const) : { ok: false as const, message: outcome.message };
   }, []);
@@ -212,19 +212,19 @@ export function useHomeTodaySignals(enabled: boolean): HomeTodaySignals {
 
   const sendMailReplyDraft = useCallback(async (draftId: string) => {
     const api = window.electronAPI;
-      if (typeof api.sendMailReplyDraft !== "function") return mailUnavailable();
+    if (typeof api.sendMailReplyDraft !== "function") return mailUnavailable();
     return mailResult(await api.sendMailReplyDraft(draftId));
   }, []);
 
   const undoMailReplyDraftSend = useCallback(async (draftId: string) => {
     const api = window.electronAPI;
-      if (typeof api.undoMailReplyDraftSend !== "function") return mailUnavailable();
+    if (typeof api.undoMailReplyDraftSend !== "function") return mailUnavailable();
     return mailResult(await api.undoMailReplyDraftSend(draftId));
   }, []);
 
   const discardMailReplyDraft = useCallback(async (draftId: string) => {
     const api = window.electronAPI;
-      if (typeof api.discardMailReplyDraft !== "function") return mailUnavailable();
+    if (typeof api.discardMailReplyDraft !== "function") return mailUnavailable();
     return mailResult(await api.discardMailReplyDraft(draftId));
   }, []);
 

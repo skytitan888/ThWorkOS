@@ -152,7 +152,9 @@ function RailButton({
       onDrop={onDrop}
       onDragEnd={onDragEnd}
       aria-current={active ? "page" : undefined}
-      aria-label={badge > 0 ? `${name}, ${t("rail.unread", "{count} unread", { count: badge })}` : name}
+      aria-label={
+        badge > 0 ? `${name}, ${t("rail.unread", "{count} unread", { count: badge })}` : name
+      }
       aria-keyshortcuts={shortcut?.keys}
       data-tooltip={shortcut ? `${name} (${shortcut.label})` : name}
       data-destination={destination.id}
@@ -319,11 +321,7 @@ function SidebarRailComponent({
   const flagSettings = updateAvailable && !showUpdateItem;
 
   return (
-    <nav
-      className="sidebar-rail"
-      aria-label={moreMenuT("sidebar.main", "Main")}
-      ref={navRef}
-    >
+    <nav className="sidebar-rail" aria-label={moreMenuT("sidebar.main", "Main")} ref={navRef}>
       {layout.rail.map((destination) => (
         <RailButton
           key={destination.id}
@@ -345,9 +343,7 @@ function SidebarRailComponent({
             aria-haspopup="menu"
             aria-expanded={moreOpen}
             aria-label={moreMenuT("sidebar.more", "More")}
-            data-tooltip={
-              moreOpen ? undefined : moreMenuT("sidebar.more", "More")
-            }
+            data-tooltip={moreOpen ? undefined : moreMenuT("sidebar.more", "More")}
           >
             <RailItemContent icon={Ellipsis} active={activeIsHiddenInMore} />
           </button>
@@ -454,10 +450,7 @@ function SidebarRailComponent({
         aria-current={settingsActive ? "page" : undefined}
         aria-label={
           flagSettings
-            ? moreMenuT(
-                "sidebar.settingsUpdateAvailable",
-                "Settings, update available",
-              )
+            ? moreMenuT("sidebar.settingsUpdateAvailable", "Settings, update available")
             : moreMenuT("settings.title", "Settings")
         }
         data-tooltip={

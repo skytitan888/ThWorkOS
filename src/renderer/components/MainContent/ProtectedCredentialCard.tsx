@@ -37,12 +37,20 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
       setState("saved");
     } catch (saveError) {
       setState("idle");
-      setError(saveError instanceof Error ? saveError.message : t("bots.credential.saveFailed", "The secret couldn't be saved."));
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : t("bots.credential.saveFailed", "The secret couldn't be saved."),
+      );
     }
   };
 
   return (
-    <div className="input-request-composer-shell" role="region" aria-label={t("bots.credential.needed", "Secret needed")}>
+    <div
+      className="input-request-composer-shell"
+      role="region"
+      aria-label={t("bots.credential.needed", "Secret needed")}
+    >
       <div className="input-request-card input-request-card-inline protected-credential-card">
         <div className="input-request-progress">
           <span className="input-request-header">
@@ -60,10 +68,14 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
           {t("bots.credential.addForTail", "?")}
         </div>
         <div className="input-request-hint">
-          {t("bots.credential.hint", "The task calls it “{name}”. Only paste a key that is meant for {sites}: it can't be sent anywhere else. ThWork keeps it in its protected vault and asks you before each use; the agent never sees it. Never paste a secret into the chat.", {
-            name: target.name,
-            sites: target.destinations.length === 1 ? "this site" : "these sites",
-          })}
+          {t(
+            "bots.credential.hint",
+            "The task calls it “{name}”. Only paste a key that is meant for {sites}: it can't be sent anywhere else. ThWork keeps it in its protected vault and asks you before each use; the agent never sees it. Never paste a secret into the chat.",
+            {
+              name: target.name,
+              sites: target.destinations.length === 1 ? "this site" : "these sites",
+            },
+          )}
         </div>
         {canSave ? (
           <form

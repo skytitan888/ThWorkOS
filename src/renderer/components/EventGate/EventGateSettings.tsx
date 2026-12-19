@@ -66,13 +66,19 @@ export function EventGateSettings() {
         <h3 id="event-gate-title">{t("zl7.eventgate.title", "Event gate")}</h3>
       </div>
       <p className="event-gate-description">
-        {t("zl7.eventgate.desc", "For sources set to \u201cAsk the event gate\u201d, an event that passes a trigger\u2019s conditions is read by a small model with your policies. It starts work only when a policy calls for it; each decision and its reason appear in the trigger\u2019s history.")}
+        {t(
+          "zl7.eventgate.desc",
+          "For sources set to \u201cAsk the event gate\u201d, an event that passes a trigger\u2019s conditions is read by a small model with your policies. It starts work only when a policy calls for it; each decision and its reason appear in the trigger\u2019s history.",
+        )}
       </p>
 
       <h4 className="event-gate-subtitle">{t("zl7.eventgate.policies", "Policies")}</h4>
       {policies.length === 0 ? (
         <p className="event-gate-empty">
-          {t("zl7.eventgate.empty", "No policies yet. Without an enabled policy the gate ignores every event.")}
+          {t(
+            "zl7.eventgate.empty",
+            "No policies yet. Without an enabled policy the gate ignores every event.",
+          )}
         </p>
       ) : (
         <ul className="event-gate-list">
@@ -106,7 +112,10 @@ export function EventGateSettings() {
           className="settings-input"
           value={policyText}
           maxLength={500}
-          placeholder={t("zl7.eventgate.policyPlaceholder", "e.g. Act on messages that ask me a direct question about a release")}
+          placeholder={t(
+            "zl7.eventgate.policyPlaceholder",
+            "e.g. Act on messages that ask me a direct question about a release",
+          )}
           onChange={(event) => setPolicyText(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") void addPolicy();
@@ -146,7 +155,10 @@ export function EventGateSettings() {
 
       <h4 className="event-gate-subtitle">{t("zl7.eventgate.chats", "Chats")}</h4>
       <p className="event-gate-description">
-        {t("zl7.eventgate.chatsDesc", "A chat\u2019s own mode overrides Channel messages. In \u201cAsk the event gate\u201d, messages not addressed to the agent (ambient chats, unmentioned group messages) are evaluated too.")}
+        {t(
+          "zl7.eventgate.chatsDesc",
+          "A chat\u2019s own mode overrides Channel messages. In \u201cAsk the event gate\u201d, messages not addressed to the agent (ambient chats, unmentioned group messages) are evaluated too.",
+        )}
       </p>
       {Object.keys(chatModes).length > 0 && (
         <ul className="event-gate-list">

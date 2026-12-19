@@ -96,9 +96,13 @@ function claimsFor(sources: AutomationSources) {
 
 function claimWarning(owners: string[] | undefined): string | undefined {
   return owners && owners.length > 1
-    ? tr("auto.lib.claimWarning", `This resource is claimed by ${owners.length} owners; review its native configuration.`, {
-        count: owners.length,
-      })
+    ? tr(
+        "auto.lib.claimWarning",
+        `This resource is claimed by ${owners.length} owners; review its native configuration.`,
+        {
+          count: owners.length,
+        },
+      )
     : undefined;
 }
 
@@ -149,7 +153,9 @@ export function buildAutomationLibrary(sources: AutomationSources): AutomationLi
       name: routine.name,
       description:
         routine.description ||
-        (structured ? tr("auto.lib.structured", "Structured flow") : tr("auto.lib.promptRoutine", "Prompt routine")),
+        (structured
+          ? tr("auto.lib.structured", "Structured flow")
+          : tr("auto.lib.promptRoutine", "Prompt routine")),
       workspaceId: routine.workspaceId,
       enabled: routine.enabled,
       updatedAt: routine.updatedAt,
@@ -234,7 +240,8 @@ export function buildAutomationLibrary(sources: AutomationSources): AutomationLi
       kind: "cron",
       owner: "scheduled",
       name: job.name,
-      description: job.description || tr("auto.lib.standaloneScheduled", "Standalone scheduled task"),
+      description:
+        job.description || tr("auto.lib.standaloneScheduled", "Standalone scheduled task"),
       workspaceId: job.workspaceId,
       enabled: job.enabled,
       updatedAt: job.updatedAtMs,
@@ -242,7 +249,9 @@ export function buildAutomationLibrary(sources: AutomationSources): AutomationLi
         job.schedule.kind === "cron"
           ? `${job.schedule.expr}${job.schedule.tz ? ` (${job.schedule.tz})` : ""}`
           : job.schedule.kind === "every"
-            ? tr("auto.lib.everyMs", `Every ${job.schedule.everyMs} ms`, { ms: job.schedule.everyMs })
+            ? tr("auto.lib.everyMs", `Every ${job.schedule.everyMs} ms`, {
+                ms: job.schedule.everyMs,
+              })
             : tr("auto.lib.onceAt", `Once at ${new Date(job.schedule.atMs).toLocaleString()}`, {
                 time: new Date(job.schedule.atMs).toLocaleString(),
               }),
@@ -272,19 +281,26 @@ export function buildAutomationLibrary(sources: AutomationSources): AutomationLi
       kind: "event",
       owner: "triggers",
       name: trigger.name,
-      description: trigger.description || tr("auto.lib.standaloneEvent", "Standalone event trigger"),
+      description:
+        trigger.description || tr("auto.lib.standaloneEvent", "Standalone event trigger"),
       workspaceId: trigger.workspaceId,
       enabled: trigger.enabled,
       updatedAt: trigger.updatedAt,
       triggerSummary: trigger.source.replace(/_/g, " "),
-      detail: tr("auto.lib.eventFires", `${trigger.fireCount} recorded fires · ${trigger.action.type.replace(/_/g, " ")}`, {
-        count: trigger.fireCount,
-        action: trigger.action.type.replace(/_/g, " "),
-      }),
+      detail: tr(
+        "auto.lib.eventFires",
+        `${trigger.fireCount} recorded fires · ${trigger.action.type.replace(/_/g, " ")}`,
+        {
+          count: trigger.fireCount,
+          action: trigger.action.type.replace(/_/g, " "),
+        },
+      ),
       linkedChildren: [],
       linkageWarning: claimWarning(owners),
       actions: {
-        run: denied(tr("auto.lib.runDeniedEvent", "Event triggers have no native Run now operation.")),
+        run: denied(
+          tr("auto.lib.runDeniedEvent", "Event triggers have no native Run now operation."),
+        ),
         pause: denied(
           tr(
             "auto.lib.pauseDeniedEvent",
@@ -312,10 +328,14 @@ export function buildAutomationLibrary(sources: AutomationSources): AutomationLi
         mapping.name ||
         mapping.match?.path ||
         tr("auto.lib.webhookRuleName", `Webhook rule ${index + 1}`, { index: index + 1 }),
-      description: tr("auto.lib.actionSuffix", `${mapping.action} action`, { action: mapping.action }),
+      description: tr("auto.lib.actionSuffix", `${mapping.action} action`, {
+        action: mapping.action,
+      }),
       enabled: null,
       triggerSummary:
-        mapping.match?.path || mapping.match?.source || tr("auto.lib.webhookShared", "Shared webhook listener"),
+        mapping.match?.path ||
+        mapping.match?.source ||
+        tr("auto.lib.webhookShared", "Shared webhook listener"),
       detail: legacy
         ? tr(
             "auto.lib.legacyHookDetail",
@@ -327,9 +347,17 @@ export function buildAutomationLibrary(sources: AutomationSources): AutomationLi
       legacyHookRevision: legacy ? sources.hookRevision : undefined,
       legacyHookIndex: legacy ? index : undefined,
       actions: {
-        run: denied(tr("auto.lib.runDeniedWebhook", "Webhook mappings run only when a matching request arrives.")),
+        run: denied(
+          tr(
+            "auto.lib.runDeniedWebhook",
+            "Webhook mappings run only when a matching request arrives.",
+          ),
+        ),
         pause: denied(
-          tr("auto.lib.pauseDeniedWebhook", "Webhook mappings have no independent pause control; use the native editor."),
+          tr(
+            "auto.lib.pauseDeniedWebhook",
+            "Webhook mappings have no independent pause control; use the native editor.",
+          ),
         ),
         edit: denied(
           legacy
@@ -429,12 +457,15 @@ export function buildAutomationActivity(input: {
       owner: "routines",
       runId: run.id,
       name:
-        names.get(ownerKeyFor("routines", run.routineId)) || tr("auto.lib.structuredFallback", "Structured flow"),
+        names.get(ownerKeyFor("routines", run.routineId)) ||
+        tr("auto.lib.structuredFallback", "Structured flow"),
       source: tr("auto.lib.workflowSource", "Workflow run · no recorded Routine-run link"),
       at: run.startedAt || run.createdAt,
       execution: run.status,
       approval:
-        run.status === "waiting_for_approval" ? tr("auto.lib.stepApprovalPending", "Step approval pending") : undefined,
+        run.status === "waiting_for_approval"
+          ? tr("auto.lib.stepApprovalPending", "Step approval pending")
+          : undefined,
       detail: run.error,
       workflowRunId: run.id,
       workflowVersionId: run.workflowVersionId,
@@ -477,7 +508,8 @@ export function buildAutomationActivity(input: {
           name: item.name,
           source: tr("auto.lib.eventHistory", "Event trigger history"),
           at: run.firedAt,
-          execution: run.actionResult || tr("auto.lib.firedUnclassified", "Fired; outcome not classified"),
+          execution:
+            run.actionResult || tr("auto.lib.firedUnclassified", "Fired; outcome not classified"),
           taskId: run.taskId,
           needsAttention: needsAttention(run.actionResult || "unknown"),
           retention: tr("auto.lib.eventRetention", "Latest 20 events per trigger"),

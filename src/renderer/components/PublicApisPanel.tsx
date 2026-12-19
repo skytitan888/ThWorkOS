@@ -69,7 +69,7 @@ export function PublicApisPanel() {
       } else if (ct.includes("xml") || ct.includes("svg")) {
         data = await res.text();
       } else {
-        data = `[${res.status} ${res.statusText}] ${ct || "binary"} — ${(res.headers.get("content-length") ?? "unknown")} bytes`;
+        data = `[${res.status} ${res.statusText}] ${ct || "binary"} — ${res.headers.get("content-length") ?? "unknown"} bytes`;
       }
       setResponse({ status: "success", data });
     } catch (err) {
@@ -82,14 +82,25 @@ export function PublicApisPanel() {
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, height: "100%", overflow: "hidden" }}>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 12,
+        height: "100%",
+        overflow: "hidden",
+      }}
+    >
       {/* Header */}
       <div>
         <h2 style={{ margin: 0, fontSize: 18, fontWeight: 600 }}>
           {t("publicApis.title", "Public APIs")}
         </h2>
         <p style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.7 }}>
-          {t("publicApis.subtitle", "411 free APIs — no key, no signup, no login. Just fetch and use.")}
+          {t(
+            "publicApis.subtitle",
+            "411 free APIs — no key, no signup, no login. Just fetch and use.",
+          )}
         </p>
       </div>
 
@@ -145,14 +156,23 @@ export function PublicApisPanel() {
               padding: "10px 12px",
               borderRadius: 8,
               cursor: "pointer",
-              border: selected?.id === api.id ? "1px solid #4a9eff" : "1px solid rgba(128,128,128,0.15)",
+              border:
+                selected?.id === api.id ? "1px solid #4a9eff" : "1px solid rgba(128,128,128,0.15)",
               background: selected?.id === api.id ? "rgba(74,158,255,0.08)" : "transparent",
               transition: "background 0.15s",
             }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               {api.preferred && (
-                <span style={{ fontSize: 10, padding: "1px 6px", borderRadius: 4, background: "rgba(74,201,226,0.2)", color: "#4ac9e2" }}>
+                <span
+                  style={{
+                    fontSize: 10,
+                    padding: "1px 6px",
+                    borderRadius: 4,
+                    background: "rgba(74,201,226,0.2)",
+                    color: "#4ac9e2",
+                  }}
+                >
                   ★
                 </span>
               )}
@@ -162,7 +182,17 @@ export function PublicApisPanel() {
             {api.description && (
               <div style={{ fontSize: 12, opacity: 0.7, marginTop: 2 }}>{api.description}</div>
             )}
-            <div style={{ fontSize: 11, opacity: 0.5, marginTop: 2, fontFamily: "monospace", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <div
+              style={{
+                fontSize: 11,
+                opacity: 0.5,
+                marginTop: 2,
+                fontFamily: "monospace",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
               {api.url}
             </div>
           </div>
@@ -171,20 +201,24 @@ export function PublicApisPanel() {
 
       {/* Detail Panel */}
       {selected && (
-        <div style={{
-          borderTop: "1px solid rgba(128,128,128,0.2)",
-          padding: "12px 0 0",
-          display: "flex",
-          flexDirection: "column",
-          gap: 8,
-          maxHeight: expanded ? "50%" : 200,
-          overflow: "hidden",
-        }}>
+        <div
+          style={{
+            borderTop: "1px solid rgba(128,128,128,0.2)",
+            padding: "12px 0 0",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+            maxHeight: expanded ? "50%" : 200,
+            overflow: "hidden",
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <strong>{selected.name}</strong>
             <span style={{ fontSize: 11, opacity: 0.5 }}>{selected.category}</span>
             <span style={{ marginLeft: "auto", fontSize: 11, opacity: 0.5 }}>
-              {selected.spec_only ? t("publicApis.specOnly", "Spec only") : t("publicApis.live", "Live endpoint")}
+              {selected.spec_only
+                ? t("publicApis.specOnly", "Spec only")
+                : t("publicApis.live", "Live endpoint")}
             </span>
           </div>
 
@@ -233,30 +267,42 @@ export function PublicApisPanel() {
                 cursor: "pointer",
               }}
             >
-              {expanded ? t("publicApis.collapse", "Collapse") : t("publicApis.expand", "Expand Result")}
+              {expanded
+                ? t("publicApis.collapse", "Collapse")
+                : t("publicApis.expand", "Expand Result")}
             </button>
           </div>
 
           {response.status === "success" && (
-            <pre style={{
-              margin: 0,
-              padding: 10,
-              borderRadius: 6,
-              background: "rgba(0,0,0,0.2)",
-              fontSize: 11,
-              fontFamily: "monospace",
-              overflow: "auto",
-              maxHeight: expanded ? "100%" : 120,
-              whiteSpace: "pre-wrap",
-              wordBreak: "break-all",
-            }}>
+            <pre
+              style={{
+                margin: 0,
+                padding: 10,
+                borderRadius: 6,
+                background: "rgba(0,0,0,0.2)",
+                fontSize: 11,
+                fontFamily: "monospace",
+                overflow: "auto",
+                maxHeight: expanded ? "100%" : 120,
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-all",
+              }}
+            >
               {typeof response.data === "string"
                 ? response.data.slice(0, expanded ? 100000 : 2000)
                 : JSON.stringify(response.data, null, 2).slice(0, expanded ? 100000 : 2000)}
             </pre>
           )}
           {response.status === "error" && (
-            <div style={{ padding: 10, borderRadius: 6, background: "rgba(255,80,80,0.1)", color: "#ff5050", fontSize: 12 }}>
+            <div
+              style={{
+                padding: 10,
+                borderRadius: 6,
+                background: "rgba(255,80,80,0.1)",
+                color: "#ff5050",
+                fontSize: 12,
+              }}
+            >
               {response.error}
             </div>
           )}

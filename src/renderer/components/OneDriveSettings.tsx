@@ -84,7 +84,11 @@ export function OneDriveSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.onedrive.loading", "Loading OneDrive settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("intg.onedrive.loading", "Loading OneDrive settings...")}
+      </div>
+    );
   }
 
   const statusLabel = !status?.configured
@@ -124,11 +128,16 @@ export function OneDriveSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? t("intg.onedrive.checking", "Checking...") : t("intg.onedrive.refreshStatus", "Refresh Status")}
+            {statusLoading
+              ? t("intg.onedrive.checking", "Checking...")
+              : t("intg.onedrive.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
-          {t("intg.onedrive.desc", "Connect the agent to OneDrive using a Microsoft Graph access token, then use the built-in `onedrive_action` tool to search and manage files.")}
+          {t(
+            "intg.onedrive.desc",
+            "Connect the agent to OneDrive using a Microsoft Graph access token, then use the built-in `onedrive_action` tool to search and manage files.",
+          )}
         </p>
         {status?.error && <p className="settings-hint">Status check: {status.error}</p>}
         <div className="settings-actions">
@@ -164,7 +173,10 @@ export function OneDriveSettings() {
             onChange={(e) => updateSettings({ accessToken: e.target.value || undefined })}
           />
           <p className="settings-hint">
-            {t("intg.onedrive.hint.token", "Use an access token with Files.ReadWrite or Files.Read scope. For production, rotate tokens regularly and keep the Drive ID pinned for stability.")}
+            {t(
+              "intg.onedrive.hint.token",
+              "Use an access token with Files.ReadWrite or Files.Read scope. For production, rotate tokens regularly and keep the Drive ID pinned for stability.",
+            )}
           </p>
         </div>
 
@@ -177,7 +189,9 @@ export function OneDriveSettings() {
             value={settings.driveId || ""}
             onChange={(e) => updateSettings({ driveId: e.target.value || undefined })}
           />
-          <p className="settings-hint">{t("intg.onedrive.hint.driveId", "Leave blank to use your default drive.")}</p>
+          <p className="settings-hint">
+            {t("intg.onedrive.hint.driveId", "Leave blank to use your default drive.")}
+          </p>
         </div>
 
         <div className="settings-field">
@@ -198,19 +212,31 @@ export function OneDriveSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? t("intg.onedrive.testing", "Testing...") : t("intg.onedrive.testConn", "Test Connection")}
+            {testing
+              ? t("intg.onedrive.testing", "Testing...")
+              : t("intg.onedrive.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? t("intg.onedrive.saving", "Saving...") : t("intg.onedrive.saveSettings", "Save Settings")}
+            {saving
+              ? t("intg.onedrive.saving", "Saving...")
+              : t("intg.onedrive.saveSettings", "Save Settings")}
           </button>
         </div>
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
             {testResult.success ? (
-              <span>{t("intg.onedrive.connectedAs", "Connected as {name}", { name: testResult.name || "" })}</span>
+              <span>
+                {t("intg.onedrive.connectedAs", "Connected as {name}", {
+                  name: testResult.name || "",
+                })}
+              </span>
             ) : (
-              <span>{t("intg.onedrive.connFailed", "Connection failed: {error}", { error: testResult.error ?? "" })}</span>
+              <span>
+                {t("intg.onedrive.connFailed", "Connection failed: {error}", {
+                  error: testResult.error ?? "",
+                })}
+              </span>
             )}
           </div>
         )}

@@ -221,9 +221,12 @@ export function formatTurnWorkStats(stats: TurnWorkStats | undefined): string[] 
         ? tr("zl11.feed.oneAction", "1 action")
         : tr("zl11.feed.actions", "{count} actions", { count: stats.actions }),
     );
-  if (stats.failed > 0) parts.push(tr("zl11.feed.failed", "{count} failed", { count: stats.failed }));
-  if (stats.approved > 0) parts.push(tr("zl11.feed.approved", "{count} approved", { count: stats.approved }));
-  if (stats.declined > 0) parts.push(tr("zl11.feed.declined", "{count} declined", { count: stats.declined }));
+  if (stats.failed > 0)
+    parts.push(tr("zl11.feed.failed", "{count} failed", { count: stats.failed }));
+  if (stats.approved > 0)
+    parts.push(tr("zl11.feed.approved", "{count} approved", { count: stats.approved }));
+  if (stats.declined > 0)
+    parts.push(tr("zl11.feed.declined", "{count} declined", { count: stats.declined }));
   return parts;
 }
 

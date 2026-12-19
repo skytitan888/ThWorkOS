@@ -14,26 +14,50 @@ type BrowserTabNoticeProps = {
 function policyDetail(detail: string): string | undefined {
   switch (detail) {
     case "profile_domain_denied":
-      return tr("zl8.browsertabnotice.profileDomainDenied", "This task's access profile blocks this domain.");
+      return tr(
+        "zl8.browsertabnotice.profileDomainDenied",
+        "This task's access profile blocks this domain.",
+      );
     case "profile_domain_not_allowed":
       return tr(
         "zl8.browsertabnotice.profileDomainNotAllowed",
         "This task's access profile only allows specific domains, and this is not one of them.",
       );
     case "profile_network_disabled":
-      return tr("zl8.browsertabnotice.profileNetworkDisabled", "Network access is turned off in this task's access profile.");
+      return tr(
+        "zl8.browsertabnotice.profileNetworkDisabled",
+        "Network access is turned off in this task's access profile.",
+      );
     case "workspace_network_disabled":
-      return tr("zl8.browsertabnotice.workspaceNetworkDisabled", "This workspace does not have network permission.");
+      return tr(
+        "zl8.browsertabnotice.workspaceNetworkDisabled",
+        "This workspace does not have network permission.",
+      );
     case "blocked_domain":
-      return tr("zl8.browsertabnotice.blockedDomain", "Your administrator's network policy blocks this domain.");
+      return tr(
+        "zl8.browsertabnotice.blockedDomain",
+        "Your administrator's network policy blocks this domain.",
+      );
     case "domain_not_in_admin_allowlist":
-      return tr("zl8.browsertabnotice.adminAllowlist", "Your administrator's network policy only allows listed domains.");
+      return tr(
+        "zl8.browsertabnotice.adminAllowlist",
+        "Your administrator's network policy only allows listed domains.",
+      );
     case "admin_default_deny":
-      return tr("zl8.browsertabnotice.adminDefaultDeny", "Your administrator's network policy blocks sites by default.");
+      return tr(
+        "zl8.browsertabnotice.adminDefaultDeny",
+        "Your administrator's network policy blocks sites by default.",
+      );
     case "internal_address_blocked":
-      return tr("zl8.browsertabnotice.internalAddress", "Private and internal network addresses are blocked.");
+      return tr(
+        "zl8.browsertabnotice.internalAddress",
+        "Private and internal network addresses are blocked.",
+      );
     case "legacy_guardrail_domain_denied":
-      return tr("zl8.browsertabnotice.guardrailDomain", "The guardrail domain list blocks this site.");
+      return tr(
+        "zl8.browsertabnotice.guardrailDomain",
+        "The guardrail domain list blocks this site.",
+      );
     default:
       return undefined;
   }
@@ -59,9 +83,13 @@ function describeBrowserBlock(
     return {
       title: tr("zl8.browsertabnotice.schemeTitle", "This link can't open here"),
       body: detail
-        ? tr("zl8.browsertabnotice.schemeDetail", 'The in-app browser opens web pages only, not "{protocol}:" links.', {
-            protocol: detail,
-          })
+        ? tr(
+            "zl8.browsertabnotice.schemeDetail",
+            'The in-app browser opens web pages only, not "{protocol}:" links.',
+            {
+              protocol: detail,
+            },
+          )
         : tr("zl8.browsertabnotice.schemeBody", "The in-app browser opens web pages only."),
     };
   }
@@ -98,9 +126,13 @@ export function BrowserTabNotice({
               : t("zl8.browsertabnotice.pageCrashed", "This page crashed")}
           </h3>
           <p>
-            {t("zl8.browsertabnotice.crashBody", "The page's process stopped ({crashed}). Reload to open it again.", {
-              crashed: tab.crashed,
-            })}
+            {t(
+              "zl8.browsertabnotice.crashBody",
+              "The page's process stopped ({crashed}). Reload to open it again.",
+              {
+                crashed: tab.crashed,
+              },
+            )}
           </p>
           <div className="browser-workbench-notice-actions">
             <button type="button" className="is-primary" onClick={onReloadCrashed}>

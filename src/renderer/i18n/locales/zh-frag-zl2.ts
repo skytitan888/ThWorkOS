@@ -311,7 +311,8 @@ export const zhFragZl2: Record<string, string> = {
   "zl2.mcp.savedSecret": "已保存的密钥",
   "zl2.mcp.keepSavedSecretHint": "留空以保留已保存的密钥。",
   "zl2.mcp.redirectUri": "重定向 URI",
-  "zl2.mcp.redirectHintA": "请向提供商注册此地址。留空则使用 {proto}://127.0.0.1:18768/oauth/callback。",
+  "zl2.mcp.redirectHintA":
+    "请向提供商注册此地址。留空则使用 {proto}://127.0.0.1:18768/oauth/callback。",
   "zl2.mcp.redirectHintB":
     "支持 https 回环地址且 Workday 要求使用 https；浏览器每次登录时会对 127.0.0.1 显示一次证书警告，接受后即可完成登录。",
   "zl2.mcp.agentUser": "Agent 用户（JWT 主题）",
@@ -319,7 +320,8 @@ export const zhFragZl2: Record<string, string> = {
   "zl2.mcp.keepSavedKeyHint": "留空以保留已保存的密钥。密钥加密存储在本设备上。",
   "zl2.mcp.storedEncryptedHint": "密钥加密存储在本设备上。",
   "zl2.mcp.scopes": "作用域（空格分隔，可选）",
-  "zl2.mcp.identityChangeSignOutHint": "更改身份、端点或客户端会使该服务器退出登录；需重新登录才能使用新设置。",
+  "zl2.mcp.identityChangeSignOutHint":
+    "更改身份、端点或客户端会使该服务器退出登录；需重新登录才能使用新设置。",
   "zl2.mcp.saving": "正在保存...",
   "zl2.mcp.save": "保存",
   "zl2.mcp.saveAndSignIn": "保存并登录",
@@ -416,7 +418,8 @@ export const zhFragZl2: Record<string, string> = {
   "zl2.mcp.commandArgsDesc":
     "传递给服务器命令的参数，以空格分隔。含空格的参数请加引号。PostgreSQL 请在此输入数据库 URL。",
   "zl2.mcp.envVars": "环境变量",
-  "zl2.mcp.envVarsDesc": "每行一个变量，采用 KEY=value 格式。示例：BRAVE_API_KEY、GITHUB_PERSONAL_ACCESS_TOKEN",
+  "zl2.mcp.envVarsDesc":
+    "每行一个变量，采用 KEY=value 格式。示例：BRAVE_API_KEY、GITHUB_PERSONAL_ACCESS_TOKEN",
   "zl2.mcp.saveConfiguration": "保存配置",
 
   // ── MCP 设置：提示与状态 ──

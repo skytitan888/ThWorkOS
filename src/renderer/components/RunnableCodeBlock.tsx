@@ -78,7 +78,9 @@ function CodeBlockRunOutput({
       >
         {lines.length === 0 ? (
           <div className="code-block-run-output-empty">
-            {running ? t("zl8.runnablecode.running", "Running…") : t("zl8.runnablecode.noOutput", "No output")}
+            {running
+              ? t("zl8.runnablecode.running", "Running…")
+              : t("zl8.runnablecode.noOutput", "No output")}
           </div>
         ) : (
           <pre>
@@ -197,8 +199,12 @@ export function RunnableCodeBlock({
           <button
             type="button"
             className={`code-block-run-copy${copied ? " copied" : ""}`}
-            aria-label={copied ? t("zl8.runnablecode.copied", "Copied") : t("zl8.runnablecode.copy", "Copy")}
-            data-tooltip={copied ? t("zl8.runnablecode.copied", "Copied") : t("zl8.runnablecode.copy", "Copy")}
+            aria-label={
+              copied ? t("zl8.runnablecode.copied", "Copied") : t("zl8.runnablecode.copy", "Copy")
+            }
+            data-tooltip={
+              copied ? t("zl8.runnablecode.copied", "Copied") : t("zl8.runnablecode.copy", "Copy")
+            }
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(code);

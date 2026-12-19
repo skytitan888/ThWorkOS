@@ -14,17 +14,14 @@ export const zhFragOnboarding: Record<string, string> = {
   "onboarding.script.confirmAssistantTraits":
     "好的，我已经了解你的偏好方向。接下来让我了解一下和你共事的人。",
   "onboarding.script.askUserProfile": "那我该怎么称呼你呢？",
-  "onboarding.script.confirmUserProfile": "明白了。我会在每次交互中都用这个称呼，让一切从一开始就感觉更亲切。",
-  "onboarding.script.askTimeDrains":
-    "你的时间最常消失在哪里？选择那些真正拖慢你一天节奏的事情。",
+  "onboarding.script.confirmUserProfile":
+    "明白了。我会在每次交互中都用这个称呼，让一切从一开始就感觉更亲切。",
+  "onboarding.script.askTimeDrains": "你的时间最常消失在哪里？选择那些真正拖慢你一天节奏的事情。",
   "onboarding.script.confirmTimeDrains": "很好。这些正是我应该重点关注的瓶颈。",
-  "onboarding.script.askPriorities":
-    "基于你的回答，你最希望我优先帮你解决什么？选出最重要的几项。",
+  "onboarding.script.askPriorities": "基于你的回答，你最希望我优先帮你解决什么？选出最重要的几项。",
   "onboarding.script.confirmPriorities": "很好。这些足够具体，我可以从一开始就围绕它们来优化。",
-  "onboarding.script.askTools":
-    "哪些应用或工具是你的工作流核心？包括那些我应该当成主基地的东西。",
-  "onboarding.script.confirmTools":
-    "好的。我会把这套工具当作你的工作平台，而不是每次都从零开始。",
+  "onboarding.script.askTools": "哪些应用或工具是你的工作流核心？包括那些我应该当成主基地的东西。",
+  "onboarding.script.confirmTools": "好的。我会把这套工具当作你的工作平台，而不是每次都从零开始。",
   "onboarding.script.askResponseStyle": "你希望我怎样回复你？",
   "onboarding.script.confirmResponseStyle":
     "明白了。除非任务明确需要不同的形式，我会保持这种回复风格。",
@@ -79,8 +76,7 @@ export const zhFragOnboarding: Record<string, string> = {
   "onboarding.script.recapIntroWithName": "简单回顾一下，{name}，我们马上开始。",
   "onboarding.script.finalTryPrompt": "{name} 已就绪。用语音或文字给我一个简短指令试试。",
   "onboarding.script.completion": "一切就绪。告诉我你想做什么，或者直接跟我聊天。",
-  "onboarding.script.completionWithName":
-    "一切就绪，{name}。告诉我你想做什么，或者直接跟我聊天。",
+  "onboarding.script.completionWithName": "一切就绪，{name}。告诉我你想做什么，或者直接跟我聊天。",
   "onboarding.script.saveError": "无法完整保存你的设置。请检查回顾内容并重新进入 ThWork。",
 
   // Inline strings outside the SCRIPT object

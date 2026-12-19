@@ -27,12 +27,20 @@ export function MemoryImportButtons(props: MemoryImportButtonsProps) {
   const { t } = useI18n();
   const memoryOff = t("mem.import.memoryOff", "Turn on Use memory for this workspace to import.");
   return (
-    <div className="memory-settings-button-row" role="group" aria-label={t("mem.import.groupLabel", "Import memory")}>
+    <div
+      className="memory-settings-button-row"
+      role="group"
+      aria-label={t("mem.import.groupLabel", "Import memory")}
+    >
       <button
         type="button"
         className="settings-button"
         disabled={!props.memoryInUse}
-        title={!props.memoryInUse ? memoryOff : t("mem.import.fromAssistantHint", "Paste what another assistant remembers about you")}
+        title={
+          !props.memoryInUse
+            ? memoryOff
+            : t("mem.import.fromAssistantHint", "Paste what another assistant remembers about you")
+        }
         onClick={props.onFromAssistant}
       >
         {t("mem.import.fromAssistant", "From another assistant")}
@@ -102,7 +110,10 @@ export function MemoryImportSection({
   const imported = () =>
     setNotice({
       tone: "success",
-      text: t("mem.import.done", "Import finished. Imported memories are listed in the Sources tab."),
+      text: t(
+        "mem.import.done",
+        "Import finished. Imported memories are listed in the Sources tab.",
+      ),
     });
   const canImportFolder = Boolean(repo?.canImport) && hasHostMethod("importMemoryRepoFolder");
 

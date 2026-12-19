@@ -109,7 +109,12 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
             {t("flow.saveSkill.workspace", "Workspace")} <strong>{draft.workspaceName}</strong> ·{" "}
             <code>/{draft.id}</code>
           </p>
-          <p>{t("flow.saveSkill.reviewHint", "Review the steps and replace any run-specific details before approving.")}</p>
+          <p>
+            {t(
+              "flow.saveSkill.reviewHint",
+              "Review the steps and replace any run-specific details before approving.",
+            )}
+          </p>
           <label>
             {t("flow.saveSkill.name", "Name")}
             <input
@@ -177,7 +182,8 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
                   <p>{preview.description}</p>
                   <pre>{preview.prompt}</pre>
                   <p>
-                    {t("flow.saveSkill.sourceTask", "Source task")} <code>{preview.sourceTaskId}</code>
+                    {t("flow.saveSkill.sourceTask", "Source task")}{" "}
+                    <code>{preview.sourceTaskId}</code>
                   </p>
                   {preview.version !== current.version && (
                     <button
@@ -196,10 +202,14 @@ export function SaveTaskAsSkillDialog({ taskId, onClose, onSaved }: SaveTaskAsSk
           )}
           {saved && (
             <p role="status">
-              {t("flow.saveSkill.savedNote", "Version {version} saved. Use {slug} in a new task in this workspace.", {
-                version: current?.version ?? "",
-                slug: `/${draft.id}`,
-              })}
+              {t(
+                "flow.saveSkill.savedNote",
+                "Version {version} saved. Use {slug} in a new task in this workspace.",
+                {
+                  version: current?.version ?? "",
+                  slug: `/${draft.id}`,
+                },
+              )}
             </p>
           )}
           <div className="task-workflow-actions">

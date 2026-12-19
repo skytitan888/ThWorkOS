@@ -158,7 +158,9 @@ function classifyEvent(event: TaskEvent, agentName: string, task?: Task): FrameE
       }
       if (toolLower === "spawn_agent") {
         const title = String(
-          p?.title || (p?.input as Record<string, unknown>)?.title || tr("zl14.cliFrame.subTask", "sub-task"),
+          p?.title ||
+            (p?.input as Record<string, unknown>)?.title ||
+            tr("zl14.cliFrame.subTask", "sub-task"),
         );
         return {
           id: event.id,
@@ -504,7 +506,9 @@ export function CliAgentFrame({
                 <>
                   <Loader2 size={13} className="cli-event-icon cli-event-icon-loader" />
                   <span>
-                    {tr("zl14.cliFrame.warmingUp", "{agent} is warming up...", { agent: agentName })}
+                    {tr("zl14.cliFrame.warmingUp", "{agent} is warming up...", {
+                      agent: agentName,
+                    })}
                   </span>
                 </>
               ) : (

@@ -101,7 +101,12 @@ export function PulseSettingsPanel() {
     }
   };
 
-  if (!settings) return <div className="settings-loading">{t("settingsx.pulse.loading", "Loading ThWork Pulse…")}</div>;
+  if (!settings)
+    return (
+      <div className="settings-loading">
+        {t("settingsx.pulse.loading", "Loading ThWork Pulse…")}
+      </div>
+    );
 
   const deletionPending = settings.deletion.state === "pending";
   const preview = settings.preview;
@@ -114,13 +119,22 @@ export function PulseSettingsPanel() {
       <div className="settings-section">
         <h3>ThWork Pulse</h3>
         <p className="settings-description">
-          {t("settingsx.pulse.desc", "Help us understand whether installations reach value and return to useful work. Pulse is off by default and keeps one content-free daily aggregate record per fully consented UTC day; failed or unconfirmed requests may be retried with the same record.")}
+          {t(
+            "settingsx.pulse.desc",
+            "Help us understand whether installations reach value and return to useful work. Pulse is off by default and keeps one content-free daily aggregate record per fully consented UTC day; failed or unconfirmed requests may be retried with the same record.",
+          )}
         </p>
         <p className="settings-description">
-          {t("settingsx.pulse.privacy", "It never sends prompts, responses, file names or contents, commands, URLs, workspace or task IDs, custom tool names, model/provider routes, account data, hostnames, or raw errors.")}
+          {t(
+            "settingsx.pulse.privacy",
+            "It never sends prompts, responses, file names or contents, commands, URLs, workspace or task IDs, custom tool names, model/provider routes, account data, hostnames, or raw errors.",
+          )}
         </p>
         <p className="settings-description">
-          {t("settingsx.pulse.updateNote", "Separately, automatic update checks may ask CoWork's update endpoint first, sending only your version, operating-system family, CPU family, and app surface, with no Pulse ID. Checking manually goes directly to GitHub.")}
+          {t(
+            "settingsx.pulse.updateNote",
+            "Separately, automatic update checks may ask CoWork's update endpoint first, sending only your version, operating-system family, CPU family, and app surface, with no Pulse ID. Checking manually goes directly to GitHub.",
+          )}
         </p>
         <div className="update-actions">
           {deletionPending ? (
@@ -139,7 +153,9 @@ export function PulseSettingsPanel() {
                 void mutate(() => window.electronAPI.setPulseEnabled(!settings.enabled))
               }
             >
-              {settings.enabled ? t("settingsx.pulse.turnOff", "Turn off Pulse") : t("settingsx.pulse.optIn", "Opt in to Pulse")}
+              {settings.enabled
+                ? t("settingsx.pulse.turnOff", "Turn off Pulse")
+                : t("settingsx.pulse.optIn", "Opt in to Pulse")}
             </button>
           )}
           {settings.enabled && (

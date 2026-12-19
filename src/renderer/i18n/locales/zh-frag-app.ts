@@ -17,7 +17,6 @@ export const zhFragApp: Record<string, string> = {
   "toast.approval.profileSaved": "配置规则已保存，今后审批将按 {action} 处理。",
   "toast.approval.sessionSaved": "仅本次会话的规则已保存（{action}）。",
   "toast.migration.title": "欢迎使用 ThWork OS",
-  "toast.migration.migrated":
-    "你的数据已成功迁移。由于 macOS 安全限制，需要重新输入 API 密钥。",
+  "toast.migration.migrated": "你的数据已成功迁移。由于 macOS 安全限制，需要重新输入 API 密钥。",
   "toast.migration.openSettings": "打开设置",
 };

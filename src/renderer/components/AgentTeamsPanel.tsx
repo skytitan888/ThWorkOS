@@ -184,7 +184,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       });
     } catch (err: Any) {
       console.error("Failed to load teams:", err);
-      setError(err?.message || t("bots.team.loadError","Failed to load teams"));
+      setError(err?.message || t("bots.team.loadError", "Failed to load teams"));
     } finally {
       setIsLoadingTeams(false);
     }
@@ -205,7 +205,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       });
     } catch (err: Any) {
       console.error("Failed to load team details:", err);
-      setError(err?.message || t("bots.team.detailError","Failed to load team details"));
+      setError(err?.message || t("bots.team.detailError", "Failed to load team details"));
     }
   }, []);
 
@@ -216,7 +216,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       setItems(loaded);
     } catch (err: Any) {
       console.error("Failed to load run items:", err);
-      setError(err?.message || t("bots.team.itemsError","Failed to load run items"));
+      setError(err?.message || t("bots.team.itemsError", "Failed to load run items"));
     }
   }, []);
 
@@ -380,11 +380,11 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
   const handleCreateTeam = useCallback(async () => {
     const leadId = newTeamLeadRoleId || agents.find((a) => a.isActive)?.id || "";
     if (!newTeamName.trim()) {
-      setError(t("bots.team.nameRequired","Team name is required"));
+      setError(t("bots.team.nameRequired", "Team name is required"));
       return;
     }
     if (!leadId) {
-      setError(t("bots.team.leadRequired","Lead agent role is required"));
+      setError(t("bots.team.leadRequired", "Lead agent role is required"));
       return;
     }
     try {
@@ -413,7 +413,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       setNewTeamDefaultPersonality("concise");
     } catch (err: Any) {
       console.error("Failed to create team:", err);
-      setError(err?.message || t("bots.team.createError","Failed to create team"));
+      setError(err?.message || t("bots.team.createError", "Failed to create team"));
     }
   }, [
     workspaceId,
@@ -446,13 +446,20 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       }
     } catch (err: Any) {
       console.error("Failed to update team:", err);
-      setError(err?.message || t("bots.team.updateError","Failed to update team"));
+      setError(err?.message || t("bots.team.updateError", "Failed to update team"));
     }
   }, [selectedTeam?.id, teamDraft]);
 
   const handleDeleteTeam = useCallback(async () => {
     if (!selectedTeam) return;
-    if (!confirm(t("zl3.teams.deleteTeamConfirm", "Delete team \"{name}\"? This will delete runs and items.", { name: selectedTeam.name }))) return;
+    if (
+      !confirm(
+        t("zl3.teams.deleteTeamConfirm", 'Delete team "{name}"? This will delete runs and items.', {
+          name: selectedTeam.name,
+        }),
+      )
+    )
+      return;
     try {
       setError(null);
       const res = await window.electronAPI.deleteTeam(selectedTeam.id);
@@ -462,14 +469,14 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       }
     } catch (err: Any) {
       console.error("Failed to delete team:", err);
-      setError(err?.message || t("bots.team.deleteError","Failed to delete team"));
+      setError(err?.message || t("bots.team.deleteError", "Failed to delete team"));
     }
   }, [selectedTeam?.id, t]);
 
   const handleAddMember = useCallback(async () => {
     if (!selectedTeamId) return;
     if (!newMemberRoleId) {
-      setError(t("bots.team.pickRole","Pick an agent role to add"));
+      setError(t("bots.team.pickRole", "Pick an agent role to add"));
       return;
     }
     try {
@@ -492,7 +499,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       setNewMemberGuidance("");
     } catch (err: Any) {
       console.error("Failed to add team member:", err);
-      setError(err?.message || t("bots.team.addError","Failed to add team member"));
+      setError(err?.message || t("bots.team.addError", "Failed to add team member"));
     }
   }, [selectedTeamId, newMemberRoleId, newMemberRequired, newMemberGuidance]);
 
@@ -500,14 +507,21 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
     async (member: AgentTeamMember) => {
       if (!selectedTeamId) return;
       const role = agentById.get(member.agentRoleId);
-      if (!confirm(t("zl3.teams.removeMemberConfirm", "Remove {member} from this team?", { member: role?.displayName || t("zl3.teams.member", "member") }))) return;
+      if (
+        !confirm(
+          t("zl3.teams.removeMemberConfirm", "Remove {member} from this team?", {
+            member: role?.displayName || t("zl3.teams.member", "member"),
+          }),
+        )
+      )
+        return;
       try {
         setError(null);
         await window.electronAPI.removeTeamMember(selectedTeamId, member.agentRoleId);
         setTeamMembers((prev) => prev.filter((m) => m.id !== member.id));
       } catch (err: Any) {
         console.error("Failed to remove team member:", err);
-        setError(err?.message || t("bots.team.removeError","Failed to remove team member"));
+        setError(err?.message || t("bots.team.removeError", "Failed to remove team member"));
       }
     },
     [selectedTeamId, agentById, t],
@@ -530,7 +544,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
         }
       } catch (err: Any) {
         console.error("Failed to update team member:", err);
-        setError(err?.message || t("bots.team.memberUpdateError","Failed to update team member"));
+        setError(err?.message || t("bots.team.memberUpdateError", "Failed to update team member"));
       }
     },
     [],
@@ -557,7 +571,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
         setTeamMembers(updated);
       } catch (err: Any) {
         console.error("Failed to reorder team members:", err);
-        setError(err?.message || t("bots.team.reorderError","Failed to reorder team members"));
+        setError(err?.message || t("bots.team.reorderError", "Failed to reorder team members"));
       }
     },
     [selectedTeamId, teamMembers],
@@ -566,7 +580,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
   const handleCreateRun = useCallback(async () => {
     if (!selectedTeamId) return;
     if (!newRunRootTaskId) {
-      setError(t("bots.team.pickTask","Pick a root task"));
+      setError(t("bots.team.pickTask", "Pick a root task"));
       return;
     }
     try {
@@ -581,7 +595,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       setSelectedRunId(run.id);
     } catch (err: Any) {
       console.error("Failed to create team run:", err);
-      setError(err?.message || t("bots.team.runError","Failed to create team run"));
+      setError(err?.message || t("bots.team.runError", "Failed to create team run"));
     }
   }, [selectedTeamId, newRunRootTaskId, newRunStartNow, newRunCollaborative]);
 
@@ -604,7 +618,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
         }
       } catch (err: Any) {
         console.error("Failed to update team run:", err);
-        setError(err?.message || t("bots.team.runUpdateError","Failed to update team run"));
+        setError(err?.message || t("bots.team.runUpdateError", "Failed to update team run"));
       }
     },
     [selectedRunId],
@@ -620,7 +634,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
   const handleCreateItem = useCallback(async () => {
     if (!selectedRunId) return;
     if (!newItemTitle.trim()) {
-      setError(t("bots.team.itemTitle","Item title is required"));
+      setError(t("bots.team.itemTitle", "Item title is required"));
       return;
     }
     try {
@@ -640,7 +654,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       setNewItemOwnerRoleId("");
     } catch (err: Any) {
       console.error("Failed to create item:", err);
-      setError(err?.message || t("bots.team.itemCreateError","Failed to create item"));
+      setError(err?.message || t("bots.team.itemCreateError", "Failed to create item"));
     }
   }, [selectedRunId, newItemTitle, newItemDescription, newItemOwnerRoleId, sortedItems]);
 
@@ -668,21 +682,27 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
       }
     } catch (err: Any) {
       console.error("Failed to update item:", err);
-      setError(err?.message || t("bots.team.itemUpdateError","Failed to update item"));
+      setError(err?.message || t("bots.team.itemUpdateError", "Failed to update item"));
     }
   }, []);
 
-  const handleDeleteItem = useCallback(async (item: AgentTeamItem) => {
-    if (!confirm(t("zl3.teams.deleteItemConfirm", "Delete item \"{title}\"?", { title: item.title }))) return;
-    try {
-      setError(null);
-      await window.electronAPI.deleteTeamItem(item.id);
-      setItems((prev) => prev.filter((i) => i.id !== item.id));
-    } catch (err: Any) {
-      console.error("Failed to delete item:", err);
-      setError(err?.message || t("bots.team.itemDeleteError","Failed to delete item"));
-    }
-  }, [t]);
+  const handleDeleteItem = useCallback(
+    async (item: AgentTeamItem) => {
+      if (
+        !confirm(t("zl3.teams.deleteItemConfirm", 'Delete item "{title}"?', { title: item.title }))
+      )
+        return;
+      try {
+        setError(null);
+        await window.electronAPI.deleteTeamItem(item.id);
+        setItems((prev) => prev.filter((i) => i.id !== item.id));
+      } catch (err: Any) {
+        console.error("Failed to delete item:", err);
+        setError(err?.message || t("bots.team.itemDeleteError", "Failed to delete item"));
+      }
+    },
+    [t],
+  );
 
   const handleMoveItem = useCallback(
     async (item: AgentTeamItem, direction: "up" | "down") => {
@@ -712,7 +732,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
         );
       } catch (err: Any) {
         console.error("Failed to reorder item:", err);
-        setError(err?.message || t("bots.team.itemReorderError","Failed to reorder item"));
+        setError(err?.message || t("bots.team.itemReorderError", "Failed to reorder item"));
       }
     },
     [sortedItems],
@@ -788,14 +808,16 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
             {t("zl3.teams.showInactive", "Show inactive")}
           </label>
           <button className="mc-btn" onClick={() => void loadTeams()} disabled={isLoadingTeams}>
-            {isLoadingTeams ? t("bots.team.loading","Loading…") : t("bots.team.reload","Reload")}
+            {isLoadingTeams ? t("bots.team.loading", "Loading…") : t("bots.team.reload", "Reload")}
           </button>
         </div>
         <div className="mc-agents-list mc-teams-list">
           {isLoadingTeams ? (
             <div className="mc-empty">{t("zl3.teams.loadingTeams", "Loading teams…")}</div>
           ) : teams.length === 0 ? (
-            <div className="mc-empty">{t("zl3.teams.noTeams", "No teams yet. Create one below.")}</div>
+            <div className="mc-empty">
+              {t("zl3.teams.noTeams", "No teams yet. Create one below.")}
+            </div>
           ) : (
             teams.map((team) => {
               const lead = agentById.get(team.leadAgentRoleId);
@@ -807,7 +829,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                 >
                   <div className="mc-team-row-top">
                     <span className="mc-team-name">{team.name}</span>
-                    {!team.isActive && <span className="mc-pill neutral">{t("zl3.teams.inactive", "INACTIVE")}</span>}
+                    {!team.isActive && (
+                      <span className="mc-pill neutral">{t("zl3.teams.inactive", "INACTIVE")}</span>
+                    )}
                     {team.persistent && (
                       <span
                         className="mc-pill"
@@ -818,7 +842,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                     )}
                   </div>
                   <div className="mc-team-meta">
-                    {t("bots.team.lead","Lead")}: {lead?.displayName || t("bots.team.unknown","Unknown")} · {t("bots.team.max","Max")}: {team.maxParallelAgents}
+                    {t("bots.team.lead", "Lead")}:{" "}
+                    {lead?.displayName || t("bots.team.unknown", "Unknown")} ·{" "}
+                    {t("bots.team.max", "Max")}: {team.maxParallelAgents}
                   </div>
                 </button>
               );
@@ -829,7 +855,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
         <div className="mc-divider" />
 
         <div className="mc-section mc-team-create">
-          <div className="mc-section-title">{t("bots.team.newTeam","New team")}</div>
+          <div className="mc-section-title">{t("bots.team.newTeam", "New team")}</div>
           <div className="mc-form">
             <label className="mc-field">
               <span>{t("zl3.teams.name", "Name")}</span>
@@ -846,11 +872,11 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                 className="mc-textarea"
                 value={newTeamDescription}
                 onChange={(e) => setNewTeamDescription(e.target.value)}
-                placeholder={t("bots.team.optional","Optional")}
+                placeholder={t("bots.team.optional", "Optional")}
               />
             </label>
             <label className="mc-field">
-              <span>{t("bots.team.leadAgent","Lead agent")}</span>
+              <span>{t("bots.team.leadAgent", "Lead agent")}</span>
               <select
                 className="mc-select"
                 value={newTeamLeadRoleId}
@@ -867,7 +893,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
               </select>
             </label>
             <label className="mc-field">
-              <span>{t("bots.team.maxParallel","Max parallel agents")}</span>
+              <span>{t("bots.team.maxParallel", "Max parallel agents")}</span>
               <input
                 className="mc-input"
                 type="number"
@@ -878,7 +904,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
               />
             </label>
             <label className="mc-field">
-              <span>{t("bots.team.defaultModel","Default model")}</span>
+              <span>{t("bots.team.defaultModel", "Default model")}</span>
               <select
                 className="mc-select"
                 value={newTeamDefaultModelPreference}
@@ -891,7 +917,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
               </select>
             </label>
             <label className="mc-field">
-              <span>{t("bots.team.defaultPersonality","Default personality")}</span>
+              <span>{t("bots.team.defaultPersonality", "Default personality")}</span>
               <select
                 className="mc-select"
                 value={newTeamDefaultPersonality}
@@ -899,7 +925,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
               >
                 <option value="same">{t("zl3.teams.modelSame", "Same (inherit)")}</option>
                 <option value="concise">{t("zl3.teams.personaConcise", "Concise")}</option>
-                <option value="professional">{t("zl3.teams.personaProfessional", "Professional")}</option>
+                <option value="professional">
+                  {t("zl3.teams.personaProfessional", "Professional")}
+                </option>
                 <option value="technical">{t("zl3.teams.personaTechnical", "Technical")}</option>
                 <option value="friendly">{t("zl3.teams.personaFriendly", "Friendly")}</option>
                 <option value="creative">{t("zl3.teams.personaCreative", "Creative")}</option>
@@ -922,7 +950,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
         {error && <div className="mc-error">{error}</div>}
 
         {!selectedTeam || !teamDraft ? (
-          <div className="mc-empty mc-teams-empty">{t("zl3.teams.selectTeamHint", "Select a team to configure it.")}</div>
+          <div className="mc-empty mc-teams-empty">
+            {t("zl3.teams.selectTeamHint", "Select a team to configure it.")}
+          </div>
         ) : (
           <div className="mc-teams-scroll">
             <div className="mc-section">
@@ -947,7 +977,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                   />
                 </label>
                 <label className="mc-field">
-                  <span>{t("bots.team.leadAgent","Lead agent")}</span>
+                  <span>{t("bots.team.leadAgent", "Lead agent")}</span>
                   <select
                     className="mc-select"
                     value={teamDraft.leadAgentRoleId}
@@ -987,7 +1017,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                     }
                   >
                     <option value="same">{t("zl3.teams.modelSame", "Same (inherit)")}</option>
-                    <option value="cheaper">{t("zl3.teams.modelCheaper", "Cheaper (Haiku)")}</option>
+                    <option value="cheaper">
+                      {t("zl3.teams.modelCheaper", "Cheaper (Haiku)")}
+                    </option>
                     <option value="sonnet">{t("zl3.teams.modelSonnet", "Sonnet")}</option>
                     <option value="opus">{t("zl3.teams.modelOpus", "Opus")}</option>
                   </select>
@@ -1003,8 +1035,12 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                   >
                     <option value="same">{t("zl3.teams.modelSame", "Same (inherit)")}</option>
                     <option value="concise">{t("zl3.teams.personaConcise", "Concise")}</option>
-                    <option value="professional">{t("zl3.teams.personaProfessional", "Professional")}</option>
-                    <option value="technical">{t("zl3.teams.personaTechnical", "Technical")}</option>
+                    <option value="professional">
+                      {t("zl3.teams.personaProfessional", "Professional")}
+                    </option>
+                    <option value="technical">
+                      {t("zl3.teams.personaTechnical", "Technical")}
+                    </option>
                     <option value="friendly">{t("zl3.teams.personaFriendly", "Friendly")}</option>
                     <option value="creative">{t("zl3.teams.personaCreative", "Creative")}</option>
                     <option value="casual">{t("zl3.teams.personaCasual", "Casual")}</option>
@@ -1020,7 +1056,10 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                 </label>
                 <label
                   className="mc-field mc-field-inline"
-                  title={t("zl3.teams.persistentHint", "Persistent teams remain available across sessions and can auto-dispatch for matching workspace tasks")}
+                  title={t(
+                    "zl3.teams.persistentHint",
+                    "Persistent teams remain available across sessions and can auto-dispatch for matching workspace tasks",
+                  )}
                 >
                   <span>{t("zl3.teams.persistent", "Persistent")}</span>
                   <input
@@ -1077,7 +1116,10 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                     className="mc-textarea"
                     value={newMemberGuidance}
                     onChange={(e) => setNewMemberGuidance(e.target.value)}
-                    placeholder={t("zl3.teams.guidancePlaceholder", "Team-specific guidance for this role")}
+                    placeholder={t(
+                      "zl3.teams.guidancePlaceholder",
+                      "Team-specific guidance for this role",
+                    )}
                   />
                 </label>
                 <button className="mc-btn primary" onClick={() => void handleAddMember()}>
@@ -1099,9 +1141,13 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                           </div>
                           <div className="mc-row-sub">
                             {m.isRequired ? (
-                              <span className="mc-pill info">{t("zl3.teams.requiredPill", "REQUIRED")}</span>
+                              <span className="mc-pill info">
+                                {t("zl3.teams.requiredPill", "REQUIRED")}
+                              </span>
                             ) : (
-                              <span className="mc-pill neutral">{t("zl3.teams.optional", "OPTIONAL")}</span>
+                              <span className="mc-pill neutral">
+                                {t("zl3.teams.optional", "OPTIONAL")}
+                              </span>
                             )}
                           </div>
                         </div>
@@ -1214,7 +1260,11 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                           >
                             {runStatusLabel(r.status)}
                           </span>
-                          {r.collaborativeMode && <span className="mc-pill info">{t("zl3.teams.collabPill", "COLLAB")}</span>}
+                          {r.collaborativeMode && (
+                            <span className="mc-pill info">
+                              {t("zl3.teams.collabPill", "COLLAB")}
+                            </span>
+                          )}
                           <span className="mc-muted">{formatTime(r.startedAt)}</span>
                         </div>
                         <div className="mc-run-row-title">{root?.title || r.rootTaskId}</div>
@@ -1236,7 +1286,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                         className="mc-btn primary"
                         onClick={() => void handleUpdateRunStatus("resume")}
                       >
-                        {selectedRun.status === "pending" ? t("zl3.teams.start", "Start") : t("zl3.teams.resume", "Resume")}
+                        {selectedRun.status === "pending"
+                          ? t("zl3.teams.start", "Start")
+                          : t("zl3.teams.resume", "Resume")}
                       </button>
                     )}
                     {selectedRun.status === "running" && (
@@ -1262,7 +1314,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
               </div>
 
               {!selectedRun ? (
-                <div className="mc-empty">{t("zl3.teams.selectRunHint", "Select a run to see items.")}</div>
+                <div className="mc-empty">
+                  {t("zl3.teams.selectRunHint", "Select a run to see items.")}
+                </div>
               ) : (
                 <>
                   {selectedRun.summary && <pre className="mc-pre">{selectedRun.summary}</pre>}
@@ -1311,7 +1365,9 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
 
                   <div className="mc-table">
                     {sortedItems.length === 0 ? (
-                      <div className="mc-empty">{t("zl3.teams.noItems", "No checklist items yet.")}</div>
+                      <div className="mc-empty">
+                        {t("zl3.teams.noItems", "No checklist items yet.")}
+                      </div>
                     ) : (
                       sortedItems.map((it) => {
                         const owner = it.ownerAgentRoleId
@@ -1330,7 +1386,7 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                                   {itemStatusWord(it.status)}
                                 </span>
                                 <span className="mc-muted">
-                                  {t("zl3.teams.ownerLabel", "Owner:")}{ " "}
+                                  {t("zl3.teams.ownerLabel", "Owner:")}{" "}
                                   {owner
                                     ? `${botIconText(owner.icon)} ${owner.displayName}`
                                     : t("zl3.teams.unassigned", "Unassigned")}
@@ -1343,11 +1399,17 @@ export function AgentTeamsPanel({ workspaceId, agents, tasks, onOpenTask }: Agen
                                     }
                                     title={t("zl3.teams.openLinkedTask", "Open linked task")}
                                   >
-                                    {t("zl3.teams.taskLabel", "Task: {title}", { title: linkedTask.title })}
+                                    {t("zl3.teams.taskLabel", "Task: {title}", {
+                                      title: linkedTask.title,
+                                    })}
                                   </button>
                                 )}
                                 {!linkedTask && it.sourceTaskId && (
-                                  <span className="mc-muted">{t("zl3.teams.taskLabel", "Task: {title}", { title: it.sourceTaskId })}</span>
+                                  <span className="mc-muted">
+                                    {t("zl3.teams.taskLabel", "Task: {title}", {
+                                      title: it.sourceTaskId,
+                                    })}
+                                  </span>
                                 )}
                               </div>
                               {it.resultSummary && (

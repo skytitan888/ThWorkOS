@@ -240,9 +240,7 @@ export function PersonalityStyleTab({
             />
           </div>
           <div className="form-group">
-            <label htmlFor="signoff">
-              {t("personality.style.signoff", "Signature Sign-off")}
-            </label>
+            <label htmlFor="signoff">{t("personality.style.signoff", "Signature Sign-off")}</label>
             <input
               id="signoff"
               type="text"

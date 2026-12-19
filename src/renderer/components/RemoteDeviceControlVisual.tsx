@@ -29,28 +29,48 @@ export function RemoteDeviceControlVisual() {
 
       <div className="remote-device-visual-body">
         <h3>{t("views.remotedev.title", "Control other devices from this Mac")}</h3>
-        <p>{t("views.remotedev.desc", "Connect another ThWork OS device, then start and monitor work from here.")}</p>
+        <p>
+          {t(
+            "views.remotedev.desc",
+            "Connect another ThWork OS device, then start and monitor work from here.",
+          )}
+        </p>
 
         <div className="remote-device-visual-points">
           <div className="remote-device-visual-point">
             <Laptop size={18} strokeWidth={1.8} />
             <div>
               <strong>{t("views.remotedev.point1Title", "Pick up where you left off")}</strong>
-              <span>{t("views.remotedev.point1Desc", "Open remote tasks and continue the thread from this device.")}</span>
+              <span>
+                {t(
+                  "views.remotedev.point1Desc",
+                  "Open remote tasks and continue the thread from this device.",
+                )}
+              </span>
             </div>
           </div>
           <div className="remote-device-visual-point">
             <Bell size={18} strokeWidth={1.8} />
             <div>
               <strong>{t("views.remotedev.point2Title", "Stay in the loop")}</strong>
-              <span>{t("views.remotedev.point2Desc", "See status, approvals, alerts, and task history for connected machines.")}</span>
+              <span>
+                {t(
+                  "views.remotedev.point2Desc",
+                  "See status, approvals, alerts, and task history for connected machines.",
+                )}
+              </span>
             </div>
           </div>
           <div className="remote-device-visual-point">
             <Sparkles size={18} strokeWidth={1.8} />
             <div>
               <strong>{t("views.remotedev.point3Title", "Start something remotely")}</strong>
-              <span>{t("views.remotedev.point3Desc", "Send a task to a Mac mini, workstation, or server with its own tools.")}</span>
+              <span>
+                {t(
+                  "views.remotedev.point3Desc",
+                  "Send a task to a Mac mini, workstation, or server with its own tools.",
+                )}
+              </span>
             </div>
           </div>
         </div>

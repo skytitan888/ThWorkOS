@@ -117,7 +117,7 @@ export function InlineDocumentPreview({
         const response = await window.electronAPI.readFileForViewer(filePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setError(response.error || t("art.doc.loadError","Failed to load preview"));
+          setError(response.error || t("art.doc.loadError", "Failed to load preview"));
           return;
         }
         const docType = response.data.fileType;
@@ -143,7 +143,7 @@ export function InlineDocumentPreview({
           }).replace(/\r\n/g, "\n"),
         );
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : t("art.doc.loadError","Failed to load preview"));
+        setError(e instanceof Error ? e.message : t("art.doc.loadError", "Failed to load preview"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -230,7 +230,11 @@ export function InlineDocumentPreview({
         </div>
 
         <div className="inline-document-header-actions">
-          <button className="inline-document-action-btn" onClick={handleOpen} title={t("art.doc.openPreview","Open preview")}>
+          <button
+            className="inline-document-action-btn"
+            onClick={handleOpen}
+            title={t("art.doc.openPreview", "Open preview")}
+          >
             <svg
               width="16"
               height="16"
@@ -253,8 +257,8 @@ export function InlineDocumentPreview({
           className="inline-document-thumbnail-button"
           type="button"
           onClick={handleOpen}
-          title={t("art.doc.openPdfPreview","Open PDF preview")}
-          aria-label={t("art.doc.openPdfPreview","Open PDF preview")}
+          title={t("art.doc.openPdfPreview", "Open PDF preview")}
+          aria-label={t("art.doc.openPdfPreview", "Open PDF preview")}
         >
           <div className="inline-document-thumbnail-wrap">
             <img

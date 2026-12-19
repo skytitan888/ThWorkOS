@@ -89,7 +89,9 @@ export function WebElementEditPanel({
           disabled={!canSend}
           onClick={() => onSend(request)}
         >
-          {sending ? t("zl8.webelementedit.sending", "Sending…") : t("zl8.webelementedit.send", "Send")}
+          {sending
+            ? t("zl8.webelementedit.sending", "Sending…")
+            : t("zl8.webelementedit.send", "Send")}
         </button>
       </div>
     </div>

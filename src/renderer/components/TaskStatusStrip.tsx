@@ -94,7 +94,9 @@ export function SubAgentsStripButton({ count, onOpen }: { count: number; onOpen:
       title={t("zl8.taskstatus.subAgentsTitle", "Show the sub agents in the side panel")}
     >
       <Bot size={12} aria-hidden="true" />
-      {count === 1 ? t("zl8.taskstatus.agentOne", "Agent") : t("zl8.taskstatus.agentMany", "Agents")}
+      {count === 1
+        ? t("zl8.taskstatus.agentOne", "Agent")
+        : t("zl8.taskstatus.agentMany", "Agents")}
       <span className="build-strip-count">{count}</span>
     </button>
   );
@@ -271,7 +273,9 @@ export function TaskStatusStrip({
 
           {activityGroups.length > 0 && (
             <section className="task-status-drawer-section" aria-labelledby="task-status-activity">
-              <h3 id="task-status-activity">{t("zl8.taskstatus.latestActivity", "Latest activity")}</h3>
+              <h3 id="task-status-activity">
+                {t("zl8.taskstatus.latestActivity", "Latest activity")}
+              </h3>
               <button
                 type="button"
                 className="task-status-latest-activity"

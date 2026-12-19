@@ -199,7 +199,11 @@ export function SessionDashboardCard({
       });
       setPreview(next);
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : t("views.session.startFailed", "Unable to start local preview."));
+      setPreviewError(
+        cause instanceof Error
+          ? cause.message
+          : t("views.session.startFailed", "Unable to start local preview."),
+      );
     } finally {
       setPreviewBusy(false);
     }
@@ -212,7 +216,11 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.stopLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : t("views.session.stopFailed", "Unable to stop local preview."));
+      setPreviewError(
+        cause instanceof Error
+          ? cause.message
+          : t("views.session.stopFailed", "Unable to stop local preview."),
+      );
     } finally {
       setPreviewBusy(false);
     }
@@ -225,7 +233,11 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.restartLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : t("views.session.restartFailed", "Unable to restart local preview."));
+      setPreviewError(
+        cause instanceof Error
+          ? cause.message
+          : t("views.session.restartFailed", "Unable to restart local preview."),
+      );
     } finally {
       setPreviewBusy(false);
     }
@@ -239,14 +251,19 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.openLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(cause instanceof Error ? cause.message : t("views.session.openFailed", "Unable to open local preview."));
+      setPreviewError(
+        cause instanceof Error
+          ? cause.message
+          : t("views.session.openFailed", "Unable to open local preview."),
+      );
     } finally {
       setPreviewBusy(false);
     }
   };
 
   if (!task) return null;
-  const branchLabel = task.branchLabel || (task.branchFromTaskId ? t("views.session.branch", "Branch") : undefined);
+  const branchLabel =
+    task.branchLabel || (task.branchFromTaskId ? t("views.session.branch", "Branch") : undefined);
   const hasPreviewCapability = Boolean(
     workspacePath && previewTemplates.length > 0 && hasDevScript,
   );
@@ -276,7 +293,11 @@ export function SessionDashboardCard({
   return (
     <section
       className={`session-dashboard-card${showSummary ? "" : " tools-only"}`}
-      aria-label={showSummary ? t("views.session.ariaSummary", "Session dashboard") : t("views.session.ariaTools", "Session tools")}
+      aria-label={
+        showSummary
+          ? t("views.session.ariaSummary", "Session dashboard")
+          : t("views.session.ariaTools", "Session tools")
+      }
     >
       {showSummary && progress && metrics ? (
         <>
@@ -295,7 +316,10 @@ export function SessionDashboardCard({
                 icon={<CheckCircle2 size={14} />}
                 label={t("views.session.progress", "Progress")}
                 value={`${metrics.progressPercent}%`}
-                detail={t("views.session.steps", "{done}/{total} steps", { done: metrics.completedSteps, total: metrics.totalSteps })}
+                detail={t("views.session.steps", "{done}/{total} steps", {
+                  done: metrics.completedSteps,
+                  total: metrics.totalSteps,
+                })}
               />
             ) : null}
             <Metric
@@ -308,7 +332,11 @@ export function SessionDashboardCard({
               icon={<KeyRound size={14} />}
               label={t("views.session.approvals", "Approvals")}
               value={String(metrics.approvalCount)}
-              detail={metrics.approvalCount ? t("views.session.needsAttention", "needs attention") : t("views.session.clear", "clear")}
+              detail={
+                metrics.approvalCount
+                  ? t("views.session.needsAttention", "needs attention")
+                  : t("views.session.clear", "clear")
+              }
             />
             <Metric
               icon={<Users size={14} />}
@@ -333,7 +361,9 @@ export function SessionDashboardCard({
       ) : null}
       {showSummary && metrics && metrics.recentChanges.length > 0 ? (
         <div className="session-dashboard-changes">
-          <span className="session-dashboard-section-label">{t("views.session.recentChanges", "Recent workspace changes")}</span>
+          <span className="session-dashboard-section-label">
+            {t("views.session.recentChanges", "Recent workspace changes")}
+          </span>
           {metrics.recentChanges.map(({ id, label, path, deleted }) => (
             <button
               type="button"
@@ -371,7 +401,9 @@ export function SessionDashboardCard({
       ) : null}
       {hasPreviewTools ? (
         <div className="session-dashboard-preview">
-          <div className="session-dashboard-section-label">{t("views.session.localPreview", "Local preview")}</div>
+          <div className="session-dashboard-section-label">
+            {t("views.session.localPreview", "Local preview")}
+          </div>
           <div className="session-dashboard-preview-controls">
             <select
               aria-label={t("views.session.previewCommandAria", "Local preview command")}
@@ -393,7 +425,9 @@ export function SessionDashboardCard({
             {!preview || preview.status === "stopped" || preview.status === "failed" ? (
               <button type="button" onClick={() => void startPreview()} disabled={previewBusy}>
                 <Play size={12} aria-hidden="true" />
-                {previewBusy ? t("views.session.starting", "Starting…") : t("views.session.start", "Start")}
+                {previewBusy
+                  ? t("views.session.starting", "Starting…")
+                  : t("views.session.start", "Start")}
               </button>
             ) : null}
             {preview && preview.status !== "stopped" && preview.status !== "failed" ? (
@@ -420,7 +454,10 @@ export function SessionDashboardCard({
             </div>
           ) : (
             <small className="session-dashboard-preview-help">
-              {t("views.session.previewHelp", "Starts the project’s named dev script on loopback only.")}
+              {t(
+                "views.session.previewHelp",
+                "Starts the project’s named dev script on loopback only.",
+              )}
             </small>
           )}
           {previewError || preview?.lastError ? (
@@ -432,7 +469,8 @@ export function SessionDashboardCard({
       ) : null}
       {showSummary && metrics && metrics.approvalCount > 0 ? (
         <span className="session-dashboard-refresh-hint">
-          <RefreshCw size={11} /> {t("views.session.approvalWaiting", "Approval or input is waiting in this session")}
+          <RefreshCw size={11} />{" "}
+          {t("views.session.approvalWaiting", "Approval or input is waiting in this session")}
         </span>
       ) : null}
     </section>

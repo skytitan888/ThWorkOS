@@ -68,7 +68,10 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
     <div className="settings-section">
       <h4>{t("zl7.gwctx.title", "Access by Context")}</h4>
       <p className="settings-description">
-        {t("zl7.gwctx.desc", "Approve users separately for direct messages and groups. Existing unscoped approvals require re-pairing. Open mode and configured allowlists still apply.")}
+        {t(
+          "zl7.gwctx.desc",
+          "Approve users separately for direct messages and groups. Existing unscoped approvals require re-pairing. Open mode and configured allowlists still apply.",
+        )}
       </p>
       <select
         aria-label={t("zl7.gwctx.contextAria", "Access context")}
@@ -88,7 +91,10 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
         </button>
       ) : (
         <p className="settings-hint">
-          {t("zl7.gwctx.dmCodeHint", "Generate DM pairing codes in this channel's pairing section.")}
+          {t(
+            "zl7.gwctx.dmCodeHint",
+            "Generate DM pairing codes in this channel's pairing section.",
+          )}
         </p>
       )}
       {context === "group" && code?.context === context && (
@@ -106,7 +112,8 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
           return (
             <div className="user-item" key={user.id}>
               <span>
-                {user.displayName}{" \u2014 "}
+                {user.displayName}
+                {" \u2014 "}
                 {context === "dm"
                   ? granted
                     ? t("zl7.gwctx.dmGranted", "Approved for DMs")
@@ -120,7 +127,8 @@ export function GatewayContextAccessSettings({ channelId }: { channelId: string 
                 disabled={busy}
                 onClick={() => changeGrant(user, !granted)}
               >
-                {granted ? t("zl7.gwctx.revoke", "Revoke") : t("zl7.gwctx.approve", "Approve")} {context === "dm" ? t("zl7.gwctx.dms", "DMs") : t("zl7.gwctx.groupsCap", "Groups")}
+                {granted ? t("zl7.gwctx.revoke", "Revoke") : t("zl7.gwctx.approve", "Approve")}{" "}
+                {context === "dm" ? t("zl7.gwctx.dms", "DMs") : t("zl7.gwctx.groupsCap", "Groups")}
               </button>
             </div>
           );

@@ -178,7 +178,9 @@ export function OsascriptCommandExcerpt({
     <div className="assistant-command-excerpt" role="region" aria-label={label}>
       <div className="assistant-command-excerpt-header">
         <span>{label}</span>
-        <span className="assistant-command-excerpt-hint">{tr("flow.excerpt.scrollable", "Scrollable preview")}</span>
+        <span className="assistant-command-excerpt-hint">
+          {tr("flow.excerpt.scrollable", "Scrollable preview")}
+        </span>
       </div>
       <div className="assistant-command-excerpt-scroll">
         <pre>

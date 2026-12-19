@@ -244,9 +244,14 @@ export function NewTabPage({
             <Sparkles size={16} strokeWidth={2} />
           </span>
           <div>
-            <h2 className="browser-newtab-title">{t("zl6.newTab.title", "Ask CoWork to use this browser")}</h2>
+            <h2 className="browser-newtab-title">
+              {t("zl6.newTab.title", "Ask CoWork to use this browser")}
+            </h2>
             <p className="browser-newtab-subtitle">
-              {t("zl6.newTab.subtitle", "It sees this tab and can search, click, type and read pages while you watch.")}
+              {t(
+                "zl6.newTab.subtitle",
+                "It sees this tab and can search, click, type and read pages while you watch.",
+              )}
             </p>
           </div>
         </header>
@@ -271,7 +276,10 @@ export function NewTabPage({
             }}
             placeholder={
               canSend
-                ? t("zl6.newTab.placeholderExample", "e.g. Log into my analytics dashboard and summarize this week's traffic")
+                ? t(
+                    "zl6.newTab.placeholderExample",
+                    "e.g. Log into my analytics dashboard and summarize this week's traffic",
+                  )
                 : t("zl6.newTab.placeholderDisabled", "Open the browser in full view to ask CoWork")
             }
             disabled={!canSend}
@@ -313,7 +321,10 @@ export function NewTabPage({
                     title={
                       canSend
                         ? capability.prompt
-                        : t("zl6.newTab.openFullToSend", "Open the browser in full view to send tasks")
+                        : t(
+                            "zl6.newTab.openFullToSend",
+                            "Open the browser in full view to send tasks",
+                          )
                     }
                   >
                     <span className="browser-newtab-idea-icon" aria-hidden="true">
@@ -333,7 +344,10 @@ export function NewTabPage({
           ))}
         </div>
         {jumpBack.length > 0 && (
-          <section className="browser-newtab-section" aria-label={t("zl6.newTab.jumpBack", "Jump back in")}>
+          <section
+            className="browser-newtab-section"
+            aria-label={t("zl6.newTab.jumpBack", "Jump back in")}
+          >
             <h3>{t("zl6.newTab.jumpBack", "Jump back in")}</h3>
             <div className="browser-newtab-sites">
               {jumpBack.slice(0, 8).map((link) => (
@@ -343,7 +357,10 @@ export function NewTabPage({
           </section>
         )}
         {closed.length > 0 && (
-          <section className="browser-newtab-section" aria-label={t("zl6.newTab.recentlyClosed", "Recently closed")}>
+          <section
+            className="browser-newtab-section"
+            aria-label={t("zl6.newTab.recentlyClosed", "Recently closed")}
+          >
             <h3>{t("zl6.newTab.recentlyClosed", "Recently closed")}</h3>
             <div className="browser-newtab-closed">
               {closed.map((page, index) => (

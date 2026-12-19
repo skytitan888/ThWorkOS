@@ -171,7 +171,9 @@ export function SelectionReplyPopover({
       className={`selection-reply-popover placement-${position.placement}`}
       style={{ top: position.top, left: position.left, width: POPOVER_WIDTH }}
       role="dialog"
-      aria-label={t("zl8.selectionreply.aria", "Reply to {agent} about the selected text", { agent: agentName })}
+      aria-label={t("zl8.selectionreply.aria", "Reply to {agent} about the selected text", {
+        agent: agentName,
+      })}
     >
       <blockquote className="selection-reply-quote" title={state.quote.message}>
         {state.quote.message}
@@ -182,7 +184,9 @@ export function SelectionReplyPopover({
           className="selection-reply-input"
           rows={1}
           value={reply}
-          placeholder={t("zl8.selectionreply.placeholder", "Reply to {agent}", { agent: agentName })}
+          placeholder={t("zl8.selectionreply.placeholder", "Reply to {agent}", {
+            agent: agentName,
+          })}
           aria-label={t("zl8.selectionreply.replyAria", "Reply to {agent}", { agent: agentName })}
           disabled={isSending}
           onChange={(event) => setReply(event.target.value)}

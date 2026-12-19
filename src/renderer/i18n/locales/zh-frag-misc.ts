@@ -27,7 +27,8 @@ export const zhFragMisc: Record<string, string> = {
   "bots.template.finance-pitch-agent.name": "路演智能体",
   "bots.template.finance-pitch-agent.desc": "基于公司、市场、可比公司和交易背景，制作路演材料。",
   "bots.template.finance-earnings-reviewer.name": "财报审阅",
-  "bots.template.finance-earnings-reviewer.desc": "审阅财报发布、电话会、指引、预期修正和行业解读。",
+  "bots.template.finance-earnings-reviewer.desc":
+    "审阅财报发布、电话会、指引、预期修正和行业解读。",
 
   // ── 自动化：模板分类与模板名称/描述 ──
   "automation.category.email-boosters": "邮件助手",
@@ -38,7 +39,8 @@ export const zhFragMisc: Record<string, string> = {
   "automation.template.daily-unread-email-recap.desc":
     "每个工作日总结未读 Gmail 消息，在发送到 Google Chat 之前先回顾摘要。",
   "automation.template.save-email-attachments.name": "将邮件附件保存到 Drive",
-  "automation.template.save-email-attachments.desc": "将匹配 Gmail 消息中的附件存储到 Drive 文件夹。",
+  "automation.template.save-email-attachments.desc":
+    "将匹配 Gmail 消息中的附件存储到 Drive 文件夹。",
   "automation.template.meeting-prebrief.name": "会议预简报",
   "automation.template.meeting-prebrief.desc": "在日历会议开始前准备一份简明简报。",
   "automation.template.meeting-follow-up.name": "会议后续与行动项",
@@ -66,9 +68,11 @@ export const zhFragMisc: Record<string, string> = {
   "personalapps.template.client-follow-ups.name": "客户跟进",
   "personalapps.template.client-follow-ups.desc": "跟踪每位客户的下一步，并在 Gmail 中准备跟进。",
   "personalapps.template.project-tracker.name": "项目追踪",
-  "personalapps.template.project-tracker.desc": "将任务与项目关联，在看板上推进，并在日历上查看截止日期。",
+  "personalapps.template.project-tracker.desc":
+    "将任务与项目关联，在看板上推进，并在日历上查看截止日期。",
   "personalapps.template.work-estimates.name": "工时估算",
-  "personalapps.template.work-estimates.desc": "估算人力成本，按状态对比合计，并为每条记录保留支持文件。",
+  "personalapps.template.work-estimates.desc":
+    "估算人力成本，按状态对比合计，并为每条记录保留支持文件。",
 
   // ── Mission Control：Command Brief（总览页） ──
   "mc.overview.commandBrief": "指挥简报",
@@ -84,10 +88,12 @@ export const zhFragMisc: Record<string, string> = {
   "mc.overview.qRunningCapped": "{running}/{max} 运行中",
   "mc.overview.qRunning": "{running} 运行中",
   "mc.overview.qRunningWaiting": "{label} · {waiting} 等待",
-  "mc.overview.needsYouTitle": "在此范围内等待你的审批、询问和暂停会话。Today、Bots 与提醒铃统计同样的决定。",
+  "mc.overview.needsYouTitle":
+    "在此范围内等待你的审批、询问和暂停会话。Today、Bots 与提醒铃统计同样的决定。",
   "mc.overview.needYou": "需要你处理",
   "mc.overview.needAttention": "需要关注",
-  "mc.overview.boardWorkTitle": "在 Mission Control 看板上跟踪的未完成工作项，可能与实时运行时队列不同。",
+  "mc.overview.boardWorkTitle":
+    "在 Mission Control 看板上跟踪的未完成工作项，可能与实时运行时队列不同。",
   "mc.overview.openBoardWork": "未完成看板工作",
   "mc.overview.metricLearnings": "条经验",
   "mc.overview.metricAwareness": "条感知",
@@ -101,13 +107,16 @@ export const zhFragMisc: Record<string, string> = {
   "mc.overview.groupedItems": "{count} 个分组条目",
   "mc.overview.globalRuntimeQueueTitle": "全局运行时队列",
   "mc.overview.qLoadingRuntime": "正在从任务执行器加载运行时队列。",
-  "mc.overview.qStatusUnavailable": "运行时队列状态不可用，Mission Control 无法确认任务是否正在运行或等待。",
+  "mc.overview.qStatusUnavailable":
+    "运行时队列状态不可用，Mission Control 无法确认任务是否正在运行或等待。",
   "mc.overview.qNoTasks": "没有任务正在运行或等待执行槽位。",
-  "mc.overview.qRunningWaitingSummary": "全局共有 {running} 个运行中、{waiting} 个等待，与聊天中显示的同一队列。",
+  "mc.overview.qRunningWaitingSummary":
+    "全局共有 {running} 个运行中、{waiting} 个等待，与聊天中显示的同一队列。",
   "mc.overview.running": "运行中",
   "mc.overview.waiting": "等待中",
   "mc.overview.noOpenBoardWork": "没有未完成看板工作。",
-  "mc.overview.separateQueueNote": "Mission Control 看板工作与全局运行时队列分开跟踪。运行时队列当前有 {running} 个运行中、{waiting} 个等待。",
+  "mc.overview.separateQueueNote":
+    "Mission Control 看板工作与全局运行时队列分开跟踪。运行时队列当前有 {running} 个运行中、{waiting} 个等待。",
   "mc.overview.idleAgents": "{count} 个心跳智能体已启用且处于空闲状态。",
   "mc.overview.idleAgentsNote": "配置后，它们可以监控信号、创建建议或派发工作。",
   "mc.overview.needsYou": "需要你处理",
@@ -138,19 +147,21 @@ export const zhFragMisc: Record<string, string> = {
   "mc.overview.catLearnings": "经验",
   "mc.overview.catAwareness": "感知",
   "mc.overview.catEvidence": "证据",
-   // Sidebar notices
-   "notice.google.label": "Google 搜索已停用",
-   "notice.google.title": "网页搜索已切换",
-   "notice.google.desc": "Google 已于 2027 年 1 月 1 日停止 Custom Search 服务，网页搜索现在使用你设置的其他提供商或 DuckDuckGo。可在 设置 → AI 模型 → 网页搜索 中更改。",
-   "notice.google.cta": "打开设置",
-   "notice.meshy.label": "新：Meshy 3D 模型",
-   "notice.meshy.title": "Meshy 3D 模型",
-   "notice.meshy.desc": "请求游戏资源、角色或 3D 打印。审批卡片会先显示积分消耗，模型以 3D 视图出现在对话中。在 设置 → 连接器 → Meshy 中添加密钥。",
-   "notice.meshy.cta": "去配置",
-   "notice.gallery.label": "看看大家怎么用 ThWork OS",
-   "notice.gallery.title": "看看大家怎么用 ThWork OS",
-   "notice.gallery.desc": "浏览真实任务示例，选择一个即可自动填入输入框。",
- 
+  // Sidebar notices
+  "notice.google.label": "Google 搜索已停用",
+  "notice.google.title": "网页搜索已切换",
+  "notice.google.desc":
+    "Google 已于 2027 年 1 月 1 日停止 Custom Search 服务，网页搜索现在使用你设置的其他提供商或 DuckDuckGo。可在 设置 → AI 模型 → 网页搜索 中更改。",
+  "notice.google.cta": "打开设置",
+  "notice.meshy.label": "新：Meshy 3D 模型",
+  "notice.meshy.title": "Meshy 3D 模型",
+  "notice.meshy.desc":
+    "请求游戏资源、角色或 3D 打印。审批卡片会先显示积分消耗，模型以 3D 视图出现在对话中。在 设置 → 连接器 → Meshy 中添加密钥。",
+  "notice.meshy.cta": "去配置",
+  "notice.gallery.label": "看看大家怎么用 ThWork OS",
+  "notice.gallery.title": "看看大家怎么用 ThWork OS",
+  "notice.gallery.desc": "浏览真实任务示例，选择一个即可自动填入输入框。",
+
   // ── Public APIs Panel ──
   "publicApis.title": "公开 API",
   "publicApis.subtitle": "411 个免费 API — 无需 Key、无需注册、无需登录。直接调用即可。",

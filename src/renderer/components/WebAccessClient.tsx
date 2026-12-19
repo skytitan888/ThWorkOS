@@ -188,7 +188,9 @@ export function WebAccessClient() {
       }}
     >
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
-        <h1 style={{ marginBottom: 6, fontSize: 22 }}>{t("zl6.webAccessClient.title", "CoWork OS Web Access")}</h1>
+        <h1 style={{ marginBottom: 6, fontSize: 22 }}>
+          {t("zl6.webAccessClient.title", "CoWork OS Web Access")}
+        </h1>
         <p style={{ margin: 0, color: "#9ca3af", fontSize: 13 }}>
           {t("zl6.webAccessClient.subtitle", "Browser client for the Web Access REST API.")}
         </p>
@@ -211,7 +213,10 @@ export function WebAccessClient() {
                 type="password"
                 value={token}
                 onChange={(event) => setToken(event.target.value)}
-                placeholder={t("zl6.webAccessClient.pasteToken", "Paste Access Token from Settings")}
+                placeholder={t(
+                  "zl6.webAccessClient.pasteToken",
+                  "Paste Access Token from Settings",
+                )}
                 style={{
                   width: "100%",
                   padding: "10px 12px",
@@ -260,9 +265,14 @@ export function WebAccessClient() {
                 color: healthOk === true ? "#34d399" : healthOk === false ? "#f87171" : "#fbbf24",
               }}
             >
-              {healthOk === null ? t("zl6.webAccessClient.checking", "checking...") : healthOk ? t("zl6.webAccessClient.ok", "ok") : t("zl6.webAccessClient.down", "down")}
+              {healthOk === null
+                ? t("zl6.webAccessClient.checking", "checking...")
+                : healthOk
+                  ? t("zl6.webAccessClient.ok", "ok")
+                  : t("zl6.webAccessClient.down", "down")}
             </strong>{" "}
-            | {t("zl6.webAccessClient.status", "Status")}: <strong style={{ color: "#e5e7eb" }}>{statusMessage}</strong>
+            | {t("zl6.webAccessClient.status", "Status")}:{" "}
+            <strong style={{ color: "#e5e7eb" }}>{statusMessage}</strong>
           </div>
         </div>
 
@@ -293,7 +303,9 @@ export function WebAccessClient() {
                 color: "#e5e7eb",
               }}
             >
-              <option value="">{t("zl6.webAccessClient.defaultWorkspace", "Default workspace")}</option>
+              <option value="">
+                {t("zl6.webAccessClient.defaultWorkspace", "Default workspace")}
+              </option>
               {workspaces.map((workspace) => (
                 <option key={workspace.id} value={workspace.id}>
                   {workspace.name}
@@ -433,7 +445,10 @@ export function WebAccessClient() {
             <textarea
               value={followupMessage}
               onChange={(event) => setFollowupMessage(event.target.value)}
-              placeholder={t("zl6.webAccessClient.sendMsgPlaceholder", "Send message to selected task")}
+              placeholder={t(
+                "zl6.webAccessClient.sendMsgPlaceholder",
+                "Send message to selected task",
+              )}
               style={{
                 width: "100%",
                 minHeight: 90,
@@ -477,7 +492,9 @@ export function WebAccessClient() {
           </h2>
           <div style={{ maxHeight: 260, overflow: "auto", fontSize: 13 }}>
             {tasks.length === 0 ? (
-              <div style={{ color: "#9ca3af" }}>{t("zl6.webAccessClient.noTasks", "No tasks yet.")}</div>
+              <div style={{ color: "#9ca3af" }}>
+                {t("zl6.webAccessClient.noTasks", "No tasks yet.")}
+              </div>
             ) : (
               tasks.map((task) => (
                 <div

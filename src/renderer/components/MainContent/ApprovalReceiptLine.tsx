@@ -64,7 +64,10 @@ export function ApprovalReceiptLine({ receipt }: { receipt: ApprovalReceipt }) {
           ) : null}
           {receipt.reply ? (
             <p className="approval-receipt-reply">
-              <span className="approval-receipt-reply-label">{t("zl8.approvalreceipt.replied", "You replied")}</span> {receipt.reply}
+              <span className="approval-receipt-reply-label">
+                {t("zl8.approvalreceipt.replied", "You replied")}
+              </span>{" "}
+              {receipt.reply}
             </p>
           ) : null}
         </div>

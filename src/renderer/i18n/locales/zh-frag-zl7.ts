@@ -156,7 +156,8 @@ export const zhFragZl7: Record<string, string> = {
   "zl7.watchdog.desc":
     "一个独立的检查，每 {minutes} 分钟运行一次。它恢复因基础设施问题（丢失执行器、卡住的重试、服务商故障）停滞的任务，并询问你最便宜的模型长时任务是否仍在进展。漂移的任务先收到引导备注；若持续漂移，将被暂停并通知你。每个决定都会写入任务活动日志。",
   "zl7.watchdog.watchRunning": "监控运行中的任务",
-  "zl7.watchdog.watchHint": "默认关闭。检查在任务开始 {after} 分钟后启动；任务静默 {stall} 分钟即视为停滞。",
+  "zl7.watchdog.watchHint":
+    "默认关闭。检查在任务开始 {after} 分钟后启动；任务静默 {stall} 分钟即视为停滞。",
   "zl7.watchdog.allowCancel": "允许取消持续漂移的任务",
   "zl7.watchdog.allowCancelHint":
     "不开启时，监控只提醒和暂停；开启后，被暂停过一次又再次漂移的任务将被取消。",
@@ -173,7 +174,8 @@ export const zhFragZl7: Record<string, string> = {
   "zl7.android.disconnected": "{device} — 已断开",
   "zl7.android.deviceOption": "{model} · {id} — {state}",
   "zl7.android.enableLabel": "启用对此设备的控制",
-  "zl7.android.runtimeLine": "运行时：{status}。安装使用 uv 和 Python 3.12。遥测已禁用。未安装手机应用。",
+  "zl7.android.runtimeLine":
+    "运行时：{status}。安装使用 uv 和 Python 3.12。遥测已禁用。未安装手机应用。",
   "zl7.android.runtimeInstalled": "phone-harness 0.3.2 已安装",
   "zl7.android.runtimeNotInstalled": "未安装",
   "zl7.android.working": "处理中…",
@@ -202,7 +204,8 @@ export const zhFragZl7: Record<string, string> = {
   "zl7.botcomputer.recordTask": "录制任务",
   "zl7.botcomputer.stopDesktop": "停止桌面",
   "zl7.botcomputer.recording": "正在录制",
-  "zl7.botcomputer.recordHint": "在 {botName} 的桌面上把任务做一遍。你输入的内容都会被录制，所以不要输入密码。",
+  "zl7.botcomputer.recordHint":
+    "在 {botName} 的桌面上把任务做一遍。你输入的内容都会被录制，所以不要输入密码。",
   "zl7.botcomputer.taskPlaceholder": "给任务命名，例如「下载发票」",
   "zl7.botcomputer.taskNameAria": "任务名称",
   "zl7.botcomputer.stopSave": "停止并保存",
@@ -349,7 +352,8 @@ export const zhFragZl7: Record<string, string> = {
   "zl7.pact.asksSignIn": "{name} 请你登录并批准访问",
   "zl7.pact.requestedPermissions": "请求的权限",
   "zl7.pact.caution": "注意：{origin} 不是 {name} 的自有站点。仅在你能识别该站点时登录。",
-  "zl7.pact.hintWithOrigin": "登录页面为 {origin}。ThWork 不会看到你的密码；你可以取消勾选那里的任何权限。",
+  "zl7.pact.hintWithOrigin":
+    "登录页面为 {origin}。ThWork 不会看到你的密码；你可以取消勾选那里的任何权限。",
   "zl7.pact.hintNoOrigin": "登录在企业的自有页面上进行。ThWork 不会看到你的密码。",
   "zl7.pact.checkCode": "确认页面显示该代码",
   "zl7.pact.stateSentence": "此登录处于 {state} 状态。",

@@ -21,7 +21,9 @@ describe("Jev settings experience", () => {
     expect(normalizedSettingsSource).toContain("Enable optional JEV harness");
     expect(normalizedSettingsSource).toContain("Contextual tool review");
     expect(normalizedSettingsSource).toContain("Observation never changes permissions");
-    expect(normalizedSettingsSource).toContain('<option value="active">{t("zl1.settings.jevActive", "Active")}</option>');
+    expect(normalizedSettingsSource).toContain(
+      '<option value="active">{t("zl1.settings.jevActive", "Active")}</option>',
+    );
     expect(normalizedSettingsSource).toContain(
       "hard policy, permissions, and security remain authoritative",
     );

@@ -202,9 +202,12 @@ export function friendlyToolRunningLabel(toolName: string | undefined): string {
   if (!t) return tr("zl12.tools.runningTool", "Running tool");
   if (isBrowserToolName(t)) return friendlyBrowserRunningLabel(t);
   if (isSkillToolName(t)) return tr("zl12.tools.readingASkill", "Reading a skill");
-  if (/(?:^|_)send_draft$/.test(t)) return tr("zl12.tools.savingEmailDraft", "Saving an email draft");
-  if (/(?:^|_)send_(?:email|mail)$/.test(t)) return tr("zl12.tools.sendingEmail", "Sending an email");
-  if (/(?:^|_)send_(?:message|dm)$/.test(t)) return tr("zl12.tools.sendingMessage", "Sending a message");
+  if (/(?:^|_)send_draft$/.test(t))
+    return tr("zl12.tools.savingEmailDraft", "Saving an email draft");
+  if (/(?:^|_)send_(?:email|mail)$/.test(t))
+    return tr("zl12.tools.sendingEmail", "Sending an email");
+  if (/(?:^|_)send_(?:message|dm)$/.test(t))
+    return tr("zl12.tools.sendingMessage", "Sending a message");
   if (/(?:^|_)(?:create|schedule)_event$/.test(t))
     return tr("zl12.tools.creatingCalendarEvent", "Creating a calendar event");
   if (/(?:^|_)update_(?:record|row|issue|task)$/.test(t))
@@ -269,7 +272,9 @@ export function friendlyToolCallTitle(tool: string | undefined, input: ToolInput
   if (tc === "web_fetch" || tc === "http_request") {
     const url = typeof ins.url === "string" ? ins.url.trim() : "";
     return url
-      ? tr("zl12.tools.fetchingUrl", "Fetching {url}", { url: truncateLabel(hostOrPathFromUrl(url), 60) })
+      ? tr("zl12.tools.fetchingUrl", "Fetching {url}", {
+          url: truncateLabel(hostOrPathFromUrl(url), 60),
+        })
       : tr("zl12.tools.fetchingWebPage", "Fetching a web page");
   }
   if (tc === "web_search") {
@@ -528,9 +533,7 @@ export function friendlyToolLaneCompletedLabel(
 ): string {
   const t = (toolName || "").trim();
   if (!t)
-    return failed
-      ? tr("zl12.tools.stepFailed", "Step failed")
-      : tr("zl12.tools.done", "Done");
+    return failed ? tr("zl12.tools.stepFailed", "Step failed") : tr("zl12.tools.done", "Done");
   if (failed) {
     if (isBrowserToolName(t)) return tr("zl12.tools.browserActionFailed", "Browser action failed");
     switch (t) {
@@ -568,11 +571,9 @@ export function friendlyToolLaneCompletedLabel(
 function friendlyPastVerb(tool: string): string {
   if (isBrowserToolName(tool)) return friendlyBrowserCompletedLabel(tool);
   if (isSkillToolName(tool)) return tr("zl12.tools.readSkillLabel", "Read skill");
-  if (/(?:^|_)send_draft$/.test(tool))
-    return tr("zl12.tools.savedEmailDraft", "Saved email draft");
+  if (/(?:^|_)send_draft$/.test(tool)) return tr("zl12.tools.savedEmailDraft", "Saved email draft");
   if (/(?:^|_)send_(?:email|mail)$/.test(tool)) return tr("zl12.tools.sentEmail", "Sent email");
-  if (/(?:^|_)send_(?:message|dm)$/.test(tool))
-    return tr("zl12.tools.sentMessage", "Sent message");
+  if (/(?:^|_)send_(?:message|dm)$/.test(tool)) return tr("zl12.tools.sentMessage", "Sent message");
   if (/(?:^|_)(?:create|schedule)_event$/.test(tool))
     return tr("zl12.tools.createdCalendarEventPast", "Created calendar event");
   if (/(?:^|_)update_(?:record|row|issue|task)$/.test(tool))

@@ -81,7 +81,9 @@ export function DiagnosticsDrawer({
       try {
         const result = await getDiagnostics({ taskId, sessionId, tabId, kind, clear });
         if (!result?.success) {
-          setError(result?.error || t("zl7.diag.unavailable", "Diagnostics are unavailable for this tab."));
+          setError(
+            result?.error || t("zl7.diag.unavailable", "Diagnostics are unavailable for this tab."),
+          );
           return;
         }
         setError("");
@@ -89,7 +91,11 @@ export function DiagnosticsDrawer({
         if (kind === "storage") setStorage(result.storage ?? null);
         else setEntries(result.entries || []);
       } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : t("zl7.diag.diagFailed", "Diagnostics failed."));
+        setError(
+          loadError instanceof Error
+            ? loadError.message
+            : t("zl7.diag.diagFailed", "Diagnostics failed."),
+        );
       }
     },
     [kind, sessionId, tabId, taskId],
@@ -142,7 +148,12 @@ export function DiagnosticsDrawer({
       return;
     }
     setTraceActive(!traceActive);
-    setTraceMessage(result.message || (traceActive ? t("zl7.diag.traceStopped", "Trace stopped.") : t("zl7.diag.traceRecording", "Recording a trace\u2026")));
+    setTraceMessage(
+      result.message ||
+        (traceActive
+          ? t("zl7.diag.traceStopped", "Trace stopped.")
+          : t("zl7.diag.traceRecording", "Recording a trace\u2026")),
+    );
   };
 
   return (
@@ -190,13 +201,21 @@ export function DiagnosticsDrawer({
                 {t("zl7.diag.failedOnly", "Failed only")}
               </label>
             )}
-            <button type="button" title={t("zl7.diag.clearTitle", "Clear")} onClick={() => void load(true)}>
+            <button
+              type="button"
+              title={t("zl7.diag.clearTitle", "Clear")}
+              onClick={() => void load(true)}
+            >
               <Trash2 size={13} aria-hidden="true" />
             </button>
           </>
         )}
         {kind === "storage" && (
-          <button type="button" title={t("zl7.diag.refreshTitle", "Refresh")} onClick={() => void load()}>
+          <button
+            type="button"
+            title={t("zl7.diag.refreshTitle", "Refresh")}
+            onClick={() => void load()}
+          >
             <RefreshCw size={13} aria-hidden="true" />
           </button>
         )}
@@ -224,7 +243,9 @@ export function DiagnosticsDrawer({
         ) : kind === "trace" ? (
           <div className="browser-workbench-diagnostics-trace">
             <button type="button" onClick={() => void toggleTrace()}>
-              {traceActive ? t("zl7.diag.stopTrace", "Stop trace") : t("zl7.diag.startTrace", "Start trace")}
+              {traceActive
+                ? t("zl7.diag.stopTrace", "Stop trace")
+                : t("zl7.diag.startTrace", "Start trace")}
             </button>
             {traceMessage && <span>{traceMessage}</span>}
           </div>
@@ -234,7 +255,9 @@ export function DiagnosticsDrawer({
           </pre>
         ) : visible.length === 0 ? (
           <div className="browser-workbench-diagnostics-empty">
-            {kind === "downloads" ? t("zl7.diag.noDownloads", "No downloads in this tab.") : t("zl7.diag.nothingRecorded", "Nothing recorded yet.")}
+            {kind === "downloads"
+              ? t("zl7.diag.noDownloads", "No downloads in this tab.")
+              : t("zl7.diag.nothingRecorded", "Nothing recorded yet.")}
           </div>
         ) : (
           <ul className={`browser-workbench-diagnostics-list kind-${kind}`}>
@@ -256,7 +279,9 @@ export function DiagnosticsDrawer({
                 ) : (
                   <>
                     <span className="browser-workbench-diagnostics-level">
-                      {entry.failed ? t("zl7.diag.failedLevel", "failed") : entry.status || entry.method || ""}
+                      {entry.failed
+                        ? t("zl7.diag.failedLevel", "failed")
+                        : entry.status || entry.method || ""}
                     </span>
                     <span className="browser-workbench-diagnostics-text" title={entry.url}>
                       {entry.resourceType ? `[${entry.resourceType}] ` : ""}

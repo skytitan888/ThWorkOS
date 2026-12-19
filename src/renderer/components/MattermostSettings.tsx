@@ -246,7 +246,11 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.mattermost.loading", "Loading Mattermost settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.mattermost.loading", "Loading Mattermost settings...")}
+      </div>
+    );
   }
 
   // No channel configured yet
@@ -256,7 +260,10 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
         <div className="settings-section">
           <h3>{t("settingsx.mattermost.connectTitle", "Connect Mattermost")}</h3>
           <p className="settings-description">
-            {t("settingsx.mattermost.connectDesc", "Connect to your Mattermost server to receive and send messages. Supports both self-hosted and cloud instances.")}
+            {t(
+              "settingsx.mattermost.connectDesc",
+              "Connect to your Mattermost server to receive and send messages. Supports both self-hosted and cloud instances.",
+            )}
           </p>
 
           <div className="settings-field">
@@ -279,7 +286,9 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
               value={serverUrl}
               onChange={(e) => setServerUrl(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.mattermost.hint.serverUrl", "Your Mattermost server URL (include https://)")}</p>
+            <p className="settings-hint">
+              {t("intg.mattermost.hint.serverUrl", "Your Mattermost server URL (include https://)")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -305,7 +314,9 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
               value={teamId}
               onChange={(e) => setTeamId(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.mattermost.hint.teamId", "Specific team to operate in (optional)")}</p>
+            <p className="settings-hint">
+              {t("intg.mattermost.hint.teamId", "Specific team to operate in (optional)")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -315,27 +326,46 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">{t("intg.mattermost.opt.pairingRec", "Pairing Code (Recommended)")}</option>
-              <option value="allowlist">{t("intg.mattermost.opt.allowlistOnly", "Allowlist Only")}</option>
-              <option value="open">{t("intg.mattermost.opt.openAnyone", "Open (Anyone can use)")}</option>
+              <option value="pairing">
+                {t("intg.mattermost.opt.pairingRec", "Pairing Code (Recommended)")}
+              </option>
+              <option value="allowlist">
+                {t("intg.mattermost.opt.allowlistOnly", "Allowlist Only")}
+              </option>
+              <option value="open">
+                {t("intg.mattermost.opt.openAnyone", "Open (Anyone can use)")}
+              </option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                t("intg.mattermost.hint.pairing", "Users must enter a code generated in this app to use the bot")}
+                t(
+                  "intg.mattermost.hint.pairing",
+                  "Users must enter a code generated in this app to use the bot",
+                )}
               {securityMode === "allowlist" &&
-                t("intg.mattermost.hint.allowlist", "Only pre-approved Mattermost user IDs can use the bot")}
+                t(
+                  "intg.mattermost.hint.allowlist",
+                  "Only pre-approved Mattermost user IDs can use the bot",
+                )}
               {securityMode === "open" &&
-                t("intg.mattermost.hint.open", "Anyone who messages the bot can use it (not recommended)")}
+                t(
+                  "intg.mattermost.hint.open",
+                  "Anyone who messages the bot can use it (not recommended)",
+                )}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-               {testResult.success ? (
-                 <>{t("intg.mattermost.connectedAs", "✓ Connected as {name}", { name: String(testResult.botUsername ?? "") })}</>
-               ) : (
-                 <>{`✗ ${testResult.error}`}</>
-               )}
+              {testResult.success ? (
+                <>
+                  {t("intg.mattermost.connectedAs", "✓ Connected as {name}", {
+                    name: String(testResult.botUsername ?? ""),
+                  })}
+                </>
+              ) : (
+                <>{`✗ ${testResult.error}`}</>
+              )}
             </div>
           )}
 
@@ -344,7 +374,9 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
             onClick={handleAddChannel}
             disabled={saving || !serverUrl.trim() || !token.trim()}
           >
-            {saving ? t("settingsx.mattermost.adding", "Adding...") : t("settingsx.mattermost.add", "Add Mattermost")}
+            {saving
+              ? t("settingsx.mattermost.adding", "Adding...")
+              : t("settingsx.mattermost.add", "Add Mattermost")}
           </button>
         </div>
 
@@ -352,9 +384,11 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
           <h4>{t("intg.mattermost.setupInstructions", "Setup Instructions")}</h4>
           <ol className="setup-instructions">
             <li>{t("intg.mattermost.step1", "Go to your Mattermost server")}</li>
-            <li>{t("intg.mattermost.step2", "Click on your profile picture > Account Settings")}</li>
+            <li>
+              {t("intg.mattermost.step2", "Click on your profile picture > Account Settings")}
+            </li>
             <li>{t("intg.mattermost.step3", "Go to Security > Personal Access Tokens")}</li>
-             <li>{t("intg.mattermost.step4", "Click \"Create Token\" and copy the token")}</li>
+            <li>{t("intg.mattermost.step4", 'Click "Create Token" and copy the token')}</li>
             <li>{t("intg.mattermost.step5", "Enter the server URL and token above")}</li>
           </ol>
         </div>
@@ -373,10 +407,12 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
               {channel.botUsername && <span className="bot-username">@{channel.botUsername}</span>}
             </h3>
             <div className={`channel-status ${channel.status}`}>
-               {channel.status === "connected" && t("intg.mattermost.st.connected", "● Connected")}
-               {channel.status === "connecting" && t("intg.mattermost.st.connecting", "○ Connecting...")}
-               {channel.status === "disconnected" && t("intg.mattermost.st.disconnected", "○ Disconnected")}
-               {channel.status === "error" && t("intg.mattermost.st.error", "● Error")}
+              {channel.status === "connected" && t("intg.mattermost.st.connected", "● Connected")}
+              {channel.status === "connecting" &&
+                t("intg.mattermost.st.connecting", "○ Connecting...")}
+              {channel.status === "disconnected" &&
+                t("intg.mattermost.st.disconnected", "○ Disconnected")}
+              {channel.status === "error" && t("intg.mattermost.st.error", "● Error")}
             </div>
           </div>
           <div className="channel-actions">
@@ -385,14 +421,18 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? t("settingsx.mattermost.disable", "Disable") : t("settingsx.mattermost.enable", "Enable")}
+              {channel.enabled
+                ? t("settingsx.mattermost.disable", "Disable")
+                : t("settingsx.mattermost.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? t("settingsx.mattermost.testing", "Testing...") : t("settingsx.mattermost.test", "Test")}
+              {testing
+                ? t("settingsx.mattermost.testing", "Testing...")
+                : t("settingsx.mattermost.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
               {t("settingsx.mattermost.remove", "Remove")}
@@ -415,7 +455,9 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
           onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
         >
           <option value="pairing">{t("intg.mattermost.opt.pairing", "Pairing Code")}</option>
-          <option value="allowlist">{t("intg.mattermost.opt.allowlistOnly", "Allowlist Only")}</option>
+          <option value="allowlist">
+            {t("intg.mattermost.opt.allowlistOnly", "Allowlist Only")}
+          </option>
           <option value="open">{t("intg.mattermost.opt.open", "Open")}</option>
         </select>
       </div>
@@ -424,7 +466,10 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
         <div className="settings-section">
           <h4>{t("intg.mattermost.genPairingCode", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
-            {t("settingsx.mattermost.genCodeDesc", "Generate a one-time code for a user to enter in Mattermost to gain access.")}
+            {t(
+              "settingsx.mattermost.genCodeDesc",
+              "Generate a one-time code for a user to enter in Mattermost to gain access.",
+            )}
           </p>
           {pairingCode && pairingExpiresAt > 0 ? (
             <PairingCodeDisplay
@@ -439,7 +484,9 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? t("settingsx.mattermost.generating", "Generating...") : t("settingsx.mattermost.genCode", "Generate DM Code")}
+              {generatingCode
+                ? t("settingsx.mattermost.generating", "Generating...")
+                : t("settingsx.mattermost.genCode", "Generate DM Code")}
             </button>
           )}
         </div>
@@ -449,7 +496,10 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
       <div className="settings-section">
         <h4>{t("intg.mattermost.ctxPolicies", "Context Policies")}</h4>
         <p className="settings-description">
-          {t("settingsx.mattermost.policyDesc", "Configure different security settings for direct messages vs group chats.")}
+          {t(
+            "settingsx.mattermost.policyDesc",
+            "Configure different security settings for direct messages vs group chats.",
+          )}
         </p>
         <ContextPolicySettings
           channelId={channel.id}
@@ -469,7 +519,9 @@ export function MattermostSettings({ onStatusChange }: MattermostSettingsProps) 
       <div className="settings-section">
         <h4>{t("intg.mattermost.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">{t("settingsx.mattermost.noUsers", "No users have connected yet.")}</p>
+          <p className="settings-description">
+            {t("settingsx.mattermost.noUsers", "No users have connected yet.")}
+          </p>
         ) : (
           <div className="users-list">
             {users.map((user) => (

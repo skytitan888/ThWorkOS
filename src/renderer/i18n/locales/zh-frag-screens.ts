@@ -12,21 +12,16 @@ export const zhFragScreens: Record<string, string> = {
   "appearance.todayPreviewDesc": "Calm 主页的改动",
 
   // ── 工件：LaTeX / 3D / 表格 / 源 / Web ──
-  "art.latex.pdfTooLarge":
-    "PDF 过大无法内联渲染。请外部打开查看完整文档。",
-  "art.model.addConnector":
-    "在 设置 → 连接器 中添加 Meshy 连接器以生成模型。",
+  "art.latex.pdfTooLarge": "PDF 过大无法内联渲染。请外部打开查看完整文档。",
+  "art.model.addConnector": "在 设置 → 连接器 中添加 Meshy 连接器以生成模型。",
   "art.model.pauseAnimation": "暂停动画",
-  "art.sheet.formulaNoSavedResult":
-    "无已保存结果；打开文件时 Excel 会自动计算",
+  "art.sheet.formulaNoSavedResult": "无已保存结果；打开文件时 Excel 会自动计算",
   "art.sheet.formulaResultPending": "结果待计算；保存后重新计算",
   "art.source": "来源",
-  "art.web.buildRequested":
-    "已要求 ThWork 构建。构建完成后预览将显示在此。",
+  "art.web.buildRequested": "已要求 ThWork 构建。构建完成后预览将显示在此。",
 
   // ── 机器人通知 ──
-  "bots.notify.changedElsewhere":
-    "设置已在另一个窗口中更改。保存前请先查看当前设置。",
+  "bots.notify.changedElsewhere": "设置已在另一个窗口中更改。保存前请先查看当前设置。",
 
   // ── 机器人工作视图 ──
   "bots.work.active": "进行中",
@@ -41,10 +36,8 @@ export const zhFragScreens: Record<string, string> = {
 
   // ── 流程 / 任务 ──
   "flow.adjustDirection": "调整方向…",
-  "flow.completeVerification":
-    "完成待验证项以彻底关闭此任务。",
-  "flow.escalate.endTurnBeforeMutation":
-    "正在处理此步骤 — 等待首次文件写入",
+  "flow.completeVerification": "完成待验证项以彻底关闭此任务。",
+  "flow.escalate.endTurnBeforeMutation": "正在处理此步骤 — 等待首次文件写入",
   "flow.evidenceAttached": "已附加 {count} 条证据链{plural}",
   "flow.evidenceAttachedZero": "已附加证据",
   "flow.excerpt.scrollable": "可滚动预览",
@@ -56,10 +49,8 @@ export const zhFragScreens: Record<string, string> = {
   "flow.labelComplete": "{label} 已完成",
   "flow.loading3dViewer": "正在加载 3D 查看器…",
   "flow.notHelpful": "没有帮助",
-  "flow.previewCondensed":
-    "预览已缩减以提高可读性。审批仍适用于完整命令。",
-  "flow.receiptNote":
-    "签名回执证明业务报告了什么，而非已确认完成。",
+  "flow.previewCondensed": "预览已缩减以提高可读性。审批仍适用于完整命令。",
+  "flow.receiptNote": "签名回执证明业务报告了什么，而非已确认完成。",
   "flow.scheduledTask": "计划任务",
   "flow.userMessage": "用户消息",
   "flow.workspace.removeConfirmNote":
@@ -71,26 +62,21 @@ export const zhFragScreens: Record<string, string> = {
   // ── 集成：Discord ──
   "intg.discord.availableCommands": "可用命令",
   "intg.discord.connectedAs": "已连接为 {name}",
-  "intg.discord.genCodeDesc":
-    "生成一次性配对码，供用户在 Discord 中输入以获得访问权限。",
+  "intg.discord.genCodeDesc": "生成一次性配对码，供用户在 Discord 中输入以获得访问权限。",
   "intg.discord.genCodeTitle": "生成私信配对码",
   "intg.discord.hintAllowlist": "仅预批准的 Discord 用户 ID 可使用机器人",
-  "intg.discord.hintAppId":
-    "在 Discord 开发者门户中你的应用下找到",
-  "intg.discord.hintBotToken":
-    "在 Discord 开发者门户中你的应用下找到",
+  "intg.discord.hintAppId": "在 Discord 开发者门户中你的应用下找到",
+  "intg.discord.hintBotToken": "在 Discord 开发者门户中你的应用下找到",
   "intg.discord.hintGuildIds":
     "逗号分隔的服务器 ID，用于即时注册斜杠命令。留空则为全局命令（最多需 1 小时生效）。",
   "intg.discord.hintOpen": "任何给机器人发消息的人都可使用（不推荐）",
-  "intg.discord.hintPairing":
-    "用户需输入在此应用中生成的配对码才能使用机器人",
+  "intg.discord.hintPairing": "用户需输入在此应用中生成的配对码才能使用机器人",
   "intg.discord.lblAppId": "应用 ID",
   "intg.discord.lblGuildIds": "服务器 ID（可选）",
   "intg.discord.opt.allowlistOnly": "仅允许名单",
   "intg.discord.opt.openAnyone": "开放（任何人可用）",
   "intg.discord.opt.pairingRec": "配对码（推荐）",
-  "intg.discord.pairHint":
-    "用户应使用 /pair 命令在 5 分钟内输入此码",
+  "intg.discord.pairHint": "用户应使用 /pair 命令在 5 分钟内输入此码",
   "intg.discord.securityMode": "安全模式",
   "intg.discord.setupInstructions": "设置说明",
   "intg.discord.st.allowed": "已允许",
@@ -98,8 +84,7 @@ export const zhFragScreens: Record<string, string> = {
 
   // ── 集成：飞书 ──
   "intg.feishu.connectedAs": "已连接为 {name}",
-  "intg.feishu.hintEncryptKey":
-    "若设置，ThWork 将验证飞书签名并解密回调正文。",
+  "intg.feishu.hintEncryptKey": "若设置，ThWork 将验证飞书签名并解密回调正文。",
   "intg.feishu.lblBotName": "机器人名称",
   "intg.feishu.lblWebhookPath": "Webhook 路径",
   "intg.feishu.lblWebhookPort": "Webhook 端口",
@@ -115,17 +100,12 @@ export const zhFragScreens: Record<string, string> = {
   "intg.teams.failed": "✗ {msg}",
   "intg.teams.genCodeTitle": "生成私信配对码",
   "intg.teams.hintAllowlist": "仅预批准的 Teams 用户 ID 可使用机器人",
-  "intg.teams.hintAppId":
-    "在 Azure 门户 > Bot 服务 > 配置 中找到",
-  "intg.teams.hintAppPassword":
-    "在 Azure 门户 > 应用注册 > 证书和秘密 中创建",
+  "intg.teams.hintAppId": "在 Azure 门户 > Bot 服务 > 配置 中找到",
+  "intg.teams.hintAppPassword": "在 Azure 门户 > 应用注册 > 证书和秘密 中创建",
   "intg.teams.hintOpen": "任何给机器人发消息的人都可使用（不推荐）",
-  "intg.teams.hintPairing":
-    "用户需输入在此应用中生成的配对码才能使用机器人",
-  "intg.teams.hintTenantId":
-    "仅单租户应用需要。多租户请留空。",
-  "intg.teams.hintWebhookPort":
-    "接收 Teams 消息的本地端口（默认：3978）",
+  "intg.teams.hintPairing": "用户需输入在此应用中生成的配对码才能使用机器人",
+  "intg.teams.hintTenantId": "仅单租户应用需要。多租户请留空。",
+  "intg.teams.hintWebhookPort": "接收 Teams 消息的本地端口（默认：3978）",
   "intg.teams.howToUse": "如何使用",
   "intg.teams.lblTenantId": "租户 ID（可选）",
   "intg.teams.lblWebhookPort": "Webhook 端口",
@@ -139,8 +119,7 @@ export const zhFragScreens: Record<string, string> = {
 
   // ── 集成：企业微信 ──
   "intg.wecom.connectedAs": "已连接为 {name}",
-  "intg.wecom.hintAesKey":
-    "若启用加密回调，请使用 43 字符的回调密钥。",
+  "intg.wecom.hintAesKey": "若启用加密回调，请使用 43 字符的回调密钥。",
   "intg.wecom.lblAgentId": "Agent ID",
   "intg.wecom.lblBotName": "机器人名称",
   "intg.wecom.lblEncodingAesKey": "编码 AES 密钥（可选）",
@@ -220,13 +199,11 @@ export const zhFragScreens: Record<string, string> = {
   "mc.taskdetail.handoffNotes": "，内含 {count} 条笔记",
   "mc.taskdetail.handoffOneFile": "1 个文件",
   "mc.taskdetail.handoffSaved": "交接包已保存至 {dir}（{files}{notes}）。",
-  "mc.taskdetail.handoffTitle":
-    "将目标、决策、待审批项和已验证文件保存为交接包",
+  "mc.taskdetail.handoffTitle": "将目标、决策、待审批项和已验证文件保存为交接包",
   "mc.taskdetail.healthActive": "活跃",
   "mc.taskdetail.healthClosed": "已关闭",
   "mc.taskdetail.healthStale": "已过期",
-  "mc.taskdetail.learnedHint":
-    "记忆、操作手册和技能晋升将在每个任务后在此跟踪。",
+  "mc.taskdetail.learnedHint": "记忆、操作手册和技能晋升将在每个任务后在此跟踪。",
   "mc.taskdetail.learnedTitle": "ThWork 学到了什么",
   "mc.taskdetail.learningLoadFail": "无法加载学习进度。",
   "mc.taskdetail.learningLoading": "正在加载任务学习进度…",
@@ -239,8 +216,7 @@ export const zhFragScreens: Record<string, string> = {
   "mc.taskdetail.notSet": "未设置",
   "mc.taskdetail.rank": "排名第 {rank}",
   "mc.taskdetail.recallFail": "无法搜索 ThWork 记忆。",
-  "mc.taskdetail.recallPlaceholder":
-    "搜索 ThWork 记忆、任务、消息和文件",
+  "mc.taskdetail.recallPlaceholder": "搜索 ThWork 记忆、任务、消息和文件",
   "mc.taskdetail.relMemory": "记忆：{id}",
   "mc.taskdetail.relProposal": "提案：{id}",
   "mc.taskdetail.relSkill": "技能：{id}",
@@ -263,14 +239,12 @@ export const zhFragScreens: Record<string, string> = {
   "mc.taskdetail.sumOwner": "负责人",
   "mc.taskdetail.sumPriority": "优先级",
   "mc.taskdetail.taskControls": "任务操作",
-  "mc.taskdetail.taskControlsHint":
-    "不离开详情面板即可推进任务。",
+  "mc.taskdetail.taskControlsHint": "不离开详情面板即可推进任务。",
   "mc.taskdetail.unassigned": "未分配",
   "mc.taskdetail.wakeOwner": "唤醒负责人",
   "mc.taskdetail.workspaceOf": "工作区：{name}",
   "mc.workflow.assignee": "负责人",
-  "mc.workflow.briefPlaceholder":
-    "描述交付物及审核人应如何验证",
+  "mc.workflow.briefPlaceholder": "描述交付物及审核人应如何验证",
   "mc.workflow.cancel": "取消",
   "mc.workflow.chooseAgent": "选择代理",
   "mc.workflow.chooseOtherAgent": "选择其他代理",
@@ -296,8 +270,7 @@ export const zhFragScreens: Record<string, string> = {
   "mc.workflow.stopping": "正在停止…",
   "mc.workflow.stopWorkflow": "停止工作流",
   "mc.workflow.title": "标题",
-  "mc.workflow.twoAgentsNote":
-    "此工作流需要两个活跃代理共享本地工作区。",
+  "mc.workflow.twoAgentsNote": "此工作流需要两个活跃代理共享本地工作区。",
   "mc.workflow.unavailableTask": "不可用任务",
   "mc.workflow.workBrief": "工作简报",
   "mc.workflow.workerArtifacts": "执行者工件",
@@ -316,8 +289,7 @@ export const zhFragScreens: Record<string, string> = {
   "mem.health.colValue": "数值",
   "mem.health.hintA": "与",
   "mem.health.hintB": " 在此配置下的检查相同",
-  "mem.health.notConnected":
-    "记忆健康尚未连接到此浏览器主机。",
+  "mem.health.notConnected": "记忆健康尚未连接到此浏览器主机。",
   "mem.health.refresh": "刷新",
   "mem.health.runError": "执行记忆健康检查失败。",
   "mem.health.running": "正在执行检查…",
@@ -337,21 +309,18 @@ export const zhFragScreens: Record<string, string> = {
   "mem.knowledge.earlierVersions": "早期版本",
   "mem.knowledge.edit": "编辑",
   "mem.knowledge.editMemoryAria": "编辑记忆",
-  "mem.knowledge.emptyHint":
-    "ThWork 尚不了解任何信息。在上方添加事实，或在任务中告诉 ThWork。",
+  "mem.knowledge.emptyHint": "ThWork 尚不了解任何信息。在上方添加事实，或在任务中告诉 ThWork。",
   "mem.knowledge.filterKindAria": "按类型筛选",
   "mem.knowledge.filterSourceAria": "按来源筛选",
   "mem.knowledge.firstLearned": "首次学习",
   "mem.knowledge.folderHint":
     "ThWork 关于你和工作区的事实，来自你的记忆文件夹。编辑和删除将在下次回复时生效。",
-  "mem.knowledge.footerFolder":
-    "记忆文件夹中 {folderCount} 条，{items}/{total} 条承诺和消息",
+  "mem.knowledge.footerFolder": "记忆文件夹中 {folderCount} 条，{items}/{total} 条承诺和消息",
   "mem.knowledge.footerShowing": "显示 {items}/{total}",
   "mem.knowledge.fromOthers": "来自他人",
   "mem.knowledge.fromOthersHint":
     "其他人发给你的消息文本。按联系人保存，从不作为关于你的事实处理。",
-  "mem.knowledge.hint":
-    "ThWork 关于你和工作区的事实。编辑和删除将在下次回复时生效。",
+  "mem.knowledge.hint": "ThWork 关于你和工作区的事实。编辑和删除将在下次回复时生效。",
   "mem.knowledge.kindAria": "记忆类型",
   "mem.knowledge.lastUsed": "最后使用 {time}",
   "mem.knowledge.learnedInTask": "在任务中学习",
@@ -365,8 +334,7 @@ export const zhFragScreens: Record<string, string> = {
   "mem.knowledge.newMemoryPlaceholder": "告诉 ThWork 要记住的内容",
   "mem.knowledge.noGlobalToClear": "没有可清除的全局记忆。",
   "mem.knowledge.noMatches": "没有匹配这些筛选条件的记忆。",
-  "mem.knowledge.notConnected":
-    "ThWork 所知道的内容尚未连接到此浏览器主机。",
+  "mem.knowledge.notConnected": "ThWork 所知道的内容尚未连接到此浏览器主机。",
   "mem.knowledge.openFileError": "无法打开该文件。",
   "mem.knowledge.pin": "置顶",
   "mem.knowledge.pinned": "已置顶",
@@ -386,8 +354,7 @@ export const zhFragScreens: Record<string, string> = {
   "mem.knowledge.seenTimes": "{count} 次",
   "mem.knowledge.sharedContext": "共享工作区上下文",
   "mem.knowledge.src": "来源",
-  "mem.knowledge.taskUnavailable":
-    "来自此工作区外或已删除的任务",
+  "mem.knowledge.taskUnavailable": "来自此工作区外或已删除的任务",
   "mem.knowledge.trust": "信任 / 置信度",
   "mem.knowledge.why": "为什么？",
   "mem.knowledge.whyAria": "ThWork 为何知道此信息",
@@ -410,8 +377,7 @@ export const zhFragScreens: Record<string, string> = {
   // ── 记忆：来源 ──
   "mem.sources.archive": "归档",
   "mem.sources.archiveEmpty": "归档为空。",
-  "mem.sources.archiveHint":
-    "此工作区的任务历史（{count} 条私有）。按捕获来源：",
+  "mem.sources.archiveHint": "此工作区的任务历史（{count} 条私有）。按捕获来源：",
   "mem.sources.byType": "按类型：",
   "mem.sources.chronicle": "编年史（屏幕上下文）",
   "mem.sources.chronicleEntries": "{count} 条私有归档条目",
@@ -421,17 +387,14 @@ export const zhFragScreens: Record<string, string> = {
   "mem.sources.colWorkspace": "此工作区",
   "mem.sources.factsByProducer": "按生产者分类的事实",
   "mem.sources.factsBySource": "按来源分类的事实",
-  "mem.sources.graphCounts":
-    "{entities} 个实体，{edges} 条关系，{observations} 条观察",
+  "mem.sources.graphCounts": "{entities} 个实体，{edges} 条关系，{observations} 条观察",
   "mem.sources.hint": "ThWork 记忆来自哪里",
   "mem.sources.imports": "导入（ChatGPT、粘贴文本）",
   "mem.sources.importsAndConnected": "导入与连接来源",
-  "mem.sources.importsCounts":
-    "{archiveRows} 条归档条目，{facts} 条事实",
+  "mem.sources.importsCounts": "{archiveRows} 条归档条目，{facts} 条事实",
   "mem.sources.knowledgeGraph": "知识图谱",
   "mem.sources.noFacts": "暂无事实。",
-  "mem.sources.notConnected":
-    "记忆来源尚未连接到此浏览器主机。",
+  "mem.sources.notConnected": "记忆来源尚未连接到此浏览器主机。",
   "mem.sources.off": "关闭",
   "mem.sources.on": "开启",
   "mem.sources.refresh": "刷新",
@@ -440,12 +403,9 @@ export const zhFragScreens: Record<string, string> = {
   "mem.sources.writtenBy": "由谁写入",
 
   // ── 引导脚本 ──
-  "onboarding.script.askTaste":
-    "告诉我你喜欢什么：选择你常做的内容并保存三个参考。",
-  "onboarding.script.confirmTasteSaved":
-    "已记录。你的设计将从此风格开始。",
-  "onboarding.script.confirmTasteSkipped":
-    "没关系。之后可在设置中添加你的风格。",
+  "onboarding.script.askTaste": "告诉我你喜欢什么：选择你常做的内容并保存三个参考。",
+  "onboarding.script.confirmTasteSaved": "已记录。你的设计将从此风格开始。",
+  "onboarding.script.confirmTasteSkipped": "没关系。之后可在设置中添加你的风格。",
 
   // ── 设置：个性 ──
   "settingsx.personality.tabTaste": "风格",
@@ -481,7 +441,8 @@ export const zhFragScreens: Record<string, string> = {
   "auto.studio.detail.legacyRule": "旧版规则",
   "settingsx.voice.localModel": "本地模型",
   "settingsx.voice.localModelHint": "离线 ONNX 模型（需下载，约 50-200MB）",
-  "settingsx.voice.localModelDesc": "使用本地 ONNX 模型进行语音识别和合成，无需 API key 或网络。首次使用需下载模型。",
+  "settingsx.voice.localModelDesc":
+    "使用本地 ONNX 模型进行语音识别和合成，无需 API key 或网络。首次使用需下载模型。",
   "settingsx.voice.modelDownload": "模型下载",
   "settingsx.voice.modelDownloadFailed": "下载失败",
   "settingsx.voice.modelDownloadBtn": "下载 Whisper Tiny (75MB)",

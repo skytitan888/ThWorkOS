@@ -192,7 +192,11 @@ export function deleteFolderEntry(
   entry: MemoryRepoHubEntry,
   confirm: (message: string) => boolean,
 ): Promise<FolderFlowResult> {
-  if (!confirm(tr("zl13.folder.forgetConfirm", "Forget this memory? CoWork stops using it right away."))) {
+  if (
+    !confirm(
+      tr("zl13.folder.forgetConfirm", "Forget this memory? CoWork stops using it right away."),
+    )
+  ) {
     return Promise.resolve({ report, cancelled: true });
   }
   return runAndReload(
@@ -243,7 +247,11 @@ export function keepFolderEntry(
   target: MemoryRepoKeepTarget,
 ): Promise<FolderFlowResult> {
   const keep = api.keepMemoryRepoEntry;
-  if (!keep) return Promise.resolve({ report, error: tr("zl13.folder.keepUnavailable", "Keeping is not available here.") });
+  if (!keep)
+    return Promise.resolve({
+      report,
+      error: tr("zl13.folder.keepUnavailable", "Keeping is not available here."),
+    });
   return runAndReload(
     api,
     workspaceId,

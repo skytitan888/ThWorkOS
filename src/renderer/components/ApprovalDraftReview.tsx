@@ -17,7 +17,14 @@ export function ApprovalDraftPreviewText({ preview }: { preview: ApprovalDraftPr
   return (
     <>
       <pre>{preview.text}</pre>
-      {preview.truncated && <p>{t("zl5.approvaldraft.previewTruncated", "Preview truncated. Review the full file in the workspace.")}</p>}
+      {preview.truncated && (
+        <p>
+          {t(
+            "zl5.approvaldraft.previewTruncated",
+            "Preview truncated. Review the full file in the workspace.",
+          )}
+        </p>
+      )}
     </>
   );
 }
@@ -37,16 +44,25 @@ export function ApprovalDraftReview({
   return (
     <>
       {draft && (
-        <section className="session-approval-draft" aria-label={t("zl5.approvaldraft.draftRevisionLabel", "Draft revision for review")}>
+        <section
+          className="session-approval-draft"
+          aria-label={t("zl5.approvaldraft.draftRevisionLabel", "Draft revision for review")}
+        >
           <h4>{t("zl5.approvaldraft.draftForThisRequest", "Draft for this request")}</h4>
           {draft.state === "unavailable" ? (
             <p>
-              {t("zl5.approvaldraft.draftNotInspected", "The draft could not be inspected. Review it in the workspace before requesting approval again.")}
+              {t(
+                "zl5.approvaldraft.draftNotInspected",
+                "The draft could not be inspected. Review it in the workspace before requesting approval again.",
+              )}
             </p>
           ) : (
             <>
               <p>
-                {t("zl5.approvaldraft.filesCaptured", "These files were captured for this request. A changed file requires a new review.")}
+                {t(
+                  "zl5.approvaldraft.filesCaptured",
+                  "These files were captured for this request. A changed file requires a new review.",
+                )}
               </p>
               {draft.files.map((file) => (
                 <details key={file.reference} open={draft.files.length === 1}>
@@ -58,7 +74,9 @@ export function ApprovalDraftReview({
                   </summary>
                   {file.sha256 && (
                     <p className="session-approval-draft-version" title={file.sha256}>
-                      {t("zl5.approvaldraft.fileVersion", "File version {hash}", { hash: file.sha256.slice(0, 12) })}
+                      {t("zl5.approvaldraft.fileVersion", "File version {hash}", {
+                        hash: file.sha256.slice(0, 12),
+                      })}
                     </p>
                   )}
                   {previews.find(
@@ -76,7 +94,10 @@ export function ApprovalDraftReview({
                       <p>
                         {loading
                           ? t("zl5.approvaldraft.loadingRevision", "Loading this file revision…")
-                          : t("zl5.approvaldraft.previewUnavailable", "Text preview unavailable. Review the file in the workspace.")}
+                          : t(
+                              "zl5.approvaldraft.previewUnavailable",
+                              "Text preview unavailable. Review the file in the workspace.",
+                            )}
                       </p>
                     )
                   )}
@@ -89,21 +110,45 @@ export function ApprovalDraftReview({
       {responsibilityActionReview && (
         <section
           className="session-approval-draft"
-          aria-label={t("zl5.approvaldraft.proposedWriteLabel", "Proposed write for responsibility review")}
+          aria-label={t(
+            "zl5.approvaldraft.proposedWriteLabel",
+            "Proposed write for responsibility review",
+          )}
         >
-          <h4>{t("zl5.approvaldraft.proposedWriteForThisRequest", "Proposed write for this request")}</h4>
+          <h4>
+            {t("zl5.approvaldraft.proposedWriteForThisRequest", "Proposed write for this request")}
+          </h4>
           {responsibilityActionReview.state === "invalid" ? (
-            <p>{t("zl5.approvaldraft.writeReviewInvalid", "The proposed write review is invalid. Approval is unavailable; deny this request.")}</p>
+            <p>
+              {t(
+                "zl5.approvaldraft.writeReviewInvalid",
+                "The proposed write review is invalid. Approval is unavailable; deny this request.",
+              )}
+            </p>
           ) : (
             <>
               {responsibilityActionReview.review.targetGrant &&
                 (responsibilityActionReview.review.targetGrant.permitted ? (
                   <p className="responsibility-grant-note">
-                    {t("zl5.approvaldraft.permittedFile", "This file is one this responsibility may write.")}
+                    {t(
+                      "zl5.approvaldraft.permittedFile",
+                      "This file is one this responsibility may write.",
+                    )}
                   </p>
                 ) : (
                   <p className="responsibility-grant-note outside" role="alert">
-                    <strong>{t("zl5.approvaldraft.notPermittedFile", "Not a permitted file.")}</strong> {t("zl5.approvaldraft.onlyWriteTargets", "This responsibility may only write {targets}. Allow only if you want this extra file written.", { targets: responsibilityActionReview.review.targetGrant.grantedTargets.length ? responsibilityActionReview.review.targetGrant.grantedTargets.join(", ") : t("zl5.approvaldraft.noFiles", "no files") })}
+                    <strong>
+                      {t("zl5.approvaldraft.notPermittedFile", "Not a permitted file.")}
+                    </strong>{" "}
+                    {t(
+                      "zl5.approvaldraft.onlyWriteTargets",
+                      "This responsibility may only write {targets}. Allow only if you want this extra file written.",
+                      {
+                        targets: responsibilityActionReview.review.targetGrant.grantedTargets.length
+                          ? responsibilityActionReview.review.targetGrant.grantedTargets.join(", ")
+                          : t("zl5.approvaldraft.noFiles", "no files"),
+                      },
+                    )}
                   </p>
                 ))}
               <dl>
@@ -116,7 +161,10 @@ export function ApprovalDraftReview({
                   <code>{responsibilityActionReview.review.contentSha256}</code>
                 </dd>
                 <dt>{t("zl5.approvaldraft.contentSize", "Content size")}</dt>
-                <dd>{responsibilityActionReview.review.contentBytes.toLocaleString()} {t("zl5.approvaldraft.bytes", "bytes")}</dd>
+                <dd>
+                  {responsibilityActionReview.review.contentBytes.toLocaleString()}{" "}
+                  {t("zl5.approvaldraft.bytes", "bytes")}
+                </dd>
               </dl>
               <p>{t("zl5.approvaldraft.exactContent", "Exact proposed content")}</p>
               <pre aria-label={t("zl5.approvaldraft.fullContent", "Full proposed file content")}>
@@ -205,10 +253,18 @@ export function InlineApprovalDraftReview({
   if (request.status !== "pending") return null;
   if (review?.key !== key && requiresResponsibilityActionReview) {
     return (
-      <section className="session-approval-draft" aria-label={t("zl5.approvaldraft.proposedWriteLoading", "Proposed write review loading")}>
-        <h4>{t("zl5.approvaldraft.proposedWriteForThisRequest", "Proposed write for this request")}</h4>
+      <section
+        className="session-approval-draft"
+        aria-label={t("zl5.approvaldraft.proposedWriteLoading", "Proposed write review loading")}
+      >
+        <h4>
+          {t("zl5.approvaldraft.proposedWriteForThisRequest", "Proposed write for this request")}
+        </h4>
         <p>
-          {t("zl5.approvaldraft.loadingContent", "Loading the exact proposed content. Allow once remains unavailable until review loads.")}
+          {t(
+            "zl5.approvaldraft.loadingContent",
+            "Loading the exact proposed content. Allow once remains unavailable until review loads.",
+          )}
         </p>
       </section>
     );

@@ -34,8 +34,12 @@ vi.mock("../../i18n", () => {
     return result;
   };
   return {
-    useI18n: () => ({ t: (_key: string, fallback: string, params?: Record<string, string | number>) => interpolate(fallback, params) }),
-    tr: (_key: string, fallback: string, params?: Record<string, string | number>) => interpolate(fallback, params),
+    useI18n: () => ({
+      t: (_key: string, fallback: string, params?: Record<string, string | number>) =>
+        interpolate(fallback, params),
+    }),
+    tr: (_key: string, fallback: string, params?: Record<string, string | number>) =>
+      interpolate(fallback, params),
   };
 });
 describe("AgentsHubPanel draft helpers", () => {

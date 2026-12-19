@@ -89,7 +89,9 @@ export function PromptMemoryImportWizard({
 
   const handleImport = async () => {
     if (!resolvedProvider) {
-      setError(t("zl5.promptmemory.enterAssistant", "Enter the name of the assistant you exported from."));
+      setError(
+        t("zl5.promptmemory.enterAssistant", "Enter the name of the assistant you exported from."),
+      );
       return;
     }
     if (!pastedText.trim()) {
@@ -111,7 +113,11 @@ export function PromptMemoryImportWizard({
         onImportComplete?.();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("zl5.promptmemory.importFailed", "Import failed unexpectedly."));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl5.promptmemory.importFailed", "Import failed unexpectedly."),
+      );
     } finally {
       setImporting(false);
     }
@@ -132,8 +138,14 @@ export function PromptMemoryImportWizard({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mcp-modal-header">
-          <h3 id="memory-text-import-title">{t("zl5.promptmemory.title", "Import memory to CoWork")}</h3>
-          <button className="mcp-modal-close" onClick={onClose} aria-label={t("zl5.promptmemory.closePopup", "Close import popup")}>
+          <h3 id="memory-text-import-title">
+            {t("zl5.promptmemory.title", "Import memory to CoWork")}
+          </h3>
+          <button
+            className="mcp-modal-close"
+            onClick={onClose}
+            aria-label={t("zl5.promptmemory.closePopup", "Close import popup")}
+          >
             ✕
           </button>
         </div>
@@ -146,12 +158,18 @@ export function PromptMemoryImportWizard({
                 </span>
                 <div className="memory-text-import-step-body">
                   <div className="memory-text-import-step-title">
-                    {t("zl5.promptmemory.copyPrompt", "Copy this prompt into a chat with your other AI provider")}
+                    {t(
+                      "zl5.promptmemory.copyPrompt",
+                      "Copy this prompt into a chat with your other AI provider",
+                    )}
                   </div>
                   <div
                     className={`memory-text-import-prompt${promptExpanded ? " is-expanded" : ""}`}
                   >
-                    <pre tabIndex={0} aria-label={t("zl5.promptmemory.memoryExportPrompt", "Memory export prompt")}>
+                    <pre
+                      tabIndex={0}
+                      aria-label={t("zl5.promptmemory.memoryExportPrompt", "Memory export prompt")}
+                    >
                       {MEMORY_EXPORT_PROMPT}
                     </pre>
                     <div className="memory-text-import-prompt-actions">
@@ -160,16 +178,23 @@ export function PromptMemoryImportWizard({
                         className="settings-button"
                         onClick={() => setPromptExpanded((value) => !value)}
                       >
-                        {promptExpanded ? t("zl5.promptmemory.collapse", "Collapse") : t("zl5.promptmemory.showAll", "Show all")}
+                        {promptExpanded
+                          ? t("zl5.promptmemory.collapse", "Collapse")
+                          : t("zl5.promptmemory.showAll", "Show all")}
                       </button>
                       <button type="button" className="settings-button" onClick={handleCopyPrompt}>
-                        {copyState === "copied" ? t("zl5.promptmemory.copied", "Copied") : t("zl5.promptmemory.copy", "Copy")}
+                        {copyState === "copied"
+                          ? t("zl5.promptmemory.copied", "Copied")
+                          : t("zl5.promptmemory.copy", "Copy")}
                       </button>
                     </div>
                   </div>
                   {copyState === "error" && (
                     <span className="memory-text-import-note is-error">
-                      {t("zl5.promptmemory.copyFailed", "Could not copy automatically. Select the prompt and copy it manually.")}
+                      {t(
+                        "zl5.promptmemory.copyFailed",
+                        "Could not copy automatically. Select the prompt and copy it manually.",
+                      )}
                     </span>
                   )}
                 </div>
@@ -184,14 +209,20 @@ export function PromptMemoryImportWizard({
                     className="memory-text-import-step-title"
                     htmlFor="memory-text-import-paste"
                   >
-                    {t("zl5.promptmemory.pasteResults", "Paste results below to add to CoWork's memory")}
+                    {t(
+                      "zl5.promptmemory.pasteResults",
+                      "Paste results below to add to CoWork's memory",
+                    )}
                   </label>
                   <textarea
                     id="memory-text-import-paste"
                     className="memory-text-import-paste"
                     value={pastedText}
                     onChange={(e) => setPastedText(e.target.value)}
-                    placeholder={t("zl5.promptmemory.pastePlaceholder", "Paste your memory details here")}
+                    placeholder={t(
+                      "zl5.promptmemory.pastePlaceholder",
+                      "Paste your memory details here",
+                    )}
                   />
                   <div className="memory-text-import-options">
                     <label className="memory-text-import-option">
@@ -224,7 +255,12 @@ export function PromptMemoryImportWizard({
                         checked={forcePrivate}
                         onChange={(e) => setForcePrivate(e.target.checked)}
                       />
-                      <span>{t("zl5.promptmemory.keepPrivate", "Keep private (used only in this workspace)")}</span>
+                      <span>
+                        {t(
+                          "zl5.promptmemory.keepPrivate",
+                          "Keep private (used only in this workspace)",
+                        )}
+                      </span>
                     </label>
                   </div>
                 </div>
@@ -244,7 +280,9 @@ export function PromptMemoryImportWizard({
                 onClick={handleImport}
                 disabled={importing || !pastedText.trim()}
               >
-                {importing ? t("zl5.promptmemory.adding", "Adding...") : t("zl5.promptmemory.addToMemory", "Add to memory")}
+                {importing
+                  ? t("zl5.promptmemory.adding", "Adding...")
+                  : t("zl5.promptmemory.addToMemory", "Add to memory")}
               </button>
             </div>
           )}
@@ -255,7 +293,9 @@ export function PromptMemoryImportWizard({
                 className={`chatgpt-import-result ${hasCreatedMemories ? "chatgpt-import-result-success" : "chatgpt-import-result-error"}`}
               >
                 <h4 className="memory-text-import-result-title">
-                  {hasCreatedMemories ? t("zl5.promptmemory.addedToMemory", "Added to memory") : t("zl5.promptmemory.noMemoriesAdded", "No memories added")}
+                  {hasCreatedMemories
+                    ? t("zl5.promptmemory.addedToMemory", "Added to memory")
+                    : t("zl5.promptmemory.noMemoriesAdded", "No memories added")}
                 </h4>
                 <div className="chatgpt-import-result-stats">
                   <div className="chatgpt-import-result-stat">
@@ -269,26 +309,37 @@ export function PromptMemoryImportWizard({
                   {result.duplicatesSkipped > 0 && (
                     <div className="chatgpt-import-result-stat">
                       <strong>{result.duplicatesSkipped}</strong>
-                      <span>{t("zl5.promptmemory.skipped", "skipped (duplicate or filtered)")}</span>
+                      <span>
+                        {t("zl5.promptmemory.skipped", "skipped (duplicate or filtered)")}
+                      </span>
                     </div>
                   )}
                   {result.truncated > 0 && (
                     <div className="chatgpt-import-result-stat">
                       <strong>{result.truncated}</strong>
-                      <span>{t("zl5.promptmemory.entriesNotImported", "entries not imported (limit)")}</span>
+                      <span>
+                        {t("zl5.promptmemory.entriesNotImported", "entries not imported (limit)")}
+                      </span>
                     </div>
                   )}
                 </div>
                 {categoryBreakdown.length > 0 && (
                   <p className="memory-text-import-note">
                     {categoryBreakdown
-                      .map(({ category, count }) => `${count} ${t(`zl5.promptmemory.cat.${category}`, CATEGORY_LABELS[category])}`)
+                      .map(
+                        ({ category, count }) =>
+                          `${count} ${t(`zl5.promptmemory.cat.${category}`, CATEGORY_LABELS[category])}`,
+                      )
                       .join(" · ")}
                   </p>
                 )}
                 {result.incomplete && (
                   <p className="memory-text-import-note">
-                    {t("zl5.promptmemory.moreMemories", "{provider} said more memories remain. Ask it to continue, then import the rest — entries already added are skipped.", { provider: resolvedProvider })}
+                    {t(
+                      "zl5.promptmemory.moreMemories",
+                      "{provider} said more memories remain. Ask it to continue, then import the rest — entries already added are skipped.",
+                      { provider: resolvedProvider },
+                    )}
                   </p>
                 )}
                 {result.errors.length > 0 && (
@@ -308,7 +359,9 @@ export function PromptMemoryImportWizard({
                     setError(null);
                   }}
                 >
-                  {result.incomplete ? t("zl5.promptmemory.importTheRest", "Import the rest") : t("zl5.promptmemory.importAnother", "Import another")}
+                  {result.incomplete
+                    ? t("zl5.promptmemory.importTheRest", "Import the rest")
+                    : t("zl5.promptmemory.importAnother", "Import another")}
                 </button>
               </div>
             </div>

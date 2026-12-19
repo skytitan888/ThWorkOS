@@ -102,11 +102,16 @@ export function AnswerSurfaceBlock({
           <div className="as-skeleton" role="status" aria-live="polite">
             <span className="as-skeleton-bar" />
             <span className="as-skeleton-bar as-skeleton-bar-short" />
-            <span className="as-skeleton-label">{t("zl8.answersurface.building", "Building interactive answer…")}</span>
+            <span className="as-skeleton-label">
+              {t("zl8.answersurface.building", "Building interactive answer…")}
+            </span>
           </div>
         ) : (
           <p className="as-notice">
-            {t("zl8.answersurface.didNotFinish", "This interactive part of the answer did not finish.")}
+            {t(
+              "zl8.answersurface.didNotFinish",
+              "This interactive part of the answer did not finish.",
+            )}
             {persist && taskId && <AskToFixButton taskId={taskId} />}
           </p>
         )}
@@ -117,7 +122,10 @@ export function AnswerSurfaceBlock({
     return (
       <div className="answer-surface">
         <p className="as-notice" title={parsed.error}>
-          {t("zl8.answersurface.couldNotShown", "This interactive part of the answer could not be shown.")}
+          {t(
+            "zl8.answersurface.couldNotShown",
+            "This interactive part of the answer could not be shown.",
+          )}
           {persist && !streaming && taskId && <AskToFixButton taskId={taskId} />}
         </p>
       </div>
@@ -197,7 +205,12 @@ function AnswerSurfaceView({
         </p>
       )}
       {logic.status === "unavailable" && (
-        <p className="as-notice">{t("zl8.answersurface.calcNote", "Some values in this answer are calculated in the desktop app.")}</p>
+        <p className="as-notice">
+          {t(
+            "zl8.answersurface.calcNote",
+            "Some values in this answer are calculated in the desktop app.",
+          )}
+        </p>
       )}
       {spec.data && <SurfaceDataSource state={dataState} />}
     </div>
@@ -212,7 +225,11 @@ function SurfaceDataSource({ state }: { state: SurfaceDataState }) {
   const { t } = useI18n();
   if (state.status === "none") return null;
   if (state.status === "loading") {
-    return <p className="as-data-source as-data-loading">{t("zl8.answersurface.readingData", "Reading data…")}</p>;
+    return (
+      <p className="as-data-source as-data-loading">
+        {t("zl8.answersurface.readingData", "Reading data…")}
+      </p>
+    );
   }
   if (state.status === "unavailable") {
     return <p className="as-data-source as-data-problem">{state.reason}</p>;
@@ -220,9 +237,13 @@ function SurfaceDataSource({ state }: { state: SurfaceDataState }) {
   if (state.errors.length > 0) {
     return (
       <p className="as-data-source as-data-problem" role="status">
-        {t("zl8.answersurface.readFailed", "Couldn't read {files}, so the values from it are not shown.", {
-          files: state.errors.map((item) => `${item.file} (${item.error})`).join(", "),
-        })}
+        {t(
+          "zl8.answersurface.readFailed",
+          "Couldn't read {files}, so the values from it are not shown.",
+          {
+            files: state.errors.map((item) => `${item.file} (${item.error})`).join(", "),
+          },
+        )}
       </p>
     );
   }
@@ -1042,7 +1063,10 @@ function SurfaceChecklist({
       <div className="as-checklist-header">
         {node.title && <span className="as-checklist-title">{text(node.title)}</span>}
         <span className="as-checklist-progress" aria-live="polite">
-          {t("zl8.answersurface.checklistDone", "{done} of {total} done", { done, total: node.items.length })}
+          {t("zl8.answersurface.checklistDone", "{done} of {total} done", {
+            done,
+            total: node.items.length,
+          })}
         </span>
       </div>
       <div className="as-checklist-meter" aria-hidden="true">
@@ -1099,7 +1123,9 @@ function SurfaceStepper({
         <button
           type="button"
           className="as-stepper-button"
-          aria-label={t("zl8.answersurface.decreaseAria", "Decrease {label}", { label: node.label })}
+          aria-label={t("zl8.answersurface.decreaseAria", "Decrease {label}", {
+            label: node.label,
+          })}
           disabled={value <= node.min}
           onClick={() => context.setValue(node.id, clamp(value - step))}
         >
@@ -1112,7 +1138,9 @@ function SurfaceStepper({
         <button
           type="button"
           className="as-stepper-button"
-          aria-label={t("zl8.answersurface.increaseAria", "Increase {label}", { label: node.label })}
+          aria-label={t("zl8.answersurface.increaseAria", "Increase {label}", {
+            label: node.label,
+          })}
           disabled={value >= node.max}
           onClick={() => context.setValue(node.id, clamp(value + step))}
         >
@@ -1255,7 +1283,11 @@ function SurfaceActionButton({
       type="button"
       className={`as-action-button as-action-button-${style}`}
       disabled={!available}
-      title={available ? undefined : t("zl8.answersurface.availableInConversation", "Available in the conversation")}
+      title={
+        available
+          ? undefined
+          : t("zl8.answersurface.availableInConversation", "Available in the conversation")
+      }
       onClick={() => {
         if (actions && request) void actions(request, "answer");
       }}

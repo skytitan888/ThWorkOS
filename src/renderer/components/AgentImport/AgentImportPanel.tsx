@@ -183,7 +183,10 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
         <div className="settings-section">
           <h3>{t("settingsx.agentimport.title", "Import")}</h3>
           <p className="settings-description">
-            {t("settingsx.agentimport.desc", "Bring your instructions, memory, skills, MCP servers and settings over from Hermes Agent, OpenClaw, Claude Code or Cursor. You see everything first; nothing is written until you import.")}
+            {t(
+              "settingsx.agentimport.desc",
+              "Bring your instructions, memory, skills, MCP servers and settings over from Hermes Agent, OpenClaw, Claude Code or Cursor. You see everything first; nothing is written until you import.",
+            )}
           </p>
         </div>
       )}
@@ -192,7 +195,10 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
 
       {detections !== null && listed.length === 0 && (
         <p className="settings-description">
-          {t("settingsx.agentimport.noneFound", "No Hermes Agent, OpenClaw, Claude Code or Cursor setup was found on this Mac.")}
+          {t(
+            "settingsx.agentimport.noneFound",
+            "No Hermes Agent, OpenClaw, Claude Code or Cursor setup was found on this Mac.",
+          )}
         </p>
       )}
 
@@ -202,7 +208,7 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
             <li key={entry.source} className="agent-import-source">
               <span className="agent-import-source-name">{SOURCE_NAMES[entry.source]}</span>
               <span className="agent-import-source-home">
-                {entry.found ? shortHome(entry.home) : t("bots.imp.notFound","Not found")}
+                {entry.found ? shortHome(entry.home) : t("bots.imp.notFound", "Not found")}
               </span>
               <button
                 type="button"
@@ -210,7 +216,9 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                 disabled={!entry.found || busy}
                 onClick={() => choose(entry.source)}
               >
-                {source === entry.source ? t("settingsx.agentimport.previewing", "Previewing") : t("settingsx.agentimport.preview", "Preview")}
+                {source === entry.source
+                  ? t("settingsx.agentimport.previewing", "Previewing")
+                  : t("settingsx.agentimport.preview", "Preview")}
               </button>
             </li>
           ))}
@@ -262,7 +270,9 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
               ))}
             </ul>
           ) : (
-            <p className="settings-description">{t("settingsx.agentimport.nothing", "Nothing here can be imported yet.")}</p>
+            <p className="settings-description">
+              {t("settingsx.agentimport.nothing", "Nothing here can be imported yet.")}
+            </p>
           )}
 
           {notReady.length > 0 && (
@@ -284,7 +294,11 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
               onClick={() => void runImport()}
             >
               {busy
-                ? t("settingsx.agentimport.working", "Working…") : t("settingsx.agentimport.import", "Import {count} {items}", { count: selectedCount, items: selectedCount === 1 ? "item" : "items" })}
+                ? t("settingsx.agentimport.working", "Working…")
+                : t("settingsx.agentimport.import", "Import {count} {items}", {
+                    count: selectedCount,
+                    items: selectedCount === 1 ? "item" : "items",
+                  })}
             </button>
             <button
               type="button"

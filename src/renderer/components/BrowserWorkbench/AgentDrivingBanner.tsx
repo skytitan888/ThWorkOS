@@ -85,7 +85,9 @@ export function AgentDrivingShield({ taskId, sessionId }: { taskId: string; sess
     >
       {asking && (
         <div className="browser-workbench-driving-takeover">
-          <span>{tr("zl14.agentDriving.coWorkIsControllingThisTab", "CoWork is controlling this tab.")}</span>
+          <span>
+            {tr("zl14.agentDriving.coWorkIsControllingThisTab", "CoWork is controlling this tab.")}
+          </span>
           <button
             type="button"
             className="is-primary"
@@ -189,7 +191,11 @@ export function SignInBanner({
       <button type="button" className="is-primary" onClick={onDone}>
         {tr("zl14.agentDriving.done", "Done")}
       </button>
-      <button type="button" aria-label={tr("zl14.agentDriving.dismiss", "Dismiss")} onClick={onDismiss}>
+      <button
+        type="button"
+        aria-label={tr("zl14.agentDriving.dismiss", "Dismiss")}
+        onClick={onDismiss}
+      >
         <X size={13} aria-hidden="true" />
       </button>
     </div>

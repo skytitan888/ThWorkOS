@@ -371,7 +371,11 @@ export function FileViewer({
           return window.electronAPI.openExternal(url);
         },
         onError: (cause) =>
-          setLinkError(cause instanceof Error ? cause.message : t("zl6.fileViewer.linkFailed", "Could not open this link.")),
+          setLinkError(
+            cause instanceof Error
+              ? cause.message
+              : t("zl6.fileViewer.linkFailed", "Could not open this link."),
+          ),
       }),
     [fileData?.path, filePath],
   );
@@ -400,11 +404,10 @@ export function FileViewer({
     }
 
     setVideoPlaybackUrl(resolvedUrl);
-    setError(
-      (current) =>
-        current === t("zl6.fileViewer.mediaPlaybackFailed", "Failed to prepare media playback.")
-          ? null
-          : current,
+    setError((current) =>
+      current === t("zl6.fileViewer.mediaPlaybackFailed", "Failed to prepare media playback.")
+        ? null
+        : current,
     );
 
     return () => {
@@ -537,7 +540,8 @@ export function FileViewer({
         if (sizeStr) parts.push(sizeStr);
         break;
       case "image": {
-        const ext = fileData.fileName.split(".").pop()?.toUpperCase() || t("zl6.fileViewer.image", "Image");
+        const ext =
+          fileData.fileName.split(".").pop()?.toUpperCase() || t("zl6.fileViewer.image", "Image");
         parts.push(ext);
         if (imageDimensions) parts.push(`${imageDimensions.width}×${imageDimensions.height}`);
         if (sizeStr) parts.push(sizeStr);
@@ -697,7 +701,8 @@ export function FileViewer({
             parsed = JSON.parse(raw);
           }
         } catch (e) {
-          parseError = e instanceof Error ? e.message : t("zl6.fileViewer.invalidJson", "Invalid JSON");
+          parseError =
+            e instanceof Error ? e.message : t("zl6.fileViewer.invalidJson", "Invalid JSON");
         }
 
         if (parseError) {
@@ -705,9 +710,13 @@ export function FileViewer({
           return (
             <div className="file-viewer-code-block">
               <div className="file-viewer-json-warning">
-                {t("zl6.fileViewer.jsonParseFailed", "Failed to parse JSON ({error}). Showing raw content.", {
-                  error: parseError,
-                })}
+                {t(
+                  "zl6.fileViewer.jsonParseFailed",
+                  "Failed to parse JSON ({error}). Showing raw content.",
+                  {
+                    error: parseError,
+                  },
+                )}
               </div>
               <pre className="file-viewer-code">
                 <code className="hljs language-json" dangerouslySetInnerHTML={{ __html: html }} />
@@ -727,7 +736,11 @@ export function FileViewer({
         const isTsv = fileData.fileName.toLowerCase().endsWith(".tsv");
         const rows = parseDsv(fileData.content || "", isTsv ? "\t" : ",");
         if (rows.length === 0) {
-          return <div className="file-viewer-placeholder">{t("zl6.fileViewer.emptyFile", "Empty file.")}</div>;
+          return (
+            <div className="file-viewer-placeholder">
+              {t("zl6.fileViewer.emptyFile", "Empty file.")}
+            </div>
+          );
         }
         const [header, ...body] = rows;
         return (
@@ -819,7 +832,10 @@ export function FileViewer({
                 )}
                 {fileData.pdfReviewSummary.truncatedPages && (
                   <div className="file-viewer-pdf-summary-note">
-                    {t("zl6.fileViewer.previewLimited", "Preview limited to the first extracted pages.")}
+                    {t(
+                      "zl6.fileViewer.previewLimited",
+                      "Preview limited to the first extracted pages.",
+                    )}
                   </div>
                 )}
                 {fileData.pdfReviewSummary.imageHeavy && (
@@ -995,7 +1011,9 @@ export function FileViewer({
         src={videoPlaybackUrl || undefined}
         poster={fileData?.posterDataUrl}
         fileName={fileName}
-        formatLabel={fileName?.split(".").pop()?.toUpperCase() || t("zl6.fileViewer.video", "Video")}
+        formatLabel={
+          fileName?.split(".").pop()?.toUpperCase() || t("zl6.fileViewer.video", "Video")
+        }
         sizeLabel={fileData ? formatSize(fileData.size) || undefined : undefined}
         actionError={actionError}
         onClose={onClose}
@@ -1039,7 +1057,11 @@ export function FileViewer({
               <button
                 className={`file-viewer-action-btn ${jsonRaw ? "is-active" : ""}`}
                 onClick={() => setJsonRaw((v) => !v)}
-                title={jsonRaw ? t("zl6.fileViewer.showAsTree", "Show as tree") : t("zl6.fileViewer.showRaw", "Show raw")}
+                title={
+                  jsonRaw
+                    ? t("zl6.fileViewer.showAsTree", "Show as tree")
+                    : t("zl6.fileViewer.showRaw", "Show raw")
+                }
               >
                 <span className="file-viewer-action-text">
                   {jsonRaw ? t("zl6.fileViewer.tree", "Tree") : t("zl6.fileViewer.raw", "Raw")}
@@ -1049,7 +1071,11 @@ export function FileViewer({
             <button
               className="file-viewer-action-btn"
               onClick={handleCopyPath}
-              title={copyFlash ? t("zl6.fileViewer.copied", "Copied!") : t("zl6.fileViewer.copyPath", "Copy file path")}
+              title={
+                copyFlash
+                  ? t("zl6.fileViewer.copied", "Copied!")
+                  : t("zl6.fileViewer.copyPath", "Copy file path")
+              }
             >
               {copyFlash ? (
                 <svg

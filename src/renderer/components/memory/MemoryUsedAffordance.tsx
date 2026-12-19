@@ -202,7 +202,10 @@ export async function resolveMemoryUsedEntries(
           lane: "archive",
           text: text
             ? snippet(text)
-            : tr("mem.used.archiveUnavailable", "An earlier task note that is no longer available."),
+            : tr(
+                "mem.used.archiveUnavailable",
+                "An earlier task note that is no longer available.",
+              ),
           badge: LANE_BADGES.archive,
           ...(text ? {} : { unavailable: true }),
         };
@@ -411,7 +414,10 @@ export function MemoryUsedView(props: MemoryUsedViewProps) {
         {t("mem.used.label", "Memory used ({count})", { count: props.count })}
       </button>
       {props.expanded && (
-        <div className="memory-used-panel" aria-label={t("mem.used.ariaLabel", "Memory used for this reply")}>
+        <div
+          className="memory-used-panel"
+          aria-label={t("mem.used.ariaLabel", "Memory used for this reply")}
+        >
           {props.loading && (
             <div className="memory-used-hint">{t("mem.used.loading", "Loading…")}</div>
           )}
@@ -537,8 +543,7 @@ export function MemoryUsedAffordance({
         if (!cancelled) setEntries(resolved);
       })
       .catch(() => {
-        if (!cancelled)
-          setError(t("mem.used.loadError", "Could not load the memories used."));
+        if (!cancelled) setError(t("mem.used.loadError", "Could not load the memories used."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

@@ -85,7 +85,12 @@ export function TabStrip({
   };
 
   return (
-    <div className="browser-workbench-tabs" role="tablist" aria-label={t("zl7.tabstrip.tabsAria", "Browser tabs")} ref={stripRef}>
+    <div
+      className="browser-workbench-tabs"
+      role="tablist"
+      aria-label={t("zl7.tabstrip.tabsAria", "Browser tabs")}
+      ref={stripRef}
+    >
       {tabs.map((tab, index) => {
         const active = tab.id === activeTabId;
         return (
@@ -158,12 +163,19 @@ export function TabStrip({
               {(tab.audible || tab.muted) && (
                 <span
                   className="browser-workbench-tab-audio"
-                  title={tab.muted ? t("zl7.tabstrip.muted", "Muted") : t("zl7.tabstrip.playingAudio", "Playing audio")}
+                  title={
+                    tab.muted
+                      ? t("zl7.tabstrip.muted", "Muted")
+                      : t("zl7.tabstrip.playingAudio", "Playing audio")
+                  }
                 >
                   {tab.muted ? (
                     <VolumeX size={12} aria-label={t("zl7.tabstrip.muted", "Muted")} />
                   ) : (
-                    <Volume2 size={12} aria-label={t("zl7.tabstrip.playingAudio", "Playing audio")} />
+                    <Volume2
+                      size={12}
+                      aria-label={t("zl7.tabstrip.playingAudio", "Playing audio")}
+                    />
                   )}
                 </span>
               )}
@@ -230,7 +242,9 @@ export function TabStrip({
             )}
           </button>
           <button type="button" role="menuitem" onClick={() => runMenu("toggle-mute")}>
-            {menuTab.muted ? t("zl7.tabstrip.unmuteSite", "Unmute site") : t("zl7.tabstrip.muteSite", "Mute site")}
+            {menuTab.muted
+              ? t("zl7.tabstrip.unmuteSite", "Unmute site")
+              : t("zl7.tabstrip.muteSite", "Mute site")}
           </button>
           <div className="browser-workbench-tab-menu-separator" />
           <button type="button" role="menuitem" onClick={() => runMenu("close")}>

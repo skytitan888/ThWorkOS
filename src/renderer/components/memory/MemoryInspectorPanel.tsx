@@ -207,7 +207,10 @@ export function MemoryInspectorPanel({
     if (!selected) return;
     if (
       !window.confirm(
-        t("mem.inspector.confirmHide", "Hide this memory from recall? The record will be kept as suppressed metadata."),
+        t(
+          "mem.inspector.confirmHide",
+          "Hide this memory from recall? The record will be kept as suppressed metadata.",
+        ),
       )
     )
       return;
@@ -290,7 +293,10 @@ export function MemoryInspectorPanel({
             onKeyDown={(event) => {
               if (event.key === "Enter") void search(query, privacy);
             }}
-            placeholder={t("mem.inspector.searchPlaceholder", "Search memories, files, tools, concepts")}
+            placeholder={t(
+              "mem.inspector.searchPlaceholder",
+              "Search memories, files, tools, concepts",
+            )}
           />
           <select
             className="settings-select"
@@ -312,7 +318,9 @@ export function MemoryInspectorPanel({
             disabled={loading}
             onClick={() => void search(query, privacy)}
           >
-            {loading ? t("mem.inspector.searching", "Searching...") : t("mem.inspector.search", "Search")}
+            {loading
+              ? t("mem.inspector.searching", "Searching...")
+              : t("mem.inspector.search", "Search")}
           </button>
         </div>
 
@@ -342,8 +350,9 @@ export function MemoryInspectorPanel({
                   </div>
                   <div className="memory-hub-caption">
                     {result.sourceLabel} • {result.observationType} •{" "}
-                    {formatTimestamp(result.createdAt) || t("mem.inspector.unknownDate", "unknown date")} •{" "}
-                    {result.estimatedDetailTokens} {t("mem.inspector.tokens", "tokens")}
+                    {formatTimestamp(result.createdAt) ||
+                      t("mem.inspector.unknownDate", "unknown date")}{" "}
+                    • {result.estimatedDetailTokens} {t("mem.inspector.tokens", "tokens")}
                   </div>
                   <div className="memory-hub-text-block-primary memory-inspector-snippet">
                     {result.snippet}
@@ -376,9 +385,7 @@ export function MemoryInspectorPanel({
                         t("mem.inspector.unknownDate", "unknown date")}
                     </div>
                   </div>
-                  <SettingsBadge
-                    tone={selected.privacyState === "normal" ? "success" : "warning"}
-                  >
+                  <SettingsBadge tone={selected.privacyState === "normal" ? "success" : "warning"}>
                     {selected.privacyState}
                   </SettingsBadge>
                 </div>
@@ -468,7 +475,10 @@ export function MemoryInspectorPanel({
                     disabled={busy || !canDelete}
                     title={
                       !canDelete
-                        ? t("mem.inspector.noDelete", "This workspace does not permit memory deletion.")
+                        ? t(
+                            "mem.inspector.noDelete",
+                            "This workspace does not permit memory deletion.",
+                          )
                         : undefined
                     }
                     onClick={remove}

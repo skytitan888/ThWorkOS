@@ -90,30 +90,30 @@ function formatDuration(startMs?: number, endMs?: number): string | null {
   return `${mins}m ${secs}s`;
 }
 
- function StatusBadge({ task }: { task: Task }) {
-   const { t } = useI18n();
-   const { tone, label } = describeAgentStatus(task);
-   return (
-     <span
-       className={`spawned-agent-sidebar-status ${tone === "running" ? "is-working" : tone === "failed" ? "is-failed" : tone === "done" ? "is-terminal" : ""}`}
-     >
-       {tone === "running" ? (
-         <Loader2 size={12} className="spawned-agent-sidebar-status-icon spinning" />
-       ) : tone === "failed" ? (
-         <X size={12} className="spawned-agent-sidebar-status-icon" />
-       ) : tone === "done" ? (
-         <Check size={12} className="spawned-agent-sidebar-status-icon" />
-       ) : null}
-       {tone === "running"
-         ? t("views.spawned.running", "Running")
-         : tone === "done"
-           ? t("views.spawned.done", "Done")
-           : tone === "failed"
-             ? t("views.spawned.cancelled", "Cancelled")
-             : label}
-     </span>
-   );
- }
+function StatusBadge({ task }: { task: Task }) {
+  const { t } = useI18n();
+  const { tone, label } = describeAgentStatus(task);
+  return (
+    <span
+      className={`spawned-agent-sidebar-status ${tone === "running" ? "is-working" : tone === "failed" ? "is-failed" : tone === "done" ? "is-terminal" : ""}`}
+    >
+      {tone === "running" ? (
+        <Loader2 size={12} className="spawned-agent-sidebar-status-icon spinning" />
+      ) : tone === "failed" ? (
+        <X size={12} className="spawned-agent-sidebar-status-icon" />
+      ) : tone === "done" ? (
+        <Check size={12} className="spawned-agent-sidebar-status-icon" />
+      ) : null}
+      {tone === "running"
+        ? t("views.spawned.running", "Running")
+        : tone === "done"
+          ? t("views.spawned.done", "Done")
+          : tone === "failed"
+            ? t("views.spawned.cancelled", "Cancelled")
+            : label}
+    </span>
+  );
+}
 
 export function SpawnedAgentSidebar({
   parentTask,
@@ -182,7 +182,11 @@ export function SpawnedAgentSidebar({
         }
         await onTasksChanged?.();
       } catch (error) {
-        setControlError(error instanceof Error ? error.message : t("views.spawned.failedControl", "Failed to {action} worker", { action }));
+        setControlError(
+          error instanceof Error
+            ? error.message
+            : t("views.spawned.failedControl", "Failed to {action} worker", { action }),
+        );
       }
     },
     [onTasksChanged, selectedTask],
@@ -265,7 +269,10 @@ export function SpawnedAgentSidebar({
         );
         return true;
       } catch (error) {
-        const messageText = error instanceof Error ? error.message : t("views.spawned.sendFailed", "Failed to send message");
+        const messageText =
+          error instanceof Error
+            ? error.message
+            : t("views.spawned.sendFailed", "Failed to send message");
         setSendError(messageText);
         setFailedRequest({
           message,
@@ -282,17 +289,24 @@ export function SpawnedAgentSidebar({
 
   if (!selectedTask) {
     return (
-      <aside className="spawned-agent-sidebar" aria-label={t("views.spawned.aria", "Spawned agents")}>
+      <aside
+        className="spawned-agent-sidebar"
+        aria-label={t("views.spawned.aria", "Spawned agents")}
+      >
         <div className="spawned-agent-sidebar-header">
           <div>
-            <div className="spawned-agent-sidebar-kicker">{t("views.spawned.kicker", "Spawned agents")}</div>
+            <div className="spawned-agent-sidebar-kicker">
+              {t("views.spawned.kicker", "Spawned agents")}
+            </div>
             <h2>{t("views.spawned.noAgents", "No agents")}</h2>
           </div>
           <button type="button" className="spawned-agent-sidebar-close" onClick={onClose}>
             {t("views.spawned.close", "Close")}
           </button>
         </div>
-        <div className="spawned-agent-sidebar-empty">{t("views.spawned.noneAvailable", "No spawned agents are available.")}</div>
+        <div className="spawned-agent-sidebar-empty">
+          {t("views.spawned.noneAvailable", "No spawned agents are available.")}
+        </div>
       </aside>
     );
   }
@@ -302,7 +316,9 @@ export function SpawnedAgentSidebar({
       <div className="spawned-agent-sidebar-header">
         <div className="spawned-agent-sidebar-heading">
           <div className="spawned-agent-sidebar-kicker">
-            {t("views.spawned.spawnedFrom", "Spawned from {task}", { task: parentTask.title || t("views.spawned.parentTask", "parent task") })}
+            {t("views.spawned.spawnedFrom", "Spawned from {task}", {
+              task: parentTask.title || t("views.spawned.parentTask", "parent task"),
+            })}
           </div>
           <h2 className="spawned-agent-sidebar-title">
             <AgentGlyph
@@ -316,7 +332,9 @@ export function SpawnedAgentSidebar({
             <StatusBadge task={selectedTask} />
             {durationLabel ? <span>{durationLabel}</span> : null}
             <span>
-              {selectedEvents.length === 1 ? t("views.spawned.eventOne", "1 event") : t("views.spawned.eventMany", "{count} events", { count: selectedEvents.length })}
+              {selectedEvents.length === 1
+                ? t("views.spawned.eventOne", "1 event")
+                : t("views.spawned.eventMany", "{count} events", { count: selectedEvents.length })}
             </span>
           </div>
           {isWorkingTask(selectedTask) || isResumeAvailable(selectedTask) ? (
@@ -353,7 +371,11 @@ export function SpawnedAgentSidebar({
       </div>
 
       {childTasks.length > 1 ? (
-        <div className="spawned-agent-sidebar-tabs" role="tablist" aria-label={t("views.spawned.aria", "Spawned agents")}>
+        <div
+          className="spawned-agent-sidebar-tabs"
+          role="tablist"
+          aria-label={t("views.spawned.aria", "Spawned agents")}
+        >
           {childTasks.map((task) => (
             <button
               key={task.id}
@@ -381,13 +403,22 @@ export function SpawnedAgentSidebar({
         </div>
       ) : null}
 
-      <div className="spawned-agent-sidebar-send-mode" role="group" aria-label={t("views.spawned.actionAria", "Worker action")}>
-        <span className="spawned-agent-sidebar-send-mode-label">{t("views.spawned.whenYouSend", "When you send")}</span>
+      <div
+        className="spawned-agent-sidebar-send-mode"
+        role="group"
+        aria-label={t("views.spawned.actionAria", "Worker action")}
+      >
+        <span className="spawned-agent-sidebar-send-mode-label">
+          {t("views.spawned.whenYouSend", "When you send")}
+        </span>
         <button
           type="button"
           className={sendMode === "message" ? "active" : ""}
           onClick={() => setSendMode("message")}
-          title={t("views.spawned.messageTitle", "Queue the instruction without starting a new worker turn")}
+          title={t(
+            "views.spawned.messageTitle",
+            "Queue the instruction without starting a new worker turn",
+          )}
         >
           {t("views.spawned.message", "Message")}
         </button>

@@ -32,7 +32,10 @@ async function getOnnxRuntime(): Promise<typeof import("onnxruntime-node") | nul
     logger.info("onnxruntime-node loaded successfully");
     return ort;
   } catch (error) {
-    logger.warn("onnxruntime-node not available (native module missing or platform mismatch):", (error as Error).message);
+    logger.warn(
+      "onnxruntime-node not available (native module missing or platform mismatch):",
+      (error as Error).message,
+    );
     ort = null;
     return null;
   }
@@ -138,7 +141,9 @@ export class OnnxVoiceEngine {
     const modelId = this.asrSession!.modelId;
 
     // Select preprocessing based on model
-    const preprocess = modelId.includes("paraformer") ? preprocessForParaformer : preprocessForWhisper;
+    const preprocess = modelId.includes("paraformer")
+      ? preprocessForParaformer
+      : preprocessForWhisper;
     const { inputFeatures, inputLength } = preprocess(audio, sampleRate);
 
     // Build ONNX input tensor: [1, nFrames, nMels]
@@ -181,9 +186,7 @@ export class OnnxVoiceEngine {
     // Simple byte-pair decoding approximation:
     // In production, use the model's tokenizer (vocab.json + merges.txt).
     // For now, map token IDs to their GPT-2/Whisper BPE characters.
-    const text = filtered
-      .map((id) => String.fromCharCode(id & 0xff))
-      .join("");
+    const text = filtered.map((id) => String.fromCharCode(id & 0xff)).join("");
     return text || "[transcription pending full tokenizer integration]";
   }
 

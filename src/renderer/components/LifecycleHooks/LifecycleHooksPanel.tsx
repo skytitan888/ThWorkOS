@@ -99,7 +99,9 @@ export function LifecycleHooksPanel() {
     } catch (loadError) {
       setStatus(null);
       setError(
-        loadError instanceof Error ? loadError.message : t("zl8.lifecyclehooks.readFailed", "Couldn't read the hooks."),
+        loadError instanceof Error
+          ? loadError.message
+          : t("zl8.lifecyclehooks.readFailed", "Couldn't read the hooks."),
       );
     }
   }, [workspaceId, available, t]);
@@ -138,11 +140,15 @@ export function LifecycleHooksPanel() {
   return (
     <div className="lifecycle-hooks">
       <p className="settings-description">
-        {t("zl8.lifecyclehooks.descriptionA",
-          "Commands a workspace runs before or after the agent's tools, after it edits a file, or when a session finishes. They come from ")}
+        {t(
+          "zl8.lifecyclehooks.descriptionA",
+          "Commands a workspace runs before or after the agent's tools, after it edits a file, or when a session finishes. They come from ",
+        )}
         <code>.cowork/policy/hooks.json</code>
-        {t("zl8.lifecyclehooks.descriptionB",
-          " in the workspace, which the agent can't change. A hook runs only after you approve it here, in the OS sandbox without network, and only where the workspace allows shell commands. A hook that runs before a tool can stop it.")}
+        {t(
+          "zl8.lifecyclehooks.descriptionB",
+          " in the workspace, which the agent can't change. A hook runs only after you approve it here, in the OS sandbox without network, and only where the workspace allows shell commands. A hook that runs before a tool can stop it.",
+        )}
       </p>
       {workspaces.length > 0 && (
         <div className="lifecycle-hooks-toolbar">
@@ -175,22 +181,29 @@ export function LifecycleHooksPanel() {
       {status && !status.exists && (
         <div className="lifecycle-hooks-empty">
           <p className="settings-description">
-            {t("zl8.lifecyclehooks.noFileA", "This workspace has no hooks file. To add hooks, create ")}
+            {t(
+              "zl8.lifecyclehooks.noFileA",
+              "This workspace has no hooks file. To add hooks, create ",
+            )}
             <code>{status.file}</code>
             {t("zl8.lifecyclehooks.noFileB", ", for example:")}
           </p>
           <pre className="lifecycle-hooks-example">{EXAMPLE}</pre>
           <p className="settings-description">
-            {t("zl8.lifecyclehooks.varsNote",
-              "In a command, $1 is the event, $2 the tool, $3 the edited file and $4 the command a run_command call would run or the path a file tool works on.")}
+            {t(
+              "zl8.lifecyclehooks.varsNote",
+              "In a command, $1 is the event, $2 the tool, $3 the edited file and $4 the command a run_command call would run or the path a file tool works on.",
+            )}
           </p>
         </div>
       )}
       {status?.exists && status.error && <p className="settings-description">{status.error}</p>}
       {status?.exists && !status.shellAllowed && status.hooks.length > 0 && (
         <p className="settings-description">
-          {t("zl8.lifecyclehooks.noShell",
-            "This workspace doesn't allow shell commands, so its hooks don't run; one that runs before a tool stops that tool.")}
+          {t(
+            "zl8.lifecyclehooks.noShell",
+            "This workspace doesn't allow shell commands, so its hooks don't run; one that runs before a tool stops that tool.",
+          )}
         </p>
       )}
       {status && status.hooks.length > 0 && (

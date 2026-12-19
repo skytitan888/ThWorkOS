@@ -19,7 +19,11 @@ export function ArtifactTabsBar({
   if (tabs.length < 2) return null;
   const labels = artifactTabLabels(tabs);
   return (
-    <div className="artifact-tabs" role="tablist" aria-label={t("zl8.artifacttabs.openFiles", "Open files")}>
+    <div
+      className="artifact-tabs"
+      role="tablist"
+      aria-label={t("zl8.artifacttabs.openFiles", "Open files")}
+    >
       {tabs.map((tab) => {
         const active = tab.path === activePath;
         const label = labels.get(tab.path) ?? tab.path;

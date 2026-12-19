@@ -63,7 +63,9 @@ export function ControlPlaneSettings() {
   // Remote config form state
   const [remoteUrl, setRemoteUrl] = useState("ws://127.0.0.1:18789");
   const [remoteToken, setRemoteToken] = useState("");
-  const [remoteDeviceName, setRemoteDeviceName] = useState(t("zl4.controlplane.defaultDeviceName", "CoWork Remote Client"));
+  const [remoteDeviceName, setRemoteDeviceName] = useState(
+    t("zl4.controlplane.defaultDeviceName", "CoWork Remote Client"),
+  );
 
   // SSH Tunnel state
   const [sshTunnelStatus, setSshTunnelStatus] = useState<SSHTunnelStatus | null>(null);
@@ -151,7 +153,10 @@ export function ControlPlaneSettings() {
       setSshHostKeyReview({ issue, retry, message, scanning: false });
       return;
     }
-    setSshTestResult({ success: false, message: t("zl4.controlplane.hostKeyNotTrusted", "This host's SSH key is not trusted yet.") });
+    setSshTestResult({
+      success: false,
+      message: t("zl4.controlplane.hostKeyNotTrusted", "This host's SSH key is not trusted yet."),
+    });
     setSshHostKeyReview({ issue, retry, scanning: true });
     try {
       const result = await window.electronAPI?.scanSSHHostKey?.({
@@ -165,7 +170,9 @@ export function ControlPlaneSettings() {
               issue,
               retry,
               scanning: false,
-              scanError: result?.error || t("zl4.controlplane.hostKeyReadFailed", "Could not read the host key."),
+              scanError:
+                result?.error ||
+                t("zl4.controlplane.hostKeyReadFailed", "Could not read the host key."),
             },
       );
     } catch (error: unknown) {
@@ -173,7 +180,10 @@ export function ControlPlaneSettings() {
         issue,
         retry,
         scanning: false,
-        scanError: error instanceof Error ? error.message : t("zl4.controlplane.hostKeyReadFailed", "Could not read the host key."),
+        scanError:
+          error instanceof Error
+            ? error.message
+            : t("zl4.controlplane.hostKeyReadFailed", "Could not read the host key."),
       });
     }
   };
@@ -215,7 +225,10 @@ export function ControlPlaneSettings() {
         if (!remoteConfigDirtyRef.current) {
           setRemoteUrl(settingsData.remote.url || "ws://127.0.0.1:18789");
           setRemoteToken(settingsData.remote.token || "");
-          setRemoteDeviceName(settingsData.remote.deviceName || t("zl4.controlplane.defaultDeviceName", "CoWork Remote Client"));
+          setRemoteDeviceName(
+            settingsData.remote.deviceName ||
+              t("zl4.controlplane.defaultDeviceName", "CoWork Remote Client"),
+          );
         }
 
         // Set SSH tunnel config from settings
@@ -494,7 +507,10 @@ export function ControlPlaneSettings() {
         });
       }
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : t("zl4.controlplane.sshFailed", "SSH connection failed");
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : t("zl4.controlplane.sshFailed", "SSH connection failed");
       setSshTestResult({
         success: false,
         message: errorMessage,
@@ -516,7 +532,8 @@ export function ControlPlaneSettings() {
       if (!result?.ok) {
         setSshTestResult({
           success: false,
-          message: result?.error || t("zl4.controlplane.sshTunnelFailed", "Failed to create SSH tunnel"),
+          message:
+            result?.error || t("zl4.controlplane.sshTunnelFailed", "Failed to create SSH tunnel"),
         });
         if (result?.hostKeyIssue) {
           void reviewSshHostKey(result.hostKeyIssue, "connect", result.error);
@@ -528,7 +545,10 @@ export function ControlPlaneSettings() {
       }
       await loadData();
     } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : t("zl4.controlplane.sshTunnelFailed", "Failed to create SSH tunnel");
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : t("zl4.controlplane.sshTunnelFailed", "Failed to create SSH tunnel");
       setSshTestResult({
         success: false,
         message: errorMessage,
@@ -575,14 +595,21 @@ export function ControlPlaneSettings() {
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.controlplane.loading", "Loading control plane settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.controlplane.loading", "Loading control plane settings...")}
+      </div>
+    );
   }
 
   return (
     <div className="settings-section">
       <h2>{t("settingsx.controlplane.title", "Control Plane")}</h2>
       <p className="settings-description">
-        {t("settingsx.controlplane.desc", "WebSocket gateway for remote management. Connect via SSH tunnel, Tailscale, or direct network.")}
+        {t(
+          "settingsx.controlplane.desc",
+          "WebSocket gateway for remote management. Connect via SSH tunnel, Tailscale, or direct network.",
+        )}
       </p>
 
       {/* Connection Mode Selector */}
@@ -598,8 +625,12 @@ export function ControlPlaneSettings() {
               onChange={() => handleConnectionModeChange("local")}
             />
             <div className="mode-content">
-              <span className="mode-title">{t("zl4.controlplane.localServer", "Local Server")}</span>
-              <span className="mode-description">{t("zl4.controlplane.localServerDesc", "Host the Control Plane on this machine")}</span>
+              <span className="mode-title">
+                {t("zl4.controlplane.localServer", "Local Server")}
+              </span>
+              <span className="mode-description">
+                {t("zl4.controlplane.localServerDesc", "Host the Control Plane on this machine")}
+              </span>
             </div>
           </label>
           <label className={`mode-option ${connectionMode === "remote" ? "selected" : ""}`}>
@@ -611,9 +642,14 @@ export function ControlPlaneSettings() {
               onChange={() => handleConnectionModeChange("remote")}
             />
             <div className="mode-content">
-              <span className="mode-title">{t("zl4.controlplane.remoteGateway", "Remote Gateway")}</span>
+              <span className="mode-title">
+                {t("zl4.controlplane.remoteGateway", "Remote Gateway")}
+              </span>
               <span className="mode-description">
-                {t("zl4.controlplane.remoteGatewayDesc", "Connect to a Control Plane on another machine")}
+                {t(
+                  "zl4.controlplane.remoteGatewayDesc",
+                  "Connect to a Control Plane on another machine",
+                )}
               </span>
             </div>
           </label>
@@ -649,7 +685,10 @@ export function ControlPlaneSettings() {
                   {t("zl4.controlplane.allowLan", "Allow LAN Connections")}
                 </label>
                 <p className="hint" style={{ marginLeft: "1.5rem", marginTop: "0.25rem" }}>
-                  {t("zl4.controlplane.lanHint", "Enable this to allow other CoWork devices on your local network to connect")}
+                  {t(
+                    "zl4.controlplane.lanHint",
+                    "Enable this to allow other CoWork devices on your local network to connect",
+                  )}
                 </p>
               </div>
             )}
@@ -659,12 +698,18 @@ export function ControlPlaneSettings() {
                 <div className="status-card">
                   <div className="status-indicator">
                     <span className={`status-dot ${status?.running ? "running" : "stopped"}`} />
-                    <span>{status?.running ? t("zl4.controlplane.running", "Running") : t("zl4.controlplane.stopped", "Stopped")}</span>
+                    <span>
+                      {status?.running
+                        ? t("zl4.controlplane.running", "Running")
+                        : t("zl4.controlplane.stopped", "Stopped")}
+                    </span>
                   </div>
                   {status?.running && status.address && (
                     <div className="status-details">
                       <div className="detail-row">
-                        <span className="label">{t("zl4.controlplane.localUrl", "Local URL:")}</span>
+                        <span className="label">
+                          {t("zl4.controlplane.localUrl", "Local URL:")}
+                        </span>
                         <code>{status.address.wsUrl}</code>
                         <button
                           className="copy-btn"
@@ -677,8 +722,9 @@ export function ControlPlaneSettings() {
                       <div className="detail-row">
                         <span className="label">{t("zl4.controlplane.clients", "Clients:")}</span>
                         <span>
-                          {status.clients.authenticated} {t("zl4.controlplane.authenticated", "authenticated")}, {status.clients.pending}{" "}
-                          {t("zl4.controlplane.pending", "pending")}
+                          {status.clients.authenticated}{" "}
+                          {t("zl4.controlplane.authenticated", "authenticated")},{" "}
+                          {status.clients.pending} {t("zl4.controlplane.pending", "pending")}
                         </span>
                       </div>
                     </div>
@@ -686,7 +732,10 @@ export function ControlPlaneSettings() {
                   {!status?.running && (
                     <div className="status-details">
                       <p className="hint" style={{ margin: 0 }}>
-                        {t("zl4.controlplane.serverNotRunning", "Server is not running. Click the button below to start it.")}
+                        {t(
+                          "zl4.controlplane.serverNotRunning",
+                          "Server is not running. Click the button below to start it.",
+                        )}
                       </p>
                     </div>
                   )}
@@ -709,7 +758,8 @@ export function ControlPlaneSettings() {
                       t("settingsx.controlplane.stop", "Stop Server")
                     ) : (
                       <>
-                        <Play size={14} strokeWidth={2} /> {t("settingsx.controlplane.start", "Start Server")}
+                        <Play size={14} strokeWidth={2} />{" "}
+                        {t("settingsx.controlplane.start", "Start Server")}
                       </>
                     )}
                   </button>
@@ -732,11 +782,21 @@ export function ControlPlaneSettings() {
                 <button
                   className="btn-icon"
                   onClick={handleToggleTokenVisibility}
-                  title={showToken ? t("zl4.controlplane.hide", "Hide") : t("zl4.controlplane.show", "Show")}
+                  title={
+                    showToken
+                      ? t("zl4.controlplane.hide", "Hide")
+                      : t("zl4.controlplane.show", "Show")
+                  }
                 >
-                  {showToken ? t("zl4.controlplane.hide", "Hide") : t("zl4.controlplane.show", "Show")}
+                  {showToken
+                    ? t("zl4.controlplane.hide", "Hide")
+                    : t("zl4.controlplane.show", "Show")}
                 </button>
-                <button className="btn-icon" onClick={handleCopyLocalToken} title={t("zl4.controlplane.copy", "Copy")}>
+                <button
+                  className="btn-icon"
+                  onClick={handleCopyLocalToken}
+                  title={t("zl4.controlplane.copy", "Copy")}
+                >
                   {t("zl4.controlplane.copy", "Copy")}
                 </button>
               </div>
@@ -744,7 +804,10 @@ export function ControlPlaneSettings() {
                 {t("zl4.controlplane.regenerateToken", "Regenerate Token")}
               </button>
               <p className="hint">
-                {t("zl4.controlplane.regenerateWarning", "Warning: Regenerating the token will disconnect all existing clients.")}
+                {t(
+                  "zl4.controlplane.regenerateWarning",
+                  "Warning: Regenerating the token will disconnect all existing clients.",
+                )}
               </p>
             </div>
           )}
@@ -755,7 +818,10 @@ export function ControlPlaneSettings() {
               <h3>{t("settingsx.controlplane.tailscale", "Remote Access (Tailscale)")}</h3>
               {!tailscaleAvailability?.installed ? (
                 <p className="hint">
-                  {t("zl4.controlplane.tailscaleInstallFrom", "Tailscale is not installed. Install from")}{" "}
+                  {t(
+                    "zl4.controlplane.tailscaleInstallFrom",
+                    "Tailscale is not installed. Install from",
+                  )}{" "}
                   <a href="https://tailscale.com" target="_blank" rel="noopener noreferrer">
                     tailscale.com
                   </a>{" "}
@@ -770,11 +836,16 @@ export function ControlPlaneSettings() {
                       onChange={(e) => handleTailscaleModeChange(e.target.value as Any)}
                       disabled={saving}
                     >
-                      <option value="off">{t("zl4.controlplane.offLocalOnly", "Off (Local only)")}</option>
-                      <option value="serve">{t("zl4.controlplane.serveTailnet", "Serve (Tailnet only)")}</option>
+                      <option value="off">
+                        {t("zl4.controlplane.offLocalOnly", "Off (Local only)")}
+                      </option>
+                      <option value="serve">
+                        {t("zl4.controlplane.serveTailnet", "Serve (Tailnet only)")}
+                      </option>
                       <option value="funnel" disabled={!tailscaleAvailability.funnelAvailable}>
                         {t("zl4.controlplane.funnelPublic", "Funnel (Public Internet)")}
-                        {!tailscaleAvailability.funnelAvailable && t("zl4.controlplane.notAvailable", " - Not available")}
+                        {!tailscaleAvailability.funnelAvailable &&
+                          t("zl4.controlplane.notAvailable", " - Not available")}
                       </option>
                     </select>
                   </div>
@@ -782,7 +853,9 @@ export function ControlPlaneSettings() {
                   {status?.tailscale?.active && status.tailscale.wssUrl && (
                     <div className="status-card">
                       <div className="detail-row">
-                        <span className="label">{t("zl4.controlplane.remoteUrl", "Remote URL:")}</span>
+                        <span className="label">
+                          {t("zl4.controlplane.remoteUrl", "Remote URL:")}
+                        </span>
                         <code>{status.tailscale.wssUrl}</code>
                         <button
                           className="copy-btn"
@@ -803,7 +876,12 @@ export function ControlPlaneSettings() {
           {settings?.enabled && (
             <div className="settings-subsection">
               <h3>{t("settingsx.controlplane.sshAlt", "SSH Tunnel (Alternative)")}</h3>
-              <p className="hint">{t("zl4.controlplane.sshForwardHint", "Use SSH port forwarding to access the Control Plane remotely:")}</p>
+              <p className="hint">
+                {t(
+                  "zl4.controlplane.sshForwardHint",
+                  "Use SSH port forwarding to access the Control Plane remotely:",
+                )}
+              </p>
               <div className="code-block">
                 <code>ssh -N -L 18789:127.0.0.1:{settings.port || 18789} user@remote-host</code>
                 <button
@@ -826,7 +904,10 @@ export function ControlPlaneSettings() {
           <div className="settings-subsection">
             <h3>{t("settingsx.controlplane.remoteConfig", "Remote Gateway Configuration")}</h3>
             <p className="hint">
-              {t("zl4.controlplane.remoteConnectHint", "Connect to a Control Plane server running on another machine via SSH tunnel or Tailscale.")}
+              {t(
+                "zl4.controlplane.remoteConnectHint",
+                "Connect to a Control Plane server running on another machine via SSH tunnel or Tailscale.",
+              )}
             </p>
 
             <RemoteDeviceControlVisual />
@@ -861,9 +942,15 @@ export function ControlPlaneSettings() {
                 <button
                   className="btn-icon"
                   onClick={handleToggleRemoteTokenVisibility}
-                  title={showRemoteToken ? t("zl4.controlplane.hide", "Hide") : t("zl4.controlplane.show", "Show")}
+                  title={
+                    showRemoteToken
+                      ? t("zl4.controlplane.hide", "Hide")
+                      : t("zl4.controlplane.show", "Show")
+                  }
                 >
-                  {showRemoteToken ? t("zl4.controlplane.hide", "Hide") : t("zl4.controlplane.show", "Show")}
+                  {showRemoteToken
+                    ? t("zl4.controlplane.hide", "Hide")
+                    : t("zl4.controlplane.show", "Show")}
                 </button>
               </div>
             </div>
@@ -885,7 +972,10 @@ export function ControlPlaneSettings() {
             {testResult && (
               <div className={`test-result ${testResult.success ? "success" : "error"}`}>
                 {testResult.success ? (
-                  <>{t("zl4.controlplane.connectionSuccessful", "Connection successful")}{testResult.latencyMs && ` (${testResult.latencyMs}ms)`}</>
+                  <>
+                    {t("zl4.controlplane.connectionSuccessful", "Connection successful")}
+                    {testResult.latencyMs && ` (${testResult.latencyMs}ms)`}
+                  </>
                 ) : (
                   testResult.message
                 )}
@@ -898,7 +988,9 @@ export function ControlPlaneSettings() {
                 disabled={testing || !remoteUrl || !remoteToken}
                 className="btn-secondary"
               >
-                {testing ? t("settingsx.controlplane.testing", "Testing...") : t("settingsx.controlplane.test", "Test Connection")}
+                {testing
+                  ? t("settingsx.controlplane.testing", "Testing...")
+                  : t("settingsx.controlplane.test", "Test Connection")}
               </button>
               <button onClick={handleSaveRemoteConfig} disabled={saving} className="btn-secondary">
                 {t("settingsx.controlplane.save", "Save Config")}
@@ -915,13 +1007,22 @@ export function ControlPlaneSettings() {
                   className={`status-dot ${remoteStatus?.state === "connected" ? "running" : remoteStatus?.state === "connecting" || remoteStatus?.state === "authenticating" ? "connecting" : "stopped"}`}
                 />
                 <span className="status-text">
-                  {remoteStatus?.state === "connected" && t("zl4.controlplane.connected", "Connected")}
-                  {remoteStatus?.state === "connecting" && t("zl4.controlplane.connecting", "Connecting...")}
-                  {remoteStatus?.state === "authenticating" && t("zl4.controlplane.authenticating", "Authenticating...")}
+                  {remoteStatus?.state === "connected" &&
+                    t("zl4.controlplane.connected", "Connected")}
+                  {remoteStatus?.state === "connecting" &&
+                    t("zl4.controlplane.connecting", "Connecting...")}
+                  {remoteStatus?.state === "authenticating" &&
+                    t("zl4.controlplane.authenticating", "Authenticating...")}
                   {remoteStatus?.state === "reconnecting" &&
-                    t("zl4.controlplane.reconnecting", "Reconnecting (attempt {attempt})...", { attempt: remoteStatus.reconnectAttempts ?? 0 })}
-                  {remoteStatus?.state === "error" && t("zl4.controlplane.errorState", "Error: {msg}", { msg: remoteStatus.error ?? "" })}
-                  {remoteStatus?.state === "disconnected" && t("zl4.controlplane.disconnected", "Disconnected")}
+                    t("zl4.controlplane.reconnecting", "Reconnecting (attempt {attempt})...", {
+                      attempt: remoteStatus.reconnectAttempts ?? 0,
+                    })}
+                  {remoteStatus?.state === "error" &&
+                    t("zl4.controlplane.errorState", "Error: {msg}", {
+                      msg: remoteStatus.error ?? "",
+                    })}
+                  {remoteStatus?.state === "disconnected" &&
+                    t("zl4.controlplane.disconnected", "Disconnected")}
                 </span>
               </div>
               {remoteStatus?.state === "connected" && (
@@ -957,7 +1058,9 @@ export function ControlPlaneSettings() {
                   disabled={saving || !remoteUrl || !remoteToken}
                   className="btn-primary"
                 >
-                  {saving ? t("settingsx.controlplane.connecting", "Connecting...") : t("settingsx.controlplane.connect", "Connect")}
+                  {saving
+                    ? t("settingsx.controlplane.connecting", "Connecting...")
+                    : t("settingsx.controlplane.connect", "Connect")}
                 </button>
               )}
             </div>
@@ -967,7 +1070,10 @@ export function ControlPlaneSettings() {
           <div className="settings-subsection">
             <h3>{t("settingsx.controlplane.ssh", "SSH Tunnel")}</h3>
             <p className="hint">
-              {t("zl4.controlplane.sshAutoHint", "Automatically create an SSH tunnel to connect to the remote gateway securely.")}
+              {t(
+                "zl4.controlplane.sshAutoHint",
+                "Automatically create an SSH tunnel to connect to the remote gateway securely.",
+              )}
             </p>
 
             {/* SSH Tunnel Status */}
@@ -978,22 +1084,33 @@ export function ControlPlaneSettings() {
                     className={`status-dot ${sshTunnelStatus.state === "connected" ? "running" : sshTunnelStatus.state === "connecting" || sshTunnelStatus.state === "reconnecting" ? "connecting" : "stopped"}`}
                   />
                   <span className="status-text">
-                    {sshTunnelStatus.state === "connected" && t("zl4.controlplane.tunnelConnected", "Tunnel Connected")}
-                    {sshTunnelStatus.state === "connecting" && t("zl4.controlplane.creatingTunnel", "Creating Tunnel...")}
+                    {sshTunnelStatus.state === "connected" &&
+                      t("zl4.controlplane.tunnelConnected", "Tunnel Connected")}
+                    {sshTunnelStatus.state === "connecting" &&
+                      t("zl4.controlplane.creatingTunnel", "Creating Tunnel...")}
                     {sshTunnelStatus.state === "reconnecting" &&
-                      t("zl4.controlplane.reconnecting", "Reconnecting (attempt {attempt})...", { attempt: sshTunnelStatus.reconnectAttempts ?? 0 })}
-                    {sshTunnelStatus.state === "error" && t("zl4.controlplane.errorState", "Error: {msg}", { msg: sshTunnelStatus.error ?? "" })}
+                      t("zl4.controlplane.reconnecting", "Reconnecting (attempt {attempt})...", {
+                        attempt: sshTunnelStatus.reconnectAttempts ?? 0,
+                      })}
+                    {sshTunnelStatus.state === "error" &&
+                      t("zl4.controlplane.errorState", "Error: {msg}", {
+                        msg: sshTunnelStatus.error ?? "",
+                      })}
                   </span>
                 </div>
                 {sshTunnelStatus.state === "connected" && sshTunnelStatus.localEndpoint && (
                   <div className="status-details">
                     <div className="detail-row">
-                      <span className="label">{t("zl4.controlplane.localEndpoint", "Local Endpoint:")}</span>
+                      <span className="label">
+                        {t("zl4.controlplane.localEndpoint", "Local Endpoint:")}
+                      </span>
                       <code>{sshTunnelStatus.localEndpoint}</code>
                     </div>
                     {sshTunnelStatus.pid && (
                       <div className="detail-row">
-                        <span className="label">{t("zl4.controlplane.processId", "Process ID:")}</span>
+                        <span className="label">
+                          {t("zl4.controlplane.processId", "Process ID:")}
+                        </span>
                         <span>{sshTunnelStatus.pid}</span>
                       </div>
                     )}
@@ -1096,23 +1213,36 @@ export function ControlPlaneSettings() {
                 </div>
               ) : (
                 <p className="hint">
-                  {t("zl4.controlplane.noHostKeySaved", "None saved here. The host must already be in your known_hosts file, or you can trust it after Test SSH.")}
+                  {t(
+                    "zl4.controlplane.noHostKeySaved",
+                    "None saved here. The host must already be in your known_hosts file, or you can trust it after Test SSH.",
+                  )}
                 </p>
               )}
             </div>
 
             {sshHostKeyReview?.issue === "unknown" && (
               <div className="status-card ssh-host-key">
-                {sshHostKeyReview.scanning && <p className="hint">{t("zl4.controlplane.readingHostKey", "Reading the host key...")}</p>}
+                {sshHostKeyReview.scanning && (
+                  <p className="hint">
+                    {t("zl4.controlplane.readingHostKey", "Reading the host key...")}
+                  </p>
+                )}
                 {sshHostKeyReview.scanError && (
                   <div className="test-result error">{sshHostKeyReview.scanError}</div>
                 )}
                 {sshHostKeyReview.scan && (
                   <>
                     <p className="hint">
-                      {t("zl4.controlplane.hostKeyCompareA", "This is the key the server presented just now. It is not verified yet. Compare it with the key on the server itself, for example by running ")}
+                      {t(
+                        "zl4.controlplane.hostKeyCompareA",
+                        "This is the key the server presented just now. It is not verified yet. Compare it with the key on the server itself, for example by running ",
+                      )}
                       <code>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</code>{" "}
-                      {t("zl4.controlplane.hostKeyCompareB", "there, and only trust it if the fingerprints match.")}
+                      {t(
+                        "zl4.controlplane.hostKeyCompareB",
+                        "there, and only trust it if the fingerprints match.",
+                      )}
                     </p>
                     <div className="status-details">
                       <div className="detail-row">
@@ -1120,7 +1250,9 @@ export function ControlPlaneSettings() {
                         <code>{sshHostKeyReview.scan.keyType}</code>
                       </div>
                       <div className="detail-row">
-                        <span className="label">{t("zl4.controlplane.fingerprint", "Fingerprint:")}</span>
+                        <span className="label">
+                          {t("zl4.controlplane.fingerprint", "Fingerprint:")}
+                        </span>
                         <code>{sshHostKeyReview.scan.fingerprint}</code>
                         <button
                           onClick={() => copyToClipboard(sshHostKeyReview.scan?.fingerprint || "")}
@@ -1148,7 +1280,10 @@ export function ControlPlaneSettings() {
                 <span>
                   <strong>{t("zl4.controlplane.hostKeyChanged", "Host key changed.")}</strong>{" "}
                   {sshHostKeyReview.message ||
-                    t("zl4.controlplane.hostKeyChangedMsg", "The server presented a different key from the trusted one, so the connection was blocked.")}
+                    t(
+                      "zl4.controlplane.hostKeyChangedMsg",
+                      "The server presented a different key from the trusted one, so the connection was blocked.",
+                    )}
                 </span>
               </div>
             )}
@@ -1182,14 +1317,18 @@ export function ControlPlaneSettings() {
                     disabled={testingSshTunnel || !sshHost || !sshUsername}
                     className="btn-secondary"
                   >
-                    {testingSshTunnel ? t("settingsx.controlplane.testingSsh", "Testing...") : t("settingsx.controlplane.testSsh", "Test SSH")}
+                    {testingSshTunnel
+                      ? t("settingsx.controlplane.testingSsh", "Testing...")
+                      : t("settingsx.controlplane.testSsh", "Test SSH")}
                   </button>
                   <button
                     onClick={() => void handleConnectSshTunnel()}
                     disabled={saving || !sshHost || !sshUsername}
                     className="btn-primary"
                   >
-                    {saving ? t("settingsx.controlplane.creatingTunnel", "Creating Tunnel...") : t("settingsx.controlplane.createTunnel", "Create Tunnel")}
+                    {saving
+                      ? t("settingsx.controlplane.creatingTunnel", "Creating Tunnel...")
+                      : t("settingsx.controlplane.createTunnel", "Create Tunnel")}
                   </button>
                 </>
               )}
@@ -1197,7 +1336,8 @@ export function ControlPlaneSettings() {
 
             {sshTunnelStatus?.state !== "connected" && (
               <p className="hint" style={{ marginTop: "0.75rem" }}>
-                <strong>{t("zl4.controlplane.manualAlternative", "Manual alternative:")}</strong> {t("zl4.controlplane.runCommand", "Run")}{" "}
+                <strong>{t("zl4.controlplane.manualAlternative", "Manual alternative:")}</strong>{" "}
+                {t("zl4.controlplane.runCommand", "Run")}{" "}
                 <code>
                   ssh -N -L {sshLocalPort}:127.0.0.1:{sshRemotePort} {sshUsername || "user"}@
                   {sshHost || "remote-host"}

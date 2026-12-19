@@ -82,13 +82,15 @@ export function JsonlPreview({ content, truncated }: { content: string; truncate
   if (!records) return null;
 
   return (
-    <div className="jsonl-preview" role="region" aria-label={t("zl8.jsonlpreview.aria", "JSONL preview")}>
+    <div
+      className="jsonl-preview"
+      role="region"
+      aria-label={t("zl8.jsonlpreview.aria", "JSONL preview")}
+    >
       <div className="jsonl-preview-header">
         <div className="jsonl-preview-title">
           <span className="jsonl-preview-kicker">JSONL</span>
-          <span>
-            {t("zl8.jsonlpreview.records", "{count} records", { count: records.length })}
-          </span>
+          <span>{t("zl8.jsonlpreview.records", "{count} records", { count: records.length })}</span>
         </div>
         {truncated ? (
           <span className="jsonl-preview-note">

@@ -387,9 +387,13 @@ export function StructuredInputPromptCard({
       </pre>
       {activeQuestion.preview.omittedChars ? (
         <p className="input-request-preview-note">
-          {t("zl7.structuredprompt.omittedNote", "{count} more characters are not shown. Deny if you need to see all of it.", {
-            count: activeQuestion.preview.omittedChars.toLocaleString(),
-          })}
+          {t(
+            "zl7.structuredprompt.omittedNote",
+            "{count} more characters are not shown. Deny if you need to see all of it.",
+            {
+              count: activeQuestion.preview.omittedChars.toLocaleString(),
+            },
+          )}
         </p>
       ) : null}
     </figure>
@@ -491,7 +495,11 @@ export function StructuredInputPromptCard({
     // buttons still answer with the approval's own option labels.
     if (actionCard) {
       return (
-        <div className="input-request-composer-shell" role="region" aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}>
+        <div
+          className="input-request-composer-shell"
+          role="region"
+          aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}
+        >
           <div className="input-request-card input-request-card-inline input-request-card-approval">
             <ApprovalActionCard
               card={actionCard}
@@ -529,7 +537,9 @@ export function StructuredInputPromptCard({
                       aria-expanded={approvalDetailsOpen}
                       onClick={() => setApprovalDetailsOpen((open) => !open)}
                     >
-                      {approvalDetailsOpen ? t("zl7.structuredprompt.hideDetails", "Hide details") : t("zl7.structuredprompt.details", "Details")}
+                      {approvalDetailsOpen
+                        ? t("zl7.structuredprompt.hideDetails", "Hide details")
+                        : t("zl7.structuredprompt.details", "Details")}
                     </button>
                     {!activeOtherSelected && (
                       <button
@@ -551,7 +561,11 @@ export function StructuredInputPromptCard({
       );
     }
     return (
-      <div className="input-request-composer-shell" role="region" aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}>
+      <div
+        className="input-request-composer-shell"
+        role="region"
+        aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}
+      >
         <div className="input-request-card input-request-card-inline input-request-card-approval">
           <InlineApprovalDraftReview
             request={request}
@@ -574,7 +588,9 @@ export function StructuredInputPromptCard({
                   aria-expanded={approvalDetailsOpen}
                   onClick={() => setApprovalDetailsOpen((open) => !open)}
                 >
-                  {approvalDetailsOpen ? t("zl7.structuredprompt.hideDetails", "Hide details") : t("zl7.structuredprompt.details", "Details")}
+                  {approvalDetailsOpen
+                    ? t("zl7.structuredprompt.hideDetails", "Hide details")
+                    : t("zl7.structuredprompt.details", "Details")}
                 </button>
               </div>
             </div>
@@ -612,14 +628,23 @@ export function StructuredInputPromptCard({
   }
 
   return (
-    <div className="input-request-composer-shell" role="region" aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}>
+    <div
+      className="input-request-composer-shell"
+      role="region"
+      aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}
+    >
       <div className="input-request-card input-request-card-inline">
         <div className="input-request-progress">
-          <span className="input-request-header">{activeQuestion.header || t("zl7.structuredprompt.questionFallback", "Question")}</span>
+          <span className="input-request-header">
+            {activeQuestion.header || t("zl7.structuredprompt.questionFallback", "Question")}
+          </span>
           {questions.length > 1 && (
             <span
               className="input-request-steps"
-              aria-label={t("zl7.structuredprompt.questionAria", "Question {index} of {count}", { index: activeQuestionIndex + 1, count: questions.length })}
+              aria-label={t("zl7.structuredprompt.questionAria", "Question {index} of {count}", {
+                index: activeQuestionIndex + 1,
+                count: questions.length,
+              })}
             >
               {questions.map((question, index) => (
                 <span
@@ -684,8 +709,12 @@ export function StructuredInputPromptCard({
                 {visibleOptions.length + 1}
               </span>
               <span className="input-request-option-copy">
-                <span className="input-request-option-label">{t("zl7.structuredprompt.other", "Other")}</span>
-                <span className="input-request-option-description">{t("zl7.structuredprompt.typeCustom", "Type a custom response")}</span>
+                <span className="input-request-option-label">
+                  {t("zl7.structuredprompt.other", "Other")}
+                </span>
+                <span className="input-request-option-description">
+                  {t("zl7.structuredprompt.typeCustom", "Type a custom response")}
+                </span>
               </span>
             </button>
           )}
@@ -694,7 +723,10 @@ export function StructuredInputPromptCard({
         <div className="input-request-actions">
           <span className="input-request-keys" aria-hidden="true">
             <kbd>1\u2013{optionShortcutCount}</kbd> {t("zl7.structuredprompt.hintChoose", "choose")}
-            <kbd>\u21b5</kbd> {isLastQuestion ? t("zl7.structuredprompt.hintSubmit", "submit") : t("zl7.structuredprompt.hintNext", "next")}
+            <kbd>\u21b5</kbd>{" "}
+            {isLastQuestion
+              ? t("zl7.structuredprompt.hintSubmit", "submit")
+              : t("zl7.structuredprompt.hintNext", "next")}
             <kbd>esc</kbd> {t("zl7.structuredprompt.hintDismiss", "dismiss")}
           </span>
           <button type="button" className="input-request-dismiss" onClick={onDismiss}>

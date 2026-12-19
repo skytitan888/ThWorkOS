@@ -167,7 +167,9 @@ export function MemoryReviewTab({
     } catch (loadError) {
       if (current !== generation.current) return;
       setError(
-        loadError instanceof Error ? loadError.message : t("mem.review.loadError", "Failed to load changes."),
+        loadError instanceof Error
+          ? loadError.message
+          : t("mem.review.loadError", "Failed to load changes."),
       );
     } finally {
       if (current === generation.current) setLoading(false);

@@ -92,7 +92,9 @@ function ReferenceTile({
         value={note}
         maxLength={TASTE_MAX_NOTE_LENGTH}
         placeholder={t("zl7.taste.notePlaceholder", "What do you like about it?")}
-        aria-label={t("zl7.taste.noteAria", "What you like about {label}", { label: reference.label })}
+        aria-label={t("zl7.taste.noteAria", "What you like about {label}", {
+          label: reference.label,
+        })}
         onChange={(e) => setNote(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
@@ -199,12 +201,19 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
           </h4>
           <span className="taste-count" aria-live="polite">
             {refCount < TASTE_MIN_REFERENCES
-              ? t("zl7.taste.countOf", "{count} of {min} saved", { count: refCount, min: TASTE_MIN_REFERENCES })
+              ? t("zl7.taste.countOf", "{count} of {min} saved", {
+                  count: refCount,
+                  min: TASTE_MIN_REFERENCES,
+                })
               : t("zl7.taste.countSaved", "{count} saved", { count: refCount })}
           </span>
         </div>
         <p className="taste-hint">
-          {t("zl7.taste.minHint", "Save at least {min} screenshots or sites whose look you'd like your work to have.", { min: TASTE_MIN_REFERENCES })}
+          {t(
+            "zl7.taste.minHint",
+            "Save at least {min} screenshots or sites whose look you'd like your work to have.",
+            { min: TASTE_MIN_REFERENCES },
+          )}
         </p>
 
         {refCount > 0 && (
@@ -293,13 +302,19 @@ export function TasteEditor({ taste, variant }: TasteEditorProps) {
           <p className="taste-hint">
             {stale && profile.summary
               ? t("zl7.taste.staleHint", "Your references changed since this was written.")
-              : t("zl7.taste.freshHint", "Written from your references. Design work reads this; edit it if it's off.")}
+              : t(
+                  "zl7.taste.freshHint",
+                  "Written from your references. Design work reads this; edit it if it's off.",
+                )}
           </p>
           <textarea
             className="taste-summary"
             rows={4}
             value={summaryDraft}
-            placeholder={t("zl7.taste.summaryPlaceholder", "Describe it from your references, or write it yourself.")}
+            placeholder={t(
+              "zl7.taste.summaryPlaceholder",
+              "Describe it from your references, or write it yourself.",
+            )}
             onChange={(e) => setSummaryDraft(e.target.value)}
             onBlur={() => {
               if (summaryDraft.trim() !== (profile.summary ?? "")) {

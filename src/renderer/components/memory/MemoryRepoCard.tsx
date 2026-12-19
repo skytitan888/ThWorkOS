@@ -65,7 +65,7 @@ export function importResultMessage(
   if (result.cancelled) return null;
   if (result.error) return { tone: "error", text: result.error };
   const from = result.folderName
-    ? tr("mem.card.importFrom", " from \"{name}\"", { name: result.folderName })
+    ? tr("mem.card.importFrom", ' from "{name}"', { name: result.folderName })
     : "";
   if (result.imported === 0) {
     const why =
@@ -86,23 +86,28 @@ export function importResultMessage(
     result.duplicates > 0
       ? tr("mem.card.duplicatesLeft", "{count} {word} left out", {
           count: result.duplicates,
-          word: result.duplicates === 1 ? tr("mem.card.duplicate", "duplicate") : tr("mem.card.duplicates", "duplicates"),
+          word:
+            result.duplicates === 1
+              ? tr("mem.card.duplicate", "duplicate")
+              : tr("mem.card.duplicates", "duplicates"),
         })
       : "",
-    result.skipped > 0
-      ? tr("mem.card.skipped", "{count} skipped", { count: result.skipped })
-      : "",
+    result.skipped > 0 ? tr("mem.card.skipped", "{count} skipped", { count: result.skipped }) : "",
     result.truncated
       ? tr("mem.card.sizeLimit", "a size limit was reached, so some notes were not read")
       : "",
   ].filter(Boolean);
   return {
     tone: "success",
-    text: tr("mem.card.imported", "Imported {label}{from} into the inbox{extra}. Keep the ones you want in What ThWork knows.", {
-      label: plural(result.imported, tr("mem.card.note", "note"), tr("mem.card.notes", "notes")),
-      from,
-      extra: extra.length ? tr("mem.card.extra", " ({list})", { list: extra.join("; ") }) : "",
-    }),
+    text: tr(
+      "mem.card.imported",
+      "Imported {label}{from} into the inbox{extra}. Keep the ones you want in What ThWork knows.",
+      {
+        label: plural(result.imported, tr("mem.card.note", "note"), tr("mem.card.notes", "notes")),
+        from,
+        extra: extra.length ? tr("mem.card.extra", " ({list})", { list: extra.join("; ") }) : "",
+      },
+    ),
   };
 }
 
@@ -179,12 +184,13 @@ export function memoryRepoBadge(status: MemoryRepoStatusReport | null): {
 /** The Team memory row's summary: none, or how many repos and their names. */
 export function teamMemorySummary(repos: readonly MemoryRepoTeamRepoSetting[]): string {
   if (repos.length === 0)
-    return tr(
-      "mem.card.teamNone",
-      "None. Read-only memory a team shares, read next to yours.",
-    );
+    return tr("mem.card.teamNone", "None. Read-only memory a team shares, read next to yours.");
   return tr("mem.card.teamCount", "{label}: {names}.", {
-    label: plural(repos.length, tr("mem.card.teamRepo", "team repo"), tr("mem.card.teamRepos", "team repos")),
+    label: plural(
+      repos.length,
+      tr("mem.card.teamRepo", "team repo"),
+      tr("mem.card.teamRepos", "team repos"),
+    ),
     names: repos.map((repo) => repo.name).join(", "),
   });
 }
@@ -465,10 +471,7 @@ export function useMemoryRepoController({
     } catch (error) {
       setDreamMessage({
         tone: "error",
-        text: memoryRepoErrorMessage(
-          error,
-          t("mem.card.dreamFailed", "The dream failed."),
-        ),
+        text: memoryRepoErrorMessage(error, t("mem.card.dreamFailed", "The dream failed.")),
       });
     } finally {
       setDreaming(false);
@@ -670,9 +673,17 @@ export function MemoryRepoCard({
               <p className="settings-form-hint" role="status">
                 {line.tone === "warning" ? `${line.text} ` : ""}
                 {inbox > 0
-                  ? t("mem.card.inboxEntries", "{count} entry(ies) in the inbox; keep them in What ThWork knows.", {
-                      count: plural(inbox, t("mem.card.entry", "entry"), t("mem.card.entries", "entries")),
-                    })
+                  ? t(
+                      "mem.card.inboxEntries",
+                      "{count} entry(ies) in the inbox; keep them in What ThWork knows.",
+                      {
+                        count: plural(
+                          inbox,
+                          t("mem.card.entry", "entry"),
+                          t("mem.card.entries", "entries"),
+                        ),
+                      },
+                    )
                   : ""}
               </p>
             )}
@@ -724,9 +735,9 @@ export function MemoryRepoCard({
               {t("mem.card.sync", "Sync")}{" "}
               <SettingsBadge tone={syncLine.tone}>
                 {syncActive
-                  ? (syncLine.tone === "warning"
+                  ? syncLine.tone === "warning"
                     ? t("mem.card.checkBadge", "Check")
-                    : t("mem.card.on", "On"))
+                    : t("mem.card.on", "On")
                   : t("mem.card.offBadge", "Off")}
               </SettingsBadge>
             </>

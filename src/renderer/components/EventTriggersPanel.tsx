@@ -530,7 +530,10 @@ export const EventTriggersPanel: React.FC<{
             {t("views.eventtriggers.title", "Event Triggers")}
           </h3>
           <span style={{ fontSize: 12, color: "var(--color-text-muted)" }}>
-            {t("views.eventtriggers.triggerCount", "{count} trigger{plural}", { count: triggers.length, plural: triggers.length !== 1 ? "s" : "" })}
+            {t("views.eventtriggers.triggerCount", "{count} trigger{plural}", {
+              count: triggers.length,
+              plural: triggers.length !== 1 ? "s" : "",
+            })}
           </span>
         </div>
         <button onClick={() => setShowForm(!showForm)} className="settings-button small">
@@ -633,7 +636,9 @@ export const EventTriggersPanel: React.FC<{
                   onChange={(e) => upsertCondition("serverId", e.target.value)}
                   className="settings-select event-triggers-select"
                 >
-                  <option value="">{t("views.eventtriggers.opt.anyServer", "Any connected server")}</option>
+                  <option value="">
+                    {t("views.eventtriggers.opt.anyServer", "Any connected server")}
+                  </option>
                   {mcpServers.map((server) => (
                     <option key={server.id} value={server.id}>
                       {server.name} ({server.status})
@@ -657,7 +662,10 @@ export const EventTriggersPanel: React.FC<{
                   className="settings-input"
                   value={getConditionValue("resourceUri")}
                   onChange={(e) => upsertCondition("resourceUri", e.target.value, "contains")}
-                  placeholder={t("views.eventtriggers.ph.jiraExample", "e.g. jira://issue/PROJ-123")}
+                  placeholder={t(
+                    "views.eventtriggers.ph.jiraExample",
+                    "e.g. jira://issue/PROJ-123",
+                  )}
                   style={{ marginBottom: 0 }}
                 />
               </div>
@@ -676,7 +684,9 @@ export const EventTriggersPanel: React.FC<{
                     setMcpEventName("");
                   }}
                 >
-                  <option value="">{t("views.eventtriggers.opt.selectServer", "Select a connected server")}</option>
+                  <option value="">
+                    {t("views.eventtriggers.opt.selectServer", "Select a connected server")}
+                  </option>
                   {mcpServers
                     .filter((server) => server.status === "connected")
                     .map((server) => (
@@ -697,7 +707,9 @@ export const EventTriggersPanel: React.FC<{
                     setMcpMode(event?.delivery.includes("poll") ? "poll" : "webhook");
                   }}
                 >
-                  <option value="">{t("views.eventtriggers.opt.selectEvent", "Select an event")}</option>
+                  <option value="">
+                    {t("views.eventtriggers.opt.selectEvent", "Select an event")}
+                  </option>
                   {mcpEvents
                     .filter(
                       (event) =>
@@ -748,12 +760,22 @@ export const EventTriggersPanel: React.FC<{
                     className="settings-input"
                     value={mcpCallbackUrl}
                     onChange={(e) => setMcpCallbackUrl(e.target.value)}
-                    placeholder={t("views.eventtriggers.ph.domainExample", "https://your-domain.example")}
+                    placeholder={t(
+                      "views.eventtriggers.ph.domainExample",
+                      "https://your-domain.example",
+                    )}
                   />
                   <span style={{ color: "var(--color-text-muted)" }}>
                     {mcpReceiverPort
-                        ? t("views.eventtriggers.callbackPortHint", "Forward /mcp-events/* to 127.0.0.1:{port}. ThWork verifies signed deliveries.", { port: mcpReceiverPort })
-                        : t("views.eventtriggers.webhookUnavailable", "The webhook receiver is unavailable. Resolve its port conflict before configuring callback forwarding.")}
+                      ? t(
+                          "views.eventtriggers.callbackPortHint",
+                          "Forward /mcp-events/* to 127.0.0.1:{port}. ThWork verifies signed deliveries.",
+                          { port: mcpReceiverPort },
+                        )
+                      : t(
+                          "views.eventtriggers.webhookUnavailable",
+                          "The webhook receiver is unavailable. Resolve its port conflict before configuring callback forwarding.",
+                        )}
                   </span>
                 </label>
               )}
@@ -862,8 +884,12 @@ export const EventTriggersPanel: React.FC<{
               className="settings-select event-triggers-select"
               style={{ marginBottom: 6 }}
             >
-              <option value="create_task">{t("views.eventtriggers.opt.createTask", "Create task")}</option>
-              <option value="wake_agent">{t("views.eventtriggers.opt.wakeAgent", "Wake agent")}</option>
+              <option value="create_task">
+                {t("views.eventtriggers.opt.createTask", "Create task")}
+              </option>
+              <option value="wake_agent">
+                {t("views.eventtriggers.opt.wakeAgent", "Wake agent")}
+              </option>
             </select>
             {source === "mcp_event" && actionType === "create_task" && (
               <div style={{ display: "grid", gap: 6, marginBottom: 8 }}>
@@ -872,8 +898,12 @@ export const EventTriggersPanel: React.FC<{
                   value={runMode}
                   onChange={(e) => setRunMode(e.target.value as "new_task" | "thread_follow_up")}
                 >
-                  <option value="new_task">{t("views.eventtriggers.opt.startNewTask", "Start a new task")}</option>
-                  <option value="thread_follow_up">{t("views.eventtriggers.opt.continueTask", "Continue an existing task")}</option>
+                  <option value="new_task">
+                    {t("views.eventtriggers.opt.startNewTask", "Start a new task")}
+                  </option>
+                  <option value="thread_follow_up">
+                    {t("views.eventtriggers.opt.continueTask", "Continue an existing task")}
+                  </option>
                 </select>
                 {runMode === "thread_follow_up" && (
                   <input
@@ -908,7 +938,10 @@ export const EventTriggersPanel: React.FC<{
               className="settings-input"
               value={actionPrompt}
               onChange={(e) => setActionPrompt(e.target.value)}
-              placeholder={t("views.eventtriggers.ph.taskPrompt", "Task prompt (use {{event.subject}}, {{event.threadId}}, {{event.primaryContactEmail}} for variables)")}
+              placeholder={t(
+                "views.eventtriggers.ph.taskPrompt",
+                "Task prompt (use {{event.subject}}, {{event.threadId}}, {{event.primaryContactEmail}} for variables)",
+              )}
               rows={3}
               style={{
                 resize: "vertical",
@@ -1072,7 +1105,9 @@ export const EventTriggersPanel: React.FC<{
             <button
               onClick={() => loadHistory(t.id)}
               aria-expanded={expandedHistory === t.id}
-              aria-label={tr("views.eventtriggers.historyFor", "History for {name}", { name: t.name })}
+              aria-label={tr("views.eventtriggers.historyFor", "History for {name}", {
+                name: t.name,
+              })}
               title={tr("views.eventtriggers.history", "History")}
               style={{
                 background: "none",
@@ -1109,7 +1144,9 @@ export const EventTriggersPanel: React.FC<{
               }}
             >
               {history.length === 0 ? (
-                <div style={{ fontSize: 11, color: "var(--color-text-muted)" }}>{tr("settingsx.eventtriggers.noHistory", "No history yet")}</div>
+                <div style={{ fontSize: 11, color: "var(--color-text-muted)" }}>
+                  {tr("settingsx.eventtriggers.noHistory", "No history yet")}
+                </div>
               ) : (
                 history.slice(0, 10).map((h) => (
                   <div

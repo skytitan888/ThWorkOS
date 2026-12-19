@@ -34,7 +34,11 @@ const OTHER_PAGES: Readonly<
     fallback: "zl8.sessiontabstrip.settings",
     icon: Settings,
   },
-  browser: { labelKey: "zl8.sessiontabstrip.browser", fallback: "zl8.sessiontabstrip.browser", icon: Globe },
+  browser: {
+    labelKey: "zl8.sessiontabstrip.browser",
+    fallback: "zl8.sessiontabstrip.browser",
+    icon: Globe,
+  },
 };
 
 function describePage(view: string): {
@@ -48,11 +52,13 @@ function describePage(view: string): {
     return { labelKey: i18nKey, fallback: label, icon };
   }
   const other = OTHER_PAGES[view];
-  return other ?? {
-    labelKey: "zl8.sessiontabstrip.page",
-    fallback: "zl8.sessiontabstrip.page",
-    icon: MessageSquare,
-  };
+  return (
+    other ?? {
+      labelKey: "zl8.sessiontabstrip.page",
+      fallback: "zl8.sessiontabstrip.page",
+      icon: MessageSquare,
+    }
+  );
 }
 
 export interface SessionTabStripProps {

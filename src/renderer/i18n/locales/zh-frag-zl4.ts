@@ -39,7 +39,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.permission.profileIdInUse": "该自定义配置文件 ID 已被使用。",
   "zl4.permission.customProfileLabel": "自定义配置文件",
   "zl4.permission.approvalExperience": "审批体验",
-  "zl4.permission.fewerPromptsHint": "较少提示仍保留删除、高风险命令工具、浏览器/系统操作及外部副作用的审批，同时让常规仓库工作更少受阻。",
+  "zl4.permission.fewerPromptsHint":
+    "较少提示仍保留删除、高风险命令工具、浏览器/系统操作及外部副作用的审批，同时让常规仓库工作更少受阻。",
   "zl4.permission.currentLabel": "当前：",
   "zl4.permission.presetFewer": "较少提示",
   "zl4.permission.presetStandard": "标准提示",
@@ -51,12 +52,15 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.permission.modeAcceptEdits": "接受编辑",
   "zl4.permission.modeDontAsk": "不询问",
   "zl4.permission.modeBypassPermissions": "绕过权限",
-  "zl4.permission.legacyFallbackHint": "命名的访问配置文件控制新任务。此兼容回退保留给未选择配置文件的老任务和 API 调用方。",
+  "zl4.permission.legacyFallbackHint":
+    "命名的访问配置文件控制新任务。此兼容回退保留给未选择配置文件的老任务和 API 调用方。",
   "zl4.permission.defaultAccess": "默认访问",
   "zl4.permission.newTaskAccess": "新任务访问",
-  "zl4.permission.defaultAccessHint": "“询问”和“为我批准”使用工作区可写沙箱。当管理员策略和访问限制允许时，完全访问可在无本地沙箱的情况下运行命令。完全访问会阻止大多数需要单独同意的操作。视觉文件分析和读取你的终端标签页在你能在应用内回答时仍可询问。在需要审批的配置文件里，交互式任务会显示“拒绝 / 允许一次”卡片。无人值守任务会拒绝需要人工的请求。启动前设置 COWORK_APPROVAL_PROMPTS=on 可在诊断运行中恢复旧版审批队列。自定义配置文件可进一步缩小命令工具范围。",
+  "zl4.permission.defaultAccessHint":
+    "“询问”和“为我批准”使用工作区可写沙箱。当管理员策略和访问限制允许时，完全访问可在无本地沙箱的情况下运行命令。完全访问会阻止大多数需要单独同意的操作。视觉文件分析和读取你的终端标签页在你能在应用内回答时仍可询问。在需要审批的配置文件里，交互式任务会显示“拒绝 / 允许一次”卡片。无人值守任务会拒绝需要人工的请求。启动前设置 COWORK_APPROVAL_PROMPTS=on 可在诊断运行中恢复旧版审批队列。自定义配置文件可进一步缩小命令工具范围。",
   "zl4.permission.customProfiles": "自定义访问配置文件",
-  "zl4.permission.customProfilesHint": "命名配置文件存储在加密设置中，由主进程应用。当配置文件需要额外作用域时，使用逗号或换行分隔的路径和域名。",
+  "zl4.permission.customProfilesHint":
+    "命名配置文件存储在加密设置中，由主进程应用。当配置文件需要额外作用域时，使用逗号或换行分隔的路径和域名。",
   "zl4.permission.noCustomProfiles": "暂无自定义配置文件。",
   "zl4.permission.lblLabel": "标签",
   "zl4.permission.lblDescription": "描述",
@@ -135,7 +139,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.voice.agentsApiKey": "Agents API 密钥",
   "zl4.voice.agentsKeyPlaceholder": "输入你的 ElevenLabs Agents API 密钥",
   "zl4.voice.agentsKeyHintA": "建议：创建一个作用域为 ",
-  "zl4.voice.agentsKeyHintB": " 的 API 密钥并设置合理的支出上限。若留空，应用将回退到 TTS 配置中的 ElevenLabs API 密钥（如果已设置）。",
+  "zl4.voice.agentsKeyHintB":
+    " 的 API 密钥并设置合理的支出上限。若留空，应用将回退到 TTS 配置中的 ElevenLabs API 密钥（如果已设置）。",
   "zl4.voice.agentId": "Agent ID",
   "zl4.voice.agentIdHint": "用作外呼的默认 agent。你也可以为每次通话传入 agent ID。",
   "zl4.voice.outboundPhoneId": "外呼电话号码 ID",
@@ -147,7 +152,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.voice.sttWhisper": "STT（Whisper）",
   "zl4.voice.voice": "语音",
   "zl4.voice.endpointUrl": "端点 URL",
-  "zl4.voice.azureEndpointHint": "你的 Azure OpenAI 资源端点（例如 https://your-resource.openai.azure.com）",
+  "zl4.voice.azureEndpointHint":
+    "你的 Azure OpenAI 资源端点（例如 https://your-resource.openai.azure.com）",
   "zl4.voice.azureKeyPlaceholder": "输入你的 Azure OpenAI API 密钥",
   "zl4.voice.getApiKeyFromThe": "从",
   "zl4.voice.azurePortal": "Azure 门户",
@@ -169,8 +175,10 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.voice.volume": "音量：{value}%",
   "zl4.voice.speechRate": "语速：{rate}x",
   "zl4.voice.vocabulary": "词汇表",
-  "zl4.voice.vocabularyHintA": "语音转文本应正确识别的名称和词汇：人名、产品、地点、术语。每行一个，最多 ",
-  "zl4.voice.vocabularyHintB": " 条。用于 OpenAI 和 Azure Whisper 的输入框、听写、语音任务和会议记录。",
+  "zl4.voice.vocabularyHintA":
+    "语音转文本应正确识别的名称和词汇：人名、产品、地点、术语。每行一个，最多 ",
+  "zl4.voice.vocabularyHintB":
+    " 条。用于 OpenAI 和 Azure Whisper 的输入框、听写、语音任务和会议记录。",
   // ---------- zl4.scheduledtasks (ScheduledTasksSettings) ----------
   "zl4.scheduledtasks.preset5min": "每 5 分钟",
   "zl4.scheduledtasks.preset15min": "每 15 分钟",
@@ -252,7 +260,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.scheduledtasks.taskUnavailable": "此定时任务在当前配置文件中不再可用。",
   "zl4.scheduledtasks.deleteJobConfirm": "删除“{name}”？\n\n此操作无法撤销。",
   "zl4.scheduledtasks.deleteJobFailed": "删除任务失败",
-  "zl4.scheduledtasks.clearHistoryConfirm": "清除“{name}”的运行历史？\n\n这只会清除定时任务历史，不会清除任务会话。",
+  "zl4.scheduledtasks.clearHistoryConfirm":
+    "清除“{name}”的运行历史？\n\n这只会清除定时任务历史，不会清除任务会话。",
   "zl4.scheduledtasks.clearRunHistoryFailed": "清除运行历史失败",
   "zl4.scheduledtasks.scheduled": "已排程",
   "zl4.scheduledtasks.activeNow": "{count} 个活动",
@@ -265,7 +274,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.scheduledtasks.noActiveRun": "无活动运行",
   "zl4.scheduledtasks.attention": "需关注",
   "zl4.scheduledtasks.lastRunStat": "上次运行",
-  "zl4.scheduledtasks.emptyHint": "创建一个定时任务以按计划自动运行提示词。非常适合每日报告、定期检查和工作流自动化。",
+  "zl4.scheduledtasks.emptyHint":
+    "创建一个定时任务以按计划自动运行提示词。非常适合每日报告、定期检查和工作流自动化。",
   "zl4.scheduledtasks.schedulerTime": "调度器时间",
   "zl4.scheduledtasks.unknown": "未知",
   "zl4.scheduledtasks.inbox": "收件箱",
@@ -280,7 +290,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.scheduledtasks.expand": "展开",
   "zl4.scheduledtasks.latestResult": "最新结果",
   "zl4.scheduledtasks.totalRunsMetric": "总运行次数",
-  "zl4.scheduledtasks.runSuccessTitle": "已分类尝试中完全成功的运行。已跳过的运行和结果未知的运行不计入。这并非衡量结果是否被接受。",
+  "zl4.scheduledtasks.runSuccessTitle":
+    "已分类尝试中完全成功的运行。已跳过的运行和结果未知的运行不计入。这并非衡量结果是否被接受。",
   "zl4.scheduledtasks.runSuccess": "运行成功",
   "zl4.scheduledtasks.lastDuration": "上次时长",
   "zl4.scheduledtasks.runFolderSaved": "运行文件夹已保存",
@@ -332,7 +343,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.scheduledtasks.oneTime": "一次性",
   "zl4.scheduledtasks.customExpression": "自定义表达式",
   "zl4.scheduledtasks.cronPlaceholder": "分 时 日 月 星期（例如 0 9 * * 1-5）",
-  "zl4.scheduledtasks.cronFormatHint": "格式：分 (0-59) 时 (0-23) 日 (1-31) 月 (1-12) 星期 (0-6, 0=周日)",
+  "zl4.scheduledtasks.cronFormatHint":
+    "格式：分 (0-59) 时 (0-23) 日 (1-31) 月 (1-12) 星期 (0-6, 0=周日)",
   "zl4.scheduledtasks.endsOn": "结束于",
   "zl4.scheduledtasks.lastDayAria": "此计划运行的最后一天",
   "zl4.scheduledtasks.never": "永不",
@@ -340,7 +352,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.scheduledtasks.oneTimeDateTimeAria": "一次性运行的日期和时间",
   "zl4.scheduledtasks.localTime": "本地时间",
   "zl4.scheduledtasks.accessProfileLabel": "访问配置文件",
-  "zl4.scheduledtasks.accessProfileHint": "访问配置文件控制每次运行的命令工具、文件系统边界、网络访问和审批行为。",
+  "zl4.scheduledtasks.accessProfileHint":
+    "访问配置文件控制每次运行的命令工具、文件系统边界、网络访问和审批行为。",
   "zl4.scheduledtasks.enableImmediately": "保存后立即启用",
   "zl4.scheduledtasks.allowInteractivePauses": "当任务需要额外审批或输入时允许交互式暂停",
   "zl4.scheduledtasks.notifyMe": "通知我",
@@ -378,7 +391,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.memory.keepHistoryHint": "较早的记忆会被自动删除。",
   "zl4.memory.daysUnit": "{count} 天",
   "zl4.memory.clearWorkspaceLabel": "清除此工作区的记忆",
-  "zl4.memory.clearWorkspaceHint": "永久删除此工作区的记忆。有关你的事实将在“ThWork 知道的内容”中清除。",
+  "zl4.memory.clearWorkspaceHint":
+    "永久删除此工作区的记忆。有关你的事实将在“ThWork 知道的内容”中清除。",
   "zl4.memory.cleared": "已清除：",
   "zl4.memory.someStoresNotCleared": "部分存储无法清除：{errors}",
   "zl4.memory.clearNotPermitted": "此工作区不允许删除记忆。",
@@ -417,7 +431,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.memory.contextPackHintA": "从 ",
   "zl4.memory.contextPackHintB": " 添加脱敏笔记到 agent 上下文。",
   "zl4.memory.wakeUpLayers": "唤醒层",
-  "zl4.memory.wakeUpLayersHint": "将固定配置文件（L0）和记忆上下文（L1）加入提示词；深度回忆（L3）保持按需。",
+  "zl4.memory.wakeUpLayersHint":
+    "将固定配置文件（L0）和记忆上下文（L1）加入提示词；深度回忆（L3）保持按需。",
   "zl4.memory.previewForWorkspace": "此工作区的预览",
   "zl4.memory.temporalKnowledge": "时序知识",
   "zl4.memory.temporalKnowledgeHint": "跟踪事实何时为真，使过时的离开当前上下文。",
@@ -469,7 +484,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.controlplane.notAvailable": " - 不可用",
   "zl4.controlplane.remoteUrl": "远程 URL：",
   "zl4.controlplane.sshForwardHint": "使用 SSH 端口转发远程访问控制平面：",
-  "zl4.controlplane.remoteConnectHint": "通过 SSH 隧道或 Tailscale 连接到另一台机器上运行的控制平面服务器。",
+  "zl4.controlplane.remoteConnectHint":
+    "通过 SSH 隧道或 Tailscale 连接到另一台机器上运行的控制平面服务器。",
   "zl4.controlplane.gatewayUrl": "网关 URL：",
   "zl4.controlplane.token": "令牌：",
   "zl4.controlplane.enterToken": "输入认证令牌",
@@ -496,9 +512,11 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.controlplane.remotePort": "远程端口：",
   "zl4.controlplane.trustedHostKey": "受信任主机密钥：",
   "zl4.controlplane.remove": "移除",
-  "zl4.controlplane.noHostKeySaved": "此处未保存。主机必须已在你的 known_hosts 文件中，或可在测试 SSH 后信任它。",
+  "zl4.controlplane.noHostKeySaved":
+    "此处未保存。主机必须已在你的 known_hosts 文件中，或可在测试 SSH 后信任它。",
   "zl4.controlplane.readingHostKey": "正在读取主机密钥...",
-  "zl4.controlplane.hostKeyCompareA": "这是服务器刚刚提供的密钥，尚未验证。请将其与服务器上的密钥进行比较，例如通过运行 ",
+  "zl4.controlplane.hostKeyCompareA":
+    "这是服务器刚刚提供的密钥，尚未验证。请将其与服务器上的密钥进行比较，例如通过运行 ",
   "zl4.controlplane.hostKeyCompareB": " 来对比，仅当指纹匹配时才信任。",
   "zl4.controlplane.keyType": "密钥类型：",
   "zl4.controlplane.fingerprint": "指纹：",
@@ -546,7 +564,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.email.emailAddress": "邮件地址 *",
   "zl4.email.oauthClientId": "Microsoft OAuth 客户端 ID *",
   "zl4.email.entraClientIdPlaceholder": "Microsoft Entra 应用客户端 ID",
-  "zl4.email.entraAppHint": "Outlook.com、Hotmail、Live 和 MSN 账户需要先注册自己的 Microsoft Entra 应用，OAuth 才能工作。",
+  "zl4.email.entraAppHint":
+    "Outlook.com、Hotmail、Live 和 MSN 账户需要先注册自己的 Microsoft Entra 应用，OAuth 才能工作。",
   "zl4.email.setupChecklist": "Outlook.com 设置清单",
   "zl4.email.checklistEntraApp": "在 Azure 中创建一个 Microsoft Entra 应用注册。",
   "zl4.email.checklistAccountTypes": "在受支持的账户类型下，允许个人 Microsoft 账户。",
@@ -563,14 +582,16 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.email.clientSecretHint": "客户端密钥可选。使用 PKCE 的公共/原生桌面应用请留空。",
   "zl4.email.password": "密码 *",
   "zl4.email.passwordPlaceholder": "你的密码或应用专用密码",
-  "zl4.email.protonBridgeHint": "需要本地安装并运行 Proton Mail Bridge。使用 Bridge 应用中显示的 Bridge 密码。",
+  "zl4.email.protonBridgeHint":
+    "需要本地安装并运行 Proton Mail Bridge。使用 Bridge 应用中显示的 Bridge 密码。",
   "zl4.email.clientSecretOptional": "客户端密钥（可选）",
   "zl4.email.clientSecretPlaceholder": "Microsoft 客户端密钥",
   "zl4.email.leaveEmptyPkce": "使用带 PKCE 的公共/原生客户端注册时请留空。",
   "zl4.email.tenant": "租户",
   "zl4.email.tenantUseA": "使用",
   "zl4.email.tenantUseB": "适用于 Outlook.com、Hotmail、Live 和 MSN 账户。",
-  "zl4.email.msFlowHint": "ThWork 会在你的浏览器中打开 Microsoft 登录流程，并存储用于 Microsoft Graph 邮件访问的刷新令牌。",
+  "zl4.email.msFlowHint":
+    "ThWork 会在你的浏览器中打开 Microsoft 登录流程，并存储用于 Microsoft Graph 邮件访问的刷新令牌。",
   "zl4.email.authorized": "Microsoft 账户授权成功。",
   "zl4.email.oauthError": "OAuth 错误：{error}",
   "zl4.email.imapHost": "IMAP 主机 *",
@@ -609,7 +630,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.builtintools.catImageDesc": "使用 AI 生成图像（需要 Gemini API）",
   "zl4.builtintools.catChronicleDesc": "被动本地屏幕上下文消歧与回忆",
   "zl4.builtintools.catComputerUse": "计算机操作（macOS）",
-  "zl4.builtintools.catComputerUseDesc": "原生桌面控制 — 鼠标、键盘、截图（相对浏览器/外壳的最后手段）",
+  "zl4.builtintools.catComputerUseDesc":
+    "原生桌面控制 — 鼠标、键盘、截图（相对浏览器/外壳的最后手段）",
   "zl4.builtintools.priorityHigh": "高",
   "zl4.builtintools.priorityHighDesc": "优先使用这些工具",
   "zl4.builtintools.priorityNormal": "普通",
@@ -625,12 +647,14 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.builtintools.toolsFor": "工具",
   "zl4.builtintools.toolsInCategory": "此类别中的工具",
   "zl4.builtintools.approvalMode": "审批模式",
-  "zl4.builtintools.approvalBundleHint": "单个审批包是较低打扰的选项。它询问一次，并在此任务中为安全命令复用审批。",
+  "zl4.builtintools.approvalBundleHint":
+    "单个审批包是较低打扰的选项。它询问一次，并在此任务中为安全命令复用审批。",
   "zl4.builtintools.shellApprovalModeAria": "外壳命令审批模式",
   "zl4.builtintools.perCommand": "逐命令",
   "zl4.builtintools.singleBundle": "单个审批包（推荐）",
   "zl4.builtintools.codexRuntime": "Codex 运行时",
-  "zl4.builtintools.codexHint": "原生使用 ThWork 当前的外壳路径。ACP 通过 acpx 路由显式 Codex 子任务，带结构化会话输出。",
+  "zl4.builtintools.codexHint":
+    "原生使用 ThWork 当前的外壳路径。ACP 通过 acpx 路由显式 Codex 子任务，带结构化会话输出。",
   "zl4.builtintools.native": "原生",
   "zl4.builtintools.acpViaAcpx": "通过 acpx 的 ACP",
   "zl4.builtintools.autoApprove": "自动批准安全命令",
@@ -643,19 +667,22 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.builtintools.visibleWorkbench": "可见工作台",
   "zl4.builtintools.ask": "询问",
   "zl4.builtintools.nativeDesktopControl": "原生桌面控制",
-  "zl4.builtintools.nativeControlHint": "后台控制保留你正在使用的应用和输入。不支持的操作会停止，不以前台回退。",
+  "zl4.builtintools.nativeControlHint":
+    "后台控制保留你正在使用的应用和输入。不支持的操作会停止，不以前台回退。",
   "zl4.builtintools.backgroundOnly": "仅后台（推荐）",
   "zl4.builtintools.askBeforeVisible": "可见控制前询问",
   "zl4.builtintools.visibleControl": "可见控制",
   "zl4.builtintools.guideMode": "引导模式（只看不做）",
-  "zl4.builtintools.guideModeHint": "代理不再点击或打字：它截屏、指出目标并讲解步骤，由你亲自操作。",
+  "zl4.builtintools.guideModeHint":
+    "代理不再点击或打字：它截屏、指出目标并讲解步骤，由你亲自操作。",
   "zl4.builtintools.high": "高：",
   "zl4.builtintools.highDesc": "agent 会优先使用这些工具而非替代项",
   "zl4.builtintools.normal": "普通：",
   "zl4.builtintools.normalDesc": "默认行为 - 工具被视为同等",
   "zl4.builtintools.low": "低：",
   "zl4.builtintools.lowDesc": "agent 仅在特别需要或无替代项时才使用这些",
-  "zl4.builtintools.mcpHint": "例如，如果你有提供与内置工具类似功能的 MCP 服务器，可以将内置工具设为“低”优先级，使 agent 优先使用 MCP 版本。",
+  "zl4.builtintools.mcpHint":
+    "例如，如果你有提供与内置工具类似功能的 MCP 服务器，可以将内置工具设为“低”优先级，使 agent 优先使用 MCP 版本。",
   "zl4.builtintools.saving": "正在保存...",
   // ---------- zl4.browser (BrowserSettingsPanel) ----------
   "zl4.browser.perm.camera": "相机",
@@ -681,7 +708,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.browser.searchEngine": "搜索引擎",
   "zl4.browser.searchEngineDesc": "在你输入词语而非地址时使用。",
   "zl4.browser.chromeUserAgent": "使用兼容 Chrome 的用户代理",
-  "zl4.browser.chromeUserAgentDesc": "让拒绝嵌入式浏览器的网站（如 Google 登录）可用。重启 ThWork OS 后生效。",
+  "zl4.browser.chromeUserAgentDesc":
+    "让拒绝嵌入式浏览器的网站（如 Google 登录）可用。重启 ThWork OS 后生效。",
   "zl4.browser.downloadsTo": "将你的下载保存到",
   "zl4.browser.downloadsToDesc": "ThWork 下载的文件始终进入工作区的下载文件夹。",
   "zl4.browser.downloadSystem": "下载文件夹",
@@ -693,9 +721,11 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.browser.devModeLockedDesc": "由组织策略设置（{state}）。",
   "zl4.browser.stateOn": "开",
   "zl4.browser.stateOff": "关",
-  "zl4.browser.devModeDesc": "添加检查元素，并让 ThWork 运行页面脚本、读取存储和追踪（完整的 DevTools 访问）。",
+  "zl4.browser.devModeDesc":
+    "添加检查元素，并让 ThWork 运行页面脚本、读取存储和追踪（完整的 DevTools 访问）。",
   "zl4.browser.browserEngine": "浏览器引擎",
-  "zl4.browser.browserEngineDesc": "原生标签页将每个页面作为应用窗口中独立的视图运行，因此关闭浏览器或切换任务时页面保持加载。菜单和浮层在打开时显示该页面的静态图像。下次打开浏览器时生效。",
+  "zl4.browser.browserEngineDesc":
+    "原生标签页将每个页面作为应用窗口中独立的视图运行，因此关闭浏览器或切换任务时页面保持加载。菜单和浮层在打开时显示该页面的静态图像。下次打开浏览器时生效。",
   "zl4.browser.blockedSitePermsHint": "你的组织在浏览器中阻止了这些站点权限：",
   "zl4.browser.workspaceAria": "工作区",
   "zl4.browser.recordHistory": "记录浏览历史",
@@ -714,7 +744,8 @@ export const zhFragZl4: Record<string, string> = {
   "zl4.browser.historyEntryNotRemovedError": "浏览历史条目未移除。",
   "zl4.browser.historyRemoveFailedNotice": "无法将页面从浏览历史中移除。",
   "zl4.browser.sitePermissionsLabel": "站点权限",
-  "zl4.browser.sitePermissionsDesc": "你通过“始终允许”或“始终拒绝”做出的选择。移除某个后下次会再次询问。",
+  "zl4.browser.sitePermissionsDesc":
+    "你通过“始终允许”或“始终拒绝”做出的选择。移除某个后下次会再次询问。",
   "zl4.browser.noSitePermissions": "没有记住的站点权限。",
   "zl4.browser.permAllowed": "已允许",
   "zl4.browser.permBlocked": "已阻止",

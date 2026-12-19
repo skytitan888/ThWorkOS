@@ -218,7 +218,10 @@ export function SuggestionsPanel({
             lineHeight: 1.4,
           }}
         >
-          {t("settingsx.suggestions.desc", "Reviewable next actions based on memory, heartbeat signals, and recent workflow patterns. Acting, editing, snoozing, or dismissing them tunes what appears next.")}
+          {t(
+            "settingsx.suggestions.desc",
+            "Reviewable next actions based on memory, heartbeat signals, and recent workflow patterns. Acting, editing, snoozing, or dismissing them tunes what appears next.",
+          )}
         </p>
       </div>
 
@@ -228,7 +231,10 @@ export function SuggestionsPanel({
         </div>
       ) : workspaces.length === 0 ? (
         <div style={{ padding: 24, color: "var(--color-text-secondary)" }}>
-          {t("settingsx.suggestions.noWorkspaces", "No workspaces found. Create a workspace first.")}
+          {t(
+            "settingsx.suggestions.noWorkspaces",
+            "No workspaces found. Create a workspace first.",
+          )}
         </div>
       ) : (
         <>
@@ -276,7 +282,9 @@ export function SuggestionsPanel({
                 opacity: loading || refreshing ? 0.65 : 1,
               }}
             >
-              {refreshing ? t("settingsx.suggestions.refreshing", "Refreshing...") : t("settingsx.suggestions.refresh", "Refresh")}
+              {refreshing
+                ? t("settingsx.suggestions.refreshing", "Refreshing...")
+                : t("settingsx.suggestions.refresh", "Refresh")}
             </button>
           </div>
 
@@ -316,7 +324,10 @@ export function SuggestionsPanel({
                 {t("settingsx.suggestions.none", "No active suggestions")}
               </div>
               <div style={{ lineHeight: 1.6 }}>
-                {t("settingsx.suggestions.emptyNote", "Nothing is queued for this workspace scope right now.")}
+                {t(
+                  "settingsx.suggestions.emptyNote",
+                  "Nothing is queued for this workspace scope right now.",
+                )}
               </div>
             </div>
           )}

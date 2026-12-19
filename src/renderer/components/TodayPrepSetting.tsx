@@ -21,7 +21,11 @@ export function TodayPrepSetting({ disabled }: { disabled?: boolean }) {
     window.electronAPI
       .getTodayPrepSettings()
       .then((loaded) => live && setSettings(loaded))
-      .catch(() => live && setError(t("zl8.todayprep.readFailed", "Morning prep settings couldn't be read.")));
+      .catch(
+        () =>
+          live &&
+          setError(t("zl8.todayprep.readFailed", "Morning prep settings couldn't be read.")),
+      );
     return () => {
       live = false;
     };
@@ -54,8 +58,10 @@ export function TodayPrepSetting({ disabled }: { disabled?: boolean }) {
           onChange={(event) => void save({ enabled: event.target.checked })}
         />
         <span>
-          {t("zl8.todayprep.desc",
-            "Prepare up to 3 suggestions each morning. They run read-only in the background with your model: nothing is changed or sent, and Start still runs the prompt shown on the card.")}
+          {t(
+            "zl8.todayprep.desc",
+            "Prepare up to 3 suggestions each morning. They run read-only in the background with your model: nothing is changed or sent, and Start still runs the prompt shown on the card.",
+          )}
         </span>
       </label>
       <div className="settings-inline-input">

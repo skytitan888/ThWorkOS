@@ -104,8 +104,10 @@ export function CamofoxSettingsGroup() {
     <div className="settings-group" aria-label={t("zl8.camofox.aria", "Camofox")}>
       <h3 className="settings-label">{t("zl8.camofox.name", "Camofox")}</h3>
       <p className="settings-description">
-        {t("zl8.camofox.desc",
-          "An optional Firefox-based browser with fingerprint spoofing that you run on this Mac (github.com/jo-inc/camofox-browser). CoWork uses it only when you ask for Camofox, and only while its traffic goes through CoWork's network policy. Respect each site's terms when you use it.")}
+        {t(
+          "zl8.camofox.desc",
+          "An optional Firefox-based browser with fingerprint spoofing that you run on this Mac (github.com/jo-inc/camofox-browser). CoWork uses it only when you ask for Camofox, and only while its traffic goes through CoWork's network policy. Respect each site's terms when you use it.",
+        )}
       </p>
       {error ? (
         <div className="settings-error" role="alert">
@@ -144,12 +146,17 @@ export function CamofoxSettingsGroup() {
           onChange={(e) => setProxyPort(e.target.value)}
         />
         <p className="settings-description">
-          {t("zl8.camofox.proxyHintA", "CoWork checks every request Camofox makes on this port. Start Camofox with:")}
+          {t(
+            "zl8.camofox.proxyHintA",
+            "CoWork checks every request Camofox makes on this port. Start Camofox with:",
+          )}
         </p>
         {command ? <pre className="browser-settings-code">{command}</pre> : null}
         <p className="settings-description">
-          {t("zl8.camofox.proxyHintB",
-            "The proxy password is made by CoWork and only Camofox should know it. Copy the command to get it, then fill in your access key.")}
+          {t(
+            "zl8.camofox.proxyHintB",
+            "The proxy password is made by CoWork and only Camofox should know it. Copy the command to get it, then fill in your access key.",
+          )}
         </p>
         {canCopy ? (
           <div className="computer-use-active-actions">
@@ -178,12 +185,17 @@ export function CamofoxSettingsGroup() {
       <div className="settings-field">
         <span className="settings-label">{t("zl8.camofox.loopback", "Loopback plugin")}</span>
         <p className="settings-description">
-          {t("zl8.camofox.loopNoteA",
-            "Camofox's Firefox connects to 127.0.0.1 and localhost directly, around the proxy, so CoWork refuses it until you add this plugin. Save it as ")}
+          {t(
+            "zl8.camofox.loopNoteA",
+            "Camofox's Firefox connects to 127.0.0.1 and localhost directly, around the proxy, so CoWork refuses it until you add this plugin. Save it as ",
+          )}
           <code>{CAMOFOX_LOOPBACK_PLUGIN_PATH}</code>{" "}
           {t("zl8.camofox.loopNoteB", "in the Camofox folder, add ")}
           <code>{CAMOFOX_LOOPBACK_PLUGIN_CONFIG}</code>{" "}
-          {t("zl8.camofox.loopNoteC", 'to "plugins" in its camofox.config.json, then restart Camofox.')}
+          {t(
+            "zl8.camofox.loopNoteC",
+            'to "plugins" in its camofox.config.json, then restart Camofox.',
+          )}
         </p>
         <pre className="browser-settings-code">{CAMOFOX_LOOPBACK_PLUGIN_SOURCE}</pre>
       </div>
@@ -199,7 +211,10 @@ export function CamofoxSettingsGroup() {
           placeholder={
             settings?.accessKeyConfigured
               ? t("zl8.camofox.savedKey", "Saved — enter a new key to replace it")
-              : t("zl8.camofox.accessKeyPlaceholder", "Required: the CAMOFOX_ACCESS_KEY you start Camofox with")
+              : t(
+                  "zl8.camofox.accessKeyPlaceholder",
+                  "Required: the CAMOFOX_ACCESS_KEY you start Camofox with",
+                )
           }
           value={accessKey}
           disabled={busy || !settings}
@@ -237,19 +252,27 @@ export function CamofoxSettingsGroup() {
           disabled={busy || !settings}
           onChange={(e) => void save({ persistentIdentity: e.target.checked })}
         />{" "}
-        {t("zl8.camofox.persistentIdentity",
-          "Keep one Camofox identity per workspace (cookies and sign-ins carry across tasks)")}
+        {t(
+          "zl8.camofox.persistentIdentity",
+          "Keep one Camofox identity per workspace (cookies and sign-ins carry across tasks)",
+        )}
       </label>
       <p className="settings-description">
-        {t("zl8.camofox.persistentIdentityNote",
-          "Saved cookies you let CoWork load never go into this shared identity. They load into one for that task only, so each task asks again.")}
+        {t(
+          "zl8.camofox.persistentIdentityNote",
+          "Saved cookies you let CoWork load never go into this shared identity. They load into one for that task only, so each task asks again.",
+        )}
       </p>
       <p className="settings-description">
-        {t("zl8.camofox.cookiesNoteA",
-          "Camofox keeps each identity's cookies unencrypted in ~/.camofox/profiles unless you set ")}
+        {t(
+          "zl8.camofox.cookiesNoteA",
+          "Camofox keeps each identity's cookies unencrypted in ~/.camofox/profiles unless you set ",
+        )}
         <code>{'"persistence": {"enabled": false}'}</code>{" "}
-        {t("zl8.camofox.cookiesNoteB",
-          "in its camofox.config.json. Saved cookies you let CoWork load are deleted from there when their task ends.")}
+        {t(
+          "zl8.camofox.cookiesNoteB",
+          "in its camofox.config.json. Saved cookies you let CoWork load are deleted from there when their task ends.",
+        )}
       </p>
       <label className="settings-description">
         <input
@@ -299,8 +322,10 @@ export function CamofoxSettingsGroup() {
       {test ? (
         test.reachable && test.proxied ? (
           <p className="settings-description" role="status">
-            {t("zl8.camofox.runningNote",
-              "Camofox is running and browsing through CoWork's network policy.")}
+            {t(
+              "zl8.camofox.runningNote",
+              "Camofox is running and browsing through CoWork's network policy.",
+            )}
           </p>
         ) : (
           <div className="settings-error" role="alert">

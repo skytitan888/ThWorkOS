@@ -169,7 +169,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
   const handleRemoveChannel = async () => {
     if (!channel) return;
 
-    if (!confirm(t("zl9.line.removeConfirm", "Are you sure you want to remove the LINE channel?"))) {
+    if (
+      !confirm(t("zl9.line.removeConfirm", "Are you sure you want to remove the LINE channel?"))
+    ) {
       return;
     }
 
@@ -249,7 +251,11 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.line.loading", "Loading LINE settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.line.loading", "Loading LINE settings...")}
+      </div>
+    );
   }
 
   // No channel configured yet
@@ -259,7 +265,10 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
         <div className="settings-section">
           <h3>{t("settingsx.line.connectTitle", "Connect LINE")}</h3>
           <p className="settings-description">
-            {t("settingsx.line.connectDesc", "Connect to LINE Messaging API to receive and send messages. Popular in Asia with 200M+ users.")}
+            {t(
+              "settingsx.line.connectDesc",
+              "Connect to LINE Messaging API to receive and send messages. Popular in Asia with 200M+ users.",
+            )}
           </p>
 
           <div className="settings-field">
@@ -282,7 +291,12 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={channelAccessToken}
               onChange={(e) => setChannelAccessToken(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.line.hint.chAccessToken", "Found in LINE Developers Console under Messaging API settings")}</p>
+            <p className="settings-hint">
+              {t(
+                "intg.line.hint.chAccessToken",
+                "Found in LINE Developers Console under Messaging API settings",
+              )}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -294,7 +308,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={channelSecret}
               onChange={(e) => setChannelSecret(e.target.value)}
             />
-            <p className="settings-hint">{t("intg.line.hint.chSecret", "Used to verify webhook signatures")}</p>
+            <p className="settings-hint">
+              {t("intg.line.hint.chSecret", "Used to verify webhook signatures")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -306,7 +322,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={webhookPort}
               onChange={(e) => setWebhookPort(parseInt(e.target.value) || 3100)}
             />
-            <p className="settings-hint">{t("intg.line.hint.webhookPort", "Port for the webhook server (default: 3100)")}</p>
+            <p className="settings-hint">
+              {t("intg.line.hint.webhookPort", "Port for the webhook server (default: 3100)")}
+            </p>
           </div>
 
           <div className="settings-field">
@@ -316,23 +334,38 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">{t("intg.line.opt.pairingRec", "Pairing Code (Recommended)")}</option>
-              <option value="allowlist">{t("intg.line.opt.allowlistOnly", "Allowlist Only")}</option>
+              <option value="pairing">
+                {t("intg.line.opt.pairingRec", "Pairing Code (Recommended)")}
+              </option>
+              <option value="allowlist">
+                {t("intg.line.opt.allowlistOnly", "Allowlist Only")}
+              </option>
               <option value="open">{t("intg.line.opt.openAnyone", "Open (Anyone can use)")}</option>
             </select>
             <p className="settings-hint">
               {securityMode === "pairing" &&
-                t("intg.line.hint.pairing", "Users must enter a code generated in this app to use the bot")}
-              {securityMode === "allowlist" && t("zl9.line.hintAllowlist", "Only pre-approved LINE user IDs can use the bot")}
+                t(
+                  "intg.line.hint.pairing",
+                  "Users must enter a code generated in this app to use the bot",
+                )}
+              {securityMode === "allowlist" &&
+                t("zl9.line.hintAllowlist", "Only pre-approved LINE user IDs can use the bot")}
               {securityMode === "open" &&
-                t("intg.line.hint.open", "Anyone who messages the bot can use it (not recommended)")}
+                t(
+                  "intg.line.hint.open",
+                  "Anyone who messages the bot can use it (not recommended)",
+                )}
             </p>
           </div>
 
           {testResult && (
             <div className={`test-result ${testResult.success ? "success" : "error"}`}>
               {testResult.success ? (
-                <>{t("zl9.line.connectedAs", "✓Connected as {name}", { name: testResult.botUsername ?? "" })}</>
+                <>
+                  {t("zl9.line.connectedAs", "✓Connected as {name}", {
+                    name: testResult.botUsername ?? "",
+                  })}
+                </>
               ) : (
                 <>✗{testResult.error}</>
               )}
@@ -402,14 +435,18 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               onClick={handleToggleEnabled}
               disabled={saving}
             >
-              {channel.enabled ? t("settingsx.line.disable", "Disable") : t("settingsx.line.enable", "Enable")}
+              {channel.enabled
+                ? t("settingsx.line.disable", "Disable")
+                : t("settingsx.line.enable", "Enable")}
             </button>
             <button
               className="button-secondary"
               onClick={handleTestConnection}
               disabled={testing || !channel.enabled}
             >
-              {testing ? t("settingsx.line.testing", "Testing...") : t("settingsx.line.test", "Test")}
+              {testing
+                ? t("settingsx.line.testing", "Testing...")
+                : t("settingsx.line.test", "Test")}
             </button>
             <button className="button-danger" onClick={handleRemoveChannel} disabled={saving}>
               {t("settingsx.line.remove", "Remove")}
@@ -419,7 +456,11 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>
-            {testResult.success ? <>{t("zl9.line.connSuccess", "✓Connection successful")}</> : <>✗{testResult.error}</>}
+            {testResult.success ? (
+              <>{t("zl9.line.connSuccess", "✓Connection successful")}</>
+            ) : (
+              <>✗{testResult.error}</>
+            )}
           </div>
         )}
       </div>
@@ -441,7 +482,10 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
         <div className="settings-section">
           <h4>{t("intg.line.genPairingCode", "Generate DM Pairing Code")}</h4>
           <p className="settings-description">
-            {t("settingsx.line.genCodeDesc", "Generate a one-time code for a user to enter in LINE to gain access.")}
+            {t(
+              "settingsx.line.genCodeDesc",
+              "Generate a one-time code for a user to enter in LINE to gain access.",
+            )}
           </p>
           {pairingCode && pairingExpiresAt > 0 ? (
             <PairingCodeDisplay
@@ -456,7 +500,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? t("settingsx.line.generating", "Generating...") : t("settingsx.line.genCode", "Generate DM Code")}
+              {generatingCode
+                ? t("settingsx.line.generating", "Generating...")
+                : t("settingsx.line.genCode", "Generate DM Code")}
             </button>
           )}
         </div>
@@ -466,7 +512,10 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
       <div className="settings-section">
         <h4>{t("intg.line.ctxPolicies", "Context Policies")}</h4>
         <p className="settings-description">
-          {t("settingsx.line.policyDesc", "Configure different security settings for direct messages vs group chats.")}
+          {t(
+            "settingsx.line.policyDesc",
+            "Configure different security settings for direct messages vs group chats.",
+          )}
         </p>
         <ContextPolicySettings
           channelId={channel.id}
@@ -486,7 +535,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
       <div className="settings-section">
         <h4>{t("intg.line.authorizedUsers", "Authorized Users")}</h4>
         {users.length === 0 ? (
-          <p className="settings-description">{t("settingsx.line.noUsers", "No users have connected yet.")}</p>
+          <p className="settings-description">
+            {t("settingsx.line.noUsers", "No users have connected yet.")}
+          </p>
         ) : (
           <div className="users-list">
             {users.map((user) => (
@@ -495,7 +546,9 @@ export function LineSettings({ onStatusChange }: LineSettingsProps) {
                   <span className="user-name">{user.displayName}</span>
                   {user.username && <span className="user-username">{user.username}</span>}
                   <span className={`user-status ${user.allowed ? "allowed" : "pending"}`}>
-                    {user.allowed ? t("zl9.line.stAllowed", "✓Allowed") : t("zl9.line.stPending", "○●Pending")}
+                    {user.allowed
+                      ? t("zl9.line.stAllowed", "✓Allowed")
+                      : t("zl9.line.stPending", "○●Pending")}
                   </span>
                 </div>
                 {user.allowed && (

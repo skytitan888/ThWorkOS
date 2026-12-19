@@ -77,8 +77,10 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
         {t("zl8.pulseconsent.title", "Nice, your first task is done. Help improve CoWork?")}
       </strong>
       <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--color-text-secondary)" }}>
-        {t("zl8.pulseconsent.desc",
-          "Share content-free daily counts (tasks started and completed, tool categories, errors). Never prompts, responses, files, commands, URLs or account data. You can change this any time in Settings → CoWork Pulse.")}
+        {t(
+          "zl8.pulseconsent.desc",
+          "Share content-free daily counts (tasks started and completed, tool categories, errors). Never prompts, responses, files, commands, URLs or account data. You can change this any time in Settings → CoWork Pulse.",
+        )}
       </p>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button

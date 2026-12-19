@@ -175,7 +175,6 @@ function titleForType(type: ApprovalType): string {
   }
 }
 
-
 interface GenericApprovalDialogProps {
   approval: ApprovalRequest;
   onRespond: (action: ApprovalResponseAction, expectedRevisionHash?: string) => void;
@@ -267,7 +266,10 @@ export function GenericApprovalDialog({
 
   const rows: { label: string; value: ReactNode }[] = [];
 
-  rows.push({ label: t("zl6.approvalDialog.rowCategory", "Category"), value: formatApprovalTypeLabel(approval.type, toolName) });
+  rows.push({
+    label: t("zl6.approvalDialog.rowCategory", "Category"),
+    value: formatApprovalTypeLabel(approval.type, toolName),
+  });
 
   if (toolName) {
     rows.push({
@@ -291,8 +293,13 @@ export function GenericApprovalDialog({
         )
       : [];
     const host = readString(details, "host");
-    if (remote && host) rows.push({ label: t("zl6.approvalDialog.rowDestination", "Destination"), value: host });
-    if (permissions.length) rows.push({ label: t("zl6.approvalDialog.rowAccess", "Access"), value: permissions.join(" ") });
+    if (remote && host)
+      rows.push({ label: t("zl6.approvalDialog.rowDestination", "Destination"), value: host });
+    if (permissions.length)
+      rows.push({
+        label: t("zl6.approvalDialog.rowAccess", "Access"),
+        value: permissions.join(" "),
+      });
     if (
       typeof text === "string" &&
       text.trim() &&
@@ -316,11 +323,10 @@ export function GenericApprovalDialog({
       canReviewBrief = false;
       rows.push({
         label,
-        value:
-          t(
-            "zl6.approvalDialog.briefUnavailable",
-            "The full brief or access details are unavailable. Deny this request and ask for a new handoff.",
-          ),
+        value: t(
+          "zl6.approvalDialog.briefUnavailable",
+          "The full brief or access details are unavailable. Deny this request and ask for a new handoff.",
+        ),
       });
     }
   }
@@ -338,7 +344,8 @@ export function GenericApprovalDialog({
         value: SOURCE_LABELS[memorySource as MemoryHubSource] ?? memorySource.replace(/_/g, " "),
       });
     }
-    if (memoryReason) rows.push({ label: t("zl6.approvalDialog.rowWhy", "Why"), value: memoryReason });
+    if (memoryReason)
+      rows.push({ label: t("zl6.approvalDialog.rowWhy", "Why"), value: memoryReason });
     rows.push({
       label: t("zl6.approvalDialog.rowWhatHappens", "What happens"),
       value: t(
@@ -464,7 +471,10 @@ export function GenericApprovalDialog({
       update_draft: t("zl6.approvalDialog.effectUpdateDraft", "Update this Gmail draft"),
       create_label: t("zl6.approvalDialog.effectCreateLabel", "Create a Gmail label"),
       apply_labels: t("zl6.approvalDialog.effectApplyLabels", "Change labels on Gmail messages"),
-      bulk_label: t("zl6.approvalDialog.effectBulkLabel", "Change labels on matching Gmail messages"),
+      bulk_label: t(
+        "zl6.approvalDialog.effectBulkLabel",
+        "Change labels on matching Gmail messages",
+      ),
       archive_thread: t("zl6.approvalDialog.effectArchiveThread", "Archive this Gmail thread"),
       modify_thread_labels: t(
         "zl6.approvalDialog.effectModifyThreadLabels",
@@ -478,7 +488,8 @@ export function GenericApprovalDialog({
     };
     rows.push({
       label: t("zl6.approvalDialog.rowEffect", "Effect"),
-      value: effectLabels[operation ?? ""] ?? t("zl6.approvalDialog.effectDefault", "Change Gmail data"),
+      value:
+        effectLabels[operation ?? ""] ?? t("zl6.approvalDialog.effectDefault", "Change Gmail data"),
     });
     if (emailOperation) {
       for (const [label, key] of [
@@ -508,11 +519,20 @@ export function GenericApprovalDialog({
       }
       const attachments = reviewedMessage.attachments;
       if (Array.isArray(attachments) && attachments.length > 0) {
-        rows.push({ label: t("zl6.approvalDialog.rowAttachments", "Attachments"), value: formatReviewedValue(attachments) });
+        rows.push({
+          label: t("zl6.approvalDialog.rowAttachments", "Attachments"),
+          value: formatReviewedValue(attachments),
+        });
       }
       for (const [label, key] of [
-        [t("zl6.approvalDialog.rowReviewedDraft", "Reviewed draft revision"), "draftRevisionSha256"],
-        [t("zl6.approvalDialog.rowSourceDraft", "Source draft revision"), "sourceDraftRevisionSha256"],
+        [
+          t("zl6.approvalDialog.rowReviewedDraft", "Reviewed draft revision"),
+          "draftRevisionSha256",
+        ],
+        [
+          t("zl6.approvalDialog.rowSourceDraft", "Source draft revision"),
+          "sourceDraftRevisionSha256",
+        ],
       ]) {
         const revision = readString(reviewedEffect, key);
         if (revision) rows.push({ label, value: revision });
@@ -541,10 +561,23 @@ export function GenericApprovalDialog({
       const messageIds = formatReviewedValue(reviewedMessage.messageIdsPreview);
       const messageIdsSha256 = readString(reviewedEffect, "messageIdsSha256");
       if (query) rows.push({ label: t("zl6.approvalDialog.rowSearch", "Search"), value: query });
-      if (labelName) rows.push({ label: t("zl6.approvalDialog.rowLabel", "Label"), value: labelName });
-      if (matchCount) rows.push({ label: t("zl6.approvalDialog.rowMatchedMessages", "Matched messages"), value: matchCount });
-      if (messageIds) rows.push({ label: t("zl6.approvalDialog.rowSampleIds", "Sample message IDs"), value: messageIds });
-      if (messageIdsSha256) rows.push({ label: t("zl6.approvalDialog.rowMatchedSet", "Matched set revision"), value: messageIdsSha256 });
+      if (labelName)
+        rows.push({ label: t("zl6.approvalDialog.rowLabel", "Label"), value: labelName });
+      if (matchCount)
+        rows.push({
+          label: t("zl6.approvalDialog.rowMatchedMessages", "Matched messages"),
+          value: matchCount,
+        });
+      if (messageIds)
+        rows.push({
+          label: t("zl6.approvalDialog.rowSampleIds", "Sample message IDs"),
+          value: messageIds,
+        });
+      if (messageIdsSha256)
+        rows.push({
+          label: t("zl6.approvalDialog.rowMatchedSet", "Matched set revision"),
+          value: messageIdsSha256,
+        });
     }
   }
 
@@ -557,8 +590,10 @@ export function GenericApprovalDialog({
     });
     const calendarId = formatReviewedValue(reviewedEffect.calendarId);
     const eventId = formatReviewedValue(reviewedEffect.eventId);
-    if (calendarId) rows.push({ label: t("zl6.approvalDialog.rowCalendar", "Calendar"), value: calendarId });
-    if (eventId) rows.push({ label: t("zl6.approvalDialog.rowEventId", "Event ID"), value: eventId });
+    if (calendarId)
+      rows.push({ label: t("zl6.approvalDialog.rowCalendar", "Calendar"), value: calendarId });
+    if (eventId)
+      rows.push({ label: t("zl6.approvalDialog.rowEventId", "Event ID"), value: eventId });
     const summary = formatReviewedValue(reviewedEvent.summary);
     const start = formatReviewedValue(reviewedEvent.start);
     const end = formatReviewedValue(reviewedEvent.end);
@@ -568,9 +603,15 @@ export function GenericApprovalDialog({
     if (summary) rows.push({ label: t("zl6.approvalDialog.rowEvent", "Event"), value: summary });
     if (start) rows.push({ label: t("zl6.approvalDialog.rowStarts", "Starts"), value: start });
     if (end) rows.push({ label: t("zl6.approvalDialog.rowEnds", "Ends"), value: end });
-    if (location) rows.push({ label: t("zl6.approvalDialog.rowLocation", "Location"), value: location });
-    if (attendees) rows.push({ label: t("zl6.approvalDialog.rowAttendees", "Attendees"), value: attendees });
-    if (eventDescription) rows.push({ label: t("zl6.approvalDialog.rowDescription", "Description"), value: eventDescription });
+    if (location)
+      rows.push({ label: t("zl6.approvalDialog.rowLocation", "Location"), value: location });
+    if (attendees)
+      rows.push({ label: t("zl6.approvalDialog.rowAttendees", "Attendees"), value: attendees });
+    if (eventDescription)
+      rows.push({
+        label: t("zl6.approvalDialog.rowDescription", "Description"),
+        value: eventDescription,
+      });
     if (Object.keys(reviewedEvent).length > 0) {
       rows.push({
         label: t("zl6.approvalDialog.rowFullEvent", "Full event change"),
@@ -615,18 +656,24 @@ export function GenericApprovalDialog({
     const targetKind = readString(reviewedNotionTarget, "kind");
     const targetId = readString(reviewedNotionTarget, "id");
     const targetParent = formatReviewedValue(reviewedNotionTarget.parent);
-    if (targetKind) rows.push({ label: t("zl6.approvalDialog.rowResource", "Resource"), value: targetKind.replace(/_/g, " ") });
-    if (targetId) rows.push({ label: t("zl6.approvalDialog.rowResourceId", "Resource ID"), value: targetId });
-    if (targetParent) rows.push({ label: t("zl6.approvalDialog.rowParent", "Parent"), value: targetParent });
+    if (targetKind)
+      rows.push({
+        label: t("zl6.approvalDialog.rowResource", "Resource"),
+        value: targetKind.replace(/_/g, " "),
+      });
+    if (targetId)
+      rows.push({ label: t("zl6.approvalDialog.rowResourceId", "Resource ID"), value: targetId });
+    if (targetParent)
+      rows.push({ label: t("zl6.approvalDialog.rowParent", "Parent"), value: targetParent });
     const change = formatReviewedValue(reviewedEffect.change);
     if (change) {
       rows.push({
-          label: t("zl6.approvalDialog.rowProposedChange", "Proposed change"),
+        label: t("zl6.approvalDialog.rowProposedChange", "Proposed change"),
         value: (
           <div
             className="session-approval-code-scroll"
             role="region"
-              aria-label={t("zl6.approvalDialog.proposedNotion", "Proposed Notion change")}
+            aria-label={t("zl6.approvalDialog.proposedNotion", "Proposed Notion change")}
           >
             <pre className="session-approval-code session-approval-code--multiline">{change}</pre>
           </div>
@@ -705,7 +752,9 @@ export function GenericApprovalDialog({
           setSelectedScope("once");
         }}
       >
-        {showAdvancedScopes ? t("zl6.approvalDialog.hideAdvanced", "Hide advanced rules") : t("zl6.approvalDialog.advancedRules", "Advanced permission rules")}
+        {showAdvancedScopes
+          ? t("zl6.approvalDialog.hideAdvanced", "Hide advanced rules")
+          : t("zl6.approvalDialog.advancedRules", "Advanced permission rules")}
       </button>
     ) : null;
   const approveAll =
@@ -725,7 +774,11 @@ export function GenericApprovalDialog({
         }
       >
         {commandPreview ? (
-          <div className="session-approval-command" role="region" aria-label={t("zl6.approvalDialog.commandToApprove", "Command to approve")}>
+          <div
+            className="session-approval-command"
+            role="region"
+            aria-label={t("zl6.approvalDialog.commandToApprove", "Command to approve")}
+          >
             <code>{commandPreview.text}</code>
           </div>
         ) : (
@@ -747,7 +800,9 @@ export function GenericApprovalDialog({
             aria-expanded={detailsOpen}
             onClick={() => setDetailsOpen((open) => !open)}
           >
-            {detailsOpen ? t("zl6.approvalDialog.hideDetails", "Hide details") : t("zl6.approvalDialog.details", "Details")}
+            {detailsOpen
+              ? t("zl6.approvalDialog.hideDetails", "Hide details")
+              : t("zl6.approvalDialog.details", "Details")}
           </button>
         </div>
 
@@ -817,7 +872,9 @@ export function GenericApprovalDialog({
         ) : scopePairs ? (
           <div className="session-approval-actions session-approval-actions--scoped">
             <div className="session-approval-scope-row">
-              <span className="session-approval-scope-label">{t("zl6.approvalDialog.rememberFor", "Remember for")}</span>
+              <span className="session-approval-scope-label">
+                {t("zl6.approvalDialog.rememberFor", "Remember for")}
+              </span>
               <div
                 className="session-approval-scope-tabs"
                 role="group"

@@ -84,10 +84,13 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.approvalDialog.rowSource": "来源",
   "zl6.approvalDialog.rowWhy": "原因",
   "zl6.approvalDialog.rowWhatHappens": "将会发生什么",
-  "zl6.approvalDialog.memoryDeleted": "ThWork 将删除此记忆及其同步的远程副本，并在后续任务中停止使用它。",
+  "zl6.approvalDialog.memoryDeleted":
+    "ThWork 将删除此记忆及其同步的远程副本，并在后续任务中停止使用它。",
   "zl6.approvalDialog.rowApplication": "应用程序",
-  "zl6.approvalDialog.openAppEffect": "ThWork OS 将在此计算机上启动 {app}。它可能会在工作区外打开或聚焦窗口。",
-  "zl6.approvalDialog.openAppEffectNoName": "ThWork OS 将在此计算机上启动一个应用程序。它可能会在工作区外打开或聚焦窗口。",
+  "zl6.approvalDialog.openAppEffect":
+    "ThWork OS 将在此计算机上启动 {app}。它可能会在工作区外打开或聚焦窗口。",
+  "zl6.approvalDialog.openAppEffectNoName":
+    "ThWork OS 将在此计算机上启动一个应用程序。它可能会在工作区外打开或聚焦窗口。",
   "zl6.approvalDialog.rowCommand": "命令",
   "zl6.approvalDialog.commandToApprove": "待审批的命令",
   "zl6.approvalDialog.previewNote": "预览已精简以提高可读性。审批仍适用于完整命令。",
@@ -212,7 +215,8 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.securityFindings.nothingLeft": "没有待办事项。",
   "zl6.securityFindings.noDecisions": "暂无决定。",
   "zl6.securityFindings.ruledNothingOut": "审计未排除任何问题。",
-  "zl6.securityFindings.footnote": "你的决定由 ThWork 保存。副本将保存为 triage.json，与发现文件放在一起，供下次审计此项目时参考并记录在报告中。",
+  "zl6.securityFindings.footnote":
+    "你的决定由 ThWork 保存。副本将保存为 triage.json，与发现文件放在一起，供下次审计此项目时参考并记录在报告中。",
 
   // ── 视频灯箱 ──
   "zl6.videoLightbox.videoLabel": "视频",
@@ -267,25 +271,34 @@ export const zhFragZl6: Record<string, string> = {
   // ── 新标签页 ──
   "zl6.newTab.groupResearch": "研究",
   "zl6.newTab.ideaResearchTopic": "研究一个主题",
-  "zl6.newTab.promptResearch": "使用应用内浏览器研究我指定主题的最新新闻。打开前 5 个结果，阅读每个页面，并总结关键要点并附引用。先问我研究什么主题。",
+  "zl6.newTab.promptResearch":
+    "使用应用内浏览器研究我指定主题的最新新闻。打开前 5 个结果，阅读每个页面，并总结关键要点并附引用。先问我研究什么主题。",
   "zl6.newTab.ideaCompareSites": "比较网站",
-  "zl6.newTab.promptCompare": "浏览我指定的几个网站，按我关注的维度（价格、功能、评价）进行比较。使用应用内浏览器访问每个网站，然后报告结构化的比较结果。",
+  "zl6.newTab.promptCompare":
+    "浏览我指定的几个网站，按我关注的维度（价格、功能、评价）进行比较。使用应用内浏览器访问每个网站，然后报告结构化的比较结果。",
   "zl6.newTab.ideaWatchChanges": "监视变更",
-  "zl6.newTab.promptWatch": "在应用内浏览器中打开一个页面，捕获其当前状态，并按我选择的频率重新检查。当发生重大变更时通知我。请告诉我 URL 和要监视的内容。",
+  "zl6.newTab.promptWatch":
+    "在应用内浏览器中打开一个页面，捕获其当前状态，并按我选择的频率重新检查。当发生重大变更时通知我。请告诉我 URL 和要监视的内容。",
   "zl6.newTab.groupAutomate": "自动化",
   "zl6.newTab.ideaFillForm": "填写表单",
-  "zl6.newTab.promptFillForm": "在应用内浏览器中打开我将提供的表单 URL，并逐步帮我填写。先问我要填哪个表单以及要填什么值，然后逐一处理每个字段。",
+  "zl6.newTab.promptFillForm":
+    "在应用内浏览器中打开我将提供的表单 URL，并逐步帮我填写。先问我要填哪个表单以及要填什么值，然后逐一处理每个字段。",
   "zl6.newTab.ideaRunWorkflow": "运行工作流",
-  "zl6.newTab.promptWorkflow": "使用应用内浏览器完成我描述的多步骤 Web 工作流——点击按钮、填写字段、等待页面转换。每步确认后再继续。",
+  "zl6.newTab.promptWorkflow":
+    "使用应用内浏览器完成我描述的多步骤 Web 工作流——点击按钮、填写字段、等待页面转换。每步确认后再继续。",
   "zl6.newTab.ideaDataBehindLogin": "登录后的数据",
-  "zl6.newTab.promptDataBehindLogin": "使用应用内浏览器（保持登录状态）打开我指定的仪表盘或服务，提取我关心的指标。请告诉我 URL 和要抓取哪些数字。",
+  "zl6.newTab.promptDataBehindLogin":
+    "使用应用内浏览器（保持登录状态）打开我指定的仪表盘或服务，提取我关心的指标。请告诉我 URL 和要抓取哪些数字。",
   "zl6.newTab.groupCapture": "捕获",
   "zl6.newTab.ideaExtractSheet": "提取到表格",
-  "zl6.newTab.promptExtract": "在应用内浏览器中打开我提供的 URL，然后将其中的主要表格或项目列表提取到工作区的电子表格中。请告诉我 URL 和要捕获哪些字段。",
+  "zl6.newTab.promptExtract":
+    "在应用内浏览器中打开我提供的 URL，然后将其中的主要表格或项目列表提取到工作区的电子表格中。请告诉我 URL 和要捕获哪些字段。",
   "zl6.newTab.ideaAnnotate": "标注页面",
-  "zl6.newTab.promptAnnotate": "在应用内浏览器中打开我提供的 URL，截取最重要部分的截图，并保存到工作区。请告诉我要突出什么内容。",
+  "zl6.newTab.promptAnnotate":
+    "在应用内浏览器中打开我提供的 URL，截取最重要部分的截图，并保存到工作区。请告诉我要突出什么内容。",
   "zl6.newTab.ideaTestLayouts": "测试布局",
-  "zl6.newTab.promptTestLayouts": "使用应用内浏览器测试我的应用在不同桌面、平板和移动视口尺寸下的表现。在每个断点处点击主要流程，截取布局问题的截图，并总结变化。",
+  "zl6.newTab.promptTestLayouts":
+    "使用应用内浏览器测试我的应用在不同桌面、平板和移动视口尺寸下的表现。在每个断点处点击主要流程，截取布局问题的截图，并总结变化。",
   "zl6.newTab.sent": "已发送：{label}",
   "zl6.newTab.sentToThWork": "已发送给 ThWork",
   "zl6.newTab.title": "让 ThWork 使用此浏览器",
@@ -378,10 +391,12 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.paFolderImport.eachFileNote": "每个所选文件将成为一条记录，包括 CSV 文件。",
   "zl6.paFolderImport.reviewSelected": "审阅所选文件",
   "zl6.paFolderImport.noSupportedFiles": "没有受支持的文件",
-  "zl6.paFolderImport.noSupportedHint": "选择包含基于文本的 PDF、文本文件、Markdown 或 CSV 的文件夹。",
+  "zl6.paFolderImport.noSupportedHint":
+    "选择包含基于文本的 PDF、文本文件、Markdown 或 CSV 的文件夹。",
   "zl6.paFolderImport.extractOrEnter": "提取或输入记录",
   "zl6.paFolderImport.selectedForExtraction": "{count} 个已选用于提取",
-  "zl6.paFolderImport.extractExplain": "请审阅下方的源文本。提取会将每个所选文件的显示文本和此应用的字段定义发送到你配置的模型。你也可以手动输入字段。",
+  "zl6.paFolderImport.extractExplain":
+    "请审阅下方的源文本。提取会将每个所选文件的显示文本和此应用的字段定义发送到你配置的模型。你也可以手动输入字段。",
   "zl6.paFolderImport.extractWithModel": "用模型提取所选",
   "zl6.paFolderImport.stopExtraction": "停止提取",
   "zl6.paFolderImport.saveReviewed": "保存已审阅记录",
@@ -555,7 +570,8 @@ export const zhFragZl6: Record<string, string> = {
   // ── 编年史时间线 ──
   "zl6.chronicleTimeline.neverCaptureAria": "Chronicle 从不捕获的应用",
   "zl6.chronicleTimeline.neverCapture": "从不捕获这些应用",
-  "zl6.chronicleTimeline.excludedDesc": "当这些应用之一在前台时，Chronicle 会跳过捕获。同一时间可见的其他窗口仍可能出现在不同应用在前台时拍摄的截图中。请从下方的时间线中添加应用。",
+  "zl6.chronicleTimeline.excludedDesc":
+    "当这些应用之一在前台时，Chronicle 会跳过捕获。同一时间可见的其他窗口仍可能出现在不同应用在前台时拍摄的截图中。请从下方的时间线中添加应用。",
   "zl6.chronicleTimeline.noExcluded": "没有排除的应用。",
   "zl6.chronicleTimeline.captureAgain": "让 Chronicle 再次捕获 {name}",
   "zl6.chronicleTimeline.remove": "移除",
@@ -563,7 +579,8 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.chronicleTimeline.actionFailed": "操作失败。请重试。",
   "zl6.chronicleTimeline.timelineAria": "Chronicle 时间线",
   "zl6.chronicleTimeline.recentTimeline": "最近时间线",
-  "zl6.chronicleTimeline.capturedIn": "Chronicle 在过去 {minutes} 分钟内捕获的内容，最新在前。帧会随时间推移被删除。",
+  "zl6.chronicleTimeline.capturedIn":
+    "Chronicle 在过去 {minutes} 分钟内捕获的内容，最新在前。帧会随时间推移被删除。",
   "zl6.chronicleTimeline.refreshAria": "刷新 Chronicle 时间线",
   "zl6.chronicleTimeline.refresh": "刷新",
   "zl6.chronicleTimeline.clearTimeline": "清空时间线",
@@ -611,7 +628,7 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.modelSourcePicker.loadingModels": "正在加载模型…",
   "zl6.modelSourcePicker.loadFailed": "无法加载模型。",
   "zl6.modelSourcePicker.retry": "重试",
-  "zl6.modelSourcePicker.noMatch": "没有匹配\"{query}\"的模型",
+  "zl6.modelSourcePicker.noMatch": '没有匹配"{query}"的模型',
   "zl6.modelSourcePicker.noModels": "没有可用模型",
   "zl6.modelSourcePicker.reasoningDepth": "推理深度",
 
@@ -691,7 +708,8 @@ export const zhFragZl6: Record<string, string> = {
   "zl6.meetingRecorder.audioUnavailable": "仅麦克风：计算机声音不可用",
   "zl6.meetingRecorder.audioLost": "计算机声音已停止；仍在录制麦克风",
   "zl6.meetingRecorder.sttNotReady": "请先在 设置 > 语音 中配置语音转文字。",
-  "zl6.meetingRecorder.micDenied": "ThWork 无法使用麦克风。请在系统设置 > 隐私与安全 > 麦克风 中允许。",
+  "zl6.meetingRecorder.micDenied":
+    "ThWork 无法使用麦克风。请在系统设置 > 隐私与安全 > 麦克风 中允许。",
   "zl6.meetingRecorder.title": "会议录制",
   "zl6.meetingRecorder.desktopOnly": "会议录制仅在桌面应用中可用。",
   "zl6.meetingRecorder.loading": "正在加载会议录制…",

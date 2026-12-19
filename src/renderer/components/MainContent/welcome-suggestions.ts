@@ -238,7 +238,10 @@ export function modulesForProactiveSuggestion(
 
 export function whyNowForProactiveSuggestion(suggestion: ProactiveSuggestion): string {
   if (suggestion.urgency === "high")
-    return tr("zl11.welcome.urgentSignalNow", "A current signal looks urgent enough to review now.");
+    return tr(
+      "zl11.welcome.urgentSignalNow",
+      "A current signal looks urgent enough to review now.",
+    );
   if (suggestion.suggestionClass === "open_loop")
     return tr("zl11.welcome.openLoopClosure", "Memory found an open loop that may need closure.");
   if (suggestion.suggestionClass === "memory")
@@ -317,7 +320,10 @@ export function buildCompanionNotificationWelcomeSuggestion(
     description: truncateSuggestionText(message, 120),
     whyNow: isNudge
       ? tr("zl11.welcome.workflowNudge", "Workflow Intelligence sent this as a timely nudge.")
-      : tr("zl11.welcome.companionSignalWaiting", "A recent companion signal is waiting in the automation inbox."),
+      : tr(
+          "zl11.welcome.companionSignalWaiting",
+          "A recent companion signal is waiting in the automation inbox.",
+        ),
     action: buildSuggestionAction({ title, description: message, prompt }),
     confidence: matchingSuggestion?.confidence ?? (isNudge ? 0.82 : 0.68),
     evidence: message ? [message] : undefined,
@@ -354,7 +360,9 @@ export function buildMemoryCommitmentSuggestion(
     id: `memory:commitment:${getRecordString(record, ["id"]) || index}`,
     title: truncateSuggestionText(text),
     description: dueText.trim() || tr("zl11.welcome.openCommitment", "Open commitment"),
-    whyNow: dueText.trim() || tr("zl11.welcome.openCommitmentWhy", "Memory has this as an open commitment."),
+    whyNow:
+      dueText.trim() ||
+      tr("zl11.welcome.openCommitmentWhy", "Memory has this as an open commitment."),
     action: buildSuggestionAction({
       title: text,
       description: dueText.trim() || tr("zl11.welcome.openCommitment", "Open commitment"),
@@ -438,7 +446,10 @@ export function buildRecentMemorySuggestion(
     id: `memory:recent:${getRecordString(record, ["id"]) || index}`,
     title: tr("zl11.welcome.pickUpRecentThread", "Pick up a recent thread"),
     description: truncateSuggestionText(text, 120),
-    whyNow: tr("zl11.welcome.recentThreadWorthContinuing", "Recent work left context that may be worth continuing."),
+    whyNow: tr(
+      "zl11.welcome.recentThreadWorthContinuing",
+      "Recent work left context that may be worth continuing.",
+    ),
     action: {
       type: "prompt",
       prompt: buildEvidencePrompt({
@@ -475,7 +486,10 @@ export function buildInputRequestWelcomeSuggestion(
         : tr("zl11.welcome.questionsWaiting", "{count} questions waiting", {
             count: request.questions.length,
           }),
-    whyNow: tr("zl11.welcome.pausedUntilResponse", "An automated task is paused until you respond."),
+    whyNow: tr(
+      "zl11.welcome.pausedUntilResponse",
+      "An automated task is paused until you respond.",
+    ),
     action: { type: "task", taskId: request.taskId, focus: "input_request" },
     evidence: questionText ? [questionText] : undefined,
     source: "heartbeat",

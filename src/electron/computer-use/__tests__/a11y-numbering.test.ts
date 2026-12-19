@@ -8,7 +8,9 @@ import {
   type NumberableElement,
 } from "../a11y-numbering";
 
-function element(overrides: Partial<NumberableElement> & { x: number; y: number }): NumberableElement {
+function element(
+  overrides: Partial<NumberableElement> & { x: number; y: number },
+): NumberableElement {
   return { role: "AXButton", name: `Button ${overrides.x}`, ...overrides };
 }
 
@@ -19,7 +21,9 @@ describe("a11y auto-numbering (roadmap T4)", () => {
     expect(isNumberableElement({ x: 0, y: 0, role: "text field" })).toBe(true);
     expect(isNumberableElement({ x: 0, y: 0, actions: ["press"] })).toBe(true);
     expect(isNumberableElement({ x: 0, y: 0, actions: ["Pick", "show"] })).toBe(true);
-    expect(isNumberableElement({ x: 0, y: 0, role: "static text", actions: ["scroll"] })).toBe(false);
+    expect(isNumberableElement({ x: 0, y: 0, role: "static text", actions: ["scroll"] })).toBe(
+      false,
+    );
     expect(isNumberableElement({ x: 0, y: 0 })).toBe(false);
   });
 

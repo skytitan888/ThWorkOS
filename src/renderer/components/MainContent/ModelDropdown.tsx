@@ -99,10 +99,14 @@ function QuickModelPicker({
     <div
       className="model-dropdown-panel model-quick-panel"
       role="dialog"
-      aria-label={t("zl8.modeldropdown.aria", "{provider} model and reasoning controls ({access})", {
-        provider: providerLabel,
-        access: accessLabel,
-      })}
+      aria-label={t(
+        "zl8.modeldropdown.aria",
+        "{provider} model and reasoning controls ({access})",
+        {
+          provider: providerLabel,
+          access: accessLabel,
+        },
+      )}
     >
       <p className="model-quick-model-copy">
         <span className="model-quick-model-icon" aria-hidden="true">
@@ -169,7 +173,10 @@ function QuickModelPicker({
         </div>
       ) : (
         <div className="model-quick-empty-state">
-          {t("zl8.modeldropdown.noControl", "This model does not expose a reasoning-effort control.")}
+          {t(
+            "zl8.modeldropdown.noControl",
+            "This model does not expose a reasoning-effort control.",
+          )}
         </div>
       )}
 
@@ -308,7 +315,9 @@ export function ModelDropdown({
     currentProviderModels.find((model) => model.key === selectedModel) ||
     models.find((model) => model.key === selectedModel);
   const selectedModelLabel =
-    selectedModelInfo?.displayName || selectedModel || t("zl8.modeldropdown.selectModel", "Select Model");
+    selectedModelInfo?.displayName ||
+    selectedModel ||
+    t("zl8.modeldropdown.selectModel", "Select Model");
   const currentProviderLabel =
     configuredProviders.find((provider) => provider.type === selectedProvider)?.name ||
     selectedProvider;
@@ -408,10 +417,14 @@ export function ModelDropdown({
           model: selectedModelLabel,
           access: currentAccess.label,
         })}
-        aria-label={t("zl8.modeldropdown.ariaLabel", "Change model source, currently {provider}, {model}", {
-          provider: currentProviderLabel,
-          model: selectedModelLabel,
-        })}
+        aria-label={t(
+          "zl8.modeldropdown.ariaLabel",
+          "Change model source, currently {provider}, {model}",
+          {
+            provider: currentProviderLabel,
+            model: selectedModelLabel,
+          },
+        )}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => {

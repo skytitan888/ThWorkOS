@@ -74,7 +74,10 @@ export function TwilioSmsSettings({
       defaultName="Twilio SMS"
       description={
         <>
-          {t("settingsx.twiliosms.desc", "Sends and receives SMS/MMS through Twilio. Inbound messages and delivery receipts arrive as signed webhooks, so the port below must be reachable at the public HTTPS base URL. Contacts who reply STOP are recorded but never answered.")}
+          {t(
+            "settingsx.twiliosms.desc",
+            "Sends and receives SMS/MMS through Twilio. Inbound messages and delivery receipts arrive as signed webhooks, so the port below must be reachable at the public HTTPS base URL. Contacts who reply STOP are recorded but never answered.",
+          )}
         </>
       }
       fields={FIELDS}

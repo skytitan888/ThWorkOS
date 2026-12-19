@@ -22,9 +22,11 @@ export const zhFragMc: Record<string, string> = {
   "mc.topbar.runtimeWaiting": "全局运行时（另有 {waiting} 个等待）",
   "mc.topbar.runtimeIdle": "全局运行时",
   "mc.topbar.allWorkspaces": "全部工作区",
-  "mc.topbar.statAgentsTitle": "已启用心跳监控或自动化的智能体。它们可能处于空闲状态，未必正在执行任务。",
+  "mc.topbar.statAgentsTitle":
+    "已启用心跳监控或自动化的智能体。它们可能处于空闲状态，未必正在执行任务。",
   "mc.topbar.statAgentsUnit": "个心跳智能体",
-  "mc.topbar.statQueueTitle": "当前正在运行或等待执行槽位的全局任务，与聊天中显示的运行时队列一致。",
+  "mc.topbar.statQueueTitle":
+    "当前正在运行或等待执行槽位的全局任务，与聊天中显示的运行时队列一致。",
   "mc.topbar.statBoardTitle": "任务控制看板上跟踪的未完成工作项，可能与实时运行时队列不同。",
   "mc.topbar.statBoardUnit": "项看板工作",
   "mc.topbar.statMentionsTitle": "等待确认、跟进或完成的提及。",
@@ -62,7 +64,8 @@ export const zhFragMc: Record<string, string> = {
   "mc.hygiene.statChecked": "已检查",
   "mc.hygiene.statBroken": "依赖失效",
   "mc.hygiene.heading": "技能、剧本、自动化、触发器与规则",
-  "mc.hygiene.description": "这里的内容不会被删除。停用（Retire）会将项目停用或归档；保留（Keep）会重启其 90 天计时器。有下次计划运行的自动化永远不会被计为未使用。",
+  "mc.hygiene.description":
+    "这里的内容不会被删除。停用（Retire）会将项目停用或归档；保留（Keep）会重启其 90 天计时器。有下次计划运行的自动化永远不会被计为未使用。",
   "mc.hygiene.showAll": "显示全部内容，用于设置负责人和规则证据",
   "mc.hygiene.checking": "检查中…",
   "mc.hygiene.allClean": "已检查的内容均在用、有负责人且完整。",

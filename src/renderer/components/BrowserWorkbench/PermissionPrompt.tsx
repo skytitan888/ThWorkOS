@@ -47,7 +47,10 @@ function permissionLabel(permission: string): string {
     case "notifications":
       return tr("zl8.permissionprompt.notifications", "show notifications");
     case "clipboard-read":
-      return tr("zl8.permissionprompt.clipboardRead", "see text and images copied to the clipboard");
+      return tr(
+        "zl8.permissionprompt.clipboardRead",
+        "see text and images copied to the clipboard",
+      );
     case "midi":
       return tr("zl8.permissionprompt.midi", "use your MIDI devices");
     case "midiSysex":

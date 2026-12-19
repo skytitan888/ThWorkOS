@@ -117,7 +117,10 @@ export class BotWorkControls {
           ...next,
           recoveryWarning:
             next.recoveryWarning ??
-            tr("zl15.botWorkControl.saveRecoveryFailed", "Could not save the latest recovery state. Check cleanup before closing the app."),
+            tr(
+              "zl15.botWorkControl.saveRecoveryFailed",
+              "Could not save the latest recovery state. Check cleanup before closing the app.",
+            ),
         };
       }
     }
@@ -160,7 +163,9 @@ export class BotWorkControls {
       stopped: [...stopped.values()],
       recoveryWarning: null,
       busy: false,
-        error: receipt ? null : tr("zl15.botWorkControl.noReceipt", "No cleanup receipt yet. Retry the saved request."),
+      error: receipt
+        ? null
+        : tr("zl15.botWorkControl.noReceipt", "No cleanup receipt yet. Retry the saved request."),
     });
     if (this.disposed) return;
     if (receipt) {
@@ -199,7 +204,10 @@ export class BotWorkControls {
       if (!this.disposed && generation === this.futureGeneration)
         this.publish({
           ...this.state,
-          futureError: cause instanceof Error ? cause.message : tr("zl15.botWorkControl.loadFutureFailed", "Could not load future control."),
+          futureError:
+            cause instanceof Error
+              ? cause.message
+              : tr("zl15.botWorkControl.loadFutureFailed", "Could not load future control."),
         });
     }
   }
@@ -218,7 +226,10 @@ export class BotWorkControls {
       this.publish({
         ...this.state,
         busy: false,
-        error: cause instanceof Error ? cause.message : tr("zl15.botWorkControl.checkFailed", "Could not check cleanup."),
+        error:
+          cause instanceof Error
+            ? cause.message
+            : tr("zl15.botWorkControl.checkFailed", "Could not check cleanup."),
       });
     }
   }
@@ -256,7 +267,10 @@ export class BotWorkControls {
         ...this.state,
         busy: false,
         error: null,
-        recoveryWarning: tr("zl15.botWorkControl.saveIdentityFailed", "Stop control was not sent: could not save its recovery identity."),
+        recoveryWarning: tr(
+          "zl15.botWorkControl.saveIdentityFailed",
+          "Stop control was not sent: could not save its recovery identity.",
+        ),
       });
       return;
     }
@@ -278,7 +292,10 @@ export class BotWorkControls {
         request,
         receipt: null,
         busy: false,
-        error: cause instanceof Error ? cause.message : tr("zl15.botWorkControl.requestFailed", "Could not request a control."),
+        error:
+          cause instanceof Error
+            ? cause.message
+            : tr("zl15.botWorkControl.requestFailed", "Could not request a control."),
       });
       void this.refreshFuture();
     }

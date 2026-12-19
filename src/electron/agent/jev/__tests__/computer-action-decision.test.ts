@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JevResponse } from "../../decisions";
-import {
-  assessComputerActionRisk,
-  offlineActionFloor,
-} from "../computer-action-decision";
+import { assessComputerActionRisk, offlineActionFloor } from "../computer-action-decision";
 
 function noulResponse(risky: number | undefined, stepDone: number | undefined): JevResponse {
   const answers: JevResponse["answers"] = {};
@@ -92,7 +89,13 @@ describe("assessComputerActionRisk", () => {
   it("fails closed on a provider error for a mutating action", async () => {
     const decision = await assessComputerActionRisk(
       { verb: "click", targetLabel: "Open document" },
-      { provider: { decide: async () => { throw new Error("offline"); } } },
+      {
+        provider: {
+          decide: async () => {
+            throw new Error("offline");
+          },
+        },
+      },
     );
     expect(decision.confirmRequired).toBe(true);
     expect(decision.reason).toBe("fail_closed");
@@ -101,7 +104,13 @@ describe("assessComputerActionRisk", () => {
   it("keeps the local safe verdict when a navigation action cannot reach the provider", async () => {
     const decision = await assessComputerActionRisk(
       { verb: "scroll" },
-      { provider: { decide: async () => { throw new Error("offline"); } } },
+      {
+        provider: {
+          decide: async () => {
+            throw new Error("offline");
+          },
+        },
+      },
     );
     expect(decision).toMatchObject({ confirmRequired: false, reason: "offline_safe" });
   });

@@ -143,10 +143,7 @@ export function WorkspaceKitPanel({
     } catch (error) {
       if (alive.current)
         report.current(
-          errorText(
-            error,
-            t("mem.kit.loadError", "Failed to load workspace kit status."),
-          ),
+          errorText(error, t("mem.kit.loadError", "Failed to load workspace kit status.")),
         );
     } finally {
       if (alive.current) setLoading(false);
@@ -185,10 +182,7 @@ export function WorkspaceKitPanel({
     } catch (error) {
       if (alive.current)
         report.current(
-          errorText(
-            error,
-            t("mem.kit.initError", "Failed to initialize workspace kit."),
-          ),
+          errorText(error, t("mem.kit.initError", "Failed to initialize workspace kit.")),
         );
     } finally {
       if (alive.current) setBusy(false);
@@ -206,10 +200,7 @@ export function WorkspaceKitPanel({
     } catch (error) {
       if (alive.current)
         report.current(
-          errorText(
-            error,
-            t("mem.kit.createError", "Failed to create project folder."),
-          ),
+          errorText(error, t("mem.kit.createError", "Failed to create project folder.")),
         );
     } finally {
       if (alive.current) setBusy(false);
@@ -227,10 +218,7 @@ export function WorkspaceKitPanel({
     } catch (error) {
       if (alive.current)
         report.current(
-          errorText(
-            error,
-            t("mem.kit.openError", "Workspace kit file could not be opened."),
-          ),
+          errorText(error, t("mem.kit.openError", "Workspace kit file could not be opened.")),
         );
     }
   };
@@ -262,9 +250,7 @@ export function WorkspaceKitPanel({
             setPreset(event.target.value === "venture_operator" ? "venture_operator" : "default")
           }
         >
-          <option value="default">
-            {t("mem.kit.defaultKit", "Default workspace kit")}
-          </option>
+          <option value="default">{t("mem.kit.defaultKit", "Default workspace kit")}</option>
           <option value="venture_operator">
             {t("mem.kit.ventureKit", "Venture operator kit")}
           </option>
@@ -275,7 +261,10 @@ export function WorkspaceKitPanel({
         label={t("mem.kit.workspaceKit", "Workspace kit")}
         hint={
           <>
-            {t("mem.kit.kitHint", "Creates the recommended .cowork/ files for shared, durable context.")}
+            {t(
+              "mem.kit.kitHint",
+              "Creates the recommended .cowork/ files for shared, durable context.",
+            )}
           </>
         }
         below={
@@ -361,16 +350,12 @@ export function WorkspaceKitPanel({
                               <code>{file.relPath}</code> <KitFileRoleBadges file={file} />
                             </div>
                             {metadata.length > 0 && (
-                              <div className="memory-sources-item-meta">
-                                {metadata.join(" · ")}
-                              </div>
+                              <div className="memory-sources-item-meta">{metadata.join(" · ")}</div>
                             )}
                             {file.issues && file.issues.length > 0 && (
                               <ul className="workspace-kit-issues">
                                 {file.issues.map((issue) => (
-                                  <li
-                                    key={`${file.relPath}:${issue.code}:${issue.message}`}
-                                  >
+                                  <li key={`${file.relPath}:${issue.code}:${issue.message}`}>
                                     <strong
                                       className={
                                         issue.level === "error"
@@ -454,7 +439,10 @@ export function WorkspaceKitPanel({
               className="settings-input"
               value={newProjectId}
               onChange={(event) => setNewProjectId(event.target.value)}
-              placeholder={t("mem.kit.projectPlaceholder", "New project id (e.g. website-redesign)")}
+              placeholder={t(
+                "mem.kit.projectPlaceholder",
+                "New project id (e.g. website-redesign)",
+              )}
             />
             <button
               type="button"
@@ -470,10 +458,7 @@ export function WorkspaceKitPanel({
 
       <SettingsRow
         label={t("mem.kit.kitFiles", "Kit files")}
-        hint={t(
-          "mem.kit.kitFilesHint",
-          "Open the workspace's profile, memory and design notes.",
-        )}
+        hint={t("mem.kit.kitFilesHint", "Open the workspace's profile, memory and design notes.")}
       >
         {KIT_FILES.map((relPath) => (
           <button

@@ -245,7 +245,12 @@ export function ImageLightbox({
       await window.electronAPI.sendMessage(comments.taskId, request);
       setPins([]);
       setActivePinId(null);
-      setCommentStatus(t("zl5.lightbox.askedForChange", "Asked for the change. The new version shows here when it's saved."));
+      setCommentStatus(
+        t(
+          "zl5.lightbox.askedForChange",
+          "Asked for the change. The new version shows here when it's saved.",
+        ),
+      );
       imageVersions.watchForNewVersion();
     } catch {
       setCommentStatus(t("zl5.lightbox.couldntSend", "Couldn't send your comments. Try again."));
@@ -427,7 +432,11 @@ export function ImageLightbox({
               className={`image-lightbox-btn${commentMode ? " active" : ""}`}
               onClick={toggleCommentMode}
               aria-pressed={commentMode}
-              title={commentMode ? t("zl5.lightbox.hideComments", "Hide comments") : t("zl5.lightbox.commentOnImage", "Comment on this image")}
+              title={
+                commentMode
+                  ? t("zl5.lightbox.hideComments", "Hide comments")
+                  : t("zl5.lightbox.commentOnImage", "Comment on this image")
+              }
               aria-label={t("zl5.lightbox.commentOnImage", "Comment on this image")}
             >
               <MessageSquarePlus size={16} />
@@ -438,7 +447,11 @@ export function ImageLightbox({
               type="button"
               className="image-lightbox-btn"
               onClick={handleCopyImage}
-              title={copied ? t("zl5.lightbox.copied", "Copied") : t("zl5.lightbox.copyImage", "Copy image")}
+              title={
+                copied
+                  ? t("zl5.lightbox.copied", "Copied")
+                  : t("zl5.lightbox.copyImage", "Copy image")
+              }
               aria-label={t("zl5.lightbox.copyImage", "Copy image")}
             >
               {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -515,7 +528,10 @@ export function ImageLightbox({
             onPointerCancel={endDrag}
           />
         ) : (
-          <div className="image-lightbox-spinner" aria-label={t("zl5.lightbox.loadingImage", "Loading image")} />
+          <div
+            className="image-lightbox-spinner"
+            aria-label={t("zl5.lightbox.loadingImage", "Loading image")}
+          />
         )}
         {comments && commentMode && displaySrc && imageBox && (
           <ImagePinLayer

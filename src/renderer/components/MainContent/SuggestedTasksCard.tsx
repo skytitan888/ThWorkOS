@@ -176,7 +176,10 @@ export function SuggestedTasksCard({
   if (visible.length === 0) return null;
 
   return (
-    <section className="suggested-tasks" aria-label={t("zl8.suggestedtasks.aria", "Suggested tasks")}>
+    <section
+      className="suggested-tasks"
+      aria-label={t("zl8.suggestedtasks.aria", "Suggested tasks")}
+    >
       <header className="suggested-tasks-header">
         <span className="suggested-tasks-heading">
           {visible.length === 1
@@ -302,7 +305,11 @@ function PendingRow({
         <span className="suggested-task-summary-text">{proposal.summary}</span>
       </button>
       {expanded && (
-        <div className="suggested-task-brief" role="region" aria-label={t("zl8.suggestedtasks.fullTask", "Full task")}>
+        <div
+          className="suggested-task-brief"
+          role="region"
+          aria-label={t("zl8.suggestedtasks.fullTask", "Full task")}
+        >
           {proposal.brief}
         </div>
       )}

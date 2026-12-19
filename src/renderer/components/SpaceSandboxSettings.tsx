@@ -93,7 +93,10 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
   if (window.coworkBrowserHost === true)
     return (
       <p className="settings-description">
-        {t("settingsx.spacesandbox.desc", "Configure SPACE in the desktop app on the host that runs commands.")}
+        {t(
+          "settingsx.spacesandbox.desc",
+          "Configure SPACE in the desktop app on the host that runs commands.",
+        )}
       </p>
     );
   if (!workspace || workspace.id !== workspaceId)
@@ -105,7 +108,10 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
   return (
     <div className="settings-section space-sandbox-settings">
       <p className="settings-description">
-        {t("settingsx.spacesandbox.enableDesc", "Run this workspace’s code in an isolated Linux environment on your configured SPACE server. Requires administrator setup. Selected input files leave this computer. Other files stay local.")}
+        {t(
+          "settingsx.spacesandbox.enableDesc",
+          "Run this workspace’s code in an isolated Linux environment on your configured SPACE server. Requires administrator setup. Selected input files leave this computer. Other files stay local.",
+        )}
       </p>
       <div className="space-sandbox-enable">
         <span>Use SPACE for {workspace.name}</span>
@@ -158,7 +164,10 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
             />
           </label>
           <p className="settings-description">
-            {t("settingsx.spacesandbox.filesDesc", "Enter one workspace-relative file per line. Outputs must be new files in existing folders. Each command starts fresh. Network access, background processes, and changes to existing local files are unavailable.")}
+            {t(
+              "settingsx.spacesandbox.filesDesc",
+              "Enter one workspace-relative file per line. Outputs must be new files in existing folders. Each command starts fresh. Network access, background processes, and changes to existing local files are unavailable.",
+            )}
           </p>
         </>
       )}
@@ -168,7 +177,9 @@ export function SpaceSandboxSettings({ workspaceId }: { workspaceId?: string }) 
           disabled={saving || (!enabled && workspace.permissions.sandboxType !== "space")}
           onClick={() => void save()}
         >
-          {saving ? t("settingsx.spacesandbox.saving", "Saving…") : t("settingsx.spacesandbox.save", "Save sandbox selection")}
+          {saving
+            ? t("settingsx.spacesandbox.saving", "Saving…")
+            : t("settingsx.spacesandbox.save", "Save sandbox selection")}
         </button>
       </div>
       {message && <p role="status">{message}</p>}

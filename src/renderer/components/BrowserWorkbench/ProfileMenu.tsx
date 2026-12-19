@@ -135,7 +135,9 @@ export function ProfileMenu({
       {open && (
         <div className="browser-workbench-tab-menu browser-workbench-profile-popover" role="menu">
           <div className="browser-workbench-profile-heading">
-            <strong>{tr("zl14.profileMenu.workspaceBrowserProfile", "Workspace browser profile")}</strong>
+            <strong>
+              {tr("zl14.profileMenu.workspaceBrowserProfile", "Workspace browser profile")}
+            </strong>
             <span>
               {tr(
                 "zl14.profileMenu.profileHeadingNote",

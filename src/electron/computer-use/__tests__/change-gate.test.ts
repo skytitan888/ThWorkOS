@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  ChangeGate,
-  diffScore,
-  thumbnailFromPng,
-  CHANGE_GATE_HEARTBEAT_MS,
-} from "../change-gate";
+import { ChangeGate, diffScore, thumbnailFromPng, CHANGE_GATE_HEARTBEAT_MS } from "../change-gate";
 
 const thumb = (...values: number[]): Uint8Array => Uint8Array.from(values);
 

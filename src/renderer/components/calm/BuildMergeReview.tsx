@@ -140,18 +140,18 @@ export function BuildMergeReview({
                       : task.title}
                   </button>
                   <span className="calm-build-review-meta">
-                     {t(
-                       "build.merge.meta",
-                       "{branch} · {status} · +{additions} −{deletions} in {files} {plural}",
-                       {
-                         branch: task.branch,
-                         status: classifyRunOutcome(task).label,
-                         additions: task.diff.additions,
-                         deletions: task.diff.deletions,
-                         files: task.diff.files,
-                         plural: task.diff.files === 1 ? "file" : "files",
-                       },
-                     )}
+                    {t(
+                      "build.merge.meta",
+                      "{branch} · {status} · +{additions} −{deletions} in {files} {plural}",
+                      {
+                        branch: task.branch,
+                        status: classifyRunOutcome(task).label,
+                        additions: task.diff.additions,
+                        deletions: task.diff.deletions,
+                        files: task.diff.files,
+                        plural: task.diff.files === 1 ? "file" : "files",
+                      },
+                    )}
                   </span>
                   <span
                     className={`calm-build-review-check ${
@@ -170,10 +170,10 @@ export function BuildMergeReview({
                     className="calm-build-review-action"
                     disabled={Boolean(busy) || !classifyRunOutcome(task).canAdvance}
                     title={
-                       classifyRunOutcome(task).canAdvance
-                         ? t("build.merge.hintMerge", "Merge into the base branch")
-                         : describeOutcomeFollowUp(task, classifyRunOutcome(task)) ||
-                           t("build.merge.hintWaiting", "Waiting for a verified build")
+                      classifyRunOutcome(task).canAdvance
+                        ? t("build.merge.hintMerge", "Merge into the base branch")
+                        : describeOutcomeFollowUp(task, classifyRunOutcome(task)) ||
+                          t("build.merge.hintWaiting", "Waiting for a verified build")
                     }
                     onClick={() => void merge(task)}
                   >

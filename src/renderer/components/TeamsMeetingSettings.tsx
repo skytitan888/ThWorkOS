@@ -10,7 +10,6 @@ function formatTime(value?: string): string {
   return value ? new Date(value).toLocaleString() : tr("intg.teammeeting.never", "never");
 }
 
-
 export function TeamsMeetingSettings() {
   const { t } = useI18n();
   const stateLabels: Record<TeamsMeetingStatus["state"], string> = {
@@ -70,7 +69,11 @@ export function TeamsMeetingSettings() {
   };
 
   if (!settings || !status) {
-    return <div className="settings-loading">{t("intg.teammeeting.loading", "Loading Teams meeting settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("intg.teammeeting.loading", "Loading Teams meeting settings...")}
+      </div>
+    );
   }
 
   const connected = settings.connected;
@@ -79,9 +82,12 @@ export function TeamsMeetingSettings() {
     <div className="googlechat-settings">
       <div className="settings-section">
         <h3>{t("intg.teammeeting.title", "Teams meeting transcripts")}</h3>
-         <p className="settings-description">
-           {t("intg.teammeeting.desc", "Saves transcripts of Teams meetings you organize as local Markdown notes that the agent can read. Recordings are listed but only downloaded when you ask. Requires an Azure app registration with delegated Calendars.Read, OnlineMeetings.Read, OnlineMeetingTranscript.Read.All and OnlineMeetingRecording.Read.All (admin consent), a redirect URI of http://localhost:18767, and tenant transcript API access enabled.")}
-         </p>
+        <p className="settings-description">
+          {t(
+            "intg.teammeeting.desc",
+            "Saves transcripts of Teams meetings you organize as local Markdown notes that the agent can read. Recordings are listed but only downloaded when you ask. Requires an Azure app registration with delegated Calendars.Read, OnlineMeetings.Read, OnlineMeetingTranscript.Read.All and OnlineMeetingRecording.Read.All (admin consent), a redirect URI of http://localhost:18767, and tenant transcript API access enabled.",
+          )}
+        </p>
 
         <div className="settings-status-row">
           <span
@@ -111,7 +117,7 @@ export function TeamsMeetingSettings() {
               <input
                 className="settings-input"
                 value={tenant}
-               placeholder={t("intg.teammeeting.phTenant", "organizations or your tenant ID")}
+                placeholder={t("intg.teammeeting.phTenant", "organizations or your tenant ID")}
                 onChange={(e) => setTenant(e.target.value)}
               />
             </div>
@@ -126,7 +132,10 @@ export function TeamsMeetingSettings() {
                       clientId: clientId.trim(),
                       tenant: tenant.trim() || undefined,
                     }),
-                  t("intg.teammeeting.connected", "Connected. Recent meetings are being checked for transcripts."),
+                  t(
+                    "intg.teammeeting.connected",
+                    "Connected. Recent meetings are being checked for transcripts.",
+                  ),
                 )
               }
             >
@@ -138,13 +147,23 @@ export function TeamsMeetingSettings() {
         ) : (
           <>
             <div className="settings-hint">
-              {t("intg.teammeeting.lastSync", "Last sync: {a} · Next: {b}", { a: formatTime(status.lastSyncAt), b: formatTime(status.nextSyncAt) })} ·{" "}
-              {t("intg.teammeeting.transcriptCount", "{count} transcript(s) saved", { count: status.artifactCount })}
-              {status.pendingJobs > 0 ? t("intg.teammeeting.waiting", " · {n} waiting", { n: status.pendingJobs }) : ""}
+              {t("intg.teammeeting.lastSync", "Last sync: {a} · Next: {b}", {
+                a: formatTime(status.lastSyncAt),
+                b: formatTime(status.nextSyncAt),
+              })}{" "}
+              ·{" "}
+              {t("intg.teammeeting.transcriptCount", "{count} transcript(s) saved", {
+                count: status.artifactCount,
+              })}
+              {status.pendingJobs > 0
+                ? t("intg.teammeeting.waiting", " · {n} waiting", { n: status.pendingJobs })
+                : ""}
             </div>
             {status.failedJobs.length > 0 && (
               <div className="settings-status error">
-                {t("intg.teammeeting.fetchFailed", "{count} transcript(s) could not be fetched:", { count: status.failedJobs.length })}{" "}
+                {t("intg.teammeeting.fetchFailed", "{count} transcript(s) could not be fetched:", {
+                  count: status.failedJobs.length,
+                })}{" "}
               </div>
             )}
             <div className="settings-actions">
@@ -153,7 +172,9 @@ export function TeamsMeetingSettings() {
                 disabled={busy !== null}
                 onClick={() => run("sync", () => window.electronAPI.syncTeamsMeetingsNow())}
               >
-                {busy === "sync" ? t("intg.teammeeting.syncingNow", "Syncing...") : t("intg.teammeeting.syncNow", "Sync now")}
+                {busy === "sync"
+                  ? t("intg.teammeeting.syncingNow", "Syncing...")
+                  : t("intg.teammeeting.syncNow", "Sync now")}
               </button>
               {status.failedJobs.length > 0 && (
                 <button
@@ -184,7 +205,14 @@ export function TeamsMeetingSettings() {
                 className="settings-button settings-button-danger"
                 disabled={busy !== null}
                 onClick={() => {
-                  if (!confirm(t("intg.teammeeting.disconnectConfirm", "Disconnect Teams meeting capture? Saved transcripts stay on disk.")))
+                  if (
+                    !confirm(
+                      t(
+                        "intg.teammeeting.disconnectConfirm",
+                        "Disconnect Teams meeting capture? Saved transcripts stay on disk.",
+                      ),
+                    )
+                  )
                     return;
                   void run("disconnect", () => window.electronAPI.disconnectTeamsMeetings());
                 }}
@@ -205,7 +233,9 @@ export function TeamsMeetingSettings() {
         <div className="settings-section">
           <h3>{t("intg.teammeeting.syncOptions", "Sync options")}</h3>
           <div className="settings-field">
-            <label>{t("intg.teammeeting.lblPollInterval", "Check for new transcripts every (minutes)")}</label>
+            <label>
+              {t("intg.teammeeting.lblPollInterval", "Check for new transcripts every (minutes)")}
+            </label>
             <input
               type="number"
               className="settings-input"
@@ -223,7 +253,9 @@ export function TeamsMeetingSettings() {
             />
           </div>
           <div className="settings-field">
-            <label>{t("intg.teammeeting.lblNotificationUrl", "Public notification URL (Optional)")}</label>
+            <label>
+              {t("intg.teammeeting.lblNotificationUrl", "Public notification URL (Optional)")}
+            </label>
             <input
               className="settings-input"
               value={notificationUrl}
@@ -231,11 +263,22 @@ export function TeamsMeetingSettings() {
               onChange={(e) => setNotificationUrl(e.target.value)}
             />
             <p className="settings-hint">
-              {t("intg.teammeeting.notificationHint", "Optional. When set, ThWork subscribes to Graph change notifications on port {port} so new transcripts arrive sooner. The subscription is renewed automatically; polling keeps running either way.", { port: notificationPort })}
+              {t(
+                "intg.teammeeting.notificationHint",
+                "Optional. When set, ThWork subscribes to Graph change notifications on port {port} so new transcripts arrive sooner. The subscription is renewed automatically; polling keeps running either way.",
+                { port: notificationPort },
+              )}
             </p>
             {status.subscription && (
               <p className="settings-hint">
-                {t("intg.teammeeting.subscriptionActive", "Subscription active until {a}; last notification {b}.", { a: formatTime(status.subscription.expiresAt), b: formatTime(status.subscription.lastNotificationAt) })}
+                {t(
+                  "intg.teammeeting.subscriptionActive",
+                  "Subscription active until {a}; last notification {b}.",
+                  {
+                    a: formatTime(status.subscription.expiresAt),
+                    b: formatTime(status.subscription.lastNotificationAt),
+                  },
+                )}
               </p>
             )}
             {status.subscriptionError && (
@@ -282,16 +325,17 @@ export function TeamsMeetingSettings() {
                 <div>
                   <strong>{artifact.title}</strong>
                   <div className="settings-hint">
-                    {formatTime(artifact.startTime)} · {t("intg.teammeeting.turns", "{count} turn(s)", { count: artifact.cueCount })}
+                    {formatTime(artifact.startTime)} ·{" "}
+                    {t("intg.teammeeting.turns", "{count} turn(s)", { count: artifact.cueCount })}
                     {artifact.organizer ? ` · ${artifact.organizer}` : ""}
                   </div>
-                 </div>
+                </div>
                 <div className="settings-actions">
                   <button
                     className="settings-button"
                     onClick={() => void window.electronAPI.revealMeetingArtifact(artifact.id)}
                   >
-                     {t("intg.teammeeting.showFile", "Show file")}
+                    {t("intg.teammeeting.showFile", "Show file")}
                   </button>
                   {artifact.recordings.map((recording, index) => (
                     <button
@@ -303,15 +347,19 @@ export function TeamsMeetingSettings() {
                           `recording-${recording.id}`,
                           () =>
                             window.electronAPI.downloadMeetingRecording(artifact.id, recording.id),
-                         t("intg.teammeeting.recordingDownloaded", "Recording downloaded."),
+                          t("intg.teammeeting.recordingDownloaded", "Recording downloaded."),
                         )
                       }
                     >
-                         {recording.localPath
-                           ? t("intg.teammeeting.recordingSaved", "Recording {n} saved", { n: index + 1 })
-                           : busy === `recording-${recording.id}`
-                             ? t("intg.teammeeting.downloading", "Downloading...")
-                             : t("intg.teammeeting.downloadRecording", "Download recording {n}", { n: index + 1 })}
+                      {recording.localPath
+                        ? t("intg.teammeeting.recordingSaved", "Recording {n} saved", {
+                            n: index + 1,
+                          })
+                        : busy === `recording-${recording.id}`
+                          ? t("intg.teammeeting.downloading", "Downloading...")
+                          : t("intg.teammeeting.downloadRecording", "Download recording {n}", {
+                              n: index + 1,
+                            })}
                     </button>
                   ))}
                 </div>

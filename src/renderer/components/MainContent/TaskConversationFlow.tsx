@@ -2322,7 +2322,9 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                               )}
                             </div>
                             <div className="event-content completion-compact-content">
-                              <span className="completion-compact-label">{t("flow.done", "Done")}</span>
+                              <span className="completion-compact-label">
+                                {t("flow.done", "Done")}
+                              </span>
                               <span className="event-time-muted">
                                 {formatTime(event.timestamp)}
                               </span>
@@ -2649,7 +2651,9 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                                     )}
                                   </div>
                                   <div className="event-content completion-compact-content">
-                                    <span className="completion-compact-label">{t("flow.done", "Done")}</span>
+                                    <span className="completion-compact-label">
+                                      {t("flow.done", "Done")}
+                                    </span>
                                     <span className="event-time-muted">
                                       {formatTime(event.timestamp)}
                                     </span>
@@ -3025,7 +3029,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                           <code>{codeBlockRun.command.split("\n")[0]}</code>
                           {codeBlockRun.exitCode !== null && codeBlockRun.exitCode !== 0 && (
                             <span>
-                              · {t("flow.exitCode", "exit code {count}", {
+                              ·{" "}
+                              {t("flow.exitCode", "exit code {count}", {
                                 count: codeBlockRun.exitCode,
                               })}
                             </span>

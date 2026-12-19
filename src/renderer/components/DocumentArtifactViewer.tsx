@@ -370,7 +370,9 @@ export function DocumentArtifactViewer({
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : t("art.doc.loadFailed", "Failed to load document"));
+          setError(
+            err instanceof Error ? err.message : t("art.doc.loadFailed", "Failed to load document"),
+          );
         }
       })
       .finally(() => {
@@ -460,9 +462,7 @@ export function DocumentArtifactViewer({
         return;
       }
       if (editRevisionRef.current !== savedRevision) {
-        setCopyMessage(
-          t("art.doc.savedUnsaved", "Saved earlier edits. You have unsaved changes."),
-        );
+        setCopyMessage(t("art.doc.savedUnsaved", "Saved earlier edits. You have unsaved changes."));
         return;
       }
       setFileData(result.data);
@@ -555,7 +555,9 @@ export function DocumentArtifactViewer({
 
   const renderDocumentBody = () => {
     if (loading)
-      return <div className="document-viewer-state">{t("art.doc.loading", "Loading document...")}</div>;
+      return (
+        <div className="document-viewer-state">{t("art.doc.loading", "Loading document...")}</div>
+      );
     if (error) return <div className="document-viewer-state document-viewer-error">{error}</div>;
     if (!preview)
       return (

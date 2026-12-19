@@ -28,13 +28,15 @@ export const zhFragZl15: Record<string, string> = {
   "zl15.botCap.checksInEvery": "每 {minutes} 分钟签到一次",
   "zl15.botCap.computerRunsIn": "命令、文件和浏览运行在 {where}，{lifetime}。",
   "zl15.botCap.desktopInternetOnly": "它的桌面可访问互联网，但访问不了这台 Mac 或你的局域网。",
-  "zl15.botCap.desktopLimits": "它的桌面没有管理员权限，内存 {mem} GB、CPU {cpus} 核，且只能看到自己的文件夹。",
+  "zl15.botCap.desktopLimits":
+    "它的桌面没有管理员权限，内存 {mem} GB、CPU {cpus} 核，且只能看到自己的文件夹。",
   "zl15.botCap.desktopNoNetwork": "它的桌面完全无法联网。",
   "zl15.botCap.desktopWorkFolder": "它桌面的工作文件夹",
   "zl15.botCap.dockerPodmanComputer": "它的 Docker 或 Podman 电脑",
   "zl15.botCap.everyToolOff": "这个机器人的所有工具都已关闭。",
   "zl15.botCap.files": "文件",
-  "zl15.botCap.filesMixedDetail": "计划任务、签到和频道消息在 {folder} 中运行，shell 命令在沙箱中执行。",
+  "zl15.botCap.filesMixedDetail":
+    "计划任务、签到和频道消息在 {folder} 中运行，shell 命令在沙箱中执行。",
   "zl15.botCap.filesMixedSummary": "你发起的对话使用你的项目；它独自运行时使用 {folder}。",
   "zl15.botCap.filesWorkspaceDetail": "计划任务、签到和频道消息也会使用分配给它们的项目。",
   "zl15.botCap.filesWorkspaceSummary": "始终在分配给它的项目中工作，包括独自运行时",
@@ -80,7 +82,8 @@ export const zhFragZl15: Record<string, string> = {
   "zl15.botCap.services": "服务",
   "zl15.botCap.setNotConnected": "（已配置，未连接）",
   "zl15.botCap.sharesDesktop": "它与设置为 “{group}” 的机器人共享桌面。",
-  "zl15.botCap.soloRunRefused": "当它独自运行（计划任务、签到、频道）时，凡需要你确认的操作都会被拒绝。Slack 和 Teams 的负责人可以从决策卡片中批准。",
+  "zl15.botCap.soloRunRefused":
+    "当它独自运行（计划任务、签到、频道）时，凡需要你确认的操作都会被拒绝。Slack 和 Teams 的负责人可以从决策卡片中批准。",
   "zl15.botCap.someActionsOff": "，部分操作已关闭",
   "zl15.botCap.theInAppBrowser": "内嵌浏览器",
   "zl15.botCap.thisMacOrInAppBrowser": "这台 Mac 或内嵌浏览器，视任务需要",

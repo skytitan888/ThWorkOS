@@ -107,7 +107,9 @@ export function MCTopBar({ data, onOpenAgents, agentsLabel = "Bots" }: MCTopBarP
       : queueStatusState === "unavailable" || queueStatusState === "error"
         ? t("mc.topbar.runtimeUnavailable", "global runtime unavailable")
         : runtimeQueuedCount > 0
-          ? t("mc.topbar.runtimeWaiting", "global runtime +{waiting} waiting", { waiting: runtimeQueuedCount })
+          ? t("mc.topbar.runtimeWaiting", "global runtime +{waiting} waiting", {
+              waiting: runtimeQueuedCount,
+            })
           : t("mc.topbar.runtimeIdle", "global runtime");
 
   return (
@@ -124,7 +126,9 @@ export function MCTopBar({ data, onOpenAgents, agentsLabel = "Bots" }: MCTopBarP
               value={selectedWorkspaceId || ""}
               onChange={(e) => setSelectedWorkspaceId(e.target.value)}
             >
-              <option value={ALL_WORKSPACES_ID}>{t("mc.topbar.allWorkspaces", "All Workspaces")}</option>
+              <option value={ALL_WORKSPACES_ID}>
+                {t("mc.topbar.allWorkspaces", "All Workspaces")}
+              </option>
               {workspaces.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.name}
@@ -136,26 +140,38 @@ export function MCTopBar({ data, onOpenAgents, agentsLabel = "Bots" }: MCTopBarP
         <div className="mc-v2-stats">
           <span
             className="mc-v2-stat-pill"
-            title={t("mc.topbar.statAgentsTitle", "Agents enabled for Heartbeat monitoring or automation. They may be idle and are not necessarily running a task.")}
+            title={t(
+              "mc.topbar.statAgentsTitle",
+              "Agents enabled for Heartbeat monitoring or automation. They may be idle and are not necessarily running a task.",
+            )}
           >
             <strong>{activeAgentsCount}</strong> {t("mc.topbar.statAgentsUnit", "heartbeat agents")}
           </span>
           <span
             className="mc-v2-stat-pill"
-            title={t("mc.topbar.statQueueTitle", "Global tasks currently running or waiting for an execution slot. This matches the runtime queue shown in chat.")}
+            title={t(
+              "mc.topbar.statQueueTitle",
+              "Global tasks currently running or waiting for an execution slot. This matches the runtime queue shown in chat.",
+            )}
           >
             <strong>{runtimeStatusValue}</strong>
             {runtimeStatusLabel}
           </span>
           <span
             className="mc-v2-stat-pill"
-            title={t("mc.topbar.statBoardTitle", "Open work items tracked on the Mission Control board. This can differ from the live runtime queue.")}
+            title={t(
+              "mc.topbar.statBoardTitle",
+              "Open work items tracked on the Mission Control board. This can differ from the live runtime queue.",
+            )}
           >
             <strong>{totalTasksInQueue}</strong> {t("mc.topbar.statBoardUnit", "board work")}
           </span>
           <span
             className="mc-v2-stat-pill"
-            title={t("mc.topbar.statMentionsTitle", "Mentions waiting for acknowledgement, follow-up, or completion.")}
+            title={t(
+              "mc.topbar.statMentionsTitle",
+              "Mentions waiting for acknowledgement, follow-up, or completion.",
+            )}
           >
             <strong>{pendingMentionsCount}</strong> {t("mc.topbar.statMentionsUnit", "mentions")}
           </span>
@@ -166,7 +182,9 @@ export function MCTopBar({ data, onOpenAgents, agentsLabel = "Bots" }: MCTopBarP
             onClick={handleManualRefresh}
             disabled={(!selectedWorkspaceId && !selectedCompanyId) || isRefreshing}
           >
-            {isRefreshing ? t("mc.topbar.refreshing", "Refreshing...") : t("mc.topbar.refresh", "Refresh")}
+            {isRefreshing
+              ? t("mc.topbar.refreshing", "Refreshing...")
+              : t("mc.topbar.refresh", "Refresh")}
           </button>
           <button
             className="mc-v2-icon-btn"
@@ -174,9 +192,15 @@ export function MCTopBar({ data, onOpenAgents, agentsLabel = "Bots" }: MCTopBarP
             disabled={!selectedWorkspace || !supportsTeams}
             title={
               !selectedWorkspace
-                ? t("mc.topbar.chooseWorkspace", "Choose a workspace before opening team management.")
+                ? t(
+                    "mc.topbar.chooseWorkspace",
+                    "Choose a workspace before opening team management.",
+                  )
                 : !supportsTeams
-                  ? t("mc.topbar.teamsUnavailable", "Team management is not available in this browser session yet.")
+                  ? t(
+                      "mc.topbar.teamsUnavailable",
+                      "Team management is not available in this browser session yet.",
+                    )
                   : undefined
             }
           >
@@ -204,8 +228,14 @@ export function MCTopBar({ data, onOpenAgents, agentsLabel = "Bots" }: MCTopBarP
         <p className="mc-v2-capability-notice" role="status">
           {unavailableBrowserWorkflows.join(", ")}{" "}
           {unavailableBrowserWorkflows.length === 1
-            ? t("mc.topbar.unavailableSingular", "is unavailable because this browser host does not expose the required services yet.")
-            : t("mc.topbar.unavailablePlural", "are unavailable because this browser host does not expose the required services yet.")}
+            ? t(
+                "mc.topbar.unavailableSingular",
+                "is unavailable because this browser host does not expose the required services yet.",
+              )
+            : t(
+                "mc.topbar.unavailablePlural",
+                "are unavailable because this browser host does not expose the required services yet.",
+              )}
         </p>
       )}
 

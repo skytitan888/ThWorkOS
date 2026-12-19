@@ -107,7 +107,11 @@ export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId:
               {t("zl6.replyVersions.retryBtn", "Retry")}
             </button>
           </form>
-          {state === "failed" && <p className="reply-retry-error">{t("zl6.replyVersions.sendFailed", "Couldn't send. Try again.")}</p>}
+          {state === "failed" && (
+            <p className="reply-retry-error">
+              {t("zl6.replyVersions.sendFailed", "Couldn't send. Try again.")}
+            </p>
+          )}
         </div>
       )}
     </div>
@@ -126,7 +130,11 @@ export function ReplyVersionSwitcher({
 }) {
   const { t } = useI18n();
   return (
-    <div className="reply-version-switcher" role="group" aria-label={t("zl6.replyVersions.versionsAria", "Reply versions")}>
+    <div
+      className="reply-version-switcher"
+      role="group"
+      aria-label={t("zl6.replyVersions.versionsAria", "Reply versions")}
+    >
       <button
         type="button"
         className="message-action-btn"
@@ -157,7 +165,8 @@ export function RetryNote({ label }: { label: string }) {
   const { t } = useI18n();
   return (
     <div className="reply-retry-note" role="note">
-      <RotateCcw size={12} aria-hidden="true" /> {t("zl6.replyVersions.retried", "Retried: {name}", { name: label })}
+      <RotateCcw size={12} aria-hidden="true" />{" "}
+      {t("zl6.replyVersions.retried", "Retried: {name}", { name: label })}
     </div>
   );
 }

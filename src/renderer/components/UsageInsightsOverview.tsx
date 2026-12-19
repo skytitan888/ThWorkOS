@@ -270,15 +270,33 @@ export function UsageInsightsOverview(props: OverviewProps) {
   return (
     <div className="insights-overview">
       <div className="insights-overview-stats">
-        <StatCard label={t("zl6.usageInsights.totalTokens", "Total tokens")} value={formatBigNumber(totalTokens)} />
-        <StatCard label={t("zl6.usageInsights.peakTokens", "Peak tokens")} value={formatBigNumber(peakTokens)} />
-        <StatCard label={t("zl6.usageInsights.avgTask", "Avg task")} value={formatShortDuration(avgTaskTimeMs)} />
-        <StatCard label={t("zl6.usageInsights.currentStreak", "Current streak")} value={formatCount(currentStreak, "day")} />
-        <StatCard label={t("zl6.usageInsights.longestStreak", "Longest streak")} value={formatCount(longestStreak, "day")} />
+        <StatCard
+          label={t("zl6.usageInsights.totalTokens", "Total tokens")}
+          value={formatBigNumber(totalTokens)}
+        />
+        <StatCard
+          label={t("zl6.usageInsights.peakTokens", "Peak tokens")}
+          value={formatBigNumber(peakTokens)}
+        />
+        <StatCard
+          label={t("zl6.usageInsights.avgTask", "Avg task")}
+          value={formatShortDuration(avgTaskTimeMs)}
+        />
+        <StatCard
+          label={t("zl6.usageInsights.currentStreak", "Current streak")}
+          value={formatCount(currentStreak, "day")}
+        />
+        <StatCard
+          label={t("zl6.usageInsights.longestStreak", "Longest streak")}
+          value={formatCount(longestStreak, "day")}
+        />
       </div>
 
       {weeks.length > 0 && (
-        <div className="insights-token-activity" aria-label={t("zl6.usageInsights.heatmapAria", "Token activity heatmap")}>
+        <div
+          className="insights-token-activity"
+          aria-label={t("zl6.usageInsights.heatmapAria", "Token activity heatmap")}
+        >
           <div className="insights-token-activity-header">
             <div className="insights-token-activity-title">
               <h3>{t("zl6.usageInsights.tokenActivity", "Token activity")}</h3>

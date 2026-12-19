@@ -51,19 +51,26 @@ export function memoryRepoSyncLine(input: {
   if (sync.conflict) {
     return {
       tone: "warning",
-      text: tr("mem.sync.paused", "Paused: {conflict}. Open the folder and resolve it, then press Sync now.", {
-        conflict: sync.conflict,
-      }),
+      text: tr(
+        "mem.sync.paused",
+        "Paused: {conflict}. Open the folder and resolve it, then press Sync now.",
+        {
+          conflict: sync.conflict,
+        },
+      ),
     };
   }
   const parts = [
-    tr("mem.sync.with", "With {url}", { url: sync.remoteUrl ?? tr("mem.sync.yourRepo", "your repository") }),
+    tr("mem.sync.with", "With {url}", {
+      url: sync.remoteUrl ?? tr("mem.sync.yourRepo", "your repository"),
+    }),
     tr("mem.sync.lastPull", "last pull {date}", { date: formatRelative(sync.lastPullAt) }),
     tr("mem.sync.lastPush", "last push {date}", { date: formatRelative(sync.lastPushAt) }),
   ];
   if (sync.ahead > 0) parts.push(tr("mem.sync.toPush", "{count} to push", { count: sync.ahead }));
   if (sync.behind > 0) parts.push(tr("mem.sync.toPull", "{count} to pull", { count: sync.behind }));
-  if (sync.lastError) parts.push(tr("mem.sync.lastError", "last error: {error}", { error: sync.lastError }));
+  if (sync.lastError)
+    parts.push(tr("mem.sync.lastError", "last error: {error}", { error: sync.lastError }));
   return { tone: sync.lastError ? "warning" : "success", text: `${parts.join("; ")}.` };
 }
 
@@ -118,9 +125,7 @@ export function MemoryRepoSyncView(props: MemoryRepoSyncViewProps) {
         )}
       </p>
       <div className="settings-field">
-        <label htmlFor="memory-repo-remote-url">
-          {t("mem.sync.repoUrl", "Repository URL")}
-        </label>
+        <label htmlFor="memory-repo-remote-url">{t("mem.sync.repoUrl", "Repository URL")}</label>
         <div className="memory-hub-stack-gap">
           <input
             id="memory-repo-remote-url"
@@ -168,7 +173,9 @@ export function MemoryRepoSyncView(props: MemoryRepoSyncViewProps) {
             disabled={props.disabled || props.syncing || !active}
             onClick={props.onSyncNow}
           >
-            {props.syncing ? t("mem.sync.syncing", "Syncing...") : t("mem.sync.syncNow", "Sync now")}
+            {props.syncing
+              ? t("mem.sync.syncing", "Syncing...")
+              : t("mem.sync.syncNow", "Sync now")}
           </button>
         </div>
       )}
@@ -195,7 +202,9 @@ export function teamRepoStatusLine(status: TeamMemoryRepoStatus | undefined): {
   if (!status.ready) {
     return {
       tone: "warning",
-      text: tr("mem.team.notRead", "Not read: {problem}.", { problem: status.problem ?? tr("mem.team.notRepo", "not a memory repo") }),
+      text: tr("mem.team.notRead", "Not read: {problem}.", {
+        problem: status.problem ?? tr("mem.team.notRepo", "not a memory repo"),
+      }),
     };
   }
   if (status.lastPullError) {
@@ -209,7 +218,9 @@ export function teamRepoStatusLine(status: TeamMemoryRepoStatus | undefined): {
   return {
     tone: "success",
     text: status.lastPullAt
-      ? tr("mem.team.updated", "Ready; updated {date}.", { date: formatRelative(status.lastPullAt) })
+      ? tr("mem.team.updated", "Ready; updated {date}.", {
+          date: formatRelative(status.lastPullAt),
+        })
       : tr("mem.team.ready", "Ready."),
   };
 }
@@ -281,7 +292,7 @@ export function MemoryRepoTeamView(props: MemoryRepoTeamViewProps) {
     };
     const saved = await props.onSave(
       [...props.repos, repo],
-      t("mem.team.added", "Team repo \"{name}\" added.", { name: repo.name }),
+      t("mem.team.added", 'Team repo "{name}" added.', { name: repo.name }),
     );
     if (saved) {
       setName("");
@@ -330,7 +341,7 @@ export function MemoryRepoTeamView(props: MemoryRepoTeamViewProps) {
                   onClick={() =>
                     void props.onSave(
                       props.repos.filter((other) => other.name !== repo.name),
-                      t("mem.team.removed", "Team repo \"{name}\" removed.", {
+                      t("mem.team.removed", 'Team repo "{name}" removed.', {
                         name: repo.name,
                       }),
                     )
@@ -351,9 +362,7 @@ export function MemoryRepoTeamView(props: MemoryRepoTeamViewProps) {
         </p>
       ) : (
         <div className="settings-field memory-hub-top-gap">
-          <label htmlFor="memory-repo-team-name">
-            {t("mem.team.addRepo", "Add a team repo")}
-          </label>
+          <label htmlFor="memory-repo-team-name">{t("mem.team.addRepo", "Add a team repo")}</label>
           <div className="memory-hub-stack-gap">
             <input
               id="memory-repo-team-name"

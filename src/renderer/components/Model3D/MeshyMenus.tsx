@@ -108,9 +108,7 @@ export function MeshyFormatMenu({
   const save = async (option: MeshyFormatOption) => {
     if (!api.saveMeshyFormat) return;
     setBusy(true);
-    setStatus(
-      t("art.meshy.saving", "Saving {name}…", { name: option.format.toUpperCase() }),
-    );
+    setStatus(t("art.meshy.saving", "Saving {name}…", { name: option.format.toUpperCase() }));
     try {
       const saved = await api.saveMeshyFormat({
         taskId,
@@ -141,9 +139,13 @@ export function MeshyFormatMenu({
         disabled={busy}
         onOpen={load}
       >
-        <div className="model-menu-heading">{t("art.meshy.downloadHeading", "Download a format")}</div>
+        <div className="model-menu-heading">
+          {t("art.meshy.downloadHeading", "Download a format")}
+        </div>
         {!formats && (
-          <div className="model-menu-note">{status ?? t("art.meshy.checking", "Checking files…")}</div>
+          <div className="model-menu-note">
+            {status ?? t("art.meshy.checking", "Checking files…")}
+          </div>
         )}
         {formats?.length === 0 && (
           <div className="model-menu-note">{t("art.meshy.noFiles", "No files for this task.")}</div>
@@ -205,7 +207,9 @@ export function MeshyNextMenu({ taskId }: { taskId: string }) {
   return (
     <MenuButton icon={<Sparkles size={14} />} label={t("art.meshy.next", "Next")} onOpen={load}>
       <div className="model-menu-heading">{t("art.meshy.continue", "Continue with Meshy")}</div>
-      {!actions && <div className="model-menu-note">{error ?? t("art.meshy.loading", "Loading…")}</div>}
+      {!actions && (
+        <div className="model-menu-note">{error ?? t("art.meshy.loading", "Loading…")}</div>
+      )}
       {actions?.length === 0 && (
         <div className="model-menu-note">
           {t("art.meshy.nothingNext", "Nothing to do next for this task.")}

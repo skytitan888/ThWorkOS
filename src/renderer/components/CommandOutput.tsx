@@ -210,13 +210,23 @@ export function CommandOutput({
 
   const getStatusIndicator = () => {
     if (isRunning) {
-      return <span className="command-status running">{t("zl6.commandOutput.running", "Running...")}</span>;
+      return (
+        <span className="command-status running">
+          {t("zl6.commandOutput.running", "Running...")}
+        </span>
+      );
     }
     if (exitCode === 0) {
-      return <span className="command-status success">{t("zl6.commandOutput.exitZero", "Exit: 0")}</span>;
+      return (
+        <span className="command-status success">{t("zl6.commandOutput.exitZero", "Exit: 0")}</span>
+      );
     }
     if (exitCode !== null && exitCode !== undefined) {
-      return <span className="command-status error">{t("zl6.commandOutput.exitCode", "Exit: {code}", { code: exitCode })}</span>;
+      return (
+        <span className="command-status error">
+          {t("zl6.commandOutput.exitCode", "Exit: {code}", { code: exitCode })}
+        </span>
+      );
     }
     return null;
   };
@@ -240,7 +250,9 @@ export function CommandOutput({
         >
           <SquareTerminal size={15} strokeWidth={1.8} aria-hidden="true" />
           <span className="command-shell-summary-text">
-            {isRunning ? t("zl6.commandOutput.runningShort", "Running") : t("zl6.commandOutput.ran", "Ran")}{" "}
+            {isRunning
+              ? t("zl6.commandOutput.runningShort", "Running")
+              : t("zl6.commandOutput.ran", "Ran")}{" "}
             <span className="command-shell-summary-command">{commandLine}</span>
           </span>
           {shellCollapsed ? (
@@ -275,7 +287,10 @@ export function CommandOutput({
                     type="button"
                     className="command-shell-action"
                     onClick={forceKillCommand}
-                    title={t("zl6.commandOutput.forceKillTitle", "Force kill (SIGKILL) - immediate termination")}
+                    title={t(
+                      "zl6.commandOutput.forceKillTitle",
+                      "Force kill (SIGKILL) - immediate termination",
+                    )}
                   >
                     {t("zl6.commandOutput.forceKill", "Force kill")}
                   </button>
@@ -302,7 +317,10 @@ export function CommandOutput({
                 </span>
                 {command}
               </pre>
-              <CopyTextButton text={command} label={t("zl6.commandOutput.copyCommand", "Copy command")} />
+              <CopyTextButton
+                text={command}
+                label={t("zl6.commandOutput.copyCommand", "Copy command")}
+              />
             </div>
 
             {(hasOutput || isRunning) && (
@@ -312,9 +330,18 @@ export function CommandOutput({
                   className={`command-shell-scroll${shellScroll.overflowing && !shellScroll.atBottom ? " has-more" : ""}`}
                   onScroll={handleScroll}
                 >
-                  <pre>{hasOutput ? shell.text : t("zl6.commandOutput.waitingOutput", "Waiting for output…")}</pre>
+                  <pre>
+                    {hasOutput
+                      ? shell.text
+                      : t("zl6.commandOutput.waitingOutput", "Waiting for output…")}
+                  </pre>
                 </div>
-                {hasOutput && <CopyTextButton text={shell.text} label={t("zl6.commandOutput.copyOutput", "Copy output")} />}
+                {hasOutput && (
+                  <CopyTextButton
+                    text={shell.text}
+                    label={t("zl6.commandOutput.copyOutput", "Copy output")}
+                  />
+                )}
               </div>
             )}
 
@@ -348,7 +375,10 @@ export function CommandOutput({
                   ref={inputRef}
                   type="text"
                   className="command-shell-stdin-input"
-                  placeholder={t("zl6.commandOutput.stdinPlaceholder", "Type input and press Enter...")}
+                  placeholder={t(
+                    "zl6.commandOutput.stdinPlaceholder",
+                    "Type input and press Enter...",
+                  )}
                   value={stdinInput}
                   onChange={(e) => setStdinInput(e.target.value)}
                   onKeyDown={handleKeyDown}
@@ -404,11 +434,16 @@ export function CommandOutput({
           )}
           {isRunning && taskId && stopClicked && (
             <>
-              <span className="command-stopping">{t("zl6.commandOutput.stopping", "Stopping...")}</span>
+              <span className="command-stopping">
+                {t("zl6.commandOutput.stopping", "Stopping...")}
+              </span>
               <button
                 className="command-force-kill-btn"
                 onClick={forceKillCommand}
-                title={t("zl6.commandOutput.forceKillTitle", "Force kill (SIGKILL) - immediate termination")}
+                title={t(
+                  "zl6.commandOutput.forceKillTitle",
+                  "Force kill (SIGKILL) - immediate termination",
+                )}
               >
                 <svg
                   width="12"
@@ -428,7 +463,11 @@ export function CommandOutput({
           {getStatusIndicator()}
           {/* Close button - only show when not running */}
           {!isRunning && onClose && (
-            <button className="command-close-btn" onClick={onClose} title={t("zl6.commandOutput.closeOutput", "Close output")}>
+            <button
+              className="command-close-btn"
+              onClick={onClose}
+              title={t("zl6.commandOutput.closeOutput", "Close output")}
+            >
               <svg
                 width="12"
                 height="12"

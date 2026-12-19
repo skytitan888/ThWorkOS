@@ -28,7 +28,9 @@ export function BotModelField({
 }) {
   const { t } = useI18n();
   const [providers, setProviders] = useState<ProviderOption[]>([]);
-  const [defaultLabel, setDefaultLabel] = useState(t("zl8.botmodelfield.defaultModel", "Default model"));
+  const [defaultLabel, setDefaultLabel] = useState(
+    t("zl8.botmodelfield.defaultModel", "Default model"),
+  );
   const [models, setModels] = useState<{ provider: string; list: LLMModelInfo[] } | null>(null);
 
   useEffect(() => {
@@ -42,7 +44,12 @@ export function BotModelField({
             .filter((provider) => provider.configured)
             .map((provider) => ({ type: provider.type, name: provider.name })),
         );
-        if (status.currentModel) setDefaultLabel(t("zl8.botmodelfield.defaultWith", "Default model ({model})", { model: status.currentModel }));
+        if (status.currentModel)
+          setDefaultLabel(
+            t("zl8.botmodelfield.defaultWith", "Default model ({model})", {
+              model: status.currentModel,
+            }),
+          );
       })
       .catch(() => {});
     return () => {
@@ -78,7 +85,8 @@ export function BotModelField({
   return (
     <div className="bot-form-field">
       <span>
-        {t("zl8.botmodelfield.modelLabel", "Model")} <small>{t("zl8.botmodelfield.optional", "optional")}</small>
+        {t("zl8.botmodelfield.modelLabel", "Model")}{" "}
+        <small>{t("zl8.botmodelfield.optional", "optional")}</small>
       </span>
       <div className="bot-form-model">
         <select
@@ -94,7 +102,11 @@ export function BotModelField({
             </option>
           ))}
           {provider && !knownProvider && (
-            <option value={provider}>{t("zl8.botmodelfield.providerNotConnected", "{provider} (not connected)", { provider })}</option>
+            <option value={provider}>
+              {t("zl8.botmodelfield.providerNotConnected", "{provider} (not connected)", {
+                provider,
+              })}
+            </option>
           )}
         </select>
         {provider && (
@@ -105,7 +117,9 @@ export function BotModelField({
             onChange={(event) => onChange({ providerType: provider, modelKey: event.target.value })}
           >
             <option value="" disabled>
-              {models?.provider === provider ? t("zl8.botmodelfield.chooseModel", "Choose a model") : t("zl8.botmodelfield.loadingModels", "Loading models…")}
+              {models?.provider === provider
+                ? t("zl8.botmodelfield.chooseModel", "Choose a model")
+                : t("zl8.botmodelfield.loadingModels", "Loading models…")}
             </option>
             {options.map((model) => (
               <option key={model.key} value={model.key}>
@@ -116,7 +130,10 @@ export function BotModelField({
         )}
       </div>
       <small className="bot-form-hint">
-        {t("zl8.botmodelfield.hint", "Used in all of this bot's conversations. A conversation can still pick its own model.")}
+        {t(
+          "zl8.botmodelfield.hint",
+          "Used in all of this bot's conversations. A conversation can still pick its own model.",
+        )}
       </small>
     </div>
   );

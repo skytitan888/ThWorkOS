@@ -25,8 +25,7 @@ const BUILTIN_PROFILE_COPY: Record<
     labelKey: "flow.access.approveForMeLabel",
     descriptionKey: "flow.access.approveForMeDesc",
     label: "Approve for me",
-    description:
-      "The same sandbox as Ask for approval with automatic safety review.",
+    description: "The same sandbox as Ask for approval with automatic safety review.",
   },
   full_access: {
     labelKey: "flow.access.fullAccessLabel",
@@ -43,9 +42,7 @@ export function getAccessProfilePresentation(
   translate: AccessProfileTranslator = (_key, fallback) => fallback,
 ): { label: string; description: string; notice: string | null } {
   const builtin = BUILTIN_PROFILE_COPY[profile.id];
-  const label = builtin
-    ? translate(builtin.labelKey, builtin.label)
-    : profile.label;
+  const label = builtin ? translate(builtin.labelKey, builtin.label) : profile.label;
   const description = builtin
     ? translate(builtin.descriptionKey, builtin.description)
     : profile.description;

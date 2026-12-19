@@ -107,7 +107,10 @@ export function ProfileSettings() {
   return (
     <div className="settings-section profile-settings">
       <p className="settings-description">
-        {t("settingsx.profile.desc", "Profiles keep CoWork data isolated by user data directory. Switching restarts the app into the selected profile.")}
+        {t(
+          "settingsx.profile.desc",
+          "Profiles keep CoWork data isolated by user data directory. Switching restarts the app into the selected profile.",
+        )}
       </p>
 
       <div className="settings-card profile-settings-group">
@@ -146,7 +149,9 @@ export function ProfileSettings() {
                 onClick={() => void handleSwitch(profile.id)}
                 disabled={busy || profile.isActive}
               >
-                {profile.isActive ? t("settingsx.profile.current", "Current Profile") : t("settingsx.profile.switch", "Switch Profile")}
+                {profile.isActive
+                  ? t("settingsx.profile.current", "Current Profile")
+                  : t("settingsx.profile.switch", "Switch Profile")}
               </button>
               <button
                 type="button"
@@ -162,9 +167,14 @@ export function ProfileSettings() {
       </div>
 
       <div className="settings-card profile-settings-group">
-        <div className="profile-settings-title">{t("settingsx.profile.create", "Create profile")}</div>
+        <div className="profile-settings-title">
+          {t("settingsx.profile.create", "Create profile")}
+        </div>
         <p className="settings-description">
-          {t("settingsx.profile.createDesc", "Enter a label like `work`, `personal`, or a project/team name. The storage path is created automatically.")}
+          {t(
+            "settingsx.profile.createDesc",
+            "Enter a label like `work`, `personal`, or a project/team name. The storage path is created automatically.",
+          )}
         </p>
         <div className="profile-settings-form">
           <input
@@ -193,9 +203,14 @@ export function ProfileSettings() {
       </div>
 
       <div className="settings-card profile-settings-group">
-        <div className="profile-settings-title">{t("settingsx.profile.import", "Import profile")}</div>
+        <div className="profile-settings-title">
+          {t("settingsx.profile.import", "Import profile")}
+        </div>
         <p className="settings-description">
-          {t("settingsx.profile.importDesc", "Pick a previously exported profile folder. Leave the name blank to reuse the imported profile label.")}
+          {t(
+            "settingsx.profile.importDesc",
+            "Pick a previously exported profile folder. Leave the name blank to reuse the imported profile label.",
+          )}
         </p>
         <div className="profile-settings-form">
           <input

@@ -310,7 +310,11 @@ export function PluginStore({
         if (pressedBackdrop && event.target === event.currentTarget) onClose();
       }}
     >
-      <ModalDialog onClose={onClose} aria-label={t("zl6.pluginStore.title", "Plugin Store")} className="ps-container">
+      <ModalDialog
+        onClose={onClose}
+        aria-label={t("zl6.pluginStore.title", "Plugin Store")}
+        className="ps-container"
+      >
         {/* Header */}
         <div className="ps-header">
           <h2>{t("zl6.pluginStore.title", "Plugin Store")}</h2>
@@ -337,7 +341,11 @@ export function PluginStore({
             >
               {t("zl6.pluginStore.installFromUrl", "Install from URL")}
             </button>
-            <button className="ps-close" onClick={onClose} aria-label={t("zl6.pluginStore.close", "Close")}>
+            <button
+              className="ps-close"
+              onClick={onClose}
+              aria-label={t("zl6.pluginStore.close", "Close")}
+            >
               &times;
             </button>
           </div>
@@ -346,14 +354,19 @@ export function PluginStore({
         {window.coworkBrowserHost === true &&
           (!canInstallFromGit || !canInstallFromUrl || !canScaffoldPack) && (
             <p className="ps-hint" role="status">
-              {t("zl6.pluginStore.browseOnly", "Browse the pack catalog here. Installing, importing, or creating packs is available in the desktop app.")}
+              {t(
+                "zl6.pluginStore.browseOnly",
+                "Browse the pack catalog here. Installing, importing, or creating packs is available in the desktop app.",
+              )}
             </p>
           )}
 
         {/* Install from URL panel */}
         {showInstallUrl && (
           <div className="ps-action-panel">
-            <h4>{t("zl6.pluginStore.installFromUrlTitle", "Install from URL or Git Repository")}</h4>
+            <h4>
+              {t("zl6.pluginStore.installFromUrlTitle", "Install from URL or Git Repository")}
+            </h4>
             <p className="ps-hint">
               Paste a GitHub URL (e.g., github:owner/repo) or a direct link to a cowork.plugin.json
             </p>
@@ -373,7 +386,9 @@ export function PluginStore({
                 disabled={!canImportFromUrl || !installUrl.trim() || installing === "url"}
                 title={!canImportFromUrl ? "Import packs in the desktop app" : undefined}
               >
-                {installing === "url" ? t("zl6.pluginStore.installing", "Installing...") : t("zl6.pluginStore.install", "Install")}
+                {installing === "url"
+                  ? t("zl6.pluginStore.installing", "Installing...")
+                  : t("zl6.pluginStore.install", "Install")}
               </button>
               <button className="ps-btn ps-btn--ghost" onClick={() => setShowInstallUrl(false)}>
                 {t("zl6.pluginStore.cancel", "Cancel")}
@@ -458,7 +473,9 @@ export function PluginStore({
                   }
                   title={!canScaffoldPack ? "Create packs in the desktop app" : undefined}
                 >
-                  {installing === "scaffold" ? t("zl6.pluginStore.creating", "Creating...") : t("zl6.pluginStore.create", "Create")}
+                  {installing === "scaffold"
+                    ? t("zl6.pluginStore.creating", "Creating...")
+                    : t("zl6.pluginStore.create", "Create")}
                 </button>
                 <button className="ps-btn ps-btn--ghost" onClick={() => setShowScaffold(false)}>
                   Cancel
@@ -516,11 +533,15 @@ export function PluginStore({
 
         {/* Results */}
         <div className="ps-results">
-          {loading && <div className="ps-empty">{t("zl6.pluginStore.searching", "Searching...")}</div>}
+          {loading && (
+            <div className="ps-empty">{t("zl6.pluginStore.searching", "Searching...")}</div>
+          )}
           {error && <div className="ps-empty ps-error">{error}</div>}
           {!loading && !error && results.length === 0 && (
             <div className="ps-empty">
-              {query ? t("zl6.pluginStore.noMatch", "No packs found matching your search") : t("zl6.pluginStore.noPacks", "No packs available in the registry")}
+              {query
+                ? t("zl6.pluginStore.noMatch", "No packs found matching your search")
+                : t("zl6.pluginStore.noPacks", "No packs available in the registry")}
             </div>
           )}
 
@@ -537,14 +558,30 @@ export function PluginStore({
                     <span className="ps-card-icon">{entry.icon || "📦"}</span>
                     <div className="ps-card-meta">
                       <span className="ps-card-name">{entry.displayName}</span>
-                      <span className="ps-card-author">{t("zl6.pluginStore.by", "by {author}", { author: normalizeAuthor(entry.author) })}</span>
+                      <span className="ps-card-author">
+                        {t("zl6.pluginStore.by", "by {author}", {
+                          author: normalizeAuthor(entry.author),
+                        })}
+                      </span>
                     </div>
                   </div>
                   <p className="ps-card-desc">{entry.description}</p>
                   <div className="ps-card-footer">
                     <div className="ps-card-stats">
-                      {entry.skillCount != null && <span>{t("zl6.pluginStore.skills", "{count} skills", { count: entry.skillCount })}</span>}
-                      {entry.agentCount != null && <span>{t("zl6.pluginStore.agents", "{count} agents", { count: entry.agentCount })}</span>}
+                      {entry.skillCount != null && (
+                        <span>
+                          {t("zl6.pluginStore.skills", "{count} skills", {
+                            count: entry.skillCount,
+                          })}
+                        </span>
+                      )}
+                      {entry.agentCount != null && (
+                        <span>
+                          {t("zl6.pluginStore.agents", "{count} agents", {
+                            count: entry.agentCount,
+                          })}
+                        </span>
+                      )}
                       {entry.category && <span className="ps-card-category">{entry.category}</span>}
                     </div>
                     <button
@@ -559,7 +596,9 @@ export function PluginStore({
                           : undefined
                       }
                     >
-                      {installing === entry.id ? t("zl6.pluginStore.installing", "Installing...") : t("zl6.pluginStore.installBtn", "Install")}
+                      {installing === entry.id
+                        ? t("zl6.pluginStore.installing", "Installing...")
+                        : t("zl6.pluginStore.installBtn", "Install")}
                     </button>
                   </div>
                   {installResult?.id === entry.id && (
@@ -585,7 +624,10 @@ export function PluginStore({
                 {t("zl6.pluginStore.previous", "Previous")}
               </button>
               <span className="ps-page-info">
-                {t("zl6.pluginStore.pageOf", "Page {current} of {total}", { current: page, total: pageCount })}
+                {t("zl6.pluginStore.pageOf", "Page {current} of {total}", {
+                  current: page,
+                  total: pageCount,
+                })}
               </span>
               <button
                 className="ps-btn ps-btn--ghost"

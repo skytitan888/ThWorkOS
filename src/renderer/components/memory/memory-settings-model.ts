@@ -85,11 +85,36 @@ export function strictPrivacyPatch(strict: boolean): Partial<WorkspaceMemorySett
 }
 
 export const RETENTION_OPTIONS: ReadonlyArray<{ days: number; label: string }> = [
-  { days: 7, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 7 }); } },
-  { days: 30, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 30 }); } },
-  { days: 90, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 90 }); } },
-  { days: 180, get label() { return tr("zl13.settings.retentionDays", "{days} days", { days: 180 }); } },
-  { days: 365, get label() { return tr("zl13.settings.retentionYear", "1 year"); } },
+  {
+    days: 7,
+    get label() {
+      return tr("zl13.settings.retentionDays", "{days} days", { days: 7 });
+    },
+  },
+  {
+    days: 30,
+    get label() {
+      return tr("zl13.settings.retentionDays", "{days} days", { days: 30 });
+    },
+  },
+  {
+    days: 90,
+    get label() {
+      return tr("zl13.settings.retentionDays", "{days} days", { days: 90 });
+    },
+  },
+  {
+    days: 180,
+    get label() {
+      return tr("zl13.settings.retentionDays", "{days} days", { days: 180 });
+    },
+  },
+  {
+    days: 365,
+    get label() {
+      return tr("zl13.settings.retentionYear", "1 year");
+    },
+  },
 ];
 
 export const STORAGE_CAP_MIN_MB = 10;
@@ -158,9 +183,6 @@ export interface MemoryClearSummary {
 
 /** Host workflows the browser preview may not have yet, named in the tab's notice. */
 export const BROWSER_PENDING_FEATURES: ReadonlyArray<readonly [method: string, label: string]> = [
-  [
-    "getWorkspaceKitStatus",
-    tr("zl13.settings.pendingWorkspaceKit", "workspace kit management"),
-  ],
+  ["getWorkspaceKitStatus", tr("zl13.settings.pendingWorkspaceKit", "workspace kit management")],
   ["getAwarenessConfig", tr("zl13.settings.pendingAwareness", "awareness")],
 ];

@@ -158,7 +158,9 @@ export function BotNotificationPanel({
     } catch (cause) {
       if (mounted.current && generation.current === activeGeneration) {
         const message =
-          cause instanceof Error ? cause.message : tr("bots.notify.retryFailed", "Could not retry notification delivery.");
+          cause instanceof Error
+            ? cause.message
+            : tr("bots.notify.retryFailed", "Could not retry notification delivery.");
         if (
           [
             "Notification route version changed",
@@ -184,7 +186,10 @@ export function BotNotificationPanel({
     if (!pending.current) {
       const checked = botNotificationOptionsSchema.safeParse(options);
       if (!checked.success) {
-        setError(checked.error.issues[0]?.message ?? tr("bots.notify.invalidOptions", "Invalid notification options"));
+        setError(
+          checked.error.issues[0]?.message ??
+            tr("bots.notify.invalidOptions", "Invalid notification options"),
+        );
         return;
       }
     }
@@ -204,7 +209,9 @@ export function BotNotificationPanel({
     } catch (cause) {
       if (mounted.current && generation.current === saveGeneration) {
         const message =
-          cause instanceof Error ? cause.message : tr("bots.notify.saveFailed", "Could not save notification settings.");
+          cause instanceof Error
+            ? cause.message
+            : tr("bots.notify.saveFailed", "Could not save notification settings.");
         if (message.includes("Notification route version changed")) {
           pending.current = null;
           await refresh();
@@ -215,7 +222,8 @@ export function BotNotificationPanel({
                 "Settings changed in another window. Review the current settings before saving.",
               ),
             );
-        } else setError(message + tr("bots.notify.retryNote", " Retry uses the same saved request."));
+        } else
+          setError(message + tr("bots.notify.retryNote", " Retry uses the same saved request."));
       }
     } finally {
       if (mounted.current) setBusy(false);
@@ -225,14 +233,22 @@ export function BotNotificationPanel({
     return (
       <section className="bot-result-card">
         <h3>{t("bots.notify.title", "Notifications")}</h3>
-        <p>{t("bots.notify.unavailable", "Notification routing is unavailable in this runtime.")}</p>
+        <p>
+          {t("bots.notify.unavailable", "Notification routing is unavailable in this runtime.")}
+        </p>
       </section>
     );
   return (
-    <section className="bot-notification-card" aria-label={t("bots.notify.aria", "Bot notification routing")}>
+    <section
+      className="bot-notification-card"
+      aria-label={t("bots.notify.aria", "Bot notification routing")}
+    >
       <h3>{t("bots.notify.title", "Notifications")}</h3>
       <p className="bot-work-note">
-        {t("bots.notify.intro", "Decisions arrive right away. Quiet hours and bundling apply to results and failures.")}
+        {t(
+          "bots.notify.intro",
+          "Decisions arrive right away. Quiet hours and bundling apply to results and failures.",
+        )}
       </p>
       {error && <p role="alert">{error}</p>}
       {policy && (
@@ -269,7 +285,10 @@ export function BotNotificationPanel({
               checked={options.enabled}
               onChange={(e) => setOptions({ ...options, enabled: e.target.checked })}
             />
-            {t("bots.notify.enableInbox", "Also send to the inbox or desktop, with quiet hours and bundling")}
+            {t(
+              "bots.notify.enableInbox",
+              "Also send to the inbox or desktop, with quiet hours and bundling",
+            )}
           </label>
           {options.enabled && (
             <>

@@ -1123,13 +1123,19 @@ export default function AutomationStudioPanel({
   if (loading) return <StudioSkeleton />;
 
   return (
-    <section className="automation-studio" aria-label={t("views.autostudio.aria.studio", "Automation Studio")}>
+    <section
+      className="automation-studio"
+      aria-label={t("views.autostudio.aria.studio", "Automation Studio")}
+    >
       <header className="studio-topbar">
         <div>
           <span className="studio-eyebrow">{t("auto.studio.eyebrow", "Automation Studio")}</span>
           <h2>{t("auto.studio.title", "Build work that runs itself")}</h2>
         </div>
-        <nav className="studio-view-tabs" aria-label={t("views.autostudio.aria.views", "Automation Studio views")}>
+        <nav
+          className="studio-view-tabs"
+          aria-label={t("views.autostudio.aria.views", "Automation Studio views")}
+        >
           {(["discover", "library", "builder", "activity"] as StudioView[]).map((item) => (
             <button
               key={item}
@@ -1219,7 +1225,9 @@ export default function AutomationStudioPanel({
                 onClick={() => openTemplate(template)}
                 style={{ "--studio-order": index } as React.CSSProperties}
               >
-                <span>{t(`automation.category.${slugifyI18nKey(template.category)}`, template.category)}</span>
+                <span>
+                  {t(`automation.category.${slugifyI18nKey(template.category)}`, template.category)}
+                </span>
                 <strong>{t(`automation.template.${template.id}.name`, template.name)}</strong>
                 <p>{t(`automation.template.${template.id}.desc`, template.description)}</p>
                 <small>
@@ -1288,7 +1296,10 @@ export default function AutomationStudioPanel({
               />
             </label>
             <span id="studio-library-search-hint">
-              {t("auto.studio.findHint", "Searches Prompt Routines, flows, schedules, events, and webhooks")}
+              {t(
+                "auto.studio.findHint",
+                "Searches Prompt Routines, flows, schedules, events, and webhooks",
+              )}
             </span>
           </div>
           {libraryItems.length === 0 ? (
@@ -1385,7 +1396,10 @@ export default function AutomationStudioPanel({
                                   <pre>
                                     {detail.instructions ||
                                       detail.prompt ||
-                                      t("auto.studio.detail.noInstructions", "No saved instructions.")}
+                                      t(
+                                        "auto.studio.detail.noInstructions",
+                                        "No saved instructions.",
+                                      )}
                                   </pre>
                                 </details>
                                 <div className="studio-routine-context">
@@ -1402,7 +1416,10 @@ export default function AutomationStudioPanel({
                                     </div>
                                   ) : (
                                     <p>
-                                      {t("auto.studio.detail.noChatBinding", "No chat context binding.")}
+                                      {t(
+                                        "auto.studio.detail.noChatBinding",
+                                        "No chat context binding.",
+                                      )}
                                     </p>
                                   )}
                                   {knownBindings.map(([label, value]) => (
@@ -1440,7 +1457,10 @@ export default function AutomationStudioPanel({
                                           className="studio-secondary"
                                           onClick={() => onOpenTask(sourceTaskId)}
                                         >
-                                          {t("auto.studio.detail.openSourceTask", "Open source task")}
+                                          {t(
+                                            "auto.studio.detail.openSourceTask",
+                                            "Open source task",
+                                          )}
                                         </button>
                                       )}
                                     </div>
@@ -1450,7 +1470,10 @@ export default function AutomationStudioPanel({
                                         {t("auto.studio.detail.sourceTask", "Source task")}
                                       </span>
                                       <small>
-                                        {t("auto.studio.detail.noSourceTask", "No source task ID is recorded.")}
+                                        {t(
+                                          "auto.studio.detail.noSourceTask",
+                                          "No source task ID is recorded.",
+                                        )}
                                       </small>
                                     </div>
                                   )}
@@ -1508,22 +1531,33 @@ export default function AutomationStudioPanel({
                                                     setError(
                                                       linkError instanceof Error
                                                         ? linkError.message
-                                                        : tr("auto.studio.detail.linkFailed", "The saved deep link could not be opened."),
+                                                        : tr(
+                                                            "auto.studio.detail.linkFailed",
+                                                            "The saved deep link could not be opened.",
+                                                          ),
                                                     ),
                                                   );
                                               }
                                             }}
                                           >
-                                            {t("auto.studio.detail.openSavedLink", "Open saved deep link")}
+                                            {t(
+                                              "auto.studio.detail.openSavedLink",
+                                              "Open saved deep link",
+                                            )}
                                           </button>
                                         );
                                       })()}
                                     </div>
                                   ) : (
                                     <div>
-                                      <span>{t("views.autostudio.savedDeepLink", "Saved deep link")}</span>
+                                      <span>
+                                        {t("views.autostudio.savedDeepLink", "Saved deep link")}
+                                      </span>
                                       <small>
-                                        {t("auto.studio.detail.noSavedLink", "No source deep link is recorded.")}
+                                        {t(
+                                          "auto.studio.detail.noSavedLink",
+                                          "No source deep link is recorded.",
+                                        )}
                                       </small>
                                     </div>
                                   )}
@@ -1667,9 +1701,9 @@ export default function AutomationStudioPanel({
                         className="studio-secondary"
                         onClick={() => void openAdvanced(selectedLibraryItem)}
                       >
-                          {selectedLibraryItem.actions.edit.supported
-                            ? t("auto.studio.editInOwner", "Edit in owner")
-                            : t("auto.studio.openOwner", "Open owner")}
+                        {selectedLibraryItem.actions.edit.supported
+                          ? t("auto.studio.editInOwner", "Edit in owner")
+                          : t("auto.studio.openOwner", "Open owner")}
                       </button>
                       <button
                         className="studio-secondary"
@@ -1764,8 +1798,14 @@ export default function AutomationStudioPanel({
                 <input
                   value={routineDescription}
                   onChange={(event) => setRoutineDescription(event.target.value)}
-                  placeholder={t("auto.studio.builder.flowDescription", "What this flow accomplishes")}
-                  aria-label={t("auto.studio.builder.flowDescription", "What this flow accomplishes")}
+                  placeholder={t(
+                    "auto.studio.builder.flowDescription",
+                    "What this flow accomplishes",
+                  )}
+                  aria-label={t(
+                    "auto.studio.builder.flowDescription",
+                    "What this flow accomplishes",
+                  )}
                 />
                 <select
                   value={selectedWorkspaceId}
@@ -1934,9 +1974,7 @@ export default function AutomationStudioPanel({
                 <p>{selectedOperation.description}</p>
                 {selectedNode.kind === "condition" && (
                   <div className="studio-branch-builder">
-                    <span>
-                      {t("auto.studio.inspector.addNextTo", "Add the next action to")}
-                    </span>
+                    <span>{t("auto.studio.inspector.addNextTo", "Add the next action to")}</span>
                     <div>
                       <button
                         type="button"
@@ -2062,7 +2100,10 @@ export default function AutomationStudioPanel({
                 <div className="studio-variable-picker">
                   <h4>{t("auto.studio.inspector.variables", "Variables")}</h4>
                   <p>
-                    {t("auto.studio.inspector.variablesBody", "Choose a value from the starter or an earlier step.")}
+                    {t(
+                      "auto.studio.inspector.variablesBody",
+                      "Choose a value from the starter or an earlier step.",
+                    )}
                   </p>
                   <div>
                     {availableVariables.map((variable) => (
@@ -2077,7 +2118,9 @@ export default function AutomationStudioPanel({
                   </div>
                 </div>
                 <details className="studio-advanced-settings">
-                  <summary>{t("views.autostudio.reliabilityApprovals", "Reliability and approvals")}</summary>
+                  <summary>
+                    {t("views.autostudio.reliabilityApprovals", "Reliability and approvals")}
+                  </summary>
                   <label>
                     {t("views.autostudio.failureBehavior", "Failure behavior")}
                     <select
@@ -2087,7 +2130,9 @@ export default function AutomationStudioPanel({
                       }
                     >
                       <option value="fail">{t("views.autostudio.failStop", "Stop flow")}</option>
-                      <option value="continue">{t("views.autostudio.failContinue", "Continue")}</option>
+                      <option value="continue">
+                        {t("views.autostudio.failContinue", "Continue")}
+                      </option>
                     </select>
                   </label>
                   <label>
@@ -2100,9 +2145,15 @@ export default function AutomationStudioPanel({
                         })
                       }
                     >
-                      <option value="inherit">{t("views.autostudio.approvalInherit", "Use flow policy")}</option>
-                      <option value="always_confirm">{t("views.autostudio.approvalAlways", "Always confirm")}</option>
-                      <option value="never_confirm_safe">{t("views.autostudio.approvalSkipSafe", "Skip for safe actions")}</option>
+                      <option value="inherit">
+                        {t("views.autostudio.approvalInherit", "Use flow policy")}
+                      </option>
+                      <option value="always_confirm">
+                        {t("views.autostudio.approvalAlways", "Always confirm")}
+                      </option>
+                      <option value="never_confirm_safe">
+                        {t("views.autostudio.approvalSkipSafe", "Skip for safe actions")}
+                      </option>
                     </select>
                   </label>
                   <label>
@@ -2227,7 +2278,9 @@ export default function AutomationStudioPanel({
                   setPendingActivityOwnerKey(null);
                 }}
               >
-                <option value="">{t("auto.studio.activity.defaultOwner", "Prompt and workflow runs")}</option>
+                <option value="">
+                  {t("auto.studio.activity.defaultOwner", "Prompt and workflow runs")}
+                </option>
                 {libraryItems.map((item) => (
                   <option key={item.key} value={item.key}>
                     {item.name} · {automationKindLabel(item.kind)}
@@ -2271,14 +2324,23 @@ export default function AutomationStudioPanel({
                       : selectedActivityOwner?.kind === "webhook"
                         ? t("auto.studio.activity.empty.webhook.title", "Rule history unavailable")
                         : activityHistoryError
-                          ? t("auto.studio.activity.empty.loadFailed.title", "History could not be loaded")
+                          ? t(
+                              "auto.studio.activity.empty.loadFailed.title",
+                              "History could not be loaded",
+                            )
                           : t("auto.studio.activity.empty.noRecord.title", "No recorded activity")
                 }
                 body={
                   ownerActivityItems.length > 0
-                    ? t("auto.studio.activity.empty.attentionBody", "Clear Needs attention to see the other runs.")
+                    ? t(
+                        "auto.studio.activity.empty.attentionBody",
+                        "Clear Needs attention to see the other runs.",
+                      )
                     : !selectedActivityOwnerKey
-                      ? t("auto.studio.activity.empty.noneBody", "Run an automation or select an owner to load its retained history.")
+                      ? t(
+                          "auto.studio.activity.empty.noneBody",
+                          "Run an automation or select an owner to load its retained history.",
+                        )
                       : selectedActivityOwner?.kind === "webhook"
                         ? t(
                             "auto.studio.activity.empty.webhookBody",
@@ -2387,9 +2449,13 @@ export default function AutomationStudioPanel({
                         <strong>{step.status.replace(/_/g, " ")}</strong>
                         {step.error && <p>{step.error}</p>}
                         <em>
-                          {t("auto.studio.activity.attempts", `${step.attemptCount} attempt${step.attemptCount === 1 ? "" : "s"}`, {
-                            count: step.attemptCount,
-                          })}
+                          {t(
+                            "auto.studio.activity.attempts",
+                            `${step.attemptCount} attempt${step.attemptCount === 1 ? "" : "s"}`,
+                            {
+                              count: step.attemptCount,
+                            },
+                          )}
                         </em>
                       </div>
                       {step.status === "waiting_for_approval" && (
@@ -2466,13 +2532,13 @@ export default function AutomationStudioPanel({
                   </div>
                   {selectedActivityItem.delivery && (
                     <div>
-                    <dt>{t("auto.studio.activity.delivery", "Delivery")}</dt>
+                      <dt>{t("auto.studio.activity.delivery", "Delivery")}</dt>
                       <dd>{selectedActivityItem.delivery.replace(/_/g, " ")}</dd>
                     </div>
                   )}
                   {selectedActivityItem.approval && (
                     <div>
-                    <dt>{t("auto.studio.activity.approval", "Approval")}</dt>
+                      <dt>{t("auto.studio.activity.approval", "Approval")}</dt>
                       <dd>{selectedActivityItem.approval}</dd>
                     </div>
                   )}
@@ -2482,19 +2548,19 @@ export default function AutomationStudioPanel({
                   </div>
                   {selectedActivityItem.detail && (
                     <div>
-                    <dt>{t("auto.studio.activity.nativeDetail", "Native detail")}</dt>
+                      <dt>{t("auto.studio.activity.nativeDetail", "Native detail")}</dt>
                       <dd>{selectedActivityItem.detail}</dd>
                     </div>
                   )}
                   {selectedActivityItem.retention && (
                     <div>
-                    <dt>{t("auto.studio.activity.retention", "History")}</dt>
+                      <dt>{t("auto.studio.activity.retention", "History")}</dt>
                       <dd>{selectedActivityItem.retention}</dd>
                     </div>
                   )}
                   {selectedActivityItem.workflowVersionId && (
                     <div>
-                    <dt>{t("auto.studio.activity.version", "Workflow version")}</dt>
+                      <dt>{t("auto.studio.activity.version", "Workflow version")}</dt>
                       <dd>
                         <code>{selectedActivityItem.workflowVersionId}</code>
                       </dd>
@@ -2627,7 +2693,10 @@ function StudioField({
 
 function StudioSkeleton() {
   return (
-    <section className="automation-studio studio-skeleton" aria-label={tr("views.autostudio.aria.loading", "Loading Automation Studio")}>
+    <section
+      className="automation-studio studio-skeleton"
+      aria-label={tr("views.autostudio.aria.loading", "Loading Automation Studio")}
+    >
       <div />
       <div />
       <div className="studio-skeleton-grid">

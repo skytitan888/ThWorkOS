@@ -53,8 +53,7 @@ export class ChangeGate {
   check(thumb: Uint8Array, atMs: number): ChangeGateDecision {
     const score = diffScore(this.lastThumb, thumb);
     const changed = score >= this.threshold;
-    const heartbeat =
-      this.lastKeptAt === null || atMs - this.lastKeptAt >= this.heartbeatMs;
+    const heartbeat = this.lastKeptAt === null || atMs - this.lastKeptAt >= this.heartbeatMs;
     const keep = changed || heartbeat;
     if (keep) {
       this.lastThumb = thumb;

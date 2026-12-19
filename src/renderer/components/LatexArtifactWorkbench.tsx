@@ -51,13 +51,19 @@ export function LatexArtifactWorkbench({
         const response = await window.electronAPI.readFileForViewer(sourcePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setSourceError(response.error || t("art.latex.sourceLoadFailed", "Failed to load LaTeX source"));
+          setSourceError(
+            response.error || t("art.latex.sourceLoadFailed", "Failed to load LaTeX source"),
+          );
           return;
         }
         setSourceData(response.data);
       } catch (error: unknown) {
         if (!cancelled) {
-          setSourceError(error instanceof Error ? error.message : t("art.latex.sourceLoadFailed", "Failed to load LaTeX source"));
+          setSourceError(
+            error instanceof Error
+              ? error.message
+              : t("art.latex.sourceLoadFailed", "Failed to load LaTeX source"),
+          );
         }
       } finally {
         if (!cancelled) setLoadingSource(false);
@@ -81,18 +87,26 @@ export function LatexArtifactWorkbench({
         });
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setPdfError(response.error || t("art.latex.pdfLoadFailed", "Failed to load compiled PDF"));
+          setPdfError(
+            response.error || t("art.latex.pdfLoadFailed", "Failed to load compiled PDF"),
+          );
           return;
         }
         if (response.data.fileType !== "pdf") {
-          setPdfError(t("art.latex.notPreviewablePdf", "Compiled output is not a previewable PDF."));
+          setPdfError(
+            t("art.latex.notPreviewablePdf", "Compiled output is not a previewable PDF."),
+          );
           return;
         }
         setPdfData(response.data);
         setPdfPageIndex(0);
       } catch (error: unknown) {
         if (!cancelled) {
-          setPdfError(error instanceof Error ? error.message : t("art.latex.pdfLoadFailed", "Failed to load compiled PDF"));
+          setPdfError(
+            error instanceof Error
+              ? error.message
+              : t("art.latex.pdfLoadFailed", "Failed to load compiled PDF"),
+          );
         }
       } finally {
         if (!cancelled) setLoadingPdf(false);
@@ -145,7 +159,11 @@ export function LatexArtifactWorkbench({
         </div>
       </div>
 
-      <div className="latex-artifact-tabs" role="tablist" aria-label={t("art.latex.tabs", "LaTeX artifact tabs")}>
+      <div
+        className="latex-artifact-tabs"
+        role="tablist"
+        aria-label={t("art.latex.tabs", "LaTeX artifact tabs")}
+      >
         {(["summary", "source", "pdf"] as ActiveTab[]).map((tab) => (
           <button
             key={tab}
@@ -211,7 +229,11 @@ export function LatexArtifactWorkbench({
 
       {activeTab === "pdf" && (
         <div className="latex-artifact-pdf">
-          {loadingPdf && <div className="latex-artifact-loading">{t("art.latex.renderingPdf", "Rendering PDF...")}</div>}
+          {loadingPdf && (
+            <div className="latex-artifact-loading">
+              {t("art.latex.renderingPdf", "Rendering PDF...")}
+            </div>
+          )}
           {pdfError && <div className="latex-artifact-error">{pdfError}</div>}
           {!loadingPdf && !pdfError && pdfData?.pdfDataBase64 && (
             <>

@@ -7,9 +7,7 @@ import type {
 } from "../../../shared/browser-vault";
 import { tr } from "../../i18n";
 
-function detectionMessage(
-  error: NonNullable<BrowserVaultManagerStatus["detectionError"]>,
-): string {
+function detectionMessage(error: NonNullable<BrowserVaultManagerStatus["detectionError"]>): string {
   switch (error) {
     case "permission_denied":
       return tr("zl14.savedLogins.permissionDenied", "permission denied");
@@ -66,7 +64,8 @@ export function SavedLoginsMenu({
         }
       })
       .catch(() => {
-        if (!cancelled) onNotice(tr("zl14.savedLogins.couldNotLoadSavedItems", "Could not load saved items"));
+        if (!cancelled)
+          onNotice(tr("zl14.savedLogins.couldNotLoadSavedItems", "Could not load saved items"));
       })
       .finally(() => {
         if (!cancelled) setBusy(false);
@@ -103,7 +102,9 @@ export function SavedLoginsMenu({
               ),
       );
     } catch {
-      onNotice(tr("zl14.savedLogins.privateActionUnavailable", "Private browser action unavailable"));
+      onNotice(
+        tr("zl14.savedLogins.privateActionUnavailable", "Private browser action unavailable"),
+      );
     }
   };
   return (
@@ -122,9 +123,15 @@ export function SavedLoginsMenu({
         <div className="browser-workbench-tab-menu browser-workbench-profile-popover" role="menu">
           <div className="browser-workbench-profile-heading">
             <strong>{tr("zl14.savedLogins.passwordsAndAutofill", "Passwords & autofill")}</strong>
-            <span>{tr("zl14.savedLogins.privateInputNote", "Private input, bound to this site.")}</span>
+            <span>
+              {tr("zl14.savedLogins.privateInputNote", "Private input, bound to this site.")}
+            </span>
           </div>
-          {busy && <span role="status">{tr("zl14.savedLogins.loadingSavedItems", "Loading saved items…")}</span>}
+          {busy && (
+            <span role="status">
+              {tr("zl14.savedLogins.loadingSavedItems", "Loading saved items…")}
+            </span>
+          )}
           {items.map((item) => {
             const codeCommand = savedVerificationCodeCommand(item);
             return (
@@ -172,7 +179,10 @@ export function SavedLoginsMenu({
             disabled={busy}
             onClick={() => void run({ action: "enter_code" })}
           >
-            {tr("zl14.savedLogins.enterVerificationCodePrivately", "Enter verification code privately")}
+            {tr(
+              "zl14.savedLogins.enterVerificationCodePrivately",
+              "Enter verification code privately",
+            )}
           </button>
           <button
             type="button"

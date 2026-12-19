@@ -77,160 +77,242 @@ export type OnboardingState =
   | "transitioning";
 
 // Conversation script - cinematic tone with clear product positioning
-function createOnboardingScript() { return {
-  greeting: [
-    tr("onboarding.script.greeting", "Initializing..."),
-    tr("onboarding.script.systemsOnline", "Systems online."),
-    tr(
-      "onboarding.script.intro",
-      "I'm your open-source AI super app: one workspace for tools, files, memory, agents, and automation.",
+function createOnboardingScript() {
+  return {
+    greeting: [
+      tr("onboarding.script.greeting", "Initializing..."),
+      tr("onboarding.script.systemsOnline", "Systems online."),
+      tr(
+        "onboarding.script.intro",
+        "I'm your open-source AI super app: one workspace for tools, files, memory, agents, and automation.",
+      ),
+    ],
+    ask_name: tr("onboarding.script.askName", "Before we start, what should I call myself?"),
+    confirm_name: (name: string) =>
+      name
+        ? tr(
+            "onboarding.script.confirmName",
+            "{name}. Great choice. I'll carry that into every conversation.",
+            { name },
+          )
+        : tr("onboarding.script.confirmNameDefault", "I'll go by ThWork. Ready when you are."),
+    ask_assistant_traits: tr(
+      "onboarding.script.askAssistantTraits",
+      "What kind of assistant do you want me to be? Pick what fits.",
     ),
-  ],
-  ask_name: tr("onboarding.script.askName", "Before we start, what should I call myself?"),
-  confirm_name: (name: string) =>
-    name
-      ? tr("onboarding.script.confirmName", "{name}. Great choice. I'll carry that into every conversation.", { name })
-      : tr("onboarding.script.confirmNameDefault", "I'll go by ThWork. Ready when you are."),
-  ask_assistant_traits: tr(
-    "onboarding.script.askAssistantTraits",
-    "What kind of assistant do you want me to be? Pick what fits.",
-  ),
-  confirm_assistant_traits: tr(
-    "onboarding.script.confirmAssistantTraits",
-    "Good. I have the shape of the role now. Let me understand who I'm working with.",
-  ),
-  ask_user_profile: tr("onboarding.script.askUserProfile", "And what should I call you?"),
-  confirm_user_profile: tr(
-    "onboarding.script.confirmUserProfile",
-    "Got it. I'll use that so this feels personal from the start.",
-  ),
-  ask_taste: tr("onboarding.script.askTaste", "Show me what you like: pick what you make and save three references."),
-  confirm_taste_saved: tr("onboarding.script.confirmTasteSaved", "Noted. Your designs will start from that taste."),
-  confirm_taste_skipped: tr("onboarding.script.confirmTasteSkipped", "No problem. You can add your taste later in Settings."),
-  ask_time_drains: tr(
-    "onboarding.script.askTimeDrains",
-    "Where does your time disappear most often? Pick the things that actually drag on your day.",
-  ),
-  confirm_time_drains: tr(
-    "onboarding.script.confirmTimeDrains",
-    "Good. Those are exactly the kinds of bottlenecks I should be paying attention to.",
-  ),
-  ask_priorities: tr(
-    "onboarding.script.askPriorities",
-    "Given what you told me, what do you want the most help with first? Pick your top priorities.",
-  ),
-  confirm_priorities: tr(
-    "onboarding.script.confirmPriorities",
-    "Perfect. That's concrete enough to optimize around from the start.",
-  ),
-  ask_tools: tr(
-    "onboarding.script.askTools",
-    "What apps or tools are central to your workflow? Include anything I should treat like home base.",
-  ),
-  confirm_tools: tr(
-    "onboarding.script.confirmTools",
-    "Good. I'll treat that stack as your working surface instead of starting from scratch each time.",
-  ),
-  ask_response_style: tr("onboarding.script.askResponseStyle", "How do you like your responses?"),
-  confirm_response_style: tr(
-    "onboarding.script.confirmResponseStyle",
-    "Understood. I'll keep that response shape consistent unless the task clearly needs otherwise.",
-  ),
-  ask_additional_guidance: tr(
-    "onboarding.script.askAdditionalGuidance",
-    "One last thing before setup: is there anything you'd always want me to keep in mind?",
-  ),
-  confirm_additional_guidance: tr(
-    "onboarding.script.confirmAdditionalGuidance",
-    "Good. I'll carry that forward as part of how I operate with you.",
-  ),
-  ask_voice: tr("onboarding.script.askVoice", "Would you like spoken responses when they help?"),
-  confirm_voice_on: tr("onboarding.script.confirmVoiceOn", "Great. I'll speak when it adds clarity."),
-  confirm_voice_off: tr("onboarding.script.confirmVoiceOff", "No problem. We'll stay text-first for now."),
-  ask_work_style: tr(
-    "onboarding.script.askWorkStyle",
-    "I want to match your pace. Do you prefer clear plans, or flexible execution?",
-  ),
-  reflect_style_planner: tr(
-    "onboarding.script.reflectStylePlanner",
-    "Perfect. I'll structure the work and keep progress visible.",
-  ),
-  reflect_style_flexible: tr(
-    "onboarding.script.reflectStyleFlexible",
-    "Great. I'll move quickly and adapt as context changes.",
-  ),
-  // Implications shown after work style selection
-  style_implications_planner: [
-    tr("onboarding.script.styleImpPlanner1", "• I'll map work into clear step-by-step plans"),
-    tr("onboarding.script.styleImpPlanner2", "• You'll get steady updates with explicit next actions"),
-    tr("onboarding.script.styleImpPlanner3", "• I'll remember repeat patterns so future tasks start faster"),
-  ],
-  style_implications_flexible: [
-    tr("onboarding.script.styleImpFlexible1", "• I'll start fast and adjust in real time"),
-    tr("onboarding.script.styleImpFlexible2", "• We'll iterate quickly instead of over-planning upfront"),
-    tr("onboarding.script.styleImpFlexible3", "• I'll carry forward context from our conversations"),
-  ],
-  ask_memory_trust: tr(
-    "onboarding.script.askMemoryTrust",
-    "One trust setting before we continue: decide whether I should remember helpful context across conversations.",
-  ),
-  confirm_memory_trust_on: tr(
-    "onboarding.script.confirmMemoryTrustOn",
-    "Great. I'll keep useful preferences and context, and you can edit or delete memory anytime.",
-  ),
-  confirm_memory_trust_off: tr(
-    "onboarding.script.confirmMemoryTrustOff",
-    "Understood. I'll keep memory fully off with no memory storage for now. You can enable it later in Settings > Memory.",
-  ),
-  transition_setup: tr("onboarding.script.transitionSetup", "Now connect the AI access you want to use."),
-  import_offer: (names: string) =>
-    tr("onboarding.script.importOffer", "I found {names} on this Mac. Want to bring your instructions, memory and skills along?", { names }),
-  llm_intro: tr("onboarding.script.llmIntro", "Connect AI access to run your task."),
-  llm_selected: (provider: string) => {
-    const responses: Record<string, string> = {
-      anthropic: tr("onboarding.script.llmSelected.anthropic", "Claude. That's a good match for us."),
-      openai: tr("onboarding.script.llmSelected.openai", "OpenAI. Classic and reliable."),
-      gemini: tr("onboarding.script.llmSelected.gemini", "Gemini. Let's see what we can do together."),
-      ollama: tr("onboarding.script.llmSelected.ollama", "Local with Ollama. I like the privacy."),
-      "openai-compatible": tr("onboarding.script.llmSelected.openaiCompatible", "Local with LM Studio. I like the privacy."),
-      openrouter: tr("onboarding.script.llmSelected.openrouter", "OpenRouter. Lots of options to explore."),
-      bedrock: tr("onboarding.script.llmSelected.bedrock", "AWS Bedrock. Enterprise-ready."),
-      groq: tr("onboarding.script.llmSelected.groq", "Groq. Speedy and efficient."),
-      xai: tr("onboarding.script.llmSelected.xai", "Grok. Let's put xAI to work."),
-      deepseek: tr("onboarding.script.llmSelected.deepseek", "DeepSeek. Practical and cost-efficient."),
-      kimi: tr("onboarding.script.llmSelected.kimi", "Kimi. Solid choice."),
-      "nano-gpt": tr("onboarding.script.llmSelected.nanoGpt", "NanoGPT. Flexible model routing."),
-      "opencode-go": tr("onboarding.script.llmSelected.opencodeGo", "OpenCode Go. Lots of open models for one flat price."),
-      zai: tr("onboarding.script.llmSelected.zai", "Z.ai GLM. Strong open models at a low price."),
-      minimax: tr("onboarding.script.llmSelected.minimax", "MiniMax. Fast and affordable."),
-    };
-    return responses[provider] || tr("onboarding.script.llmSelected.fallback", "Good choice.");
-  },
-  llm_need_key: tr("onboarding.script.llmNeedKey", "Enter the credential required by this model route."),
-  chatgpt_signin: tr("onboarding.script.chatgptSignin", "Opening ChatGPT sign-in..."),
-  account_signin: (label: string) =>
-    tr("onboarding.script.accountSignin", "Finish signing in to {label} in your browser...", { label }),
-  llm_testing: tr("onboarding.script.llmTesting", "Connecting..."),
-  llm_success: tr(
-    "onboarding.script.llmSuccess",
-    "Connection confirmed. Your workspace is ready with this model route.",
-  ),
-  llm_error: tr("onboarding.script.llmError", "That didn't connect. Want to try another key?"),
-  recap_intro: (name: string) =>
-    name
-      ? tr("onboarding.script.recapIntroWithName", "Quick recap, {name}, before we begin.", { name })
-      : tr("onboarding.script.recapIntro", "Quick recap, before we begin."),
-  final_try_prompt: (name: string) =>
-    tr("onboarding.script.finalTryPrompt", "{name} is ready. Give me one quick prompt by voice or text.", { name: name || "ThWork" }),
-  completion: (name: string) =>
-    name
-      ? tr("onboarding.script.completionWithName", "All set, {name}. Tell me what you want done, or just talk with me.", { name })
-      : tr("onboarding.script.completion", "All set. Tell me what you want done, or just talk with me."),
-  save_error: tr(
-    "onboarding.script.saveError",
-    "I couldn't save your onboarding setup cleanly. Review the recap and try entering ThWork again.",
-  ),
-}; }
+    confirm_assistant_traits: tr(
+      "onboarding.script.confirmAssistantTraits",
+      "Good. I have the shape of the role now. Let me understand who I'm working with.",
+    ),
+    ask_user_profile: tr("onboarding.script.askUserProfile", "And what should I call you?"),
+    confirm_user_profile: tr(
+      "onboarding.script.confirmUserProfile",
+      "Got it. I'll use that so this feels personal from the start.",
+    ),
+    ask_taste: tr(
+      "onboarding.script.askTaste",
+      "Show me what you like: pick what you make and save three references.",
+    ),
+    confirm_taste_saved: tr(
+      "onboarding.script.confirmTasteSaved",
+      "Noted. Your designs will start from that taste.",
+    ),
+    confirm_taste_skipped: tr(
+      "onboarding.script.confirmTasteSkipped",
+      "No problem. You can add your taste later in Settings.",
+    ),
+    ask_time_drains: tr(
+      "onboarding.script.askTimeDrains",
+      "Where does your time disappear most often? Pick the things that actually drag on your day.",
+    ),
+    confirm_time_drains: tr(
+      "onboarding.script.confirmTimeDrains",
+      "Good. Those are exactly the kinds of bottlenecks I should be paying attention to.",
+    ),
+    ask_priorities: tr(
+      "onboarding.script.askPriorities",
+      "Given what you told me, what do you want the most help with first? Pick your top priorities.",
+    ),
+    confirm_priorities: tr(
+      "onboarding.script.confirmPriorities",
+      "Perfect. That's concrete enough to optimize around from the start.",
+    ),
+    ask_tools: tr(
+      "onboarding.script.askTools",
+      "What apps or tools are central to your workflow? Include anything I should treat like home base.",
+    ),
+    confirm_tools: tr(
+      "onboarding.script.confirmTools",
+      "Good. I'll treat that stack as your working surface instead of starting from scratch each time.",
+    ),
+    ask_response_style: tr("onboarding.script.askResponseStyle", "How do you like your responses?"),
+    confirm_response_style: tr(
+      "onboarding.script.confirmResponseStyle",
+      "Understood. I'll keep that response shape consistent unless the task clearly needs otherwise.",
+    ),
+    ask_additional_guidance: tr(
+      "onboarding.script.askAdditionalGuidance",
+      "One last thing before setup: is there anything you'd always want me to keep in mind?",
+    ),
+    confirm_additional_guidance: tr(
+      "onboarding.script.confirmAdditionalGuidance",
+      "Good. I'll carry that forward as part of how I operate with you.",
+    ),
+    ask_voice: tr("onboarding.script.askVoice", "Would you like spoken responses when they help?"),
+    confirm_voice_on: tr(
+      "onboarding.script.confirmVoiceOn",
+      "Great. I'll speak when it adds clarity.",
+    ),
+    confirm_voice_off: tr(
+      "onboarding.script.confirmVoiceOff",
+      "No problem. We'll stay text-first for now.",
+    ),
+    ask_work_style: tr(
+      "onboarding.script.askWorkStyle",
+      "I want to match your pace. Do you prefer clear plans, or flexible execution?",
+    ),
+    reflect_style_planner: tr(
+      "onboarding.script.reflectStylePlanner",
+      "Perfect. I'll structure the work and keep progress visible.",
+    ),
+    reflect_style_flexible: tr(
+      "onboarding.script.reflectStyleFlexible",
+      "Great. I'll move quickly and adapt as context changes.",
+    ),
+    // Implications shown after work style selection
+    style_implications_planner: [
+      tr("onboarding.script.styleImpPlanner1", "• I'll map work into clear step-by-step plans"),
+      tr(
+        "onboarding.script.styleImpPlanner2",
+        "• You'll get steady updates with explicit next actions",
+      ),
+      tr(
+        "onboarding.script.styleImpPlanner3",
+        "• I'll remember repeat patterns so future tasks start faster",
+      ),
+    ],
+    style_implications_flexible: [
+      tr("onboarding.script.styleImpFlexible1", "• I'll start fast and adjust in real time"),
+      tr(
+        "onboarding.script.styleImpFlexible2",
+        "• We'll iterate quickly instead of over-planning upfront",
+      ),
+      tr(
+        "onboarding.script.styleImpFlexible3",
+        "• I'll carry forward context from our conversations",
+      ),
+    ],
+    ask_memory_trust: tr(
+      "onboarding.script.askMemoryTrust",
+      "One trust setting before we continue: decide whether I should remember helpful context across conversations.",
+    ),
+    confirm_memory_trust_on: tr(
+      "onboarding.script.confirmMemoryTrustOn",
+      "Great. I'll keep useful preferences and context, and you can edit or delete memory anytime.",
+    ),
+    confirm_memory_trust_off: tr(
+      "onboarding.script.confirmMemoryTrustOff",
+      "Understood. I'll keep memory fully off with no memory storage for now. You can enable it later in Settings > Memory.",
+    ),
+    transition_setup: tr(
+      "onboarding.script.transitionSetup",
+      "Now connect the AI access you want to use.",
+    ),
+    import_offer: (names: string) =>
+      tr(
+        "onboarding.script.importOffer",
+        "I found {names} on this Mac. Want to bring your instructions, memory and skills along?",
+        { names },
+      ),
+    llm_intro: tr("onboarding.script.llmIntro", "Connect AI access to run your task."),
+    llm_selected: (provider: string) => {
+      const responses: Record<string, string> = {
+        anthropic: tr(
+          "onboarding.script.llmSelected.anthropic",
+          "Claude. That's a good match for us.",
+        ),
+        openai: tr("onboarding.script.llmSelected.openai", "OpenAI. Classic and reliable."),
+        gemini: tr(
+          "onboarding.script.llmSelected.gemini",
+          "Gemini. Let's see what we can do together.",
+        ),
+        ollama: tr(
+          "onboarding.script.llmSelected.ollama",
+          "Local with Ollama. I like the privacy.",
+        ),
+        "openai-compatible": tr(
+          "onboarding.script.llmSelected.openaiCompatible",
+          "Local with LM Studio. I like the privacy.",
+        ),
+        openrouter: tr(
+          "onboarding.script.llmSelected.openrouter",
+          "OpenRouter. Lots of options to explore.",
+        ),
+        bedrock: tr("onboarding.script.llmSelected.bedrock", "AWS Bedrock. Enterprise-ready."),
+        groq: tr("onboarding.script.llmSelected.groq", "Groq. Speedy and efficient."),
+        xai: tr("onboarding.script.llmSelected.xai", "Grok. Let's put xAI to work."),
+        deepseek: tr(
+          "onboarding.script.llmSelected.deepseek",
+          "DeepSeek. Practical and cost-efficient.",
+        ),
+        kimi: tr("onboarding.script.llmSelected.kimi", "Kimi. Solid choice."),
+        "nano-gpt": tr("onboarding.script.llmSelected.nanoGpt", "NanoGPT. Flexible model routing."),
+        "opencode-go": tr(
+          "onboarding.script.llmSelected.opencodeGo",
+          "OpenCode Go. Lots of open models for one flat price.",
+        ),
+        zai: tr(
+          "onboarding.script.llmSelected.zai",
+          "Z.ai GLM. Strong open models at a low price.",
+        ),
+        minimax: tr("onboarding.script.llmSelected.minimax", "MiniMax. Fast and affordable."),
+      };
+      return responses[provider] || tr("onboarding.script.llmSelected.fallback", "Good choice.");
+    },
+    llm_need_key: tr(
+      "onboarding.script.llmNeedKey",
+      "Enter the credential required by this model route.",
+    ),
+    chatgpt_signin: tr("onboarding.script.chatgptSignin", "Opening ChatGPT sign-in..."),
+    account_signin: (label: string) =>
+      tr("onboarding.script.accountSignin", "Finish signing in to {label} in your browser...", {
+        label,
+      }),
+    llm_testing: tr("onboarding.script.llmTesting", "Connecting..."),
+    llm_success: tr(
+      "onboarding.script.llmSuccess",
+      "Connection confirmed. Your workspace is ready with this model route.",
+    ),
+    llm_error: tr("onboarding.script.llmError", "That didn't connect. Want to try another key?"),
+    recap_intro: (name: string) =>
+      name
+        ? tr("onboarding.script.recapIntroWithName", "Quick recap, {name}, before we begin.", {
+            name,
+          })
+        : tr("onboarding.script.recapIntro", "Quick recap, before we begin."),
+    final_try_prompt: (name: string) =>
+      tr(
+        "onboarding.script.finalTryPrompt",
+        "{name} is ready. Give me one quick prompt by voice or text.",
+        { name: name || "ThWork" },
+      ),
+    completion: (name: string) =>
+      name
+        ? tr(
+            "onboarding.script.completionWithName",
+            "All set, {name}. Tell me what you want done, or just talk with me.",
+            { name },
+          )
+        : tr(
+            "onboarding.script.completion",
+            "All set. Tell me what you want done, or just talk with me.",
+          ),
+    save_error: tr(
+      "onboarding.script.saveError",
+      "I couldn't save your onboarding setup cleanly. Review the recap and try entering ThWork again.",
+    ),
+  };
+}
 
 // Resolve translated copy on every property access instead of freezing English
 // when this module is imported, before the lazy zh dictionary has loaded.
@@ -1129,17 +1211,27 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
           (provider) => provider.type === config.currentProvider && provider.configured,
         )
       ) {
-         setState("completion");
-         setCurrentText(tr("onboarding.startTask", "Starting your task…"));
-         return config;
+        setState("completion");
+        setCurrentText(tr("onboarding.startTask", "Starting your task…"));
+        return config;
       } else {
         setState("transition_setup");
-        setCurrentText(tr("onboarding.connectReady", "Connect AI access to run your task. Your request is ready to continue."));
+        setCurrentText(
+          tr(
+            "onboarding.connectReady",
+            "Connect AI access to run your task. Your request is ready to continue.",
+          ),
+        );
       }
     } catch {
       if (!isActiveAsyncMutation(token)) return;
       setState("transition_setup");
-      setCurrentText(tr("onboarding.chooseAiFirstTask", "Choose AI access for your first task. Your request is ready to continue."));
+      setCurrentText(
+        tr(
+          "onboarding.chooseAiFirstTask",
+          "Choose AI access for your first task. Your request is ready to continue.",
+        ),
+      );
     } finally {
       if (isActiveAsyncMutation(token)) {
         preparingFirstResultRef.current = false;
@@ -1660,8 +1752,10 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
             if (!newest) {
               setTestResult({
                 success: false,
-                error:
-                  tr("onboarding.ollamaError", "Ollama isn't running or has no models. Start Ollama and run `ollama pull qwen3`, then pick it again."),
+                error: tr(
+                  "onboarding.ollamaError",
+                  "Ollama isn't running or has no models. Start Ollama and run `ollama pull qwen3`, then pick it again.",
+                ),
               });
               setState("llm_setup");
               setCurrentText(SCRIPT.llm_intro);
@@ -1756,7 +1850,10 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         }
         setTestResult({
           success: false,
-          error: error instanceof Error ? error.message : tr("onboarding.connectionFailed", "Connection failed"),
+          error:
+            error instanceof Error
+              ? error.message
+              : tr("onboarding.connectionFailed", "Connection failed"),
         });
         setCurrentText(SCRIPT.llm_error);
         setShowApiInput(true);
@@ -1836,7 +1933,11 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         setCurrentText(SCRIPT.llm_success);
       } catch (error) {
         if (!isActiveAsyncMutation(mutationToken)) return;
-        fail(error instanceof Error ? error.message : tr("onboarding.signInFailed", "{label} sign-in failed", { label }));
+        fail(
+          error instanceof Error
+            ? error.message
+            : tr("onboarding.signInFailed", "{label} sign-in failed", { label }),
+        );
       } finally {
         if (isActiveAsyncMutation(mutationToken)) {
           setAccountSignInLoading(null);
@@ -1985,7 +2086,10 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     setState(firstResultModeRef.current ? "first_result" : "recap");
     setCurrentText(
       firstResultModeRef.current
-        ? tr("onboarding.connectBeforeTask", "Connect AI access before running a task, or explore ThWork for now.")
+        ? tr(
+            "onboarding.connectBeforeTask",
+            "Connect AI access before running a task, or explore ThWork for now.",
+          )
         : SCRIPT.recap_intro(data.assistantName),
     );
   }, [

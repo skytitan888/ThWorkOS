@@ -90,13 +90,8 @@ export function findByNumber(elements: NumberedElement[], n: number): NumberedEl
 }
 
 /** Exact (trimmed, case-insensitive) control-name lookup for instant dispatch. */
-export function findByName(
-  elements: NumberedElement[],
-  name: string,
-): NumberedElement | undefined {
+export function findByName(elements: NumberedElement[], name: string): NumberedElement | undefined {
   const target = name.trim().toLowerCase();
   if (!target) return undefined;
-  return elements.find(
-    (element) => (element.name ?? "").trim().toLowerCase() === target,
-  );
+  return elements.find((element) => (element.name ?? "").trim().toLowerCase() === target);
 }

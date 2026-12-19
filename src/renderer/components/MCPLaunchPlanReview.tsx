@@ -87,7 +87,9 @@ export function MCPLaunchPlanReview({
               </span>
             </div>
             <div className="registry-detail-row">
-              <span className="registry-detail-label">{t("zl8.mcpplan.transport", "Transport")}</span>
+              <span className="registry-detail-label">
+                {t("zl8.mcpplan.transport", "Transport")}
+              </span>
               <span className="registry-detail-value">{plan.transport}</span>
             </div>
             {plan.command && (
@@ -120,7 +122,8 @@ export function MCPLaunchPlanReview({
                 <ul>
                   {plan.envKeys.map((key) => (
                     <li key={key}>
-                      <code>{key}</code> {t("zl8.mcpplan.valuesOnHost", "(values stay on the host)")}
+                      <code>{key}</code>{" "}
+                      {t("zl8.mcpplan.valuesOnHost", "(values stay on the host)")}
                     </li>
                   ))}
                 </ul>

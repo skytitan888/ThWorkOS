@@ -77,7 +77,10 @@ export function buildDictationChecklist(
     label: tr("zl8.dictationchecklist.accessibility", "Accessibility, to paste for you"),
     detail: status.accessibility
       ? undefined
-      : tr("zl8.dictationchecklist.accessibilityMissing", "Without it, the text is copied for you to paste."),
+      : tr(
+          "zl8.dictationchecklist.accessibilityMissing",
+          "Without it, the text is copied for you to paste.",
+        ),
     action: status.accessibility
       ? undefined
       : {
@@ -157,7 +160,10 @@ export function DictationSetupChecklist({
             {row.ok ? (
               <Check size={14} aria-label={t("zl8.dictationchecklist.ready", "Ready")} />
             ) : (
-              <CircleAlert size={14} aria-label={t("zl8.dictationchecklist.needsAttention", "Needs attention")} />
+              <CircleAlert
+                size={14}
+                aria-label={t("zl8.dictationchecklist.needsAttention", "Needs attention")}
+              />
             )}
             <span className="dictation-checklist-text">
               <span className="dictation-checklist-label">{row.label}</span>

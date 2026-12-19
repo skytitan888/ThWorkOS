@@ -107,14 +107,23 @@ export function SuggestedTaskOptionsPopover({
   useEffect(() => {
     setWorktree(null);
     if (!workspaceId) {
-      setWorktree({ available: false, reason: t("zl8.taskoptions.gitFolderNeeded", "Choose a Git project folder to use a worktree.") });
+      setWorktree({
+        available: false,
+        reason: t(
+          "zl8.taskoptions.gitFolderNeeded",
+          "Choose a Git project folder to use a worktree.",
+        ),
+      });
       return;
     }
     if (
       !hasHostMethod("getWorktreeWorkspaceInfo") ||
       typeof window.electronAPI?.getWorktreeWorkspaceInfo !== "function"
     ) {
-      setWorktree({ available: false, reason: t("zl8.taskoptions.desktopOnly", "Worktrees are available in the desktop app.") });
+      setWorktree({
+        available: false,
+        reason: t("zl8.taskoptions.desktopOnly", "Worktrees are available in the desktop app."),
+      });
       return;
     }
     let current = true;
@@ -127,7 +136,10 @@ export function SuggestedTaskOptionsPopover({
         if (current) {
           setWorktree({
             available: false,
-            reason: error instanceof Error ? error.message : t("zl8.taskoptions.gitCheckFailed", "Could not check the Git repository."),
+            reason:
+              error instanceof Error
+                ? error.message
+                : t("zl8.taskoptions.gitCheckFailed", "Could not check the Git repository."),
           });
         }
       });
@@ -174,7 +186,9 @@ export function SuggestedTaskOptionsPopover({
       }
     >
       <div className="suggested-task-options-environment">
-        <span className="suggested-task-options-label">{t("zl8.taskoptions.environment", "Environment")}</span>
+        <span className="suggested-task-options-label">
+          {t("zl8.taskoptions.environment", "Environment")}
+        </span>
         <span
           className="suggested-task-options-environment-value"
           title={t("zl8.taskoptions.localHint", "Suggested tasks run on this computer")}
@@ -211,7 +225,10 @@ export function SuggestedTaskOptionsPopover({
             worktree === null
               ? t("zl8.taskoptions.checkingGit", "Checking Git repository…")
               : worktree.available
-                ? t("zl8.taskoptions.worktreeHint", "Run the task in its own git worktree and branch")
+                ? t(
+                    "zl8.taskoptions.worktreeHint",
+                    "Run the task in its own git worktree and branch",
+                  )
                 : worktree.reason
           }
           onClick={() => update({ worktreeMode: worktreeOn ? "local" : "worktree" })}

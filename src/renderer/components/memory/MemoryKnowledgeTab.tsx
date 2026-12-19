@@ -150,7 +150,10 @@ function WhyPanel({ why }: { why: KnowledgeWhyState }) {
             <dd>
               {data.task.available && data.task.title
                 ? data.task.title
-                : t("mem.knowledge.taskUnavailable", "A task outside this workspace or one that was deleted")}
+                : t(
+                    "mem.knowledge.taskUnavailable",
+                    "A task outside this workspace or one that was deleted",
+                  )}
             </dd>
           </>
         )}
@@ -280,9 +283,7 @@ function KnowledgeItemRow({
             onClick={() => props.onTogglePin(item)}
             disabled={busy || !props.canWrite}
           >
-            {item.pinned
-              ? t("mem.knowledge.pinned", "Pinned")
-              : t("mem.knowledge.pin", "Pin")}
+            {item.pinned ? t("mem.knowledge.pinned", "Pinned") : t("mem.knowledge.pin", "Pin")}
           </button>
           <button
             type="button"
@@ -349,8 +350,14 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
     <div className="memory-knowledge">
       <p className="settings-form-hint">
         {folder
-          ? t("mem.knowledge.folderHint", "Facts ThWork uses about you and this workspace, from your memory folder. Edits and deletes take effect on the next reply.")
-          : t("mem.knowledge.hint", "Facts ThWork uses about you and this workspace. Edits and deletes take effect on the next reply.")}
+          ? t(
+              "mem.knowledge.folderHint",
+              "Facts ThWork uses about you and this workspace, from your memory folder. Edits and deletes take effect on the next reply.",
+            )
+          : t(
+              "mem.knowledge.hint",
+              "Facts ThWork uses about you and this workspace. Edits and deletes take effect on the next reply.",
+            )}
       </p>
       {props.notice && (
         <div role="status" className="memory-knowledge-notice">
@@ -421,7 +428,10 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
           <input
             className="settings-input"
             aria-label={t("mem.knowledge.newMemoryAria", "New memory")}
-            placeholder={t("mem.knowledge.newMemoryPlaceholder", "Tell ThWork something to remember")}
+            placeholder={t(
+              "mem.knowledge.newMemoryPlaceholder",
+              "Tell ThWork something to remember",
+            )}
             value={props.addDraft.content}
             maxLength={1000}
             onChange={(event) =>
@@ -544,11 +554,15 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
       <div className="memory-knowledge-footer">
         <span className="settings-form-hint">
           {folder
-            ? t("mem.knowledge.footerFolder", "{folderCount} in the memory folder, {items} of {total} commitments and messages", {
-                folderCount,
-                items: props.items.length,
-                total: props.total,
-              })
+            ? t(
+                "mem.knowledge.footerFolder",
+                "{folderCount} in the memory folder, {items} of {total} commitments and messages",
+                {
+                  folderCount,
+                  items: props.items.length,
+                  total: props.total,
+                },
+              )
             : t("mem.knowledge.footerShowing", "Showing {items} of {total}", {
                 items: props.items.length,
                 total: props.total,
@@ -813,7 +827,10 @@ export function MemoryKnowledgeTab({
   if (!available) {
     return (
       <p className="settings-form-hint">
-        {t("mem.knowledge.notConnected", "What ThWork knows is not connected to this browser host yet.")}
+        {t(
+          "mem.knowledge.notConnected",
+          "What ThWork knows is not connected to this browser host yet.",
+        )}
       </p>
     );
   }

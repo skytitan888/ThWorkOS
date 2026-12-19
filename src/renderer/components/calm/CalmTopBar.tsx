@@ -89,7 +89,9 @@ export function CalmFolderMenu({ scope }: { scope: CalmFolderMenuProps }) {
         <div className="calm-popover" role="menu">
           {scope.workspaces.length > 0 && (
             <>
-              <div className="calm-popover-heading">{t("zl7.calmtopbar.recentFolders", "Recent folders")}</div>
+              <div className="calm-popover-heading">
+                {t("zl7.calmtopbar.recentFolders", "Recent folders")}
+              </div>
               <div className="calm-popover-scroll">
                 {scope.workspaces.slice(0, 10).map((workspace) => {
                   const active = workspace.id === scope.activeWorkspaceId;
@@ -135,7 +137,9 @@ export function CalmFolderMenu({ scope }: { scope: CalmFolderMenuProps }) {
           >
             <FolderPlus size={15} aria-hidden="true" />
             <span className="calm-popover-item-copy">
-              <span className="calm-popover-item-title">{t("zl7.calmtopbar.anotherFolder", "Work in another folder\u2026")}</span>
+              <span className="calm-popover-item-title">
+                {t("zl7.calmtopbar.anotherFolder", "Work in another folder\u2026")}
+              </span>
               {newFolderAvailability.reason && (
                 <span id="calm-folder-picker-unavailable" className="calm-popover-item-desc">
                   {newFolderAvailability.reason}
@@ -186,7 +190,10 @@ export function CalmAccessMenu({
         aria-label={t("zl7.calmtopbar.accessAria", "Access: {label}", { label: access.label })}
         title={
           access.notice
-            ? t("zl7.calmtopbar.accessTitleNotice", "Access: {label} \u2014 {notice}", { label: access.label, notice: access.notice })
+            ? t("zl7.calmtopbar.accessTitleNotice", "Access: {label} \u2014 {notice}", {
+                label: access.label,
+                notice: access.notice,
+              })
             : t("zl7.calmtopbar.accessAria", "Access: {label}", { label: access.label })
         }
       >
@@ -197,7 +204,9 @@ export function CalmAccessMenu({
           className={`calm-popover ${placement === "up" ? "calm-popover-up" : "calm-popover-right"}`}
           role="menu"
         >
-          <div className="calm-popover-heading">{t("zl7.calmtopbar.whatCanDo", "What ThWork can do")}</div>
+          <div className="calm-popover-heading">
+            {t("zl7.calmtopbar.whatCanDo", "What ThWork can do")}
+          </div>
           {/* A profile that no longer exists still shows as the current, checked choice. */}
           {!access.options.some((option) => option.id === access.selectedId) && (
             <button
@@ -253,7 +262,9 @@ export function CalmAccessMenu({
             }}
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
-            <span className="calm-popover-item-title">{t("zl7.calmtopbar.configure", "Configure access profiles")}</span>
+            <span className="calm-popover-item-title">
+              {t("zl7.calmtopbar.configure", "Configure access profiles")}
+            </span>
           </button>
         </div>
       )}

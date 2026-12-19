@@ -44,8 +44,16 @@ export function ScreenSharePicker({
           }
         }}
       >
-        <strong>{t("zl8.screenshare.wantsShare", "{host} wants to share your screen", { host: originLabel(request.origin) })}</strong>
-        <div className="browser-workbench-screen-share-grid" role="listbox" aria-label={t("zl8.screenshare.sources", "Sources")}>
+        <strong>
+          {t("zl8.screenshare.wantsShare", "{host} wants to share your screen", {
+            host: originLabel(request.origin),
+          })}
+        </strong>
+        <div
+          className="browser-workbench-screen-share-grid"
+          role="listbox"
+          aria-label={t("zl8.screenshare.sources", "Sources")}
+        >
           {request.sources.map((source) => {
             const Icon = source.kind === "screen" ? Monitor : AppWindow;
             return (
@@ -67,7 +75,10 @@ export function ScreenSharePicker({
                 )}
                 <span className="browser-workbench-screen-share-name">
                   <Icon size={12} aria-hidden="true" />
-                  {source.name || (source.kind === "screen" ? t("zl8.screenshare.screen", "Screen") : t("zl8.screenshare.window", "Window"))}
+                  {source.name ||
+                    (source.kind === "screen"
+                      ? t("zl8.screenshare.screen", "Screen")
+                      : t("zl8.screenshare.window", "Window"))}
                 </span>
               </button>
             );

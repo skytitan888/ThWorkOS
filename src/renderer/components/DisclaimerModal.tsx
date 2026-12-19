@@ -72,8 +72,10 @@ export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
           {t("zl8.disclaimer.beforeStart", "Before you start")}
         </h2>
         <p id="disclaimer-intro" className="disclaimer-intro">
-          {t("zl8.disclaimer.intro",
-            "CoWork can take real actions on your computer and accounts, so it works within explicit workspace boundaries and asks for approval.")}
+          {t(
+            "zl8.disclaimer.intro",
+            "CoWork can take real actions on your computer and accounts, so it works within explicit workspace boundaries and asks for approval.",
+          )}
         </p>
 
         <div className="disclaimer-body">
@@ -82,7 +84,9 @@ export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
               <h3>{t(`zl8.disclaimer.title${sectionIndex + 1}`, section.title)}</h3>
               <ul>
                 {section.items.map((item, itemIndex) => (
-                  <li key={item}>{t(`zl8.disclaimer.item${sectionIndex + 1}.${itemIndex + 1}`, item)}</li>
+                  <li key={item}>
+                    {t(`zl8.disclaimer.item${sectionIndex + 1}.${itemIndex + 1}`, item)}
+                  </li>
                 ))}
               </ul>
             </section>
@@ -91,7 +95,10 @@ export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
 
         {declined && (
           <div className="disclaimer-exit-message" role="status">
-            {t("zl8.disclaimer.exitMessage", "You need to accept to use CoWork OS. Close the app if you disagree.")}
+            {t(
+              "zl8.disclaimer.exitMessage",
+              "You need to accept to use CoWork OS. Close the app if you disagree.",
+            )}
           </div>
         )}
 

@@ -17,9 +17,15 @@ function callAudioLabel(value: MeetingCallAudio): string {
     case "off":
       return tr("zl6.meetingRecorder.audioOff", "Microphone only");
     case "unavailable":
-      return tr("zl6.meetingRecorder.audioUnavailable", "Microphone only: the computer's sound isn't available");
+      return tr(
+        "zl6.meetingRecorder.audioUnavailable",
+        "Microphone only: the computer's sound isn't available",
+      );
     case "lost":
-      return tr("zl6.meetingRecorder.audioLost", "The computer's sound stopped; still recording the microphone");
+      return tr(
+        "zl6.meetingRecorder.audioLost",
+        "The computer's sound stopped; still recording the microphone",
+      );
   }
 }
 
@@ -34,9 +40,16 @@ function durationLabel(artifact: MeetingArtifactSummary): string {
 
 /** Why recording can't start yet, or null when it can. */
 export function meetingRecorderBlocker(status: MeetingRecorderStatus): string | null {
-  if (!status.transcriptionReady) return tr("zl6.meetingRecorder.sttNotReady", "Set up speech-to-text in Settings > Voice first.");
+  if (!status.transcriptionReady)
+    return tr(
+      "zl6.meetingRecorder.sttNotReady",
+      "Set up speech-to-text in Settings > Voice first.",
+    );
   if (status.microphone === "denied" || status.microphone === "restricted") {
-    return tr("zl6.meetingRecorder.micDenied", "CoWork can't use the microphone. Allow it in System Settings > Privacy & Security > Microphone.");
+    return tr(
+      "zl6.meetingRecorder.micDenied",
+      "CoWork can't use the microphone. Allow it in System Settings > Privacy & Security > Microphone.",
+    );
   }
   return null;
 }
@@ -96,11 +109,18 @@ export function MeetingRecorderSettings() {
     return (
       <div className="settings-section">
         <h3>{t("zl6.meetingRecorder.title", "Meeting recorder")}</h3>
-        <p className="settings-description">{t("zl6.meetingRecorder.desktopOnly", "The meeting recorder is only in the desktop app.")}</p>
+        <p className="settings-description">
+          {t("zl6.meetingRecorder.desktopOnly", "The meeting recorder is only in the desktop app.")}
+        </p>
       </div>
     );
   }
-  if (!status) return <div className="settings-loading">{t("zl6.meetingRecorder.loading", "Loading the meeting recorder...")}</div>;
+  if (!status)
+    return (
+      <div className="settings-loading">
+        {t("zl6.meetingRecorder.loading", "Loading the meeting recorder...")}
+      </div>
+    );
 
   const blocker = meetingRecorderBlocker(status);
 
@@ -128,7 +148,9 @@ export function MeetingRecorderSettings() {
                 })
               }
             >
-              {status.state === "starting" ? t("zl6.meetingRecorder.starting", "Starting…") : t("zl6.meetingRecorder.startRecording", "Start recording")}
+              {status.state === "starting"
+                ? t("zl6.meetingRecorder.starting", "Starting…")
+                : t("zl6.meetingRecorder.startRecording", "Start recording")}
             </button>
             {blocker && <span className="settings-hint">{blocker}</span>}
           </div>
@@ -170,7 +192,9 @@ export function MeetingRecorderSettings() {
             }}
           />
           <span>
-            <span className="meeting-recorder-option-title">{t("zl6.meetingRecorder.recordComputerSound", "Record the computer's sound too")}</span>
+            <span className="meeting-recorder-option-title">
+              {t("zl6.meetingRecorder.recordComputerSound", "Record the computer's sound too")}
+            </span>
             <span className="settings-hint">
               To hear the other people on a call. The system asks for screen and audio recording
               permission the first time; CoWork keeps only the sound. Off records the microphone
@@ -210,7 +234,9 @@ export function MeetingRecorderSettings() {
                       )
                     }
                   >
-                    {busy === `notes-${meeting.id}` ? t("zl6.meetingRecorder.notesStarting", "Starting…") : t("zl6.meetingRecorder.writeNotes", "Write notes")}
+                    {busy === `notes-${meeting.id}`
+                      ? t("zl6.meetingRecorder.notesStarting", "Starting…")
+                      : t("zl6.meetingRecorder.writeNotes", "Write notes")}
                   </button>
                   <button
                     type="button"
@@ -237,7 +263,9 @@ export function MeetingRecorderSettings() {
                       setConfirmDelete((current) => (current === meeting.id ? null : current))
                     }
                   >
-                    {confirmDelete === meeting.id ? t("zl6.meetingRecorder.deleteForGood", "Delete for good") : t("zl6.meetingRecorder.delete", "Delete")}
+                    {confirmDelete === meeting.id
+                      ? t("zl6.meetingRecorder.deleteForGood", "Delete for good")
+                      : t("zl6.meetingRecorder.delete", "Delete")}
                   </button>
                 </div>
               </div>

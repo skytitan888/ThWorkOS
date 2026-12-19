@@ -23,9 +23,7 @@ export interface NumberingEntry {
 
 let latest: NumberingEntry | null = null;
 
-export function rememberNumbering(
-  entry: Omit<NumberingEntry, "atMs"> & { atMs?: number },
-): void {
+export function rememberNumbering(entry: Omit<NumberingEntry, "atMs"> & { atMs?: number }): void {
   latest = { ...entry, atMs: entry.atMs ?? Date.now() };
 }
 

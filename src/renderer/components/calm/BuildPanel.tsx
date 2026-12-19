@@ -89,20 +89,19 @@ const RUNNING_STATUSES: ReadonlySet<TaskStatus> = new Set([
   "executing",
 ]);
 
- export function getRecentBuildState(task: RecentBuild): { label: string; tone: string } {
-   const outcome = classifyRunOutcome(task);
-   if (outcome.successful) return { label: tr("build.recent.stateReady", "ready"), tone: "done" };
-   if (outcome.kind === "active" && RUNNING_STATUSES.has(task.status))
-     return { label: tr("build.recent.stateBuilding", "building"), tone: "running" };
-   if (outcome.kind === "waiting")
-     return { label: outcome.label, tone: "idle" };
-   return {
-     label:
-       task.status === "cancelled" || task.status === "interrupted"
-         ? tr("build.recent.stateStopped", "stopped")
-         : outcome.label,
-     tone: "error",
-   };
+export function getRecentBuildState(task: RecentBuild): { label: string; tone: string } {
+  const outcome = classifyRunOutcome(task);
+  if (outcome.successful) return { label: tr("build.recent.stateReady", "ready"), tone: "done" };
+  if (outcome.kind === "active" && RUNNING_STATUSES.has(task.status))
+    return { label: tr("build.recent.stateBuilding", "building"), tone: "running" };
+  if (outcome.kind === "waiting") return { label: outcome.label, tone: "idle" };
+  return {
+    label:
+      task.status === "cancelled" || task.status === "interrupted"
+        ? tr("build.recent.stateStopped", "stopped")
+        : outcome.label,
+    tone: "error",
+  };
 }
 
 function formatAgo(timestamp: number, now = Date.now()): string {
@@ -537,7 +536,9 @@ export function BuildPanel({
             </button>
           )}
         </div>
-        <h1 className="calm-greeting calm-build-title">{t("build.title", "What should we build?")}</h1>
+        <h1 className="calm-greeting calm-build-title">
+          {t("build.title", "What should we build?")}
+        </h1>
         <p className="calm-view-subtitle">
           {t(
             "build.subtitle",
@@ -733,7 +734,9 @@ export function BuildPanel({
             </summary>
             <div className="calm-build-transfer-fields">
               <label>
-                <span className="calm-build-transfer-label">{t("build.files.inputLabel", "Input files")}</span>
+                <span className="calm-build-transfer-label">
+                  {t("build.files.inputLabel", "Input files")}
+                </span>
                 <span className="calm-build-transfer-hint">
                   {t("build.files.inputHint", "From this folder, one path per line")}
                 </span>
@@ -746,7 +749,9 @@ export function BuildPanel({
                 />
               </label>
               <label>
-                <span className="calm-build-transfer-label">{t("build.files.resultLabel", "Result files")}</span>
+                <span className="calm-build-transfer-label">
+                  {t("build.files.resultLabel", "Result files")}
+                </span>
                 <span className="calm-build-transfer-hint">
                   {t("build.files.resultHint", "From its work folder, one path per line")}
                 </span>
@@ -796,7 +801,10 @@ export function BuildPanel({
                   )
                 : !worktreeAvailable
                   ? worktreeReason
-                  : t("build.help.local", "Local builds edit this folder. Choose Worktree to keep changes isolated.")}
+                  : t(
+                      "build.help.local",
+                      "Local builds edit this folder. Choose Worktree to keep changes isolated.",
+                    )}
           </p>
           <span className="calm-build-hints" aria-hidden="true">
             <kbd>↵</kbd> {t("build.hints.build", "to build")} · <kbd>⇧↵</kbd>{" "}

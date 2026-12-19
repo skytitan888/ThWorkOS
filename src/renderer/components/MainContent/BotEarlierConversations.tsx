@@ -136,7 +136,11 @@ export function BotEarlierConversations({
         setHasMore(page.hasMore && page.nextCursor !== null);
       } catch (cause) {
         if (mountedRef.current) {
-          setError(cause instanceof Error ? cause.message : tr("bots.earlier.loadFailed", "Could not load earlier messages."));
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : tr("bots.earlier.loadFailed", "Could not load earlier messages."),
+          );
         }
       } finally {
         loadingRef.current = false;
@@ -208,7 +212,10 @@ export function BotEarlierConversations({
   const showStart = initialDone && !hasMore && !loading && !error;
 
   return (
-    <section className="bot-history" aria-label={t("bots.earlier.aria", "Earlier messages with {name}", { name: botName })}>
+    <section
+      className="bot-history"
+      aria-label={t("bots.earlier.aria", "Earlier messages with {name}", { name: botName })}
+    >
       <div ref={sentinelRef} className="bot-history-sentinel" aria-hidden="true" />
       {showStart && (
         <div className="bot-history-start">

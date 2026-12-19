@@ -48,7 +48,11 @@ export function OpsHygiene({ formatRelativeTime }: { formatRelativeTime: (t?: nu
     try {
       setReport(await api.getHygieneReport({ includeAll: showAll }));
     } catch (cause) {
-      setMessage(cause instanceof Error ? cause.message : t("mc.hygiene.loadError", "Could not load Hygiene."));
+      setMessage(
+        cause instanceof Error
+          ? cause.message
+          : t("mc.hygiene.loadError", "Could not load Hygiene."),
+      );
     } finally {
       setLoading(false);
     }
@@ -70,16 +74,20 @@ export function OpsHygiene({ formatRelativeTime }: { formatRelativeTime: (t?: nu
           : await api.keepLifecycleItem({ kind: item.kind, id: item.id });
       if (!result.success) {
         const error = "error" in result ? result.error : undefined;
-        setMessage(typeof error === "string" && error ? error : t("mc.hygiene.actionFailed", "That did not work."));
+        setMessage(
+          typeof error === "string" && error
+            ? error
+            : t("mc.hygiene.actionFailed", "That did not work."),
+        );
         return;
       }
       setMessage(
         action === "retire"
-          ? t("mc.hygiene.retired", "{kind} \"{name}\" retired.", {
+          ? t("mc.hygiene.retired", '{kind} "{name}" retired.', {
               kind: KIND_LABEL[item.kind],
               name: item.name,
             })
-          : t("mc.hygiene.keeping", "Keeping {kind} \"{name}\".", {
+          : t("mc.hygiene.keeping", 'Keeping {kind} "{name}".', {
               kind: KIND_LABEL[item.kind].toLowerCase(),
               name: item.name,
             }),
@@ -96,8 +104,7 @@ export function OpsHygiene({ formatRelativeTime }: { formatRelativeTime: (t?: nu
   ) => {
     if (!api?.setLifecycleMeta) return;
     const result = await api.setLifecycleMeta({ kind: item.kind, id: item.id, ...patch });
-    if (!result.success)
-      setMessage(result.error || t("mc.hygiene.saveError", "Could not save."));
+    if (!result.success) setMessage(result.error || t("mc.hygiene.saveError", "Could not save."));
     else await load();
   };
 
@@ -148,7 +155,9 @@ export function OpsHygiene({ formatRelativeTime }: { formatRelativeTime: (t?: nu
         </label>
         <div className="mc-v2-ops-list">
           {loading && !report ? (
-            <div className="mc-v2-empty mc-v2-empty-compact">{t("mc.hygiene.checking", "Checking…")}</div>
+            <div className="mc-v2-empty mc-v2-empty-compact">
+              {t("mc.hygiene.checking", "Checking…")}
+            </div>
           ) : items.length === 0 ? (
             <div className="mc-v2-empty mc-v2-empty-compact">
               {t("mc.hygiene.allClean", "Everything checked is in use, owned and complete.")}
@@ -203,7 +212,10 @@ export function OpsHygiene({ formatRelativeTime }: { formatRelativeTime: (t?: nu
                           <input
                             type="text"
                             defaultValue={item.protects ?? ""}
-                            placeholder={t("mc.hygiene.protectsPlaceholder", "The decision this rule protects")}
+                            placeholder={t(
+                              "mc.hygiene.protectsPlaceholder",
+                              "The decision this rule protects",
+                            )}
                             maxLength={500}
                             onBlur={(event) => {
                               const protects = event.target.value.trim();
@@ -252,7 +264,9 @@ export function OpsHygiene({ formatRelativeTime }: { formatRelativeTime: (t?: nu
                       disabled={Boolean(busyKey)}
                       onClick={() => void act(item, "retire")}
                     >
-                      {busyKey === key ? t("mc.hygiene.working", "Working…") : RETIRE_LABEL[item.kind]}
+                      {busyKey === key
+                        ? t("mc.hygiene.working", "Working…")
+                        : RETIRE_LABEL[item.kind]}
                     </button>
                   </div>
                 </div>

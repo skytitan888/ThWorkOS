@@ -446,7 +446,9 @@ export class BuiltinToolsSettingsManager {
         nativeComputerUseMode: normalizeNativeComputerUseMode(
           settings.computerUseAutomation?.nativeComputerUseMode,
         ),
-        computerUseGuideMode: normalizeGuideMode(settings.computerUseAutomation?.computerUseGuideMode),
+        computerUseGuideMode: normalizeGuideMode(
+          settings.computerUseAutomation?.computerUseGuideMode,
+        ),
       },
       version: settings.version || defaults.version,
     };
@@ -547,7 +549,9 @@ export class BuiltinToolsSettingsManager {
       nativeComputerUseMode: normalizeNativeComputerUseMode(
         settings.computerUseAutomation?.nativeComputerUseMode,
       ),
-      computerUseGuideMode: normalizeGuideMode(settings.computerUseAutomation?.computerUseGuideMode),
+      computerUseGuideMode: normalizeGuideMode(
+        settings.computerUseAutomation?.computerUseGuideMode,
+      ),
     };
   }
 

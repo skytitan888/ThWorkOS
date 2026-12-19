@@ -9,14 +9,39 @@ const FIELDS: Array<{
   labelKey: string;
   placeholder: string;
 }> = [
-  { key: "fontFamily", label: "Font", labelKey: "zl14.adjustPanel.font", placeholder: "Inter, sans-serif" },
+  {
+    key: "fontFamily",
+    label: "Font",
+    labelKey: "zl14.adjustPanel.font",
+    placeholder: "Inter, sans-serif",
+  },
   { key: "fontSize", label: "Size", labelKey: "zl14.adjustPanel.size", placeholder: "16px" },
   { key: "fontWeight", label: "Weight", labelKey: "zl14.adjustPanel.weight", placeholder: "600" },
-  { key: "lineHeight", label: "Line height", labelKey: "zl14.adjustPanel.lineHeight", placeholder: "1.5" },
-  { key: "color", label: "Text color", labelKey: "zl14.adjustPanel.textColor", placeholder: "#111827" },
-  { key: "backgroundColor", label: "Background", labelKey: "zl14.adjustPanel.background", placeholder: "transparent" },
+  {
+    key: "lineHeight",
+    label: "Line height",
+    labelKey: "zl14.adjustPanel.lineHeight",
+    placeholder: "1.5",
+  },
+  {
+    key: "color",
+    label: "Text color",
+    labelKey: "zl14.adjustPanel.textColor",
+    placeholder: "#111827",
+  },
+  {
+    key: "backgroundColor",
+    label: "Background",
+    labelKey: "zl14.adjustPanel.background",
+    placeholder: "transparent",
+  },
   { key: "margin", label: "Margin", labelKey: "zl14.adjustPanel.margin", placeholder: "0 0 12px" },
-  { key: "padding", label: "Padding", labelKey: "zl14.adjustPanel.padding", placeholder: "8px 12px" },
+  {
+    key: "padding",
+    label: "Padding",
+    labelKey: "zl14.adjustPanel.padding",
+    placeholder: "8px 12px",
+  },
   { key: "borderRadius", label: "Radius", labelKey: "zl14.adjustPanel.radius", placeholder: "8px" },
   { key: "textAlign", label: "Align", labelKey: "zl14.adjustPanel.align", placeholder: "left" },
 ];

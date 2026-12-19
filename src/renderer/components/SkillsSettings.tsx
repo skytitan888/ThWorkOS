@@ -70,7 +70,9 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       setExternalSkillDirectoryInput("");
       await loadSkills();
     } catch (err: Any) {
-      setError(err?.message || t("zl9.skills.addDirFailed", "Failed to add external skill directory"));
+      setError(
+        err?.message || t("zl9.skills.addDirFailed", "Failed to add external skill directory"),
+      );
     }
   };
 
@@ -82,7 +84,10 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
       setExternalSkillDirectories(settings.externalSkillDirectories || []);
       await loadSkills();
     } catch (err: Any) {
-      setError(err?.message || t("zl9.skills.removeDirFailed", "Failed to remove external skill directory"));
+      setError(
+        err?.message ||
+          t("zl9.skills.removeDirFailed", "Failed to remove external skill directory"),
+      );
     }
   };
 
@@ -90,12 +95,15 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
     try {
       await window.electronAPI.openExternalSkillFolder(dir);
     } catch (err: Any) {
-      setError(err?.message || t("zl9.skills.openDirFailed", "Failed to open external skill directory"));
+      setError(
+        err?.message || t("zl9.skills.openDirFailed", "Failed to open external skill directory"),
+      );
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm(t("zl9.skills.confirmDelete", "Are you sure you want to delete this skill?"))) return;
+    if (!confirm(t("zl9.skills.confirmDelete", "Are you sure you want to delete this skill?")))
+      return;
 
     try {
       await window.electronAPI.deleteCustomSkill(id);
@@ -162,7 +170,9 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
   );
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.skills.loading", "Loading skills...")}</div>;
+    return (
+      <div className="settings-loading">{t("settingsx.skills.loading", "Loading skills...")}</div>
+    );
   }
 
   // Edit/Create form
@@ -200,7 +210,10 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
           </div>
         </div>
         <p className="settings-description">
-          {t("settingsx.skills.customDesc", "Create custom prompt templates for things we do often. Skills are stored as JSON files and can be shared or version controlled.")}
+          {t(
+            "settingsx.skills.customDesc",
+            "Create custom prompt templates for things we do often. Skills are stored as JSON files and can be shared or version controlled.",
+          )}
         </p>
         <div className="form-group">
           <label>{t("zl9.skills.extDirs", "External Skill Directories")}</label>
@@ -216,7 +229,10 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
             </button>
           </div>
           <p className="form-hint">
-            {t("zl9.skills.extDirsHint", "External directories are loaded read-only. Managed installs still go to the main CoWork skills folder and take precedence over these shared paths.")}
+            {t(
+              "zl9.skills.extDirsHint",
+              "External directories are loaded read-only. Managed installs still go to the main CoWork skills folder and take precedence over these shared paths.",
+            )}
           </p>
           {externalSkillDirectories.length > 0 && (
             <div className="parameters-list">
@@ -254,7 +270,10 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
         <div className="skills-empty">
           <p>{t("zl9.skills.none", "No custom skills found.")}</p>
           <p>
-            {t("zl9.skills.noneHint", 'Click "New Skill" to create your first skill, or "Open Folder" to add skill JSON files manually.')}
+            {t(
+              "zl9.skills.noneHint",
+              'Click "New Skill" to create your first skill, or "Open Folder" to add skill JSON files manually.',
+            )}
           </p>
         </div>
       ) : (
@@ -280,7 +299,9 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
                           {skill.name}
                           {skill.source && <span className="skill-type-badge">{skill.source}</span>}
                           {skill.type === "guideline" && (
-                            <span className="skill-type-badge">{t("zl9.skills.behavior", "Behavior")}</span>
+                            <span className="skill-type-badge">
+                              {t("zl9.skills.behavior", "Behavior")}
+                            </span>
                           )}
                         </span>
                         <span className="skill-description">{skill.description}</span>
@@ -383,7 +404,11 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
   return (
     <div className="skill-editor">
       <div className="settings-section">
-        <h3>{isCreating ? t("zl9.skills.createNew", "Create New Skill") : t("zl9.skills.editSkill", "Edit Skill")}</h3>
+        <h3>
+          {isCreating
+            ? t("zl9.skills.createNew", "Create New Skill")
+            : t("zl9.skills.editSkill", "Edit Skill")}
+        </h3>
       </div>
 
       {error && <div className="settings-error">{error}</div>}
@@ -456,7 +481,10 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
 
           {(skill.parameters || []).length === 0 ? (
             <p className="form-hint">
-              {t("zl9.skills.noParams", "No parameters defined. Add parameters to make your skill configurable.")}
+              {t(
+                "zl9.skills.noParams",
+                "No parameters defined. Add parameters to make your skill configurable.",
+              )}
             </p>
           ) : (
             <div className="parameters-list">
@@ -554,7 +582,9 @@ function SkillEditor({ skill, isCreating, onChange, onSave, onCancel, error }: S
           onClick={onSave}
           disabled={!skill.name || !skill.description || !skill.prompt}
         >
-          {isCreating ? t("zl9.skills.createSkill", "Create Skill") : t("zl9.skills.saveChanges", "Save Changes")}
+          {isCreating
+            ? t("zl9.skills.createSkill", "Create Skill")
+            : t("zl9.skills.saveChanges", "Save Changes")}
         </button>
       </div>
     </div>

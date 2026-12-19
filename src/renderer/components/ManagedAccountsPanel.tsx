@@ -463,9 +463,15 @@ export function ManagedAccountsPanel() {
             {loading ? "Loading…" : "Refresh"}
           </button>
         </div>
-        {loading ? <p className="settings-description">{t("accounts.loading", "Loading managed accounts…")}</p> : null}
+        {loading ? (
+          <p className="settings-description">
+            {t("accounts.loading", "Loading managed accounts…")}
+          </p>
+        ) : null}
         {!loading && accounts.length === 0 ? (
-          <p className="settings-description">{t("accounts.empty", "No managed account records are saved on this host.")}</p>
+          <p className="settings-description">
+            {t("accounts.empty", "No managed account records are saved on this host.")}
+          </p>
         ) : null}
         {accounts.map((account) => (
           <div className="managed-accounts-row" key={account.id}>

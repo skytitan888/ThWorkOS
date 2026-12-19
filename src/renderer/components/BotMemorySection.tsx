@@ -10,10 +10,8 @@ function changeLabel(change: MemoryRepoBotChange): string {
   const added = change.added.length;
   const removed = change.removed.length;
   if (change.message.startsWith("Undo:")) {
-    if (added)
-      return tr("zl8.botmemory.restored", "Restored: {item}", { item: change.added[0] });
-    if (removed)
-      return tr("zl8.botmemory.undid", "Undid: {item}", { item: change.removed[0] });
+    if (added) return tr("zl8.botmemory.restored", "Restored: {item}", { item: change.added[0] });
+    if (removed) return tr("zl8.botmemory.undid", "Undid: {item}", { item: change.removed[0] });
   }
   if (added && !removed)
     return tr("zl8.botmemory.saved", "Saved: {item}", { item: change.added[0] });

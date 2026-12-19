@@ -75,7 +75,9 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       .catch((cause) => {
         if (!cancelled) {
           setError(
-            cause instanceof Error ? cause.message : t("zl6.sessionMembers.loadFailed", "Unable to load members."),
+            cause instanceof Error
+              ? cause.message
+              : t("zl6.sessionMembers.loadFailed", "Unable to load members."),
           );
           setHasLoaded(true);
         }
@@ -98,7 +100,11 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
         aria-expanded={false}
       >
         <Users size={13} aria-hidden="true" />
-        <span>{sharedSessionActive ? t("zl6.sessionMembers.sharedSession", "Shared session") : t("zl6.sessionMembers.shareSession", "Share session")}</span>
+        <span>
+          {sharedSessionActive
+            ? t("zl6.sessionMembers.sharedSession", "Shared session")
+            : t("zl6.sessionMembers.shareSession", "Share session")}
+        </span>
         <ChevronDown size={12} aria-hidden="true" />
       </button>
     );
@@ -118,7 +124,11 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
         await window.electronAPI.getSessionMembers({ contextId: result.member.contextId }),
       );
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("zl6.sessionMembers.acceptFailed", "Unable to accept invite."));
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("zl6.sessionMembers.acceptFailed", "Unable to accept invite."),
+      );
     } finally {
       setBusy(false);
     }
@@ -126,7 +136,10 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
 
   if (!snapshot) {
     return (
-      <section className="session-members-card" aria-label={t("zl6.sessionMembers.joinShared", "Join shared session")}>
+      <section
+        className="session-members-card"
+        aria-label={t("zl6.sessionMembers.joinShared", "Join shared session")}
+      >
         <div className="session-members-card-header">
           <span className="session-members-card-label">
             <Users size={13} aria-hidden="true" />
@@ -159,7 +172,9 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
             onClick={() => void acceptInvite()}
             disabled={busy || !inviteTokenInput.trim() || !displayName.trim()}
           >
-            {busy ? t("zl6.sessionMembers.joining", "Joining…") : t("zl6.sessionMembers.joinSession", "Join session")}
+            {busy
+              ? t("zl6.sessionMembers.joining", "Joining…")
+              : t("zl6.sessionMembers.joinSession", "Join session")}
           </button>
         </div>
         {error ? (
@@ -185,7 +200,11 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       setInviteToken(result.token);
       setSnapshot(await window.electronAPI.getSessionMembers({ contextId: snapshot.contextId }));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("zl6.sessionMembers.createFailed", "Unable to create invite."));
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("zl6.sessionMembers.createFailed", "Unable to create invite."),
+      );
     } finally {
       setBusy(false);
     }
@@ -197,7 +216,9 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       await navigator.clipboard.writeText(inviteToken);
       setCopied(true);
     } catch {
-      setError(t("zl6.sessionMembers.copyFailed", "Copy failed. Select the token and copy it manually."));
+      setError(
+        t("zl6.sessionMembers.copyFailed", "Copy failed. Select the token and copy it manually."),
+      );
     }
   };
 
@@ -213,7 +234,11 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       });
       setSnapshot(await window.electronAPI.getSessionMembers({ contextId: snapshot.contextId }));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("zl6.sessionMembers.revokeFailed", "Unable to revoke member."));
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : t("zl6.sessionMembers.revokeFailed", "Unable to revoke member."),
+      );
     } finally {
       setBusy(false);
     }
@@ -222,7 +247,10 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
   const activeMemberCount = snapshot.members.filter((member) => member.status === "active").length;
 
   return (
-    <section className="session-members-card" aria-label={t("zl6.sessionMembers.sectionMembers", "Session members")}>
+    <section
+      className="session-members-card"
+      aria-label={t("zl6.sessionMembers.sectionMembers", "Session members")}
+    >
       <div className="session-members-card-header">
         <button
           type="button"
@@ -234,7 +262,13 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
           {t("zl6.sessionMembers.sharedSession", "Shared session")}
         </button>
         <span className="session-members-card-count">
-          {activeMemberCount} {t(activeMemberCount === 1 ? "zl6.sessionMembers.memberOne" : "zl6.sessionMembers.memberMany", activeMemberCount === 1 ? "member" : "members")}
+          {activeMemberCount}{" "}
+          {t(
+            activeMemberCount === 1
+              ? "zl6.sessionMembers.memberOne"
+              : "zl6.sessionMembers.memberMany",
+            activeMemberCount === 1 ? "member" : "members",
+          )}
         </span>
       </div>
       <div className="session-members-card-list">
@@ -277,7 +311,9 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
           </select>
           <button type="button" onClick={() => void createInvite()} disabled={busy}>
             <UserPlus size={12} aria-hidden="true" />
-            {busy ? t("zl6.sessionMembers.creating", "Creating…") : t("zl6.sessionMembers.createInvite", "Create local invite")}
+            {busy
+              ? t("zl6.sessionMembers.creating", "Creating…")
+              : t("zl6.sessionMembers.createInvite", "Create local invite")}
           </button>
         </div>
       ) : null}
@@ -285,10 +321,19 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
         <div className="session-invite-token">
           <div>
             <strong>{t("zl6.sessionMembers.tokenTitle", "Local-only invite token")}</strong>
-            <span>{t("zl6.sessionMembers.tokenNote", "Usable only in this CoWork installation. It expires in 24 hours.")}</span>
+            <span>
+              {t(
+                "zl6.sessionMembers.tokenNote",
+                "Usable only in this CoWork installation. It expires in 24 hours.",
+              )}
+            </span>
           </div>
           <code>{inviteToken}</code>
-          <button type="button" onClick={() => void copyInvite()} aria-label={t("zl6.sessionMembers.copyTokenAria", "Copy invite token")}>
+          <button
+            type="button"
+            onClick={() => void copyInvite()}
+            aria-label={t("zl6.sessionMembers.copyTokenAria", "Copy invite token")}
+          >
             {copied ? (
               <Check size={12} aria-hidden="true" />
             ) : (

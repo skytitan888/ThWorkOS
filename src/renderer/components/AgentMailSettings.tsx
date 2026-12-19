@@ -370,7 +370,11 @@ export function AgentMailSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.agentmail.loading", "Loading AgentMail settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("intg.agentmail.loading", "Loading AgentMail settings...")}
+      </div>
+    );
   }
 
   return (
@@ -384,15 +388,22 @@ export function AgentMailSettings() {
               onClick={testConnection}
               disabled={busy !== null}
             >
-              {busy === "test-connection" ? t("intg.agentmail.testing", "Testing...") : t("intg.agentmail.testConn", "Test Connection")}
+              {busy === "test-connection"
+                ? t("intg.agentmail.testing", "Testing...")
+                : t("intg.agentmail.testConn", "Test Connection")}
             </button>
             <button className="btn-primary btn-sm" onClick={saveSettings} disabled={busy !== null}>
-              {busy === "save-settings" ? t("intg.agentmail.saving", "Saving...") : t("intg.agentmail.save", "Save")}
+              {busy === "save-settings"
+                ? t("intg.agentmail.saving", "Saving...")
+                : t("intg.agentmail.save", "Save")}
             </button>
           </div>
         </div>
         <p className="settings-description">
-          {t("intg.agentmail.desc", "Native AgentMail support for workspace pods, inbox provisioning, domains, lists, inbox-scoped API keys, REST sync, and realtime event streaming.")}
+          {t(
+            "intg.agentmail.desc",
+            "Native AgentMail support for workspace pods, inbox provisioning, domains, lists, inbox-scoped API keys, REST sync, and realtime event streaming.",
+          )}
         </p>
         {error && (
           <p className="agentmail-message agentmail-message-error" role="alert">
@@ -509,7 +520,9 @@ export function AgentMailSettings() {
             onClick={refreshWorkspace}
             disabled={!selectedWorkspaceId || busy !== null}
           >
-            {busy === "refresh-workspace" ? t("intg.agentmail.refreshing", "Refreshing...") : t("intg.agentmail.refreshWs", "Refresh Workspace")}
+            {busy === "refresh-workspace"
+              ? t("intg.agentmail.refreshing", "Refreshing...")
+              : t("intg.agentmail.refreshWs", "Refresh Workspace")}
           </button>
         </div>
         <div className="settings-form-grid two-columns agentmail-fields">
@@ -567,14 +580,18 @@ export function AgentMailSettings() {
             onClick={bindWorkspacePod}
             disabled={!workspacePodChoice || busy !== null}
           >
-            {busy === "bind-pod" ? t("intg.agentmail.binding", "Binding...") : t("intg.agentmail.bindPod", "Bind Pod")}
+            {busy === "bind-pod"
+              ? t("intg.agentmail.binding", "Binding...")
+              : t("intg.agentmail.bindPod", "Bind Pod")}
           </button>
           <button
             className="btn-primary btn-sm"
             onClick={createWorkspacePod}
             disabled={!selectedWorkspaceId || busy !== null}
           >
-            {busy === "create-pod" ? t("intg.agentmail.creating", "Creating...") : t("intg.agentmail.createPod", "Create Pod")}
+            {busy === "create-pod"
+              ? t("intg.agentmail.creating", "Creating...")
+              : t("intg.agentmail.createPod", "Create Pod")}
           </button>
         </div>
       </div>
@@ -624,7 +641,9 @@ export function AgentMailSettings() {
             onClick={createInbox}
             disabled={!binding || busy !== null}
           >
-            {busy === "create-inbox" ? t("intg.agentmail.creating2", "Creating...") : t("intg.agentmail.createInbox", "Create Inbox")}
+            {busy === "create-inbox"
+              ? t("intg.agentmail.creating2", "Creating...")
+              : t("intg.agentmail.createInbox", "Create Inbox")}
           </button>
         </div>
         <div className="agentmail-item-list">
@@ -704,7 +723,9 @@ export function AgentMailSettings() {
             onClick={createDomain}
             disabled={!binding || busy !== null}
           >
-            {busy === "create-domain" ? t("intg.agentmail.creating3", "Creating...") : t("intg.agentmail.createDomain", "Create Domain")}
+            {busy === "create-domain"
+              ? t("intg.agentmail.creating3", "Creating...")
+              : t("intg.agentmail.createDomain", "Create Domain")}
           </button>
         </div>
         <div className="agentmail-item-list">
@@ -824,7 +845,9 @@ export function AgentMailSettings() {
         </div>
         <div className="settings-actions">
           <button className="btn-primary btn-sm" onClick={createListEntry} disabled={busy !== null}>
-            {busy === "create-list-entry" ? t("intg.agentmail.saving2", "Saving...") : t("intg.agentmail.addListEntry", "Add List Entry")}
+            {busy === "create-list-entry"
+              ? t("intg.agentmail.saving2", "Saving...")
+              : t("intg.agentmail.addListEntry", "Add List Entry")}
           </button>
         </div>
         <div className="agentmail-item-list">
@@ -881,7 +904,9 @@ export function AgentMailSettings() {
               onClick={createApiKey}
               disabled={!selectedInboxId || busy !== null}
             >
-              {busy === "create-api-key" ? t("intg.agentmail.creating4", "Creating...") : t("intg.agentmail.createInboxKey", "Create Inbox API Key")}
+              {busy === "create-api-key"
+                ? t("intg.agentmail.creating4", "Creating...")
+                : t("intg.agentmail.createInboxKey", "Create Inbox API Key")}
             </button>
           </div>
           <div className="agentmail-item-list">

@@ -51,8 +51,12 @@ function createArchiveFormatter(now: number) {
     if (!archivedAt) return "";
     const elapsed = now - archivedAt;
     if (elapsed < minute) return tr("zl7.sidebararch.justNow", "just now");
-    if (elapsed < hour) return tr("zl7.sidebararch.minAgo", "{count} min ago", { count: Math.floor(elapsed / minute) });
-    if (elapsed < day) return tr("zl7.sidebararch.hAgo", "{count} h ago", { count: Math.floor(elapsed / hour) });
+    if (elapsed < hour)
+      return tr("zl7.sidebararch.minAgo", "{count} min ago", {
+        count: Math.floor(elapsed / minute),
+      });
+    if (elapsed < day)
+      return tr("zl7.sidebararch.hAgo", "{count} h ago", { count: Math.floor(elapsed / hour) });
     const date = new Date(archivedAt);
     const sameYear = date.getFullYear() === new Date(now).getFullYear();
     try {
@@ -124,7 +128,10 @@ export function SidebarArchivedSessionsView({
   const archivedAtLabel = createArchiveFormatter(Date.now());
 
   return (
-    <section className="sidebar-archived" aria-label={t("zl7.sidebararch.title", "Archived sessions")}>
+    <section
+      className="sidebar-archived"
+      aria-label={t("zl7.sidebararch.title", "Archived sessions")}
+    >
       <div className="sidebar-archived-header">
         <button
           type="button"
@@ -135,7 +142,9 @@ export function SidebarArchivedSessionsView({
         >
           <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
         </button>
-        <h2 className="sidebar-archived-title">{t("zl7.sidebararch.title", "Archived sessions")}</h2>
+        <h2 className="sidebar-archived-title">
+          {t("zl7.sidebararch.title", "Archived sessions")}
+        </h2>
         {!loading && sessions.length > 0 && (
           <span className="sidebar-archived-count">
             {sessions.length}
@@ -146,7 +155,11 @@ export function SidebarArchivedSessionsView({
 
       {restored && (
         <div className="sidebar-archived-status" role="status">
-          <span>{t("zl7.sidebararch.restoredNote", "\u201c{title}\u201d is back in your sessions.", { title: restored.title })}</span>
+          <span>
+            {t("zl7.sidebararch.restoredNote", "\u201c{title}\u201d is back in your sessions.", {
+              title: restored.title,
+            })}
+          </span>
           <button type="button" onClick={() => onOpenRestored(restored.taskId)}>
             {t("zl7.sidebararch.open", "Open")}
           </button>
@@ -159,7 +172,10 @@ export function SidebarArchivedSessionsView({
       )}
 
       {loading ? (
-        <div className="sidebar-session-skeleton" aria-label={t("zl7.sidebararch.loadingAria", "Loading archived sessions")}>
+        <div
+          className="sidebar-session-skeleton"
+          aria-label={t("zl7.sidebararch.loadingAria", "Loading archived sessions")}
+        >
           <span className="sidebar-session-skeleton-line" />
           <span className="sidebar-session-skeleton-line" />
           <span className="sidebar-session-skeleton-line" />
@@ -174,10 +190,16 @@ export function SidebarArchivedSessionsView({
             </p>
             <span>
               {hasMore
-                ? t("zl7.sidebararch.loadOlderHint", "Load older archived sessions to search more history.")
+                ? t(
+                    "zl7.sidebararch.loadOlderHint",
+                    "Load older archived sessions to search more history.",
+                  )
                 : normalizedSearch && sessions.length > 0
                   ? t("zl7.sidebararch.tryDifferent", "Try a different title or session ID.")
-                  : t("zl7.sidebararch.stayHere", "Sessions you archive stay here until you unarchive them.")}
+                  : t(
+                      "zl7.sidebararch.stayHere",
+                      "Sessions you archive stay here until you unarchive them.",
+                    )}
             </span>
           </div>
         )
@@ -200,7 +222,13 @@ export function SidebarArchivedSessionsView({
                   {meta && (
                     <span
                       className="sidebar-archived-row-meta"
-                      title={archivedWhen ? t("zl7.sidebararch.archivedWhen", "Archived {when}", { when: archivedWhen }) : undefined}
+                      title={
+                        archivedWhen
+                          ? t("zl7.sidebararch.archivedWhen", "Archived {when}", {
+                              when: archivedWhen,
+                            })
+                          : undefined
+                      }
                     >
                       {meta}
                     </span>
@@ -213,7 +241,11 @@ export function SidebarArchivedSessionsView({
                   disabled={restoringTaskId !== null || loadingMore}
                   aria-label={t("zl7.sidebararch.unarchiveAria", "Unarchive {title}", { title })}
                   aria-busy={restoring || undefined}
-                  title={restoring ? t("zl7.sidebararch.restoring", "Restoring\u2026") : t("zl7.sidebararch.unarchive", "Unarchive")}
+                  title={
+                    restoring
+                      ? t("zl7.sidebararch.restoring", "Restoring\u2026")
+                      : t("zl7.sidebararch.unarchive", "Unarchive")
+                  }
                 >
                   <ArchiveRestore size={16} strokeWidth={1.9} aria-hidden="true" />
                 </button>
@@ -229,7 +261,9 @@ export function SidebarArchivedSessionsView({
           disabled={loadingMore || restoringTaskId !== null}
           onClick={onLoadMore}
         >
-          {loadingMore ? t("zl7.sidebararch.loadingMore", "Loading older archived sessions\u2026") : t("zl7.sidebararch.loadOlder", "Load older archived sessions")}
+          {loadingMore
+            ? t("zl7.sidebararch.loadingMore", "Loading older archived sessions\u2026")
+            : t("zl7.sidebararch.loadOlder", "Load older archived sessions")}
         </button>
       )}
     </section>
@@ -298,7 +332,8 @@ export function SidebarArchivedSessions({
       setSessions(collapseArchivedSessions(page.slice(0, limit)));
     } catch (error) {
       console.error("Failed to load archived sessions:", error);
-      if (mountedRef.current) setLoadError(t("zl7.sidebararch.loadFailed", "Archived sessions could not be loaded."));
+      if (mountedRef.current)
+        setLoadError(t("zl7.sidebararch.loadFailed", "Archived sessions could not be loaded."));
     } finally {
       if (mountedRef.current) setPending(false);
     }
@@ -329,7 +364,9 @@ export function SidebarArchivedSessions({
         if (mountedRef.current) {
           setActionError(
             error instanceof Error && error.message
-              ? t("zl7.sidebararch.unarchiveFailed", "Could not unarchive: {msg}", { msg: error.message })
+              ? t("zl7.sidebararch.unarchiveFailed", "Could not unarchive: {msg}", {
+                  msg: error.message,
+                })
               : t("zl7.sidebararch.unarchiveFailedGeneric", "Could not unarchive that session."),
           );
         }

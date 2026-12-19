@@ -19,7 +19,8 @@ export const zhFragChrome: Record<string, string> = {
   "toast.approvalStaleMsg": "该审批已变更或过期，仍保持可见；请刷新任务，在决定前查看当前请求。",
   "toast.approvalInProgressMsg": "审批仍在处理中。请保持其打开，稍后再查看。",
   "toast.approvalNotConfirmedMsg": "审批结果未获确认。该请求仍保持打开，你可以再次审查。",
-  "toast.approvalChangedWhileDecidingMsg": "你决定期间该请求发生了变更。更新后的请求已打开待审，请先查看再决定。",
+  "toast.approvalChangedWhileDecidingMsg":
+    "你决定期间该请求发生了变更。更新后的请求已打开待审，请先查看再决定。",
   "toast.approvalExpiredMsg": "该请求已变更或过期，仍保持可见，你可以刷新并查看其当前状态。",
   "toast.approvalActionFailed": "审批操作失败",
   "toast.approvalActionFailedMsg": "无法发送你的审批决定。请重试。",
@@ -47,7 +48,8 @@ export const zhFragChrome: Record<string, string> = {
   "toast.firstTaskStartFailedMsg": "请在工作区中重试该提示。",
   "toast.sideChatError": "侧栏对话错误",
   "toast.remoteHistoryUnavailable": "更早的远程历史不可用",
-  "toast.remoteHistoryUnavailableMsg": "该设备使用较旧的历史 API。仅显示最新的 600 条事件；更早的事件需要更新该设备。",
+  "toast.remoteHistoryUnavailableMsg":
+    "该设备使用较旧的历史 API。仅显示最新的 600 条事件；更早的事件需要更新该设备。",
   "toast.remoteTaskUnavailable": "远程任务不可用",
   "toast.remoteTaskUnavailableMsg": "无法加载该设备的远程任务历史。",
   "toast.error": "出错",
@@ -108,26 +110,34 @@ export const zhFragChrome: Record<string, string> = {
   "tray.descWin": "控制系统托盘图标与任务更新的横幅通知。更改立即生效。",
   "tray.showIconMenu": "显示菜单栏图标",
   "tray.showIconTray": "显示系统托盘图标",
-  "tray.showIconDescMac": "在菜单栏添加 CoWork 小豹图标以便快速访问。默认关闭；应用仍可从 Dock 运行，快速任务快捷键保持为 ⇧⌘Space。",
-  "tray.showIconDescWin": "在通知区域添加 CoWork 小豹图标以便快速访问。默认关闭；快速任务快捷键保持为 Ctrl+Shift+Space。",
+  "tray.showIconDescMac":
+    "在菜单栏添加 CoWork 小豹图标以便快速访问。默认关闭；应用仍可从 Dock 运行，快速任务快捷键保持为 ⇧⌘Space。",
+  "tray.showIconDescWin":
+    "在通知区域添加 CoWork 小豹图标以便快速访问。默认关闭；快速任务快捷键保持为 Ctrl+Shift+Space。",
   "tray.showDockIcon": "显示 Dock 图标",
-  "tray.dockDescOn": "CoWork 打开时，在 Dock 显示其图标。若你更希望只用菜单栏工作，可将其关闭（聚焦应用时 Dock 图标仍可能短暂出现）。",
+  "tray.dockDescOn":
+    "CoWork 打开时，在 Dock 显示其图标。若你更希望只用菜单栏工作，可将其关闭（聚焦应用时 Dock 图标仍可能短暂出现）。",
   "tray.dockDescOff": "菜单栏图标关闭时 Dock 图标保持显示，以便随时重新打开 CoWork。",
   "tray.startMinimized": "启动时隐藏主窗口",
   "tray.startMinimizedDesc": "启动时保持主窗口隐藏，直到你从{label}菜单或其他方式打开。",
   "tray.startMinimizedAria": "启动时隐藏主窗口",
   "tray.closeHides": "关闭按钮隐藏而非退出",
-  "tray.closeHidesDescOn": "关闭主窗口时，CoWork 继续在后台运行。关闭此选项可让关闭按钮直接退出应用。",
-  "tray.closeHidesDescOff": "需要系统托盘图标——这是重新打开隐藏窗口的方式。没有它，关闭按钮会退出 CoWork。",
+  "tray.closeHidesDescOn":
+    "关闭主窗口时，CoWork 继续在后台运行。关闭此选项可让关闭按钮直接退出应用。",
+  "tray.closeHidesDescOff":
+    "需要系统托盘图标——这是重新打开隐藏窗口的方式。没有它，关闭按钮会退出 CoWork。",
   "tray.closeHidesAria": "关闭窗口时隐藏应用而非退出",
   "tray.captureShortcut": "用 ⌘⇧2 捕获前方窗口",
-  "tray.captureDesc": "在任意应用中按 ⌘⇧2，会把前方窗口的截图及其标题和页面地址附加到你的消息，并把 CoWork 带到前台。未发送消息前不会上传任何内容。需要屏幕录制权限。",
+  "tray.captureDesc":
+    "在任意应用中按 ⌘⇧2，会把前方窗口的截图及其标题和页面地址附加到你的消息，并把 CoWork 带到前台。未发送消息前不会上传任何内容。需要屏幕录制权限。",
   "tray.captureAria": "用 Shift Command 2 捕获前方窗口",
   "tray.dictationTitle": "用 ⌃⇧Space 向任意应用听写",
-  "tray.dictationDesc": "在任意文本框中按 ⌃⇧Space、说话，再按一次。CoWork 会把你说写下来并粘贴到光标处；Esc 取消。语音会发送到 设置 > 语音 中的语音转文字提供商，即使语音模式已关闭。需要麦克风与辅助功能权限；没有辅助功能权限时，文本会被复制以便你手动粘贴。",
+  "tray.dictationDesc":
+    "在任意文本框中按 ⌃⇧Space、说话，再按一次。CoWork 会把你说写下来并粘贴到光标处；Esc 取消。语音会发送到 设置 > 语音 中的语音转文字提供商，即使语音模式已关闭。需要麦克风与辅助功能权限；没有辅助功能权限时，文本会被复制以便你手动粘贴。",
   "tray.dictationAria": "用 Control Shift Space 向任意应用听写",
   "tray.voiceTaskTitle": "用 ⌃⇧Return 语音开启或引导会话",
-  "tray.voiceTaskDesc": "在任意应用中按 ⌃⇧Return，说出想做的事，再按一次。提示条会显示识别内容 3 秒（Esc 取消），然后 CoWork 在最近的 工作区 中后台开启新会话。你的会话正在运行时，点击提示条上的“To:”标签可把话发给它。语音指令无法更改 CoWork 自身设置或性格；那些请手动输入。语音会发送到 设置 > 语音 中的语音转文字提供商。需要麦克风权限。",
+  "tray.voiceTaskDesc":
+    "在任意应用中按 ⌃⇧Return，说出想做的事，再按一次。提示条会显示识别内容 3 秒（Esc 取消），然后 CoWork 在最近的 工作区 中后台开启新会话。你的会话正在运行时，点击提示条上的“To:”标签可把话发给它。语音指令无法更改 CoWork 自身设置或性格；那些请手动输入。语音会发送到 设置 > 语音 中的语音转文字提供商。需要麦克风权限。",
   "tray.voiceTaskAria": "用 Control Shift Return 语音开启或引导会话",
   "tray.confirmQuit": "任务运行时确认后再退出",
   "tray.confirmQuitDesc": "退出会停止所有仍在运行的任务。开启此选项后，CoWork 会先询问。",
@@ -137,7 +147,8 @@ export const zhFragChrome: Record<string, string> = {
   "tray.bannerDesc": "显示任务更新、完成和需要你关注事项的简短提醒。",
   "tray.bannerAria": "显示横幅通知",
   "tray.whenTaskFinishes": "任务完成时",
-  "tray.whenTaskFinishesDesc": "你发起的任务完成或失败时提醒你。定时任务和机器人遵循各自的 通知设置。",
+  "tray.whenTaskFinishesDesc":
+    "你发起的任务完成或失败时提醒你。定时任务和机器人遵循各自的 通知设置。",
   "tray.approvalAlerts": "审批提醒",
   "tray.approvalAlertsDesc": "任务等待你审批时提醒你。请求无论如何都会留在收件箱。",
   "tray.approvalAlertsAria": "显示审批提醒",
@@ -150,11 +161,13 @@ export const zhFragChrome: Record<string, string> = {
   "tray.soundDefault": "系统默认",
   "tray.soundNone": "无",
   "tray.approvalSaved": "审批保存通知",
-  "tray.approvalSavedDesc": "审批决定保存以便复用时（如 仅允许一次 或 全部批准 之后）显示横幅。默认关闭。",
+  "tray.approvalSavedDesc":
+    "审批决定保存以便复用时（如 仅允许一次 或 全部批准 之后）显示横幅。默认关闭。",
   "tray.approvalSavedAria": "显示审批保存通知",
   "tray.featuresTitle": "从{label}图标获得的功能",
   "tray.featureOpenMenu": "打开菜单：",
-  "tray.featureOpenMenuDesc": "点击{label}中的 CoWork 图标即可打开菜单（渠道、工作区、快速任务、窗口显示/隐藏、设置、退出）。",
+  "tray.featureOpenMenuDesc":
+    "点击{label}中的 CoWork 图标即可打开菜单（渠道、工作区、快速任务、窗口显示/隐藏、设置、退出）。",
   "tray.featureShowHide": "显示或隐藏窗口：",
   "tray.featureShowHideDesc": "从该菜单中选择“显示窗口”或“隐藏窗口”。",
   "tray.completionNever": "从不",

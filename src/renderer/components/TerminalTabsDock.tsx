@@ -134,7 +134,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
           setError(null);
         })
         .catch((err: unknown) => {
-          setError(err instanceof Error ? err.message : t("zl7.terminaltabs.sendFailed", "Failed to send input."));
+          setError(
+            err instanceof Error
+              ? err.message
+              : t("zl7.terminaltabs.sendFailed", "Failed to send input."),
+          );
         });
     },
     [taskId, workspace?.id],
@@ -158,7 +162,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
       setTabs([]);
       setActiveTabId(null);
       setTabsLoaded(true);
-      setError(err instanceof Error ? err.message : t("zl7.terminaltabs.loadFailed", "Failed to load terminal tabs."));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl7.terminaltabs.loadFailed", "Failed to load terminal tabs."),
+      );
       return [];
     }
   }, [taskId, workspace?.id]);
@@ -223,7 +231,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
       const fitAddon = new FitAddon();
       const webLinksAddon = new WebLinksAddon((_event, uri) => {
         void window.electronAPI.openExternal(uri).catch((err: unknown) => {
-          setError(err instanceof Error ? err.message : t("zl7.terminaltabs.openLinkFailed", "Failed to open link."));
+          setError(
+            err instanceof Error
+              ? err.message
+              : t("zl7.terminaltabs.openLinkFailed", "Failed to open link."),
+          );
         });
       });
       terminal.loadAddon(fitAddon);
@@ -287,7 +299,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
     terminal.loadAddon(
       new WebLinksAddon((_event, uri) => {
         void window.electronAPI.openExternal(uri).catch((err: unknown) => {
-          setError(err instanceof Error ? err.message : t("zl7.terminaltabs.openLinkFailed", "Failed to open link."));
+          setError(
+            err instanceof Error
+              ? err.message
+              : t("zl7.terminaltabs.openLinkFailed", "Failed to open link."),
+          );
         });
       }),
     );
@@ -304,7 +320,10 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
       .readAgentTerminalTab({ taskId: tab.taskId, tabId: tab.id })
       .then((buffered) => {
         if (terminalHandlesRef.current[tab.id] !== handle) return;
-        if (buffered.truncated) terminal.write(`${DIM}[${tr("zl7.terminaltabs.earlierNotKept", "earlier output not kept")}]${RESET}\r\n`);
+        if (buffered.truncated)
+          terminal.write(
+            `${DIM}[${tr("zl7.terminaltabs.earlierNotKept", "earlier output not kept")}]${RESET}\r\n`,
+          );
         terminal.write(buffered.output);
         const latest = agentTabsRef.current.find((entry) => entry.id === tab.id) || tab;
         terminal.write(describeAgentTabEnd(latest));
@@ -363,7 +382,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
       setTabs((current) => uniqueTabs([...current, tab]));
       setActiveTabId(tab.id);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("zl7.terminaltabs.createFailed", "Failed to create terminal tab."));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl7.terminaltabs.createFailed", "Failed to create terminal tab."),
+      );
     } finally {
       createInFlightRef.current = false;
     }
@@ -378,7 +401,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
         });
         setAgentTabs((current) => current.map((tab) => (tab.id === stopped.id ? stopped : tab)));
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("zl7.terminaltabs.stopProcessFailed", "Failed to stop the process."));
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("zl7.terminaltabs.stopProcessFailed", "Failed to stop the process."),
+        );
       }
       return;
     }
@@ -393,7 +420,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
         setTabs((current) => current.map((tab) => (tab.id === updatedTab.id ? updatedTab : tab)));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : t("zl7.terminaltabs.stopTabFailed", "Failed to stop terminal tab."));
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("zl7.terminaltabs.stopTabFailed", "Failed to stop terminal tab."),
+      );
     }
   }, [activeAgentTab, activeTab, taskId, workspace?.id]);
 
@@ -403,7 +434,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
       try {
         await window.electronAPI.closeAgentTerminalTab({ taskId: tab.taskId, tabId: tab.id });
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("zl7.terminaltabs.closeProcessFailed", "Failed to close the process tab."));
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("zl7.terminaltabs.closeProcessFailed", "Failed to close the process tab."),
+        );
         return;
       }
       disposeTerminal(tab.id);
@@ -446,7 +481,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
           return next;
         });
       } catch (err) {
-        setError(err instanceof Error ? err.message : t("zl7.terminaltabs.closeTabFailed", "Failed to close terminal tab."));
+        setError(
+          err instanceof Error
+            ? err.message
+            : t("zl7.terminaltabs.closeTabFailed", "Failed to close terminal tab."),
+        );
       }
     },
     [disposeTerminal, tabs, taskId, workspace?.id],
@@ -549,7 +588,11 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
           input: "",
         })
         .catch((err: unknown) => {
-          setError(err instanceof Error ? err.message : t("zl7.terminaltabs.attachFailed", "Failed to attach terminal tab."));
+          setError(
+            err instanceof Error
+              ? err.message
+              : t("zl7.terminaltabs.attachFailed", "Failed to attach terminal tab."),
+          );
         });
     }
   }, [ensureTerminal, tabs, taskId, workspace?.id]);
@@ -668,7 +711,9 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
                 setNotice(null);
                 setActiveTabId(tab.id);
               }}
-              title={t("zl7.terminaltabs.startedBy", "Started by the agent: {command}", { command: tab.command })}
+              title={t("zl7.terminaltabs.startedBy", "Started by the agent: {command}", {
+                command: tab.command,
+              })}
             >
               <SquareTerminal size={13} />
               <span>{tab.title}</span>
@@ -681,8 +726,16 @@ export const TerminalTabsDock = memo(function TerminalTabsDock({
                 event.stopPropagation();
                 void closeAgentTab(tab);
               }}
-              title={tab.status === "running" ? t("zl7.terminaltabs.stopAndClose", "Stop and close") : t("zl7.terminaltabs.closeWord", "Close")}
-              aria-label={tab.status === "running" ? t("zl7.terminaltabs.stopProcessClose", "Stop process and close tab") : t("zl7.terminaltabs.closeTabWord", "Close tab")}
+              title={
+                tab.status === "running"
+                  ? t("zl7.terminaltabs.stopAndClose", "Stop and close")
+                  : t("zl7.terminaltabs.closeWord", "Close")
+              }
+              aria-label={
+                tab.status === "running"
+                  ? t("zl7.terminaltabs.stopProcessClose", "Stop process and close tab")
+                  : t("zl7.terminaltabs.closeTabWord", "Close tab")
+              }
             >
               <X size={12} />
             </button>

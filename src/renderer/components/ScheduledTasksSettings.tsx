@@ -155,27 +155,91 @@ interface Workspace {
 
 // Schedule presets
 const SCHEDULE_PRESETS = [
-  { label: tr("zl4.scheduledtasks.preset5min", "Every 5 minutes"), schedule: { kind: "every" as const, everyMs: 5 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.preset15min", "Every 15 minutes"), schedule: { kind: "every" as const, everyMs: 15 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.preset30min", "Every 30 minutes"), schedule: { kind: "every" as const, everyMs: 30 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.presetHour", "Every hour"), schedule: { kind: "every" as const, everyMs: 60 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.preset2h", "Every 2 hours"), schedule: { kind: "every" as const, everyMs: 2 * 60 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.preset6h", "Every 6 hours"), schedule: { kind: "every" as const, everyMs: 6 * 60 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.preset12h", "Every 12 hours"), schedule: { kind: "every" as const, everyMs: 12 * 60 * 60 * 1000 } },
-  { label: tr("zl4.scheduledtasks.presetDaily", "Daily"), schedule: { kind: "every" as const, everyMs: 24 * 60 * 60 * 1000 } },
+  {
+    label: tr("zl4.scheduledtasks.preset5min", "Every 5 minutes"),
+    schedule: { kind: "every" as const, everyMs: 5 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset15min", "Every 15 minutes"),
+    schedule: { kind: "every" as const, everyMs: 15 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset30min", "Every 30 minutes"),
+    schedule: { kind: "every" as const, everyMs: 30 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.presetHour", "Every hour"),
+    schedule: { kind: "every" as const, everyMs: 60 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset2h", "Every 2 hours"),
+    schedule: { kind: "every" as const, everyMs: 2 * 60 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset6h", "Every 6 hours"),
+    schedule: { kind: "every" as const, everyMs: 6 * 60 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset12h", "Every 12 hours"),
+    schedule: { kind: "every" as const, everyMs: 12 * 60 * 60 * 1000 },
+  },
+  {
+    label: tr("zl4.scheduledtasks.presetDaily", "Daily"),
+    schedule: { kind: "every" as const, everyMs: 24 * 60 * 60 * 1000 },
+  },
 ];
 
 const CRON_PRESETS = [
-  { label: tr("zl4.scheduledtasks.cronMinuteLabel", "Every minute"), value: "* * * * *", desc: tr("zl4.scheduledtasks.cronMinuteDesc", "Runs every minute") },
-  { label: tr("zl4.scheduledtasks.preset5min", "Every 5 minutes"), value: "*/5 * * * *", desc: tr("zl4.scheduledtasks.cron5Desc", "At minutes 0, 5, 10...") },
-  { label: tr("zl4.scheduledtasks.preset15min", "Every 15 minutes"), value: "*/15 * * * *", desc: tr("zl4.scheduledtasks.cron15Desc", "At :00, :15, :30, :45") },
-  { label: tr("zl4.scheduledtasks.presetHour", "Every hour"), value: "0 * * * *", desc: tr("zl4.scheduledtasks.cronHourDesc", "At the start of each hour") },
-  { label: tr("zl4.scheduledtasks.cronMidnightLabel", "Daily at midnight"), value: "0 0 * * *", desc: tr("zl4.scheduledtasks.cronMidnightDesc", "12:00 AM every day") },
-  { label: tr("zl4.scheduledtasks.cronDaily9amLabel", "Daily at 9:00 AM"), value: "0 9 * * *", desc: tr("zl4.scheduledtasks.cronDaily9amDesc", "9:00 AM every day") },
-  { label: tr("zl4.scheduledtasks.cronDaily6pmLabel", "Daily at 6:00 PM"), value: "0 18 * * *", desc: tr("zl4.scheduledtasks.cronDaily6pmDesc", "6:00 PM every day") },
-  { label: tr("zl4.scheduledtasks.cronWeekdaysLabel", "Weekdays at 9:00 AM"), value: "0 9 * * 1-5", desc: tr("zl4.scheduledtasks.cronWeekdaysDesc", "Mon-Fri at 9:00 AM") },
-  { label: tr("zl4.scheduledtasks.cronWeeklyLabel", "Weekly on Monday"), value: "0 0 * * 1", desc: tr("zl4.scheduledtasks.cronWeeklyDesc", "Every Monday at midnight") },
-  { label: tr("zl4.scheduledtasks.cronMonthlyLabel", "Monthly on the 1st"), value: "0 0 1 * *", desc: tr("zl4.scheduledtasks.cronMonthlyDesc", "1st day of month at midnight") },
+  {
+    label: tr("zl4.scheduledtasks.cronMinuteLabel", "Every minute"),
+    value: "* * * * *",
+    desc: tr("zl4.scheduledtasks.cronMinuteDesc", "Runs every minute"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset5min", "Every 5 minutes"),
+    value: "*/5 * * * *",
+    desc: tr("zl4.scheduledtasks.cron5Desc", "At minutes 0, 5, 10..."),
+  },
+  {
+    label: tr("zl4.scheduledtasks.preset15min", "Every 15 minutes"),
+    value: "*/15 * * * *",
+    desc: tr("zl4.scheduledtasks.cron15Desc", "At :00, :15, :30, :45"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.presetHour", "Every hour"),
+    value: "0 * * * *",
+    desc: tr("zl4.scheduledtasks.cronHourDesc", "At the start of each hour"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.cronMidnightLabel", "Daily at midnight"),
+    value: "0 0 * * *",
+    desc: tr("zl4.scheduledtasks.cronMidnightDesc", "12:00 AM every day"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.cronDaily9amLabel", "Daily at 9:00 AM"),
+    value: "0 9 * * *",
+    desc: tr("zl4.scheduledtasks.cronDaily9amDesc", "9:00 AM every day"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.cronDaily6pmLabel", "Daily at 6:00 PM"),
+    value: "0 18 * * *",
+    desc: tr("zl4.scheduledtasks.cronDaily6pmDesc", "6:00 PM every day"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.cronWeekdaysLabel", "Weekdays at 9:00 AM"),
+    value: "0 9 * * 1-5",
+    desc: tr("zl4.scheduledtasks.cronWeekdaysDesc", "Mon-Fri at 9:00 AM"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.cronWeeklyLabel", "Weekly on Monday"),
+    value: "0 0 * * 1",
+    desc: tr("zl4.scheduledtasks.cronWeeklyDesc", "Every Monday at midnight"),
+  },
+  {
+    label: tr("zl4.scheduledtasks.cronMonthlyLabel", "Monthly on the 1st"),
+    value: "0 0 1 * *",
+    desc: tr("zl4.scheduledtasks.cronMonthlyDesc", "1st day of month at midnight"),
+  },
 ];
 
 // Icons as inline SVGs
@@ -386,17 +450,28 @@ function describeSchedule(schedule: CronSchedule, schedulerTimeZone?: string): s
       const ms = schedule.everyMs;
       if (ms >= 86400000) {
         const days = Math.round(ms / 86400000);
-        return tr("zl4.scheduledtasks.everyDays", "Every {count} day{plural}", { count: days, plural: days > 1 ? "s" : "" });
+        return tr("zl4.scheduledtasks.everyDays", "Every {count} day{plural}", {
+          count: days,
+          plural: days > 1 ? "s" : "",
+        });
       }
       if (ms >= 3600000) {
         const hours = Math.round(ms / 3600000);
-        return tr("zl4.scheduledtasks.everyHours", "Every {count} hour{plural}", { count: hours, plural: hours > 1 ? "s" : "" });
+        return tr("zl4.scheduledtasks.everyHours", "Every {count} hour{plural}", {
+          count: hours,
+          plural: hours > 1 ? "s" : "",
+        });
       }
       if (ms >= 60000) {
         const minutes = Math.round(ms / 60000);
-        return tr("zl4.scheduledtasks.everyMinutes", "Every {count} minute{plural}", { count: minutes, plural: minutes > 1 ? "s" : "" });
+        return tr("zl4.scheduledtasks.everyMinutes", "Every {count} minute{plural}", {
+          count: minutes,
+          plural: minutes > 1 ? "s" : "",
+        });
       }
-      return tr("zl4.scheduledtasks.everySeconds", "Every {count} seconds", { count: Math.round(ms / 1000) });
+      return tr("zl4.scheduledtasks.everySeconds", "Every {count} seconds", {
+        count: Math.round(ms / 1000),
+      });
     }
     case "cron": {
       // Try to find a matching preset for friendly name
@@ -418,18 +493,26 @@ function formatRelativeTime(ms: number): string {
   const isPast = diff < 0;
 
   if (absDiff < 60000) {
-    return isPast ? tr("zl4.scheduledtasks.justNow", "just now") : tr("zl4.scheduledtasks.inLessMin", "in < 1 min");
+    return isPast
+      ? tr("zl4.scheduledtasks.justNow", "just now")
+      : tr("zl4.scheduledtasks.inLessMin", "in < 1 min");
   }
   if (absDiff < 3600000) {
     const minutes = Math.round(absDiff / 60000);
-    return isPast ? tr("zl4.scheduledtasks.mAgo", "{count}m ago", { count: minutes }) : tr("zl4.scheduledtasks.inM", "in {count}m", { count: minutes });
+    return isPast
+      ? tr("zl4.scheduledtasks.mAgo", "{count}m ago", { count: minutes })
+      : tr("zl4.scheduledtasks.inM", "in {count}m", { count: minutes });
   }
   if (absDiff < 86400000) {
     const hours = Math.round(absDiff / 3600000);
-    return isPast ? tr("zl4.scheduledtasks.hAgo", "{count}h ago", { count: hours }) : tr("zl4.scheduledtasks.inH", "in {count}h", { count: hours });
+    return isPast
+      ? tr("zl4.scheduledtasks.hAgo", "{count}h ago", { count: hours })
+      : tr("zl4.scheduledtasks.inH", "in {count}h", { count: hours });
   }
   const days = Math.round(absDiff / 86400000);
-  return isPast ? tr("zl4.scheduledtasks.dAgo", "{count}d ago", { count: days }) : tr("zl4.scheduledtasks.inD", "in {count}d", { count: days });
+  return isPast
+    ? tr("zl4.scheduledtasks.dAgo", "{count}d ago", { count: days })
+    : tr("zl4.scheduledtasks.inD", "in {count}d", { count: days });
 }
 
 function formatScheduledTime(ms: number, timeZone: string): string {
@@ -460,7 +543,10 @@ function schedulerStateLabel(state?: CronSchedulerObservation["state"]): string 
     case "disabled":
       return tr("zl4.scheduledtasks.schedulerDisabled", "disabled in this process");
     case "not_started":
-      return tr("zl4.scheduledtasks.schedulerNotStarted", "initialized but not started in this process");
+      return tr(
+        "zl4.scheduledtasks.schedulerNotStarted",
+        "initialized but not started in this process",
+      );
     default:
       return tr("zl4.scheduledtasks.schedulerUnavailable", "unavailable from this process");
   }
@@ -474,7 +560,12 @@ function schedulerRunnerLabel(scheduler?: CronSchedulerObservation): string {
       : scheduler.runnerKind === "daemon"
         ? tr("zl4.scheduledtasks.runnerDaemon", "daemon")
         : tr("zl4.scheduledtasks.runnerCoWorkProcess", "CoWork process");
-  return scheduler.runnerHost ? tr("zl4.scheduledtasks.runnerOnHost", "{kind} on {host}", { kind, host: scheduler.runnerHost }) : kind;
+  return scheduler.runnerHost
+    ? tr("zl4.scheduledtasks.runnerOnHost", "{kind} on {host}", {
+        kind,
+        host: scheduler.runnerHost,
+      })
+    : kind;
 }
 
 function getJobScheduleTimeZone(job: CronJob, scheduler?: CronSchedulerObservation): string | null {
@@ -564,11 +655,16 @@ function getDeliveryLabel(job: CronJob, entry?: CronRunHistoryEntry): string {
   if (!job.delivery?.enabled) return tr("zl4.scheduledtasks.deliveryOff", "Delivery off");
   if (!entry) return tr("zl4.scheduledtasks.deliveryConfigured", "Delivery configured");
   if (entry.deliveryStatus === "success") {
-    return entry.deliverableStatus === "queued" ? tr("zl4.scheduledtasks.deliveryQueued", "Delivery queued") : tr("zl4.scheduledtasks.delivered", "Delivered");
+    return entry.deliverableStatus === "queued"
+      ? tr("zl4.scheduledtasks.deliveryQueued", "Delivery queued")
+      : tr("zl4.scheduledtasks.delivered", "Delivered");
   }
-  if (entry.deliveryStatus === "failed") return tr("zl4.scheduledtasks.deliveryFailed", "Delivery failed");
-  if (entry.deliverableStatus === "queued") return tr("zl4.scheduledtasks.deliveryQueued", "Delivery queued");
-  if (entry.deliveryStatus === "skipped") return tr("zl4.scheduledtasks.deliverySkipped", "Delivery skipped");
+  if (entry.deliveryStatus === "failed")
+    return tr("zl4.scheduledtasks.deliveryFailed", "Delivery failed");
+  if (entry.deliverableStatus === "queued")
+    return tr("zl4.scheduledtasks.deliveryQueued", "Delivery queued");
+  if (entry.deliveryStatus === "skipped")
+    return tr("zl4.scheduledtasks.deliverySkipped", "Delivery skipped");
   return tr("zl4.scheduledtasks.deliveryPending", "Delivery pending");
 }
 
@@ -592,14 +688,41 @@ function jobOutcomeCounts(state: CronJobState): CronOutcomeCountMap {
 /** Secondary line for a run-success figure: what the rate excludes and why. */
 function describeRunSuccess(summary: CronRunSuccessSummary): string {
   const parts = [tr("zl4.scheduledtasks.runsOk", "{count} ok", { count: summary.ok })];
-  if (summary.partial) parts.push(tr("zl4.scheduledtasks.runsPartial", "{count} partial", { count: summary.partial }));
-  if (summary.needsAttention) parts.push(tr("zl4.scheduledtasks.runsNeedAttention", "{count} need attention", { count: summary.needsAttention }));
-  if (summary.failed) parts.push(tr("zl4.scheduledtasks.runsFailed", "{count} failed", { count: summary.failed }));
-  if (summary.cancelled) parts.push(tr("zl4.scheduledtasks.runsCancelled", "{count} cancelled", { count: summary.cancelled }));
+  if (summary.partial)
+    parts.push(tr("zl4.scheduledtasks.runsPartial", "{count} partial", { count: summary.partial }));
+  if (summary.needsAttention)
+    parts.push(
+      tr("zl4.scheduledtasks.runsNeedAttention", "{count} need attention", {
+        count: summary.needsAttention,
+      }),
+    );
+  if (summary.failed)
+    parts.push(tr("zl4.scheduledtasks.runsFailed", "{count} failed", { count: summary.failed }));
+  if (summary.cancelled)
+    parts.push(
+      tr("zl4.scheduledtasks.runsCancelled", "{count} cancelled", { count: summary.cancelled }),
+    );
   const excluded: string[] = [];
-  if (summary.skipped) excluded.push(tr("zl4.scheduledtasks.runsSkipped", "{count} skipped", { count: summary.skipped }));
-  if (summary.unclassified) excluded.push(tr("zl4.scheduledtasks.runsUnclassified", "{count} unclassified", { count: summary.unclassified }));
-  return tr("zl4.scheduledtasks.amongClassified", "{classified} among classified attempts{excluded}", { classified: parts.join(" · "), excluded: excluded.length ? tr("zl4.scheduledtasks.excludes", "; excludes {items}", { items: excluded.join(", ") }) : "" });
+  if (summary.skipped)
+    excluded.push(
+      tr("zl4.scheduledtasks.runsSkipped", "{count} skipped", { count: summary.skipped }),
+    );
+  if (summary.unclassified)
+    excluded.push(
+      tr("zl4.scheduledtasks.runsUnclassified", "{count} unclassified", {
+        count: summary.unclassified,
+      }),
+    );
+  return tr(
+    "zl4.scheduledtasks.amongClassified",
+    "{classified} among classified attempts{excluded}",
+    {
+      classified: parts.join(" · "),
+      excluded: excluded.length
+        ? tr("zl4.scheduledtasks.excludes", "; excludes {items}", { items: excluded.join(", ") })
+        : "",
+    },
+  );
 }
 
 // Styles
@@ -942,7 +1065,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
       });
     } catch (err: Any) {
       if (requestId === loadRequestId.current) {
-        setError(err.message || t("zl4.scheduledtasks.loadFailed", "Failed to load scheduled tasks"));
+        setError(
+          err.message || t("zl4.scheduledtasks.loadFailed", "Failed to load scheduled tasks"),
+        );
       }
     } finally {
       if (requestId === loadRequestId.current) setLoading(false);
@@ -965,7 +1090,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
           },
         }));
       } catch (err: Any) {
-        setError(err.message || t("zl4.scheduledtasks.loadRunHistoryFailed", "Failed to load run history"));
+        setError(
+          err.message || t("zl4.scheduledtasks.loadRunHistoryFailed", "Failed to load run history"),
+        );
       } finally {
         setHistoryLoadingJobId((current) => (current === job.id ? null : current));
       }
@@ -986,7 +1113,12 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
     appliedFocusJobId.current = focusJobId;
     const job = jobs.find((entry) => entry.id === focusJobId);
     if (!job) {
-      setError(t("zl4.scheduledtasks.taskUnavailable", "This scheduled task is no longer available in the current profile."));
+      setError(
+        t(
+          "zl4.scheduledtasks.taskUnavailable",
+          "This scheduled task is no longer available in the current profile.",
+        ),
+      );
       return;
     }
     setExpandedJobId(job.id);
@@ -1024,12 +1156,23 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
 
   const handleDeleteJob = async (job: CronJob, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!confirm(t("zl4.scheduledtasks.deleteJobConfirm", "Delete \"{name}\"?\n\nThis action cannot be undone.", { name: job.name }))) return;
+    if (
+      !confirm(
+        t(
+          "zl4.scheduledtasks.deleteJobConfirm",
+          'Delete "{name}"?\n\nThis action cannot be undone.',
+          { name: job.name },
+        ),
+      )
+    )
+      return;
 
     try {
       const result = await window.electronAPI.removeCronJob(job.id);
       if (!result.ok) {
-        setError((result as Any).error || t("zl4.scheduledtasks.deleteJobFailed", "Failed to delete job"));
+        setError(
+          (result as Any).error || t("zl4.scheduledtasks.deleteJobFailed", "Failed to delete job"),
+        );
         return;
       }
       await loadData();
@@ -1060,7 +1203,11 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
   const handleClearRunHistory = async (job: CronJob) => {
     if (
       !confirm(
-        t("zl4.scheduledtasks.clearHistoryConfirm", "Clear run history for \"{name}\"?\n\nThis only clears the scheduled task history, not task sessions.", { name: job.name }),
+        t(
+          "zl4.scheduledtasks.clearHistoryConfirm",
+          'Clear run history for "{name}"?\n\nThis only clears the scheduled task history, not task sessions.',
+          { name: job.name },
+        ),
       )
     ) {
       return;
@@ -1094,7 +1241,11 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
   };
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.scheduledtasks.loading", "Loading scheduled tasks...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.scheduledtasks.loading", "Loading scheduled tasks...")}
+      </div>
+    );
   }
 
   const lastRunJob = jobs.reduce<CronJob | null>((latest, job) => {
@@ -1127,7 +1278,10 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
           <h3>{t("settingsx.scheduledtasks.title", "Scheduled Tasks")}</h3>
         </div>
         <p className="settings-description">
-          {t("settingsx.scheduledtasks.desc", "Schedules are stored in this CoWork profile and can run while a desktop app or daemon process is available. Results appear in your workspace.")}
+          {t(
+            "settingsx.scheduledtasks.desc",
+            "Schedules are stored in this CoWork profile and can run while a desktop app or daemon process is available. Results appear in your workspace.",
+          )}
         </p>
         <div
           role="note"
@@ -1202,17 +1356,25 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
         <div style={styles.statCard}>
           <span style={styles.statLabel}>{t("zl4.scheduledtasks.scheduled", "Scheduled")}</span>
           <span style={styles.statValue}>{status?.jobCount || 0}</span>
-          <span style={styles.statHint}>{t("zl4.scheduledtasks.activeNow", "{count} active", { count: status?.enabledJobCount || 0 })}</span>
+          <span style={styles.statHint}>
+            {t("zl4.scheduledtasks.activeNow", "{count} active", {
+              count: status?.enabledJobCount || 0,
+            })}
+          </span>
         </div>
         <div style={styles.statCard}>
-          <span style={styles.statLabel}>{t("zl4.scheduledtasks.runSuccessStat", "Run Success")}</span>
+          <span style={styles.statLabel}>
+            {t("zl4.scheduledtasks.runSuccessStat", "Run Success")}
+          </span>
           <span style={{ ...styles.statValue, color: "var(--color-success)" }}>
             {aggregateSuccess.ratePercent === null ? "-" : `${aggregateSuccess.ratePercent}%`}
           </span>
           <span style={styles.statHint}>{describeRunSuccess(aggregateSuccess)}</span>
         </div>
         <div style={styles.statCard}>
-          <span style={styles.statLabel}>{t("zl4.scheduledtasks.scheduledFor", "Scheduled for")}</span>
+          <span style={styles.statLabel}>
+            {t("zl4.scheduledtasks.scheduledFor", "Scheduled for")}
+          </span>
           <span style={{ ...styles.statValue, fontSize: "16px" }}>
             {status?.nextWakeAtMs
               ? status.nextWakeReason === "task_recovery_check"
@@ -1220,14 +1382,21 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                 : status.nextWakeReason === "run_timeout_check"
                   ? `${t("zl4.scheduledtasks.checkingRecoveredRun", "Checking a recovered run")} ${formatRelativeTime(status.nextWakeAtMs)}`
                   : status.nextWakeAtMs <= Date.now()
-                    ? t("zl4.scheduledtasks.dueWhenSchedulerAvailable", "Due when scheduler is available")
+                    ? t(
+                        "zl4.scheduledtasks.dueWhenSchedulerAvailable",
+                        "Due when scheduler is available",
+                      )
                     : status.nextWakeScheduleKind === "every"
                       ? formatRelativeTime(status.nextWakeAtMs)
                       : `${formatScheduledTime(status.nextWakeAtMs, nextWakeTimeZone)} · ${nextWakeTimeZone}`
               : "-"}
           </span>
           <span style={styles.statHint}>
-            {status?.runningJobCount ? t("zl4.scheduledtasks.runningNow", "{count} running now", { count: status.runningJobCount }) : t("zl4.scheduledtasks.noActiveRun", "No active run")}
+            {status?.runningJobCount
+              ? t("zl4.scheduledtasks.runningNow", "{count} running now", {
+                  count: status.runningJobCount,
+                })
+              : t("zl4.scheduledtasks.noActiveRun", "No active run")}
           </span>
         </div>
         <div style={styles.statCard}>
@@ -1269,9 +1438,14 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
               <polyline points="12 6 12 12 16 14" />
             </svg>
           </div>
-          <div style={styles.emptyTitle}>{t("settingsx.scheduledtasks.empty", "No scheduled tasks yet")}</div>
+          <div style={styles.emptyTitle}>
+            {t("settingsx.scheduledtasks.empty", "No scheduled tasks yet")}
+          </div>
           <div style={styles.emptyDesc}>
-            {t("zl4.scheduledtasks.emptyHint", "Create a scheduled task to automatically run prompts on a schedule. Great for daily reports, periodic checks, and automated workflows.")}
+            {t(
+              "zl4.scheduledtasks.emptyHint",
+              "Create a scheduled task to automatically run prompts on a schedule. Great for daily reports, periodic checks, and automated workflows.",
+            )}
           </div>
         </div>
       ) : (
@@ -1404,8 +1578,14 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                       <span>
                         {job.state.nextRunAtMs <= Date.now()
                           ? status?.scheduler?.state === "running"
-                            ? t("zl4.scheduledtasks.dueMayRunOnce", "Due · may run once when eligible")
-                            : t("zl4.scheduledtasks.dueWhenSchedulerAvailable", "Due when scheduler is available")
+                            ? t(
+                                "zl4.scheduledtasks.dueMayRunOnce",
+                                "Due · may run once when eligible",
+                              )
+                            : t(
+                                "zl4.scheduledtasks.dueWhenSchedulerAvailable",
+                                "Due when scheduler is available",
+                              )
                           : jobTimeZone
                             ? `${t("zl4.scheduledtasks.scheduledFor", "Scheduled for")} ${formatScheduledTime(job.state.nextRunAtMs, jobTimeZone)} · ${jobTimeZone}`
                             : `${t("zl4.scheduledtasks.scheduledFor", "Scheduled for")} ${formatRelativeTime(job.state.nextRunAtMs)} ${t("zl4.scheduledtasks.intervalParens", "(interval)")}`}
@@ -1424,7 +1604,11 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                         color: job.enabled ? "var(--color-success)" : "var(--color-text-muted)",
                       }}
                       onClick={(e) => handleToggleJob(job, e)}
-                      title={job.enabled ? t("zl4.scheduledtasks.disable", "Disable") : t("zl4.scheduledtasks.enable", "Enable")}
+                      title={
+                        job.enabled
+                          ? t("zl4.scheduledtasks.disable", "Disable")
+                          : t("zl4.scheduledtasks.enable", "Enable")
+                      }
                     >
                       {job.enabled ? Icons.pause : Icons.play}
                     </button>
@@ -1478,7 +1662,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                     <div style={styles.runResults}>
                       <div style={styles.latestRunPanel}>
                         <div style={styles.latestRunTitle}>
-                          <span style={styles.panelEyebrow}>{t("zl4.scheduledtasks.latestResult", "Latest result")}</span>
+                          <span style={styles.panelEyebrow}>
+                            {t("zl4.scheduledtasks.latestResult", "Latest result")}
+                          </span>
                           <span
                             style={{
                               ...styles.resultBadge,
@@ -1502,7 +1688,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                             <span style={styles.resultMetricValue}>
                               {runHistory.totalRuns || 0}
                             </span>
-                            <span style={styles.resultMetricLabel}>{t("zl4.scheduledtasks.totalRunsMetric", "Total runs")}</span>
+                            <span style={styles.resultMetricLabel}>
+                              {t("zl4.scheduledtasks.totalRunsMetric", "Total runs")}
+                            </span>
                           </div>
                           <div style={styles.resultMetric}>
                             <span style={styles.resultMetricValue}>
@@ -1510,7 +1698,10 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                             </span>
                             <span
                               style={styles.resultMetricLabel}
-                              title={t("zl4.scheduledtasks.runSuccessTitle", "Fully successful runs among classified attempts. Skipped runs and runs without a known outcome are excluded. This is not a measure of whether the result was accepted.")}
+                              title={t(
+                                "zl4.scheduledtasks.runSuccessTitle",
+                                "Fully successful runs among classified attempts. Skipped runs and runs without a known outcome are excluded. This is not a measure of whether the result was accepted.",
+                              )}
                             >
                               {t("zl4.scheduledtasks.runSuccess", "Run success")}
                             </span>
@@ -1523,7 +1714,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                                   ? formatDuration(job.state.lastDurationMs)
                                   : "-"}
                             </span>
-                            <span style={styles.resultMetricLabel}>{t("zl4.scheduledtasks.lastDuration", "Last duration")}</span>
+                            <span style={styles.resultMetricLabel}>
+                              {t("zl4.scheduledtasks.lastDuration", "Last duration")}
+                            </span>
                           </div>
                         </div>
                         <div
@@ -1597,7 +1790,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                       <div style={styles.runHistoryPanel}>
                         <div style={styles.runHistoryHeader}>
                           <div>
-                            <span style={styles.panelEyebrow}>{t("zl4.scheduledtasks.runHistory", "Run history")}</span>
+                            <span style={styles.panelEyebrow}>
+                              {t("zl4.scheduledtasks.runHistory", "Run history")}
+                            </span>
                             <div
                               style={{
                                 marginTop: "4px",
@@ -1652,7 +1847,10 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                                 fontSize: "13px",
                               }}
                             >
-                              {t("zl4.scheduledtasks.noAutomatedRuns", "No automated runs have finished yet.")}
+                              {t(
+                                "zl4.scheduledtasks.noAutomatedRuns",
+                                "No automated runs have finished yet.",
+                              )}
                             </div>
                           ) : (
                             runHistory.entries.slice(0, 8).map((entry) => {
@@ -1731,7 +1929,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                         }}
                       >
                         {t("zl4.scheduledtasks.inboxAutomation", "Inbox automation")}
-                        {threadId ? ` · ${t("zl4.scheduledtasks.thread", "Thread")} ${threadId}` : ""}
+                        {threadId
+                          ? ` · ${t("zl4.scheduledtasks.thread", "Thread")} ${threadId}`
+                          : ""}
                       </div>
                     )}
                     {job.runMode === "thread_follow_up" && (
@@ -1746,7 +1946,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                         }}
                       >
                         {t("zl4.scheduledtasks.threadAutomation", "Thread automation")}
-                        {job.targetTaskId ? ` · ${t("zl4.scheduledtasks.continuesTask", "Continues task")} ${job.targetTaskId}` : ""}
+                        {job.targetTaskId
+                          ? ` · ${t("zl4.scheduledtasks.continuesTask", "Continues task")} ${job.targetTaskId}`
+                          : ""}
                       </div>
                     )}
                     {job.description && (
@@ -1765,10 +1967,14 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                     )}
 
                     <div style={styles.detailGrid}>
-                      <span style={styles.detailLabel}>{t("zl4.scheduledtasks.workspace", "Workspace")}</span>
+                      <span style={styles.detailLabel}>
+                        {t("zl4.scheduledtasks.workspace", "Workspace")}
+                      </span>
                       <span style={styles.detailValue}>{workspace?.name || job.workspaceId}</span>
 
-                      <span style={styles.detailLabel}>{t("zl4.scheduledtasks.prompt", "Prompt")}</span>
+                      <span style={styles.detailLabel}>
+                        {t("zl4.scheduledtasks.prompt", "Prompt")}
+                      </span>
                       <span
                         style={{
                           ...styles.detailValue,
@@ -1784,28 +1990,36 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
 
                       {job.schedule.kind === "cron" && (
                         <>
-                          <span style={styles.detailLabel}>{t("zl4.scheduledtasks.cronExpression", "Cron Expression")}</span>
+                          <span style={styles.detailLabel}>
+                            {t("zl4.scheduledtasks.cronExpression", "Cron Expression")}
+                          </span>
                           <span style={{ ...styles.detailValue, fontFamily: "monospace" }}>
                             {job.schedule.expr}
                           </span>
                         </>
                       )}
 
-                      <span style={styles.detailLabel}>{t("zl4.scheduledtasks.created", "Created")}</span>
+                      <span style={styles.detailLabel}>
+                        {t("zl4.scheduledtasks.created", "Created")}
+                      </span>
                       <span style={styles.detailValue}>
                         {new Date(job.createdAtMs).toLocaleString()}
                       </span>
 
                       {job.state.totalRuns !== undefined && job.state.totalRuns > 0 && (
                         <>
-                          <span style={styles.detailLabel}>{t("zl4.scheduledtasks.totalRunsLabel", "Total Runs")}</span>
+                          <span style={styles.detailLabel}>
+                            {t("zl4.scheduledtasks.totalRunsLabel", "Total Runs")}
+                          </span>
                           <span style={styles.detailValue}>{job.state.totalRuns}</span>
                         </>
                       )}
 
                       {job.state.lastRunAtMs && (
                         <>
-                          <span style={styles.detailLabel}>{t("zl4.scheduledtasks.lastRun", "Last Run")}</span>
+                          <span style={styles.detailLabel}>
+                            {t("zl4.scheduledtasks.lastRun", "Last Run")}
+                          </span>
                           <span style={styles.detailValue}>
                             {new Date(job.state.lastRunAtMs).toLocaleString()}
                             {job.state.lastDurationMs && (
@@ -1819,7 +2033,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
 
                       {job.state.lastError && (
                         <>
-                          <span style={styles.detailLabel}>{t("zl4.scheduledtasks.lastError", "Last Error")}</span>
+                          <span style={styles.detailLabel}>
+                            {t("zl4.scheduledtasks.lastError", "Last Error")}
+                          </span>
                           <span style={{ ...styles.detailValue, color: "var(--color-error)" }}>
                             {job.state.lastError}
                           </span>
@@ -1828,7 +2044,9 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
 
                       {job.delivery?.enabled && (
                         <>
-                          <span style={styles.detailLabel}>{t("zl4.scheduledtasks.delivery", "Delivery")}</span>
+                          <span style={styles.detailLabel}>
+                            {t("zl4.scheduledtasks.delivery", "Delivery")}
+                          </span>
                           <span style={styles.detailValue}>
                             <span
                               style={{
@@ -1856,16 +2074,26 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
                               &rarr; {job.delivery.channelId}
                             </span>
                           </span>
-                          <span style={styles.detailLabel}>{t("zl4.scheduledtasks.deliverWhen", "Deliver When")}</span>
+                          <span style={styles.detailLabel}>
+                            {t("zl4.scheduledtasks.deliverWhen", "Deliver When")}
+                          </span>
                           <span style={styles.detailValue}>
                             {[
-                              job.delivery.deliverOnSuccess !== false ? t("zl4.scheduledtasks.deliverWhenSuccess", "Success") : null,
-                              job.delivery.deliverOnError !== false ? t("zl4.scheduledtasks.deliverWhenError", "Error") : null,
+                              job.delivery.deliverOnSuccess !== false
+                                ? t("zl4.scheduledtasks.deliverWhenSuccess", "Success")
+                                : null,
+                              job.delivery.deliverOnError !== false
+                                ? t("zl4.scheduledtasks.deliverWhenError", "Error")
+                                : null,
                             ]
                               .filter(Boolean)
                               .join(", ")}
-                            {job.delivery.summaryOnly ? t("zl4.scheduledtasks.summaryOnlyTag", " (summary only)") : ""}
-                            {job.delivery.deliverOnlyIfResult ? t("zl4.scheduledtasks.onlyIfResultTag", " (only if result)") : ""}
+                            {job.delivery.summaryOnly
+                              ? t("zl4.scheduledtasks.summaryOnlyTag", " (summary only)")
+                              : ""}
+                            {job.delivery.deliverOnlyIfResult
+                              ? t("zl4.scheduledtasks.onlyIfResultTag", " (only if result)")
+                              : ""}
                           </span>
                         </>
                       )}
@@ -2033,25 +2261,27 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      setError(t("zl4.scheduledtasks.nameRequiredError", "Name is required"))
+      setError(t("zl4.scheduledtasks.nameRequiredError", "Name is required"));
       return;
     }
     if (!workspaceId) {
-      setError(t("zl4.scheduledtasks.workspaceRequiredError", "Workspace is required"))
+      setError(t("zl4.scheduledtasks.workspaceRequiredError", "Workspace is required"));
       return;
     }
     if (!taskPrompt.trim()) {
-      setError(t("zl4.scheduledtasks.taskPromptRequiredError", "Task prompt is required"))
+      setError(t("zl4.scheduledtasks.taskPromptRequiredError", "Task prompt is required"));
       return;
     }
 
     if (deliveryEnabled) {
       if (!deliveryChannelDbId) {
-        setError(t("zl4.scheduledtasks.selectChannelForDelivery", "Please select a channel for delivery"))
+        setError(
+          t("zl4.scheduledtasks.selectChannelForDelivery", "Please select a channel for delivery"),
+        );
         return;
       }
       if (!deliveryChatId.trim()) {
-        setError(t("zl4.scheduledtasks.enterChatId", "Please enter a Chat ID for delivery"))
+        setError(t("zl4.scheduledtasks.enterChatId", "Please enter a Chat ID for delivery"));
         return;
       }
     }
@@ -2076,7 +2306,7 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
     } else {
       const atMs = new Date(atDateTime).getTime();
       if (isNaN(atMs) || atMs < Date.now()) {
-        setError(t("zl4.scheduledtasks.futureDateTime", "Please select a future date and time"))
+        setError(t("zl4.scheduledtasks.futureDateTime", "Please select a future date and time"));
         return;
       }
       schedule = { kind: "at", atMs };
@@ -2085,7 +2315,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
     if (schedule.kind !== "at" && endDate !== initialEndDate) {
       const endAtMs = endOfLocalDay(endDate);
       if (endDate && (endAtMs === null || endAtMs < Date.now())) {
-        setError(t("zl4.scheduledtasks.endDatePassed", "Please choose an end date that hasn't passed"))
+        setError(
+          t("zl4.scheduledtasks.endDatePassed", "Please choose an end date that hasn't passed"),
+        );
         return;
       }
       const { endAtMs: _previousEnd, ...rest } = schedule;
@@ -2320,11 +2552,17 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
         style={modalStyles.content}
         role="dialog"
         aria-modal="true"
-                aria-label={isEditing ? t("zl4.scheduledtasks.editTaskTitle", "Edit Scheduled Task") : t("zl4.scheduledtasks.newTaskTitle", "New Scheduled Task")}
+        aria-label={
+          isEditing
+            ? t("zl4.scheduledtasks.editTaskTitle", "Edit Scheduled Task")
+            : t("zl4.scheduledtasks.newTaskTitle", "New Scheduled Task")
+        }
       >
         <div style={modalStyles.title}>
           {Icons.clock}
-          {isEditing ? t("zl4.scheduledtasks.editTaskTitle", "Edit Scheduled Task") : t("zl4.scheduledtasks.newTaskTitle", "New Scheduled Task")}
+          {isEditing
+            ? t("zl4.scheduledtasks.editTaskTitle", "Edit Scheduled Task")
+            : t("zl4.scheduledtasks.newTaskTitle", "New Scheduled Task")}
         </div>
 
         {error && <div style={modalStyles.error}>{error}</div>}
@@ -2343,7 +2581,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
 
         {/* Description */}
         <div style={modalStyles.field}>
-          <label style={modalStyles.label}>{t("zl4.scheduledtasks.description", "Description")}</label>
+          <label style={modalStyles.label}>
+            {t("zl4.scheduledtasks.description", "Description")}
+          </label>
           <input
             type="text"
             value={description}
@@ -2355,7 +2595,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
 
         {/* Workspace */}
         <div style={modalStyles.field}>
-          <label style={modalStyles.label}>{t("zl4.scheduledtasks.workspaceRequired", "Workspace *")}</label>
+          <label style={modalStyles.label}>
+            {t("zl4.scheduledtasks.workspaceRequired", "Workspace *")}
+          </label>
           <select
             value={workspaceId}
             onChange={(e) => setWorkspaceId(e.target.value)}
@@ -2374,30 +2616,42 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
 
         {/* Task Prompt */}
         <div style={modalStyles.field}>
-          <label style={modalStyles.label}>{t("zl4.scheduledtasks.taskPromptRequired", "Task Prompt *")}</label>
+          <label style={modalStyles.label}>
+            {t("zl4.scheduledtasks.taskPromptRequired", "Task Prompt *")}
+          </label>
           <textarea
             value={taskPrompt}
             onChange={(e) => setTaskPrompt(e.target.value)}
-            placeholder={t("zl4.scheduledtasks.taskPromptPlaceholder", "What should the agent do? Be specific about the task...")}
+            placeholder={t(
+              "zl4.scheduledtasks.taskPromptPlaceholder",
+              "What should the agent do? Be specific about the task...",
+            )}
             style={modalStyles.textarea}
           />
         </div>
 
         {/* Task Title */}
         <div style={modalStyles.field}>
-          <label style={modalStyles.label}>{t("zl4.scheduledtasks.taskTitleOptional", "Task Title (optional)")}</label>
+          <label style={modalStyles.label}>
+            {t("zl4.scheduledtasks.taskTitleOptional", "Task Title (optional)")}
+          </label>
           <input
             type="text"
             value={taskTitle}
             onChange={(e) => setTaskTitle(e.target.value)}
-            placeholder={t("zl4.scheduledtasks.taskTitlePlaceholder", "Custom title for created tasks")}
+            placeholder={t(
+              "zl4.scheduledtasks.taskTitlePlaceholder",
+              "Custom title for created tasks",
+            )}
             style={modalStyles.input}
           />
         </div>
 
         {/* Schedule Type */}
         <div style={modalStyles.field}>
-          <label style={modalStyles.label}>{t("zl4.scheduledtasks.scheduleRequired", "Schedule *")}</label>
+          <label style={modalStyles.label}>
+            {t("zl4.scheduledtasks.scheduleRequired", "Schedule *")}
+          </label>
           <div style={modalStyles.scheduleToggle}>
             <button
               type="button"
@@ -2405,7 +2659,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
               onClick={() => setScheduleType("every")}
             >
               {Icons.repeat}
-              <span style={{ marginLeft: "6px" }}>{t("zl4.scheduledtasks.interval", "Interval")}</span>
+              <span style={{ marginLeft: "6px" }}>
+                {t("zl4.scheduledtasks.interval", "Interval")}
+              </span>
             </button>
             <button
               type="button"
@@ -2421,7 +2677,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
               onClick={() => setScheduleType("at")}
             >
               {Icons.calendar}
-              <span style={{ marginLeft: "6px" }}>{t("zl4.scheduledtasks.oneTime", "One-time")}</span>
+              <span style={{ marginLeft: "6px" }}>
+                {t("zl4.scheduledtasks.oneTime", "One-time")}
+              </span>
             </button>
           </div>
 
@@ -2457,13 +2715,18 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                     {preset.label} - {preset.desc}
                   </option>
                 ))}
-                <option value="custom">{t("zl4.scheduledtasks.customExpression", "Custom expression")}</option>
+                <option value="custom">
+                  {t("zl4.scheduledtasks.customExpression", "Custom expression")}
+                </option>
               </select>
               <input
                 type="text"
                 value={cronExpr}
                 onChange={(e) => setCronExpr(e.target.value)}
-                placeholder={t("zl4.scheduledtasks.cronPlaceholder", "minute hour day month weekday (e.g., 0 9 * * 1-5)")}
+                placeholder={t(
+                  "zl4.scheduledtasks.cronPlaceholder",
+                  "minute hour day month weekday (e.g., 0 9 * * 1-5)",
+                )}
                 style={{ ...modalStyles.input, fontFamily: "monospace" }}
               />
               <div
@@ -2473,7 +2736,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                   color: "var(--color-text-muted)",
                 }}
               >
-                {t("zl4.scheduledtasks.cronFormatHint", "Format: minute (0-59) hour (0-23) day (1-31) month (1-12) weekday (0-6, 0=Sun)")}
+                {t(
+                  "zl4.scheduledtasks.cronFormatHint",
+                  "Format: minute (0-59) hour (0-23) day (1-31) month (1-12) weekday (0-6, 0=Sun)",
+                )}
               </div>
             </div>
           )}
@@ -2497,7 +2763,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                   {t("zl4.scheduledtasks.never", "Never")}
                 </button>
               ) : (
-                <span className="scheduled-task-end-hint">{t("zl4.scheduledtasks.neverOptional", "Never (optional)")}</span>
+                <span className="scheduled-task-end-hint">
+                  {t("zl4.scheduledtasks.neverOptional", "Never (optional)")}
+                </span>
               )}
             </label>
           )}
@@ -2507,7 +2775,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
             <>
               <input
                 type="datetime-local"
-                aria-label={t("zl4.scheduledtasks.oneTimeDateTimeAria", "One-time run date and time")}
+                aria-label={t(
+                  "zl4.scheduledtasks.oneTimeDateTimeAria",
+                  "One-time run date and time",
+                )}
                 value={atDateTime}
                 onChange={(e) => setAtDateTime(e.target.value)}
                 style={modalStyles.input}
@@ -2521,7 +2792,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
 
         {/* Options */}
         <div style={modalStyles.field}>
-          <label style={modalStyles.label}>{t("zl4.scheduledtasks.accessProfileLabel", "Access profile")}</label>
+          <label style={modalStyles.label}>
+            {t("zl4.scheduledtasks.accessProfileLabel", "Access profile")}
+          </label>
           <select
             value={accessProfileSelection}
             onChange={(e) =>
@@ -2544,7 +2817,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
             ))}
           </select>
           <p style={{ ...modalStyles.hint, marginTop: "6px" }}>
-            {t("zl4.scheduledtasks.accessProfileHint", "The access profile controls command tools, filesystem boundaries, network access, and approval behavior for each run.")}
+            {t(
+              "zl4.scheduledtasks.accessProfileHint",
+              "The access profile controls command tools, filesystem boundaries, network access, and approval behavior for each run.",
+            )}
           </p>
           <label style={modalStyles.checkbox}>
             <input
@@ -2560,7 +2836,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
               checked={allowUserInput}
               onChange={(e) => setAllowUserInput(e.target.checked)}
             />
-            {t("zl4.scheduledtasks.allowInteractivePauses", "Allow interactive pauses when the task needs extra approvals or input")}
+            {t(
+              "zl4.scheduledtasks.allowInteractivePauses",
+              "Allow interactive pauses when the task needs extra approvals or input",
+            )}
           </label>
           <label className="scheduled-task-notify">
             <span>{t("zl4.scheduledtasks.notifyMe", "Notify me")}</span>
@@ -2569,8 +2848,12 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
               value={notify}
               onChange={(e) => setNotify(e.target.value as "all" | "attention" | "none")}
             >
-              <option value="all">{t("zl4.scheduledtasks.afterEveryRun", "After every run")}</option>
-              <option value="attention">{t("zl4.scheduledtasks.onlyWhenAttention", "Only when a run needs attention")}</option>
+              <option value="all">
+                {t("zl4.scheduledtasks.afterEveryRun", "After every run")}
+              </option>
+              <option value="attention">
+                {t("zl4.scheduledtasks.onlyWhenAttention", "Only when a run needs attention")}
+              </option>
               <option value="none">{t("zl4.scheduledtasks.never", "Never")}</option>
             </select>
           </label>
@@ -2666,7 +2949,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                 >
                   {/* Channel dropdown */}
                   <div>
-                    <label style={modalStyles.label}>{t("zl4.scheduledtasks.channelRequired", "Channel *")}</label>
+                    <label style={modalStyles.label}>
+                      {t("zl4.scheduledtasks.channelRequired", "Channel *")}
+                    </label>
                     {connectedChannels.length > 0 ? (
                       <select
                         value={deliveryChannelDbId}
@@ -2678,7 +2963,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                         }}
                         style={modalStyles.select}
                       >
-                        <option value="">{t("zl4.scheduledtasks.selectChannel", "Select a channel...")}</option>
+                        <option value="">
+                          {t("zl4.scheduledtasks.selectChannel", "Select a channel...")}
+                        </option>
                         {connectedChannels.map((ch) => (
                           <option key={ch.id} value={ch.id}>
                             {ch.name} ({ch.type})
@@ -2696,7 +2983,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                           color: "var(--color-text-muted)",
                         }}
                       >
-                        {t("zl4.scheduledtasks.noChannels", "No channels configured. Add a channel in Settings → Channels first.")}
+                        {t(
+                          "zl4.scheduledtasks.noChannels",
+                          "No channels configured. Add a channel in Settings → Channels first.",
+                        )}
                       </div>
                     )}
                   </div>
@@ -2730,8 +3020,14 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                       }}
                     >
                       {knownChatIds.length > 0
-                        ? t("zl4.scheduledtasks.selectRecent", "Select from recent conversations or enter a chat ID manually")
-                        : t("zl4.scheduledtasks.targetChatIdHint", "The target chat/conversation ID on the selected channel")}
+                        ? t(
+                            "zl4.scheduledtasks.selectRecent",
+                            "Select from recent conversations or enter a chat ID manually",
+                          )
+                        : t(
+                            "zl4.scheduledtasks.targetChatIdHint",
+                            "The target chat/conversation ID on the selected channel",
+                          )}
                     </div>
                   </div>
 
@@ -2759,7 +3055,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                         checked={summaryOnly}
                         onChange={(e) => setSummaryOnly(e.target.checked)}
                       />
-                      {t("zl4.scheduledtasks.summaryOnlyOption", "Summary only (omit full result text)")}
+                      {t(
+                        "zl4.scheduledtasks.summaryOnlyOption",
+                        "Summary only (omit full result text)",
+                      )}
                     </label>
                     <label style={modalStyles.checkbox}>
                       <input
@@ -2767,7 +3066,10 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                         checked={deliverOnlyIfResult}
                         onChange={(e) => setDeliverOnlyIfResult(e.target.checked)}
                       />
-                      {t("zl4.scheduledtasks.deliverOnlyIfResult", "Only deliver if result is non-empty")}
+                      {t(
+                        "zl4.scheduledtasks.deliverOnlyIfResult",
+                        "Only deliver if result is non-empty",
+                      )}
                     </label>
                   </div>
 
@@ -2807,12 +3109,20 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                             });
                             setTestDeliveryResult({
                               ok: true,
-                              message: t("zl4.scheduledtasks.testMessageSent", "Test message sent successfully!"),
+                              message: t(
+                                "zl4.scheduledtasks.testMessageSent",
+                                "Test message sent successfully!",
+                              ),
                             });
                           } catch (err: Any) {
                             setTestDeliveryResult({
                               ok: false,
-                              message: err.message || t("zl4.scheduledtasks.sendTestFailed", "Failed to send test message"),
+                              message:
+                                err.message ||
+                                t(
+                                  "zl4.scheduledtasks.sendTestFailed",
+                                  "Failed to send test message",
+                                ),
                             });
                           } finally {
                             setTestingDelivery(false);
@@ -2820,7 +3130,9 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
                         }}
                       >
                         {Icons.send}
-                        {testingDelivery ? t("zl4.scheduledtasks.sending", "Sending...") : t("zl4.scheduledtasks.sendTestMessage", "Send Test Message")}
+                        {testingDelivery
+                          ? t("zl4.scheduledtasks.sending", "Sending...")
+                          : t("zl4.scheduledtasks.sendTestMessage", "Send Test Message")}
                       </button>
                       {testDeliveryResult && (
                         <div
@@ -2849,7 +3161,11 @@ function JobModal({ job, workspaces, onClose, onSave }: JobModalProps) {
             {t("settingsx.scheduledtasks.cancel", "Cancel")}
           </button>
           <button style={modalStyles.saveBtn} onClick={handleSave} disabled={saving}>
-            {saving ? t("settingsx.scheduledtasks.saving", "Saving...") : isEditing ? t("settingsx.scheduledtasks.save", "Save Changes") : t("settingsx.scheduledtasks.create", "Create Task")}
+            {saving
+              ? t("settingsx.scheduledtasks.saving", "Saving...")
+              : isEditing
+                ? t("settingsx.scheduledtasks.save", "Save Changes")
+                : t("settingsx.scheduledtasks.create", "Create Task")}
           </button>
         </div>
       </div>

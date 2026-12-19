@@ -63,7 +63,10 @@ export function MissionControlPanel({
       <MCTopBar data={data} onOpenAgents={onOpenAgents} agentsLabel={agentsLabel} />
       {!hasHostMethod("getAllHeartbeatStatus") && (
         <p role="status" className="settings-description">
-          {t("mc.panel.noHeartbeats", "This host does not run agent heartbeats. Heartbeat status and controls are unavailable.")}
+          {t(
+            "mc.panel.noHeartbeats",
+            "This host does not run agent heartbeats. Heartbeat status and controls are unavailable.",
+          )}
         </p>
       )}
 

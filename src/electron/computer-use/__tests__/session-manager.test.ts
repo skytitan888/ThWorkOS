@@ -31,7 +31,6 @@ describe("ComputerUseSessionManager", () => {
     vi.useRealTimers();
   });
 
-
   it("does not intercept the user's Escape key for background sessions", () => {
     const sm = ComputerUseSessionManager.getInstance();
     sm.acquire("background", makeDaemon(), { background: true });
@@ -169,5 +168,4 @@ describe("ComputerUseSessionManager", () => {
       expect((sm as Any).escapeOwner?.taskId).toBe("task-b");
     });
   });
-
 });

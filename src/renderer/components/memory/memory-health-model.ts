@@ -145,7 +145,10 @@ export const STORE_LABELS: Record<string, { label: string; explanation: string }
       return tr("zl13.health.storeAdaptiveStyle", "Adaptive style");
     },
     get explanation() {
-      return tr("zl13.health.storeAdaptiveStyleExplain", "Adapted from how you respond to answers.");
+      return tr(
+        "zl13.health.storeAdaptiveStyleExplain",
+        "Adapted from how you respond to answers.",
+      );
     },
   },
   personality: {
@@ -275,9 +278,7 @@ export function formatHealthThreshold(check: MemoryHealthCheck): string {
   if (check.threshold === undefined || !check.op) return "";
   const unit = check.unit === "tokens" ? "count" : check.unit;
   const bound =
-    check.op === "<="
-      ? tr("zl13.health.atMost", "at most")
-      : tr("zl13.health.atLeast", "at least");
+    check.op === "<=" ? tr("zl13.health.atMost", "at most") : tr("zl13.health.atLeast", "at least");
   return `${bound} ${formatNumber(check.threshold, unit)}`;
 }
 

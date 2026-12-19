@@ -17,7 +17,7 @@ import { BOARD_COLUMNS, TASK_PRIORITY_OPTIONS, missionTaskStatus } from "./useMi
 import type { MissionControlData } from "./useMissionControlData";
 import { resolveBotMascot } from "../../../shared/bot-mascots";
 import { BotMascot } from "../bot-mascot/BotMascot";
- import { useI18n } from "../../i18n";
+import { useI18n } from "../../i18n";
 
 interface MCBoardTabProps {
   data: MissionControlData;
@@ -56,7 +56,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
     openCreatedBoardWorkflow,
   } = data;
 
-   const { t } = useI18n();
+  const { t } = useI18n();
   const [viewMode, setViewMode] = useState<"active" | "attention" | "all">("active");
   const [searchQuery, setSearchQuery] = useState("");
   const [agentFilter, setAgentFilter] = useState("all");
@@ -233,10 +233,10 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
           <div>
             <h2>{agentContext.getUiCopy("mcMissionQueueTitle")}</h2>
             <p className="mc-v2-board-subtitle">
-               {t(
-                 "mc.board.subtitle",
-                 "Tracked board work for assignment, intervention, and review. Runtime queue tasks are summarized in the Brief.",
-               )}
+              {t(
+                "mc.board.subtitle",
+                "Tracked board work for assignment, intervention, and review. Runtime queue tasks are summarized in the Brief.",
+              )}
             </p>
           </div>
           <div className="mc-v2-board-summary">
@@ -251,28 +251,28 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
             )}
             <span className="mc-v2-board-summary-pill">
               <AlertTriangle size={12} />
-               {t("mc.board.attention", "{count} attention", { count: summary.attention })}
+              {t("mc.board.attention", "{count} attention", { count: summary.attention })}
             </span>
             <span className="mc-v2-board-summary-pill">
               <Calendar size={12} />
-               {t("mc.board.overdue", "{count} overdue", { count: summary.overdue })}
+              {t("mc.board.overdue", "{count} overdue", { count: summary.overdue })}
             </span>
             <span className="mc-v2-board-summary-pill">
               <Clock3 size={12} />
-               {t("mc.board.stale", "{count} stale", { count: summary.stale })}
+              {t("mc.board.stale", "{count} stale", { count: summary.stale })}
             </span>
             <span className="mc-v2-board-summary-pill">
               <User size={12} />
-               {t("mc.board.unassigned", "{count} unassigned", { count: summary.unassigned })}
+              {t("mc.board.unassigned", "{count} unassigned", { count: summary.unassigned })}
             </span>
           </div>
         </div>
         <div className="mc-v2-board-toolbar">
           <div className="mc-v2-board-presets">
             {[
-               { id: "active", label: t("mc.board.viewActive", "Active") },
-               { id: "attention", label: t("mc.board.viewNeedsAttention", "Needs attention") },
-               { id: "all", label: t("mc.board.viewAllTasks", "All tasks") },
+              { id: "active", label: t("mc.board.viewActive", "Active") },
+              { id: "attention", label: t("mc.board.viewNeedsAttention", "Needs attention") },
+              { id: "all", label: t("mc.board.viewAllTasks", "All tasks") },
             ].map((preset) => (
               <button
                 key={preset.id}
@@ -286,7 +286,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
               className={`mc-v2-filter-btn ${showHistory ? "active" : ""}`}
               onClick={() => setShowHistory((value) => !value)}
             >
-               {t("mc.board.history", "History")}
+              {t("mc.board.history", "History")}
             </button>
           </div>
           <label className="mc-v2-board-search">
@@ -295,12 +295,12 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-               placeholder={t("mc.board.searchPlaceholder", "Search title, label, owner, reason")}
+              placeholder={t("mc.board.searchPlaceholder", "Search title, label, owner, reason")}
             />
           </label>
           <div className="mc-v2-board-selects">
             <select value={agentFilter} onChange={(event) => setAgentFilter(event.target.value)}>
-               <option value="all">{t("mc.board.allAgents", "All agents")}</option>
+              <option value="all">{t("mc.board.allAgents", "All agents")}</option>
               {agentOptions.map((agent) => (
                 <option key={agent.id} value={agent.id}>
                   {agent.displayName}
@@ -308,7 +308,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
               ))}
             </select>
             <select value={labelFilter} onChange={(event) => setLabelFilter(event.target.value)}>
-               <option value="all">{t("mc.board.allLabels", "All labels")}</option>
+              <option value="all">{t("mc.board.allLabels", "All labels")}</option>
               {taskLabels.map((label) => (
                 <option key={label.id} value={label.id}>
                   {label.name}
@@ -319,7 +319,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
               value={priorityFilter}
               onChange={(event) => setPriorityFilter(event.target.value)}
             >
-               <option value="all">{t("mc.board.allPriorities", "All priorities")}</option>
+              <option value="all">{t("mc.board.allPriorities", "All priorities")}</option>
               {TASK_PRIORITY_OPTIONS.map((priority) => (
                 <option key={priority.value} value={String(priority.value)}>
                   {t(priority.i18nKey, priority.label)}
@@ -327,7 +327,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
               ))}
             </select>
             <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)}>
-               <option value="all">{t("mc.board.allStatuses", "All statuses")}</option>
+              <option value="all">{t("mc.board.allStatuses", "All statuses")}</option>
               {statusOptions.map((status) => (
                 <option key={status} value={status}>
                   {status.replace("_", " ")}
@@ -339,7 +339,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                 value={workspaceFilter}
                 onChange={(event) => setWorkspaceFilter(event.target.value)}
               >
-                 <option value="all">{t("mc.board.allWorkspaces", "All workspaces")}</option>
+                <option value="all">{t("mc.board.allWorkspaces", "All workspaces")}</option>
                 {workspaces.map((workspace) => (
                   <option key={workspace.id} value={workspace.id}>
                     {workspace.name}
@@ -351,16 +351,16 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
               value={sortMode}
               onChange={(event) => setSortMode(event.target.value as typeof sortMode)}
             >
-               <option value="urgency">{t("mc.board.sortUrgency", "Sort: urgency")}</option>
-               <option value="updated">{t("mc.board.sortUpdated", "Sort: updated")}</option>
-               <option value="due">{t("mc.board.sortDueDate", "Sort: due date")}</option>
-               <option value="priority">{t("mc.board.sortPriority", "Sort: priority")}</option>
+              <option value="urgency">{t("mc.board.sortUrgency", "Sort: urgency")}</option>
+              <option value="updated">{t("mc.board.sortUpdated", "Sort: updated")}</option>
+              <option value="due">{t("mc.board.sortDueDate", "Sort: due date")}</option>
+              <option value="priority">{t("mc.board.sortPriority", "Sort: priority")}</option>
             </select>
             <button
               className={`mc-v2-filter-btn ${!hideEmptyColumns ? "active" : ""}`}
               onClick={() => setHideEmptyColumns((value) => !value)}
             >
-               {t("mc.board.showEmpty", "Show empty")}
+              {t("mc.board.showEmpty", "Show empty")}
             </button>
           </div>
         </div>
@@ -368,10 +368,10 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
       <div className="mc-v2-kanban">
         {visibleColumns.length === 0 && (
           <div className="mc-v2-column-empty" style={{ minWidth: 280 }}>
-             {t(
-               "mc.board.noMatches",
-               "No board work matches the current filters. Runtime queue items may still be running or waiting outside this board view.",
-             )}
+            {t(
+              "mc.board.noMatches",
+              "No board work matches the current filters. Runtime queue items may still be running or waiting outside this board view.",
+            )}
           </div>
         )}
         {visibleColumns.map((column) => {
@@ -422,18 +422,18 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                   <div className="mc-v2-column-signals">
                     {attentionCount > 0 && (
                       <span className="mc-v2-column-signal attention">
-                         {t("mc.board.colAttention", "{count} attention", { count: attentionCount })}
+                        {t("mc.board.colAttention", "{count} attention", { count: attentionCount })}
                       </span>
                     )}
                     {overdueCount > 0 && (
-                       <span className="mc-v2-column-signal overdue">
-                         {t("mc.board.colOverdue", "{count} overdue", { count: overdueCount })}
-                       </span>
+                      <span className="mc-v2-column-signal overdue">
+                        {t("mc.board.colOverdue", "{count} overdue", { count: overdueCount })}
+                      </span>
                     )}
                     {staleCount > 0 && (
-                       <span className="mc-v2-column-signal stale">
-                         {t("mc.board.colStale", "{count} stale", { count: staleCount })}
-                       </span>
+                      <span className="mc-v2-column-signal stale">
+                        {t("mc.board.colStale", "{count} stale", { count: staleCount })}
+                      </span>
                     )}
                   </div>
                 )}
@@ -458,14 +458,14 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                     task.terminalStatus === "awaiting_verification"
                       ? result.label
                       : task.status === "paused"
-                         ? t("mc.board.wfNeedsReview", "Needs review")
+                        ? t("mc.board.wfNeedsReview", "Needs review")
                         : task.boardColumn === "review"
-                           ? t("mc.board.wfWithReviewer", "With reviewer")
+                          ? t("mc.board.wfWithReviewer", "With reviewer")
                           : task.boardColumn === "in_progress"
-                             ? t("mc.board.wfWorkerInProgress", "Worker in progress")
+                            ? t("mc.board.wfWorkerInProgress", "Worker in progress")
                             : workflow.dependencyTaskId
-                               ? t("mc.board.wfWaitingDependency", "Waiting for dependency")
-                               : t("mc.board.wfReadyToStart", "Ready to start");
+                              ? t("mc.board.wfWaitingDependency", "Waiting for dependency")
+                              : t("mc.board.wfReadyToStart", "Ready to start");
 
                   return (
                     <div
@@ -573,9 +573,9 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                           {workflowLabel}
                         </span>
                         {taskUpdatedAt && (
-                           <span className="mc-v2-task-time">
-                             {t("mc.board.updatedRel", "Updated {time}", { time: taskUpdatedAt })}
-                           </span>
+                          <span className="mc-v2-task-time">
+                            {t("mc.board.updatedRel", "Updated {time}", { time: taskUpdatedAt })}
+                          </span>
                         )}
                       </div>
                       {attentionReason && (
@@ -608,7 +608,9 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                           )}
                           {estimate && <span className="mc-v2-inline-chip">{estimate}</span>}
                           {stale && (
-                            <span className="mc-v2-inline-chip stale">{t("mc.board.staleChip", "Stale")}</span>
+                            <span className="mc-v2-inline-chip stale">
+                              {t("mc.board.staleChip", "Stale")}
+                            </span>
                           )}
                         </div>
                       )}
@@ -618,7 +620,7 @@ export function MCBoardTab({ data }: MCBoardTabProps) {
                 {columnTasks.length === 0 && (
                   <div className="mc-v2-column-empty">
                     {viewMode === "attention"
-                       ? t("mc.board.noNeedAttention", "No tasks need attention")
+                      ? t("mc.board.noNeedAttention", "No tasks need attention")
                       : agentContext.getUiCopy("mcColumnEmpty")}
                   </div>
                 )}

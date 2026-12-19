@@ -276,12 +276,20 @@ export function WebhookChannelSettings({
 
   const testStatus = testResult && (
     <div className={`settings-status ${testResult.success ? "success" : "error"}`}>
-      {testResult.success ? t("intg.webhook.connectedAs", "Connected as {name}", { name: testResult.botUsername || "bot" }) : testResult.error}
+      {testResult.success
+        ? t("intg.webhook.connectedAs", "Connected as {name}", {
+            name: testResult.botUsername || "bot",
+          })
+        : testResult.error}
     </div>
   );
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.webhookchannel.loading", "Loading {name} settings...", { name: title })}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.webhookchannel.loading", "Loading {name} settings...", { name: title })}
+      </div>
+    );
   }
 
   if (!channel) {
@@ -320,12 +328,17 @@ export function WebhookChannelSettings({
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">{t("intg.webhook.opt.pairing", "Pairing code required")}</option>
+              <option value="pairing">
+                {t("intg.webhook.opt.pairing", "Pairing code required")}
+              </option>
               <option value="allowlist">{t("intg.webhook.opt.allowlist", "Allowlist only")}</option>
               <option value="open">{t("intg.webhook.opt.open", "Open access")}</option>
             </select>
             <p className="settings-hint">
-              {t("intg.webhook.hint.security", "Unknown senders get no reply. To pair, generate a code here and have the person send it as a message.")}
+              {t(
+                "intg.webhook.hint.security",
+                "Unknown senders get no reply. To pair, generate a code here and have the person send it as a message.",
+              )}
             </p>
           </div>
 
@@ -334,7 +347,9 @@ export function WebhookChannelSettings({
             onClick={handleAddChannel}
             disabled={saving || missingRequired}
           >
-            {saving ? t("settingsx.webhookchannel.connecting", "Connecting...") : t("settingsx.webhookchannel.add", "Add {name} Channel", { name: title })}
+            {saving
+              ? t("settingsx.webhookchannel.connecting", "Connecting...")
+              : t("settingsx.webhookchannel.add", "Add {name} Channel", { name: title })}
           </button>
           {testStatus}
         </div>
@@ -357,7 +372,9 @@ export function WebhookChannelSettings({
         )}
         <div className="settings-actions">
           <button className="settings-button" onClick={handleTestConnection} disabled={testing}>
-            {testing ? t("settingsx.webhookchannel.testing", "Testing...") : t("settingsx.webhookchannel.test", "Test connection")}
+            {testing
+              ? t("settingsx.webhookchannel.testing", "Testing...")
+              : t("settingsx.webhookchannel.test", "Test connection")}
           </button>
           <button className="settings-button" onClick={startEditing} disabled={saving || editing}>
             {t("settingsx.webhookchannel.updateSettings", "Update settings")}
@@ -373,7 +390,9 @@ export function WebhookChannelSettings({
             }
             disabled={saving}
           >
-            {channel.enabled ? t("settingsx.webhookchannel.disable", "Disable") : t("settingsx.webhookchannel.enable", "Enable")}
+            {channel.enabled
+              ? t("settingsx.webhookchannel.disable", "Disable")
+              : t("settingsx.webhookchannel.enable", "Enable")}
           </button>
           <button
             className="settings-button settings-button-danger"
@@ -390,7 +409,10 @@ export function WebhookChannelSettings({
         <div className="settings-section">
           <h3>{t("settingsx.webhookchannel.updateTitle", "Update settings")}</h3>
           <p className="settings-description">
-            {t("settingsx.webhookchannel.updateDesc", "Leave a field blank to keep its current value. Secrets are never displayed.")}
+            {t(
+              "settingsx.webhookchannel.updateDesc",
+              "Leave a field blank to keep its current value. Secrets are never displayed.",
+            )}
           </p>
           {fields.map((field) => (
             <div className="settings-field" key={field.key}>
@@ -409,7 +431,9 @@ export function WebhookChannelSettings({
               onClick={handleSaveEdits}
               disabled={saving}
             >
-              {saving ? t("settingsx.webhookchannel.saving", "Saving...") : t("settingsx.webhookchannel.saveAndTest", "Save and test")}
+              {saving
+                ? t("settingsx.webhookchannel.saving", "Saving...")
+                : t("settingsx.webhookchannel.saveAndTest", "Save and test")}
             </button>
             <button className="settings-button" onClick={() => setEditing(false)}>
               {t("settingsx.webhookchannel.cancel", "Cancel")}
@@ -481,7 +505,9 @@ export function WebhookChannelSettings({
             value={securityMode}
             onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
           >
-            <option value="pairing">{t("intg.webhook.opt.pairing", "Pairing code required")}</option>
+            <option value="pairing">
+              {t("intg.webhook.opt.pairing", "Pairing code required")}
+            </option>
             <option value="allowlist">{t("intg.webhook.opt.allowlist", "Allowlist only")}</option>
             <option value="open">{t("intg.webhook.opt.open", "Open access")}</option>
           </select>
@@ -493,7 +519,9 @@ export function WebhookChannelSettings({
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode ? t("intg.webhook.generating", "Generating...") : t("intg.webhook.genPairing", "Generate DM pairing code")}
+              {generatingCode
+                ? t("intg.webhook.generating", "Generating...")
+                : t("intg.webhook.genPairing", "Generate DM pairing code")}
             </button>
             {pairingCode && (
               <PairingCodeDisplay
@@ -516,7 +544,9 @@ export function WebhookChannelSettings({
       <div className="settings-section">
         <h3>{t("settingsx.webhookchannel.authorizedUsers", "Authorized Users")}</h3>
         {users.length === 0 ? (
-          <p className="settings-description">{t("settingsx.webhookchannel.noUsers", "No paired users yet.")}</p>
+          <p className="settings-description">
+            {t("settingsx.webhookchannel.noUsers", "No paired users yet.")}
+          </p>
         ) : (
           <div className="settings-list">
             {users.map((user) => (

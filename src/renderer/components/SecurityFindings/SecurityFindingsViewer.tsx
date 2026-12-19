@@ -46,7 +46,10 @@ function bucketLabel(value: FindingBucket): string {
 
 function badgeFor(finding: SecurityFinding): { label: string; tone: string } {
   if (finding.verdict === "needs_validation")
-    return { label: tr("zl6.securityFindings.badgeUnconfirmed", "Unconfirmed"), tone: "unconfirmed" };
+    return {
+      label: tr("zl6.securityFindings.badgeUnconfirmed", "Unconfirmed"),
+      tone: "unconfirmed",
+    };
   if (finding.verdict === "rejected")
     return { label: tr("zl6.securityFindings.bucketRejected", "Ruled out"), tone: "rejected" };
   const severity = finding.severity ?? "informational";
@@ -238,7 +241,9 @@ export function FindingRow({
                       onClick={onFix}
                       disabled={busy}
                     >
-                      {decision?.status === "fix_requested" ? t("zl6.securityFindings.askFixAgain", "Ask to fix again") : t("zl6.securityFindings.fixIt", "Fix it")}
+                      {decision?.status === "fix_requested"
+                        ? t("zl6.securityFindings.askFixAgain", "Ask to fix again")
+                        : t("zl6.securityFindings.fixIt", "Fix it")}
                     </button>
                   )}
                   {canSend && finding.verdict === "needs_validation" && (
@@ -338,7 +343,8 @@ export function SecurityFindingsViewer({
         }
       })
       .catch(() => {
-        if (!cancelled) setError(t("zl6.securityFindings.cantRead", "Could not read the findings."));
+        if (!cancelled)
+          setError(t("zl6.securityFindings.cantRead", "Could not read the findings."));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -423,7 +429,7 @@ export function SecurityFindingsViewer({
         setStatus(
           kind === "fix"
             ? t("zl6.securityFindings.askedFix", "Asked the agent to fix it in this session.")
-            : t("zl6.securityFindings.askedCheck", "Asked the agent to check it in this session.")
+            : t("zl6.securityFindings.askedCheck", "Asked the agent to check it in this session."),
         );
       } catch {
         setStatus(t("zl6.securityFindings.cantSend", "Could not send the request. Try again."));
@@ -436,7 +442,10 @@ export function SecurityFindingsViewer({
     [canTriage, decide, onSendMessage, report],
   );
 
-  const fullscreenLabel = mode === "fullscreen" ? t("zl6.securityFindings.exitFullScreen", "Exit full screen") : t("zl6.securityFindings.fullScreen", "Full screen");
+  const fullscreenLabel =
+    mode === "fullscreen"
+      ? t("zl6.securityFindings.exitFullScreen", "Exit full screen")
+      : t("zl6.securityFindings.fullScreen", "Full screen");
   const runLine = report ? describeRun(report) : "";
 
   return (
@@ -447,7 +456,9 @@ export function SecurityFindingsViewer({
       <div className="web-artifact-viewer-tabbar">
         <div className="web-artifact-viewer-tab">
           <ShieldAlert size={16} aria-hidden="true" />
-          <span className="web-artifact-viewer-tab-title">{t("zl6.securityFindings.title", "Security findings")}</span>
+          <span className="web-artifact-viewer-tab-title">
+            {t("zl6.securityFindings.title", "Security findings")}
+          </span>
         </div>
         <button
           type="button"
@@ -471,7 +482,9 @@ export function SecurityFindingsViewer({
 
       <div className="security-findings-body">
         {loading && !report ? (
-          <p className="security-findings-state">{t("zl6.securityFindings.loadingFindings", "Loading findings…")}</p>
+          <p className="security-findings-state">
+            {t("zl6.securityFindings.loadingFindings", "Loading findings…")}
+          </p>
         ) : error ? (
           <div className="security-findings-state">
             <p role="alert">{error}</p>
@@ -501,7 +514,11 @@ export function SecurityFindingsViewer({
                       )}
                 </p>
               )}
-              <div className="security-findings-tabs" role="tablist" aria-label={t("zl6.securityFindings.show", "Show")}>
+              <div
+                className="security-findings-tabs"
+                role="tablist"
+                aria-label={t("zl6.securityFindings.show", "Show")}
+              >
                 {(["open", "done", "rejected"] as FindingBucket[]).map((value) => (
                   <button
                     key={value}

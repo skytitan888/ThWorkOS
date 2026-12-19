@@ -218,7 +218,6 @@ const FINAL_TRY_SUGGESTIONS = [
   })),
 ];
 export function Onboarding({ onComplete, workspaceId, initialDraft }: OnboardingProps) {
-
   const { t, language } = useI18n();
   const draftNotice =
     initialDraft && initialDraft.workspaceId !== (workspaceId ?? null)
@@ -234,10 +233,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     [onComplete],
   );
   const uiDraftRef = useRef<OnboardingUiDraft | null>(null);
-  const automaticTaskPrompt = t(
-    "zl5.onboarding.defaultTaskPrompt",
-    ONBOARDING_FIRST_TASK_PROMPT,
-  );
+  const automaticTaskPrompt = t("zl5.onboarding.defaultTaskPrompt", ONBOARDING_FIRST_TASK_PROMPT);
   const restoredTaskPrompt = initialDraft
     ? initialDraft.prompt
     : uiDraftRef.current
@@ -245,9 +241,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
       : undefined;
   const hasRestoredTaskPrompt = typeof restoredTaskPrompt === "string";
   const firstDraftRef = useRef(restoredTaskPrompt ?? automaticTaskPrompt);
-  const [inputValue, setInputValue] = useState(
-    restoredTaskPrompt ?? automaticTaskPrompt,
-  );
+  const [inputValue, setInputValue] = useState(restoredTaskPrompt ?? automaticTaskPrompt);
   const automaticTaskPromptRef = useRef(!hasRestoredTaskPrompt);
   const [inputMode, setInputMode] = useState<"voice" | "keyboard">(
     uiDraftRef.current?.inputMode ?? "keyboard",
@@ -291,10 +285,18 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     },
     onError: (error) => {
       // Keep voice mode active and show a recoverable error instead of forcing keyboard mode.
-      setVoiceError(error || t("zl5.onboarding.voiceTranscribeError", "Could not transcribe audio. Please try again."));
+      setVoiceError(
+        error ||
+          t("zl5.onboarding.voiceTranscribeError", "Could not transcribe audio. Please try again."),
+      );
     },
     onNotConfigured: () => {
-      setVoiceError(t("zl5.onboarding.voiceNotConfigured", "Voice transcription is not configured on this device."));
+      setVoiceError(
+        t(
+          "zl5.onboarding.voiceNotConfigured",
+          "Voice transcription is not configured on this device.",
+        ),
+      );
       setInputMode("keyboard");
     },
     transcriptionMode: "local_preferred",
@@ -855,7 +857,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     const raw = error instanceof Error ? error.message : typeof error === "string" ? error : "";
 
     if (raw.includes("No handler registered for 'system:openSettings'")) {
-      return t("zl5.onboarding.restartForSettings", "Please restart the app once, then try opening settings again.");
+      return t(
+        "zl5.onboarding.restartForSettings",
+        "Please restart the app once, then try opening settings again.",
+      );
     }
 
     return fallback;
@@ -872,7 +877,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
     if (!maybeOpenSystemSettings) {
       setVoiceError(
-        t("zl5.onboarding.openSettingsError", "Could not open System Settings automatically. Open Privacy & Security > Microphone."),
+        t(
+          "zl5.onboarding.openSettingsError",
+          "Could not open System Settings automatically. Open Privacy & Security > Microphone.",
+        ),
       );
       return;
     }
@@ -883,7 +891,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           setVoiceError(
             getOpenSettingsErrorMessage(
               result?.error,
-              t("zl5.onboarding.openSettingsError", "Could not open System Settings automatically. Open Privacy & Security > Microphone."),
+              t(
+                "zl5.onboarding.openSettingsError",
+                "Could not open System Settings automatically. Open Privacy & Security > Microphone.",
+              ),
             ),
           );
         }
@@ -892,7 +903,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         setVoiceError(
           getOpenSettingsErrorMessage(
             error,
-            t("zl5.onboarding.openSettingsError", "Could not open System Settings automatically. Open Privacy & Security > Microphone."),
+            t(
+              "zl5.onboarding.openSettingsError",
+              "Could not open System Settings automatically. Open Privacy & Security > Microphone.",
+            ),
           ),
         );
       });
@@ -902,12 +916,23 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     if (isMicrophonePermissionError) {
       return (
         <div className="onboarding-voice-help" role="note">
-          <p>{t("zl5.onboarding.micHintEnable", "In System Settings, enable microphone access for ThWork OS.")}</p>
           <p>
-            {t("zl5.onboarding.micHintDev", "If ThWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron access instead.")}
+            {t(
+              "zl5.onboarding.micHintEnable",
+              "In System Settings, enable microphone access for ThWork OS.",
+            )}
           </p>
           <p>
-            {t("zl5.onboarding.micHintReturn", "Then return here and tap the mic again. If you just changed permission, restart the app once.")}
+            {t(
+              "zl5.onboarding.micHintDev",
+              "If ThWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron access instead.",
+            )}
+          </p>
+          <p>
+            {t(
+              "zl5.onboarding.micHintReturn",
+              "Then return here and tap the mic again. If you just changed permission, restart the app once.",
+            )}
           </p>
         </div>
       );
@@ -916,12 +941,23 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     if (isSpeechServiceUnavailableError) {
       return (
         <div className="onboarding-voice-help" role="note">
-          <p>{t("zl5.onboarding.micHintPrivacy", "Open Privacy & Security > Microphone and ensure ThWork OS is enabled.")}</p>
           <p>
-            {t("zl5.onboarding.micHintDev", "If ThWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron access instead.")}
+            {t(
+              "zl5.onboarding.micHintPrivacy",
+              "Open Privacy & Security > Microphone and ensure ThWork OS is enabled.",
+            )}
           </p>
           <p>
-            {t("zl5.onboarding.micHintDictation", "If it is already enabled, check Keyboard > Dictation and confirm Dictation is on.")}
+            {t(
+              "zl5.onboarding.micHintDev",
+              "If ThWork OS is not listed and you launched from `npm run dev`, enable Terminal/Electron access instead.",
+            )}
+          </p>
+          <p>
+            {t(
+              "zl5.onboarding.micHintDictation",
+              "If it is already enabled, check Keyboard > Dictation and confirm Dictation is on.",
+            )}
           </p>
         </div>
       );
@@ -1039,10 +1075,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         />
       </div>
       <div className="onboarding-form-group">
-        <label className="onboarding-form-label">{t("zl5.onboarding.workContextLabel", "Work context (optional)")}</label>
+        <label className="onboarding-form-label">
+          {t("zl5.onboarding.workContextLabel", "Work context (optional)")}
+        </label>
         <textarea
           className="onboarding-textarea"
-          placeholder={t("zl5.onboarding.workContextPlaceholder", "Describe your work, current focus, or what usually needs help.")}
+          placeholder={t(
+            "zl5.onboarding.workContextPlaceholder",
+            "Describe your work, current focus, or what usually needs help.",
+          )}
           value={profileContextDraft}
           onChange={(e) => setProfileContextDraft(e.target.value)}
           rows={5}
@@ -1080,7 +1121,13 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             type="button"
             onClick={() => onboarding.submitTaste(false)}
             disabled={!ready}
-            title={ready ? undefined : t("zl5.onboarding.saveMore", "Save {count} more", { count: TASTE_MIN_REFERENCES - refCount })}
+            title={
+              ready
+                ? undefined
+                : t("zl5.onboarding.saveMore", "Save {count} more", {
+                    count: TASTE_MIN_REFERENCES - refCount,
+                  })
+            }
           >
             {t("zl5.onboarding.continue", "Continue")}
           </button>
@@ -1096,10 +1143,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         {renderSelectionCards(ONBOARDING_TIME_DRAINS, onboarding.data.timeDrains, toggleTimeDrain)}
         {showOther && (
           <div className="onboarding-form-group">
-            <label className="onboarding-form-label">{t("zl5.onboarding.otherTimeDrainLabel", "Other time drain")}</label>
+            <label className="onboarding-form-label">
+              {t("zl5.onboarding.otherTimeDrainLabel", "Other time drain")}
+            </label>
             <input
               className="onboarding-input"
-              placeholder={t("zl5.onboarding.otherTimeDrainPlaceholder", "Describe the extra drag on your time")}
+              placeholder={t(
+                "zl5.onboarding.otherTimeDrainPlaceholder",
+                "Describe the extra drag on your time",
+              )}
               value={timeDrainsOtherDraft}
               onChange={(e) => setTimeDrainsOtherDraft(e.target.value)}
             />
@@ -1129,10 +1181,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         {renderSelectionCards(ONBOARDING_PRIORITIES, onboarding.data.priorities, togglePriority)}
         {showOther && (
           <div className="onboarding-form-group">
-            <label className="onboarding-form-label">{t("zl5.onboarding.otherPriorityLabel", "Other priority")}</label>
+            <label className="onboarding-form-label">
+              {t("zl5.onboarding.otherPriorityLabel", "Other priority")}
+            </label>
             <input
               className="onboarding-input"
-              placeholder={t("zl5.onboarding.otherPriorityPlaceholder", "Describe another way ThWork should help first")}
+              placeholder={t(
+                "zl5.onboarding.otherPriorityPlaceholder",
+                "Describe another way ThWork should help first",
+              )}
               value={prioritiesOtherDraft}
               onChange={(e) => setPrioritiesOtherDraft(e.target.value)}
             />
@@ -1158,7 +1215,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
   const renderToolsStep = () => (
     <div className="onboarding-step-panel onboarding-form-panel">
       <div className="onboarding-form-group">
-        <label className="onboarding-form-label">{t("zl5.onboarding.coreAppsLabel", "Core apps and tools")}</label>
+        <label className="onboarding-form-label">
+          {t("zl5.onboarding.coreAppsLabel", "Core apps and tools")}
+        </label>
         <textarea
           className="onboarding-textarea"
           placeholder={t(
@@ -1200,10 +1259,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         )}
         {selected === "custom" && (
           <div className="onboarding-form-group">
-            <label className="onboarding-form-label">{t("zl5.onboarding.customStyleLabel", "Custom response style")}</label>
+            <label className="onboarding-form-label">
+              {t("zl5.onboarding.customStyleLabel", "Custom response style")}
+            </label>
             <input
               className="onboarding-input"
-              placeholder={t("zl5.onboarding.customStylePlaceholder", "Describe how you want responses to feel")}
+              placeholder={t(
+                "zl5.onboarding.customStylePlaceholder",
+                "Describe how you want responses to feel",
+              )}
               value={responseStyleCustomDraft}
               onChange={(e) => setResponseStyleCustomDraft(e.target.value)}
             />
@@ -1225,10 +1289,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
   const renderAdditionalGuidanceStep = () => (
     <div className="onboarding-step-panel onboarding-form-panel">
       <div className="onboarding-form-group">
-        <label className="onboarding-form-label">{t("zl5.onboarding.guidanceLabel", "Anything else to always keep in mind?")}</label>
+        <label className="onboarding-form-label">
+          {t("zl5.onboarding.guidanceLabel", "Anything else to always keep in mind?")}
+        </label>
         <textarea
           className="onboarding-textarea"
-          placeholder={t("zl5.onboarding.guidancePlaceholder", "Share durable preferences, friction points, or hard rules. Leave blank to skip.")}
+          placeholder={t(
+            "zl5.onboarding.guidancePlaceholder",
+            "Share durable preferences, friction points, or hard rules. Leave blank to skip.",
+          )}
           value={additionalGuidanceDraft}
           onChange={(e) => setAdditionalGuidanceDraft(e.target.value)}
           rows={4}
@@ -1296,8 +1365,13 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
   );
 
   const renderCapabilityPillars = () => (
-    <div className="onboarding-capability-strip" aria-label={t("zl5.onboarding.coreCapabilities", "Core capabilities")}>
-      <div className="onboarding-capability-label">{t("zl5.onboarding.howIWorkWithYou", "How I work with you")}</div>
+    <div
+      className="onboarding-capability-strip"
+      aria-label={t("zl5.onboarding.coreCapabilities", "Core capabilities")}
+    >
+      <div className="onboarding-capability-label">
+        {t("zl5.onboarding.howIWorkWithYou", "How I work with you")}
+      </div>
       <div className="onboarding-capability-pills">
         {CAPABILITY_PILLARS.map((item, pillarIndex) => (
           <span key={item} className="onboarding-capability-pill">
@@ -1323,10 +1397,22 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
   const renderMemoryTrustStep = () => (
     <div className="onboarding-memory-trust">
-      <p className="onboarding-memory-trust-copy">{t("zl5.onboarding.memoryChoose", "Choose what I remember:")}</p>
+      <p className="onboarding-memory-trust-copy">
+        {t("zl5.onboarding.memoryChoose", "Choose what I remember:")}
+      </p>
       <ul className="onboarding-memory-trust-list">
-        <li>{t("zl5.onboarding.memoryOnHint", "Memory on keeps useful preferences and recurring context from our chats.")}</li>
-        <li>{t("zl5.onboarding.memoryOffHint", "Memory off means no memory storage at all until you re-enable it in Settings > Memory.")}</li>
+        <li>
+          {t(
+            "zl5.onboarding.memoryOnHint",
+            "Memory on keeps useful preferences and recurring context from our chats.",
+          )}
+        </li>
+        <li>
+          {t(
+            "zl5.onboarding.memoryOffHint",
+            "Memory off means no memory storage at all until you re-enable it in Settings > Memory.",
+          )}
+        </li>
         <li>You can review, edit, or delete memory anytime in Settings {">"} Memory.</li>
       </ul>
       <button
@@ -1339,7 +1425,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           <span className="onboarding-memory-toggle-knob" />
         </span>
         <span className="onboarding-memory-toggle-label">
-          {onboarding.data.memoryEnabled ? t("zl5.onboarding.memoryOn", "Memory on") : t("zl5.onboarding.memoryOff", "Memory off")}
+          {onboarding.data.memoryEnabled
+            ? t("zl5.onboarding.memoryOn", "Memory on")
+            : t("zl5.onboarding.memoryOff", "Memory off")}
         </span>
       </button>
       <div className="onboarding-actions" style={{ marginTop: 20 }}>
@@ -1379,7 +1467,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             {t("zl5.onboarding.change", "Change")}
           </button>
           <span className="onboarding-countdown">
-            {t("zl5.onboarding.countdown", "Continuing in {count}s...", { count: onboarding.styleCountdown })}
+            {t("zl5.onboarding.countdown", "Continuing in {count}s...", {
+              count: onboarding.styleCountdown,
+            })}
           </span>
         </div>
       </div>
@@ -1453,13 +1543,23 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
       <div className="onboarding-recap">
         <div className="onboarding-recap-hero">
           <div className="onboarding-recap-header">
-            <span className="onboarding-recap-eyebrow">{t("zl5.onboarding.recapEyebrow", "Ready to start")}</span>
+            <span className="onboarding-recap-eyebrow">
+              {t("zl5.onboarding.recapEyebrow", "Ready to start")}
+            </span>
             <h2>{t("zl5.onboarding.recapTitle", "Your AI super app is ready.")}</h2>
-            <p>{t("zl5.onboarding.recapSubtitle", "Review the essentials, tune anything that feels off, then start working.")}</p>
+            <p>
+              {t(
+                "zl5.onboarding.recapSubtitle",
+                "Review the essentials, tune anything that feels off, then start working.",
+              )}
+            </p>
           </div>
           <div
             className="onboarding-recap-provider-badge"
-            aria-label={t("zl5.onboarding.modelAccessAria", "Model access: {name}, {access}", { name: providerName, access: providerAccess })}
+            aria-label={t("zl5.onboarding.modelAccessAria", "Model access: {name}, {access}", {
+              name: providerName,
+              access: providerAccess,
+            })}
           >
             <span aria-hidden="true" />
             {providerName} · {providerAccess}
@@ -1467,7 +1567,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         </div>
 
         <div className="onboarding-recap-scroll" tabIndex={0}>
-          <div className="onboarding-recap-status-grid" aria-label={t("zl5.onboarding.setupStatusAria", "Setup status")}>
+          <div
+            className="onboarding-recap-status-grid"
+            aria-label={t("zl5.onboarding.setupStatusAria", "Setup status")}
+          >
             <div className="onboarding-recap-status-item">
               <span>{t("zl5.onboarding.recapAssistant", "Assistant")}</span>
               <strong>{onboarding.data.assistantName || "ThWork"}</strong>
@@ -1482,10 +1585,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             </div>
           </div>
 
-          <div className="onboarding-recap-card-grid" aria-label={t("zl5.onboarding.recapAria", "Onboarding setup recap")}>
+          <div
+            className="onboarding-recap-card-grid"
+            aria-label={t("zl5.onboarding.recapAria", "Onboarding setup recap")}
+          >
             <section className="onboarding-recap-card onboarding-recap-card-featured">
               <div className="onboarding-recap-card-copy">
-                <span className="onboarding-recap-row-label">{t("zl5.onboarding.recapAssistant", "Assistant")}</span>
+                <span className="onboarding-recap-row-label">
+                  {t("zl5.onboarding.recapAssistant", "Assistant")}
+                </span>
                 <strong>{onboarding.data.assistantName || "ThWork"}</strong>
                 <p>{workspaceSummary.assistantStyle}</p>
               </div>
@@ -1497,12 +1605,21 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
             <section className="onboarding-recap-card">
               <div className="onboarding-recap-card-copy">
-                <span className="onboarding-recap-row-label">{t("zl5.onboarding.recapModelAccess", "Model access")}</span>
+                <span className="onboarding-recap-row-label">
+                  {t("zl5.onboarding.recapModelAccess", "Model access")}
+                </span>
                 <strong>{providerName}</strong>
                 <p>
                   {onboarding.data.selectedProvider
-                    ? t("zl5.onboarding.routeNote", "{access}. This route powers the same ThWork tools, memory, and workflows.", { access: providerAccess })
-                    : t("zl5.onboarding.connectLaterNote", "Connect an account, API, gateway, cloud route, or local model later in Settings.")}
+                    ? t(
+                        "zl5.onboarding.routeNote",
+                        "{access}. This route powers the same ThWork tools, memory, and workflows.",
+                        { access: providerAccess },
+                      )
+                    : t(
+                        "zl5.onboarding.connectLaterNote",
+                        "Connect an account, API, gateway, cloud route, or local model later in Settings.",
+                      )}
                 </p>
               </div>
               <div className="onboarding-recap-edit-actions">
@@ -1512,12 +1629,20 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
             <section className="onboarding-recap-card">
               <div className="onboarding-recap-card-copy">
-                <span className="onboarding-recap-row-label">{t("zl5.onboarding.recapMemory", "Memory")}</span>
+                <span className="onboarding-recap-row-label">
+                  {t("zl5.onboarding.recapMemory", "Memory")}
+                </span>
                 <strong>{memoryLabel}</strong>
                 <p>
                   {onboarding.data.memoryEnabled
-                    ? t("zl5.onboarding.memoryOnNote", "Preferences and context can carry across conversations.")
-                    : t("zl5.onboarding.memoryOffNote", "No memory will be stored until you turn it on.")}
+                    ? t(
+                        "zl5.onboarding.memoryOnNote",
+                        "Preferences and context can carry across conversations.",
+                      )
+                    : t(
+                        "zl5.onboarding.memoryOffNote",
+                        "No memory will be stored until you turn it on.",
+                      )}
                 </p>
               </div>
               <div className="onboarding-recap-edit-actions">
@@ -1528,19 +1653,17 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             {hasWorkContext && (
               <section className="onboarding-recap-card">
                 <div className="onboarding-recap-card-copy">
-                  <span className="onboarding-recap-row-label">{t("zl5.onboarding.recapWorkContext", "Work context")}</span>
-                  <strong>{onboarding.data.userName || t("zl5.onboarding.userFallback", "User")}</strong>
+                  <span className="onboarding-recap-row-label">
+                    {t("zl5.onboarding.recapWorkContext", "Work context")}
+                  </span>
+                  <strong>
+                    {onboarding.data.userName || t("zl5.onboarding.userFallback", "User")}
+                  </strong>
                   <p>{onboarding.data.userContext || onboarding.data.workflowTools}</p>
                 </div>
                 <div className="onboarding-recap-edit-actions">
-                  {renderEditButton(
-                    t("zl5.onboarding.recapProfile", "Profile"),
-                    "user_profile",
-                  )}
-                  {renderEditButton(
-                    t("zl5.onboarding.recapTools", "Tools"),
-                    "tools",
-                  )}
+                  {renderEditButton(t("zl5.onboarding.recapProfile", "Profile"), "user_profile")}
+                  {renderEditButton(t("zl5.onboarding.recapTools", "Tools"), "tools")}
                 </div>
               </section>
             )}
@@ -1548,11 +1671,17 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             {hasFocusMap && (
               <section className="onboarding-recap-card">
                 <div className="onboarding-recap-card-copy">
-                  <span className="onboarding-recap-row-label">{t("zl5.onboarding.recapFocus", "Focus")}</span>
-                  <strong>{priorities.join(", ") || t("zl5.onboarding.prioritiesFallback", "Priorities")}</strong>
+                  <span className="onboarding-recap-row-label">
+                    {t("zl5.onboarding.recapFocus", "Focus")}
+                  </span>
+                  <strong>
+                    {priorities.join(", ") || t("zl5.onboarding.prioritiesFallback", "Priorities")}
+                  </strong>
                   <p>
                     {timeDrains.length > 0
-                      ? t("zl5.onboarding.timeDrainsLine", "Time drains: {list}", { list: timeDrains.join(", ") })
+                      ? t("zl5.onboarding.timeDrainsLine", "Time drains: {list}", {
+                          list: timeDrains.join(", "),
+                        })
                       : t("zl5.onboarding.prioritiesReady", "Priorities are ready.")}
                   </p>
                 </div>
@@ -1566,7 +1695,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             {(hasResponseGuidance || hasOperatingMode) && (
               <section className="onboarding-recap-card">
                 <div className="onboarding-recap-card-copy">
-                  <span className="onboarding-recap-row-label">{t("zl5.onboarding.recapWorkStyle", "Working style")}</span>
+                  <span className="onboarding-recap-row-label">
+                    {t("zl5.onboarding.recapWorkStyle", "Working style")}
+                  </span>
                   <strong>
                     {hasResponseGuidance
                       ? getResolvedResponseStyleLabel(onboarding.data)
@@ -1575,7 +1706,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
                   <p>
                     {[
                       hasOperatingMode
-                        ? t("zl5.onboarding.workStyleLine", "Work style: {label}", { label: workStyleLabel })
+                        ? t("zl5.onboarding.workStyleLine", "Work style: {label}", {
+                            label: workStyleLabel,
+                          })
                         : null,
                       onboarding.data.voiceEnabled !== null
                         ? t("zl5.onboarding.voiceLine", "Voice: {label}", { label: voiceLabel })
@@ -1597,14 +1730,28 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           {(!hasWorkContext || !hasFocusMap || !hasResponseGuidance || !hasOperatingMode) && (
             <div className="onboarding-recap-optional">
               <div>
-                <span className="onboarding-recap-row-label">{t("zl5.onboarding.optionalLabel", "Optional personalization")}</span>
-                <p>{t("zl5.onboarding.optionalHint", "Add more context now, or start working and fill this in later.")}</p>
+                <span className="onboarding-recap-row-label">
+                  {t("zl5.onboarding.optionalLabel", "Optional personalization")}
+                </span>
+                <p>
+                  {t(
+                    "zl5.onboarding.optionalHint",
+                    "Add more context now, or start working and fill this in later.",
+                  )}
+                </p>
               </div>
               <div className="onboarding-recap-edit-actions">
-                {!hasWorkContext && renderEditButton(t("zl5.onboarding.addProfile", "Add profile"), "user_profile")}
-                {!hasFocusMap && renderEditButton(t("zl5.onboarding.addPriorities", "Add priorities"), "priorities")}
-                {!hasResponseGuidance && renderEditButton(t("zl5.onboarding.setStyle", "Set style"), "response_style")}
-                {!hasOperatingMode && renderEditButton(t("zl5.onboarding.workMode", "Work mode"), "style")}
+                {!hasWorkContext &&
+                  renderEditButton(t("zl5.onboarding.addProfile", "Add profile"), "user_profile")}
+                {!hasFocusMap &&
+                  renderEditButton(
+                    t("zl5.onboarding.addPriorities", "Add priorities"),
+                    "priorities",
+                  )}
+                {!hasResponseGuidance &&
+                  renderEditButton(t("zl5.onboarding.setStyle", "Set style"), "response_style")}
+                {!hasOperatingMode &&
+                  renderEditButton(t("zl5.onboarding.workMode", "Work mode"), "style")}
               </div>
             </div>
           )}
@@ -1625,7 +1772,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
   const renderFinalTryPrompt = () => (
     <div className="onboarding-final-try">
       {onboarding.state === "first_result" && (
-        <h1 className="onboarding-first-result-title">{t("zl5.onboarding.firstTaskTitle", "What would you like to get done?")}</h1>
+        <h1 className="onboarding-first-result-title">
+          {t("zl5.onboarding.firstTaskTitle", "What would you like to get done?")}
+        </h1>
       )}
       <p className="onboarding-final-try-copy">
         {t("zl5.onboarding.choosePromptOrWrite", FINAL_TRY_HEADLINE)}
@@ -1637,10 +1786,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
       <div className="onboarding-final-try-suggestions">
         {FINAL_TRY_SUGGESTIONS.map((mission, suggestionIndex) => {
-          const prompt = t(
-            `zl5.onboarding.suggestionPrompt${suggestionIndex}`,
-            mission.prompt,
-          );
+          const prompt = t(`zl5.onboarding.suggestionPrompt${suggestionIndex}`, mission.prompt);
           return (
             <button
               key={mission.id}
@@ -1664,7 +1810,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           disabled={onboarding.preparingFirstResult}
           rows={3}
           className="onboarding-input onboarding-final-try-input"
-          placeholder={t("zl5.onboarding.firstTaskPlaceholder", "Describe a task for your workspace…")}
+          placeholder={t(
+            "zl5.onboarding.firstTaskPlaceholder",
+            "Describe a task for your workspace…",
+          )}
           value={inputValue}
           onChange={(e) => {
             automaticTaskPromptRef.current = false;
@@ -1787,22 +1936,36 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           <span className="onboarding-ai-primary-title">
             {signingIn === "openrouter"
               ? t("zl5.onboarding.waitingOpenrouter", "Waiting for OpenRouter...")
-              : t("zl5.onboarding.continueOpenrouter", "Continue with OpenRouter (free models, no key)")}
+              : t(
+                  "zl5.onboarding.continueOpenrouter",
+                  "Continue with OpenRouter (free models, no key)",
+                )}
           </span>
           <span className="onboarding-ai-primary-copy">
-            {t("zl5.onboarding.openrouterCopy", "Sign in or create an account in your browser. No key to copy.")}
+            {t(
+              "zl5.onboarding.openrouterCopy",
+              "Sign in or create an account in your browser. No key to copy.",
+            )}
           </span>
         </button>
-        <p className="onboarding-route-note">{t("zl5.onboarding.freeToStart", "Free to start, switch models any time.")}</p>
+        <p className="onboarding-route-note">
+          {t("zl5.onboarding.freeToStart", "Free to start, switch models any time.")}
+        </p>
 
-        <div className="onboarding-route-row" role="group" aria-label={t("zl5.onboarding.otherSignIns", "Other sign-ins")}>
+        <div
+          className="onboarding-route-row"
+          role="group"
+          aria-label={t("zl5.onboarding.otherSignIns", "Other sign-ins")}
+        >
           <button
             type="button"
             className="onboarding-route-secondary"
             onClick={() => void onboarding.signInWithAccount("chatgpt")}
             disabled={signingIn !== null}
           >
-            {signingIn === "chatgpt" ? t("zl5.onboarding.waitingChatgpt", "Waiting for ChatGPT...") : "ChatGPT"}
+            {signingIn === "chatgpt"
+              ? t("zl5.onboarding.waitingChatgpt", "Waiting for ChatGPT...")
+              : "ChatGPT"}
           </button>
           <button
             type="button"
@@ -1818,7 +1981,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
               className="onboarding-route-secondary"
               onClick={() => onboarding.acceptOllamaDetection()}
               disabled={signingIn !== null}
-              title={t("zl5.onboarding.useLocalModel", "Use {model} on this computer", { model: onboarding.data.detectedOllamaModel })}
+              title={t("zl5.onboarding.useLocalModel", "Use {model} on this computer", {
+                model: onboarding.data.detectedOllamaModel,
+              })}
             >
               {t("zl5.onboarding.localOllama", "Local Ollama")}
             </button>
@@ -1829,7 +1994,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
               className="onboarding-route-secondary"
               onClick={() => onboarding.acceptLmStudioDetection()}
               disabled={signingIn !== null}
-              title={t("zl5.onboarding.useLocalModel", "Use {model} on this computer", { model: onboarding.data.detectedLmStudioModel })}
+              title={t("zl5.onboarding.useLocalModel", "Use {model} on this computer", {
+                model: onboarding.data.detectedLmStudioModel,
+              })}
             >
               {t("zl5.onboarding.localLmstudio", "Local LM Studio")}
             </button>
@@ -1858,7 +2025,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
 
         {showKeyRoutes && (
           <>
-            <div className="onboarding-provider-heading">{t("zl5.onboarding.providerApis", "Provider APIs and gateways")}</div>
+            <div className="onboarding-provider-heading">
+              {t("zl5.onboarding.providerApis", "Provider APIs and gateways")}
+            </div>
             <div className="onboarding-provider-pills">
               {PROVIDERS.map((provider) => (
                 <button
@@ -1894,7 +2063,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             <a href={keySite.url} target="_blank" rel="noopener noreferrer">
               {keySite.label}
             </a>
-            {keySite.note ? ` ${t("zl5.onboarding.keySiteNote", "{note}", { note: keySite.note })}` : ""}
+            {keySite.note
+              ? ` ${t("zl5.onboarding.keySiteNote", "{note}", { note: keySite.note })}`
+              : ""}
           </p>
         )}
         <div className="onboarding-input-container">
@@ -1934,7 +2105,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
               <line x1="15" y1="9" x2="9" y2="15" />
               <line x1="9" y1="9" x2="15" y2="15" />
             </svg>
-            <span>{onboarding.testResult.error || t("zl5.onboarding.connectionFailed", "Connection failed")}</span>
+            <span>
+              {onboarding.testResult.error ||
+                t("zl5.onboarding.connectionFailed", "Connection failed")}
+            </span>
           </div>
         )}
       </div>
@@ -2033,7 +2207,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         <>
           <input
             className="onboarding-input"
-            placeholder={t("zl5.onboarding.nameInputPlaceholder", "Enter a name (or press Enter to skip)")}
+            placeholder={t(
+              "zl5.onboarding.nameInputPlaceholder",
+              "Enter a name (or press Enter to skip)",
+            )}
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={handleKeyDown}
@@ -2044,7 +2221,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             onClick={handleInputSubmit}
             style={{ marginTop: 16 }}
           >
-            {inputValue.trim() ? t("zl5.onboarding.continue", "Continue") : t("zl5.onboarding.skip", "Skip")}
+            {inputValue.trim()
+              ? t("zl5.onboarding.continue", "Continue")
+              : t("zl5.onboarding.skip", "Skip")}
           </button>
           {voiceInput.isConfigured && (
             <button
@@ -2110,15 +2289,11 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           className="onboarding-language-btn"
           onClick={() => void changeLanguage(language === "zh" ? "en" : "zh")}
           aria-label={t(
-            language === "zh"
-              ? "zl5.onboarding.switchToEnglish"
-              : "zl5.onboarding.switchToChinese",
+            language === "zh" ? "zl5.onboarding.switchToEnglish" : "zl5.onboarding.switchToChinese",
             language === "zh" ? "Switch to English" : "Switch to Chinese",
           )}
           title={t(
-            language === "zh"
-              ? "zl5.onboarding.switchToEnglish"
-              : "zl5.onboarding.switchToChinese",
+            language === "zh" ? "zl5.onboarding.switchToEnglish" : "zl5.onboarding.switchToChinese",
             language === "zh" ? "Switch to English" : "Switch to Chinese",
           )}
         >
@@ -2129,8 +2304,16 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           <button
             className="onboarding-theme-btn"
             onClick={toggleThemeMode}
-            aria-label={themeMode === "light" ? t("zl5.onboarding.switchDark", "Switch to dark mode") : t("zl5.onboarding.switchLight", "Switch to light mode")}
-            title={themeMode === "light" ? t("zl5.onboarding.switchDark", "Switch to dark mode") : t("zl5.onboarding.switchLight", "Switch to light mode")}
+            aria-label={
+              themeMode === "light"
+                ? t("zl5.onboarding.switchDark", "Switch to dark mode")
+                : t("zl5.onboarding.switchLight", "Switch to light mode")
+            }
+            title={
+              themeMode === "light"
+                ? t("zl5.onboarding.switchDark", "Switch to dark mode")
+                : t("zl5.onboarding.switchLight", "Switch to light mode")
+            }
           >
             {themeMode === "light" ? (
               <svg
@@ -2165,7 +2348,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             )}
           </button>
           {showControlHints && onboarding.state === "greeting" && (
-            <span className="onboarding-control-once-hint">{t("zl5.onboarding.themeHint", "Theme")}</span>
+            <span className="onboarding-control-once-hint">
+              {t("zl5.onboarding.themeHint", "Theme")}
+            </span>
           )}
         </div>
 
@@ -2173,8 +2358,16 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           <button
             className={`onboarding-music-btn ${musicEnabled ? "active" : ""}`}
             onClick={toggleMusicEnabled}
-            aria-label={musicEnabled ? t("zl5.onboarding.muteMusic", "Mute background music") : t("zl5.onboarding.enableMusic", "Enable background music")}
-            title={musicEnabled ? t("zl5.onboarding.muteMusic", "Mute background music") : t("zl5.onboarding.enableMusic", "Enable background music")}
+            aria-label={
+              musicEnabled
+                ? t("zl5.onboarding.muteMusic", "Mute background music")
+                : t("zl5.onboarding.enableMusic", "Enable background music")
+            }
+            title={
+              musicEnabled
+                ? t("zl5.onboarding.muteMusic", "Mute background music")
+                : t("zl5.onboarding.enableMusic", "Enable background music")
+            }
           >
             {musicEnabled ? (
               <svg
@@ -2205,7 +2398,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             )}
           </button>
           {showControlHints && onboarding.state === "greeting" && (
-            <span className="onboarding-control-once-hint">{t("zl5.onboarding.musicHint", "Music")}</span>
+            <span className="onboarding-control-once-hint">
+              {t("zl5.onboarding.musicHint", "Music")}
+            </span>
           )}
         </div>
       </div>

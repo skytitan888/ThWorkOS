@@ -211,11 +211,19 @@ export function TaskAutomationModal({
         className="task-automation-modal"
         role="dialog"
         aria-modal="true"
-        aria-label={showTemplates ? t("auto.task.templates", "Routine templates") : t("auto.task.create", "Create routine")}
+        aria-label={
+          showTemplates
+            ? t("auto.task.templates", "Routine templates")
+            : t("auto.task.create", "Create routine")
+        }
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="task-automation-modal-header">
-          <h2>{showTemplates ? t("auto.task.templates", "Routine templates") : t("auto.task.create", "Create routine")}</h2>
+          <h2>
+            {showTemplates
+              ? t("auto.task.templates", "Routine templates")
+              : t("auto.task.create", "Create routine")}
+          </h2>
           <div className="task-automation-modal-header-actions">
             {!showTemplates && (
               <button
@@ -240,7 +248,9 @@ export function TaskAutomationModal({
               }}
               disabled={saving}
             >
-              {showTemplates ? t("auto.task.createNew", "Create new") : t("auto.task.useTemplate", "Use template")}
+              {showTemplates
+                ? t("auto.task.createNew", "Create new")
+                : t("auto.task.useTemplate", "Use template")}
             </button>
             <button
               type="button"
@@ -275,14 +285,20 @@ export function TaskAutomationModal({
             <div className="task-automation-modal-body">
               {task.agentConfig?.botConversation && (
                 <p className="task-automation-bot-note">
-                  {t("auto.task.botNote", "Runs as this bot in a separate task. Review the instructions for each run.")}
+                  {t(
+                    "auto.task.botNote",
+                    "Runs as this bot in a separate task. Review the instructions for each run.",
+                  )}
                 </p>
               )}
               <textarea
                 className="task-automation-prompt-input"
                 value={prompt}
                 onChange={(event) => setPrompt(event.target.value)}
-                placeholder={t("auto.task.promptPlaceholder", "Add prompt e.g. look for crashes in $sentry")}
+                placeholder={t(
+                  "auto.task.promptPlaceholder",
+                  "Add prompt e.g. look for crashes in $sentry",
+                )}
                 disabled={saving}
               />
               {triggerPreset === "custom" && (
@@ -363,7 +379,10 @@ export function TaskAutomationModal({
                           type="button"
                           className="task-automation-popover-item disabled"
                           disabled
-                          title={t("auto.task.worktreeDisabled", "Scheduled tasks cannot preserve task worktrees yet.")}
+                          title={t(
+                            "auto.task.worktreeDisabled",
+                            "Scheduled tasks cannot preserve task worktrees yet.",
+                          )}
                         >
                           <GitFork size={16} aria-hidden="true" />
                           <span>{t("auto.task.runMode.worktree", "Worktree")}</span>

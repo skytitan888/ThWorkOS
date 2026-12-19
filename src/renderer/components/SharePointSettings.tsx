@@ -83,7 +83,11 @@ export function SharePointSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.sharepoint.loading", "Loading SharePoint settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("intg.sharepoint.loading", "Loading SharePoint settings...")}
+      </div>
+    );
   }
 
   const statusLabel = !status?.configured
@@ -123,7 +127,9 @@ export function SharePointSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? t("intg.sharepoint.checking", "Checking...") : t("intg.sharepoint.refreshStatus", "Refresh Status")}
+            {statusLoading
+              ? t("intg.sharepoint.checking", "Checking...")
+              : t("intg.sharepoint.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -209,10 +215,14 @@ export function SharePointSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? t("intg.sharepoint.testing", "Testing...") : t("intg.sharepoint.testConn", "Test Connection")}
+            {testing
+              ? t("intg.sharepoint.testing", "Testing...")
+              : t("intg.sharepoint.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? t("intg.sharepoint.saving", "Saving...") : t("intg.sharepoint.saveSettings", "Save Settings")}
+            {saving
+              ? t("intg.sharepoint.saving", "Saving...")
+              : t("intg.sharepoint.saveSettings", "Save Settings")}
           </button>
         </div>
 

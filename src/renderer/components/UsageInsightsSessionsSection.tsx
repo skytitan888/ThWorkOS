@@ -45,7 +45,10 @@ export function UsageInsightsSessionsSection({
 
   return (
     <div className={`insights-two-col${topSessions.length > 0 ? "" : " single"}`}>
-      <div className="insights-card" aria-label={t("zl8.usageinsights.ariaByKind", "Usage by kind of work")}>
+      <div
+        className="insights-card"
+        aria-label={t("zl8.usageinsights.ariaByKind", "Usage by kind of work")}
+      >
         <div className="insights-card-header">
           {t("zl8.usageinsights.wentTitle", "Where usage went")}
           <span className="insights-card-header-sub">
@@ -79,7 +82,10 @@ export function UsageInsightsSessionsSection({
       </div>
 
       {topSessions.length > 0 && (
-        <div className="insights-card" aria-label={t("zl8.usageinsights.ariaTop", "Sessions that used the most")}>
+        <div
+          className="insights-card"
+          aria-label={t("zl8.usageinsights.ariaTop", "Sessions that used the most")}
+        >
           <div className="insights-card-header">
             {t("zl8.usageinsights.topSessions", "Top sessions")}
             <span className="insights-card-header-sub">
@@ -118,7 +124,9 @@ export function UsageInsightsSessionsSection({
                     <button
                       type="button"
                       className="insights-top-session"
-                      title={t("zl8.usageinsights.open", 'Open "{title}"', { title: session.title })}
+                      title={t("zl8.usageinsights.open", 'Open "{title}"', {
+                        title: session.title,
+                      })}
                       onClick={() => onOpenTask(session.taskId)}
                     >
                       {content}

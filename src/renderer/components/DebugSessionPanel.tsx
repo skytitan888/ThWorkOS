@@ -162,8 +162,7 @@ export function DebugSessionPanel({ events }: DebugSessionPanelProps) {
       {lastRuntimeTrace ? (
         <div style={{ fontSize: "0.68rem", color: "var(--color-text-muted, #8b8fa3)" }}>
           {t("zl8.debugsession.runtimeLabel", "Runtime: ")}
-          <code>{lastRuntimeTrace.tool}</code> ·{" "}
-          {t("zl8.debugsession.decisionLabel", "decision ")}
+          <code>{lastRuntimeTrace.tool}</code> · {t("zl8.debugsession.decisionLabel", "decision ")}
           {lastRuntimeTrace.decision} · {t("zl8.debugsession.statusLabel", "status ")}
           {lastRuntimeTrace.status}
         </div>

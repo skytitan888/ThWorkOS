@@ -308,7 +308,7 @@ export function KeepFileCurrentDialog({
             onClick={() => void save()}
             disabled={busy || !timeValid}
           >
-            {kept ? t("keep.current.save","Save") : t("keep.current.keep","Keep current")}
+            {kept ? t("keep.current.save", "Save") : t("keep.current.keep", "Keep current")}
           </button>
         </div>
       </ModalDialog>

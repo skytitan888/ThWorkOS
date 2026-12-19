@@ -138,7 +138,10 @@ function BrowserNotificationsRow() {
   if (state === "unsupported") {
     note = t("views.notif.browserUnsupported", "This browser doesn't support notifications.");
   } else if (state === "insecure") {
-    note = t("views.notif.browserInsecure", "Needs HTTPS or localhost. Open the app through its HTTPS address.");
+    note = t(
+      "views.notif.browserInsecure",
+      "Needs HTTPS or localhost. Open the app through its HTTPS address.",
+    );
   } else if (state === "denied") {
     note = t("views.notif.browserDenied", "Blocked in this browser's site settings.");
   } else if (enabled) {
@@ -163,7 +166,9 @@ function BrowserNotificationsRow() {
   return (
     <div className="notif-browser-alerts">
       <div className="notif-browser-alerts-text">
-        <span className="notif-browser-alerts-title">{t("views.notif.browserTitle", "Browser notifications")}</span>
+        <span className="notif-browser-alerts-title">
+          {t("views.notif.browserTitle", "Browser notifications")}
+        </span>
         <span className="notif-browser-alerts-note">{note}</span>
       </div>
       {action}
@@ -350,7 +355,9 @@ export function NotificationPanel({
   };
 
   const unreadLabel = [
-    needsYou.length > 0 ? t("views.notif.needYou", "{count} need you", { count: needsYou.length }) : "",
+    needsYou.length > 0
+      ? t("views.notif.needYou", "{count} need you", { count: needsYou.length })
+      : "",
     unreadCount > 0
       ? t("views.notif.unread", "{count} unread", { count: unreadCount > 99 ? "99+" : unreadCount })
       : "",
@@ -398,7 +405,10 @@ export function NotificationPanel({
           openAttention(item);
         }
       }}
-      aria-label={t("views.notif.itemAria", "{state}: {title}", { state: item.state, title: item.title })}
+      aria-label={t("views.notif.itemAria", "{state}: {title}", {
+        state: item.state,
+        title: item.title,
+      })}
     >
       <span className="notif-row-icon" aria-hidden="true">
         <MessageSquareReply size={14} strokeWidth={2.2} />
@@ -473,8 +483,16 @@ export function NotificationPanel({
           type="button"
           className="notif-row-dismiss"
           onClick={(e) => void dismissGroup(e, group)}
-          title={count > 1 ? t("views.notif.dismissAll", "Dismiss all {count}", { count }) : t("views.notif.dismiss", "Dismiss")}
-          aria-label={count > 1 ? t("views.notif.dismissAll", "Dismiss all {count}", { count }) : t("views.notif.dismiss", "Dismiss")}
+          title={
+            count > 1
+              ? t("views.notif.dismissAll", "Dismiss all {count}", { count })
+              : t("views.notif.dismiss", "Dismiss")
+          }
+          aria-label={
+            count > 1
+              ? t("views.notif.dismissAll", "Dismiss all {count}", { count })
+              : t("views.notif.dismiss", "Dismiss")
+          }
         >
           <X size={13} />
         </button>
@@ -504,7 +522,10 @@ export function NotificationPanel({
         title={
           canUseNotifications
             ? t("views.notif.title", "Notifications")
-            : t("views.notif.unavailableDesc", "Notifications are not available in this browser session yet.")
+            : t(
+                "views.notif.unavailableDesc",
+                "Notifications are not available in this browser session yet.",
+              )
         }
       >
         <BellIcon color="currentColor" />
@@ -531,7 +552,12 @@ export function NotificationPanel({
             <div className="notif-panel-header">
               <span className="notif-panel-title">{t("views.notif.title", "Notifications")}</span>
               {unreadCount > 0 && (
-                <span className="notif-panel-unread" aria-label={t("views.notif.unread", "{count} unread", { count: unreadCount > 99 ? "99+" : unreadCount })}>
+                <span
+                  className="notif-panel-unread"
+                  aria-label={t("views.notif.unread", "{count} unread", {
+                    count: unreadCount > 99 ? "99+" : unreadCount,
+                  })}
+                >
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}
@@ -561,8 +587,13 @@ export function NotificationPanel({
 
             <div className="notif-panel-list">
               {needsYou.length > 0 && (
-                <section className="notif-section needs-you" aria-label={t("views.notif.needsYouAria", "Needs you")}>
-                  <div className="notif-section-label">{t("views.notif.needsYou", "Needs you")}</div>
+                <section
+                  className="notif-section needs-you"
+                  aria-label={t("views.notif.needsYouAria", "Needs you")}
+                >
+                  <div className="notif-section-label">
+                    {t("views.notif.needsYou", "Needs you")}
+                  </div>
                   {needsYou.slice(0, NEEDS_YOU_ROWS).map(renderAttentionRow)}
                   {needsYou.length > NEEDS_YOU_ROWS && onOpenToday && (
                     <button
@@ -573,7 +604,9 @@ export function NotificationPanel({
                         onOpenToday();
                       }}
                     >
-                      {t("views.notif.moreInToday", "{count} more in Today", { count: needsYou.length - NEEDS_YOU_ROWS })}
+                      {t("views.notif.moreInToday", "{count} more in Today", {
+                        count: needsYou.length - NEEDS_YOU_ROWS,
+                      })}
                     </button>
                   )}
                 </section>
@@ -582,7 +615,12 @@ export function NotificationPanel({
                 <div className="notif-panel-empty">
                   <BellIcon color="currentColor" />
                   <p>{t("views.notif.caughtUp", "You're all caught up")}</p>
-                  <span>{t("views.notif.emptyHint", "Task results, routine runs and requests for your input show up here.")}</span>
+                  <span>
+                    {t(
+                      "views.notif.emptyHint",
+                      "Task results, routine runs and requests for your input show up here.",
+                    )}
+                  </span>
                 </div>
               ) : (
                 sections.map((section) => (

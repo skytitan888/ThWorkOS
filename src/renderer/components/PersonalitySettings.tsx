@@ -152,7 +152,11 @@ export function PersonalitySettings({
   };
 
   if (loading || !config) {
-    return <div className="settings-loading">{t("settingsx.personality.loading", "Loading personality settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.personality.loading", "Loading personality settings...")}
+      </div>
+    );
   }
 
   const tabs: { id: TabId; label: string }[] = [
@@ -233,7 +237,8 @@ export function PersonalitySettings({
         <h4>{t("zl16.personality.chatCommands", "Chat Commands")}</h4>
         <ul className="command-examples">
           <li>
-            <code>be more friendly</code> — {t("zl16.personality.switchPersonality", "Switch personality")}
+            <code>be more friendly</code> —{" "}
+            {t("zl16.personality.switchPersonality", "Switch personality")}
           </li>
           <li>
             <code>call yourself Jarvis</code> — {t("zl16.personality.changeName", "Change name")}

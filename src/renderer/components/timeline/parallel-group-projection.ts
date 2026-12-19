@@ -564,8 +564,7 @@ export function buildParallelGroupProjection(events: TaskEvent[]): ParallelGroup
 
     groupsByAnchorEventId.set(anchorEventId, {
       groupId: group.groupId,
-      label:
-        group.label || tr("zl12.parallel.runningInParallel", "Running tasks in parallel"),
+      label: group.label || tr("zl12.parallel.runningInParallel", "Running tasks in parallel"),
       status,
       anchorEventId,
       startedAt,

@@ -178,7 +178,9 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
             setHighlight((current) => (current - 1 + suggestions.length) % suggestions.length);
           }
         }}
-        placeholder={t("zl7.omnibox.searchPlaceholder", "Search {engine} or enter address", { engine: SEARCH_ENGINES[engine].label })}
+        placeholder={t("zl7.omnibox.searchPlaceholder", "Search {engine} or enter address", {
+          engine: SEARCH_ENGINES[engine].label,
+        })}
         aria-label={t("zl7.omnibox.browserUrlAria", "Browser URL")}
         aria-autocomplete="list"
         aria-expanded={suggestions.length > 0}
@@ -221,7 +223,9 @@ export const Omnibox = forwardRef<OmniboxHandle, OmniboxProps>(function Omnibox(
               </span>
               <span className="browser-workbench-suggestion-label">{suggestion.label}</span>
               {suggestion.kind === "switch-tab" && (
-                <span className="browser-workbench-suggestion-detail">{t("zl7.omnibox.switchTab", "Switch to tab")}</span>
+                <span className="browser-workbench-suggestion-detail">
+                  {t("zl7.omnibox.switchTab", "Switch to tab")}
+                </span>
               )}
               {suggestion.kind === "page" && (
                 <span className="browser-workbench-suggestion-detail">

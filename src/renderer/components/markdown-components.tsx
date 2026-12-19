@@ -331,7 +331,11 @@ export function MermaidDiagram({ chart }: { chart: string }) {
       })
       .catch((err: unknown) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : t("zl8.markdown.renderFailed", "Failed to render diagram"));
+          setError(
+            err instanceof Error
+              ? err.message
+              : t("zl8.markdown.renderFailed", "Failed to render diagram"),
+          );
         }
       });
     return () => {
@@ -355,7 +359,10 @@ export function MermaidDiagram({ chart }: { chart: string }) {
   if (error) {
     return (
       <div className="mermaid-error">
-        <span>{t("zl8.markdown.diagramError", "Diagram error: ")}{error}</span>
+        <span>
+          {t("zl8.markdown.diagramError", "Diagram error: ")}
+          {error}
+        </span>
         <pre className="mermaid-source">{chart}</pre>
       </div>
     );
@@ -465,7 +472,11 @@ function CodeBlock({ children, className, node, ...props }: CodeBlockProps) {
         <button
           className={`code-block-copy ${copied ? "copied" : ""}`}
           onClick={handleCopy}
-          title={copied ? t("zl8.markdown.copiedExcl", "Copied!") : t("zl8.markdown.copyCode", "Copy code")}
+          title={
+            copied
+              ? t("zl8.markdown.copiedExcl", "Copied!")
+              : t("zl8.markdown.copyCode", "Copy code")
+          }
         >
           {copied ? (
             <svg
@@ -491,7 +502,9 @@ function CodeBlock({ children, className, node, ...props }: CodeBlockProps) {
               <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
             </svg>
           )}
-          <span>{copied ? t("zl8.markdown.copiedExcl", "Copied!") : t("zl8.markdown.copy", "Copy")}</span>
+          <span>
+            {copied ? t("zl8.markdown.copiedExcl", "Copied!") : t("zl8.markdown.copy", "Copy")}
+          </span>
         </button>
       </div>
       <Suspense

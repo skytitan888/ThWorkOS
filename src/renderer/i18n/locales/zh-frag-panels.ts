@@ -40,8 +40,7 @@ export const zhFragPanels: Record<string, string> = {
   "inbox.ask.searchedSteps": "已搜索 {count} 个步骤",
   "inbox.ask.starting": "正在启动邮箱搜索…",
   "inbox.ask.matched": "匹配邮件",
-  "inbox.ask.intro":
-    "查询支付、跟进、账单、联系人，或你邮箱中的其他任何内容。答案会注明来源邮件。",
+  "inbox.ask.intro": "查询支付、跟进、账单、联系人，或你邮箱中的其他任何内容。答案会注明来源邮件。",
   "inbox.ask.example.reply": "今天哪些事需要我回复？",
   "inbox.ask.example.bills": "有没有快到期要付的账单？",
   "inbox.ask.example.waiting": "我在等谁？",
@@ -131,8 +130,7 @@ export const zhFragPanels: Record<string, string> = {
   "inbox.toolbar.markRead": "标为已读",
   "inbox.toolbar.markUnread": "标为未读",
   "inbox.toolbar.snooze": "稍后提醒",
-  "inbox.toolbar.markDone":
-    "标为完成：在 CoWork 外处理完后清除“待回复”并关闭未完成的承诺",
+  "inbox.toolbar.markDone": "标为完成：在 CoWork 外处理完后清除“待回复”并关闭未完成的承诺",
   "inbox.toolbar.nothingToMark": "没有可标记完成的事项",
   "inbox.toolbar.reply": "回复",
   "inbox.toolbar.forward": "转发",
@@ -266,8 +264,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.lib.off": "关",
   "auto.lib.structured": "结构化流程",
   "auto.lib.promptRoutine": "提示词例程",
-  "auto.lib.routineDetail":
-    "{steps} 个步骤 · {version}",
+  "auto.lib.routineDetail": "{steps} 个步骤 · {version}",
   "auto.lib.activeVersion": "已激活版本",
   "auto.lib.draftGraph": "草稿图",
   "auto.lib.promptDetail": "提示词指令与原生触发器",
@@ -276,8 +273,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.lib.webhookPrefix": "Webhook {id}",
   "auto.lib.eventTriggerPrefix": "事件触发器 {id}",
   "auto.lib.runDenied": "运行此结构化例程前，请先激活一个已审阅的工作流版本。",
-  "auto.lib.pauseDenied":
-    "事件采集在重新开启时可能进入队列。在支持暂停前，请使用例程编辑器管理。",
+  "auto.lib.pauseDenied": "事件采集在重新开启时可能进入队列。在支持暂停前，请使用例程编辑器管理。",
   "auto.lib.standaloneScheduled": "独立定时任务",
   "auto.lib.everyMs": "每 {ms} 毫秒",
   "auto.lib.onceAt": "于 {time} 运行一次",
@@ -293,13 +289,11 @@ export const zhFragPanels: Record<string, string> = {
   "auto.lib.webhookRuleName": "Webhook 规则 {index}",
   "auto.lib.actionSuffix": "{action} 操作",
   "auto.lib.webhookShared": "共享 Webhook 监听器",
-  "auto.lib.legacyHookDetail":
-    "旧版规则没有稳定 ID；库可以打开其按修订划分的条目，但无法编辑",
+  "auto.lib.legacyHookDetail": "旧版规则没有稳定 ID；库可以打开其按修订划分的条目，但无法编辑",
   "auto.lib.webhookMappingDetail": "带操作的 Webhook 映射",
   "auto.lib.runDeniedWebhook": "Webhook 映射只在收到匹配请求时运行。",
   "auto.lib.pauseDeniedWebhook": "Webhook 映射没有独立的暂停控制；请使用原生编辑器。",
-  "auto.lib.editDeniedLegacy":
-    "此旧版规则没有稳定 ID，且库或 Webhook 设置中不可用单规则编辑器。",
+  "auto.lib.editDeniedLegacy": "此旧版规则没有稳定 ID，且库或 Webhook 设置中不可用单规则编辑器。",
   "auto.lib.editDeniedWebhook": "Webhook 规则不能在共享接收端设置页中编辑。",
   "auto.lib.legacyRule": "旧版规则 #{index} 在此库中只读。引用仅对当前 Webhook 配置修订有效。",
   "auto.lib.routineSource": "例程运行 · 关联工作流证据",
@@ -328,8 +322,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.studio.loadFailed": "自动化工作室无法加载。",
   "auto.studio.describe.title": "描述想要的结果",
   "auto.studio.describe.body": "CoWork 会创建可编辑草稿。校验与权限审阅完成前保持关闭。",
-  "auto.studio.describe.placeholder":
-    "每个工作日汇总未读客户邮件，并把行动项发布到聊天",
+  "auto.studio.describe.placeholder": "每个工作日汇总未读客户邮件，并把行动项发布到聊天",
   "auto.studio.creatingDraft": "正在创建草稿…",
   "auto.studio.createDraft": "创建草稿",
   "auto.studio.templates.title": "从成熟模式起步",
@@ -346,8 +339,7 @@ export const zhFragPanels: Record<string, string> = {
   "inbox.compose.send": "发送",
   "auto.studio.newFlow": "新建流程",
   "auto.studio.sourceWarning": "部分数据源无法加载：{sources}。相关自动化可能未显示在此视图中。",
-  "auto.studio.profileWarning":
-    "无法获取当前配置 ID。此库无法保证跨配置的身份一致性。",
+  "auto.studio.profileWarning": "无法获取当前配置 ID。此库无法保证跨配置的身份一致性。",
   "auto.studio.findPlaceholder": "查找自动化",
   "auto.studio.findHint": "搜索提示词例程、流程、计划、事件与 Webhook",
   "auto.studio.empty.title": "还没有自动化",
@@ -453,8 +445,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.studio.activity.history": "自动化历史",
   "auto.studio.activity.defaultOwner": "提示词与工作流运行",
   "auto.studio.activity.loading": "正在加载所选自动化的历史…",
-  "auto.studio.activity.pickOwner":
-    "在上方选择自动化以加载其原生历史。例程与工作流运行列在下方。",
+  "auto.studio.activity.pickOwner": "在上方选择自动化以加载其原生历史。例程与工作流运行列在下方。",
   "auto.studio.activity.needsAttention": "需要处理",
   "auto.studio.activity.empty.attention": "暂无需要处理的事项",
   "auto.studio.activity.empty.none.title": "暂无动态",
@@ -479,8 +470,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.studio.activity.actionDetails": "操作详情",
   "auto.studio.activity.refreshRequired": " · 需要刷新",
   "auto.studio.activity.boundApproval": " · 已绑定审批",
-  "auto.studio.activity.approvalNote":
-    "审批仅针对此操作输入生效。如有变化，流程会再次请求你审阅。",
+  "auto.studio.activity.approvalNote": "审批仅针对此操作输入生效。如有变化，流程会再次请求你审阅。",
   "auto.studio.activity.output": "输出",
   "auto.studio.activity.reject": "拒绝",
   "auto.studio.activity.approveOnce": "批准一次",
@@ -497,8 +487,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.studio.activity.linkageBody": "例程历史未记录工作流运行链接；工作流历史将分开显示。",
   "auto.studio.activity.reviewInOwner": "在所有者中审阅",
   "auto.studio.activity.openOwnerRecord": "打开所有者记录",
-  "auto.studio.activity.needsReview":
-    "此条目需要在所属服务中审阅。打开它不会批准或重试该工作。",
+  "auto.studio.activity.needsReview": "此条目需要在所属服务中审阅。打开它不会批准或重试该工作。",
 
   // 自动化：TaskAutomationModal.tsx + 模板（task-automation-utils.ts）
   "auto.task.templates": "例程模板",
@@ -534,8 +523,7 @@ export const zhFragPanels: Record<string, string> = {
   "auto.task.template.weeklyUpdate": "每周更新",
   "auto.task.template.inboxCheckin": "收件箱检查",
   "auto.task.template.regressionWatch": "回归监控",
-  "auto.task.template.prompt.dailySummary":
-    "总结昨天的工作区活动，并列出需要关注的跟进事项。",
+  "auto.task.template.prompt.dailySummary": "总结昨天的工作区活动，并列出需要关注的跟进事项。",
   "auto.task.template.prompt.recentChanges":
     "扫描自上次运行（或近 24 小时）以来的提交，找出可能的 bug 并给出最小修复建议。",
   "auto.task.template.prompt.ciFailures":
@@ -662,13 +650,11 @@ export const zhFragPanels: Record<string, string> = {
   "devices.dispatch.onGo": "随时随地的 CoWork",
   "devices.dispatch.sub":
     "通过 WhatsApp、Telegram、Slack 等消息应用向 {app} 分发任务——在一段连续对话中完成。",
-  "devices.dispatch.feature1":
-    "你的消息应用就像一台对讲机，可以与你电脑上的 {app} 通话。",
+  "devices.dispatch.feature1": "你的消息应用就像一台对讲机，可以与你电脑上的 {app} 通话。",
   "devices.dispatch.feature2":
     "只需从 WhatsApp、Telegram 或 Slack 向 {app} 发送消息，它就会使用你的电脑完成任务。",
   "devices.dispatch.feature3": "{app} 还可以按计划或在你需要时运行任务。",
-  "devices.dispatch.feature4":
-    "记得保持电脑唤醒，让 {app} 能继续工作。 ",
+  "devices.dispatch.feature4": "记得保持电脑唤醒，让 {app} 能继续工作。 ",
   "devices.dispatch.learnMore": "了解更多",
   "devices.dispatch.connectLabel": "至少连接一个渠道以开始",
   "devices.dispatch.connectedTo": "已连接 {label}",
@@ -752,8 +738,7 @@ export const zhFragPanels: Record<string, string> = {
   "devices.channel.email": "邮件",
   "devices.hint.whatsapp": "在此创建 WhatsApp 连接，然后在远程设备上完成二维码配对。",
   "devices.hint.telegram": "粘贴来自 BotFather 的 Telegram 机器人令牌。远程设备将托管该机器人。",
-  "devices.hint.slack":
-    "使用 Slack 应用的机器人令牌和应用级令牌。需要 Socket Mode。",
+  "devices.hint.slack": "使用 Slack 应用的机器人令牌和应用级令牌。需要 Socket Mode。",
   "devices.hint.teams": "使用你的 Azure 机器人注册凭据。远程设备将运行 Teams 端点。",
   "devices.hint.email.loom": "在远程设备上连接 Loom 邮箱端点。",
   "devices.hint.email.imap": "连接 IMAP/SMTP 凭据，以便远程设备可以隔离你的邮箱会话。",

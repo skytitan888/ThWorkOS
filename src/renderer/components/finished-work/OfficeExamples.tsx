@@ -93,7 +93,9 @@ export function Spreadsheet() {
     <section className="fw-sheet" aria-label={t("zl15.fw.salesComparison", "Sales comparison")}>
       <p className="fw-kicker">Maré Studio · April sales</p>
       <h4 aria-live="polite">
-        {includeLinen ? t("zl15.fw.overallSales", "Overall, sales ") : t("zl15.fw.withoutLinenSales", "Without linen, sales ")}
+        {includeLinen
+          ? t("zl15.fw.overallSales", "Overall, sales ")
+          : t("zl15.fw.withoutLinenSales", "Without linen, sales ")}
         {change > 0 ? t("zl15.fw.salesRose", "rose ") : t("zl15.fw.salesFell", "fell ")}
         {((Math.abs(change) / march) * 100).toFixed(1)}%
       </h4>

@@ -27,9 +27,15 @@ export function getFollowUpHold(
     );
   }
   if (task.status === "interrupted")
-    return tr("zl12.workingstate.resumeOrDiscard", "Resume or discard the interrupted turn before sending.");
+    return tr(
+      "zl12.workingstate.resumeOrDiscard",
+      "Resume or discard the interrupted turn before sending.",
+    );
   if (task.terminalStatus === "awaiting_verification")
-    return tr("zl12.workingstate.waitForVerification", "Wait for verification to finish before sending.");
+    return tr(
+      "zl12.workingstate.waitForVerification",
+      "Wait for verification to finish before sending.",
+    );
   return null;
 }
 

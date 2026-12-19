@@ -6,14 +6,14 @@ const appPath = fileURLToPath(new URL("../App.tsx", import.meta.url));
 const sidebarPath = fileURLToPath(new URL("../components/Sidebar.tsx", import.meta.url));
 const handlersPath = fileURLToPath(new URL("../../electron/ipc/handlers.ts", import.meta.url));
 
- function sliceBetween(source: string, start: string, end: string): string {
-   const normalized = source.replace(/\r\n/g, "\n");
-   const from = normalized.indexOf(start);
-   expect(from).toBeGreaterThan(-1);
-   const to = normalized.indexOf(end, from);
-   expect(to).toBeGreaterThan(from);
-   return normalized.slice(from, to);
- }
+function sliceBetween(source: string, start: string, end: string): string {
+  const normalized = source.replace(/\r\n/g, "\n");
+  const from = normalized.indexOf(start);
+  expect(from).toBeGreaterThan(-1);
+  const to = normalized.indexOf(end, from);
+  expect(to).toBeGreaterThan(from);
+  return normalized.slice(from, to);
+}
 
 describe("Sidebar project sessions", () => {
   it("loads each project's sessions by workspace instead of relying on the global page", () => {

@@ -120,7 +120,10 @@ export function ReplayControlsBar({ controls }: ReplayControlsBarProps) {
 
         <div className="replay-controls-center">
           <span className="replay-step-counter">
-            {t("views.replay.step", "Step {step} / {total}", { step: replayIndex, total: totalEvents })}
+            {t("views.replay.step", "Step {step} / {total}", {
+              step: replayIndex,
+              total: totalEvents,
+            })}
           </span>
         </div>
 

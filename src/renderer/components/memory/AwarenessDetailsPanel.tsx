@@ -115,8 +115,7 @@ export function AwarenessDetailsPanel({
       setBeliefs(nextBeliefs);
       setSummary(nextSummary);
     } catch (error) {
-      if (alive.current)
-        report.current(errorText(error, "Failed to load awareness state."));
+      if (alive.current) report.current(errorText(error, "Failed to load awareness state."));
     }
   }, [workspaceId, canReadAwareness]);
 
@@ -130,8 +129,7 @@ export function AwarenessDetailsPanel({
       await window.electronAPI.updateAwarenessBelief(belief.id, patch);
       await refreshAwareness();
     } catch (error) {
-      if (alive.current)
-        report.current(errorText(error, "Failed to update awareness belief."));
+      if (alive.current) report.current(errorText(error, "Failed to update awareness belief."));
     }
   };
 
@@ -140,8 +138,7 @@ export function AwarenessDetailsPanel({
       await window.electronAPI.deleteAwarenessBelief(beliefId);
       await refreshAwareness();
     } catch (error) {
-      if (alive.current)
-        report.current(errorText(error, "Failed to delete awareness belief."));
+      if (alive.current) report.current(errorText(error, "Failed to delete awareness belief."));
     }
   };
 
@@ -226,17 +223,14 @@ export function AwarenessDetailsPanel({
                       <div className="memory-hub-row-center">
                         <div className="memory-hub-primary-label">{belief.subject}</div>
                         <SettingsBadge
-                          tone={
-                            belief.promotionStatus === "confirmed" ? "success" : "neutral"
-                          }
+                          tone={belief.promotionStatus === "confirmed" ? "success" : "neutral"}
                         >
                           {belief.promotionStatus}
                         </SettingsBadge>
                       </div>
                       <div className="memory-hub-text-block-primary">{belief.value}</div>
                       <div className="memory-hub-caption">
-                        {belief.beliefType} ·{" "}
-                        {t("mem.awareness.confidence", "confidence")}{" "}
+                        {belief.beliefType} · {t("mem.awareness.confidence", "confidence")}{" "}
                         {formatConfidence(belief.confidence)} ·{" "}
                         {t("mem.awareness.source", "source")} {belief.source}
                       </div>

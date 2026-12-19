@@ -83,9 +83,16 @@ export function describeBrowserApproval(approval: ApprovalRequest): {
       subject: target,
       choices: [
         { action: "deny_once", label: tr("zl14.browserApproval.deny", "Deny") },
-        { action: "allow_workspace", label: tr("zl14.browserApproval.alwaysAllow", "Always allow") },
+        {
+          action: "allow_workspace",
+          label: tr("zl14.browserApproval.alwaysAllow", "Always allow"),
+        },
         // Same as the dialog's default: allowed for the rest of this task.
-        { action: "allow_session", label: tr("zl14.browserApproval.allow", "Allow"), primary: true },
+        {
+          action: "allow_session",
+          label: tr("zl14.browserApproval.allow", "Allow"),
+          primary: true,
+        },
       ],
     };
   }

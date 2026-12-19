@@ -109,11 +109,16 @@ export function AppearanceSettings({
       <div className="settings-section onboarding-section">
         <h3>{t("appearance.setupWizard", "Setup Wizard")}</h3>
         <p className="settings-description">
-          {t("appearance.setupWizardDesc", "Re-run the initial setup wizard to configure your AI provider and messaging channels.")}
+          {t(
+            "appearance.setupWizardDesc",
+            "Re-run the initial setup wizard to configure your AI provider and messaging channels.",
+          )}
           {onboardingCompletedAt && (
             <span className="onboarding-completed-info">
               {" "}
-              {t("appearance.completedOn", "Completed on {date}.", { date: formatCompletedDate(onboardingCompletedAt) ?? "" })}
+              {t("appearance.completedOn", "Completed on {date}.", {
+                date: formatCompletedDate(onboardingCompletedAt) ?? "",
+              })}
             </span>
           )}
         </p>
@@ -134,7 +139,9 @@ export function AppearanceSettings({
 
       <div className="settings-section">
         <h3>{t("appearance.heading", "Appearance")}</h3>
-        <p className="settings-description">{t("appearance.headingDesc", "Customize the look and feel of the application")}</p>
+        <p className="settings-description">
+          {t("appearance.headingDesc", "Customize the look and feel of the application")}
+        </p>
       </div>
 
       <div className="appearance-section">
@@ -172,7 +179,12 @@ export function AppearanceSettings({
             checked={runningSendMode === "queue"}
             onChange={() => onRunningSendModeChange("queue")}
           />
-          <span>{t("appearance.sendAfterRun", "Send after this run: it starts a new turn once the agent finishes")}</span>
+          <span>
+            {t(
+              "appearance.sendAfterRun",
+              "Send after this run: it starts a new turn once the agent finishes",
+            )}
+          </span>
         </label>
         <p className="settings-description">
           {t(
@@ -335,7 +347,9 @@ export function AppearanceSettings({
               <polyline points="7 12 9.5 14 7 16" />
               <line x1="12" y1="16" x2="16" y2="16" />
             </svg>
-            <span className="theme-option-label">{t("appearance.cmdout.terminal", "Terminal")}</span>
+            <span className="theme-option-label">
+              {t("appearance.cmdout.terminal", "Terminal")}
+            </span>
           </button>
 
           <button
@@ -447,7 +461,9 @@ export function AppearanceSettings({
             <div className="theme-option-preview system" />
             <span className="theme-option-label">
               {t("appearance.color.system", "System")}{" "}
-              <span className="theme-option-sublabel">{t("appearance.color.systemAuto", "(Auto)")}</span>
+              <span className="theme-option-sublabel">
+                {t("appearance.color.systemAuto", "(Auto)")}
+              </span>
             </span>
           </button>
         </div>
@@ -493,7 +509,10 @@ export function AppearanceSettings({
       <div className="appearance-section">
         <h4>{t("appearance.homeWidgets", "Home widgets")}</h4>
         <p className="settings-description">
-          {t("appearance.homeWidgetsDesc", "Optional workspace widgets shown near the composer. Both are off by default.")}
+          {t(
+            "appearance.homeWidgetsDesc",
+            "Optional workspace widgets shown near the composer. Both are off by default.",
+          )}
         </p>
         <label className="settings-checkbox">
           <input
@@ -516,7 +535,10 @@ export function AppearanceSettings({
       <div className="appearance-section">
         <h4>{t("appearance.todayPreview", "Today (preview)")}</h4>
         <p className="settings-description">
-          {t("appearance.todayPreviewDesc", "Changes to the Calm home's Today list. Off by default.")}
+          {t(
+            "appearance.todayPreviewDesc",
+            "Changes to the Calm home's Today list. Off by default.",
+          )}
         </p>
         <label className="settings-checkbox">
           <input
@@ -525,7 +547,10 @@ export function AppearanceSettings({
             onChange={(event) => onTodayFeedEnabledChange(event.target.checked)}
           />
           <span>
-            {t("appearance.todayFeedDesc", "Say what was checked, list everything waiting, start work without leaving Today, and rate suggestions")}
+            {t(
+              "appearance.todayFeedDesc",
+              "Say what was checked, list everything waiting, start work without leaving Today, and rate suggestions",
+            )}
           </span>
         </label>
         <TodayPrepSetting disabled={!todayFeedEnabled} />
@@ -534,7 +559,10 @@ export function AppearanceSettings({
       <div className="appearance-section">
         <h4>{t("appearance.taskPanel", "Task panel")}</h4>
         <p className="settings-description">
-          {t("appearance.taskPanelDesc", "Optional right-panel sections and behavior. All off by default.")}
+          {t(
+            "appearance.taskPanelDesc",
+            "Optional right-panel sections and behavior. All off by default.",
+          )}
         </p>
         <label className="settings-checkbox">
           <input
@@ -558,7 +586,12 @@ export function AppearanceSettings({
             checked={autoOpenTurnOutput}
             onChange={(event) => onAutoOpenTurnOutputChange(event.target.checked)}
           />
-          <span>{t("appearance.autoOpenTurnOutput", "Open a new document, sheet, deck or page when a turn finishes")}</span>
+          <span>
+            {t(
+              "appearance.autoOpenTurnOutput",
+              "Open a new document, sheet, deck or page when a turn finishes",
+            )}
+          </span>
         </label>
       </div>
 
@@ -583,7 +616,9 @@ export function AppearanceSettings({
       {/* Language */}
       <div className="appearance-section">
         <h4>{t("appearance.language", "Language")}</h4>
-        <p className="settings-description">{t("appearance.languageDescription", "Choose the interface language.")}</p>
+        <p className="settings-description">
+          {t("appearance.languageDescription", "Choose the interface language.")}
+        </p>
         <div className="theme-switcher">
           {SUPPORTED_LANGUAGES.map((lang) => (
             <button
@@ -604,10 +639,16 @@ export function AppearanceSettings({
         <h4>{t("appearance.devLogging", "Developer logging")}</h4>
         <p className="settings-description">
           {window.coworkBrowserHost === true ? (
-            t("appearance.devLoggingHostNote", "Configure host development logging in the desktop app. Browser appearance preferences do not change host logging.")
+            t(
+              "appearance.devLoggingHostNote",
+              "Configure host development logging in the desktop app. Browser appearance preferences do not change host logging.",
+            )
           ) : (
             <>
-              {t("appearance.devLoggingDesc", "When enabled, `npm run dev` writes redacted text and structured JSONL logs to `logs/` with automatic cleanup.")}
+              {t(
+                "appearance.devLoggingDesc",
+                "When enabled, `npm run dev` writes redacted text and structured JSONL logs to `logs/` with automatic cleanup.",
+              )}
             </>
           )}
         </p>
@@ -618,12 +659,20 @@ export function AppearanceSettings({
             disabled={window.coworkBrowserHost === true}
             title={
               window.coworkBrowserHost === true
-                ? t("appearance.devLoggingHostNoteShort", "Configure host development logging in the desktop app.")
+                ? t(
+                    "appearance.devLoggingHostNoteShort",
+                    "Configure host development logging in the desktop app.",
+                  )
                 : undefined
             }
             onChange={(event) => onDevRunLoggingEnabledChange(event.target.checked)}
           />
-          <span>{t("appearance.devLoggingCheckbox", "Capture `npm run dev` logs locally (default: off)")}</span>
+          <span>
+            {t(
+              "appearance.devLoggingCheckbox",
+              "Capture `npm run dev` logs locally (default: off)",
+            )}
+          </span>
         </label>
       </div>
     </div>

@@ -154,10 +154,7 @@ export function BrowserUseApprovalDialog({ approval, onRespond }: BrowserUseAppr
           })}
         </h3>
         <p className="session-approval-meta">
-          {tr(
-            "zl14.browserUseApproval.staysAllowed",
-            "Browser Use · stays allowed for this task",
-          )}
+          {tr("zl14.browserUseApproval.staysAllowed", "Browser Use · stays allowed for this task")}
         </p>
 
         <div className="session-approval-actions session-approval-actions--scoped">

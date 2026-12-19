@@ -67,11 +67,31 @@ const AUTOMATION_SUBTABS: Array<{
   icon: typeof Box;
 }> = [
   { key: "routines", label: "Routines", labelKey: "zl14.automationSubtabs.routines", icon: Box },
-  { key: "queue", label: "Task Queue", labelKey: "zl14.automationSubtabs.taskQueue", icon: ListOrdered },
-  { key: "subconscious", label: "Workflow Intelligence", labelKey: "zl14.automationSubtabs.workflowIntelligence", icon: Sparkles },
-  { key: "scheduled", label: "Scheduled Tasks", labelKey: "zl14.automationSubtabs.scheduledTasks", icon: Clock },
+  {
+    key: "queue",
+    label: "Task Queue",
+    labelKey: "zl14.automationSubtabs.taskQueue",
+    icon: ListOrdered,
+  },
+  {
+    key: "subconscious",
+    label: "Workflow Intelligence",
+    labelKey: "zl14.automationSubtabs.workflowIntelligence",
+    icon: Sparkles,
+  },
+  {
+    key: "scheduled",
+    label: "Scheduled Tasks",
+    labelKey: "zl14.automationSubtabs.scheduledTasks",
+    icon: Clock,
+  },
   { key: "hooks", label: "Webhooks", labelKey: "zl14.automationSubtabs.webhooks", icon: Link },
-  { key: "triggers", label: "Event Triggers", labelKey: "zl14.automationSubtabs.eventTriggers", icon: Zap },
+  {
+    key: "triggers",
+    label: "Event Triggers",
+    labelKey: "zl14.automationSubtabs.eventTriggers",
+    icon: Zap,
+  },
 ];
 
 function automationSubtabLabel(item: { label: string; labelKey: string }): string {

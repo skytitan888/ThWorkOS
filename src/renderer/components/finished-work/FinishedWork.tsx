@@ -111,7 +111,9 @@ function Download({ kind }: { kind: ExampleId }) {
       aria-label={t("zl15.fw.downloadFile", "Download {file}", { file: sample.file })}
     >
       <DownloadSimpleIcon size={16} aria-hidden="true" />
-      {sample.file.endsWith(".ts") ? t("zl15.fw.logicTs", "Logic · TS") : sample.file.split(".").at(-1)?.toUpperCase()}
+      {sample.file.endsWith(".ts")
+        ? t("zl15.fw.logicTs", "Logic · TS")
+        : sample.file.split(".").at(-1)?.toUpperCase()}
     </a>
   );
 }
@@ -143,8 +145,16 @@ function Detail({
             type="button"
             className="fw-size"
             onClick={onToggleSize}
-            aria-label={expanded ? t("zl15.fw.backToExamples", "Back to examples") : t("zl15.fw.expandExample", "Expand example")}
-            title={expanded ? t("zl15.fw.backToExamples", "Back to examples") : t("zl15.fw.expandExample", "Expand example")}
+            aria-label={
+              expanded
+                ? t("zl15.fw.backToExamples", "Back to examples")
+                : t("zl15.fw.expandExample", "Expand example")
+            }
+            title={
+              expanded
+                ? t("zl15.fw.backToExamples", "Back to examples")
+                : t("zl15.fw.expandExample", "Expand example")
+            }
           >
             {expanded ? (
               <ArrowsInIcon size={18} aria-hidden="true" />
@@ -158,14 +168,22 @@ function Detail({
         hidden={showDraft}
         className={"fw-preview fw-preview-" + id}
         role="region"
-        aria-label={t("zl15.fw.formatExample", "{format} example", { format: t(example.formatKey, example.format) })}
+        aria-label={t("zl15.fw.formatExample", "{format} example", {
+          format: t(example.formatKey, example.format),
+        })}
         tabIndex={0}
       >
         <Preview />
       </div>
       {showDraft && (
-          <div className="fw-draft" role="region" aria-label={t("zl15.fw.prompt", "Prompt")} aria-live="polite" tabIndex={0}>
-            <h4>{t("zl15.fw.yourDraft", "Your draft")}</h4>
+        <div
+          className="fw-draft"
+          role="region"
+          aria-label={t("zl15.fw.prompt", "Prompt")}
+          aria-live="polite"
+          tabIndex={0}
+        >
+          <h4>{t("zl15.fw.yourDraft", "Your draft")}</h4>
           <p>{draft}</p>
           <details>
             <summary>{t("zl15.fw.originalExampleBrief", "Original example brief")}</summary>
@@ -175,12 +193,17 @@ function Detail({
       )}
       <p className="fw-lesson">
         {showDraft
-          ? t("zl15.fw.draftOmitsData", "The draft leaves out the example’s data. Add your own details before sending.")
+          ? t(
+              "zl15.fw.draftOmitsData",
+              "The draft leaves out the example’s data. Add your own details before sending.",
+            )
           : lesson}
       </p>
       <div className="fw-actions">
         <button type="button" className="fw-toggle" onClick={() => setShowDraft(!showDraft)}>
-          {showDraft ? t("zl15.fw.backToExample", "Back to example") : t("zl15.fw.viewPrompt", "View prompt")}
+          {showDraft
+            ? t("zl15.fw.backToExample", "Back to example")
+            : t("zl15.fw.viewPrompt", "View prompt")}
         </button>
         {onDraft && (
           <button type="button" className="fw-start" onClick={() => onDraft(draft)}>

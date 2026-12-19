@@ -178,7 +178,9 @@ export function addSkill(
       ),
     };
   if (model.skills.some((skill) => skill.id === id))
-    return { error: tr("zl14.workday.skillIdExists", "A skill with ID {id} already exists", { id }) };
+    return {
+      error: tr("zl14.workday.skillIdExists", "A skill with ID {id} already exists", { id }),
+    };
   const skill: WorkdayAgentSkill = {
     id,
     name,
@@ -259,7 +261,8 @@ export function needsApproval(toolName: string): boolean {
 /** What stops a save, checked here so the person sees it before main refuses. */
 export function agentProblems(model: WorkdayAgentModel): string[] {
   const problems: string[] = [];
-  if (!model.name.trim()) problems.push(tr("zl14.workday.agentNameRequired", "Give the agent a name"));
+  if (!model.name.trim())
+    problems.push(tr("zl14.workday.agentNameRequired", "Give the agent a name"));
   else if (model.name.trim().length > 100)
     problems.push(tr("zl14.workday.agentNameTooLong", "Agent names are at most 100 characters"));
   if (!model.description.trim())
@@ -271,7 +274,8 @@ export function agentProblems(model: WorkdayAgentModel): string[] {
         "Version uses letters, digits, . _ and - (for example 1.0)",
       ),
     );
-  if (!model.skills.length) problems.push(tr("zl14.workday.addSkillRequired", "Add at least one skill"));
+  if (!model.skills.length)
+    problems.push(tr("zl14.workday.addSkillRequired", "Add at least one skill"));
   for (const skill of model.skills) {
     if (!SKILL_ID_PATTERN.test(skill.id))
       problems.push(
@@ -313,13 +317,21 @@ export function missingToolLines(
 ): string[] {
   return result.missing.map((tool) =>
     tool.reason === "name_mismatch"
-      ? tr("zl14.workday.missingToolNameMismatch", "{tool} ({wid}): the WID belongs to a different tool", {
-          tool: tool.toolName,
-          wid: tool.wid,
-        })
-      : tr("zl14.workday.missingToolNotFound", "{tool} ({wid}): not found in this tenant's tool catalog", {
-          tool: tool.toolName,
-          wid: tool.wid,
-        }),
+      ? tr(
+          "zl14.workday.missingToolNameMismatch",
+          "{tool} ({wid}): the WID belongs to a different tool",
+          {
+            tool: tool.toolName,
+            wid: tool.wid,
+          },
+        )
+      : tr(
+          "zl14.workday.missingToolNotFound",
+          "{tool} ({wid}): not found in this tenant's tool catalog",
+          {
+            tool: tool.toolName,
+            wid: tool.wid,
+          },
+        ),
   );
 }

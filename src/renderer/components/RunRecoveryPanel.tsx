@@ -38,7 +38,11 @@ export function RunRecoveryPanel({
       setSelection(undefined);
       if (command.action !== "inspect") await onChanged?.();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : t("zl8.runrecovery.refreshFailed", "The run could not be refreshed."));
+      setError(
+        reason instanceof Error
+          ? reason.message
+          : t("zl8.runrecovery.refreshFailed", "The run could not be refreshed."),
+      );
     } finally {
       working.current = false;
       setBusy(false);
@@ -60,8 +64,14 @@ export function RunRecoveryPanel({
           <span className="task-status-banner-detail" role="status">
             {result?.message ??
               (retry
-                ? t("zl8.runrecovery.checkWork", "Check the saved work again without running the original task.")
-                : t("zl8.runrecovery.toolChange", "A tool may have made a change. Check the destination before trying again."))}
+                ? t(
+                    "zl8.runrecovery.checkWork",
+                    "Check the saved work again without running the original task.",
+                  )
+                : t(
+                    "zl8.runrecovery.toolChange",
+                    "A tool may have made a change. Check the destination before trying again.",
+                  ))}
           </span>
         </div>
         <button

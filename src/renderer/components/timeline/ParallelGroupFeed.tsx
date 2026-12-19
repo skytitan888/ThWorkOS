@@ -98,7 +98,9 @@ function ImageGenerationFramePreview() {
 function buildParallelGroupTitle(group: ParallelGroupProjection, isActive: boolean): string {
   const count = group.lanes.length;
   if (isBrowserToolGroup(group)) {
-    return isActive ? tr("zl8.parallelfeed.browserActive", "Using the browser") : tr("zl8.parallelfeed.browserPast", "Used the browser");
+    return isActive
+      ? tr("zl8.parallelfeed.browserActive", "Using the browser")
+      : tr("zl8.parallelfeed.browserPast", "Used the browser");
   }
 
   const singleLaneTitle =
@@ -135,7 +137,9 @@ function buildParallelGroupTitle(group: ParallelGroupProjection, isActive: boole
           : tr("zl8.parallelfeed.pagesPast", "Fetched {count} pages", { count });
     }
     if (tool === "web_search") {
-      return isActive ? tr("zl8.parallelfeed.searchActive", "Searching the web") : tr("zl8.parallelfeed.searchPast", "Searched the web");
+      return isActive
+        ? tr("zl8.parallelfeed.searchActive", "Searching the web")
+        : tr("zl8.parallelfeed.searchPast", "Searched the web");
     }
     if (tool === "read_file" || tool === "read_files") {
       return count === 1

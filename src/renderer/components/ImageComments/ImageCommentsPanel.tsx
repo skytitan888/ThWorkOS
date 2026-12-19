@@ -184,10 +184,11 @@ export function ImageCommentsPanel({
         </p>
       )}
       {versions.length > 1 && (
-        <div className="image-versions" aria-label={t("zl8.imagecomments.versionsAria", "Versions")}>
-          <div className="image-comments-title">
-            {t("zl8.imagecomments.versions", "Versions")}
-          </div>
+        <div
+          className="image-versions"
+          aria-label={t("zl8.imagecomments.versionsAria", "Versions")}
+        >
+          <div className="image-comments-title">{t("zl8.imagecomments.versions", "Versions")}</div>
           <div className="image-versions-strip">
             {versions.map((version) => (
               <VersionThumb

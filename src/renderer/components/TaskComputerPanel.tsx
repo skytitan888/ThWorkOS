@@ -33,11 +33,21 @@ export function TaskComputerPanel({ task }: { task: Task }) {
       };
       setRecoveryMessage(
         result?.outcome_unknown
-          ? t("zl8.taskcomputer.noReceipt", "No completion receipt yet. Work was retained and has not been replayed.")
-          : t("zl8.taskcomputer.refreshed", "Computer state refreshed. Resume the task when it is ready."),
+          ? t(
+              "zl8.taskcomputer.noReceipt",
+              "No completion receipt yet. Work was retained and has not been replayed.",
+            )
+          : t(
+              "zl8.taskcomputer.refreshed",
+              "Computer state refreshed. Resume the task when it is ready.",
+            ),
       );
     } catch (cause) {
-      setRecoveryMessage(cause instanceof Error ? cause.message : t("zl8.taskcomputer.recoveryPending", "Recovery is still pending."));
+      setRecoveryMessage(
+        cause instanceof Error
+          ? cause.message
+          : t("zl8.taskcomputer.recoveryPending", "Recovery is still pending."),
+      );
     } finally {
       setRecoveryBusy(false);
     }
@@ -60,11 +70,18 @@ export function TaskComputerPanel({ task }: { task: Task }) {
           · {environment?.state || t("zl8.taskcomputer.notStarted", "Not started")}
         </span>
       </div>
-      {environment?.id ? <small>{t("zl8.taskcomputer.computer", "Computer {id}", { id: environment.id.slice(0, 8) })}</small> : null}
+      {environment?.id ? (
+        <small>
+          {t("zl8.taskcomputer.computer", "Computer {id}", { id: environment.id.slice(0, 8) })}
+        </small>
+      ) : null}
       {environment?.error ? <p role="status">{environment.error}</p> : null}
       {state?.frame && !held ? (
         <div className="task-computer-frame">
-          <img src={state.frame.dataUrl} alt={state.frame.label || t("zl8.taskcomputer.preview", "Task computer preview")} />
+          <img
+            src={state.frame.dataUrl}
+            alt={state.frame.label || t("zl8.taskcomputer.preview", "Task computer preview")}
+          />
           {state.frame.cursor ? <GhostCursor cursor={state.frame.cursor} /> : null}
           {state.frame.labels && state.frame.labels.length > 0 ? (
             <NumberedLabels labels={state.frame.labels} />
@@ -78,22 +95,28 @@ export function TaskComputerPanel({ task }: { task: Task }) {
             disabled={busy}
             onClick={() => void (held ? handBack() : takeOver())}
           >
-            {held ? t("zl8.taskcomputer.handBack", "Hand back") : t("zl8.taskcomputer.takeOver", "Take over")}
+            {held
+              ? t("zl8.taskcomputer.handBack", "Hand back")
+              : t("zl8.taskcomputer.takeOver", "Take over")}
           </button>
           <button type="button" disabled={busy} onClick={() => void openDesktop()}>
             {t("zl8.taskcomputer.openDesktop", "Open desktop")}
           </button>
           {["unknown", "allocating", "cleanup_pending"].includes(environment?.state || "") ? (
             <button type="button" disabled={recoveryBusy} onClick={() => void recover()}>
-              {recoveryBusy ? t("zl8.taskcomputer.checking", "Checking…") : t("zl8.taskcomputer.reconcile", "Reconcile computer")}
+              {recoveryBusy
+                ? t("zl8.taskcomputer.checking", "Checking…")
+                : t("zl8.taskcomputer.reconcile", "Reconcile computer")}
             </button>
           ) : null}
         </div>
       ) : null}
       {held ? (
         <p>
-          {t("zl8.taskcomputer.controlNote",
-            "You have control. Agent actions are paused; previously started background jobs may still run.")}
+          {t(
+            "zl8.taskcomputer.controlNote",
+            "You have control. Agent actions are paused; previously started background jobs may still run.",
+          )}
         </p>
       ) : null}
       {error || recoveryMessage ? <p role="status">{error || recoveryMessage}</p> : null}

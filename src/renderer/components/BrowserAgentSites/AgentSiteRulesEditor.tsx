@@ -93,8 +93,10 @@ export function AgentSiteRulesEditor({
           {t("zl8.sitesrules.title", "What CoWork may do on each site")}
         </span>
         <p className="settings-description">
-          {t("zl8.sitesrules.description",
-            "Browse opens and reads pages; Act clicks, types and submits; Download and Upload move files. A site covers its subdomains. Default means browse and act are allowed and downloads and uploads follow the settings above. Block refuses without asking.")}
+          {t(
+            "zl8.sitesrules.description",
+            "Browse opens and reads pages; Act clicks, types and submits; Download and Upload move files. A site covers its subdomains. Default means browse and act are allowed and downloads and uploads follow the settings above. Block refuses without asking.",
+          )}
         </p>
       </div>
       {rules.length > 0 && (
@@ -148,7 +150,9 @@ export function AgentSiteRulesEditor({
                   <button
                     type="button"
                     className="agent-sites-remove"
-                    aria-label={t("zl8.sitesrules.removeAria", "Remove {site}", { site: rule.site })}
+                    aria-label={t("zl8.sitesrules.removeAria", "Remove {site}", {
+                      site: rule.site,
+                    })}
                     onClick={() => onChange(rules.filter((item) => item.site !== rule.site))}
                   >
                     <X size={14} aria-hidden="true" />

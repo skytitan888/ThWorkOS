@@ -80,7 +80,13 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
     try {
       const result = await window.electronAPI.enableHooks();
       if (result.gmailWatcherError) {
-        setSuccess(t("zl9.hooks.enabledButGmailFailed", "Webhooks enabled, but Gmail watcher failed: {error}", { error: result.gmailWatcherError }));
+        setSuccess(
+          t(
+            "zl9.hooks.enabledButGmailFailed",
+            "Webhooks enabled, but Gmail watcher failed: {error}",
+            { error: result.gmailWatcherError },
+          ),
+        );
       } else {
         setSuccess(t("zl9.hooks.enabledSuccess", "Webhooks enabled successfully"));
       }
@@ -110,7 +116,14 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
   };
 
   const handleRegenerateToken = async () => {
-    if (!confirm(t("zl9.hooks.confirmRegenerate", "This will invalidate all existing webhook clients. Continue?"))) {
+    if (
+      !confirm(
+        t(
+          "zl9.hooks.confirmRegenerate",
+          "This will invalidate all existing webhook clients. Continue?",
+        ),
+      )
+    ) {
       return;
     }
     setSaving(true);
@@ -119,7 +132,11 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       const result = await window.electronAPI.regenerateHookToken();
       // Show the new token in an alert so user can copy it (it won't be visible after refresh)
       alert(
-        t("zl9.hooks.newTokenAlert", "New token generated:\n\n{token}\n\nCopy this token now - it won't be shown again.", { token: result.token }),
+        t(
+          "zl9.hooks.newTokenAlert",
+          "New token generated:\n\n{token}\n\nCopy this token now - it won't be shown again.",
+          { token: result.token },
+        ),
       );
       setSuccess(t("zl9.hooks.tokenRegenerated", "Token regenerated successfully."));
       await loadSettings();
@@ -152,7 +169,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       await loadSettings();
       await loadGmailStatus();
     } catch (err: Any) {
-      setError(err.message || t("zl9.hooks.configureGmailFailed", "Failed to configure Gmail hooks"));
+      setError(
+        err.message || t("zl9.hooks.configureGmailFailed", "Failed to configure Gmail hooks"),
+      );
     } finally {
       setSaving(false);
     }
@@ -188,7 +207,10 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       await loadSettings();
       await loadStatus();
     } catch (err: Any) {
-      setError(err.message || t("zl9.hooks.configureResendFailed", "Failed to configure Resend webhook preset"));
+      setError(
+        err.message ||
+          t("zl9.hooks.configureResendFailed", "Failed to configure Resend webhook preset"),
+      );
     } finally {
       setSaving(false);
     }
@@ -202,7 +224,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       if (result.ok) {
         setSuccess(t("zl9.hooks.watcherStarted", "Gmail watcher started"));
       } else {
-        setError(result.error || t("zl9.hooks.startWatcherFailed", "Failed to start Gmail watcher"));
+        setError(
+          result.error || t("zl9.hooks.startWatcherFailed", "Failed to start Gmail watcher"),
+        );
       }
       await loadGmailStatus();
     } catch (err: Any) {
@@ -242,7 +266,11 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
   }, [error]);
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.hooks.loading", "Loading hooks settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.hooks.loading", "Loading hooks settings...")}
+      </div>
+    );
   }
 
   const isEnabled = settings?.enabled && status?.serverRunning;
@@ -264,13 +292,24 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
         <div className="settings-message" role="status">
           {focusedHook ? (
             <>
-              {t("zl9.hooks.selectedRule", "Selected webhook rule:")} <strong>{focusedHook.name || focusHookId}</strong>
-              {focusedHook.match?.path ? t("zl9.hooks.rulePath", " · {path}", { path: focusedHook.match.path }) : ""}.{" "}
-              {t("zl9.hooks.selectedRuleNote", "This page manages the shared webhook receiver; it does not edit individual rules.")}
+              {t("zl9.hooks.selectedRule", "Selected webhook rule:")}{" "}
+              <strong>{focusedHook.name || focusHookId}</strong>
+              {focusedHook.match?.path
+                ? t("zl9.hooks.rulePath", " · {path}", { path: focusedHook.match.path })
+                : ""}
+              .{" "}
+              {t(
+                "zl9.hooks.selectedRuleNote",
+                "This page manages the shared webhook receiver; it does not edit individual rules.",
+              )}
             </>
           ) : (
             <>
-              {t("zl9.hooks.ruleUnavailable", "Webhook rule {id} is no longer available at the selected configuration revision.", { id: focusHookId })}
+              {t(
+                "zl9.hooks.ruleUnavailable",
+                "Webhook rule {id} is no longer available at the selected configuration revision.",
+                { id: focusHookId },
+              )}
             </>
           )}
         </div>
@@ -314,14 +353,21 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       <div className="settings-section">
         <h3>{t("settingsx.hooks.title", "Webhooks")}</h3>
         <p className="settings-description">
-          {t("settingsx.hooks.desc", "Enable webhook endpoints to trigger tasks from external services. The webhook server listens for HTTP requests and can create tasks based on incoming data.")}
+          {t(
+            "settingsx.hooks.desc",
+            "Enable webhook endpoints to trigger tasks from external services. The webhook server listens for HTTP requests and can create tasks based on incoming data.",
+          )}
         </p>
 
         {/* Status Indicator */}
         <div className="hooks-status">
           <div className="status-indicator">
             <span className={`status-dot ${isEnabled ? "connected" : "disconnected"}`} />
-            <span>{isEnabled ? t("zl9.hooks.serverRunning", "Server Running") : t("zl9.hooks.serverStopped", "Server Stopped")}</span>
+            <span>
+              {isEnabled
+                ? t("zl9.hooks.serverRunning", "Server Running")
+                : t("zl9.hooks.serverStopped", "Server Stopped")}
+            </span>
           </div>
           {status?.serverAddress && (
             <span className="status-address">
@@ -337,7 +383,11 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             onClick={isEnabled ? handleDisableHooks : handleEnableHooks}
             disabled={saving}
           >
-            {saving ? t("settingsx.hooks.processing", "Processing...") : isEnabled ? t("settingsx.hooks.disable", "Disable Webhooks") : t("settingsx.hooks.enable", "Enable Webhooks")}
+            {saving
+              ? t("settingsx.hooks.processing", "Processing...")
+              : isEnabled
+                ? t("settingsx.hooks.disable", "Disable Webhooks")
+                : t("settingsx.hooks.enable", "Enable Webhooks")}
           </button>
         </div>
 
@@ -359,7 +409,8 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             </div>
             <p className="settings-hint">
               {t("zl9.hooks.tokenHint1", "Include this token in webhook requests via")}{" "}
-              <code>Authorization: Bearer &lt;token&gt;</code> {t("zl9.hooks.tokenHint2", "header or")} <code>X-CoWork-Token</code>{" "}
+              <code>Authorization: Bearer &lt;token&gt;</code>{" "}
+              {t("zl9.hooks.tokenHint2", "header or")} <code>X-CoWork-Token</code>{" "}
               {t("zl9.hooks.tokenHint3", "header.")}
             </p>
           </div>
@@ -373,16 +424,22 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
           <div className="endpoints-list">
             <div className="endpoint-item">
               <code>POST /hooks/wake</code>
-              <span className="endpoint-desc">{t("zl9.hooks.endpointWake", "Enqueue a system event")}</span>
+              <span className="endpoint-desc">
+                {t("zl9.hooks.endpointWake", "Enqueue a system event")}
+              </span>
             </div>
             <div className="endpoint-item">
               <code>POST /hooks/agent</code>
-              <span className="endpoint-desc">{t("zl9.hooks.endpointAgent", "Run an isolated agent task")}</span>
+              <span className="endpoint-desc">
+                {t("zl9.hooks.endpointAgent", "Run an isolated agent task")}
+              </span>
             </div>
             {settings.presets.includes("gmail") && (
               <div className="endpoint-item">
                 <code>POST /hooks/gmail</code>
-                <span className="endpoint-desc">{t("zl9.hooks.endpointGmail", "Gmail Pub/Sub notifications (preset)")}</span>
+                <span className="endpoint-desc">
+                  {t("zl9.hooks.endpointGmail", "Gmail Pub/Sub notifications (preset)")}
+                </span>
               </div>
             )}
             {settings.presets.includes("resend") && (
@@ -401,7 +458,10 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       <div className="settings-section">
         <h3>{t("zl9.hooks.gmailPubSub", "Gmail Pub/Sub")}</h3>
         <p className="settings-description">
-          {t("zl9.hooks.gmailDesc1", "Receive notifications when emails arrive in your Gmail inbox. Requires")}{" "}
+          {t(
+            "zl9.hooks.gmailDesc1",
+            "Receive notifications when emails arrive in your Gmail inbox. Requires",
+          )}{" "}
           <a href="https://gogcli.sh/" target="_blank" rel="noopener noreferrer">
             gog (gogcli)
           </a>{" "}
@@ -425,7 +485,11 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
           <div className="hooks-status">
             <div className="status-indicator">
               <span className="status-dot connected" />
-              <span>{t("zl9.hooks.watcherRunning", "Gmail watcher running for {account}", { account: gmailStatus.account ?? "" })}</span>
+              <span>
+                {t("zl9.hooks.watcherRunning", "Gmail watcher running for {account}", {
+                  account: gmailStatus.account ?? "",
+                })}
+              </span>
             </div>
           </div>
         )}
@@ -451,7 +515,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             placeholder="projects/your-project/topics/gmail-watch"
             disabled={saving || !settings?.enabled}
           />
-          <p className="settings-hint">{t("zl9.hooks.topicHint", "Full topic path from your GCP project.")}</p>
+          <p className="settings-hint">
+            {t("zl9.hooks.topicHint", "Full topic path from your GCP project.")}
+          </p>
         </div>
 
         {/* Gmail Actions */}
@@ -461,7 +527,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             onClick={handleConfigureGmail}
             disabled={saving || !settings?.enabled || !gmailAccount.trim() || !gmailTopic.trim()}
           >
-            {saving ? t("settingsx.hooks.saving", "Saving...") : t("settingsx.hooks.saveGmail", "Save Gmail Configuration")}
+            {saving
+              ? t("settingsx.hooks.saving", "Saving...")
+              : t("settingsx.hooks.saveGmail", "Save Gmail Configuration")}
           </button>
 
           {gmailStatus?.configured && (
@@ -488,7 +556,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
         </div>
 
         {!settings?.enabled && (
-          <p className="settings-hint warning">{t("zl9.hooks.enableFirstGmail", "Enable webhooks first to configure Gmail Pub/Sub.")}</p>
+          <p className="settings-hint warning">
+            {t("zl9.hooks.enableFirstGmail", "Enable webhooks first to configure Gmail Pub/Sub.")}
+          </p>
         )}
       </div>
 
@@ -496,7 +566,10 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
       <div className="settings-section">
         <h3>{t("settingsx.hooks.resend", "Resend Inbound Webhook")}</h3>
         <p className="settings-description">
-          {t("zl9.hooks.resendDesc", "Configure a preset mapping for inbound email webhooks. Use this endpoint when creating a webhook:")}
+          {t(
+            "zl9.hooks.resendDesc",
+            "Configure a preset mapping for inbound email webhooks. Use this endpoint when creating a webhook:",
+          )}
         </p>
         <div className="hooks-status">
           <div className="status-indicator">
@@ -504,14 +577,19 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
               className={`status-dot ${settings?.presets.includes("resend") ? "connected" : "disconnected"}`}
             />
             <span>
-              {settings?.presets.includes("resend") ? t("zl9.hooks.presetEnabled", "Preset enabled") : t("zl9.hooks.presetDisabled", "Preset not enabled")}
+              {settings?.presets.includes("resend")
+                ? t("zl9.hooks.presetEnabled", "Preset enabled")
+                : t("zl9.hooks.presetDisabled", "Preset not enabled")}
             </span>
           </div>
           <span className="status-address">POST /hooks/resend</span>
         </div>
 
         <p className="settings-hint">
-          {t("zl9.hooks.providerSetup", "For provider setup, append your hooks token in the URL query:")}
+          {t(
+            "zl9.hooks.providerSetup",
+            "For provider setup, append your hooks token in the URL query:",
+          )}
           <br />
           <code>https://YOUR_HOST/hooks/resend?token=YOUR_TOKEN</code>
         </p>
@@ -526,7 +604,10 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             disabled={saving || !settings?.enabled}
           />
           <p className="settings-hint">
-            {t("zl9.hooks.svixHint", "If provided, CoWork verifies Svix signature headers before processing webhook events.")}
+            {t(
+              "zl9.hooks.svixHint",
+              "If provided, CoWork verifies Svix signature headers before processing webhook events.",
+            )}
           </p>
         </div>
 
@@ -548,13 +629,18 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             onClick={handleConfigureResend}
             disabled={saving || !settings?.enabled}
           >
-            {saving ? t("settingsx.hooks.saving2", "Saving...") : t("settingsx.hooks.saveResend", "Save Resend Configuration")}
+            {saving
+              ? t("settingsx.hooks.saving2", "Saving...")
+              : t("settingsx.hooks.saveResend", "Save Resend Configuration")}
           </button>
         </div>
 
         {!settings?.enabled && (
           <p className="settings-hint warning">
-            {t("zl9.hooks.enableFirstResend", "Enable webhooks first to configure the Resend preset.")}
+            {t(
+              "zl9.hooks.enableFirstResend",
+              "Enable webhooks first to configure the Resend preset.",
+            )}
           </p>
         )}
       </div>
@@ -583,7 +669,9 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
         </div>
 
         <div className="code-example">
-          <p className="example-title">{t("zl9.hooks.exampleResend", "Inbound email webhook (Resend preset):")}</p>
+          <p className="example-title">
+            {t("zl9.hooks.exampleResend", "Inbound email webhook (Resend preset):")}
+          </p>
           <pre>
             {`curl -X POST "http://127.0.0.1:${settings?.port || 9877}/hooks/resend?token=YOUR_TOKEN" \\
   -H 'Content-Type: application/json' \\

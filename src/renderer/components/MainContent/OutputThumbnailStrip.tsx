@@ -120,7 +120,9 @@ function OutputStripTile({
             />
           )}
           {thumbnail.status === "failed" && (
-            <span className="output-strip-failed">{t("zl8.outputstrip.previewUnavailable", "Preview unavailable")}</span>
+            <span className="output-strip-failed">
+              {t("zl8.outputstrip.previewUnavailable", "Preview unavailable")}
+            </span>
           )}
           {kind === "video" && <PlayGlyph />}
         </span>
@@ -151,10 +153,19 @@ export function OutputThumbnailStrip({
 }: OutputThumbnailStripProps) {
   const { t } = useI18n();
   const { visible, hiddenCount } = getVisibleOutputStripItems(items, expanded);
-    const outputNoun = items.length === 1 ? t("zl8.outputstrip.outputOne", "output") : t("zl8.outputstrip.outputMany", "outputs");
+  const outputNoun =
+    items.length === 1
+      ? t("zl8.outputstrip.outputOne", "output")
+      : t("zl8.outputstrip.outputMany", "outputs");
 
   return (
-    <ul className="output-strip" aria-label={t("zl8.outputstrip.aria", "{count} generated {noun}", { count: items.length, noun: outputNoun })}>
+    <ul
+      className="output-strip"
+      aria-label={t("zl8.outputstrip.aria", "{count} generated {noun}", {
+        count: items.length,
+        noun: outputNoun,
+      })}
+    >
       {visible.map((item) => (
         <OutputStripTile
           key={item.path}
@@ -170,14 +181,17 @@ export function OutputThumbnailStrip({
             className="output-strip-tile output-strip-more"
             aria-label={t("zl8.outputstrip.showMoreAria", "Show {count} more generated {noun}", {
               count: hiddenCount,
-              noun: hiddenCount === 1 ? t("zl8.outputstrip.outputOne", "output") : t("zl8.outputstrip.outputMany", "outputs"),
+              noun:
+                hiddenCount === 1
+                  ? t("zl8.outputstrip.outputOne", "output")
+                  : t("zl8.outputstrip.outputMany", "outputs"),
             })}
             onClick={onExpand}
           >
             <span className="output-strip-thumb">
               <span className="output-strip-more-count">+{hiddenCount}</span>
             </span>
-              <span className="output-strip-label">{t("zl8.outputstrip.more", "more")}</span>
+            <span className="output-strip-label">{t("zl8.outputstrip.more", "more")}</span>
           </button>
         </li>
       )}

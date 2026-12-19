@@ -53,11 +53,11 @@ export function LibraryArtifactRow({
         type="button"
         className="library-output-preview"
         onClick={() => onPreview(file)}
-        aria-label={tr(
-          "zl14.library.previewAriaLabel",
-          "Preview {name} from {task}, {workspace}",
-          { name: file.name, task: taskTitle || taskId, workspace: workspaceName || workspaceId },
-        )}
+        aria-label={tr("zl14.library.previewAriaLabel", "Preview {name} from {task}, {workspace}", {
+          name: file.name,
+          task: taskTitle || taskId,
+          workspace: workspaceName || workspaceId,
+        })}
         title={file.path}
       >
         <File size={16} aria-hidden="true" />

@@ -265,5 +265,4 @@ describe("AppearanceManager settings", () => {
     AppearanceManager.clearCache();
     expect(AppearanceManager.loadSettings().language).toBe("zh");
   });
-
 });

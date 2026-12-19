@@ -68,66 +68,60 @@ export const TASK_AUTOMATION_TEMPLATES: TaskAutomationTemplate[] = [
   {
     id: "daily-summary",
     name: tr("auto.task.template.dailySummary", "Daily summary"),
-    prompt:
-      tr(
-        "auto.task.template.prompt.dailySummary",
-        "Summarize yesterday's workspace activity and list the follow-up actions that need attention.",
-      ),
+    prompt: tr(
+      "auto.task.template.prompt.dailySummary",
+      "Summarize yesterday's workspace activity and list the follow-up actions that need attention.",
+    ),
     schedulePreset: "daily",
     icon: ListTodo,
   },
   {
     id: "recent-changes",
     name: tr("auto.task.template.recentChanges", "Scan recent changes"),
-    prompt:
-      tr(
-        "auto.task.template.prompt.recentChanges",
-        "Scan recent commits since the last run, or the last 24 hours, for likely bugs and propose minimal fixes.",
-      ),
+    prompt: tr(
+      "auto.task.template.prompt.recentChanges",
+      "Scan recent commits since the last run, or the last 24 hours, for likely bugs and propose minimal fixes.",
+    ),
     schedulePreset: "daily",
     icon: Bug,
   },
   {
     id: "ci-failures",
     name: tr("auto.task.template.ciFailures", "CI failure summary"),
-    prompt:
-      tr(
-        "auto.task.template.prompt.ciFailures",
-        "Summarize CI failures and flaky tests from the last CI window; suggest the highest-impact fixes.",
-      ),
+    prompt: tr(
+      "auto.task.template.prompt.ciFailures",
+      "Summarize CI failures and flaky tests from the last CI window; suggest the highest-impact fixes.",
+    ),
     schedulePreset: "hourly",
     icon: ShieldAlert,
   },
   {
     id: "weekly-update",
     name: tr("auto.task.template.weeklyUpdate", "Weekly update"),
-    prompt:
-      tr(
-        "auto.task.template.prompt.weeklyUpdate",
-        "Synthesize this week's PRs, rollouts, incidents, and reviews into a concise weekly update.",
-      ),
+    prompt: tr(
+      "auto.task.template.prompt.weeklyUpdate",
+      "Synthesize this week's PRs, rollouts, incidents, and reviews into a concise weekly update.",
+    ),
     schedulePreset: "weekly",
     icon: BookOpen,
   },
   {
     id: "inbox-checkin",
     name: tr("auto.task.template.inboxCheckin", "Inbox check-in"),
-    prompt:
-      tr(
-        "auto.task.template.prompt.inboxCheckin",
-        "Check for urgent inbox or integration updates and summarize anything that needs my attention.",
-      ),
+    prompt: tr(
+      "auto.task.template.prompt.inboxCheckin",
+      "Check for urgent inbox or integration updates and summarize anything that needs my attention.",
+    ),
     schedulePreset: "every30m",
     icon: MessageCircle,
   },
   {
     id: "regression-watch",
     name: tr("auto.task.template.regressionWatch", "Regression watch"),
-    prompt:
-      tr(
-        "auto.task.template.prompt.regressionWatch",
-        "Compare recent changes to available benchmarks, traces, or logs and flag regressions early.",
-      ),
+    prompt: tr(
+      "auto.task.template.prompt.regressionWatch",
+      "Compare recent changes to available benchmarks, traces, or logs and flag regressions early.",
+    ),
     schedulePreset: "daily",
     icon: Sparkles,
   },

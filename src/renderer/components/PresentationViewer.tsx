@@ -144,7 +144,10 @@ export function PresentationViewer({
       tabIndex={0}
       onKeyDown={handleKeyDown}
     >
-      <aside className="presentation-viewer-sidebar" aria-label={t("zl6.presentationViewer.slidesAria", "Slides")}>
+      <aside
+        className="presentation-viewer-sidebar"
+        aria-label={t("zl6.presentationViewer.slidesAria", "Slides")}
+      >
         <div className="presentation-viewer-file">
           <div className="presentation-viewer-file-name" title={fileName}>
             {preview.title || fileName}
@@ -166,7 +169,9 @@ export function PresentationViewer({
                 <img src={getSlideImageSource(slide)} alt={`Slide ${slide.index}`} />
               ) : (
                 <span className="presentation-viewer-thumb-text">
-                  {slide.title || slide.text || t("zl6.presentationViewer.blankSlide", "Blank slide")}
+                  {slide.title ||
+                    slide.text ||
+                    t("zl6.presentationViewer.blankSlide", "Blank slide")}
                 </span>
               )}
             </button>
@@ -201,7 +206,10 @@ export function PresentationViewer({
           </div>
 
           <div className="presentation-viewer-actions">
-            <label className="presentation-viewer-zoom" title={t("zl6.presentationViewer.zoom", "Zoom")}>
+            <label
+              className="presentation-viewer-zoom"
+              title={t("zl6.presentationViewer.zoom", "Zoom")}
+            >
               <ZoomIn size={15} />
               <select
                 aria-label={t("zl6.presentationViewer.zoom", "Zoom")}
@@ -283,15 +291,24 @@ export function PresentationViewer({
               <div className="presentation-viewer-slide-text-kicker">
                 Slide {activeSlide?.index ?? 0}
               </div>
-              <h3>{activeSlide?.title || t("zl6.presentationViewer.untitledSlide", "Untitled slide")}</h3>
-              <pre>{activeSlide?.text || t("zl6.presentationViewer.noSlideText", "No extractable slide text.")}</pre>
+              <h3>
+                {activeSlide?.title || t("zl6.presentationViewer.untitledSlide", "Untitled slide")}
+              </h3>
+              <pre>
+                {activeSlide?.text ||
+                  t("zl6.presentationViewer.noSlideText", "No extractable slide text.")}
+              </pre>
             </div>
           )}
         </div>
 
         <div className="presentation-viewer-notes">
-          <div className="presentation-viewer-notes-title">{t("zl6.presentationViewer.speakerNotes", "Speaker notes")}</div>
-          <pre>{activeSlide?.notes || t("zl6.presentationViewer.noSpeakerNotes", "No speaker notes")}</pre>
+          <div className="presentation-viewer-notes-title">
+            {t("zl6.presentationViewer.speakerNotes", "Speaker notes")}
+          </div>
+          <pre>
+            {activeSlide?.notes || t("zl6.presentationViewer.noSpeakerNotes", "No speaker notes")}
+          </pre>
         </div>
 
         {preview.renderStatus !== "rendered" &&

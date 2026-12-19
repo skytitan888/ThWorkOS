@@ -38,7 +38,11 @@ export function DOCXDocumentSurface({
   };
 
   if (blocks.length === 0) {
-    return <div className="document-editor-empty">{t("zl8.docxsurface.empty", "No structured DOCX blocks were extracted.")}</div>;
+    return (
+      <div className="document-editor-empty">
+        {t("zl8.docxsurface.empty", "No structured DOCX blocks were extracted.")}
+      </div>
+    );
   }
 
   return (

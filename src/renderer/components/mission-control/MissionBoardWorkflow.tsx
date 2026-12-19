@@ -36,7 +36,6 @@ export function CreateWorkflowDialog({
   onClose,
   onCreated,
 }: CreateWorkflowDialogProps) {
-
   const { t } = useI18n();
   const modal = useRef<HTMLDialogElement>(null);
   const request = useRef<CreateMissionBoardWorkflow | undefined>(undefined);
@@ -123,9 +122,7 @@ export function CreateWorkflowDialog({
             }}
           >
             {!workspaces.length && (
-              <option value="">
-                {t("mc.workflow.noWorkspaces", "No saved workspaces")}
-              </option>
+              <option value="">{t("mc.workflow.noWorkspaces", "No saved workspaces")}</option>
             )}
             {workspaces.map(({ id, name }) => (
               <option key={id} value={id}>
@@ -206,7 +203,9 @@ export function CreateWorkflowDialog({
             disabled={submitting}
             onChange={(event) => setDependencyTaskId(event.target.value)}
           >
-            <option value="">{t("mc.workflow.startWhenFree", "Start as soon as an agent is free")}</option>
+            <option value="">
+              {t("mc.workflow.startWhenFree", "Start as soon as an agent is free")}
+            </option>
             {dependencies.map(({ id, title: name }) => (
               <option key={id} value={id}>
                 {name}
@@ -321,34 +320,24 @@ export function MissionBoardWorkflowEvidence({
     >
       <h4>{t("mc.workflow.evidenceTitle", "Workflow evidence")}</h4>
       {error && <p role="alert">{error}</p>}
-      {!details && !error && (
-        <p role="status">{t("mc.workflow.loading", "Loading workflow…")}</p>
-      )}
+      {!details && !error && <p role="status">{t("mc.workflow.loading", "Loading workflow…")}</p>}
       {details && (
         <>
           <p role="status">
-            <strong>
-              {t(
-                PHASE_LABELS[details.phase].key,
-                PHASE_LABELS[details.phase].label,
-              )}
-            </strong>
+            <strong>{t(PHASE_LABELS[details.phase].key, PHASE_LABELS[details.phase].label)}</strong>
           </p>
           {details.reason && <p>{details.reason}</p>}
           {details.dependency && (
             <p>
               {t("mc.workflow.dependencyOf", "Dependency: {name}", {
                 name:
-                  details.dependency.title ||
-                  t("mc.workflow.unavailableTask", "Unavailable task"),
+                  details.dependency.title || t("mc.workflow.unavailableTask", "Unavailable task"),
               })}
               {details.dependency.status ? ` · ${details.dependency.status}` : ""}
             </p>
           )}
           {reviewerName && (
-            <p>
-              {t("mc.workflow.reviewerOf", "Reviewer: {name}", { name: reviewerName })}
-            </p>
+            <p>{t("mc.workflow.reviewerOf", "Reviewer: {name}", { name: reviewerName })}</p>
           )}
           {details.worker?.summary && (
             <details open>
@@ -368,7 +357,8 @@ export function MissionBoardWorkflowEvidence({
           {details.review?.report && (
             <details open>
               <summary>
-                {t("mc.workflow.reviewerReport", "Reviewer report")}{details.review.verdict ? ` · ${details.review.verdict}` : ""}
+                {t("mc.workflow.reviewerReport", "Reviewer report")}
+                {details.review.verdict ? ` · ${details.review.verdict}` : ""}
               </summary>
               <pre>{details.review.report}</pre>
             </details>

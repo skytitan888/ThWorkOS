@@ -48,7 +48,11 @@ export function NextActions({ steps, messageKey }: { steps: string[]; messageKey
   };
 
   return (
-    <div className="next-action" role="group" aria-label={t("zl8.nextaction.aria", "Suggested next steps")}>
+    <div
+      className="next-action"
+      role="group"
+      aria-label={t("zl8.nextaction.aria", "Suggested next steps")}
+    >
       {steps.map((text, index) => (
         <button
           key={text}

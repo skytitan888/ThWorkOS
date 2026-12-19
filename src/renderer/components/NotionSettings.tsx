@@ -83,7 +83,11 @@ export function NotionSettings() {
   };
 
   if (!settings) {
-    return <div className="settings-loading">{t("intg.notion.loading", "Loading Notion settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("intg.notion.loading", "Loading Notion settings...")}
+      </div>
+    );
   }
 
   const statusLabel = !status?.configured
@@ -123,7 +127,9 @@ export function NotionSettings() {
             )}
           </div>
           <button className="btn-secondary btn-sm" onClick={refreshStatus} disabled={statusLoading}>
-            {statusLoading ? t("intg.notion.checking", "Checking...") : t("intg.notion.refreshStatus", "Refresh Status")}
+            {statusLoading
+              ? t("intg.notion.checking", "Checking...")
+              : t("intg.notion.refreshStatus", "Refresh Status")}
           </button>
         </div>
         <p className="settings-description">
@@ -199,10 +205,14 @@ export function NotionSettings() {
             onClick={handleTestConnection}
             disabled={testing}
           >
-            {testing ? t("intg.notion.testing", "Testing...") : t("intg.notion.testConn", "Test Connection")}
+            {testing
+              ? t("intg.notion.testing", "Testing...")
+              : t("intg.notion.testConn", "Test Connection")}
           </button>
           <button className="btn-primary btn-sm" onClick={handleSave} disabled={saving}>
-            {saving ? t("intg.notion.saving", "Saving...") : t("intg.notion.saveSettings", "Save Settings")}
+            {saving
+              ? t("intg.notion.saving", "Saving...")
+              : t("intg.notion.saveSettings", "Save Settings")}
           </button>
         </div>
 

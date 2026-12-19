@@ -82,7 +82,9 @@ export function PactSettingsLoadFailure({
   const { t } = useI18n();
   return (
     <div className="pact-settings pact-settings-failure" role="alert">
-      <p className="settings-error">{t("zl5.pact.loadFailed", "Could not load PACT settings: {message}", { message })}</p>
+      <p className="settings-error">
+        {t("zl5.pact.loadFailed", "Could not load PACT settings: {message}", { message })}
+      </p>
       <button type="button" className="pact-settings-button" onClick={onRetry}>
         {t("zl5.pact.retry", "Retry")}
       </button>
@@ -152,7 +154,11 @@ export function PactSettings() {
 
   if (!settings || !status) {
     if (loadError) return <PactSettingsLoadFailure message={loadError} onRetry={initialLoad} />;
-    return <div className="pact-settings pact-settings-loading">{t("zl5.pact.loading", "Loading PACT settings...")}</div>;
+    return (
+      <div className="pact-settings pact-settings-loading">
+        {t("zl5.pact.loading", "Loading PACT settings...")}
+      </div>
+    );
   }
 
   const providers: PactProviderConfig[] = settings.providers;
@@ -161,26 +167,42 @@ export function PactSettings() {
 
   const statusLabel = status.available
     ? t("zl5.pact.available", "Available")
-    : t(`zl5.pact.unavail.${status.unavailableReason ?? ""}`, UNAVAILABLE_LABELS[status.unavailableReason ?? ""] ?? t("zl5.pact.unavailable", "Unavailable"));
+    : t(
+        `zl5.pact.unavail.${status.unavailableReason ?? ""}`,
+        UNAVAILABLE_LABELS[status.unavailableReason ?? ""] ??
+          t("zl5.pact.unavailable", "Unavailable"),
+      );
 
   return (
     <div className="pact-settings">
       <p className="pact-settings-intro">
-        {t("zl5.pact.intro", "Lets CoWork talk to a business's own agent for you, with your identity and, when the business offers it, only the account permissions you approve on the business's own sign-in page. CoWork never sees your password and asks before sending anything that changes your account.")}
+        {t(
+          "zl5.pact.intro",
+          "Lets CoWork talk to a business's own agent for you, with your identity and, when the business offers it, only the account permissions you approve on the business's own sign-in page. CoWork never sees your password and asks before sending anything that changes your account.",
+        )}
       </p>
       <div className="pact-settings-summary">
         <PactStatus ok={status.available} label={statusLabel} />
         <span className="pact-settings-muted">
-          {t("zl5.pact.permissionsPending", "{grants} connected permission(s) · {pending} pending sign-in(s)", { grants: status.activeGrants, pending: status.pendingAuthorizations })}
+          {t(
+            "zl5.pact.permissionsPending",
+            "{grants} connected permission(s) · {pending} pending sign-in(s)",
+            { grants: status.activeGrants, pending: status.pendingAuthorizations },
+          )}
         </span>
       </div>
 
       <section className="pact-settings-section">
         <div className="pact-settings-row">
           <div className="pact-settings-row-text">
-            <div className="pact-settings-row-title">{t("zl5.pact.usePact", "Use PACT for business interactions")}</div>
+            <div className="pact-settings-row-title">
+              {t("zl5.pact.usePact", "Use PACT for business interactions")}
+            </div>
             <div className="pact-settings-hint">
-              {t("zl5.pact.usePactHint", "Talk to a business's agent when the business offers one.")}
+              {t(
+                "zl5.pact.usePactHint",
+                "Talk to a business's agent when the business offers one.",
+              )}
             </div>
           </div>
           <label className="settings-toggle">
@@ -220,7 +242,10 @@ export function PactSettings() {
             ))}
           </select>
           <div className="pact-settings-hint">
-            {t("zl5.pact.preferenceHint", "A preference never grants permission: every request is still checked, approved and consented to.")}
+            {t(
+              "zl5.pact.preferenceHint",
+              "A preference never grants permission: every request is still checked, approved and consented to.",
+            )}
           </div>
         </div>
       </section>
@@ -230,11 +255,18 @@ export function PactSettings() {
           <h4>{t("zl5.pact.identity", "Identity")}</h4>
           <PactStatus
             ok={status.identity.ready}
-            label={status.identity.ready ? t("zl5.pact.ready", "Ready") : t("zl5.pact.notReady", "Not ready")}
+            label={
+              status.identity.ready
+                ? t("zl5.pact.ready", "Ready")
+                : t("zl5.pact.notReady", "Not ready")
+            }
           />
         </div>
         <div className="pact-settings-hint pact-settings-section-note">
-          {t(`zl5.pact.dep.${status.identity.deployment}`, DEPLOYMENT_LABELS[status.identity.deployment])}
+          {t(
+            `zl5.pact.dep.${status.identity.deployment}`,
+            DEPLOYMENT_LABELS[status.identity.deployment],
+          )}
           {status.identity.reason && !status.identity.ready ? ` · ${status.identity.reason}` : ""}
         </div>
         <div className="pact-settings-field">
@@ -266,7 +298,10 @@ export function PactSettings() {
                 onChange={(event) => setIssuer(event.target.value)}
               />
               <div className="pact-settings-hint">
-                {t("zl5.pact.issuerHint", "The issuer must serve its public keys at /.well-known/jwks.json.")}
+                {t(
+                  "zl5.pact.issuerHint",
+                  "The issuer must serve its public keys at /.well-known/jwks.json.",
+                )}
               </div>
             </div>
             {deployment !== "development" && (
@@ -282,13 +317,18 @@ export function PactSettings() {
                   />
                 </div>
                 <div className="pact-settings-field">
-                  <label htmlFor="pact-signer-credential">{t("zl5.pact.signerCredential", "Signer credential")}</label>
+                  <label htmlFor="pact-signer-credential">
+                    {t("zl5.pact.signerCredential", "Signer credential")}
+                  </label>
                   <input
                     id="pact-signer-credential"
                     className="settings-input"
                     type="password"
                     value={credential}
-                    placeholder={t("zl5.pact.credentialPlaceholder", "Stored encrypted; leave empty to keep the current one")}
+                    placeholder={t(
+                      "zl5.pact.credentialPlaceholder",
+                      "Stored encrypted; leave empty to keep the current one",
+                    )}
                     onChange={(event) => setCredential(event.target.value)}
                   />
                 </div>
@@ -334,10 +374,15 @@ export function PactSettings() {
           <h4>{t("zl5.pact.providers", "Providers")}</h4>
         </div>
         <div className="pact-settings-hint pact-settings-section-note">
-          {t("zl5.pact.providersHint", "A provider assigns CoWork an audience when it registers CoWork's issuer. Add the audience it gave you; a business card can never supply it.")}
+          {t(
+            "zl5.pact.providersHint",
+            "A provider assigns CoWork an audience when it registers CoWork's issuer. Add the audience it gave you; a business card can never supply it.",
+          )}
         </div>
         {status.providers.length === 0 ? (
-          <div className="pact-settings-empty">{t("zl5.pact.noProviders", "No providers yet.")}</div>
+          <div className="pact-settings-empty">
+            {t("zl5.pact.noProviders", "No providers yet.")}
+          </div>
         ) : (
           <ul className="pact-settings-list">
             {status.providers.map((provider) => (
@@ -348,7 +393,14 @@ export function PactSettings() {
                     <div className="pact-settings-hint">{provider.reason}</div>
                   )}
                 </div>
-                <PactStatus ok={provider.ready} label={provider.ready ? t("zl5.pact.ready", "Ready") : t("zl5.pact.notReady", "Not ready")} />
+                <PactStatus
+                  ok={provider.ready}
+                  label={
+                    provider.ready
+                      ? t("zl5.pact.ready", "Ready")
+                      : t("zl5.pact.notReady", "Not ready")
+                  }
+                />
                 {providers.some((entry) => entry.origin === provider.origin) && (
                   <button
                     type="button"
@@ -371,7 +423,9 @@ export function PactSettings() {
         )}
         <div className="pact-settings-inline-form">
           <div className="pact-settings-field">
-            <label htmlFor="pact-provider-origin">{t("zl5.pact.providerOrigin", "Provider origin")}</label>
+            <label htmlFor="pact-provider-origin">
+              {t("zl5.pact.providerOrigin", "Provider origin")}
+            </label>
             <input
               id="pact-provider-origin"
               className="settings-input"
@@ -381,7 +435,9 @@ export function PactSettings() {
             />
           </div>
           <div className="pact-settings-field">
-            <label htmlFor="pact-provider-audience">{t("zl5.pact.assignedAudience", "Assigned audience")}</label>
+            <label htmlFor="pact-provider-audience">
+              {t("zl5.pact.assignedAudience", "Assigned audience")}
+            </label>
             <input
               id="pact-provider-audience"
               className="settings-input"
@@ -423,7 +479,10 @@ export function PactSettings() {
         </div>
         {activeGrants.length === 0 ? (
           <div className="pact-settings-empty">
-            {t("zl5.pact.noBusinesses", "No business permissions yet. CoWork asks you to sign in with a business the first time a request needs access to your account there.")}
+            {t(
+              "zl5.pact.noBusinesses",
+              "No business permissions yet. CoWork asks you to sign in with a business the first time a request needs access to your account there.",
+            )}
           </div>
         ) : (
           <ul className="pact-settings-list">
@@ -432,8 +491,12 @@ export function PactSettings() {
                 <div className="pact-settings-row-text">
                   <div className="pact-settings-row-title">{grant.businessName}</div>
                   <div className="pact-settings-hint">
-                    {t("zl5.pact.connectedDate", "Connected {date}", { date: formatDate(grant.createdAt) })}
-                    {grant.grantExpiresAt ? ` ${t("zl5.pact.expiresDate", "expires {date}", { date: formatDate(grant.grantExpiresAt) })}` : ""}
+                    {t("zl5.pact.connectedDate", "Connected {date}", {
+                      date: formatDate(grant.createdAt),
+                    })}
+                    {grant.grantExpiresAt
+                      ? ` ${t("zl5.pact.expiresDate", "expires {date}", { date: formatDate(grant.grantExpiresAt) })}`
+                      : ""}
                   </div>
                   <ul className="pact-authorization-scopes">
                     {grant.scopes.map((scope) => (
@@ -453,7 +516,11 @@ export function PactSettings() {
                   onClick={() => {
                     if (
                       !confirm(
-                        t("zl5.pact.disconnectConfirm", "Disconnect {name}? CoWork deletes its stored permission now. The business is not notified; to revoke it there, use the business's own account settings.", { name: grant.businessName }),
+                        t(
+                          "zl5.pact.disconnectConfirm",
+                          "Disconnect {name}? CoWork deletes its stored permission now. The business is not notified; to revoke it there, use the business's own account settings.",
+                          { name: grant.businessName },
+                        ),
                       )
                     )
                       return;
@@ -472,7 +539,13 @@ export function PactSettings() {
         )}
         {businesses.length > 0 && (
           <div className="pact-settings-hint pact-settings-known">
-            {t("zl5.pact.knownBusinesses", "Known businesses: {names}", { names: businesses.map((business) => `${business.displayName} (${new URL(business.cardUrl).hostname})`).join(", ") })}
+            {t("zl5.pact.knownBusinesses", "Known businesses: {names}", {
+              names: businesses
+                .map(
+                  (business) => `${business.displayName} (${new URL(business.cardUrl).hostname})`,
+                )
+                .join(", "),
+            })}
           </div>
         )}
       </section>

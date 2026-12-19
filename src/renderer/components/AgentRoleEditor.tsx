@@ -26,7 +26,14 @@ const ALL_CAPABILITIES: {
   description: string;
   descriptionKey: string;
 }[] = [
-  { value: "code", label: "Code", labelKey: "zl16.role.cap.code", icon: "💻", description: "Write, modify, and understand code", descriptionKey: "zl16.role.cap.codeDesc" },
+  {
+    value: "code",
+    label: "Code",
+    labelKey: "zl16.role.cap.code",
+    icon: "💻",
+    description: "Write, modify, and understand code",
+    descriptionKey: "zl16.role.cap.codeDesc",
+  },
   {
     value: "review",
     label: "Review",
@@ -43,7 +50,14 @@ const ALL_CAPABILITIES: {
     description: "Research topics and gather information",
     descriptionKey: "zl16.role.cap.researchDesc",
   },
-  { value: "test", label: "Test", labelKey: "zl16.role.cap.test", icon: "🧪", description: "Write and run tests", descriptionKey: "zl16.role.cap.testDesc" },
+  {
+    value: "test",
+    label: "Test",
+    labelKey: "zl16.role.cap.test",
+    icon: "🧪",
+    description: "Write and run tests",
+    descriptionKey: "zl16.role.cap.testDesc",
+  },
   {
     value: "document",
     label: "Document",
@@ -52,9 +66,30 @@ const ALL_CAPABILITIES: {
     description: "Write documentation and comments",
     descriptionKey: "zl16.role.cap.documentDesc",
   },
-  { value: "plan", label: "Plan", labelKey: "zl16.role.cap.plan", icon: "📋", description: "Plan and break down tasks", descriptionKey: "zl16.role.cap.planDesc" },
-  { value: "design", label: "Design", labelKey: "zl16.role.cap.design", icon: "🎨", description: "Design systems and architectures", descriptionKey: "zl16.role.cap.designDesc" },
-  { value: "analyze", label: "Analyze", labelKey: "zl16.role.cap.analyze", icon: "📊", description: "Analyze data and performance", descriptionKey: "zl16.role.cap.analyzeDesc" },
+  {
+    value: "plan",
+    label: "Plan",
+    labelKey: "zl16.role.cap.plan",
+    icon: "📋",
+    description: "Plan and break down tasks",
+    descriptionKey: "zl16.role.cap.planDesc",
+  },
+  {
+    value: "design",
+    label: "Design",
+    labelKey: "zl16.role.cap.design",
+    icon: "🎨",
+    description: "Design systems and architectures",
+    descriptionKey: "zl16.role.cap.designDesc",
+  },
+  {
+    value: "analyze",
+    label: "Analyze",
+    labelKey: "zl16.role.cap.analyze",
+    icon: "📊",
+    description: "Analyze data and performance",
+    descriptionKey: "zl16.role.cap.analyzeDesc",
+  },
 ];
 
 /**
@@ -138,9 +173,15 @@ export function AgentRoleEditor({
             </svg>
             {t("zl16.role.back", "Back")}
           </button>
-          <h3>{isCreating ? t("zl16.role.createRole", "Create Agent Role") : t("zl16.role.editRole", "Edit Agent Role")}</h3>
+          <h3>
+            {isCreating
+              ? t("zl16.role.createRole", "Create Agent Role")
+              : t("zl16.role.editRole", "Edit Agent Role")}
+          </h3>
           <button type="submit" className="btn-primary" disabled={!isValid}>
-            {isCreating ? t("zl16.role.create", "Create") : t("zl16.role.saveChanges", "Save Changes")}
+            {isCreating
+              ? t("zl16.role.create", "Create")
+              : t("zl16.role.saveChanges", "Save Changes")}
           </button>
         </div>
 
@@ -187,7 +228,9 @@ export function AgentRoleEditor({
                     type="button"
                     className="icon-button icon-button-mascot"
                     onClick={() => setShowIconPicker(!showIconPicker)}
-                    aria-label={t("zl16.role.iconAria", "Icon: {name}", { name: botIconLabel(editedRole.icon) })}
+                    aria-label={t("zl16.role.iconAria", "Icon: {name}", {
+                      name: botIconLabel(editedRole.icon),
+                    })}
                     title={botIconLabel(editedRole.icon)}
                   >
                     <BotMascot mascot={editedMascot} size={42} />
@@ -256,7 +299,9 @@ export function AgentRoleEditor({
                   disabled={!isCreating}
                   className={!isCreating ? "disabled" : ""}
                 />
-                <span className="form-hint">{t("zl16.role.internalNameHint", "Unique identifier (lowercase, hyphens only)")}</span>
+                <span className="form-hint">
+                  {t("zl16.role.internalNameHint", "Unique identifier (lowercase, hyphens only)")}
+                </span>
               </div>
 
               <div className="form-row">
@@ -276,7 +321,10 @@ export function AgentRoleEditor({
                 <textarea
                   value={editedRole.description || ""}
                   onChange={(e) => handleChange("description", e.target.value)}
-                  placeholder={t("bots.role.descriptionPlaceholder", "Describe what this agent role specializes in...")}
+                  placeholder={t(
+                    "bots.role.descriptionPlaceholder",
+                    "Describe what this agent role specializes in...",
+                  )}
                   rows={3}
                 />
               </div>
@@ -286,7 +334,10 @@ export function AgentRoleEditor({
           {activeTab === "capabilities" && (
             <div className="editor-section">
               <p className="section-description">
-                {t("zl16.role.capabilitiesDesc", "Select the capabilities this agent role should have. At least one capability is required.")}
+                {t(
+                  "zl16.role.capabilitiesDesc",
+                  "Select the capabilities this agent role should have. At least one capability is required.",
+                )}
               </p>
               <div className="capabilities-grid">
                 {ALL_CAPABILITIES.map((cap) => (
@@ -302,7 +353,9 @@ export function AgentRoleEditor({
                     <span className="capability-icon">{cap.icon}</span>
                     <div className="capability-info">
                       <span className="capability-label">{t(cap.labelKey, cap.label)}</span>
-                      <span className="capability-description">{t(cap.descriptionKey, cap.description)}</span>
+                      <span className="capability-description">
+                        {t(cap.descriptionKey, cap.description)}
+                      </span>
                     </div>
                   </label>
                 ))}
@@ -313,7 +366,10 @@ export function AgentRoleEditor({
           {activeTab === "mission" && (
             <div className="editor-section">
               <p className="section-description">
-                {t("zl16.role.automationDesc", "Configure how this agent behaves when background automation is enabled.")}
+                {t(
+                  "zl16.role.automationDesc",
+                  "Configure how this agent behaves when background automation is enabled.",
+                )}
               </p>
 
               <div className="form-row">
@@ -337,12 +393,17 @@ export function AgentRoleEditor({
                         }
                       />
                       <span className="autonomy-label">{t(level.labelKey, level.label)}</span>
-                      <span className="autonomy-description">{t(level.descKey, level.description)}</span>
+                      <span className="autonomy-description">
+                        {t(level.descKey, level.description)}
+                      </span>
                     </label>
                   ))}
                 </div>
                 <p className="section-description">
-                  {t("zl16.role.seniorityDesc", "Seniority isn't a permission. What the agent may do comes from its access, and its limit is set in Team as May do alone.")}
+                  {t(
+                    "zl16.role.seniorityDesc",
+                    "Seniority isn't a permission. What the agent may do comes from its access, and its limit is set in Team as May do alone.",
+                  )}
                 </p>
               </div>
 
@@ -364,7 +425,10 @@ export function AgentRoleEditor({
                   className="code-textarea"
                 />
                 <span className="form-hint">
-                  {t("zl16.role.soulHint", "JSON object defining extended personality traits, communication style, and preferences")}
+                  {t(
+                    "zl16.role.soulHint",
+                    "JSON object defining extended personality traits, communication style, and preferences",
+                  )}
                 </span>
               </div>
 
@@ -373,7 +437,10 @@ export function AgentRoleEditor({
                   <h4>{t("bots.role.coreAutomation", "Core Automation")}</h4>
                 </div>
                 <p className="section-description">
-                  {t("zl16.role.coreAutomationDesc", "Heartbeat, subconscious, and memory are configured separately in Mission Control. Agent roles define operator identity and mandate, but they do not own core automation policy inline anymore.")}
+                  {t(
+                    "zl16.role.coreAutomationDesc",
+                    "Heartbeat, subconscious, and memory are configured separately in Mission Control. Agent roles define operator identity and mandate, but they do not own core automation policy inline anymore.",
+                  )}
                 </p>
               </div>
             </div>
@@ -386,11 +453,17 @@ export function AgentRoleEditor({
                 <textarea
                   value={editedRole.systemPrompt || ""}
                   onChange={(e) => handleChange("systemPrompt", e.target.value)}
-                  placeholder={t("bots.role.systemPromptPlaceholder", "Optional custom system prompt for this agent role...")}
+                  placeholder={t(
+                    "bots.role.systemPromptPlaceholder",
+                    "Optional custom system prompt for this agent role...",
+                  )}
                   rows={6}
                 />
                 <span className="form-hint">
-                  {t("zl16.role.systemPromptHint", "Override the default system prompt with custom instructions")}
+                  {t(
+                    "zl16.role.systemPromptHint",
+                    "Override the default system prompt with custom instructions",
+                  )}
                 </span>
               </div>
 
@@ -402,7 +475,9 @@ export function AgentRoleEditor({
                   onChange={(e) => handleChange("modelKey", e.target.value || undefined)}
                   placeholder="e.g., claude-3-opus-20240229"
                 />
-                <span className="form-hint">{t("bots.role.modelOverrideHint", "Leave empty to use the default model")}</span>
+                <span className="form-hint">
+                  {t("bots.role.modelOverrideHint", "Leave empty to use the default model")}
+                </span>
               </div>
 
               <div className="form-row">
@@ -414,7 +489,9 @@ export function AgentRoleEditor({
                   min={1}
                   max={999}
                 />
-                <span className="form-hint">{t("zl16.role.sortOrderHint", "Lower numbers appear first (1-999)")}</span>
+                <span className="form-hint">
+                  {t("zl16.role.sortOrderHint", "Lower numbers appear first (1-999)")}
+                </span>
               </div>
             </div>
           )}

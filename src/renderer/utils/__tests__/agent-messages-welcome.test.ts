@@ -5,9 +5,7 @@ import { getMessage, type AgentMessageContext } from "../agentMessages";
 
 const originalLanguage = getLanguage();
 
-function context(
-  overrides: Partial<AgentMessageContext> = {},
-): AgentMessageContext {
+function context(overrides: Partial<AgentMessageContext> = {}): AgentMessageContext {
   return {
     agentName: "ThWork",
     personality: "professional",
@@ -25,24 +23,16 @@ describe("localized welcome messages", () => {
   it("uses Chinese for the fresh-install welcome and keeps user placeholders", () => {
     setLanguage("zh");
 
-    expect(getMessage("welcome", context({ userName: "小明" }))).toBe(
-      "ThWork 已就绪，小明。",
-    );
-    expect(getMessage("welcomeSubtitle", context())).toBe(
-      "告诉我你想完成或解决什么问题。",
-    );
+    expect(getMessage("welcome", context({ userName: "小明" }))).toBe("ThWork 已就绪，小明。");
+    expect(getMessage("welcomeSubtitle", context())).toBe("告诉我你想完成或解决什么问题。");
     expect(getMessage("disclaimer", context())).toContain("也可能出错");
   });
 
   it("preserves an explicitly selected English experience", () => {
     setLanguage("en");
 
-    expect(getMessage("welcome", context({ userName: "Alex" }))).toBe(
-      "ThWork ready, Alex.",
-    );
-    expect(getMessage("welcomeSubtitle", context())).toBe(
-      "How can I assist you today?",
-    );
+    expect(getMessage("welcome", context({ userName: "Alex" }))).toBe("ThWork ready, Alex.");
+    expect(getMessage("welcomeSubtitle", context())).toBe("How can I assist you today?");
     expect(getMessage("disclaimer", context())).toContain("can make mistakes");
   });
 
@@ -59,9 +49,9 @@ describe("localized welcome messages", () => {
         }),
       ),
     ).toBe("ThWork 在呢，小明，我会陪着你。");
-    expect(
-      getMessage("welcomeSubtitle", context({ persona: "companion" })),
-    ).toBe("告诉我你想完成或解决什么问题。");
+    expect(getMessage("welcomeSubtitle", context({ persona: "companion" }))).toBe(
+      "告诉我你想完成或解决什么问题。",
+    );
   });
 
   it("provides all seven personalities and leaves task status messages unchanged", () => {
@@ -77,12 +67,8 @@ describe("localized welcome messages", () => {
     ];
 
     for (const personality of personalities) {
-      expect(getMessage("welcomeSubtitle", context({ personality }))).toMatch(
-        /[\u3400-\u9fff]/,
-      );
-      expect(getMessage("disclaimer", context({ personality }))).toMatch(
-        /[\u3400-\u9fff]/,
-      );
+      expect(getMessage("welcomeSubtitle", context({ personality }))).toMatch(/[\u3400-\u9fff]/);
+      expect(getMessage("disclaimer", context({ personality }))).toMatch(/[\u3400-\u9fff]/);
     }
 
     expect(getMessage("taskStart", context())).toBe("Beginning task.");

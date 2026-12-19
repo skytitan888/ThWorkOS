@@ -162,7 +162,10 @@ export const SideChatPanel = memo(function SideChatPanel({
   };
 
   return (
-    <aside className="side-chat-panel" aria-label={t("zl6.sideChatPanel.sideConversation", "Side conversation")}>
+    <aside
+      className="side-chat-panel"
+      aria-label={t("zl6.sideChatPanel.sideConversation", "Side conversation")}
+    >
       <header className="side-chat-header">
         <div className="side-chat-title-row">
           <div className="side-chat-title">
@@ -182,8 +185,14 @@ export const SideChatPanel = memo(function SideChatPanel({
                 type="button"
                 className="side-chat-icon-btn"
                 onClick={() => onOpenSideTask(sideTask.id)}
-                title={t("zl6.sideChatPanel.openFullThread", "Open side conversation as a full thread")}
-                aria-label={t("zl6.sideChatPanel.openFullThreadAria", "Open side conversation as a full thread")}
+                title={t(
+                  "zl6.sideChatPanel.openFullThread",
+                  "Open side conversation as a full thread",
+                )}
+                aria-label={t(
+                  "zl6.sideChatPanel.openFullThreadAria",
+                  "Open side conversation as a full thread",
+                )}
               >
                 <ExternalLink size={15} aria-hidden="true" />
               </button>
@@ -225,13 +234,20 @@ export const SideChatPanel = memo(function SideChatPanel({
         ) : messages.length === 0 ? (
           <div className="side-chat-empty">
             <MessageSquarePlus size={20} aria-hidden="true" />
-            <span>{t("zl6.sideChatPanel.askSideQuestion", "Ask about this session without changing the active task.")}</span>
+            <span>
+              {t(
+                "zl6.sideChatPanel.askSideQuestion",
+                "Ask about this session without changing the active task.",
+              )}
+            </span>
           </div>
         ) : (
           messages.map((message) => (
             <div key={message.id} className={`side-chat-message side-chat-message-${message.role}`}>
               <div className="side-chat-message-role">
-                {message.role === "user" ? t("zl6.sideChatPanel.you", "You") : t("zl6.sideChatPanel.side", "Side")}
+                {message.role === "user"
+                  ? t("zl6.sideChatPanel.you", "You")
+                  : t("zl6.sideChatPanel.side", "Side")}
               </div>
               <div className="side-chat-message-text markdown-content">
                 <MarkdownRenderer>{message.text}</MarkdownRenderer>

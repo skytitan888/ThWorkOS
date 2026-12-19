@@ -56,7 +56,10 @@ export function ComputerUseApprovalDialog({
   const title = d.appName
     ? t("zl8.cuapproval.title", "Let CoWork use {app}?", { app: d.appName })
     : t("zl8.cuapproval.titleDefault", "Let CoWork use this app?");
-  const summary = [shortAccessLevel(d.requestedLevel), t("zl8.cuapproval.sessionOnly", "this session only")]
+  const summary = [
+    shortAccessLevel(d.requestedLevel),
+    t("zl8.cuapproval.sessionOnly", "this session only"),
+  ]
     .filter(Boolean)
     .join(" · ");
 

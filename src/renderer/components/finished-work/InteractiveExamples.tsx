@@ -136,7 +136,11 @@ export function Automation() {
               <th scope="row">{nightLabel.format(new Date(night))}</th>
               <td>{first ?? "—"}</td>
               <td>{second ?? "—"}</td>
-              <td>{first === null || second === null ? t("zl15.fw.waiting", "Waiting") : t("zl15.fw.filed", "Filed")}</td>
+              <td>
+                {first === null || second === null
+                  ? t("zl15.fw.waiting", "Waiting")
+                  : t("zl15.fw.filed", "Filed")}
+              </td>
             </tr>
           ))}
         </tbody>

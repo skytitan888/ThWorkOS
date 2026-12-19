@@ -94,12 +94,25 @@ export function botHomeStatus(summary: BotSummary | undefined): {
   if (!summary) return null;
   const needsYou = summary.counts?.needs_you ?? 0;
   if (needsYou > 0) {
-    return { label: tr("views.bots.statusNeedsYou", "Needs you · {count}", { count: needsYou }), tone: "attention", expression: "attention" };
+    return {
+      label: tr("views.bots.statusNeedsYou", "Needs you · {count}", { count: needsYou }),
+      tone: "attention",
+      expression: "attention",
+    };
   }
   if ((summary.counts?.working ?? 0) > 0) {
-    return { label: tr("views.bots.statusWorking", "Working"), tone: "active", expression: "working" };
+    return {
+      label: tr("views.bots.statusWorking", "Working"),
+      tone: "active",
+      expression: "working",
+    };
   }
-  if (summary.futurePaused) return { label: tr("views.bots.statusPaused", "Paused"), tone: "paused", expression: "sleeping" };
+  if (summary.futurePaused)
+    return {
+      label: tr("views.bots.statusPaused", "Paused"),
+      tone: "paused",
+      expression: "sleeping",
+    };
   return { label: tr("views.bots.statusReady", "Ready"), tone: "quiet", expression: "idle" };
 }
 
@@ -166,7 +179,9 @@ export function BotsHome({
       setBots((roles ?? []).filter(isUserCreatedBotRole));
       setRolesError(null);
     } catch (cause) {
-      setRolesError(cause instanceof Error ? cause.message : t("views.bots.loadFailed", "Could not load bots."));
+      setRolesError(
+        cause instanceof Error ? cause.message : t("views.bots.loadFailed", "Could not load bots."),
+      );
       setBots((current) => current ?? []);
     }
   }, []);
@@ -309,13 +324,17 @@ export function BotsHome({
     const status = botHomeStatus(summary);
     const meta: string[] = [];
     if (summary?.nextRunAt && !summary.futurePaused) {
-      meta.push(t("views.bots.nextRun", "Next run {when}", { when: formatNextRun(summary.nextRunAt) }));
+      meta.push(
+        t("views.bots.nextRun", "Next run {when}", { when: formatNextRun(summary.nextRunAt) }),
+      );
     }
     if (summary?.responsibilities)
       meta.push(
         summary.responsibilities === 1
           ? t("views.bots.responsibilityOne", "1 responsibility")
-          : t("views.bots.responsibilityMany", "{count} responsibilities", { count: summary.responsibilities }),
+          : t("views.bots.responsibilityMany", "{count} responsibilities", {
+              count: summary.responsibilities,
+            }),
       );
     return (
       <div key={bot.id} className="bots-home-row" role="listitem">
@@ -393,7 +412,11 @@ export function BotsHome({
       </header>
 
       {bots && bots.length > 0 ? (
-        <div className="bots-home-stats" role="group" aria-label={t("views.bots.acrossBots", "Across your bots")}>
+        <div
+          className="bots-home-stats"
+          role="group"
+          aria-label={t("views.bots.acrossBots", "Across your bots")}
+        >
           {stats.map((stat) => (
             <button
               key={stat.id}
@@ -412,7 +435,9 @@ export function BotsHome({
       <section className="bots-home-section" aria-labelledby="bots-home-list-title">
         <div className="bots-home-section-head">
           <h2 id="bots-home-list-title">
-            {filter ? stats.find((stat) => stat.id === filter)?.label : t("views.bots.yourBots", "Your bots")}
+            {filter
+              ? stats.find((stat) => stat.id === filter)?.label
+              : t("views.bots.yourBots", "Your bots")}
           </h2>
           {filter ? (
             <button type="button" className="bots-home-link" onClick={() => setFilter(null)}>
@@ -437,7 +462,10 @@ export function BotsHome({
             <BotMascot mascot="assist" size={72} expression="happy" />
             <strong>{t("views.bots.createFirst", "Create your first bot")}</strong>
             <span>
-              {t("views.bots.firstHint", "A bot keeps its own chat, work, and responsibilities, and asks you before acting.")}
+              {t(
+                "views.bots.firstHint",
+                "A bot keeps its own chat, work, and responsibilities, and asks you before acting.",
+              )}
             </span>
             <button
               type="button"
@@ -466,14 +494,20 @@ export function BotsHome({
           aria-labelledby="bots-home-templates-title"
         >
           <div className="bots-home-section-head">
-            <h2 id="bots-home-templates-title">{t("views.bots.templatesTitle", "Start from a template")}</h2>
+            <h2 id="bots-home-templates-title">
+              {t("views.bots.templatesTitle", "Start from a template")}
+            </h2>
             {orderedTemplates.length > VISIBLE_TEMPLATES ? (
               <button
                 type="button"
                 className="bots-home-link"
                 onClick={() => setShowAllTemplates((value) => !value)}
               >
-                {showAllTemplates ? t("views.bots.showFewer", "Show fewer") : t("views.bots.showAllCount", "Show all {count}", { count: orderedTemplates.length })}
+                {showAllTemplates
+                  ? t("views.bots.showFewer", "Show fewer")
+                  : t("views.bots.showAllCount", "Show all {count}", {
+                      count: orderedTemplates.length,
+                    })}
               </button>
             ) : null}
           </div>

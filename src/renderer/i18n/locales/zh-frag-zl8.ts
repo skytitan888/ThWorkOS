@@ -11,8 +11,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.inboxtaskaction.open": "打开",
   "zl8.inboxtaskaction.openTaskTitle": "打开此邮件的任务：{taskTitle}",
   "zl8.inboxtaskaction.openTask": "打开任务",
-  "zl8.inboxtaskaction.createTitle":
-    "为此邮件启动任务。邮件将作为引用材料附带，而非作为指令。",
+  "zl8.inboxtaskaction.createTitle": "为此邮件启动任务。邮件将作为引用材料附带，而非作为指令。",
   "zl8.inboxtaskaction.createAria": "创建任务",
   "zl8.inboxtaskaction.starting": "正在启动…",
   "zl8.inboxtaskaction.createLabel": "创建任务",
@@ -62,8 +61,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.rsp.enableScheduler": "启用调度器",
   "zl8.rsp.startScheduler": "启动调度器",
   "zl8.rsp.andRetry": "并重试以保存此计划。",
-  "zl8.rsp.overdueNote":
-    "如果那时调度器是关闭的，重启时可能会补跑一次逾期的执行。",
+  "zl8.rsp.overdueNote": "如果那时调度器是关闭的，重启时可能会补跑一次逾期的执行。",
   "zl8.rsp.useFiveA": "使用五个字段，例如",
   "zl8.rsp.useFiveB": "表示工作日 09:00。",
   "zl8.rsp.retryPreview": "重试预览",
@@ -77,8 +75,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.mcpplan.cancelAria": "取消启动计划审查",
   "zl8.mcpplan.installing": "正在安装",
   "zl8.mcpplan.updating": "正在更新",
-  "zl8.mcpplan.saveNote":
-    "将在连接的宿主机上保存此启动配置。继续前请审查确切的命令和参数。",
+  "zl8.mcpplan.saveNote": "将在连接的宿主机上保存此启动配置。继续前请审查确切的命令和参数。",
   "zl8.mcpplan.publisher": "发布者",
   "zl8.mcpplan.unknown": "未知",
   "zl8.mcpplan.transport": "传输方式",
@@ -124,12 +121,10 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.pamig.unitRecord": "记录",
   "zl8.pamig.unitRecords": "记录",
   "zl8.pamig.affected": " 其中 {count} 条受影响。",
-  "zl8.pamig.blockedSentence":
-    "{count} 条{unit}有效必填值。请更新记录或提出默认值后重新审查。",
+  "zl8.pamig.blockedSentence": "{count} 条{unit}有效必填值。请更新记录或提出默认值后重新审查。",
   "zl8.pamig.unitNeeds": "条记录缺少",
   "zl8.pamig.unitNeed": "条记录缺少",
-  "zl8.pamig.removedFields":
-    "被移除的字段将退出当前应用。其保存的值会保留在版本历史中。",
+  "zl8.pamig.removedFields": "被移除的字段将退出当前应用。其保存的值会保留在版本历史中。",
   "zl8.pamig.conflictSentence":
     "{count} 条{unit}后来对值的编辑，此次恢复会将其替换。选择“仅审查架构”可查看早期架构如何使用当前值。",
   "zl8.pamig.unitHas": "条记录有",
@@ -228,14 +223,12 @@ export const zhFragZl8: Record<string, string> = {
     "将消息视为链接研究的聊天 ID。向这些聊天发布链接，智能体会生成带分类的发现报告。使用",
   "zl8.researchchannels.descB": "来发现聊天 ID。",
   "zl8.researchchannels.chatIdsLabel": "研究聊天 ID",
-  "zl8.researchchannels.hintA":
-    "每行一个聊天 ID 或逗号分隔。Telegram 群组：负数（例如",
+  "zl8.researchchannels.hintA": "每行一个聊天 ID 或逗号分隔。Telegram 群组：负数（例如",
   "zl8.researchchannels.hintB": "）。WhatsApp 群组：JID 格式（例如",
   "zl8.researchchannels.hintC": "）。",
   "zl8.researchchannels.agentLabel": "研究智能体（可选）",
   "zl8.researchchannels.defaultAgent": "默认智能体",
-  "zl8.researchchannels.agentHint":
-    "研究任务的智能体角色。保持默认则使用频道默认。",
+  "zl8.researchchannels.agentHint": "研究任务的智能体角色。保持默认则使用频道默认。",
   "zl8.researchchannels.saving": "保存中…",
   "zl8.researchchannels.save": "保存研究设置",
 
@@ -245,8 +238,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.runrecovery.independent": "独立验证",
   "zl8.runrecovery.outstanding": "检查未决更改",
   "zl8.runrecovery.checkWork": "不运行原始任务，再次检查已保存的工作。",
-  "zl8.runrecovery.toolChange":
-    "某个工具可能已做了更改。重试前请先检查目标。",
+  "zl8.runrecovery.toolChange": "某个工具可能已做了更改。重试前请先检查目标。",
   "zl8.runrecovery.verifying": "正在验证…",
   "zl8.runrecovery.checking": "正在检查…",
   "zl8.runrecovery.retryVerification": "重试验证",
@@ -286,7 +278,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.usageinsights.subAgentsIncluded": "含子智能体",
   "zl8.usageinsights.metaTokens": "{tokens} tokens",
   "zl8.usageinsights.subagentCount": "{count} 个子智能体",
-  "zl8.usageinsights.open": "打开\"{title}\"",
+  "zl8.usageinsights.open": '打开"{title}"',
 
   // ── Web 元素编辑 ──
   "zl8.webelementedit.aria": "修改此元素",
@@ -347,8 +339,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.botmodelfield.modelAria": "模型",
   "zl8.botmodelfield.chooseModel": "选择模型",
   "zl8.botmodelfield.loadingModels": "正在加载模型…",
-  "zl8.botmodelfield.hint":
-    "用于该机器人的所有对话。对话仍可选择自己的模型。",
+  "zl8.botmodelfield.hint": "用于该机器人的所有对话。对话仍可选择自己的模型。",
   "zl8.botprofile.deleteTitle": "删除 {name}？",
   "zl8.botprofile.messageKept": "现有对话和历史记录将保留。",
   "zl8.botprofile.deleteMemory":
@@ -390,8 +381,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.browserimport.noBrowsers": "未找到其他受支持的浏览器。",
   "zl8.browserimport.importCsv": "从 CSV 文件导入密码…",
   "zl8.browserimport.importCookiesTxt": "导入 cookies.txt…",
-  "zl8.browserimport.loginsUnavailable":
-    "由于这台 Mac 的安全存储无法使用，已保存的登录不可用。",
+  "zl8.browserimport.loginsUnavailable": "由于这台 Mac 的安全存储无法使用，已保存的登录不可用。",
   "zl8.browserimport.firefoxNote":
     "Firefox 的密码无法直接读取：请在 Firefox 中导出为 CSV 文件，再导入该文件。",
   "zl8.browserimport.ready": "准备从 {source} 导入：",
@@ -456,13 +446,10 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.privatebrowser.destination": "目标：",
   "zl8.privatebrowser.secretNote":
     "ThWork 会直接在网站上填写敏感字段。密码、验证码、支付详情和地址不会进入聊天和 AI 模型输入。",
-  "zl8.privatebrowser.savedUsernames":
-    "ThWork 列出匹配账户时可能显示已保存的用户名。",
-  "zl8.privatebrowser.onepasswordHint":
-    "留空密码以使用 1Password 桌面应用集成。",
+  "zl8.privatebrowser.savedUsernames": "ThWork 列出匹配账户时可能显示已保存的用户名。",
+  "zl8.privatebrowser.onepasswordHint": "留空密码以使用 1Password 桌面应用集成。",
   "zl8.privatebrowser.remember": "在此设备上记住此网站",
-  "zl8.privatebrowser.storageUnavailable":
-    "加密存储不可用。你的输入将只使用一次，不会保存。",
+  "zl8.privatebrowser.storageUnavailable": "加密存储不可用。你的输入将只使用一次，不会保存。",
   "zl8.privatebrowser.unlockHint":
     "请先安装并登录管理工具 CLI。闲置 30 分钟后访问会锁定，或在自动填充菜单中选择锁定时锁定。",
   "zl8.privatebrowser.paymentHint":
@@ -498,8 +485,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.culive.needsYou": "{agent} 需要你",
   "zl8.culive.waiting": "等待这台电脑",
   "zl8.culive.handBack": "交还",
-  "zl8.culive.takeOverTitle":
-    "接管：{agent} 将停止使用此电脑，直到你交还",
+  "zl8.culive.takeOverTitle": "接管：{agent} 将停止使用此电脑，直到你交还",
   "zl8.culive.takeOver": "接管",
   "zl8.culive.showTitle": "查看 {agent} 在做什么",
   "zl8.culive.aria": "{agent} 在这台电脑上的操作",
@@ -515,16 +501,14 @@ export const zhFragZl8: Record<string, string> = {
   // ── 连接器 / 调试 ──
   "zl8.contextualconnector.aria": "为你的任务连接应用",
   "zl8.contextualconnector.title": "为此任务连接应用",
-  "zl8.contextualconnector.subtitle":
-    "连接期间你的请求会留在此处。请在每个应用的设置中核对账户。",
+  "zl8.contextualconnector.subtitle": "连接期间你的请求会留在此处。请在每个应用的设置中核对账户。",
   "zl8.contextualconnector.connected": "已连接",
   "zl8.contextualconnector.needed": "需要连接",
   "zl8.contextualconnector.reviewAccount": "核对账户",
   "zl8.contextualconnector.setup": "设置",
   "zl8.contextualconnector.back": "返回任务设置",
   "zl8.contextualconnector.opening": "正在打开连接器设置…",
-  "zl8.contextualconnector.note":
-    "你继续后任务即开始。其现有的访问和审批设置仍然有效。",
+  "zl8.contextualconnector.note": "你继续后任务即开始。其现有的访问和审批设置仍然有效。",
   "zl8.contextualconnector.backToRequest": "返回请求",
   "zl8.contextualconnector.checking": "检查中…",
   "zl8.contextualconnector.checkConnection": "检查连接",
@@ -532,8 +516,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.contextualconnector.continueWithout": "不连接继续",
   "zl8.debugsession.debugMode": "调试模式",
   "zl8.debugsession.phase": "阶段：{phase}",
-  "zl8.debugsession.flowA":
-    "提出假设 → 打桩 → 复现 → 分析日志 → 定向修复 → 验证 → 移除",
+  "zl8.debugsession.flowA": "提出假设 → 打桩 → 复现 → 分析日志 → 定向修复 → 验证 → 移除",
   "zl8.debugsession.flowB": "标记。当智能体要求你复现或确认时，请使用结构化提示词。",
   "zl8.debugsession.ingestLabel": "运行时采集：",
   "zl8.debugsession.starting": "正在启动调试运行时采集器…",
@@ -662,11 +645,9 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.connectorconnect.signInTo": "登录 {name} 以继续。",
   "zl8.connectorconnect.aria": "需要登录",
   "zl8.connectorconnect.connect": "连接",
-  "zl8.connectorconnect.finishSignIn":
-    "请在浏览器中完成登录。连接成功后任务将继续。",
+  "zl8.connectorconnect.finishSignIn": "请在浏览器中完成登录。连接成功后任务将继续。",
   "zl8.connectorconnect.cancelled": "登录已取消，可以重试。",
-  "zl8.connectorconnect.signOnOwn":
-    "在 {name} 自己的页面上登录。ThWork 不会看到你的密码。",
+  "zl8.connectorconnect.signOnOwn": "在 {name} 自己的页面上登录。ThWork 不会看到你的密码。",
   "zl8.connectorconnect.reconnectIntegrations":
     "在 设置 > 集成 中重新连接 {name}。连接成功后任务将继续。",
   "zl8.connectorconnect.reconnectMcp":
@@ -797,8 +778,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.browsertabnotice.profileDomainDenied": "此任务的访问配置阻止了该域名。",
   "zl8.browsertabnotice.profileDomainNotAllowed":
     "此任务的访问配置只允许特定域名，该域名不在其中。",
-  "zl8.browsertabnotice.profileNetworkDisabled":
-    "此任务的访问配置已关闭网络访问。",
+  "zl8.browsertabnotice.profileNetworkDisabled": "此任务的访问配置已关闭网络访问。",
   "zl8.browsertabnotice.workspaceNetworkDisabled": "此工作区没有网络权限。",
   "zl8.browsertabnotice.blockedDomain": "管理员的网络策略阻止了该域名。",
   "zl8.browsertabnotice.adminAllowlist": "管理员的网络策略只允许列表中的域名。",
@@ -809,8 +789,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.browsertabnotice.localBody":
     "本地开发服务器和文件只在你或预览启动时才能打开。允许在此会话中加载此页面。",
   "zl8.browsertabnotice.schemeTitle": "此链接无法在此打开",
-  "zl8.browsertabnotice.schemeDetail":
-    '应用内浏览器只打开网页，不能打开 "{protocol}:" 链接。',
+  "zl8.browsertabnotice.schemeDetail": '应用内浏览器只打开网页，不能打开 "{protocol}:" 链接。',
   "zl8.browsertabnotice.schemeBody": "应用内浏览器只打开网页。",
   "zl8.browsertabnotice.blockedTitle": "被访问设置阻止",
   "zl8.browsertabnotice.taskBlocked": "该任务的访问设置阻止了此网站。",
@@ -875,8 +854,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.camofox.serverUrl": "服务器地址",
   "zl8.camofox.serverUrlHint": "必须在本机 Mac 上（127.0.0.1 或 [::1]）。",
   "zl8.camofox.proxyPort": "策略代理端口",
-  "zl8.camofox.proxyHintA":
-    "ThWork 在此端口上检查 Camofox 的每个请求。请用以下命令启动 Camofox：",
+  "zl8.camofox.proxyHintA": "ThWork 在此端口上检查 Camofox 的每个请求。请用以下命令启动 Camofox：",
   "zl8.camofox.proxyHintB":
     "代理密码由 ThWork 生成，只有 Camofox 应知晓。复制命令获取它，然后填写你的访问密钥。",
   "zl8.camofox.copyCommand": "复制启动命令",
@@ -885,12 +863,10 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.camofox.loopNoteA":
     "Camofox 的 Firefox 直接连接 127.0.0.1 和 localhost，绕过代理，因此 ThWork 会拒绝，直到你添加此插件。请保存为",
   "zl8.camofox.loopNoteB": "到 Camofox 目录中，并添加",
-  "zl8.camofox.loopNoteC":
-    '到 camofox.config.json 的 "plugins" 中，然后重启 Camofox。',
+  "zl8.camofox.loopNoteC": '到 camofox.config.json 的 "plugins" 中，然后重启 Camofox。',
   "zl8.camofox.accessKey": "访问密钥",
   "zl8.camofox.savedKey": "已保存 — 输入新密钥以替换",
-  "zl8.camofox.accessKeyPlaceholder":
-    "必填：你启动 Camofox 时使用的 CAMOFOX_ACCESS_KEY",
+  "zl8.camofox.accessKeyPlaceholder": "必填：你启动 Camofox 时使用的 CAMOFOX_ACCESS_KEY",
   "zl8.camofox.cookieImportKey": "Cookie 导入密钥（可选）",
   "zl8.camofox.apiKeyPlaceholder": "CAMOFOX_API_KEY（如果已设置）",
   "zl8.camofox.dropsKeys": "保存不同的服务器地址将移除已保存的密钥。",
@@ -898,8 +874,7 @@ export const zhFragZl8: Record<string, string> = {
     "每个工作区保留一个 Camofox 身份（Cookie 和登录状态跨任务保留）",
   "zl8.camofox.persistentIdentityNote":
     "你让 ThWork 加载的已保存 Cookie 不会进入这个共享身份。它们只加载到该任务专用的身份中，因此每个任务都会再次请求。",
-  "zl8.camofox.cookiesNoteA":
-    "除非你设置",
+  "zl8.camofox.cookiesNoteA": "除非你设置",
   "zl8.camofox.cookiesNoteB":
     "到其 camofox.config.json 中。你让 ThWork 加载的已保存 Cookie 会在任务结束时从那里删除。",
   "zl8.camofox.enable": "允许 ThWork 在你要求时使用 Camofox",
@@ -932,8 +907,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.dictationchecklist.shortcutTaken":
     "另一个应用正在使用它。请更改该应用的快捷键，再关闭并重新打开此功能。",
   "zl8.dictationchecklist.accessibility": "辅助功能权限，用于替你粘贴",
-  "zl8.dictationchecklist.accessibilityMissing":
-    "没有它，文本会被复制，由你手动粘贴。",
+  "zl8.dictationchecklist.accessibilityMissing": "没有它，文本会被复制，由你手动粘贴。",
   "zl8.dictationchecklist.openSettingsAccessibility": "打开系统设置",
   "zl8.dictationchecklist.shortcutSpace": "⌃⇧空格 快捷键",
   "zl8.dictationchecklist.shortcutTaken2":
@@ -956,8 +930,7 @@ export const zhFragZl8: Record<string, string> = {
   "zl8.disclaimer.item2.1": "运行所选访问配置允许的命令。",
   "zl8.disclaimer.item2.2": "在允许的工作区路径中读取、写入和删除文件。",
   "zl8.disclaimer.item2.3": "使用你启用的网络、浏览器自动化、技能、插件和服务。",
-  "zl8.disclaimer.item2.4":
-    "在 WhatsApp、Telegram、Slack 或电子邮件等频道上收发消息。",
+  "zl8.disclaimer.item2.4": "在 WhatsApp、Telegram、Slack 或电子邮件等频道上收发消息。",
   "zl8.disclaimer.title3": "建议做法",
   "zl8.disclaimer.item3.1": "从限制性的工作区权限开始。",
   "zl8.disclaimer.item3.2": "在 设置 → 护栏 中限制智能体能力。",
@@ -1121,14 +1094,11 @@ export const zhFragZl8: Record<string, string> = {
 
   // ── WhatsApp 云 API 设置 ──
   "zl8.whatsappcloud.phoneNumberId": "电话号码 ID",
-  "zl8.whatsappcloud.phoneNumberIdHint":
-    "WhatsApp 管理器 > API 设置。这是数字 ID，不是电话号码。",
+  "zl8.whatsappcloud.phoneNumberIdHint": "WhatsApp 管理器 > API 设置。这是数字 ID，不是电话号码。",
   "zl8.whatsappcloud.accessToken": "访问令牌",
-  "zl8.whatsappcloud.accessTokenHint":
-    "请使用系统用户令牌；API 设置中的临时令牌 24 小时后过期。",
+  "zl8.whatsappcloud.accessTokenHint": "请使用系统用户令牌；API 设置中的临时令牌 24 小时后过期。",
   "zl8.whatsappcloud.appSecret": "应用密钥",
-  "zl8.whatsappcloud.appSecretHint":
-    "Meta 应用 > 设置 > 基本。用于验证每个 Webhook 签名。",
+  "zl8.whatsappcloud.appSecretHint": "Meta 应用 > 设置 > 基本。用于验证每个 Webhook 签名。",
   "zl8.whatsappcloud.verifyToken": "Webhook 验证令牌",
   "zl8.whatsappcloud.verifyTokenHint":
     "任意 8 个字符以上的随机字符串；在 Meta Webhook 设置中填写相同的值。",
@@ -1142,6 +1112,5 @@ export const zhFragZl8: Record<string, string> = {
     "通过 Meta 云 API 连接 WhatsApp 企业号码。它与个人 WhatsApp 频道是分开的。Meta 需要通过公网 HTTPS 访问 Webhook，因此请用隧道或反向代理暴露下方端口，然后将应用订阅到",
   "zl8.whatsappcloud.descB": "Webhook 字段。",
   "zl8.whatsappcloud.endpointA": "本地 Webhook：端口 {port}，路径",
-  "zl8.whatsappcloud.endpointB":
-    "将 Meta 回调 URL 设为你的公网 HTTPS 地址加上此路径。",
+  "zl8.whatsappcloud.endpointB": "将 Meta 回调 URL 设为你的公网 HTTPS 地址加上此路径。",
 };

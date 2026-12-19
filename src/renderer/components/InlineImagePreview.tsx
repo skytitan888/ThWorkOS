@@ -49,11 +49,11 @@ export function InlineImagePreview({
         const response = await window.electronAPI.readFileForViewer(filePath, workspacePath);
         if (cancelled) return;
         if (!response.success || !response.data) {
-          setError(response.error || t("art.img.loadError","Failed to load image preview"));
+          setError(response.error || t("art.img.loadError", "Failed to load image preview"));
           return;
         }
         if (response.data.fileType !== "image" || !response.data.content) {
-          setError(t("art.img.notImage","File is not an image or cannot be previewed."));
+          setError(t("art.img.notImage", "File is not an image or cannot be previewed."));
           return;
         }
         setResult(response.data);
@@ -101,8 +101,8 @@ export function InlineImagePreview({
               className="inline-image-preview-button"
               type="button"
               onClick={handleOpen}
-              title={t("art.img.clickPreview","Click to preview")}
-              aria-label={t("art.img.openPreview","Open image preview")}
+              title={t("art.img.clickPreview", "Click to preview")}
+              aria-label={t("art.img.openPreview", "Open image preview")}
             >
               <img
                 src={result.content}
@@ -120,7 +120,7 @@ export function InlineImagePreview({
               className="inline-image-preview-download-button"
               href={result.content}
               download={result.fileName || "image.png"}
-              title={t("art.img.download","Download image")}
+              title={t("art.img.download", "Download image")}
               aria-label={`Download ${result.fileName || "image"}`}
               onClick={(event) => event.stopPropagation()}
             >

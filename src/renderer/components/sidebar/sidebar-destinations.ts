@@ -64,7 +64,14 @@ const calmOnly = ({ isCalm }: SidebarDestinationContext) => isCalm;
 const notCalm = ({ isCalm }: SidebarDestinationContext) => !isCalm;
 
 export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
-  { id: "home", label: "Home", i18nKey: "sidebar.home", icon: House, placement: "rail", views: ["main", "home"] },
+  {
+    id: "home",
+    label: "Home",
+    i18nKey: "sidebar.home",
+    icon: House,
+    placement: "rail",
+    views: ["main", "home"],
+  },
   {
     // Every session grouped by project; styled for the Calm theme, like Library and Build.
     id: "work",
@@ -194,14 +201,14 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
     views: [],
     hostMethods: ["listPluginPacks"],
   },
-   {
-     id: "publicApis",
-     i18nKey: "sidebar.publicApis",
-     label: "Public APIs",
-     icon: Puzzle,
-     placement: "more",
-     views: ["publicApis"],
-   },
+  {
+    id: "publicApis",
+    i18nKey: "sidebar.publicApis",
+    label: "Public APIs",
+    icon: Puzzle,
+    placement: "more",
+    views: ["publicApis"],
+  },
 ];
 
 const DESTINATIONS_BY_ID = new Map(

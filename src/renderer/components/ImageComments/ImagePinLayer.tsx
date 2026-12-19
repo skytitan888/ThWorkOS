@@ -50,7 +50,9 @@ export function ImagePinLayer({
           className={`image-pin${pin.id === activePinId ? " active" : ""}`}
           style={pinStyle(pin)}
           aria-label={t("zl8.imagepinlayer.commentAria", "Comment {index}", { index: index + 1 })}
-          title={pin.text || t("zl8.imagepinlayer.comment", "Comment {index}", { index: index + 1 })}
+          title={
+            pin.text || t("zl8.imagepinlayer.comment", "Comment {index}", { index: index + 1 })
+          }
           onClick={(event) => {
             event.stopPropagation();
             onSelect(pin.id);

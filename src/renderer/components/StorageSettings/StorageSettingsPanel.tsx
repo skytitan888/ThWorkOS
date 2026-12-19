@@ -151,7 +151,10 @@ export function StorageSettingsPanel() {
     <div className="storage-settings settings-section">
       <h3>{t("settingsx.storage.title", "Storage")}</h3>
       <p className="settings-description">
-        {t("settingsx.storage.desc", "What CoWork keeps on this computer, in its profile folder. Your workspaces' own files aren't counted here.")}
+        {t(
+          "settingsx.storage.desc",
+          "What CoWork keeps on this computer, in its profile folder. Your workspaces' own files aren't counted here.",
+        )}
       </p>
 
       <div className="storage-summary">
@@ -178,7 +181,9 @@ export function StorageSettingsPanel() {
             disabled={scanning || busy}
             onClick={() => void scan()}
           >
-            {scanning ? t("settingsx.storage.counting", "Counting…") : t("settingsx.storage.countAgain", "Count again")}
+            {scanning
+              ? t("settingsx.storage.counting", "Counting…")
+              : t("settingsx.storage.countAgain", "Count again")}
           </button>
           <button
             type="button"

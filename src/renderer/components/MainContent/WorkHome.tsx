@@ -33,7 +33,9 @@ export function HomeHeading({ name, returning }: { name?: string; returning: boo
       <div>
         <p>{formatHomeDate(now)}</p>
         <h1>
-          {returning || name?.trim() ? homeGreeting(now, name) : tr("zl11.workhome.workOnQuestion", "What would you like to work on?")}
+          {returning || name?.trim()
+            ? homeGreeting(now, name)
+            : tr("zl11.workhome.workOnQuestion", "What would you like to work on?")}
         </h1>
       </div>
     </header>
@@ -48,7 +50,10 @@ const starters = [
       return tr("zl11.workhome.analyzeSpreadsheet", "Analyze a spreadsheet");
     },
     get detail() {
-      return tr("zl11.workhome.analyzeSpreadsheetDetail", "Find changes and explain what drove them");
+      return tr(
+        "zl11.workhome.analyzeSpreadsheetDetail",
+        "Find changes and explain what drove them",
+      );
     },
     get prompt() {
       return tr(
@@ -178,7 +183,9 @@ export function HomeWork({
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
               >
-                {expanded ? tr("zl11.workhome.showFewer", "Show fewer") : tr("zl11.workhome.showMore", "Show more")}
+                {expanded
+                  ? tr("zl11.workhome.showFewer", "Show fewer")
+                  : tr("zl11.workhome.showMore", "Show more")}
               </button>
             )}
             {!recent.length && waiting.length <= 2 && examples}

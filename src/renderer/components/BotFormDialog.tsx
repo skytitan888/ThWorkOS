@@ -51,16 +51,25 @@ export function describeDesktopHostError(values: BotFormValues): string | null {
   if (values.worksOn !== "own_desktop") return null;
   if (values.executionEnvironment?.backend === "cua") {
     if (values.desktopNetwork === "off")
-      return tr("zl9.botform.cuaNoNetwork", "Cua cannot enforce No network. Choose a Docker / Podman computer for offline work.");
+      return tr(
+        "zl9.botform.cuaNoNetwork",
+        "Cua cannot enforce No network. Choose a Docker / Podman computer for offline work.",
+      );
     return null;
   }
   const host = values.desktopHost.trim();
   if (host && !isValidDesktopHost(host)) {
-    return tr("zl9.botform.hostNeeded", "Runs on needs an SSH host from your SSH config, like my-server or me@example.com.");
+    return tr(
+      "zl9.botform.hostNeeded",
+      "Runs on needs an SSH host from your SSH config, like my-server or me@example.com.",
+    );
   }
   const group = values.desktopGroup.trim().toLowerCase();
   if (group && !isValidDesktopGroup(group)) {
-    return tr("zl9.botform.groupName", "A shared desktop's name uses lowercase letters, digits and dashes, like research-team.");
+    return tr(
+      "zl9.botform.groupName",
+      "A shared desktop's name uses lowercase letters, digits and dashes, like research-team.",
+    );
   }
   return null;
 }
@@ -238,19 +247,26 @@ export function BotFormDialog({
                 <textarea
                   value={values.description}
                   onChange={(event) => set({ description: event.target.value })}
-                  placeholder={t("zl9.botform.phDescription", "Keeps an eye on our metrics and flags what changed.")}
+                  placeholder={t(
+                    "zl9.botform.phDescription",
+                    "Keeps an eye on our metrics and flags what changed.",
+                  )}
                   maxLength={BOT_PROFILE_DESCRIPTION_MAX_LENGTH}
                   rows={2}
                 />
               </label>
               <label className="bot-form-field">
                 <span>
-                  {t("zl9.botform.instructions", "Instructions")} <small>{t("zl9.botform.optional", "optional")}</small>
+                  {t("zl9.botform.instructions", "Instructions")}{" "}
+                  <small>{t("zl9.botform.optional", "optional")}</small>
                 </span>
                 <textarea
                   value={values.systemPrompt}
                   onChange={(event) => set({ systemPrompt: event.target.value })}
-                  placeholder={t("zl9.botform.phInstructions", "How it should work, what to avoid, how to report back.")}
+                  placeholder={t(
+                    "zl9.botform.phInstructions",
+                    "How it should work, what to avoid, how to report back.",
+                  )}
                   maxLength={BOT_PROFILE_INSTRUCTIONS_MAX_LENGTH}
                   rows={4}
                 />
@@ -305,12 +321,19 @@ export function BotFormDialog({
                         })
                       }
                     >
-                      <option value="legacy">{t("bots.form.legacy", "Desktop tools only (current behavior)")}</option>
-                      <option value="bot-desktop">{t("bots.form.docker", "All work in its Docker / Podman computer")}</option>
+                      <option value="legacy">
+                        {t("bots.form.legacy", "Desktop tools only (current behavior)")}
+                      </option>
+                      <option value="bot-desktop">
+                        {t("bots.form.docker", "All work in its Docker / Podman computer")}
+                      </option>
                       <option value="cua">{t("bots.form.cua", "All work in a Cua Space")}</option>
                     </select>
                     <small className="bot-form-hint">
-                      {t("bots.form.envHint", "Commands, files and browser work share one computer. Unsupported host tools are unavailable.")}
+                      {t(
+                        "bots.form.envHint",
+                        "Commands, files and browser work share one computer. Unsupported host tools are unavailable.",
+                      )}
                     </small>
                   </label>
                   {values.executionEnvironment ? (
@@ -329,14 +352,19 @@ export function BotFormDialog({
                             })
                           }
                         >
-                          <option value="persistent">{t("zl9.botform.acrossTasks", "Across this bot's tasks")}</option>
-                          <option value="task">{t("zl9.botform.freshPerTask", "Fresh computer for each task")}</option>
+                          <option value="persistent">
+                            {t("zl9.botform.acrossTasks", "Across this bot's tasks")}
+                          </option>
+                          <option value="task">
+                            {t("zl9.botform.freshPerTask", "Fresh computer for each task")}
+                          </option>
                         </select>
                       </label>
                       {values.executionEnvironment.backend === "cua" ? (
                         <label className="bot-form-field">
                           <span>
-                            {t("zl9.botform.existingSpace", "Existing Space")} <small>{t("zl9.botform.optional", "optional")}</small>
+                            {t("zl9.botform.existingSpace", "Existing Space")}{" "}
+                            <small>{t("zl9.botform.optional", "optional")}</small>
                           </span>
                           <input
                             value={values.executionEnvironment.space || ""}
@@ -349,16 +377,25 @@ export function BotFormDialog({
                                 },
                               })
                             }
-                            placeholder={t("zl9.botform.phSpaceId", "Space ID; leave empty to create one")}
+                            placeholder={t(
+                              "zl9.botform.phSpaceId",
+                              "Space ID; leave empty to create one",
+                            )}
                           />
                           <small className="bot-form-hint">
-                            {t("zl9.botform.spaceRequires", "Requires Cua Spaces and a Linux Space with Python and Chromium. Existing Spaces are retained.")}
+                            {t(
+                              "zl9.botform.spaceRequires",
+                              "Requires Cua Spaces and a Linux Space with Python and Chromium. Existing Spaces are retained.",
+                            )}
                           </small>
                         </label>
                       ) : null}
                       <label className="bot-form-field">
                         <span>
-                          {t("zl9.botform.inputFiles", "Input files")} <small>{t("zl9.botform.inputFilesHint", "one workspace path per line")}</small>
+                          {t("zl9.botform.inputFiles", "Input files")}{" "}
+                          <small>
+                            {t("zl9.botform.inputFilesHint", "one workspace path per line")}
+                          </small>
                         </span>
                         <textarea
                           value={values.executionEnvironment.inputPaths.join("\n")}
@@ -374,7 +411,10 @@ export function BotFormDialog({
                       </label>
                       <label className="bot-form-field">
                         <span>
-                          {t("zl9.botform.resultFiles", "Result files")} <small>{t("zl9.botform.resultFilesHint", "one guest path per line")}</small>
+                          {t("zl9.botform.resultFiles", "Result files")}{" "}
+                          <small>
+                            {t("zl9.botform.resultFilesHint", "one guest path per line")}
+                          </small>
                         </span>
                         <textarea
                           value={values.executionEnvironment.outputPaths.join("\n")}
@@ -388,7 +428,10 @@ export function BotFormDialog({
                           }
                         />
                         <small className="bot-form-hint">
-                          {t("zl9.botform.resultsSaved", "Selected results are saved before a fresh computer is deleted. Other files on that computer are discarded.")}
+                          {t(
+                            "zl9.botform.resultsSaved",
+                            "Selected results are saved before a fresh computer is deleted. Other files on that computer are discarded.",
+                          )}
                         </small>
                       </label>
                     </>
@@ -399,7 +442,8 @@ export function BotFormDialog({
               values.executionEnvironment?.backend !== "cua" ? (
                 <label className="bot-form-field">
                   <span>
-                    {t("zl9.botform.runsOn", "Runs on")} <small>{t("zl9.botform.optional", "optional")}</small>
+                    {t("zl9.botform.runsOn", "Runs on")}{" "}
+                    <small>{t("zl9.botform.optional", "optional")}</small>
                   </span>
                   <input
                     className="bot-form-desktop-host"
@@ -411,7 +455,10 @@ export function BotFormDialog({
                     maxLength={100}
                   />
                   <small className="bot-form-hint">
-                    {t('zl9.botform.hostHint', 'Leave empty for this computer, or enter an SSH host from your SSH config (like my-server) to run the desktop on your own server with Docker. Run "ssh my-server" once first so CoWork can trust it.')}
+                    {t(
+                      "zl9.botform.hostHint",
+                      'Leave empty for this computer, or enter an SSH host from your SSH config (like my-server) to run the desktop on your own server with Docker. Run "ssh my-server" once first so CoWork can trust it.',
+                    )}
                   </small>
                 </label>
               ) : null}
@@ -419,7 +466,8 @@ export function BotFormDialog({
               values.executionEnvironment?.backend !== "cua" ? (
                 <label className="bot-form-field">
                   <span>
-                    {t("zl9.botform.sharedDesktop", "Shared desktop")} <small>{t("zl9.botform.optional", "optional")}</small>
+                    {t("zl9.botform.sharedDesktop", "Shared desktop")}{" "}
+                    <small>{t("zl9.botform.optional", "optional")}</small>
                   </span>
                   <input
                     className="bot-form-desktop-group"
@@ -431,7 +479,10 @@ export function BotFormDialog({
                     maxLength={40}
                   />
                   <small className="bot-form-hint">
-                    {t("zl9.botform.sharedDesktopHint", "Leave empty for a desktop only this bot uses. Bots with the same name here share one desktop: its files, browser and sign-ins, so any of them can act as the others there.")}
+                    {t(
+                      "zl9.botform.sharedDesktopHint",
+                      "Leave empty for a desktop only this bot uses. Bots with the same name here share one desktop: its files, browser and sign-ins, so any of them can act as the others there.",
+                    )}
                   </small>
                 </label>
               ) : null}
@@ -455,7 +506,10 @@ export function BotFormDialog({
                     {BOT_DESKTOP_NETWORK_OPTIONS.find(
                       (option) => option.value === values.desktopNetwork,
                     )?.description ?? ""}{" "}
-                    {t("zl9.botform.networkNarrowest", "A shared desktop uses the narrowest setting of its bots.")}
+                    {t(
+                      "zl9.botform.networkNarrowest",
+                      "A shared desktop uses the narrowest setting of its bots.",
+                    )}
                   </small>
                 </label>
               ) : null}

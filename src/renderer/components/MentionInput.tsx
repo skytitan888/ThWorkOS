@@ -136,7 +136,9 @@ export function MentionInput({
           className="mention-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={placeholder ?? t("zl8.mentioninput.placeholder", "Type @ to mention an agent...")}
+          placeholder={
+            placeholder ?? t("zl8.mentioninput.placeholder", "Type @ to mention an agent...")
+          }
           disabled={selectedAgent !== null}
         />
 
@@ -187,7 +189,10 @@ export function MentionInput({
             className="mention-context"
             value={context}
             onChange={(e) => setContext(e.target.value)}
-            placeholder={t("zl8.mentioninput.contextPlaceholder", "Add context for this mention (optional)...")}
+            placeholder={t(
+              "zl8.mentioninput.contextPlaceholder",
+              "Add context for this mention (optional)...",
+            )}
             rows={3}
           />
 

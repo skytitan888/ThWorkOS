@@ -105,27 +105,40 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
       )}
       {preview.recordsBlocked > 0 && (
         <p className="pa-error">
-          {t("zl8.pamig.blockedSentence", "{count} {unit} a valid required value. Update the records or propose a default and review again.", {
-            count: preview.recordsBlocked.toLocaleString(),
-            unit:
-              preview.recordsBlocked === 1
-                ? t("zl8.pamig.unitNeeds", "record needs")
-                : t("zl8.pamig.unitNeed", "records need"),
-          })}
+          {t(
+            "zl8.pamig.blockedSentence",
+            "{count} {unit} a valid required value. Update the records or propose a default and review again.",
+            {
+              count: preview.recordsBlocked.toLocaleString(),
+              unit:
+                preview.recordsBlocked === 1
+                  ? t("zl8.pamig.unitNeeds", "record needs")
+                  : t("zl8.pamig.unitNeed", "records need"),
+            },
+          )}
         </p>
       )}
       {hidden && (
-        <p>{t("zl8.pamig.removedFields", "Removed fields leave the active app. Their saved values are kept for version history.")}</p>
+        <p>
+          {t(
+            "zl8.pamig.removedFields",
+            "Removed fields leave the active app. Their saved values are kept for version history.",
+          )}
+        </p>
       )}
       {preview.recordsConflicted > 0 && (
         <p className="pa-error">
-          {t("zl8.pamig.conflictSentence", "{count} {unit} later edits to values this restore would replace. Choose Review schema only to see how the earlier schema would use today's values.", {
-            count: preview.recordsConflicted.toLocaleString(),
-            unit:
-              preview.recordsConflicted === 1
-                ? t("zl8.pamig.unitHas", "record has")
-                : t("zl8.pamig.unitHave", "records have"),
-          })}
+          {t(
+            "zl8.pamig.conflictSentence",
+            "{count} {unit} later edits to values this restore would replace. Choose Review schema only to see how the earlier schema would use today's values.",
+            {
+              count: preview.recordsConflicted.toLocaleString(),
+              unit:
+                preview.recordsConflicted === 1
+                  ? t("zl8.pamig.unitHas", "record has")
+                  : t("zl8.pamig.unitHave", "records have"),
+            },
+          )}
         </p>
       )}
       {overwrites && (
@@ -149,8 +162,7 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
               <ul>
                 {Object.entries(counts).map(([effect, count]) => (
                   <li key={effect}>
-                    {effectLabel(effect as PersonalAppMigrationEffect)} (
-                    {count.toLocaleString()})
+                    {effectLabel(effect as PersonalAppMigrationEffect)} ({count.toLocaleString()})
                   </li>
                 ))}
               </ul>
@@ -170,7 +182,11 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
                     {examples.map(({ record, effect, before, after }) => (
                       <tr key={effect}>
                         <th scope="row">{record}</th>
-                        <td>{effect === "revealed" ? t("zl8.pamig.fieldAbsent", "Field absent") : showValue(before)}</td>
+                        <td>
+                          {effect === "revealed"
+                            ? t("zl8.pamig.fieldAbsent", "Field absent")
+                            : showValue(before)}
+                        </td>
                         <td>
                           {effect === "hidden"
                             ? t("zl8.pamig.fieldRemovedCell", "Field removed")

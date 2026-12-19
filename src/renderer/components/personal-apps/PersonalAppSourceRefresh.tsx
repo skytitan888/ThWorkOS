@@ -65,16 +65,28 @@ export function PersonalAppSourceRefresh({
   }
 
   return (
-    <section className="pa-box pa-stack" aria-label={t("zl6.paSourceRefresh.refreshAria", "Refresh record from source")}>
+    <section
+      className="pa-box pa-stack"
+      aria-label={t("zl6.paSourceRefresh.refreshAria", "Refresh record from source")}
+    >
       <div className="pa-heading">
         <h3>{t("zl6.paSourceRefresh.refreshTitle", "Refresh from source")}</h3>
         <button disabled={busy} onClick={onClose}>
           {t("zl6.paSourceRefresh.cancelRefresh", "Cancel refresh")}
         </button>
       </div>
-      {row.sourceName && <p>{t("zl6.paSourceRefresh.currentSource", "Current source · {name}", { name: row.sourceName })}</p>}
+      {row.sourceName && (
+        <p>
+          {t("zl6.paSourceRefresh.currentSource", "Current source · {name}", {
+            name: row.sourceName,
+          })}
+        </p>
+      )}
       <p>
-        {t("zl6.paSourceRefresh.chooseFile", "Choose an updated file or paste text. Select the fields you want to replace on this record.")}
+        {t(
+          "zl6.paSourceRefresh.chooseFile",
+          "Choose an updated file or paste text. Select the fields you want to replace on this record.",
+        )}
       </p>
       <label className="pa-label">
         {t("zl6.paSourceRefresh.updatedFile", "Updated source file")}
@@ -117,10 +129,20 @@ export function PersonalAppSourceRefresh({
         </button>
       </div>
       {status === "unchanged" && (
-        <p role="status">{t("zl6.paSourceRefresh.unchanged", "This matches the current source. There are no changes to apply.")}</p>
+        <p role="status">
+          {t(
+            "zl6.paSourceRefresh.unchanged",
+            "This matches the current source. There are no changes to apply.",
+          )}
+        </p>
       )}
       {status === "already_imported" && (
-        <p role="status">{t("zl6.paSourceRefresh.alreadyImported", "This source belongs to another record in this app.")}</p>
+        <p role="status">
+          {t(
+            "zl6.paSourceRefresh.alreadyImported",
+            "This source belongs to another record in this app.",
+          )}
+        </p>
       )}
       {status === "changed" && !proposal && (
         <>

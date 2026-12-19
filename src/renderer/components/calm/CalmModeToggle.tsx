@@ -12,11 +12,7 @@ interface CalmModeToggleProps {
  * "Do" keeps any execution override the user already picked through the
  * advanced mode menu.
  */
-export function CalmModeToggle({
-  selection,
-  onChange,
-  disabled,
-}: CalmModeToggleProps) {
+export function CalmModeToggle({ selection, onChange, disabled }: CalmModeToggleProps) {
   const { t } = useI18n();
   const isAsk = selection.mode === "chat";
   return (

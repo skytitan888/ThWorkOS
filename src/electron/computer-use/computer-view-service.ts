@@ -241,7 +241,13 @@ export class ComputerViewService {
    * The task commanded this point in the current capture (Freefall's virtual cursor: the last
    * point this lane commanded). It is stamped on the task's next published frame.
    */
-  noteCursorPoint(taskId: string, x: number, y: number, captureWidth: number, captureHeight: number): void {
+  noteCursorPoint(
+    taskId: string,
+    x: number,
+    y: number,
+    captureWidth: number,
+    captureHeight: number,
+  ): void {
     if (
       !Number.isFinite(x) ||
       !Number.isFinite(y) ||
@@ -289,7 +295,11 @@ export class ComputerViewService {
     ) {
       return;
     }
-    const cleanText = String(text || "").replace(/\s+/g, " ").trim().slice(0, 80) || undefined;
+    const cleanText =
+      String(text || "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 80) || undefined;
     const label = {
       n: Math.round(n),
       x: Math.min(1, Math.max(0, x / captureWidth)),
@@ -508,7 +518,9 @@ export class ComputerViewService {
       entry = { surface, gate: new ChangeGate() };
       this.gates.set(taskId, entry);
     }
-    const thumb = (this.deps.thumbnail ?? thumbnailFromPng)(typeof png === "string" ? Buffer.from(png) : png);
+    const thumb = (this.deps.thumbnail ?? thumbnailFromPng)(
+      typeof png === "string" ? Buffer.from(png) : png,
+    );
     // No thumbnail information: publish instead of dropping the frame.
     if (!thumb) return true;
     return entry.gate.check(thumb, this.now()).keep;

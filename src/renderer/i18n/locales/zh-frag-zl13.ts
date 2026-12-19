@@ -96,8 +96,10 @@ export const zhFragZl13: Record<string, string> = {
   "zl13.knowledge.added": "记忆已添加。",
   "zl13.knowledge.alreadyKnew": "CoWork 已经知道这一点。",
   "zl13.knowledge.clearFailed": "清除全局记忆失败。",
-  "zl13.knowledge.clearGlobalConfirm": "清除所有全局记忆（已显示 {count} 条）吗？CoWork 在每个工作区中知道的关于你的事实都将被擦除。此操作无法撤销。",
-  "zl13.knowledge.clearGlobalConfirmNoCount": "清除所有全局记忆吗？CoWork 在每个工作区中知道的关于你的事实都将被擦除。此操作无法撤销。",
+  "zl13.knowledge.clearGlobalConfirm":
+    "清除所有全局记忆（已显示 {count} 条）吗？CoWork 在每个工作区中知道的关于你的事实都将被擦除。此操作无法撤销。",
+  "zl13.knowledge.clearGlobalConfirmNoCount":
+    "清除所有全局记忆吗？CoWork 在每个工作区中知道的关于你的事实都将被擦除。此操作无法撤销。",
   "zl13.knowledge.clearedMany": "已清除 {count} 条全局记忆。",
   "zl13.knowledge.clearedOne": "已清除 {count} 条全局记忆。",
   "zl13.knowledge.forgetConfirm": "忘记这条记忆吗？CoWork 会立即停止使用它，其早期版本也会被擦除。",
@@ -152,7 +154,8 @@ export const zhFragZl13: Record<string, string> = {
   "zl13.mem.clearConfirm": "确定要清除此工作区的所有记忆吗？此操作无法撤销。",
   "zl13.mem.clearConfirmTail": "任务历史和交付物仍可用。使用会话选择器只清除单个工作流。",
   "zl13.mem.clearFailed": "清除记忆失败。",
-  "zl13.mem.clearSessionConfirm": "永久清除归属于“{title}”及其 agent 的记忆吗？任务历史和交付物仍可用。此会话之后的消息不会进入记忆。",
+  "zl13.mem.clearSessionConfirm":
+    "永久清除归属于“{title}”及其 agent 的记忆吗？任务历史和交付物仍可用。此会话之后的消息不会进入记忆。",
   "zl13.mem.emptyError": "记忆不能为空。",
   "zl13.mem.forgetFailed": "忘记记忆失败。",
   "zl13.mem.forgotten": "记忆已忘记。",
@@ -165,7 +168,8 @@ export const zhFragZl13: Record<string, string> = {
   "zl13.mem.updateFailed": "更新记忆失败。",
   "zl13.mem.updated": "记忆已更新。",
   // memory-settings-model.ts
-  "zl13.settings.compressionCost": "AI 记忆压缩使用你的模型供应商并消耗 tokens（所有工作区合计每天最多 {budget} tokens）。私密记忆绝不会上传。关闭后只保留本地摘要。",
+  "zl13.settings.compressionCost":
+    "AI 记忆压缩使用你的模型供应商并消耗 tokens（所有工作区合计每天最多 {budget} tokens）。私密记忆绝不会上传。关闭后只保留本地摘要。",
   "zl13.settings.pendingAwareness": "感知",
   "zl13.settings.pendingWorkspaceKit": "工作区 kit 管理",
   "zl13.settings.retentionDays": "{days} 天",
@@ -193,7 +197,8 @@ export const zhFragZl13: Record<string, string> = {
   "zl13.voice.micAccessFailed": "无法访问麦克风",
   "zl13.voice.micBlocked": "麦克风访问被阻止。请为此应用启用麦克风权限后重试。",
   "zl13.voice.micNotDetected": "未检测到麦克风。请连接麦克风后重试。",
-  "zl13.voice.networkUnavailable": "此桌面构建中系统语音识别不可用。请在“设置 > 语音”中配置 OpenAI 或 Azure 转写。",
+  "zl13.voice.networkUnavailable":
+    "此桌面构建中系统语音识别不可用。请在“设置 > 语音”中配置 OpenAI 或 Azure 转写。",
   "zl13.voice.noSpeech": "未检测到语音。请再试一次。",
   "zl13.voice.noUsableMic": "未找到可用的麦克风。请检查输入设备后重试。",
   "zl13.voice.notAvailableHere": "此环境中系统语音识别不可用",

@@ -8,16 +8,28 @@ const stylesPath = fileURLToPath(new URL("../../styles/index.css", import.meta.u
 describe("CommandOutput minimal variant", () => {
   const source = readFileSync(componentPath, "utf8");
 
+  // Source-contract assertions should survive formatting and CRLF checkouts;
+  // they still require the same elements, order and branches.
+  const compact = (value: string) => value.replace(/\s+/g, " ").trim();
+  const expectCompactToContain = (actual: string, expected: string) => {
+    expect(compact(actual)).toContain(compact(expected));
+  };
+  const getMinimalBranch = () => {
+    const start = source.indexOf("if (isMinimal) {");
+    const end = source.indexOf('className="command-output-container"', start);
+    if (start === -1 || end === -1) {
+      throw new Error("Could not locate the minimal and classic CommandOutput branches");
+    }
+    return source.slice(start, end);
+  };
+
   it("defaults to the classic terminal window", () => {
     expect(source).toContain('variant = "terminal"');
     expect(source).toContain('const isMinimal = variant === "minimal"');
   });
 
   it("renders a shell card with the command pinned above scrolling output", () => {
-    const minimalBranch = source.slice(
-      source.indexOf("return (\n      <div className={`command-output-minimal"),
-      source.indexOf('return (\n    <div className="command-output-container">'),
-    );
+    const minimalBranch = getMinimalBranch();
 
     expect(minimalBranch).toContain("command-output-minimal command-shell");
     expect(minimalBranch).not.toContain("command-window-dot");
@@ -31,41 +43,35 @@ describe("CommandOutput minimal variant", () => {
   });
 
   it("labels the card with the command it ran and folds it from that label", () => {
-    const minimalBranch = source.slice(
-      source.indexOf("return (\n      <div className={`command-output-minimal"),
-      source.indexOf('return (\n    <div className="command-output-container">'),
-    );
+    const minimalBranch = getMinimalBranch();
 
     const summaryAt = minimalBranch.indexOf('className="command-shell-summary"');
     expect(summaryAt).toBeGreaterThan(-1);
     expect(summaryAt).toBeLessThan(minimalBranch.indexOf('className="command-shell-card"'));
-    expect(minimalBranch).toContain(
+    expectCompactToContain(
+      minimalBranch,
       '{isRunning ? t("zl6.commandOutput.runningShort", "Running") : t("zl6.commandOutput.ran", "Ran")}',
     );
-    expect(minimalBranch).toContain("aria-expanded={!shellCollapsed}");
+    expectCompactToContain(minimalBranch, "aria-expanded={!shellCollapsed}");
     expect(source).toContain("useState(true);");
   });
 
   it("lets the command and the output be copied separately", () => {
-    const minimalBranch = source.slice(
-      source.indexOf("return (\n      <div className={`command-output-minimal"),
-      source.indexOf('return (\n    <div className="command-output-container">'),
-    );
+    const minimalBranch = getMinimalBranch();
 
-    expect(source).toContain("navigator.clipboard.writeText(text)");
-    expect(minimalBranch).toContain(
+    expectCompactToContain(source, "navigator.clipboard.writeText(text)");
+    expectCompactToContain(
+      minimalBranch,
       '<CopyTextButton text={command} label={t("zl6.commandOutput.copyCommand", "Copy command")} />',
     );
-    expect(minimalBranch).toContain(
+    expectCompactToContain(
+      minimalBranch,
       '<CopyTextButton text={shell.text} label={t("zl6.commandOutput.copyOutput", "Copy output")} />',
     );
   });
 
   it("keeps stop and stdin controls available while a command runs", () => {
-    const minimalBranch = source.slice(
-      source.indexOf("return (\n      <div className={`command-output-minimal"),
-      source.indexOf('return (\n    <div className="command-output-container">'),
-    );
+    const minimalBranch = getMinimalBranch();
 
     expect(minimalBranch).toContain("killCommand");
     expect(minimalBranch).toContain("forceKillCommand");

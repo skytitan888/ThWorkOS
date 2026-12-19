@@ -10,7 +10,7 @@ const settingsStyles = readFileSync(
   fileURLToPath(new URL("../settings.css", import.meta.url)),
   "utf8",
 );
-const normalizedSettingsSource = settingsSource.replace(/\s+/g, " ");
+const normalizedSettingsSource = settingsSource.replace(/\s+/g, " ").replace(/\(\s+/g, "(");
 
 describe("Jev settings experience", () => {
   it("keeps Jev optional and separate from the chat model", () => {

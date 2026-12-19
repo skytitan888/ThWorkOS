@@ -4,6 +4,14 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build or recover (vX.Y.Z)
+        required: true
+        type: string
+
+run-name: Release ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -12,19 +20,48 @@ permissions:
 
 # Shared with registry recovery: never interrupt a publication halfway through.
 concurrency:
-  group: release-${{ github.repository }}-${{ github.ref_name }}
+  group: release-${{ github.repository }}-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  resolve-release-context:
+    name: Resolve release context
+    runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
+      release_sha: ${{ steps.resolve.outputs.release_sha }}
+    steps:
+      - name: Require maintained workflow code for manual releases
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        run: |
+          echo "Manual releases must be dispatched from main." >&2
+          exit 1
+      - uses: actions/checkout@v7
+      - name: Resolve and verify release tag
+        id: resolve
+        env:
+          INPUT_RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release/resolve-release-context.mjs resolve
+
   hardening-release-gate:
     name: Hardening Release Gate
     runs-on: ubuntu-latest
+    needs: resolve-release-context
     env:
       HARDENING_REQUIRED_AFTER_UTC: "2026-03-14T00:00:00Z"
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+
+      - name: Verify exact release checkout
+        id: release_checkout
+        run: node scripts/release/resolve-release-context.mjs check
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -108,15 +145,25 @@ jobs:
     name: Release (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
-    needs: hardening-release-gate
+    needs: [resolve-release-context, hardening-release-gate]
     strategy:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+
+      - name: Verify exact release checkout
+        id: release_metadata
+        shell: bash
+        run: node scripts/release/resolve-release-context.mjs check
 
       - name: Force HTTPS for GitHub git dependencies
         run: |
@@ -135,25 +182,6 @@ jobs:
       - name: Ensure Electron binary is installed
         if: runner.os != 'Windows'
         run: node node_modules/electron/install.js
-
-      - name: Resolve release metadata
-        id: release_metadata
-        shell: bash
-        run: |
-          npm_version="$(node -p "require('./package.json').version")"
-
-          if [ "${GITHUB_REF_NAME}" != "${npm_version}" ] && [ "${GITHUB_REF_NAME}" != "v${npm_version}" ]; then
-            echo "Tag mismatch: GITHUB_REF_NAME=${GITHUB_REF_NAME} but package.json is ${npm_version}" >&2
-            exit 1
-          fi
-
-          release_tag="v${npm_version}"
-          if [ "${GITHUB_REF_NAME}" = "${npm_version}" ]; then
-            release_tag="v${npm_version}"
-          fi
-
-          echo "npm_version=${npm_version}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${release_tag}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Python for Android worker guard tests
         if: runner.os != 'Windows'
@@ -232,7 +260,7 @@ jobs:
           if gh release view "${release_tag}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             echo "Found existing release tag: ${release_tag}"
             gh release edit "${release_tag}" --repo "${GITHUB_REPOSITORY}" --title "${release_title}" --notes-file release-notes.md --draft=true
-          elif gh release create "${release_tag}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title "${release_title}" --notes-file release-notes.md --draft; then
+          elif gh release create "${release_tag}" --repo "${GITHUB_REPOSITORY}" --target "${RELEASE_SHA}" --title "${release_title}" --notes-file release-notes.md --draft; then
             echo "Created draft release: ${release_tag}"
           else
             echo "Release create failed (likely concurrent create); retrying edit."
@@ -350,11 +378,21 @@ jobs:
     name: Release Linux server package
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    needs: hardening-release-gate
+    needs: [resolve-release-context, hardening-release-gate]
+    env:
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+
+      - name: Verify exact release checkout
+        id: release_metadata
+        shell: bash
+        run: node scripts/release/resolve-release-context.mjs check
 
       - name: Force HTTPS for GitHub git dependencies
         run: |
@@ -369,25 +407,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-
-      - name: Resolve release metadata
-        id: release_metadata
-        shell: bash
-        run: |
-          npm_version="$(node -p "require('./package.json').version")"
-
-          if [ "${GITHUB_REF_NAME}" != "${npm_version}" ] && [ "${GITHUB_REF_NAME}" != "v${npm_version}" ]; then
-            echo "Tag mismatch: GITHUB_REF_NAME=${GITHUB_REF_NAME} but package.json is ${npm_version}" >&2
-            exit 1
-          fi
-
-          release_tag="v${npm_version}"
-          if [ "${GITHUB_REF_NAME}" = "${npm_version}" ]; then
-            release_tag="v${npm_version}"
-          fi
-
-          echo "npm_version=${npm_version}" >> "$GITHUB_OUTPUT"
-          echo "release_tag=${release_tag}" >> "$GITHUB_OUTPUT"
 
       - name: Generate release notes from changelog
         shell: bash
@@ -429,7 +448,7 @@ jobs:
           if gh release view "${release_tag}" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
             echo "Found existing release tag: ${release_tag}"
             gh release edit "${release_tag}" --repo "${GITHUB_REPOSITORY}" --title "${release_title}" --notes-file release-notes.md --draft=true
-          elif gh release create "${release_tag}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title "${release_title}" --notes-file release-notes.md --draft; then
+          elif gh release create "${release_tag}" --repo "${GITHUB_REPOSITORY}" --target "${RELEASE_SHA}" --title "${release_title}" --notes-file release-notes.md --draft; then
             echo "Created draft release: ${release_tag}"
           else
             echo "Release create failed (likely concurrent create); retrying edit."
@@ -482,21 +501,26 @@ jobs:
   prepare-registry:
     name: Prepare registry packages
     runs-on: macos-latest
-    needs: [release, release-linux-server]
+    needs: [resolve-release-context, release, release-linux-server]
     timeout-minutes: 90
     env:
       # The Electron TypeScript build exceeds Node's default heap on the 7 GB macOS runners.
       NODE_OPTIONS: --max-old-space-size=4096
-      RELEASE_TAG: ${{ github.ref_name }}
-      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
       RELEASE_BUNDLE_DIR: registry-bundle
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      - name: Verify exact release checkout
+        id: release_checkout
+        run: node scripts/release/resolve-release-context.mjs check
       - name: Restore exact packages or validate first preparation
         id: restore
         run: node scripts/release/package-bundle.mjs restore --allow-missing
@@ -520,7 +544,7 @@ jobs:
   publish-npm:
     name: Publish to npm
     runs-on: ubuntu-latest
-    needs: [prepare-registry]
+    needs: [resolve-release-context, prepare-registry]
     timeout-minutes: 20
     # id-token lets npm publish through trusted publishing (OIDC) instead of a
     # stored token. A job-level block replaces the workflow one, so repeat it.
@@ -530,17 +554,22 @@ jobs:
       actions: read
       id-token: write
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
-      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
       RELEASE_BUNDLE_DIR: registry-bundle
       RELEASE_TARGET: npm
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
+      - name: Verify exact release checkout
+        id: release_checkout
+        run: node scripts/release/resolve-release-context.mjs check
       - name: Restore exact registry packages
         run: node scripts/release/package-bundle.mjs restore
       - name: Verify release prerequisite evidence
@@ -553,21 +582,26 @@ jobs:
   publish-github-packages:
     name: Publish to GitHub Packages
     runs-on: ubuntu-latest
-    needs: [prepare-registry]
+    needs: [resolve-release-context, prepare-registry]
     timeout-minutes: 20
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
-      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
       RELEASE_BUNDLE_DIR: registry-bundle
       RELEASE_TARGET: github
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
           registry-url: "https://npm.pkg.github.com"
           scope: "@cowork-os"
+      - name: Verify exact release checkout
+        id: release_checkout
+        run: node scripts/release/resolve-release-context.mjs check
       - name: Restore exact registry packages
         run: node scripts/release/package-bundle.mjs restore
       - name: Verify release prerequisite evidence
@@ -580,18 +614,24 @@ jobs:
   publish-github-release:
     name: Publish GitHub release
     runs-on: ubuntu-latest
-    needs: [release, release-linux-server, publish-npm, publish-github-packages]
+    needs:
+      [resolve-release-context, release, release-linux-server, publish-npm, publish-github-packages]
     timeout-minutes: 20
     env:
-      RELEASE_TAG: ${{ github.ref_name }}
-      RELEASE_SHA: ${{ github.sha }}
+      RELEASE_TAG: ${{ needs.resolve-release-context.outputs.release_tag }}
+      RELEASE_SHA: ${{ needs.resolve-release-context.outputs.release_sha }}
       RELEASE_BUNDLE_DIR: registry-bundle
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.RELEASE_SHA }}
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
+      - name: Verify exact release checkout
+        id: release_checkout
+        run: node scripts/release/resolve-release-context.mjs check
       - name: Restore exact registry packages
         run: node scripts/release/package-bundle.mjs restore
       - name: Verify release prerequisite evidence

@@ -14,7 +14,7 @@ import {
   appendFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 
@@ -275,10 +275,24 @@ function manifestFor(version, sourceSha, runId, attempt, files) {
   };
 }
 
+function resolveNpmCli() {
+  const executableDirectory = dirname(process.execPath);
+  const candidates = [
+    /[\\/]npm-cli\.(?:c?js|mjs)$/i.test(process.env.npm_execpath || "")
+      ? process.env.npm_execpath
+      : null,
+    join(executableDirectory, "node_modules", "npm", "bin", "npm-cli.js"),
+    join(executableDirectory, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
+  ];
+  const cli = candidates.find((candidate) => candidate && existsSync(candidate));
+  if (!cli) fail("Unable to locate npm-cli.js; run through npm or set npm_execpath to its path");
+  return resolve(cli);
+}
+
 async function packPackage(cwd, id, version, destination) {
   const { stdout } = await execFile(
-    "npm",
-    ["pack", "--ignore-scripts", "--json", "--pack-destination", destination],
+    process.execPath,
+    [resolveNpmCli(), "pack", "--ignore-scripts", "--json", "--pack-destination", destination],
     { cwd, maxBuffer: 4 * 1024 * 1024 },
   );
   const result = JSON.parse(stdout)[0];
@@ -568,11 +582,15 @@ export async function verifyEvidence({
   const manifest = readBundle(bundleDir, { tag, sha: sourceSha });
   const base = `/repos/${repository}/actions/runs/${manifest.sourceRunId}`;
   const validateRun = (run) => {
+    const pushSource =
+      run.event === "push" && run.head_sha === sourceSha && run.head_branch === tag;
+    const dispatchSource =
+      run.event === "workflow_dispatch" &&
+      run.head_branch === "main" &&
+      run.display_title === `Release ${tag}`;
     if (
-      run.head_sha !== sourceSha ||
-      run.head_branch !== tag ||
+      (!pushSource && !dispatchSource) ||
       run.path !== ".github/workflows/release.yml" ||
-      run.event !== "push" ||
       run.repository?.full_name !== repository
     )
       fail("release evidence does not match source run");
@@ -585,18 +603,26 @@ export async function verifyEvidence({
       fail("incomplete release job evidence");
     return result.jobs;
   };
-  const successful = (jobs, name) =>
-    jobs.some(
+  const successful = (jobs, name, run) => {
+    const expectedJobSha = run.event === "push" ? sourceSha : run.head_sha;
+    return jobs.some(
       (job) =>
         job.name === name &&
-        job.head_sha === sourceSha &&
+        job.head_sha === expectedJobSha &&
         job.status === "completed" &&
-        job.conclusion === "success",
+        job.conclusion === "success" &&
+        job.steps?.some(
+          (step) =>
+            step.name === "Verify exact release checkout" &&
+            step.status === "completed" &&
+            step.conclusion === "success",
+        ),
     );
+  };
   const originalJobs = await jobsFor(manifest.sourceRunAttempt);
   for (const name of PLATFORM_JOBS)
-    if (!successful(originalJobs, name)) fail(`required release job incomplete: ${name}`);
-  if (successful(originalJobs, "Prepare registry packages")) return true;
+    if (!successful(originalJobs, name, origin)) fail(`required release job incomplete: ${name}`);
+  if (successful(originalJobs, "Prepare registry packages", origin)) return true;
   // A smoke failure after upload can be repaired by rerunning the same run. The
   // original platform gates remain authoritative; only smoke evidence may advance.
   const latest = await github(base, context);
@@ -610,7 +636,7 @@ export async function verifyEvidence({
   for (let attempt = latest.run_attempt; attempt > manifest.sourceRunAttempt; attempt--) {
     const run = await github(`${base}/attempts/${attempt}`, context);
     validateRun(run);
-    if (successful(await jobsFor(attempt), "Prepare registry packages")) return true;
+    if (successful(await jobsFor(attempt), "Prepare registry packages", run)) return true;
   }
   fail("required release job incomplete: Prepare registry packages");
 }

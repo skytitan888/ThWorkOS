@@ -6,7 +6,9 @@ const require = createRequire(import.meta.url);
 const yaml = require("js-yaml");
 type Step = {
   id?: string;
+  name?: string;
   run?: string;
+  uses?: string;
   if?: string;
   env?: Record<string, string>;
   with?: Record<string, string>;
@@ -27,14 +29,17 @@ describe("registry publication workflow contracts", () => {
   it("serializes release and recovery for the same repository/tag without cancellation", () => {
     expect(release.concurrency["cancel-in-progress"]).toBe(false);
     expect(recovery.concurrency["cancel-in-progress"]).toBe(false);
-    expect(release.concurrency.group.replace("github.ref_name", "inputs.tag")).toBe(
+    expect(release.concurrency.group).toBe(
+      "release-${{ github.repository }}-${{ inputs.tag || github.ref_name }}",
+    );
+    expect(release.concurrency.group.replace("inputs.tag || github.ref_name", "inputs.tag")).toBe(
       recovery.concurrency.group,
     );
   });
 
   it("builds only when first preparation is explicitly allowed, and smokes the saved bytes", () => {
     const prepare = release.jobs["prepare-registry"];
-    expect(prepare.needs).toEqual(["release", "release-linux-server"]);
+    expect(prepare.needs).toEqual(["resolve-release-context", "release", "release-linux-server"]);
     const restore = prepare.steps.find((step: Step) => step.id === "restore");
     expect(restore?.run).toBe("node scripts/release/package-bundle.mjs restore --allow-missing");
     for (const step of prepare.steps.filter((s: Step) =>
@@ -47,31 +52,39 @@ describe("registry publication workflow contracts", () => {
   });
 
   it.each(["publish-npm", "publish-github-packages"])(
-    "%s consumes the bundle and validates prerequisites",
+    "%s consumes the exact bundle and validates prerequisites",
     (id) => {
       const job = release.jobs[id];
-      expect(job.needs).toEqual(["prepare-registry"]);
+      expect(job.needs).toEqual(["resolve-release-context", "prepare-registry"]);
       expect(commands(job)).not.toMatch(/npm (ci|pack|publish)|npm run build/);
       const runs = job.steps.filter((s: Step) => s.run).map((s: Step) => s.run);
       expect(runs).toEqual([
+        "node scripts/release/resolve-release-context.mjs check",
         "node scripts/release/package-bundle.mjs restore",
         "node scripts/release/package-bundle.mjs verify-evidence",
         "node scripts/release/registry-publication.mjs publish",
       ]);
-      expect(job.env.RELEASE_SHA).toBe("${{ github.sha }}");
-      expect(job.env.RELEASE_TAG).toBe("${{ github.ref_name }}");
+      expect(job.env.RELEASE_SHA).toBe("${{ needs.resolve-release-context.outputs.release_sha }}");
+      expect(job.env.RELEASE_TAG).toBe("${{ needs.resolve-release-context.outputs.release_tag }}");
     },
   );
 
   it("keeps finalization dependent on both platforms and both verified publications", () => {
     const job = release.jobs["publish-github-release"];
     expect(job.needs).toEqual([
+      "resolve-release-context",
       "release",
       "release-linux-server",
       "publish-npm",
       "publish-github-packages",
     ]);
     expect(job.if).toBeUndefined();
+    const runs = job.steps.filter((step: Step) => step.run).map((step: Step) => step.run);
+    expect(runs.slice(0, 3)).toEqual([
+      "node scripts/release/resolve-release-context.mjs check",
+      "node scripts/release/package-bundle.mjs restore",
+      "node scripts/release/package-bundle.mjs verify-evidence",
+    ]);
     const verified = job.steps.filter(
       (step: Step) => step.run === "node scripts/release/registry-publication.mjs verify",
     );
@@ -96,6 +109,34 @@ describe("registry publication workflow contracts", () => {
     expect(verified.map((step: Step) => step.env?.RELEASE_TARGET)).toEqual(["npm", "github"]);
     expect(job.steps.at(-1)?.run).toContain("--draft=false");
     for (const step of job.steps) expect(step["continue-on-error"]).toBeUndefined();
+  });
+
+  it.each([
+    "hardening-release-gate",
+    "release",
+    "release-linux-server",
+    "prepare-registry",
+    "publish-npm",
+    "publish-github-packages",
+    "publish-github-release",
+  ])("%s verifies the exact tag commit before release work", (id) => {
+    const job = release.jobs[id];
+    expect(job.needs).toContain("resolve-release-context");
+    expect(job.env.RELEASE_SHA).toBe("${{ needs.resolve-release-context.outputs.release_sha }}");
+    expect(job.env.RELEASE_TAG).toBe("${{ needs.resolve-release-context.outputs.release_tag }}");
+    const checkoutIndex = job.steps.findIndex((step: Step) =>
+      String(step.uses).includes("actions/checkout"),
+    );
+    expect(job.steps[checkoutIndex]?.with?.ref).toBe("${{ env.RELEASE_SHA }}");
+    const verifyIndex = job.steps.findIndex(
+      (step: Step) => step.name === "Verify exact release checkout",
+    );
+    expect(verifyIndex).toBeGreaterThan(checkoutIndex);
+    expect(job.steps[verifyIndex]?.if).toBeUndefined();
+    expect(job.steps[verifyIndex]?.run).toBe(
+      "node scripts/release/resolve-release-context.mjs check",
+    );
+    for (const step of job.steps.slice(0, verifyIndex)) expect(step.run).toBeUndefined();
   });
 
   it("runs publication regressions in CI and the release hardening gate", () => {

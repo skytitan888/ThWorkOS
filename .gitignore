@@ -155,6 +155,8 @@ jsonl-preview.png
 scripts/release/*
 !scripts/release/package-bundle.mjs
 !scripts/release/package-bundle.test.mjs
+!scripts/release/resolve-release-context.mjs
+!scripts/release/resolve-release-context.test.mjs
 !scripts/release/registry-publication.mjs
 !scripts/release/registry-publication.test.mjs
 !scripts/release/smoke-bundle.mjs

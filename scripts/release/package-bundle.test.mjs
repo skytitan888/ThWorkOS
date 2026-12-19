@@ -2,7 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { execFile as execFileCallback } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  rmSync,
+  readFileSync,
+  linkSync,
+  symlinkSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -139,7 +147,7 @@ test("rejects manifest tag, path, and package checksum mismatches", async () => 
   }
 });
 
-test("rejects corrupted package bytes and unsafe outer archive entries", async () => {
+test("rejects corrupted package bytes and unsafe outer archive entries", async (t) => {
   const { dir, tgz, github } = await fixture();
   try {
     const expected = manifest(tgz, github);
@@ -161,15 +169,20 @@ test("rejects corrupted package bytes and unsafe outer archive entries", async (
     mkdirSync(links);
     writeFileSync(join(links, "manifest.json"), "{}");
     const link = join(links, "link.tgz");
-    await execFile("ln", ["-s", "manifest.json", link]);
-    const linked = join(dir, "linked.tar.gz");
-    await execFile("tar", ["-czf", linked, "-C", links, "manifest.json", "link.tgz"]);
-    assert.throws(
-      () => extractBundleArchive(linked, join(dir, "link-out")),
-      /link|special|unexpected/,
-    );
+    try {
+      symlinkSync("manifest.json", link);
+      const linked = join(dir, "linked.tar.gz");
+      await execFile("tar", ["-czf", linked, "-C", links, "manifest.json", "link.tgz"]);
+      assert.throws(
+        () => extractBundleArchive(linked, join(dir, "link-out")),
+        /link|special|unexpected/,
+      );
+    } catch (error) {
+      if (process.platform !== "win32" || !["EPERM", "EACCES"].includes(error.code)) throw error;
+      t.skip("Windows forbids symlink creation without developer mode or elevation");
+    }
     const hard = join(links, "hard.tgz");
-    await execFile("ln", [join(links, "manifest.json"), hard]);
+    linkSync(join(links, "manifest.json"), hard);
     const hardArchive = join(dir, "hard.tar.gz");
     await execFile("tar", ["-czf", hardArchive, "-C", links, "manifest.json", "hard.tgz"]);
     assert.throws(
@@ -182,66 +195,83 @@ test("rejects corrupted package bytes and unsafe outer archive entries", async (
   }
 });
 
-test("verifyEvidence accepts an in-progress origin run with all required jobs successful", async () => {
-  const { dir, tgz, github } = await fixture();
-  const originalFetch = globalThis.fetch;
-  try {
-    writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest(tgz, github)));
-    globalThis.fetch = async (url) => {
-      if (String(url).includes("/git/ref/tags/"))
-        return new Response(JSON.stringify({ object: { type: "commit", sha: "a".repeat(40) } }), {
-          status: 200,
-        });
-      if (String(url).includes("/releases/tags/"))
-        return new Response(
-          JSON.stringify({ id: 4, tag_name: "v1.2.3", draft: true, assets: [] }),
-          { status: 200 },
-        );
-      if (String(url).includes("/attempts/1") && !String(url).includes("/jobs"))
+for (const variant of [
+  "valid push",
+  "missing exact checkout evidence",
+  "failed exact checkout evidence",
+]) {
+  test(`verifyEvidence handles ${variant}`, async () => {
+    const { dir, tgz, github } = await fixture();
+    const originalFetch = globalThis.fetch;
+    const successfulCheckout = {
+      name: "Verify exact release checkout",
+      status: "completed",
+      conclusion: "success",
+    };
+    try {
+      writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest(tgz, github)));
+      globalThis.fetch = async (url) => {
+        if (String(url).includes("/git/ref/tags/"))
+          return new Response(JSON.stringify({ object: { type: "commit", sha: "a".repeat(40) } }), {
+            status: 200,
+          });
+        if (String(url).includes("/releases/tags/"))
+          return new Response(
+            JSON.stringify({ id: 4, tag_name: "v1.2.3", draft: true, assets: [] }),
+            { status: 200 },
+          );
+        if (String(url).includes("/attempts/1") && !String(url).includes("/jobs"))
+          return new Response(
+            JSON.stringify({
+              head_sha: "a".repeat(40),
+              head_branch: "v1.2.3",
+              path: ".github/workflows/release.yml",
+              event: "push",
+              status: "in_progress",
+              repository: { full_name: "owner/repo" },
+            }),
+            { status: 200 },
+          );
         return new Response(
           JSON.stringify({
-            head_sha: "a".repeat(40),
-            head_branch: "v1.2.3",
-            path: ".github/workflows/release.yml",
-            event: "push",
-            status: "in_progress",
-            repository: { full_name: "owner/repo" },
+            total_count: 5,
+            jobs: [
+              "Prepare registry packages",
+              "Hardening Release Gate",
+              "Release (macos-latest)",
+              "Release (windows-latest)",
+              "Release Linux server package",
+            ].map((name) => ({
+              name,
+              status: "completed",
+              conclusion: "success",
+              head_sha: "a".repeat(40),
+              steps:
+                name !== "Release (windows-latest)" || variant === "valid push"
+                  ? [successfulCheckout]
+                  : variant === "missing exact checkout evidence"
+                    ? []
+                    : [{ ...successfulCheckout, conclusion: "failure" }],
+            })),
           }),
           { status: 200 },
         );
-      return new Response(
-        JSON.stringify({
-          total_count: 5,
-          jobs: [
-            "Prepare registry packages",
-            "Hardening Release Gate",
-            "Release (macos-latest)",
-            "Release (windows-latest)",
-            "Release Linux server package",
-          ].map((name) => ({
-            name,
-            status: "completed",
-            conclusion: "success",
-            head_sha: "a".repeat(40),
-          })),
-        }),
-        { status: 200 },
-      );
-    };
-    await assert.doesNotReject(() =>
-      verifyEvidence({
+      };
+      const verification = verifyEvidence({
         sourceSha: "a".repeat(40),
         tag: "v1.2.3",
         repository: "owner/repo",
         token: "test",
         bundleDir: dir,
-      }),
-    );
-  } finally {
-    globalThis.fetch = originalFetch;
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
+      });
+      if (variant === "valid push") await assert.doesNotReject(() => verification);
+      else await assert.rejects(() => verification, /incomplete/);
+    } finally {
+      globalThis.fetch = originalFetch;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
 
 test("verifyEvidence rejects a moved tag SHA and failed prerequisite job", async () => {
   const { dir, tgz, github } = await fixture();
@@ -291,6 +321,80 @@ test("verifyEvidence rejects a moved tag SHA and failed prerequisite job", async
     rmSync(dir, { recursive: true, force: true });
   }
 });
+for (const variant of ["valid dispatch", "wrong title", "missing exact checkout evidence"]) {
+  test(`verifyEvidence handles ${variant}`, async () => {
+    const { dir, tgz, github } = await fixture();
+    const originalFetch = globalThis.fetch;
+    const runSha = "b".repeat(40);
+    try {
+      writeFileSync(join(dir, "manifest.json"), JSON.stringify(manifest(tgz, github)));
+      globalThis.fetch = async (url) => {
+        if (String(url).includes("/git/ref/tags/"))
+          return new Response(JSON.stringify({ object: { type: "commit", sha: "a".repeat(40) } }), {
+            status: 200,
+          });
+        if (String(url).includes("/releases/tags/"))
+          return new Response(
+            JSON.stringify({ id: 4, tag_name: "v1.2.3", draft: true, assets: [] }),
+            { status: 200 },
+          );
+        if (String(url).includes("/attempts/1") && !String(url).includes("/jobs"))
+          return new Response(
+            JSON.stringify({
+              head_sha: runSha,
+              head_branch: "main",
+              display_title: variant === "wrong title" ? "Release v9.9.9" : "Release v1.2.3",
+              path: ".github/workflows/release.yml",
+              event: "workflow_dispatch",
+              status: "in_progress",
+              repository: { full_name: "owner/repo" },
+            }),
+            { status: 200 },
+          );
+        return new Response(
+          JSON.stringify({
+            total_count: 5,
+            jobs: [
+              "Prepare registry packages",
+              "Hardening Release Gate",
+              "Release (macos-latest)",
+              "Release (windows-latest)",
+              "Release Linux server package",
+            ].map((name) => ({
+              name,
+              status: "completed",
+              conclusion: "success",
+              head_sha: runSha,
+              steps:
+                variant !== "missing exact checkout evidence" || name !== "Release (windows-latest)"
+                  ? [
+                      {
+                        name: "Verify exact release checkout",
+                        status: "completed",
+                        conclusion: "success",
+                      },
+                    ]
+                  : [],
+            })),
+          }),
+          { status: 200 },
+        );
+      };
+      const verification = verifyEvidence({
+        sourceSha: "a".repeat(40),
+        tag: "v1.2.3",
+        repository: "owner/repo",
+        token: "test",
+        bundleDir: dir,
+      });
+      if (variant === "valid dispatch") await assert.doesNotReject(() => verification);
+      else await assert.rejects(() => verification, /match|incomplete/);
+    } finally {
+      globalThis.fetch = originalFetch;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
 
 for (const uploadMode of ["success", "lost response", "conflict matching", "conflict different"]) {
   test(`prepare upload ${uploadMode}: readback and reuse`, async () => {
@@ -471,6 +575,13 @@ for (const scenario of [
               scenario === "original platform fails")
               ? "failure"
               : "success",
+          steps: [
+            {
+              name: "Verify exact release checkout",
+              status: "completed",
+              conclusion: "success",
+            },
+          ],
         }));
       const fetchImpl = async (url) => {
         const href = String(url);

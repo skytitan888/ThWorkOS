@@ -221,7 +221,7 @@ function createOnboardingScript() {
     import_offer: (names: string) =>
       tr(
         "onboarding.script.importOffer",
-        "I found {names} on this Mac. Want to bring your instructions, memory and skills along?",
+        "I found {names} on this device. Want to bring your instructions, memory and skills along?",
         { names },
       ),
     llm_intro: tr("onboarding.script.llmIntro", "Connect AI access to run your task."),
@@ -394,6 +394,14 @@ const INITIAL_ONBOARDING_DATA: OnboardingData = {
 
 const ONBOARDING_RESUME_KEY = "cowork:onboarding:flow:v1";
 
+export function formatImportSourceNames(names: string[], language: "en" | "zh"): string {
+  if (names.length === 0) return "";
+  if (names.length === 1) return names[0];
+  return language === "zh"
+    ? `${names.slice(0, -1).join("、")}和${names.at(-1)}`
+    : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
 const RETRANSLATABLE_STATES: ReadonlySet<OnboardingState> = new Set([
   "greeting",
   "ask_name",
@@ -421,6 +429,7 @@ const RETRANSLATABLE_STATES: ReadonlySet<OnboardingState> = new Set([
   "ask_memory_trust",
   "confirm_memory_trust",
   "transition_setup",
+  "import_offer",
   "llm_confirmed",
   "recap",
   "final_try",
@@ -431,6 +440,7 @@ const getFallbackTextForState = (
   state: OnboardingState,
   data: OnboardingData,
   greetingIndex: number,
+  importSourceNames: string,
 ): string => {
   switch (state) {
     case "greeting": {
@@ -490,7 +500,9 @@ const getFallbackTextForState = (
     case "transition_setup":
       return SCRIPT.transition_setup;
     case "import_offer":
-      return SCRIPT.import_offer("another agent");
+      return SCRIPT.import_offer(
+        importSourceNames || tr("onboarding.script.anotherAgent", "another agent"),
+      );
     case "llm_setup":
       return SCRIPT.llm_intro;
     case "llm_api_key":
@@ -626,7 +638,7 @@ const clearResumeSnapshot = (): void => {
 };
 
 export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOptions) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [state, setState] = useState<OnboardingState>("first_result");
   const [firstResultMode, setFirstResultMode] = useState(true);
   const [preparingFirstResult, setPreparingFirstResult] = useState(false);
@@ -893,8 +905,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         if (!importOfferedRef.current && importSourcesRef.current.length > 0) {
           importOfferedRef.current = true;
           const found = importSourcesRef.current;
-          const names =
-            found.length > 1 ? `${found.slice(0, -1).join(", ")} and ${found.at(-1)}` : found[0];
+          const names = formatImportSourceNames(found, language);
           timeoutRef.current = setTimeout(() => {
             setState("import_offer");
             setCurrentText(SCRIPT.import_offer(names));
@@ -2289,7 +2300,12 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     if (state === "dormant" || state === "transitioning") return;
 
     const requiredUi = getRequiredUiForState(state);
-    const fallbackText = getFallbackTextForState(state, data, greetingIndex);
+    const fallbackText = getFallbackTextForState(
+      state,
+      data,
+      greetingIndex,
+      formatImportSourceNames(importSourcesRef.current, language),
+    );
     const localizationChanged = previousTextTranslatorRef.current !== t;
     previousTextTranslatorRef.current = t;
 
@@ -2332,6 +2348,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     showPersonaOptions,
     showVoiceOptions,
     t,
+    language,
   ]);
 
   return {

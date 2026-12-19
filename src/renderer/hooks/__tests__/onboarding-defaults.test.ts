@@ -8,7 +8,22 @@ import {
   ONBOARDING_FIRST_TASK_PROMPT,
   pickLmStudioChatModel,
 } from "../../../shared/onboarding";
-import { getOnboardingDefaultModel, ONBOARDING_ACCOUNT_ROUTES } from "../useOnboardingFlow";
+import {
+  formatImportSourceNames,
+  getOnboardingDefaultModel,
+  ONBOARDING_ACCOUNT_ROUTES,
+} from "../useOnboardingFlow";
+
+describe("import source narration", () => {
+  it("keeps product names intact while localizing the list conjunction", () => {
+    const names = ["Hermes Agent", "OpenClaw", "Claude Code"];
+
+    expect(formatImportSourceNames([], "zh")).toBe("");
+    expect(formatImportSourceNames(["Cursor"], "zh")).toBe("Cursor");
+    expect(formatImportSourceNames(names, "zh")).toBe("Hermes Agent、OpenClaw和Claude Code");
+    expect(formatImportSourceNames(names, "en")).toBe("Hermes Agent, OpenClaw and Claude Code");
+  });
+});
 
 describe("onboarding defaults", () => {
   it("runs the first task as Do on Ask for approval", () => {

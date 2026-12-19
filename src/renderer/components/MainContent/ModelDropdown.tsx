@@ -13,6 +13,7 @@ import {
   getLlmReasoningEffortOptions,
 } from "../../../shared/llm-model-selection";
 import { getModelAccessDescriptor } from "../../../shared/model-access";
+import { translateModelAccessKind } from "../../i18n/model-access";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { getLLMProviderIcon } from "../llm-provider-icons";
 import { ModelSourcePicker } from "./ModelSourcePicker";
@@ -322,6 +323,7 @@ export function ModelDropdown({
     configuredProviders.find((provider) => provider.type === selectedProvider)?.name ||
     selectedProvider;
   const currentAccess = getModelAccessDescriptor(selectedProvider);
+  const currentAccessLabel = translateModelAccessKind(t, currentAccess.kind);
 
   const selectedReasoningEfforts =
     selectedModelInfo?.reasoningEfforts ||
@@ -415,7 +417,7 @@ export function ModelDropdown({
         title={t("zl8.modeldropdown.title", "{provider}: {model} ({access})", {
           provider: currentProviderLabel,
           model: selectedModelLabel,
-          access: currentAccess.label,
+          access: currentAccessLabel,
         })}
         aria-label={t(
           "zl8.modeldropdown.ariaLabel",
@@ -484,7 +486,7 @@ export function ModelDropdown({
             <QuickModelPicker
               providerType={selectedProvider}
               providerLabel={currentProviderLabel}
-              accessLabel={currentAccess.label}
+              accessLabel={currentAccessLabel}
               selectedModelLabel={selectedModelLabel}
               selectedModelInfo={selectedModelInfo}
               selectedReasoningEffort={effectiveReasoningEffort}

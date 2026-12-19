@@ -48,7 +48,8 @@ export const zhFragOnboarding: Record<string, string> = {
     "明白了。我会暂时完全关闭记忆功能，不存储任何数据。你可以之后在「设置 > 记忆」中开启。",
   "onboarding.script.transitionSetup": "现在来连接你想使用的 AI 服务。",
   "onboarding.script.importOffer":
-    "我在这台 Mac 上发现了 {names}。要一起导入你的指令、记忆和技能吗？",
+    "我在这台设备上发现了 {names}。要一起导入你的指令、记忆和技能吗？",
+  "onboarding.script.anotherAgent": "另一个智能体",
   "onboarding.script.llmIntro": "连接 AI 服务来运行你的任务。",
   "onboarding.script.llmSelected.anthropic": "Claude，很适合我们。",
   "onboarding.script.llmSelected.openai": "OpenAI，经典且可靠。",

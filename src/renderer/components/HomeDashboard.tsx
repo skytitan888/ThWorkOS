@@ -23,6 +23,7 @@ import { BotGlyph } from "./BotGlyph";
 import type { FileViewerResult } from "../../electron/preload";
 import type { LLMProviderInfo, LLMProviderType, Task, Workspace } from "../../shared/types";
 import { getModelAccessDescriptor } from "../../shared/model-access";
+import { translateModelAccessKind } from "../i18n/model-access";
 import {
   formatOutputLocationLabel,
   getFileName,
@@ -887,7 +888,9 @@ export function HomeDashboard({
               <strong>{selectedProviderName}</strong>
               <span>{selectedModel}</span>
             </span>
-            <span className="home-model-access-kind">{modelAccess.label}</span>
+            <span className="home-model-access-kind">
+              {translateModelAccessKind(t, modelAccess.kind)}
+            </span>
           </button>
         </section>
 

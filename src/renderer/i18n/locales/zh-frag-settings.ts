@@ -29,7 +29,7 @@ export const zhFragSettings: Record<string, string> = {
   "settingsx.agentimport.done": "完成",
   "settingsx.agentimport.import": "导入 {count} 个{items}",
   "settingsx.agentimport.noneFound":
-    "未在此 Mac 上找到 Hermes Agent、OpenClaw、Claude Code 或 Cursor 的配置。",
+    "未在此设备上找到 Hermes Agent、OpenClaw、Claude Code 或 Cursor 的配置。",
   "settingsx.agentimport.nothing": "暂无可导入的内容。",
   "settingsx.agentimport.preview": "预览",
   "settingsx.agentimport.previewing": "正在预览",

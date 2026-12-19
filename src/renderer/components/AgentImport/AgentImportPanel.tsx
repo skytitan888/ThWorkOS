@@ -12,13 +12,6 @@ import { useI18n } from "../../i18n";
 
 const SOURCE_NAMES = AGENT_IMPORT_SOURCE_NAMES;
 
-const STATUS_LABELS: Record<AgentImportItemResult["status"], string> = {
-  imported: "Imported",
-  ready: "",
-  skipped: "Skipped",
-  failed: "Failed",
-};
-
 export interface AgentImportPanelProps {
   /** Preselected workspace for scheduled tasks, instructions and agent notes. */
   workspaceId?: string;
@@ -41,8 +34,15 @@ function ItemRow({
   checked?: boolean;
   onToggle?: () => void;
 }) {
+  const { t } = useI18n();
   const selectable = item.status === "ready" && onToggle;
   const note = item.reason || item.detail;
+  const statusLabels: Record<AgentImportItemResult["status"], string> = {
+    imported: t("settingsx.agentimport.status.imported", "Imported"),
+    ready: "",
+    skipped: t("settingsx.agentimport.status.skipped", "Skipped"),
+    failed: t("settingsx.agentimport.status.failed", "Failed"),
+  };
   return (
     <li className={`agent-import-item agent-import-item--${item.status}`}>
       {selectable ? (
@@ -51,10 +51,12 @@ function ItemRow({
           className="agent-import-check"
           checked={checked}
           onChange={onToggle}
-          aria-label={`Import ${item.label}`}
+          aria-label={t("settingsx.agentimport.importItem", "Import {label}", {
+            label: item.label,
+          })}
         />
       ) : (
-        <span className="agent-import-status">{STATUS_LABELS[item.status]}</span>
+        <span className="agent-import-status">{statusLabels[item.status]}</span>
       )}
       <span className="agent-import-label">{item.label}</span>
       {note && <span className="agent-import-note">{note}</span>}
@@ -191,13 +193,17 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
         </div>
       )}
 
-      {detections === null && !error && <div className="settings-loading">Looking for agents…</div>}
+      {detections === null && !error && (
+        <div className="settings-loading">
+          {t("settingsx.agentimport.looking", "Looking for agents…")}
+        </div>
+      )}
 
       {detections !== null && listed.length === 0 && (
         <p className="settings-description">
           {t(
             "settingsx.agentimport.noneFound",
-            "No Hermes Agent, OpenClaw, Claude Code or Cursor setup was found on this Mac.",
+            "No Hermes Agent, OpenClaw, Claude Code or Cursor setup was found on this device.",
           )}
         </p>
       )}
@@ -235,16 +241,21 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                 disabled={busy}
                 onChange={(event) => changeOptions({ withSecrets: event.target.checked })}
               />
-              <span>Include API keys, bot tokens and server credentials</span>
+              <span>
+                {t(
+                  "settingsx.agentimport.includeSecrets",
+                  "Include API keys, bot tokens and server credentials",
+                )}
+              </span>
             </label>
             <label className="agent-import-option">
-              <span>Workspace</span>
+              <span>{t("settingsx.agentimport.workspace", "Workspace")}</span>
               <select
                 value={targetWorkspaceId}
                 disabled={busy}
                 onChange={(event) => changeOptions({ workspaceId: event.target.value })}
               >
-                <option value="">None</option>
+                <option value="">{t("settingsx.agentimport.workspaceNone", "None")}</option>
                 {workspaces.map((workspace) => (
                   <option key={workspace.id} value={workspace.id}>
                     {workspace.name}
@@ -254,8 +265,10 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
             </label>
           </div>
           <p className="agent-import-hint">
-            Keys are stored encrypted. Scheduled tasks, workspace instructions and project memory
-            need a workspace; imported tasks start paused and MCP servers start switched off.
+            {t(
+              "settingsx.agentimport.hint",
+              "Keys are stored encrypted. Scheduled tasks, workspace instructions and project memory need a workspace; imported tasks start paused and MCP servers start switched off.",
+            )}
           </p>
 
           {ready.length > 0 ? (
@@ -277,7 +290,11 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
 
           {notReady.length > 0 && (
             <details className="agent-import-skipped">
-              <summary>Not imported ({notReady.length})</summary>
+              <summary>
+                {t("settingsx.agentimport.notImported", "Not imported ({count})", {
+                  count: notReady.length,
+                })}
+              </summary>
               <ul className="agent-import-list">
                 {notReady.map((item) => (
                   <ItemRow key={item.id} item={item} />
@@ -297,7 +314,10 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                 ? t("settingsx.agentimport.working", "Working…")
                 : t("settingsx.agentimport.import", "Import {count} {items}", {
                     count: selectedCount,
-                    items: selectedCount === 1 ? "item" : "items",
+                    items:
+                      selectedCount === 1
+                        ? t("settingsx.agentimport.itemOne", "item")
+                        : t("settingsx.agentimport.itemOther", "items"),
                   })}
             </button>
             <button
@@ -318,8 +338,20 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
       {result && (
         <div className="agent-import-result">
           <p className="settings-description">
-            {result.imported} imported from {SOURCE_NAMES[result.source]}
-            {result.failed > 0 ? `, ${result.failed} failed` : ""}.
+            {result.failed > 0
+              ? t(
+                  "settingsx.agentimport.resultFailed",
+                  "Imported {count} items from {source}; {failed} failed.",
+                  {
+                    count: result.imported,
+                    source: SOURCE_NAMES[result.source],
+                    failed: result.failed,
+                  },
+                )
+              : t("settingsx.agentimport.result", "Imported {count} items from {source}.", {
+                  count: result.imported,
+                  source: SOURCE_NAMES[result.source],
+                })}
           </p>
           <ul className="agent-import-list">
             {result.items

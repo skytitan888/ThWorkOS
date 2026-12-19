@@ -111,6 +111,11 @@ import {
   MODEL_ACCESS_GROUP_ORDER,
 } from "../../shared/model-access";
 import { getLlmModelReasoningEfforts } from "../../shared/llm-model-selection";
+import {
+  translateModelAccessBillingNotice,
+  translateModelAccessGroup,
+  translateModelAccessKind,
+} from "../i18n/model-access";
 import { secretFieldInputType } from "../../shared/secret-references";
 import { getLLMProviderIcon } from "./llm-provider-icons";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
@@ -1821,7 +1826,9 @@ export function Settings({
       provider.type,
       access.name,
       access.label,
+      translateModelAccessKind(t, access.kind),
       MODEL_ACCESS_GROUP_LABELS[access.group],
+      translateModelAccessGroup(t, access.group),
     ]
       .join(" ")
       .toLowerCase();
@@ -6702,7 +6709,9 @@ export function Settings({
 
           return (
             <section key={group} className="llm-provider-group">
-              <div className="llm-provider-group-heading">{MODEL_ACCESS_GROUP_LABELS[group]}</div>
+              <div className="llm-provider-group-heading">
+                {translateModelAccessGroup(t, group)}
+              </div>
               <div className="llm-provider-tabs">
                 {groupedProviders.map((provider) => {
                   const providerType = provider.type as LLMProviderType;
@@ -6717,11 +6726,13 @@ export function Settings({
                       type="button"
                       className={`llm-provider-tab ${settings.providerType === provider.type ? "active" : ""} ${provider.configured ? "configured" : ""}`}
                       onClick={() => handleProviderSelect(providerType)}
-                      title={`${provider.name}: ${access.label}. ${access.billingNotice}`}
+                      title={`${provider.name}: ${translateModelAccessKind(t, access.kind)}. ${translateModelAccessBillingNotice(t, access.billingNotice)}`}
                     >
                       {icon}
                       <span className="llm-provider-tab-label">{provider.name}</span>
-                      <span className="llm-provider-access-label">{access.label}</span>
+                      <span className="llm-provider-access-label">
+                        {translateModelAccessKind(t, access.kind)}
+                      </span>
                       {provider.configured && (
                         <span
                           className="llm-provider-tab-status"

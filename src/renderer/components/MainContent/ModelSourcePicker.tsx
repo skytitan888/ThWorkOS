@@ -10,6 +10,7 @@ import { getModelAccessDescriptor } from "../../../shared/model-access";
 import { getLLMProviderIcon } from "../llm-provider-icons";
 import { getModelDetail } from "../../utils/model-detail";
 import { useI18n } from "../../i18n";
+import { translateModelAccessKind } from "../../i18n/model-access";
 import "./model-source-picker.css";
 
 interface ReasoningOption {
@@ -136,7 +137,7 @@ export function ModelSourcePicker({
                 aria-selected={active}
                 className={`msp-source${active ? " active" : ""}`}
                 onClick={() => browse(provider.type)}
-                title={`${provider.name} · ${getModelAccessDescriptor(provider.type).label}`}
+                title={`${provider.name} · ${translateModelAccessKind(t, getModelAccessDescriptor(provider.type).kind)}`}
               >
                 <span className="msp-source-icon" aria-hidden="true">
                   {getLLMProviderIcon(provider.type)}

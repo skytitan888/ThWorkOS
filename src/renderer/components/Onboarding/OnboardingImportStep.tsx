@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { AgentImportResult } from "../../../shared/types";
 import { AgentImportPanel } from "../AgentImport/AgentImportPanel";
+import { useI18n } from "../../i18n";
 
 /**
  * Onboarding step shown before provider setup when a Hermes Agent, OpenClaw, Claude Code or
@@ -13,6 +14,7 @@ export function OnboardingImportStep({
   workspaceId?: string | null;
   onFinish: (imported: boolean) => void;
 }) {
+  const { t } = useI18n();
   const [result, setResult] = useState<AgentImportResult | null>(null);
   return (
     <div className="onboarding-import-step">
@@ -23,7 +25,9 @@ export function OnboardingImportStep({
           className={`onboarding-btn ${result ? "onboarding-btn-primary" : "onboarding-btn-secondary"}`}
           onClick={() => onFinish(Boolean(result && result.imported > 0))}
         >
-          {result ? "Continue" : "Skip for now"}
+          {result
+            ? t("zl5.onboarding.continue", "Continue")
+            : t("zl5.onboarding.skipForNow", "Skip for now")}
         </button>
       </div>
     </div>

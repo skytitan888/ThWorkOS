@@ -6,6 +6,7 @@ import { AwakeningOrb } from "./AwakeningOrb";
 import { TypewriterText } from "./TypewriterText";
 import type { LLMProviderType } from "../../../shared/types";
 import { getModelAccessDescriptor } from "../../../shared/model-access";
+import { translateModelAccessKind } from "../../i18n/model-access";
 import { STARTER_MISSIONS } from "../../../shared/starter-missions";
 import { OnboardingImportStep } from "./OnboardingImportStep";
 import { TasteEditor } from "../taste/TasteEditor";
@@ -1496,7 +1497,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         ? t("zl5.onboarding.accountSignIn", "Account sign-in")
         : isLmStudio
           ? t("zl5.onboarding.localAccess", "Local")
-          : getModelAccessDescriptor(onboarding.data.selectedProvider).label
+          : translateModelAccessKind(
+              t,
+              getModelAccessDescriptor(onboarding.data.selectedProvider).kind,
+            )
       : t("zl5.onboarding.connectLater", "Connect later");
     const workStyleLabel =
       onboarding.data.workStyle === "planner"
@@ -2039,7 +2043,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
                 >
                   <span className="onboarding-provider-name">{provider.name}</span>
                   <span className="onboarding-provider-badge">
-                    {getModelAccessDescriptor(provider.id).label}
+                    {translateModelAccessKind(t, getModelAccessDescriptor(provider.id).kind)}
                   </span>
                 </button>
               ))}

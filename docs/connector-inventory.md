@@ -10,7 +10,7 @@ Every row here is **available** in the build. Whether it is **configured**, **co
 | --- | ---: |
 | Native app integrations | 14 |
 | Gateway channels | 17 |
-| MCP connectors (Settings > Connectors) | 112 |
+| MCP connectors (Settings > Connectors) | 113 |
 | Bundled skills | 156 |
 
 Requirement keys: `macos-only`, `local-service` (a local app or server must be running), `public-webhook` (a reachable HTTPS URL is needed in production), `oauth-consent`, `api-key`, `cli-binary`, `personal-account-session`.

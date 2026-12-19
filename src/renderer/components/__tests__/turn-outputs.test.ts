@@ -532,8 +532,8 @@ describe("TurnOutputsRow", () => {
     expect(markup).toContain("c.pptx");
     expect(markup).not.toContain("d.md");
     expect(markup).toContain("+1 more");
-    expect(markup).toContain('class="turn-outputs-more" aria-expanded="false"');
-    expect(markup).toContain("Session files");
+    expect(markup).toContain('class="turn-outputs-more">+1 more</span>');
+    expect(markup).toContain('role="group" aria-label="Files from this turn"');
   });
 
   it("distinguishes a visible file from a same-name output behind the disclosure", () => {

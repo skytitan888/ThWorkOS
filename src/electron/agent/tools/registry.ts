@@ -1947,7 +1947,9 @@ export class ToolRegistry {
     // Computer use tools (native mouse/keyboard/screenshot — desktop platforms only, not headless)
     const computerUseGuideMode =
       BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true;
-    allTools.push(...ComputerUseTools.getToolDefinitions({ headless, guideMode: computerUseGuideMode }));
+    allTools.push(
+      ...ComputerUseTools.getToolDefinitions({ headless, guideMode: computerUseGuideMode }),
+    );
     if (!headless && process.platform === "darwin") allTools.push(NATIVE_APP_TOOL);
 
     // Batch image processing tools — only when image generation is available
@@ -4392,7 +4394,7 @@ export class ToolRegistry {
     );
     register(
       "list_elements",
-      async ({ request }) => this.computerUseTools.listElements(),
+      async () => this.computerUseTools.listElements(),
       serialSchedulerSpec,
     );
     register("batch_image_process", async ({ request }) =>
@@ -6623,7 +6625,13 @@ ${skillDescriptions}`;
     if (name === "keypress") return await this.computerUseTools.pressKeys(input.keys);
     if (name === "wait") return await this.computerUseTools.wait(input.ms);
     if (name === "label_point")
-      return await this.computerUseTools.labelPoint(input.n, input.x, input.y, input.text, input.captureId);
+      return await this.computerUseTools.labelPoint(
+        input.n,
+        input.x,
+        input.y,
+        input.text,
+        input.captureId,
+      );
     if (name === "list_elements") return await this.computerUseTools.listElements();
 
     // Batch image processing

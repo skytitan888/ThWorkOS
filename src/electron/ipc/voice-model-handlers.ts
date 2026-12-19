@@ -2,6 +2,7 @@
  * IPC handlers for voice model management (download, list, status).
  */
 import { ipcMain, app } from "electron";
+import { existsSync, unlinkSync } from "fs";
 import * as path from "path";
 import { createLogger } from "../utils/logger";
 import {
@@ -9,7 +10,6 @@ import {
   isModelDownloaded,
   downloadVoiceModel,
   listDownloadedModels,
-  type VoiceModelDef,
 } from "../voice/model-downloader";
 
 const logger = createLogger("VoiceModelIPC");
@@ -42,27 +42,30 @@ export function setupVoiceModelHandlers(): void {
   });
 
   // Download a specific model
-  ipcMain.handle(CHANNELS.DOWNLOAD_MODEL, async (_event, modelId: string, onProgress?: (received: number, total: number) => void) => {
-    const model = VOICE_MODELS.find((m) => m.id === modelId);
-    if (!model) {
-      return { success: false, error: `Unknown model: ${modelId}` };
-    }
+  ipcMain.handle(
+    CHANNELS.DOWNLOAD_MODEL,
+    async (_event, modelId: string, _onProgress?: (received: number, total: number) => void) => {
+      const model = VOICE_MODELS.find((m) => m.id === modelId);
+      if (!model) {
+        return { success: false, error: `Unknown model: ${modelId}` };
+      }
 
-    const modelDir = getModelDir();
-    logger.info(`Starting download: ${model.id}`);
+      const modelDir = getModelDir();
+      logger.info(`Starting download: ${model.id}`);
 
-    try {
-      const filePath = await downloadVoiceModel(model, modelDir, (received, total) => {
-        // Emit progress to renderer via webContents.send
-        const progress = total > 0 ? Math.round((received / total) * 100) : 0;
-        logger.debug(`Download ${model.id}: ${progress}%`);
-      });
-      return { success: true, filePath };
-    } catch (error) {
-      logger.error(`Download failed: ${model.id}`, (error as Error).message);
-      return { success: false, error: (error as Error).message };
-    }
-  });
+      try {
+        const filePath = await downloadVoiceModel(model, modelDir, (received, total) => {
+          // Emit progress to renderer via webContents.send
+          const progress = total > 0 ? Math.round((received / total) * 100) : 0;
+          logger.debug(`Download ${model.id}: ${progress}%`);
+        });
+        return { success: true, filePath };
+      } catch (error) {
+        logger.error(`Download failed: ${model.id}`, (error as Error).message);
+        return { success: false, error: (error as Error).message };
+      }
+    },
+  );
 
   // Check if a specific model is downloaded
   ipcMain.handle(CHANNELS.IS_DOWNLOADED, async (_event, modelId: string) => {
@@ -76,7 +79,6 @@ export function setupVoiceModelHandlers(): void {
     const model = VOICE_MODELS.find((m) => m.id === modelId);
     if (!model) return { success: false, error: "Unknown model" };
 
-    const { existsSync, unlinkSync } = require("fs") as typeof import("fs");
     const filePath = path.join(getModelDir(), `${modelId}.onnx`);
     if (existsSync(filePath)) {
       unlinkSync(filePath);

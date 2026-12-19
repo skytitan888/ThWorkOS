@@ -102,6 +102,6 @@ describe("SpawnedAgentSidebar", () => {
     expect(markup).toContain('role="tablist"');
     expect(markup).toContain('aria-selected="true"');
     expect(markup).toContain("Ada");
-    expect(markup).toContain("Completed");
+    expect(markup).toContain("Done");
   });
 });

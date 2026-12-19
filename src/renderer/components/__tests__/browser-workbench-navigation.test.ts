@@ -70,7 +70,9 @@ describe("Browser workbench navigation controls", () => {
     expect(source).toContain('const initialNavigationUrl = normalizeUrl(initialUrl || "")');
     expect(tabView).toContain('webview.addEventListener("render-process-gone"');
     expect(tabView).toContain('webview.removeEventListener("render-process-gone"');
-    expect(source).toContain('setToolbarNotice("Only http:// and https:// URLs are supported")');
+    expect(source).toContain(
+      't("zl5.browserworkbench.onlyHttp", "Only http:// and https:// URLs are supported")',
+    );
     expect(notice).toContain("This page crashed");
     expect(source).toContain("reloadCrashedTab(tab.id)");
   });

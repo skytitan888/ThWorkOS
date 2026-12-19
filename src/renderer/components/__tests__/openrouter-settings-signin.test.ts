@@ -30,9 +30,13 @@ describe("OpenRouter sign-in in Settings", () => {
 
   it("offers the browser sign-in above the API key field", () => {
     const settings = source("../Settings.tsx");
-    const signIn = settings.indexOf("<h3>OpenRouter Account</h3>");
+    const signIn = settings.indexOf(
+      't("zl1.settings.openrouterAccountTitle", "OpenRouter Account")',
+    );
     expect(signIn).toBeGreaterThan(-1);
-    expect(signIn).toBeLessThan(settings.indexOf("<h3>OpenRouter API Key</h3>"));
+    expect(signIn).toBeLessThan(
+      settings.indexOf('t("zl1.settings.orApiKeyTitle", "OpenRouter API Key")'),
+    );
     expect(settings).toContain("window.electronAPI.openrouterOAuthStart()");
     expect(settings).toContain('hasHostMethods("openrouterOAuthStart")');
   });

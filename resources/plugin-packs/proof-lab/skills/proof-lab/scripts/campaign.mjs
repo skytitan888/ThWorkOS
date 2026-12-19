@@ -5,7 +5,7 @@ import { dirname, join, relative, resolve } from "node:path";
 
 const idPattern = /^[a-z][a-z0-9-]{0,47}$/;
 const shaPattern = /^[0-9a-f]{64}$/;
-const checkFilePattern = /^check-[A-Za-z0-9]+\/receipt\.json$/;
+const checkFilePattern = /^check-[A-Za-z0-9]+[\\/]receipt\.json$/;
 const projectFilePattern =
   /^(?:Statement\.lean|Challenge\.lean|Solution\.lean|lean-toolchain|lakefile\.toml|lake-manifest\.json|comparator\.json|ProofSupport\/(?:[A-Za-z][A-Za-z0-9_]*\/)*[A-Za-z][A-Za-z0-9_]*\.lean)$/;
 const kernelNames = [

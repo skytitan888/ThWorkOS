@@ -117,6 +117,8 @@ const BuiltinToolsSchema = z
       .object({
         browserAutomationMode: z.enum(["background", "visible", "ask"]),
         nativeComputerUseMode: z.enum(["background", "background_first", "ask_visible", "visible"]),
+        // Older clients omit this; the settings manager normalizes it on load.
+        computerUseGuideMode: z.boolean().optional(),
       })
       .strict(),
   })

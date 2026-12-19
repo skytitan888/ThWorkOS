@@ -8,7 +8,7 @@ import {
 import "./session-cleanup.css";
 
 function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
+  return count === 1 ? one : many;
 }
 
 /** What a cleanup would do, or did. */
@@ -25,7 +25,11 @@ export function describeCleanup(result: SessionCleanupResult): string {
         result.dryRun ? "archives {count} {noun}" : "archived {count} {noun}",
         {
           count: result.archived,
-          noun: plural(result.archived, tr("zl7.sessioncleanup.nounSession", "session"), tr("zl7.sessioncleanup.nounSessions", "sessions")),
+          noun: plural(
+            result.archived,
+            tr("zl7.sessioncleanup.nounSession", "session"),
+            tr("zl7.sessioncleanup.nounSessions", "sessions"),
+          ),
         },
       ),
     );
@@ -47,7 +51,9 @@ export function describeCleanup(result: SessionCleanupResult): string {
   const text = parts.join(tr("zl7.sessioncleanup.joinWord", " and "));
   return result.dryRun
     ? tr("zl7.sessioncleanup.thisSentence", "This {text}.", { text })
-    : tr("zl7.sessioncleanup.doneSentence", "{text}.", { text: `${text[0].toUpperCase()}${text.slice(1)}` });
+    : tr("zl7.sessioncleanup.doneSentence", "{text}.", {
+        text: `${text[0].toUpperCase()}${text.slice(1)}`,
+      });
 }
 
 /**
@@ -67,7 +73,9 @@ export function SessionCleanupSection() {
     if (!available) return;
     void Promise.resolve(window.electronAPI.getSessionCleanupSettings())
       .then(setSettings)
-      .catch(() => setError(t("zl7.sessioncleanup.readError", "Couldn't read the cleanup settings.")));
+      .catch(() =>
+        setError(t("zl7.sessioncleanup.readError", "Couldn't read the cleanup settings.")),
+      );
   }, [available]);
 
   if (!available || !settings) return null;
@@ -118,7 +126,10 @@ export function SessionCleanupSection() {
     <div className="session-cleanup">
       <h3>{t("zl7.sessioncleanup.oldSessions", "Old sessions")}</h3>
       <p className="settings-description">
-        {t("zl7.sessioncleanup.desc", "Keep the sidebar short. Pinned sessions and sessions that are still working are never archived or deleted. Archived sessions stay in the sidebar's Archived list until they're deleted.")}
+        {t(
+          "zl7.sessioncleanup.desc",
+          "Keep the sidebar short. Pinned sessions and sessions that are still working are never archived or deleted. Archived sessions stay in the sidebar's Archived list until they're deleted.",
+        )}
       </p>
       <label className="session-cleanup-field">
         <span>{t("zl7.sessioncleanup.archiveLabel", "Archive sessions with no activity")}</span>
@@ -145,7 +156,10 @@ export function SessionCleanupSection() {
         </select>
       </label>
       <p className="settings-description">
-        {t("zl7.sessioncleanup.runDesc", "These run once a day. Deleting starts that many days after you turn it on, and removes the session, its messages and its files for good. Bot conversations and side chats are kept.")}
+        {t(
+          "zl7.sessioncleanup.runDesc",
+          "These run once a day. Deleting starts that many days after you turn it on, and removes the session, its messages and its files for good. Bot conversations and side chats are kept.",
+        )}
       </p>
       <div className="session-cleanup-actions">
         <button
@@ -158,7 +172,11 @@ export function SessionCleanupSection() {
         </button>
       </div>
       {preview && (
-        <div className="session-cleanup-preview" role="group" aria-label={t("zl7.sessioncleanup.cleanNowAria", "Clean up now")}>
+        <div
+          className="session-cleanup-preview"
+          role="group"
+          aria-label={t("zl7.sessioncleanup.cleanNowAria", "Clean up now")}
+        >
           <p>{describeCleanup(preview)}</p>
           {(preview.archived > 0 || preview.deleted > 0) && (
             <div className="session-cleanup-actions">
@@ -168,7 +186,9 @@ export function SessionCleanupSection() {
                 disabled={busy}
                 onClick={() => void run(false)}
               >
-                {preview.deleted > 0 ? t("zl7.sessioncleanup.cleanDelete", "Clean up and delete") : t("zl7.sessioncleanup.archiveThem", "Archive them")}
+                {preview.deleted > 0
+                  ? t("zl7.sessioncleanup.cleanDelete", "Clean up and delete")
+                  : t("zl7.sessioncleanup.archiveThem", "Archive them")}
               </button>
               <button
                 type="button"

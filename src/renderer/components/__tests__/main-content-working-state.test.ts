@@ -651,7 +651,9 @@ describe("sidechat session forking", () => {
 
     expect(mainContentSource).toContain("onOpenSideChat({ taskId: task.id })");
     expect(mainContentSource).toContain("<span>{actionLabels.fork}</span>");
-    expect(mainContentSource).toContain('<span>{t("flow.menu.openSideChat", "Open side chat")}</span>');
+    expect(mainContentSource).toMatch(
+      /<span>\s*\{t\("flow\.menu\.openSideChat", "Open side chat"\)\}\s*<\/span>/,
+    );
     expect(mainContentSource).toContain('branchLabel: "fork"');
     expect(mainContentSource).toContain("initialMessage: sideQuestion");
     expect(appSource).toContain("sideChat: true");
@@ -668,8 +670,8 @@ describe("bot transcript surface", () => {
     const mainContentSource = readFileSync(mainContentPath, "utf8");
     const appSource = readFileSync(appPath, "utf8");
 
-    expect(mainContentSource).toContain(
-      'const menuLabel = isBotConversation ? t("flow.menu.botOptions", "Bot options")',
+    expect(mainContentSource).toMatch(
+      /const menuLabel = isBotConversation\s*\?\s*t\("flow\.menu\.botOptions", "Bot options"\)\s*:\s*actionLabels\.menu;/,
     );
     expect(mainContentSource).toContain('<span>{t("flow.menu.editBot", "Edit bot")}</span>');
     // The bot header is just the identity chip; there is no breadcrumb tail.
@@ -677,11 +679,15 @@ describe("bot transcript surface", () => {
     const conversationFlowSource = readFileSync(conversationFlowPath, "utf8");
     expect(conversationFlowSource).toMatch(/onForkTaskSessionFromEvent &&\s*!isBotConversation/);
     expect(conversationFlowSource).toMatch(/onForkTaskSession:\s*isBotConversation/);
-    expect(mainContentSource).toContain('<span>{t("flow.menu.newConversation", "New conversation")}</span>');
-    expect(mainContentSource).toContain(
-      '<span>{t("flow.menu.conversationHistory", "Conversation history")}</span>',
+    expect(mainContentSource).toMatch(
+      /<span>\s*\{t\(\s*"flow\.menu\.newConversation",\s*"New conversation"\s*\)\}\s*<\/span>/,
     );
-    expect(mainContentSource).toContain('<span>{t("flow.menu.copyMarkdown", "Copy as Markdown")}</span>');
+    expect(mainContentSource).toMatch(
+      /<span>\s*\{t\(\s*"flow\.menu\.conversationHistory",\s*"Conversation history",?\s*\)\}\s*<\/span>/,
+    );
+    expect(mainContentSource).toMatch(
+      /<span>\s*\{t\(\s*"flow\.menu\.copyMarkdown",\s*"Copy as Markdown",?\s*\)\}\s*<\/span>/,
+    );
     expect(mainContentSource).toContain("<BotConversationHistory");
     expect(mainContentSource).not.toContain("Bot chats keep one continuous transcript");
     expect(appSource).toContain("botConversationTasks");
@@ -758,7 +764,9 @@ describe("task header browser action", () => {
     const mainContentSource = readFileSync(mainContentPath, "utf8");
     const appSource = readFileSync(appPath, "utf8");
 
-    expect(mainContentSource).toContain('<span>{t("flow.menu.openBrowser", "Open browser")}</span>');
+    expect(mainContentSource).toContain(
+      '<span>{t("flow.menu.openBrowser", "Open browser")}</span>',
+    );
     expect(mainContentSource).toContain('getHostCapabilityReason("browser.interactive")');
     expect(mainContentSource).toContain("main-header-task-menu-note");
     expect(mainContentSource).toContain("onOpenBrowserWorkbenchSidebar()");

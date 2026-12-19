@@ -36,8 +36,6 @@ const PARAFORMER_MEL: MelConfig = { nMels: 80, nFft: 256, sampleRate: 16000 };
 const WINDOW_SIZE = 480;
 /** Hop length in samples (10ms at 16kHz = 160). */
 const HOP_SIZE = 160;
-/** Maximum chunk length in samples (30s at 16kHz). */
-const MAX_CHUNK = 480000;
 
 /**
  * Resample audio from one sample rate to another using linear interpolation.
@@ -149,7 +147,10 @@ export function computeLogMelSpectrogram(
   const maxAbs = resampled.length > 0 ? Math.abs(resampled[0]) * 100 : 0; // quick check
   const normalized =
     maxAbs > 1.0
-      ? Array.from(resampled, (v) => v / 32768).slice(0, resampled.length) as unknown as Float32Array
+      ? (Array.from(resampled, (v) => v / 32768).slice(
+          0,
+          resampled.length,
+        ) as unknown as Float32Array)
       : resampled;
 
   // 3-7. Frame → Window → FFT → Mel → Log
@@ -209,7 +210,11 @@ export function computeLogMelSpectrogram(
 /**
  * Convert raw audio Buffer (16-bit PCM or 32-bit float) to Float32Array.
  */
-export function bufferToFloat32(audio: Buffer, inputSampleRate: number, targetSampleRate: number): Float32Array {
+export function bufferToFloat32(
+  audio: Buffer,
+  inputSampleRate: number,
+  targetSampleRate: number,
+): Float32Array {
   // Detect format: if first value as int16 looks like a sample, it's 16-bit PCM
   const asInt16 = audio.readInt16LE(0);
   const isFloat32 = asInt16 > 40000 || asInt16 < -40000; // 16-bit PCM would be in [-32768, 32767]
@@ -255,7 +260,11 @@ export function bufferToFloat32(audio: Buffer, inputSampleRate: number, targetSa
  * Whisper expects 3000 timesteps (30 seconds at 100fps).
  * Paraformer expects variable length but pads to a maximum.
  */
-export function padFeatures(features: Float32Array, nMels: number, targetLength: number): Float32Array {
+export function padFeatures(
+  features: Float32Array,
+  nMels: number,
+  targetLength: number,
+): Float32Array {
   const nFrames = features.length / nMels;
   const padded = new Float32Array(targetLength * nMels);
   const copyLen = Math.min(nFrames, targetLength);
@@ -268,12 +277,20 @@ export function padFeatures(features: Float32Array, nMels: number, targetLength:
  * Preprocess audio for Whisper ONNX model.
  * Returns the input tensor data for session.run().
  */
-export function preprocessForWhisper(audio: Buffer, sampleRate: number): {
+export function preprocessForWhisper(
+  audio: Buffer,
+  sampleRate: number,
+): {
   inputFeatures: Float32Array;
   inputLength: number;
 } {
   const float32 = bufferToFloat32(audio, sampleRate, WHISPER_MEL.sampleRate);
-  const features = computeLogMelSpectrogram(float32, WHISPER_MEL.sampleRate, WHISPER_MEL.sampleRate, WHISPER_MEL);
+  const features = computeLogMelSpectrogram(
+    float32,
+    WHISPER_MEL.sampleRate,
+    WHISPER_MEL.sampleRate,
+    WHISPER_MEL,
+  );
 
   // Whisper expects 3000 frames (30s), 80 mel bins
   const padded = padFeatures(features, WHISPER_MEL.nMels, 3000);
@@ -287,12 +304,20 @@ export function preprocessForWhisper(audio: Buffer, sampleRate: number): {
 /**
  * Preprocess audio for Paraformer ONNX model.
  */
-export function preprocessForParaformer(audio: Buffer, sampleRate: number): {
+export function preprocessForParaformer(
+  audio: Buffer,
+  sampleRate: number,
+): {
   inputFeatures: Float32Array;
   inputLength: number;
 } {
   const float32 = bufferToFloat32(audio, sampleRate, PARAFORMER_MEL.sampleRate);
-  const features = computeLogMelSpectrogram(float32, PARAFORMER_MEL.sampleRate, PARAFORMER_MEL.sampleRate, PARAFORMER_MEL);
+  const features = computeLogMelSpectrogram(
+    float32,
+    PARAFORMER_MEL.sampleRate,
+    PARAFORMER_MEL.sampleRate,
+    PARAFORMER_MEL,
+  );
 
   // Paraformer expects variable-length features
   const nFrames = features.length / PARAFORMER_MEL.nMels;

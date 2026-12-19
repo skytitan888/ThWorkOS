@@ -7,8 +7,7 @@
  * the `zhFragments` registry (later fragments win on duplicate keys).
  */
 export const zhFragViews: Record<string, string> = {
-  "views.library.subtitle":
-    "任务生成的文档、电子表格、演示文稿和应用，以及来自已连接来源的文件。",
+  "views.library.subtitle": "任务生成的文档、电子表格、演示文稿和应用，以及来自已连接来源的文件。",
   "views.library.title": "资料库",
   "views.remotedev.aria": "远程设备控制概览",
   "views.remotedev.desc": "连接另一台 ThWork OS 设备，然后从这里启动并监控工作。",
@@ -133,9 +132,10 @@ export const zhFragViews: Record<string, string> = {
   "views.taskpause.continueNoCommands": "不使用命令继续",
   "views.taskpause.continuing": "正在继续…",
   "views.taskpause.detailsTitle": "暂停详情",
-  "views.taskpause.instrAfterUpdate": "没看到明确的决策请求。回复修改意见来引导任务，或输入 continue 让其继续。",
+  "views.taskpause.instrAfterUpdate":
+    "没看到明确的决策请求。回复修改意见来引导任务，或输入 continue 让其继续。",
   "views.taskpause.instrCrashed": "继续将从头重新运行你的请求，也可以在此停止此任务。",
-  "views.taskpause.instrDefault": "在下方回复缺失的细节或下一条指令，或在此停止此任务。",
+  "views.taskpause.instrDefault": "回复以继续，或给出新的指示。",
   "views.taskpause.instrDecision": "回复下一步要做什么，或在此停止此任务。",
   "views.taskpause.instrDecisionNeeded": "回复你的选择或答案，或在此停止此任务。",
   "views.taskpause.instrFile": "附上缺失的文件，或告诉我它在哪里，也可以在此停止此任务。",
@@ -247,7 +247,8 @@ export const zhFragViews: Record<string, string> = {
   "views.notif.unavailable": "通知不可用",
   "views.notif.unavailableDesc": "通知在此浏览器会话中尚不可用。",
   "views.notif.unread": "{count} 条未读",
-  "views.addtools.empty": "没有返回结果。某个目录可能没有匹配项，或其搜索不可用；请打开完整目录核实。",
+  "views.addtools.empty":
+    "没有返回结果。某个目录可能没有匹配项，或其搜索不可用；请打开完整目录核实。",
   "views.addtools.errClawHub": "ClawHub 搜索不可用",
   "views.addtools.errMcpRegistry": "MCP 目录不可用",
   "views.addtools.errMcpStatus": "MCP 连接状态不可用",
@@ -274,7 +275,8 @@ export const zhFragViews: Record<string, string> = {
   "views.addtools.pathSetup.skills": "在技能商店中安装并解决缺失的依赖。",
   "views.addtools.pathSetup.tools": "在内置工具中审查工具控制和本地前置条件。",
   "views.addtools.permissions": "工具权限与审批独立于安装单独管理。",
-  "views.addtools.permissionsDesktop": "工具权限与审批是分开管理的。系统与安全工作区设置可在桌面应用中查看。",
+  "views.addtools.permissionsDesktop":
+    "工具权限与审批是分开管理的。系统与安全工作区设置可在桌面应用中查看。",
   "views.addtools.refreshAria": "刷新工具状态",
   "views.addtools.resultsNote": "标签反映目录或配置状态，并不代表操作一定会成功。",
   "views.addtools.reviewSystem": "查看系统与安全性",
@@ -354,7 +356,8 @@ export const zhFragViews: Record<string, string> = {
   "views.botsrail.usageLine": "最近 {days} 天：{usage}",
   "views.botsrail.usageTitle": "此机器人本工作区工作的模型调用",
   "views.botsrail.work": "工作",
-  "views.team.accessNote": "其会话、排程与签到绝不会获得超出此范围的权限；单个会话仍可更严格。你离开时它做的工作无法向你询问，因此需要批准的都会被拒绝。",
+  "views.team.accessNote":
+    "其会话、排程与签到绝不会获得超出此范围的权限；单个会话仍可更严格。你离开时它做的工作无法向你询问，因此需要批准的都会被拒绝。",
   "views.team.addDevice": "添加设备",
   "views.team.addDeviceDesc": "连接另一台电脑，以便在那里运行任务。",
   "views.team.changeEditAgent": "通过“编辑智能体”更改这些设置。",
@@ -379,7 +382,8 @@ export const zhFragViews: Record<string, string> = {
   "views.team.scheduleError": "无法更改排程。请在定时任务中重试。",
   "views.team.setup": "配置方式",
   "views.team.title": "团队",
-  "views.team.subtitle": "你的智能体、排程、自动化和设备：各自在做什么、需要你做什么，以及如何配置。选择一台远程设备即可管理它并查看其工作。",
+  "views.team.subtitle":
+    "你的智能体、排程、自动化和设备：各自在做什么、需要你做什么，以及如何配置。选择一台远程设备即可管理它并查看其工作。",
   "views.team.unavailableProfile": "不可用的配置档",
   "views.team.waitingAria": "{count} 项等待你处理",
   "views.team.waitingOn": "等待你处理",
@@ -469,7 +473,8 @@ export const zhFragViews: Record<string, string> = {
   "views.home.hAgo": "{n} 小时前",
   "views.home.heartbeatReviews": "{count} 次心跳巡检",
   "views.home.inLocation": " 在 {place}",
-  "views.home.inboxEmpty": "暂无自动化消息。当心跳、反思或记忆产生建议或已完成的工作时，会像收件箱一样显示在这里。",
+  "views.home.inboxEmpty":
+    "暂无自动化消息。当心跳、反思或记忆产生建议或已完成的工作时，会像收件箱一样显示在这里。",
   "views.home.inboxItem": "收件箱条目",
   "views.home.inboxLoadFailed": "收件箱加载失败",
   "views.home.justNow": "刚刚",
@@ -578,7 +583,8 @@ export const zhFragViews: Record<string, string> = {
   "views.inboxagent.group.threadCount": "{count} 个会话{plural}",
   "views.inboxagent.bulk.gmailOnly": "归档与移入回收站目前仅支持 Gmail 会话。",
   "views.inboxagent.reconnectGmail": "重新连接 Google Workspace 才能将 Gmail 会话标记为已读。",
-  "views.inboxagent.reconnectGmailBulk": "重新连接 Google Workspace 才能归档或移入回收站 Gmail 会话。",
+  "views.inboxagent.reconnectGmailBulk":
+    "重新连接 Google Workspace 才能归档或移入回收站 Gmail 会话。",
   "views.inboxagent.pulse.unread": "未读",
   "views.inboxagent.pulse.needsReply": "待回复",
   "views.inboxagent.pulse.suggested": "建议操作",
@@ -614,7 +620,8 @@ export const zhFragViews: Record<string, string> = {
   "views.inboxagent.tag.cleanup": "清理",
   "views.inboxagent.aria.bulkActions": "批量操作",
   "views.inboxagent.issue.verifiedSentTip": "我已检查服务商的已发送文件夹，确认该消息已发出。",
-  "views.inboxagent.issue.retryTip": "我已检查服务商的已发送文件夹，确认该消息未发出。应用将立即重新尝试发送。",
+  "views.inboxagent.issue.retryTip":
+    "我已检查服务商的已发送文件夹，确认该消息未发出。应用将立即重新尝试发送。",
   "views.inboxagent.action.retry": "重试",
   "views.inboxagent.aria.conversation": "对话",
   "views.inboxagent.aria.threadActions": "会话操作",
@@ -622,7 +629,8 @@ export const zhFragViews: Record<string, string> = {
   "views.inboxagent.rail.hide": "隐藏智能体面板",
   "views.inboxagent.rail.show": "显示智能体面板",
   "views.inboxagent.tag.noReplyNeeded": "无需回复",
-  "views.inboxagent.manageAgentMailTip": "在 设置 > 集成 > AgentMail 中管理 AgentMail pod、域名、列表和收件箱密钥。",
+  "views.inboxagent.manageAgentMailTip":
+    "在 设置 > 集成 > AgentMail 中管理 AgentMail pod、域名、列表和收件箱密钥。",
   "views.inboxagent.aria.draftSubject": "草稿主题",
   "views.inboxagent.aria.draftBody": "草稿正文",
   "views.inboxagent.aria.attachments": "附件",
@@ -641,14 +649,16 @@ export const zhFragViews: Record<string, string> = {
   "views.inboxagent.forward.senderRequired": "至少需要一个发送者或发送者域名。",
   "views.inboxagent.forward.subjectTitle": "主题关键词（可选）",
   "views.inboxagent.forward.subjectHint": "逗号分隔。留空则匹配允许发送者的任意 PDF。",
-  "views.inboxagent.forward.dryRunConfirm": "先以试运行模式创建此转发自动化？\n\n确定 = 仅试运行\n取消 = 实际转发匹配的邮件",
+  "views.inboxagent.forward.dryRunConfirm":
+    "先以试运行模式创建此转发自动化？\n\n确定 = 仅试运行\n取消 = 实际转发匹配的邮件",
   "views.inboxagent.next": "下一步",
   "views.inboxagent.ask.failed": "邮箱问答失败。",
   "views.inboxagent.domain.all": "全部域名",
   "views.inboxagent.group.needsReplyDesc": "等待你回复的会话",
   "views.inboxagent.draftReady": "草稿已就绪",
   "views.inboxagent.compose.subject": "主题",
-  "views.inboxagent.compose.sensitiveWarning": "检测到敏感内容。发送或对该会话进行自动化之前请仔细审阅。",
+  "views.inboxagent.compose.sensitiveWarning":
+    "检测到敏感内容。发送或对该会话进行自动化之前请仔细审阅。",
   "views.inboxagent.syncNow": "立即同步",
   "views.inboxagent.draftWithAI": "AI 起草",
   "views.inboxagent.cancel": "取消",
@@ -661,8 +671,10 @@ export const zhFragViews: Record<string, string> = {
   "views.inboxagent.savedview.preview": "预览匹配",
   "views.inboxagent.savedview.save": "保存视图",
   "views.inboxagent.savedview.linkedNote": "有 {count} 个会话将被关联到此视图。",
-  "views.inboxagent.savedview.previewHint": "运行“预览匹配”可从当前邮箱（最近的邮件片段）中找到相似会话。如果没有结果，请尝试更清晰的名称和说明。",
-  "views.inboxagent.savedview.noMatches": "当前预览片段中没有相似会话。请调整说明或同步更多邮件后重试。",
+  "views.inboxagent.savedview.previewHint":
+    "运行“预览匹配”可从当前邮箱（最近的邮件片段）中找到相似会话。如果没有结果，请尝试更清晰的名称和说明。",
+  "views.inboxagent.savedview.noMatches":
+    "当前预览片段中没有相似会话。请调整说明或同步更多邮件后重试。",
   "views.inboxagent.snippet.title": "新建片段",
   "views.inboxagent.snippet.subtitle": "可插入回复的可复用文本。",
   "views.inboxagent.snippet.label": "标签",
@@ -749,10 +761,12 @@ export const zhFragViews: Record<string, string> = {
   "views.usageinsights.awu.costBtn": "成本/已验证",
   "views.usageinsights.awu.verifiedUnits": "已验证工作单元",
   "views.usageinsights.awu.units": "工作单元",
-  "views.usageinsights.awu.comparison": "{partial} 部分完成 · {action} 需人工介入 · {total} 任意状态完成",
+  "views.usageinsights.awu.comparison":
+    "{partial} 部分完成 · {action} 需人工介入 · {total} 任意状态完成",
   "views.usageinsights.awu.costPerAnyStatus": "每完成单位（任意状态）：${cost}",
   "views.usageinsights.awu.costPerVerifiedLabel": "每已验证单位成本（含升级）",
-  "views.usageinsights.awu.interventionsTip": "{approvals} 次审批、{answers} 次作答、{followups} 条追加消息；{escalations} 次服务商升级、{reruns} 次重跑",
+  "views.usageinsights.awu.interventionsTip":
+    "{approvals} 次审批、{answers} 次作答、{followups} 条追加消息；{escalations} 次服务商升级、{reruns} 次重跑",
   "views.usageinsights.awu.interventionsPerTask": "每任务人工介入",
   "views.usageinsights.awu.awusPerDollar": "AWU / 1 美元",
   "views.usageinsights.awu.vsPrev": "较前 {days} 天：{count} AWU",
@@ -785,7 +799,8 @@ export const zhFragViews: Record<string, string> = {
   "views.eventtriggers.ph.taskId": "要续接的任务 ID",
   "views.eventtriggers.ph.taskTitle": "任务标题",
   "views.eventtriggers.ph.roleId": "智能体角色 ID",
-  "views.eventtriggers.ph.taskPrompt": "任务提示词（变量请使用 {{event.subject}}、{{event.threadId}}、{{event.primaryContactEmail}}）",
+  "views.eventtriggers.ph.taskPrompt":
+    "任务提示词（变量请使用 {{event.subject}}、{{event.threadId}}、{{event.primaryContactEmail}}）",
   "views.eventtriggers.history": "历史",
   "views.eventtriggers.delete": "删除",
   "views.eventtriggers.historyFor": "{name} 的历史",
@@ -804,8 +819,10 @@ export const zhFragViews: Record<string, string> = {
   "views.eventtriggers.opt.selectServer": "选择已连接服务器",
   "views.eventtriggers.opt.selectEvent": "选择事件",
   "views.eventtriggers.callbackBaseUrl": "公网 HTTPS 回调基础 URL",
-  "views.eventtriggers.callbackPortHint": "将 /mcp-events/* 转发到 127.0.0.1:{port}。ThWork 会验证签名投递。",
-  "views.eventtriggers.webhookUnavailable": "webhook 接收器不可用。请先解决端口冲突，再配置回调转发。",
+  "views.eventtriggers.callbackPortHint":
+    "将 /mcp-events/* 转发到 127.0.0.1:{port}。ThWork 会验证签名投递。",
+  "views.eventtriggers.webhookUnavailable":
+    "webhook 接收器不可用。请先解决端口冲突，再配置回调转发。",
   "views.eventtriggers.opt.createTask": "创建任务",
   "views.eventtriggers.opt.wakeAgent": "唤醒智能体",
   "views.eventtriggers.opt.startNewTask": "开始新任务",
@@ -826,7 +843,8 @@ export const zhFragViews: Record<string, string> = {
   "views.routine.mailboxSelectAccount": "选择一个账户",
   "views.routine.ph.name": "PR 分诊",
   "views.routine.ph.description": "审阅仓库事件并起草后续操作。",
-  "views.routine.ph.instructions": "审阅指向 main 的 PR。检查缺失的测试、有风险的迁移和鉴权改动。留下通过/存疑/失败的结论。不要合并或推送。",
+  "views.routine.ph.instructions":
+    "审阅指向 main 的 PR。检查缺失的测试、有风险的迁移和鉴权改动。留下通过/存疑/失败的结论。不要合并或推送。",
   "views.routine.ph.webhookBody": "例程已接受",
   "views.routine.wsOption": "工作区",
   "views.routine.wsWorktree": "Git 工作树",
@@ -863,8 +881,10 @@ export const zhFragViews: Record<string, string> = {
   "views.routine.trigDesc.github": "基于连接器事件的一等 GitHub 触发面。",
   "views.routine.trigDesc.manual": "允许从例程面板手动运行。",
   "views.routine.helpWhereWhen": "该例程在哪里、何时运行",
-  "views.routine.helpDefinition": "例程定义保留在此 ThWork 配置中。所选执行目标（{kind}）决定任务发往何处，并不会迁移调度器。",
-  "views.routine.scheduler.statusSentence": "此 {runner} 目前报告调度器状态为 {state}{host}（观察于 {time} {tz}）。",
+  "views.routine.helpDefinition":
+    "例程定义保留在此 ThWork 配置中。所选执行目标（{kind}）决定任务发往何处，并不会迁移调度器。",
+  "views.routine.scheduler.statusSentence":
+    "此 {runner} 目前报告调度器状态为 {state}{host}（观察于 {time} {tz}）。",
   "views.routine.scheduler.runner.daemon": "守护进程",
   "views.routine.scheduler.runner.desktop": "桌面应用",
   "views.routine.scheduler.runner.process": "ThWork 进程",
@@ -874,7 +894,8 @@ export const zhFragViews: Record<string, string> = {
   "views.routine.scheduler.state.unavailable": "不可用",
   "views.routine.scheduler.hostOn": "（{host}）",
   "views.routine.scheduler.unreported": "当前进程无法报告调度器可用性。",
-  "views.routine.scheduler.otherHostNote": "此处未检测到使用本配置的其他桌面端或守护进程，此状态不保证未来的可用性。调度器宿主必须保持唤醒且进程保持运行。",
+  "views.routine.scheduler.otherHostNote":
+    "此处未检测到使用本配置的其他桌面端或守护进程，此状态不保证未来的可用性。调度器宿主必须保持唤醒且进程保持运行。",
   "views.routine.sched.calendar": "日历计划：{expr}；{tz}。",
   "views.routine.sched.noCron": "未设置 cron 表达式",
   "views.routine.sched.tzSet": "时区 {tz}",
@@ -883,8 +904,10 @@ export const zhFragViews: Record<string, string> = {
   "views.routine.sched.interval": "间隔计划：每 {minutes} 分钟；保存时会存储一个锚点用于间隔边界。",
   "views.routine.sched.oneShot": "一次性计划：{date}；新保存的过去时间没有下一次运行。",
   "views.routine.sched.chooseFuture": "请为一次性计划选择一个将来的时间。",
-  "views.routine.sched.overdueNote": "已逾期的保存在调度器恢复后可能运行一次；个别错过的时段不会补跑。",
-  "views.routine.approvalNote": "审批策略：{mode}。请在原生任务或工作流记录中处理待审批请求；此设置页不强制执行审批过期。修复连接不会批准待处理的外部操作。",
+  "views.routine.sched.overdueNote":
+    "已逾期的保存在调度器恢复后可能运行一次；个别错过的时段不会补跑。",
+  "views.routine.approvalNote":
+    "审批策略：{mode}。请在原生任务或工作流记录中处理待审批请求；此设置页不强制执行审批过期。修复连接不会批准待处理的外部操作。",
   "views.routine.loadFailedSuffix": "无法加载",
   "views.routine.section.routines": "例程",
   "views.routine.section.recentRuns": "最近运行",

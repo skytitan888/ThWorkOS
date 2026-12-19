@@ -242,15 +242,23 @@ export function describeTeamSchedule(schedule: TeamSchedule): string {
     case "every":
       return `${
         schedule.everyMs < 60_000
-          ? tr("zl15.team.everySeconds", "Every {n} seconds", { n: Math.round(schedule.everyMs / 1000) })
+          ? tr("zl15.team.everySeconds", "Every {n} seconds", {
+              n: Math.round(schedule.everyMs / 1000),
+            })
           : describeEveryUnit(schedule.everyMs)
       }`;
     case "daily": {
-      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      });
       return tr("zl15.team.dailyAt", "Every day at {time}", { time });
     }
     case "weekdays": {
-      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      });
       return tr("zl15.team.weekdaysAt", "Weekdays at {time}", { time });
     }
     case "weekly": {
@@ -264,13 +272,22 @@ export function describeTeamSchedule(schedule: TeamSchedule): string {
         tr("zl15.team.daySun", "Sun"),
       ];
       const day = days[(schedule.weekday ?? 0) % 7];
-      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      });
       return tr("zl15.team.weeklyAt", "Every {day} at {time}", { day, time });
     }
     case "monthly": {
       const dom = Math.min(Math.max(schedule.dayOfMonth ?? 1, 1), 28);
-      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-      return tr("zl15.team.monthlyAt", "Monthly on day {day} at {time}", { day: String(dom), time });
+      const time = new Date(schedule.atMs).toLocaleTimeString(undefined, {
+        hour: "numeric",
+        minute: "2-digit",
+      });
+      return tr("zl15.team.monthlyAt", "Monthly on day {day} at {time}", {
+        day: String(dom),
+        time,
+      });
     }
     case "cron":
       return schedule.tz ? `Cron ${schedule.expr} (${schedule.tz})` : `Cron ${schedule.expr}`;
@@ -296,7 +313,7 @@ function isBotRole(role: TeamRole): boolean {
 }
 
 function plural(count: number, one: string, many = `${one}s`): string {
-  return `${count} ${count === 1 ? one : many}`;
+  return count === 1 ? one : many;
 }
 function describeEveryUnit(everyMs: number): string {
   const units: Array<[number, [string, string]]> = [
@@ -313,7 +330,9 @@ function describeEveryUnit(everyMs: number): string {
       ? tr("zl15.team.everyUnit", "Every {unit}", { unit: name })
       : tr("zl15.team.everyUnits", "Every {n} {unit}s", { n: String(count), unit: name });
   }
-  return tr("zl15.team.everySeconds", "Every {n} seconds", { n: Math.max(1, Math.round(everyMs / 1000)) });
+  return tr("zl15.team.everySeconds", "Every {n} seconds", {
+    n: Math.max(1, Math.round(everyMs / 1000)),
+  });
 }
 export function buildTeamModel(input: {
   roles: readonly TeamRole[];
@@ -385,7 +404,9 @@ export function buildTeamModel(input: {
     let status = lastWorkAt
       ? tr("zl15.team.lastActive", "Last active {when}", { when: formatWhen(lastWorkAt) })
       : lastCheckInAt
-        ? tr("zl15.team.lastCheckedIn", "Last checked in {when}", { when: formatWhen(lastCheckInAt) })
+        ? tr("zl15.team.lastCheckedIn", "Last checked in {when}", {
+            when: formatWhen(lastCheckInAt),
+          })
         : tr("zl15.team.noWorkYet", "No work yet");
     if (role.autoPausedAt) {
       state = "off";
@@ -410,7 +431,10 @@ export function buildTeamModel(input: {
     if (role.autonomyLevel) {
       // The level sets check-in pacing and who leads shared work; it grants no access. What an
       // agent may do alone is its access limit, set in the panel.
-      facts.push({ label: tr("zl15.team.factSeniority", "Seniority"), value: autonomyLabel(role.autonomyLevel) });
+      facts.push({
+        label: tr("zl15.team.factSeniority", "Seniority"),
+        value: autonomyLabel(role.autonomyLevel),
+      });
     }
     if (role.heartbeatEnabled) {
       const minutes = role.pulseEveryMinutes || role.heartbeatIntervalMinutes || 15;
@@ -486,7 +510,10 @@ export function buildTeamModel(input: {
     const facts: TeamMember["facts"] = [
       { label: tr("zl15.team.factRuns", "Runs"), value: describeTeamSchedule(job.schedule) },
       { label: tr("zl15.team.factProject", "Project"), value: project(job.workspaceId) },
-      { label: tr("zl15.team.factMayDoAlone", "May do alone"), value: getAccessProfileLabel(job.accessProfileId) },
+      {
+        label: tr("zl15.team.factMayDoAlone", "May do alone"),
+        value: getAccessProfileLabel(job.accessProfileId),
+      },
     ];
     const owner = job.assignedAgentRoleId ? agentNames.get(job.assignedAgentRoleId) : undefined;
     if (owner) facts.push({ label: tr("zl15.team.factDoneBy", "Done by"), value: owner });
@@ -517,9 +544,7 @@ export function buildTeamModel(input: {
   // Automations (Automation Studio flows and prompt routines).
   for (const routine of input.routines) {
     const triggers = (routine.triggers ?? []).filter((trigger) => trigger.enabled !== false);
-    const when = [
-      ...new Set(triggers.map((trigger) => triggerLabel(trigger.type))),
-    ];
+    const when = [...new Set(triggers.map((trigger) => triggerLabel(trigger.type)))];
     members.push({
       id: `routine:${routine.id}`,
       kind: "automation",
@@ -532,7 +557,9 @@ export function buildTeamModel(input: {
           : tr("zl15.team.runsWhenYouStartIt", "Runs when you start it")
         : tr("zl15.team.off", "Off"),
       description: clip(routine.description, 280),
-      facts: [{ label: tr("zl15.team.factProject", "Project"), value: project(routine.workspaceId) }],
+      facts: [
+        { label: tr("zl15.team.factProject", "Project"), value: project(routine.workspaceId) },
+      ],
       waiting: [],
       recent: [],
       open: { type: "routine", routineId: routine.id },

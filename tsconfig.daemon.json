@@ -24,6 +24,7 @@
   "include": [
     "src/electron/gateway/ChannelDecisionRepository.ts",
     "src/electron/gateway/TeamsConversationReferenceRepository.ts",
+    "src/electron/voice/onnxruntime-node.d.ts",
     "src/daemon/**/*",
     "src/electron/database/fts-worker.ts",
     "src/electron/automation/schedule-preview-worker.ts",

@@ -13,7 +13,7 @@ const RUNNING = new Set(["PENDING", "IN_PROGRESS"]);
 const POLL_MS = 3000;
 
 function fileName(filePath: string): string {
-  return filePath.split(/[\/]/).filter(Boolean).pop() || filePath;
+  return filePath.split(/[\\/]/).filter(Boolean).pop() || filePath;
 }
 
 function errorText(error: unknown): string {
@@ -219,10 +219,10 @@ export function ModelCard({
   const modelPath = path ?? savedPath;
   // Files Meshy saved are known by their absolute path; a workspace path is joined first.
   const absoluteModelPath =
-    modelPath && (modelPath.startsWith("/") || /^[A-Za-z]:[\/]/.test(modelPath))
+    modelPath && (modelPath.startsWith("/") || /^[A-Za-z]:[\\/]/.test(modelPath))
       ? modelPath
       : modelPath && workspacePath
-        ? `${workspacePath.replace(/[\\\/]+$/, "")}/${modelPath.replace(/^\.?[\\\/]/, "")}`
+        ? `${workspacePath.replace(/[\\/]+$/, "")}/${modelPath.replace(/^\.?[\\/]/, "")}`
         : undefined;
   const done = info?.status === "SUCCEEDED";
   const name =

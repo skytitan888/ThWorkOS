@@ -54,8 +54,7 @@ export class LocalModelBackend implements VoiceBackend {
     this.config = config ?? {};
     // Default model dir: Electron's userData is set by the app;
     // here we use a relative path that the caller should override.
-    this.modelDir =
-      this.config.modelDir ?? path.resolve(process.cwd(), "data", "models", "voice");
+    this.modelDir = this.config.modelDir ?? path.resolve(process.cwd(), "data", "models", "voice");
     this.engine = new OnnxVoiceEngine(this.modelDir);
     logger.info("LocalModelBackend initialized", { modelDir: this.modelDir });
   }
@@ -95,7 +94,7 @@ export class LocalModelBackend implements VoiceBackend {
     }
   }
 
-  async synthesize(text: string, options?: VoiceCallOptions): Promise<TtsResult> {
+  async synthesize(text: string, _options?: VoiceCallOptions): Promise<TtsResult> {
     if (!this.loaded) {
       await this.load();
     }
@@ -118,7 +117,7 @@ export class LocalModelBackend implements VoiceBackend {
     };
   }
 
-  async transcribe(audio: Buffer, options?: VoiceCallOptions): Promise<SttResult> {
+  async transcribe(audio: Buffer, _options?: VoiceCallOptions): Promise<SttResult> {
     if (!this.loaded) {
       await this.load();
     }

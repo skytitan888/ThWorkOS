@@ -18,7 +18,7 @@ vi.mock("electron", () => ({
 
 import { UpdateManager } from "../update-manager";
 
-const GITHUB_RELEASES_URL = "https://api.github.com/repos/CoWork-OS/CoWork-OS/releases/latest";
+const GITHUB_RELEASES_URL = "https://api.github.com/repos/skytitan888/ThWorkOS/releases/latest";
 
 function githubResponse(overrides: Record<string, unknown> = {}) {
   return {
@@ -170,7 +170,7 @@ describe("downloaded artifact signature lookup", () => {
     });
 
     expect(fetchSignature).toHaveBeenCalledWith(
-      "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.52/CoWork-OS-0.5.52-arm64.zip",
+      "https://github.com/skytitan888/ThWorkOS/releases/download/v0.5.52/CoWork-OS-0.5.52-arm64.zip",
     );
     // The asset name is part of the signed message, so it must be the same one.
     expect(verifyArtifact).toHaveBeenCalledWith(

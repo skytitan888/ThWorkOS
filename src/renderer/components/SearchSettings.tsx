@@ -131,7 +131,11 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
   const activeProviderConfig = allProviders.find((p) => p.type === activeProvider) || null;
 
   if (loading) {
-    return <div className="settings-loading">{t("settingsx.search.loading", "Loading search settings...")}</div>;
+    return (
+      <div className="settings-loading">
+        {t("settingsx.search.loading", "Loading search settings...")}
+      </div>
+    );
   }
 
   return (
@@ -139,7 +143,10 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
       <div className="settings-section">
         <h3>{t("settingsx.search.title", "Configure Search Providers")}</h3>
         <p className="settings-description">
-          {t("settingsx.search.desc", "Configure API-backed or self-hosted web search. You can add multiple providers and set a primary and fallback.")}
+          {t(
+            "settingsx.search.desc",
+            "Configure API-backed or self-hosted web search. You can add multiple providers and set a primary and fallback.",
+          )}
         </p>
 
         <div className="llm-provider-tabs">
@@ -163,7 +170,8 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
             <div className="provider-config-form">
               <p className="provider-description">{activeProviderConfig.description}</p>
               <p className="provider-types">
-                {t("intg.search.supports2", "Supports:")}: {activeProviderConfig.supportedTypes.join(", ")}
+                {t("intg.search.supports2", "Supports:")}:{" "}
+                {activeProviderConfig.supportedTypes.join(", ")}
               </p>
 
               {activeProviderConfig.type === "tavily" && (
@@ -264,9 +272,15 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                       onChange={(e) => setSearxngBaseUrl(e.target.value)}
                     />
                     <p className="settings-hint">
-                      {t("intg.search.searxngHint1", "JSON output must be enabled in the instance's ")}
+                      {t(
+                        "intg.search.searxngHint1",
+                        "JSON output must be enabled in the instance's ",
+                      )}
                       <code>search.formats</code>
-                      {t("intg.search.searxngHint2", ". No commercial API key is required. Clearing this URL and saving removes the provider. SearXNG queries never fall through to another provider. ")}
+                      {t(
+                        "intg.search.searxngHint2",
+                        ". No commercial API key is required. Clearing this URL and saving removes the provider. SearXNG queries never fall through to another provider. ",
+                      )}
                       <a
                         href="https://docs.searxng.org/dev/search_api.html"
                         target="_blank"
@@ -283,7 +297,10 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                       onChange={(e) => setSearxngAllowPrivate(e.target.checked)}
                     />
                     <span>
-                      {t("intg.search.allowPrivate", "Allow a private or local instance (for example localhost or a home/server LAN)")}
+                      {t(
+                        "intg.search.allowPrivate",
+                        "Allow a private or local instance (for example localhost or a home/server LAN)",
+                      )}
                     </span>
                   </label>
                 </>
@@ -311,7 +328,10 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                       onChange={(e) => setKeenableApiKey(e.target.value)}
                     />
                     <p className="settings-hint">
-                      {t("intg.search.keenableHint", "Works without a key, limited to 1,000 searches an hour per IP address. A key removes that limit. Keenable logs and stores search queries for keyless use and on its default data policy. ")}
+                      {t(
+                        "intg.search.keenableHint",
+                        "Works without a key, limited to 1,000 searches an hour per IP address. A key removes that limit. Keenable logs and stores search queries for keyless use and on its default data policy. ",
+                      )}
                       <a
                         href="https://docs.keenable.ai/api-keys"
                         target="_blank"
@@ -340,7 +360,10 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                     {t("intg.search.builtinFree", "Built-in (Free)")}
                   </span>
                   <p className="settings-hint" style={{ marginTop: "6px" }}>
-                    {t("intg.search.ddgDesc", "DuckDuckGo search works out of the box with no configuration needed. It is used only when no configured provider is available or it is explicitly selected.")}
+                    {t(
+                      "intg.search.ddgDesc",
+                      "DuckDuckGo search works out of the box with no configuration needed. It is used only when no configured provider is available or it is explicitly selected.",
+                    )}
                   </p>
                 </div>
               )}
@@ -351,19 +374,25 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                   onClick={() => handleTestProvider(activeProviderConfig.type)}
                   disabled={testingProvider === activeProviderConfig.type}
                 >
-                  {testingProvider === activeProviderConfig.type ? t("settingsx.search.testing", "Testing...") : t("settingsx.search.test", "Test Connection")}
+                  {testingProvider === activeProviderConfig.type
+                    ? t("settingsx.search.testing", "Testing...")
+                    : t("settingsx.search.test", "Test Connection")}
                 </button>
               )}
 
               {testResult?.provider === activeProviderConfig.type && (
                 <div className={`test-result-inline ${testResult.success ? "success" : "error"}`}>
-                  {testResult.success ? t("intg.search.connSuccess", "✓ Connection successful") : `✗ ${testResult.error}`}
+                  {testResult.success
+                    ? t("intg.search.connSuccess", "✓ Connection successful")
+                    : `✗ ${testResult.error}`}
                 </div>
               )}
             </div>
           </div>
         ) : (
-          <div className="settings-empty">{t("settingsx.search.selectProvider", "Select a provider to configure.")}</div>
+          <div className="settings-empty">
+            {t("settingsx.search.selectProvider", "Select a provider to configure.")}
+          </div>
         )}
       </div>
 
@@ -371,7 +400,9 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
         <>
           <div className="settings-section">
             <h3>{t("settingsx.search.primary", "Primary Provider")}</h3>
-            <p className="settings-description">{t("settingsx.search.primaryDesc", "Select which search provider to use by default.")}</p>
+            <p className="settings-description">
+              {t("settingsx.search.primaryDesc", "Select which search provider to use by default.")}
+            </p>
 
             <div className="provider-options">
               {configuredProviders.map((provider) => (
@@ -398,11 +429,6 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                     <span className="provider-types">
                       {t("intg.search.supports", "Supports:")}: {provider.supportedTypes.join(", ")}
                     </span>
-                    {false && provider && (
-                      <span className="settings-hint warning">
-                        {t("intg.search.ends", "Ends ")}
-                      </span>
-                    )}
                   </div>
                 </label>
               ))}
@@ -413,7 +439,10 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
             <div className="settings-section">
               <h3>{t("settingsx.search.fallback", "Fallback Provider")}</h3>
               <p className="settings-description">
-                {t("settingsx.search.fallbackDesc", "If the primary provider fails, the fallback will be used automatically.")}
+                {t(
+                  "settingsx.search.fallbackDesc",
+                  "If the primary provider fails, the fallback will be used automatically.",
+                )}
               </p>
 
               <div className="provider-options">
@@ -427,7 +456,10 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                   <div className="provider-option-content">
                     <span className="provider-name">{t("intg.search.none", "None")}</span>
                     <span className="provider-description">
-                      {t("intg.search.strictNone", "Strict: do not send the query to any other provider")}
+                      {t(
+                        "intg.search.strictNone",
+                        "Strict: do not send the query to any other provider",
+                      )}
                     </span>
                   </div>
                 </label>
@@ -446,13 +478,9 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
                     <div className="provider-option-content">
                       <span className="provider-name">{provider.name}</span>
                       <span className="provider-types">
-                        {t("intg.search.supports", "Supports:")}: {provider.supportedTypes.join(", ")}
+                        {t("intg.search.supports", "Supports:")}:{" "}
+                        {provider.supportedTypes.join(", ")}
                       </span>
-                      {false && provider && (
-                        <span className="settings-hint warning">
-                          {t("intg.search.ends", "Ends ")}
-                        </span>
-                      )}
                     </div>
                   </label>
                 ))}
@@ -464,7 +492,9 @@ export function SearchSettings({ onStatusChange }: SearchSettingsProps) {
 
       <div className="settings-actions">
         <button className="button-primary" onClick={handleSave} disabled={saving}>
-          {saving ? t("settingsx.search.saving", "Saving...") : t("settingsx.search.save", "Save Settings")}
+          {saving
+            ? t("settingsx.search.saving", "Saving...")
+            : t("settingsx.search.save", "Save Settings")}
         </button>
       </div>
     </div>

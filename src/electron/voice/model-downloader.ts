@@ -7,7 +7,7 @@
  * Models are downloaded once; subsequent launches load from disk.
  */
 
-import { existsSync, mkdirSync, statSync } from "fs";
+import { existsSync, mkdirSync, readdirSync, statSync } from "fs";
 import * as path from "path";
 import { createLogger } from "../utils/logger";
 
@@ -108,7 +108,9 @@ export async function downloadVoiceModel(
   // Ensure directory exists
   mkdirSync(modelDir, { recursive: true });
 
-  logger.info(`Downloading ${model.id} (${(model.sizeBytes / 1024 / 1024).toFixed(1)}MB) from ${model.url}`);
+  logger.info(
+    `Downloading ${model.id} (${(model.sizeBytes / 1024 / 1024).toFixed(1)}MB) from ${model.url}`,
+  );
 
   const response = await fetch(model.url, { redirect: "follow" });
   if (!response.ok) {
@@ -158,9 +160,7 @@ export async function downloadVoiceModel(
  */
 export function listDownloadedModels(modelDir: string): string[] {
   if (!existsSync(modelDir)) return [];
-  const fs = require("fs") as typeof import("fs");
-  return fs
-    .readdirSync(modelDir)
+  return readdirSync(modelDir)
     .filter((f) => f.endsWith(".onnx"))
     .map((f) => f.replace(".onnx", ""));
 }

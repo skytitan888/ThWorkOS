@@ -56,7 +56,7 @@ describe("TaskStatusStrip rollout and accessibility styles", () => {
       /\.composer-status-strip \{[\s\S]*?margin: 0 auto calc\(-1 \* var\(--composer-status-tuck\)\)/,
     );
     expect(mainContent).toMatch(
-      /const showTaskStrip =\s*taskStatusStripEnabled && !isBotConversation && taskStatusStripModel\.visible;/,
+      /const showTaskStrip =\s*taskStatusStripEnabled &&\s*!isBotConversation &&\s*taskStatusStripModel\.visible;/,
     );
     expect(mainContent).toMatch(/showTaskStrip && \(\s*<div className="composer-status-strip">/);
   });

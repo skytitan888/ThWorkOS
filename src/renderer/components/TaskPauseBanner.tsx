@@ -78,25 +78,37 @@ function getPauseBannerCopy(
   if (reasonCode === "crashed_before_progress") {
     return {
       title: tr("views.taskpause.titlePaused", "Task paused."),
-      instruction: tr("views.taskpause.instrCrashed", "Resume runs your request again from the start, or stop this task here."),
+      instruction: tr(
+        "views.taskpause.instrCrashed",
+        "Resume runs your request again from the start, or stop this task here.",
+      ),
     };
   }
   if (reasonCode === "skill_parameters") {
     return {
       title: tr("views.taskpause.titleSkill", "Skill needs one more detail."),
-      instruction: tr("views.taskpause.instrSkill", "Reply below with the requested value, or stop this task here."),
+      instruction: tr(
+        "views.taskpause.instrSkill",
+        "Reply below with the requested value, or stop this task here.",
+      ),
     };
   }
   if (reasonCode === "missing_required_workspace_artifact") {
     return {
       title: tr("views.taskpause.titleFile", "A required file is missing."),
-      instruction: tr("views.taskpause.instrFile", "Attach the missing file or tell me where to find it, or stop this task here."),
+      instruction: tr(
+        "views.taskpause.instrFile",
+        "Attach the missing file or tell me where to find it, or stop this task here.",
+      ),
     };
   }
   if (reasonCode === "user_action_required_failure" || reasonCode === "user_action_required_tool") {
     return {
       title: tr("views.taskpause.titleDecision", "I need your decision to continue."),
-      instruction: tr("views.taskpause.instrDecision", "Reply with what you want me to do next, or stop this task here."),
+      instruction: tr(
+        "views.taskpause.instrDecision",
+        "Reply with what you want me to do next, or stop this task here.",
+      ),
     };
   }
   if (reasonCode && REQUIRED_DECISION_REASON_CODES.has(reasonCode)) {
@@ -111,15 +123,15 @@ function getPauseBannerCopy(
     }
     return {
       title: tr("views.taskpause.titleDecisionNeeded", "Decision needed to continue."),
-      instruction: tr("views.taskpause.instrDecisionNeeded", "Reply with your choice or answer, or stop this task here."),
+      instruction: tr(
+        "views.taskpause.instrDecisionNeeded",
+        "Reply with your choice or answer, or stop this task here.",
+      ),
     };
   }
   return {
     title: tr("views.taskpause.titlePaused", "Task paused."),
-    instruction: tr(
-      "views.taskpause.instrDefault",
-      "Reply below with the missing detail or next instruction, or stop this task here.",
-    ),
+    instruction: tr("views.taskpause.instrDefault", "Reply to continue or give a new instruction."),
   };
 }
 
@@ -229,7 +241,9 @@ export function TaskPauseBanner({
                 onClick={() => void runBannerAction("resume", onResumeTask)}
                 disabled={pendingAction !== null}
               >
-                {pendingAction === "resume" ? t("views.taskpause.resuming", "Resuming...") : t("views.taskpause.resume", "Resume")}
+                {pendingAction === "resume"
+                  ? t("views.taskpause.resuming", "Resuming...")
+                  : t("views.taskpause.resume", "Resume")}
               </button>
             )}
             {waitingForShellPermission && onOpenAccessProfilePicker && (

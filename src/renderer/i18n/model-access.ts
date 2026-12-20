@@ -4,10 +4,7 @@ import type { I18nContext } from "./index";
 export type ModelAccessTranslator = I18nContext["t"];
 
 /** Translate only presentation labels; the shared descriptors remain English data contracts. */
-export function translateModelAccessKind(
-  t: ModelAccessTranslator,
-  kind: ModelAccessKind,
-): string {
+export function translateModelAccessKind(t: ModelAccessTranslator, kind: ModelAccessKind): string {
   switch (kind) {
     case "account":
       return t("modelAccess.kind.account", "Account");

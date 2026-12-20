@@ -754,6 +754,10 @@ export const zhFragSettings: Record<string, string> = {
     "通过 Web 浏览器使用 CoWork OS。Web 访问在本机运行一个监听器；打开完整应用后，即可在任意浏览器中打开你的工作区、聊天、文件、Git 和终端。",
   "settingsx.webaccess.open": "在浏览器中打开",
   "settingsx.webaccess.pairing": "生成配对码",
+  "settingsx.webaccess.pwaInstall": "安装 ThWork OS",
+  "settingsx.webaccess.pwaInstallDesc":
+    "把 ThWork OS 安装到这台设备，像应用一样打开任务、审批和工件。",
+  "settingsx.webaccess.pwaLater": "稍后再说",
   "settingsx.webaccess.signOutAll": "退出所有浏览器",
   "settingsx.webaccess.title": "Web 访问",
   "settingsx.webhookchannel.accessControl": "访问控制",

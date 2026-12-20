@@ -4,6 +4,7 @@ import { WEB_API_VERSION, type WebSessionBootstrap } from "../shared/host-api/co
 import { BROWSER_APP_SIGN_IN_PARAM, readBrowserAppSignInCode } from "../shared/browser-app-link";
 import { installBrowserHostBridge } from "../renderer/host/browser-host-bridge";
 import { allowHostRestartReload, tabSessionStorage } from "./host-restart-reload";
+import { PwaInstallPrompt } from "./pwa-install-prompt";
 import { BrowserHostTransport, webEndpoint } from "./transport";
 import "../renderer/react-refresh-ignored-exports";
 import "../renderer/styles/index.css";
@@ -34,7 +35,7 @@ type ActiveBridge = {
 };
 
 const SIGN_IN_LINK_EXPIRED =
-  "This sign-in link has expired or was already used. Open a new one from CoWork OS (Settings > Web Access > Open in browser) or run cowork web on the host.";
+  "This sign-in link has expired or was already used. Open a new one from ThWork OS (Settings > Web Access > Open in browser) or run cowork web on the host.";
 
 /**
  * A sign-in link's one-use code, taken from the address bar when the page loads and removed
@@ -90,7 +91,7 @@ async function readJson<T>(
   try {
     data = (await response.json()) as T;
   } catch {
-    throw new Error("The CoWork host returned an invalid response.");
+    throw new Error("The ThWork host returned an invalid response.");
   }
   return { response, data };
 }
@@ -98,7 +99,7 @@ async function readJson<T>(
 function BrowserEntry() {
   const [state, setState] = useState<EntryState>({
     kind: "loading",
-    message: "Connecting to your CoWork host…",
+    message: "Connecting to your ThWork host…",
   });
   const [pairingCode, setPairingCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -188,20 +189,20 @@ function BrowserEntry() {
           // again signs in with the same cookie; unsent composer text is kept in the browser.
           disposeActiveBridge(activeBridge);
           if (allowHostRestartReload(tabSessionStorage())) {
-            setState({ kind: "loading", message: "CoWork OS restarted. Reloading…" });
+            setState({ kind: "loading", message: "ThWork OS restarted. Reloading…" });
             window.location.reload();
           } else {
             // Restarting over and over: stop reloading and let the user reconnect.
             setState({
               kind: "error",
-              message: "CoWork OS restarted several times in a row. Retry when it has settled.",
+              message: "ThWork OS restarted several times in a row. Retry when it has settled.",
             });
           }
           return;
         }
         if (connectionState === "connected" && !appMounted && !importingApp) {
           importingApp = true;
-          setState({ kind: "loading", message: "Opening CoWork OS…" });
+          setState({ kind: "loading", message: "Opening ThWork OS…" });
           void import("../renderer/App")
             .then((module) => {
               if (!isActive() || activeBridgeRef.current !== activeBridge) return;
@@ -218,7 +219,7 @@ function BrowserEntry() {
               disposeActiveBridge(activeBridge);
               setState({
                 kind: "error",
-                message: error instanceof Error ? error.message : "Could not open CoWork OS.",
+                message: error instanceof Error ? error.message : "Could not open ThWork OS.",
               });
             });
         } else if (!appMounted && !importingApp) {
@@ -301,7 +302,7 @@ function BrowserEntry() {
         if (active) {
           setState({
             kind: "error",
-            message: error instanceof Error ? error.message : "Could not reach the CoWork host.",
+            message: error instanceof Error ? error.message : "Could not reach the ThWork host.",
           });
         }
       }
@@ -364,7 +365,7 @@ function BrowserEntry() {
     } catch (error) {
       setState({
         kind: "error",
-        message: error instanceof Error ? error.message : "Could not reach the CoWork host.",
+        message: error instanceof Error ? error.message : "Could not reach the ThWork host.",
       });
     } finally {
       setSubmitting(false);
@@ -372,11 +373,11 @@ function BrowserEntry() {
   }
 
   const recheck = () => {
-    setState({ kind: "loading", message: "Reconnecting to your CoWork host…" });
+    setState({ kind: "loading", message: "Reconnecting to your ThWork host…" });
     void refreshSession().catch((error: unknown) => {
       setState({
         kind: "error",
-        message: error instanceof Error ? error.message : "Could not reach the CoWork host.",
+        message: error instanceof Error ? error.message : "Could not reach the ThWork host.",
       });
     });
   };
@@ -386,9 +387,10 @@ function BrowserEntry() {
     return (
       <>
         <App />
+        <PwaInstallPrompt />
         {updateAvailable && (
           <div className="browser-host-update-banner" role="status">
-            <span>A newer CoWork interface is available.</span>
+            <span>A newer ThWork interface is available.</span>
             <button type="button" onClick={() => window.location.reload()}>
               Reload
             </button>
@@ -402,10 +404,10 @@ function BrowserEntry() {
     <main className="browser-entry">
       <section className="browser-entry-card" aria-live="polite">
         <div className="browser-entry-brand">
-          <img src="./cowork-os-app-logo-dark.png" alt="" width="40" height="40" />
-          <span>CoWork OS</span>
+          <img src="./thwork-os-mark-ink.svg" alt="" width="40" height="40" />
+          <span>ThWork OS</span>
         </div>
-        <h1>{state.kind === "login" ? "Connect to your workspace" : "Your CoWork workspace"}</h1>
+        <h1>{state.kind === "login" ? "Connect to your workspace" : "Your ThWork workspace"}</h1>
         {(state.kind === "loading" || state.kind === "connecting") && (
           <p role="status">
             {state.kind === "loading" ? state.message : "Opening a secure connection to your host…"}
@@ -414,7 +416,7 @@ function BrowserEntry() {
         {state.kind === "login" && (
           <>
             <p className="browser-entry-description">
-              On the computer running CoWork OS, open Settings &gt; Web Access and choose Open in
+              On the computer running ThWork OS, open Settings &gt; Web Access and choose Open in
               browser, or run <code>cowork web</code>. You can also paste a pairing code here.
             </p>
             <form className="browser-entry-form" onSubmit={(event) => void pair(event)}>
@@ -445,7 +447,7 @@ function BrowserEntry() {
         )}
         {state.kind === "version_mismatch" && (
           <>
-            <p role="alert">The browser application and CoWork host versions do not match.</p>
+            <p role="alert">The browser application and ThWork host versions do not match.</p>
             <button type="button" onClick={() => window.location.reload()}>
               Reload
             </button>

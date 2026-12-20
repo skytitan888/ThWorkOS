@@ -106,3 +106,58 @@
     padding: 24px;
   }
 }
+.pwa-install-pill {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  max-width: min(100% - 40px, 560px);
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-bg-secondary);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  box-sizing: border-box;
+}
+.pwa-install-pill-text {
+  font: 600 14px var(--font-ui);
+  color: var(--color-text-primary);
+}
+.pwa-install-pill-desc {
+  flex-basis: 100%;
+  font: 400 12px var(--font-ui);
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.pwa-install-pill button {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: #102027;
+  font: 600 13px var(--font-ui);
+  cursor: pointer;
+}
+.pwa-install-pill button:hover {
+  background: var(--color-accent-hover);
+}
+.pwa-install-pill .pwa-install-pill-later {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border-light);
+}
+.pwa-install-pill .pwa-install-pill-later:hover {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-primary);
+}
+@media (max-width: 640px) {
+  .pwa-install-pill {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}

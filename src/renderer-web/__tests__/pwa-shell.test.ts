@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 const here = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(here, "..");
 const rendererPublic = resolve(here, "../../renderer/public");
+const rendererLocales = resolve(here, "../../renderer/i18n/locales");
 
 function read(rel: string): string {
   return readFileSync(rel, "utf8");
@@ -43,5 +44,29 @@ describe("PWA shell", () => {
     // task/approval data is never served stale.
     assert.match(sw, /api/);
     assert.match(sw, /navigate/);
+  });
+
+  it("offers a dismissible install prompt for installable browsers", () => {
+    const prompt = read(resolve(webRoot, "pwa-install-prompt.tsx"));
+    assert.match(prompt, /beforeinstallprompt/);
+    assert.match(prompt, /appinstalled/);
+    assert.match(prompt, /\.prompt\(\)/);
+    assert.match(prompt, /thwork-pwa-install-dismissed/);
+    assert.match(prompt, /thwork-pwa-install-installed/);
+    assert.match(prompt, /settingsx\.webaccess\.pwaInstall/);
+
+    const entry = read(resolve(webRoot, "browser-entry.tsx"));
+    assert.match(entry, /import \{ PwaInstallPrompt \} from "\.\/pwa-install-prompt"/);
+    assert.match(entry, /<PwaInstallPrompt \/>/);
+    assert.match(entry, /<span>ThWork OS<\/span>/);
+
+    const zhSettings = read(resolve(rendererLocales, "zh-frag-settings.ts"));
+    assert.match(zhSettings, /"settingsx\.webaccess\.pwaInstall":/);
+    assert.match(zhSettings, /"settingsx\.webaccess\.pwaInstallDesc":/);
+    assert.match(zhSettings, /"settingsx\.webaccess\.pwaLater":/);
+
+    const css = read(resolve(webRoot, "browser-entry.css"));
+    assert.match(css, /\.pwa-install-pill \{/);
+    assert.match(css, /@media \(max-width: 640px\)/);
   });
 });

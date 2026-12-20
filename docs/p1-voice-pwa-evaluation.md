@@ -83,6 +83,7 @@ src/renderer-web/
 **缺失**：Service Worker、manifest.json、推送通知、离线缓存、安装提示。
 
 **进展（2026-12-20）— PWA 壳（W1）已落地**：`src/renderer/public/manifest.webmanifest`（ThWork 品牌、standalone、含可安装图标）+ 无依赖的 `src/renderer/public/sw.js`（运行时缓存同源静态资源、导航离线回退，API 保持在线不缓存）+ `src/renderer-web/index.html` 接入 manifest 链接、theme-color、apple-mobile 元与 SW 注册；`WebAccessServer` 增加 `manifest+json` MIME。推送通知（W2）尚未实现。测试：`src/renderer-web/__tests__/pwa-shell.test.ts`。
+**进展（2026-12-21）— W2-a 安装提示已落地**：`src/renderer-web/pwa-install-prompt.tsx` 捕获 `beforeinstallprompt`，以可关闭的安装 pill 呈现（i18n 键 `settingsx.webaccess.pwaInstall/pwaInstallDesc/pwaLater`；“稍后再说”与安装成功按 origin 持久化于 localStorage，不再打扰；无该事件的浏览器不显示）+ `browser-entry.css` 移动端（≤640px、safe-area）样式；web 入口品牌文案统一为 ThWork（契约头 `X-CoWork-CSRF` 与 `cowork web` CLI 名保持不变）。W2-b Web Push 与 W2-c 离线任务缓存尚未开始。
 
 ### 推荐路径（预估 3 周，Q2）
 

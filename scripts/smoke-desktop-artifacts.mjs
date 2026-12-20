@@ -195,6 +195,16 @@ function readPackageVersion() {
   );
 }
 
+// The app was rebranded from "CoWork OS" to "ThWork OS"; the installed executable,
+// uninstaller, .app bundle and bundle identifier all follow the builder identity, not a
+// hardcoded former name. Read it from the build config so the smoke gate tracks rebrands.
+function readBuilderIdentity() {
+  const script = `const p=require('./package.json');JSON.stringify({productName:(p.build&&p.build.productName)||p.name,appId:(p.build&&p.build.appId)||p.name})`;
+  const raw = spawnSync(process.execPath, ["-p", script], { cwd: ROOT, encoding: "utf8" }).stdout;
+  const parsed = JSON.parse(raw);
+  return { productName: parsed.productName, appId: parsed.appId };
+}
+
 function assertHostPlatform(platform) {
   if (platform === "mac" && process.platform !== "darwin") {
     throw new Error("macOS DMG smoke test must run on macOS.");
@@ -495,6 +505,7 @@ async function smokeLaunchMac(executablePath, mockKeychain) {
 }
 
 async function smokeMac({ releaseDir, expectedVersion, allowUnsigned, mockKeychain }) {
+  const { appId } = readBuilderIdentity();
   const dmg = await findSingleVersionedFile(
     releaseDir,
     (file) => file.name.endsWith(".dmg") && !file.name.endsWith(".blockmap"),
@@ -548,9 +559,9 @@ async function smokeMac({ releaseDir, expectedVersion, allowUnsigned, mockKeycha
     if (bundleVersion !== expectedVersion) {
       throw new Error(`Expected macOS app version ${expectedVersion}, found ${bundleVersion}`);
     }
-    if (bundleIdentifier !== "com.cowork-os.app") {
+    if (bundleIdentifier !== appId) {
       throw new Error(
-        `Expected macOS bundle identifier com.cowork-os.app, found ${bundleIdentifier}`,
+        `Expected macOS bundle identifier ${appId}, found ${bundleIdentifier}`,
       );
     }
     if (minimumSystemVersion !== PLATFORM_SUPPORT.macos.minimumProductVersion) {
@@ -593,6 +604,7 @@ async function smokeMac({ releaseDir, expectedVersion, allowUnsigned, mockKeycha
 // through it: valid signature after extraction, right version, and no
 // com.apple.quarantine on the result.
 async function smokeMacInstaller({ releaseDir, zip, expectedVersion }) {
+  const { productName } = readBuilderIdentity();
   const metadataPath = path.join(releaseDir, "latest-mac.yml");
   await fs.access(metadataPath);
   const installRoot = await fs.mkdtemp(path.join(os.tmpdir(), "cowork-mac-install-smoke-"));
@@ -615,7 +627,7 @@ async function smokeMacInstaller({ releaseDir, zip, expectedVersion }) {
       { shell: false },
     );
 
-    const appPath = path.join(installRoot, "CoWork OS.app");
+    const appPath = path.join(installRoot, `${productName}.app`);
     const bundleVersion = plistValue(
       path.join(appPath, "Contents", "Info.plist"),
       "CFBundleShortVersionString",
@@ -659,9 +671,10 @@ function powershell(command) {
   });
 }
 
-async function findInstalledWindowsApp(programsDir) {
+async function findInstalledWindowsApp(programsDir, productName) {
+  const exeFilter = `${productName}.exe`;
   const script = `
-$app = Get-ChildItem -Path '${programsDir.replaceAll("'", "''")}' -Filter 'CoWork OS.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$app = Get-ChildItem -Path '${programsDir.replaceAll("'", "''")}' -Filter '${exeFilter.replaceAll("'", "''")}' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $app) { exit 2 }
 Write-Output $app.FullName
 `;
@@ -686,9 +699,10 @@ function resolveWindowsProgramsDir() {
   return candidates[0];
 }
 
-async function uninstallWindowsApp(programsDir) {
+async function uninstallWindowsApp(programsDir, productName) {
+  const uninstallFilter = `Uninstall ${productName}.exe`;
   const script = `
-$uninstaller = Get-ChildItem -Path '${programsDir.replaceAll("'", "''")}' -Filter 'Uninstall CoWork OS.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+$uninstaller = Get-ChildItem -Path '${programsDir.replaceAll("'", "''")}' -Filter '${uninstallFilter.replaceAll("'", "''")}' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($uninstaller) {
   $p = Start-Process -FilePath $uninstaller.FullName -ArgumentList '/S' -Wait -PassThru
   if ($p.ExitCode -ne 0) { exit $p.ExitCode }
@@ -712,6 +726,7 @@ function taskkill(pid) {
 }
 
 async function smokeWindows({ releaseDir, expectedVersion, skipLaunch }) {
+  const { productName } = readBuilderIdentity();
   const installer = await findSingleVersionedFile(
     releaseDir,
     (file) => file.name.endsWith(".exe") && !/^Uninstall/i.test(file.name),
@@ -731,7 +746,8 @@ async function smokeWindows({ releaseDir, expectedVersion, skipLaunch }) {
     );
   }
 
-  for (const dirName of ["CoWork OS", "cowork-os"]) {
+  const installDirs = [...new Set([productName, "CoWork OS", "cowork-os"])];
+  for (const dirName of installDirs) {
     await fs.rm(path.join(programsDir, dirName), { recursive: true, force: true });
   }
 
@@ -739,7 +755,7 @@ async function smokeWindows({ releaseDir, expectedVersion, skipLaunch }) {
   let child = null;
   try {
     run(installer.fullPath, ["/S"], { shell: false, stdio: "inherit" });
-    appExe = await findInstalledWindowsApp(programsDir);
+    appExe = await findInstalledWindowsApp(programsDir, productName);
     if (!appExe) {
       throw new Error(`Installed app executable not found under ${programsDir}`);
     }
@@ -793,7 +809,7 @@ Write-Output $item.VersionInfo.ProductVersion
     if (child && child.exitCode === null) {
       taskkill(child.pid);
     }
-    await uninstallWindowsApp(programsDir);
+    await uninstallWindowsApp(programsDir, productName);
   }
 }
 

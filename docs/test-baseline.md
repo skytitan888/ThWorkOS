@@ -6,9 +6,9 @@ and mobile PWA work.
 
 ## Trusted revision
 
-- Source: `448dcd3e482beb0f314e23db48247f11a61bfc4d`
+- Source: `f3316281c278f1fcbe6664c8d02e5d4ff541da25`
 - Version: `0.5.65-thwork.8`
-- CI: [Actions run 50601295209](https://github.com/skytitan888/ThWorkOS/actions/runs/50601295209)
+- CI: [Actions run 50606765212](https://github.com/skytitan888/ThWorkOS/actions/runs/50606765212)
 - Overall conclusion: `success`
 
 The run covers the full Vitest shards, static checks, the First-run Electron E2E,

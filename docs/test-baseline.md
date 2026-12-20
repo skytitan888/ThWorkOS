@@ -1,15 +1,19 @@
 # CI test baseline
 
-Established on 2026-12-19 for the ThWork OS first-run fixes and the following
-desktop E2E and mobile PWA work.
+Established 2026-12-19 for the ThWork OS first-run fixes; refreshed 2026-12-20 for
+the first-run provider-localization release candidate and the following desktop E2E
+and mobile PWA work.
 
 ## Trusted revision
 
-- Source: `509135c2019289be8c6013dd161b35112cab051c`
-- CI: [Actions run 50478167203](https://github.com/skytitan888/ThWorkOS/actions/runs/50478167203)
+- Source: `448dcd3e482beb0f314e23db48247f11a61bfc4d`
+- Version: `0.5.65-thwork.8`
+- CI: [Actions run 50601295209](https://github.com/skytitan888/ThWorkOS/actions/runs/50601295209)
 - Overall conclusion: `success`
-- Fourteen executed jobs passed; the regression-policy and targeted-eval jobs
-  were skipped because their change conditions did not apply.
+
+The run covers the full Vitest shards, static checks, the First-run Electron E2E,
+and the Windows/macOS builds on the exact release commit. Prior trusted revision
+`509135c20` (run 50478167203) is retained as history.
 
 | Area | Result |
 | --- | --- |
@@ -20,11 +24,11 @@ desktop E2E and mobile PWA work.
 | Builds | Build (windows-latest) and Build (macos-latest) passed. |
 | Repository checks | Secret Scan passed. |
 
-The first-run Electron E2E covers a fresh Chinese profile, the ThWork wordmark
-on the empty home, switching to English, retaining that choice across restart,
-and continuing without an AI provider. It does not visit every Settings or AI
-provider page, and it is not an installed-package acceptance test for a
-different computer.
+The first-run Electron E2E covers a fresh Chinese profile, the ThWork wordmark on
+the empty home, the visible language toggle, switching to English and retaining it
+across a restart, switching back to Chinese, and continuing without an AI provider.
+It does not visit every Settings or AI provider page, and it is not an
+installed-package acceptance test on a different computer.
 
 ## Local-run caveat
 

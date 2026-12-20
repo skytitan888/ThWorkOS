@@ -48,8 +48,8 @@
 
 set -euo pipefail
 
-APP_NAME="CoWork OS"
-BUNDLE_ID="com.cowork-os.app"
+APP_NAME="ThWork OS"
+BUNDLE_ID="com.thwork-os.app"
 DEFAULT_REPO="CoWork-OS/CoWork-OS"
 MIN_MACOS_MAJOR=13
 MIN_MACOS_LABEL="macOS 13 Ventura"

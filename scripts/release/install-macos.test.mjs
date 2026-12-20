@@ -257,12 +257,12 @@ test("--dry-run with local metadata resolves the release without network", (t) =
       { COWORK_INSTALL_ARCH: "arm64" },
     );
     assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stdout, /Would install CoWork OS 0\.5\.60 \(arm64\)/);
+    assert.match(result.stdout, /Would install ThWork OS 0\.5\.60 \(arm64\)/);
     assert.match(
       result.stdout,
       /https:\/\/github\.com\/CoWork-OS\/CoWork-OS\/releases\/download\/v0\.5\.60\/CoWork-OS-0\.5\.60-arm64-mac\.zip/,
     );
-    assert.match(result.stdout, /target: {3}.*\/Applications\/CoWork OS\.app/);
+    assert.match(result.stdout, /target: {3}.*\/Applications\/ThWork OS\.app/);
 
     const intel = runScript(["--dry-run", "--metadata", file], { COWORK_INSTALL_ARCH: "x64" });
     assert.equal(intel.status, 1);

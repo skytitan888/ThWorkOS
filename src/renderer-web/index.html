@@ -2,13 +2,38 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="referrer" content="no-referrer" />
-    <link rel="icon" type="image/png" href="./cowork-os-app-logo-light.png" />
-    <title>CoWork OS</title>
+    <meta
+      name="description"
+      content="ThWork OS — a mobile companion for your tasks, approvals and artifacts."
+    />
+    <meta name="theme-color" content="#0f1115" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ThWork OS" />
+    <link rel="icon" type="image/svg+xml" href="./thwork-os-logo-light.svg" />
+    <link rel="apple-touch-icon" href="./cowork-os-sl-color-favicon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>ThWork OS</title>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="./browser-entry.tsx"></script>
+    <script>
+      // Minimal PWA service-worker registration. Only in a secure context; relative
+      // so it resolves next to the served index.html regardless of the web host base.
+      (function () {
+        var secure =
+          location.protocol === "https:" ||
+          location.hostname === "localhost" ||
+          location.hostname === "127.0.0.1";
+        if (!("serviceWorker" in navigator) || !secure) return;
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        });
+      })();
+    </script>
   </body>
 </html>

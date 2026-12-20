@@ -392,6 +392,7 @@ export class WebAccessServer {
       ".ico": "image/x-icon",
       ".woff": "font/woff",
       ".woff2": "font/woff2",
+      ".webmanifest": "application/manifest+json",
     };
 
     res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });

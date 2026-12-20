@@ -82,6 +82,8 @@ src/renderer-web/
 **已有**：独立 React 入口、任务查看/审批/工件 UI、API 通信层。
 **缺失**：Service Worker、manifest.json、推送通知、离线缓存、安装提示。
 
+**进展（2026-12-20）— PWA 壳（W1）已落地**：`src/renderer/public/manifest.webmanifest`（ThWork 品牌、standalone、含可安装图标）+ 无依赖的 `src/renderer/public/sw.js`（运行时缓存同源静态资源、导航离线回退，API 保持在线不缓存）+ `src/renderer-web/index.html` 接入 manifest 链接、theme-color、apple-mobile 元与 SW 注册；`WebAccessServer` 增加 `manifest+json` MIME。推送通知（W2）尚未实现。测试：`src/renderer-web/__tests__/pwa-shell.test.ts`。
+
 ### 推荐路径（预估 3 周，Q2）
 
 1. **W1：PWA 壳**

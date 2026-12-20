@@ -766,7 +766,11 @@ Write-Output $item.VersionInfo.ProductVersion
 `;
     const versionResult = powershell(versionScript);
     const installedVersion = String(versionResult.stdout || "").trim();
-    if (installedVersion && !installedVersion.startsWith(expectedVersion)) {
+    // Windows PE version resources carry only major.minor.build.revision as numbers, so a
+    // prerelease-suffixed product version like 0.5.65-thwork.8 surfaces as 0.5.65.0.
+    // Compare the three numeric core components rather than the full string.
+    const versionCore = (v) => String(v).split("-")[0].split(".").slice(0, 3).join(".");
+    if (installedVersion && versionCore(installedVersion) !== versionCore(expectedVersion)) {
       throw new Error(
         `Expected installed app version ${expectedVersion}, found ${installedVersion}`,
       );

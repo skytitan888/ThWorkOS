@@ -5,6 +5,14 @@ All notable changes to CoWork OS will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.65-thwork.8] - 2026-12-20
+
+### Fixed
+
+- 首次运行补齐 AI 提供程序设置界面文案为简体中文：欢迎页默认中文、可见且可切换的语言按钮，显式英文选择重启后保留，切回中文；未开始对话的首页显示 ThWork 中英标识。
+- 本地化 Agent 导入、模型访问类型/分组/计费与 Provider 搜索别名，保留品牌、厂商与模型名等动态数据不翻译。
+- 同步 `package-lock.json` 根版本与 User-Agent 至 `0.5.65-thwork.8`；刷新并冻结 [CI 测试基线](docs/test-baseline.md)。
+
 ## [0.5.65-thwork.6] - 2026-12-19
 
 ### Added

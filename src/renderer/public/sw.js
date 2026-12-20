@@ -88,7 +88,9 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE_NAME);
       const hit = await cache.match(request);
       if (hit) {
-        const revalidate = fetch(request)
+        // Stale-while-revalidate: serve the cached copy now, and quietly
+        // refresh it in the background so the next visit is up to date.
+        fetch(request)
           .then((fresh) => {
             if (fresh && fresh.ok) cache.put(request, fresh.clone());
           })

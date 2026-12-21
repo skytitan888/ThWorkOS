@@ -103,3 +103,63 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+// ── Web Push ─────────────────────────────────────────────────────
+// The host (VAPID) pushes inbox notifications: task finished, approval
+// requested, scheduled trigger. Payloads are JSON; AES-128-GCM is applied by
+// the browser before `event.data` reaches us.
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = {};
+    }
+  }
+  const title = typeof payload.title === "string" && payload.title ? payload.title : "ThWork OS";
+  const body = typeof payload.body === "string" ? payload.body : "";
+  const tag = typeof payload.id === "string" ? payload.id : "thwork";
+  const targetUrl = typeof payload.url === "string" && payload.url ? payload.url : "./";
+  event.waitUntil(
+    self.registration
+      .showNotification(title, {
+        body,
+        icon: "./thwork-os-mark-paper.svg",
+        badge: "./thwork-os-mark-paper.svg",
+        tag,
+        data: {
+          tag,
+          taskId: typeof payload.taskId === "string" ? payload.taskId : null,
+          url: targetUrl,
+        },
+      })
+      .catch(() => {}),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target =
+    (event.notification.data &&
+      typeof event.notification.data.url === "string" &&
+      event.notification.data.url) ||
+    "./";
+  event.waitUntil(
+    (async () => {
+      // Focus an open workbench instead of stacking windows.
+      const clients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of clients) {
+        if (client.type === "window") {
+          try {
+            await client.focus();
+            return;
+          } catch {
+            // A dead client: fall through to opening a fresh one.
+          }
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});

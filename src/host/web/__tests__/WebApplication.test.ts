@@ -59,6 +59,7 @@ async function createHost(
     identity?: Partial<HostIdentity>;
     log?: WebApplicationOptions["log"];
     methods?: WebApplicationOptions["methods"];
+    pushService?: WebApplicationOptions["pushService"];
     handleWorkspaceFileDownload?: WebApplicationOptions["handleWorkspaceFileDownload"];
     handleWorkspaceFileUpload?: WebApplicationOptions["handleWorkspaceFileUpload"];
     handleWorkspaceFileMedia?: WebApplicationOptions["handleWorkspaceFileMedia"];
@@ -118,6 +119,7 @@ async function createHost(
     sessionMaxTtlMs: options.sessionMaxTtlMs,
     sessionPersistIntervalMs: options.sessionPersistIntervalMs,
     sessionStore: options.sessionStore,
+    pushService: options.pushService,
     log: options.log,
   });
   const server = http.createServer((req, res) => {
@@ -1618,5 +1620,109 @@ describe("WebApplication sign-ins across a host restart", () => {
 
     expect(log).toHaveBeenCalled();
     expect(JSON.stringify(log.mock.calls)).not.toContain("secret-detail");
+  });
+});
+
+describe("WebApplication web push routes", () => {
+  it("answers public-key and subscribe without a push service", async () => {
+    const host = await createHost({});
+    const session = await pair(host);
+    const publicKey = await request(host, {
+      path: `${WEB_API_PATH}/push/public-key`,
+      headers: { Cookie: session.cookie },
+    });
+    expect(publicKey.status).toBe(200);
+    expect(JSON.parse(publicKey.body).publicKey).toBeNull();
+
+    const subscribe = await request(host, {
+      path: `${WEB_API_PATH}/push/subscribe`,
+      method: "POST",
+      headers: {
+        Cookie: session.cookie,
+        Origin: host.origin,
+        "Content-Type": "application/json",
+        "x-cowork-csrf": session.csrfToken,
+      },
+      body: JSON.stringify({ endpoint: "https://push.example.net/x", keys: {} }),
+    });
+    expect(subscribe.status).toBe(200);
+    expect(JSON.parse(subscribe.body).ok).toBe(true);
+  });
+
+  it("routes the VAPID key and subscriptions to the injected push service", async () => {
+    const calls: string[] = [];
+    const pushService = {
+      initialize: async () => undefined,
+      vapidPublicKey: () => "p256-public-key",
+      subscribe: async (input: { endpoint: string }) => {
+        calls.push(`subscribe:${input.endpoint}`);
+      },
+      unsubscribe: async (endpoint: string) => {
+        calls.push(`unsubscribe:${endpoint}`);
+      },
+      dispatch: async () => ({ sent: 0, pruned: 0 }),
+      subscriptions: async () => [],
+    };
+    const host = await createHost({ pushService });
+    const session = await pair(host);
+
+    const key = await request(host, {
+      path: `${WEB_API_PATH}/push/public-key`,
+      headers: { Cookie: session.cookie },
+    });
+    expect(JSON.parse(key.body).publicKey).toBe("p256-public-key");
+
+    const subscribe = await request(host, {
+      path: `${WEB_API_PATH}/push/subscribe`,
+      method: "POST",
+      headers: {
+        Cookie: session.cookie,
+        Origin: host.origin,
+        "Content-Type": "application/json",
+        "x-cowork-csrf": session.csrfToken,
+      },
+      body: JSON.stringify({
+        endpoint: "https://push.example.net/sub-1",
+        keys: { p256dh: "p256", auth: "auth" },
+      }),
+    });
+    expect(subscribe.status).toBe(200);
+    expect(calls).toContain("subscribe:https://push.example.net/sub-1");
+
+    const unsubscribe = await request(host, {
+      path: `${WEB_API_PATH}/push/unsubscribe`,
+      method: "POST",
+      headers: {
+        Cookie: session.cookie,
+        Origin: host.origin,
+        "Content-Type": "application/json",
+        "x-cowork-csrf": session.csrfToken,
+      },
+      body: JSON.stringify({ endpoint: "https://push.example.net/sub-1" }),
+    });
+    expect(unsubscribe.status).toBe(200);
+    expect(calls).toContain("unsubscribe:https://push.example.net/sub-1");
+
+    const bootstrap = await request(host, {
+      path: `${WEB_API_PATH}/session/bootstrap`,
+      headers: { Cookie: session.cookie },
+    });
+    expect(JSON.parse(bootstrap.body).pushVapidPublicKey).toBe("p256-public-key");
+  });
+
+  it("rejects push mutations without the CSRF token", async () => {
+    const host = await createHost({});
+    const session = await pair(host);
+    const denied = await request(host, {
+      path: `${WEB_API_PATH}/push/subscribe`,
+      method: "POST",
+      headers: {
+        Cookie: session.cookie,
+        Origin: host.origin,
+        "Content-Type": "application/json",
+      },
+      body: "{}",
+    });
+    expect([401, 403]).toContain(denied.status);
   });
 });

@@ -22,6 +22,7 @@ import type {
 import { BrowserHostTransport, WebTransportError, webEndpoint } from "../../renderer-web/transport";
 import { createBrowserComposerDraftBridge } from "./browser-composer-draft-bridge";
 import { createBrowserFileBridge } from "./browser-file-bridge";
+import { cacheTaskList, loadCachedTaskList } from "./web-task-cache";
 import { createBrowserDecisionBridge } from "./browser-decision-bridge";
 import { createBrowserTerminalBridge } from "./browser-terminal-bridge";
 import { browserVisualAttachments } from "./browser-task-input";
@@ -370,19 +371,31 @@ export function installBrowserHostBridge(
       options?.offset,
       taskOffsets,
     );
-    const response = await rpc<TaskListResponse>("task.list", {
-      limit,
-      offset,
-      workspaceId,
-    });
-    if (!isRecord(response) || !Array.isArray(response.tasks)) {
-      throw new InvalidBrowserHostResponseError("task.list");
+    try {
+      const response = await rpc<TaskListResponse>("task.list", {
+        limit,
+        offset,
+        workspaceId,
+      });
+      if (!isRecord(response) || !Array.isArray(response.tasks)) {
+        throw new InvalidBrowserHostResponseError("task.list");
+      }
+      const tasks = response.tasks.map(toBrowserTaskSummary);
+      tasks.forEach((task, index) => {
+        taskOffsets.set(taskOffsetKey(workspaceId, task.id), offset + index);
+      });
+      // PWA offline cache: remember the newest rows for disconnected browsing.
+      void cacheTaskList(workspaceId, tasks);
+      return tasks;
+    } catch (error) {
+      // The host is unreachable (offline device): serve the last cached first
+      // page instead of an empty list. Deeper pages have no offline copy.
+      if (offset === 0 && error instanceof WebTransportError && error.code === "HOST_UNAVAILABLE") {
+        const cached = await loadCachedTaskList(workspaceId);
+        if (cached) return cached.tasks as unknown as BrowserTaskSummary[];
+      }
+      throw error;
     }
-    const tasks = response.tasks.map(toBrowserTaskSummary);
-    tasks.forEach((task, index) => {
-      taskOffsets.set(taskOffsetKey(workspaceId, task.id), offset + index);
-    });
-    return tasks;
   };
 
   const readTaskEventSnapshot = async (task: Task, limit: number) => {

@@ -758,6 +758,10 @@ export const zhFragSettings: Record<string, string> = {
   "settingsx.webaccess.pwaInstallDesc":
     "把 ThWork OS 安装到这台设备，像应用一样打开任务、审批和工件。",
   "settingsx.webaccess.pwaLater": "稍后再说",
+  "settingsx.webaccess.pwaNotify": "启用通知",
+  "settingsx.webaccess.pwaNotifyDesc": "任务完成、需要审批或定时触发时，在这台设备上提醒你。",
+  "settingsx.webaccess.pwaNotifyOn": "通知已开启",
+  "settingsx.webaccess.pwaOffline": "离线中 — 显示最近缓存的任务。",
   "settingsx.webaccess.signOutAll": "退出所有浏览器",
   "settingsx.webaccess.title": "Web 访问",
   "settingsx.webhookchannel.accessControl": "访问控制",

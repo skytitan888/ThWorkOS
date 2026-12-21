@@ -134,6 +134,7 @@ export type SettingsCategory =
   | "mcp"
   | "secure-mcp-tunnels"
   | "computer-use-app-notes"
+  | "web-push"
   | "controlplane"
   | "channels"
   | "builtintools"

@@ -7,6 +7,7 @@ import path from "path";
 import type { Duplex } from "stream";
 import { WebSocket, WebSocketServer } from "ws";
 import type { PersistedWebSession, WebSessionStore } from "./session-store";
+import type { WebPushService } from "./web-push";
 import {
   WEB_API_PATH,
   WEB_API_VERSION,
@@ -133,6 +134,8 @@ export interface WebApplicationOptions {
    * ends with the process.
    */
   sessionStore?: WebSessionStore;
+  /** Web Push service for PWA notifications; omission keeps the push routes disabled. */
+  pushService?: WebPushService;
   appVersion?: string;
   pairingTtlMs?: number;
   sessionIdleTtlMs?: number;
@@ -706,6 +709,90 @@ export class WebApplication {
       return true;
     }
 
+    if (url.pathname === `${WEB_API_PATH}/push/public-key`) {
+      if (req.method !== "GET") {
+        writeError(res, new WebApplicationError("INVALID_REQUEST", "Method not allowed.", 405));
+        return true;
+      }
+      this.requireOriginIfPresent(req, security);
+      const mount = this.mounts.get(audience);
+      if (!mount)
+        throw new WebApplicationError(
+          "UNSUPPORTED_CAPABILITY",
+          "Browser listener is unavailable.",
+          404,
+        );
+      const { session, error } = this.authenticateRequest(audience, req, mount.cookieName);
+      if (error || !session)
+        throw error || new WebApplicationError("UNAUTHENTICATED", "Authentication required.", 401);
+      const pushService = this.options.pushService;
+      if (pushService) await pushService.initialize();
+      writeJson(
+        res,
+        200,
+        { apiVersion: WEB_API_VERSION, publicKey: pushService?.vapidPublicKey() || null },
+        { "Cache-Control": "no-store" },
+      );
+      return true;
+    }
+
+    if (
+      url.pathname === `${WEB_API_PATH}/push/subscribe` ||
+      url.pathname === `${WEB_API_PATH}/push/unsubscribe`
+    ) {
+      if (req.method !== "POST") {
+        writeError(res, new WebApplicationError("INVALID_REQUEST", "Method not allowed.", 405));
+        return true;
+      }
+      this.requireExactOrigin(req, security);
+      const mount = this.mounts.get(audience);
+      if (!mount)
+        throw new WebApplicationError(
+          "UNSUPPORTED_CAPABILITY",
+          "Browser listener is unavailable.",
+          404,
+        );
+      const { session, error } = this.authenticateRequest(audience, req, mount.cookieName);
+      if (error || !session)
+        throw error || new WebApplicationError("UNAUTHENTICATED", "Authentication required.", 401);
+      this.requireCsrf(req, session);
+      const pushService = this.options.pushService;
+      const body = await readJsonBody(
+        req,
+        this.options.maxRequestBytes ?? DEFAULT_MAX_REQUEST_BYTES,
+        this.options.requestBodyTimeoutMs ?? DEFAULT_REQUEST_BODY_TIMEOUT_MS,
+      );
+      const input = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+      if (url.pathname === `${WEB_API_PATH}/push/subscribe`) {
+        const endpoint = typeof input.endpoint === "string" ? input.endpoint : "";
+        const keys = (input.keys && typeof input.keys === "object" ? input.keys : {}) as Record<
+          string,
+          unknown
+        >;
+        const p256dh = typeof keys.p256dh === "string" ? keys.p256dh : "";
+        const auth = typeof keys.auth === "string" ? keys.auth : "";
+        const userAgent =
+          typeof req.headers["user-agent"] === "string" ? req.headers["user-agent"] : undefined;
+        if (pushService) {
+          await pushService.subscribe({
+            endpoint,
+            p256dh,
+            auth,
+            ...(userAgent ? { userAgent } : {}),
+          });
+        }
+      } else if (pushService) {
+        if (typeof input.endpoint === "string") await pushService.unsubscribe(input.endpoint);
+      }
+      writeJson(
+        res,
+        200,
+        { apiVersion: WEB_API_VERSION, ok: true },
+        { "Cache-Control": "no-store" },
+      );
+      return true;
+    }
+
     if (url.pathname === WEB_WORKSPACE_FILE_UPLOAD_PATH) {
       return await this.routeWorkspaceFileUpload(audience, security, req, res);
     }
@@ -978,8 +1065,17 @@ export class WebApplication {
       activeWorkspaceId: data.activeWorkspaceId,
       ...(data.appearance ? { appearance: data.appearance } : {}),
       ...(data.desktopMethods ? { desktopMethods: data.desktopMethods } : {}),
+      ...(this.options.pushService ? { pushVapidPublicKey: await this.pushVapidPublicKey() } : {}),
       csrfToken: session.csrfToken,
     };
+  }
+
+  private async pushVapidPublicKey(): Promise<string | undefined> {
+    const pushService = this.options.pushService;
+    if (!pushService) return undefined;
+    await pushService.initialize();
+    const key = pushService.vapidPublicKey();
+    return key ? key : undefined;
   }
 
   validateRequestSecurity(

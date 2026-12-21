@@ -113,6 +113,7 @@ export class NotificationService {
   private notifications: AppNotification[] = [];
   private storePath: string;
   private onEvent?: NotificationServiceConfig["onEvent"];
+  private readonly addedListeners = new Set<(notification: AppNotification) => void>();
   private inbox?: InstanceType<typeof NotificationInboxRepository>;
   private initialized: Promise<void> = Promise.resolve();
   private additions: Promise<unknown> = Promise.resolve();
@@ -393,10 +394,30 @@ export class NotificationService {
   }
 
   /**
+   * Observe inbox additions after construction (e.g. to fan out Web Push);
+   * returns an unsubscribe function.
+   */
+  subscribeAdded(listener: (notification: AppNotification) => void): () => void {
+    this.addedListeners.add(listener);
+    return () => {
+      this.addedListeners.delete(listener);
+    };
+  }
+
+  /**
    * Emit an event to listeners
    */
   private emit(event: NotificationEvent): { desktopRequested: boolean } {
     const result = this.onEvent?.(event);
+    if (event.type === "added" && event.notification) {
+      for (const listener of this.addedListeners) {
+        try {
+          listener(event.notification);
+        } catch (error) {
+          log.warn("Notification added listener failed:", error);
+        }
+      }
+    }
     return {
       desktopRequested:
         !!result &&

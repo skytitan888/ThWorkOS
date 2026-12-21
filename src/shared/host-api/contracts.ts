@@ -93,6 +93,11 @@ export interface WebSessionBootstrap {
   };
   /** Exact reviewed desktop operations mounted by this host. */
   desktopMethods?: Record<string, { mutation: boolean }>;
+  /**
+   * VAPID public key (base64url) for registering a Web Push subscription, when the
+   * host serves the PWA companion. Additive: absent on hosts without push support.
+   */
+  pushVapidPublicKey?: string;
 }
 
 export const WEB_ERROR_CODES = [

@@ -5,6 +5,7 @@ import { BROWSER_APP_SIGN_IN_PARAM, readBrowserAppSignInCode } from "../shared/b
 import { installBrowserHostBridge } from "../renderer/host/browser-host-bridge";
 import { allowHostRestartReload, tabSessionStorage } from "./host-restart-reload";
 import { PwaInstallPrompt } from "./pwa-install-prompt";
+import { PwaPushToggle, PwaOfflineBanner } from "./pwa-push-ui";
 import { BrowserHostTransport, webEndpoint } from "./transport";
 import "../renderer/react-refresh-ignored-exports";
 import "../renderer/styles/index.css";
@@ -388,6 +389,11 @@ function BrowserEntry() {
       <>
         <App />
         <PwaInstallPrompt />
+        <PwaPushToggle
+          publicKey={activeBridgeRef.current?.session.pushVapidPublicKey}
+          csrfToken={activeBridgeRef.current?.session.csrfToken}
+        />
+        <PwaOfflineBanner />
         {updateAvailable && (
           <div className="browser-host-update-banner" role="status">
             <span>A newer ThWork interface is available.</span>

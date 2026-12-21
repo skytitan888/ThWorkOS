@@ -69,4 +69,35 @@ describe("PWA shell", () => {
     assert.match(css, /\.pwa-install-pill \{/);
     assert.match(css, /@media \(max-width: 640px\)/);
   });
+
+  it("wires web push and the offline task cache into the PWA", () => {
+    const sw = read(resolve(rendererPublic, "sw.js"));
+    assert.match(sw, /addEventListener\("push"/);
+    assert.match(sw, /addEventListener\("notificationclick"/);
+    assert.match(sw, /showNotification/);
+
+    const push = read(resolve(webRoot, "pwa-push.ts"));
+    assert.match(push, /push\/subscribe/);
+    assert.match(push, /applicationServerKey/);
+
+    const pushUi = read(resolve(webRoot, "pwa-push-ui.tsx"));
+    assert.match(pushUi, /PwaPushToggle/);
+    assert.match(pushUi, /PwaOfflineBanner/);
+
+    const entry = read(resolve(webRoot, "browser-entry.tsx"));
+    assert.match(entry, /pushVapidPublicKey/);
+    assert.match(entry, /PwaPushToggle/);
+    assert.match(entry, /PwaOfflineBanner/);
+
+    const hostPush = read(resolve(webRoot, "../host/web/web-push.ts"));
+    assert.match(hostPush, /generateVapidKeys/);
+    assert.match(hostPush, /aes128/);
+
+    const contracts = read(resolve(webRoot, "../shared/host-api/contracts.ts"));
+    assert.match(contracts, /pushVapidPublicKey/);
+
+    const cache = read(resolve(webRoot, "../renderer/host/web-task-cache.ts"));
+    assert.match(cache, /OFFLINE_TASK_CACHE_LIMIT/);
+    assert.match(cache, /loadCachedTaskList/);
+  });
 });

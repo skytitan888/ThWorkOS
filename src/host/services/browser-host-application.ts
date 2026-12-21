@@ -82,6 +82,9 @@ import { createBrowserDeviceDefinitions } from "./browser-device-methods";
 import { getFirstRunReadiness } from "../../shared/first-run-readiness";
 import { createBrowserNotificationDefinitions } from "./browser-notification-methods";
 import { createHostBrowserSessionStore } from "./browser-session-store";
+import { createLogger } from "../../electron/utils/logger";
+import { createWebPushService } from "../web/web-push";
+import { createWebPushStore } from "./web-push-store";
 import { createBrowserAttentionDefinitions } from "./browser-attention-methods";
 import type { AttentionSnapshot } from "../../shared/attention";
 import { createBrowserReportDefinitions } from "./browser-report-methods";
@@ -196,6 +199,27 @@ export function createBrowserHostApplication(
         getTask: async (taskId) => (await taskRepository.findById(taskId)) ?? null,
       })
     : {};
+  // Web Push for the PWA companion: VAPID keys and subscriptions persist in the
+  // encrypted settings; committed inbox items fan out to registered browsers.
+  const pushLog = createLogger("BrowserHostWebPush");
+  const pushService = createWebPushService({
+    store: createWebPushStore(),
+    log: (...args) => pushLog.warn(...args),
+  });
+  if (options.notificationService) {
+    options.notificationService.subscribeAdded((notification) => {
+      void pushService
+        .dispatch({
+          kind: "notification",
+          id: notification.id,
+          title: notification.title,
+          body: notification.message,
+          taskId: notification.taskId,
+          url: "./",
+        })
+        .catch((error) => pushLog.warn("Notification fan-out failed:", error));
+    });
+  }
   const devices = createBrowserDeviceDefinitions({
     db: options.db,
     identity: options.identity,
@@ -530,6 +554,7 @@ export function createBrowserHostApplication(
     },
     // Sign-ins outlive a host restart: only a hash of each cookie is kept, encrypted.
     sessionStore: createHostBrowserSessionStore(),
+    pushService,
     onClose: () => {
       workspaceFiles.dispose();
       browserArtifacts.dispose();

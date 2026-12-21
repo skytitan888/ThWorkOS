@@ -5,6 +5,17 @@ All notable changes to CoWork OS will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.65-thwork.9] - 2026-12-21
+
+### Added
+
+- PWA 移动端伴侣增强：可安装 Web Workbench（manifest + 服务 Worker 壳缓存）、可关闭的安装提示。
+- Web Push 桌面通知：宿主侧零依赖 VAPID（P-256）密钥与 ES256 签名推送、AES-128-GCM 载荷加密；浏览器侧订阅 + 服务 Worker 通知分派；密钥与订阅加密存入 `web-push` 类目。
+- 离线任务列表缓存：IndexedDB 按工作区保存最近 50 条任务，宿主不可用时首屏回退显示。
+
+### Fixed
+
+- 同步 `package-lock.json` 根版本与 User-Agent 至 `0.5.65-thwork.9`。
 ## [0.5.65-thwork.8] - 2026-12-20
 
 ### Fixed

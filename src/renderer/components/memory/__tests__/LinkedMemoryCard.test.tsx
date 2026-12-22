@@ -370,10 +370,10 @@ describe("Linked Git repositories", () => {
     });
   });
 
-  it("says CoWork's copy is deleted and the repository is not changed on remove", async () => {
+  it("says ThWork's copy is deleted and the repository is not changed on remove", async () => {
     const outcome = await removeLinkedSource(api(), git());
     expect(outcome.feedback?.text).toBe(
-      'Unlinked "Team notes". CoWork\'s copy was deleted; the repository was not changed.',
+      'Unlinked "Team notes". ThWork\'s copy was deleted; the repository was not changed.',
     );
   });
 });

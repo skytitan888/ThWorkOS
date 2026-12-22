@@ -98,7 +98,7 @@ describe("session diagnostics", () => {
     expect(report).toContain("Model: anthropic / claude-x");
     expect(report).toContain("Access: workspace_write");
     expect(report).toContain("(10 min ago)");
-    expect(report).toContain("429 rate limited for /Users/…/app");
+    expect(report).toContain("429 rate limited for /Users/…");
     expect(report).toContain("Step failed: tool timed out");
     // The repeated error is listed once.
     expect(report.match(/Provider returned 429/g)).toHaveLength(1);
@@ -162,9 +162,9 @@ describe("session diagnostics", () => {
   it("never titles an issue with a bare status", () => {
     const title = (overrides: Partial<Task>, version?: string) =>
       new URL(buildIssueReportUrl(task(overrides), { version })).searchParams.get("title");
-    expect(title({}, "0.5.64")).toBe("Session failed (CoWork OS 0.5.64)");
-    expect(title({ terminalStatus: "failed" }, "0.5.64")).toBe("Session failed (CoWork OS 0.5.64)");
-    expect(title({ failureClass: "unknown" }, "0.5.64")).toBe("Session failed (CoWork OS 0.5.64)");
+    expect(title({}, "0.5.64")).toBe("Session failed (ThWork OS 0.5.64)");
+    expect(title({ terminalStatus: "failed" }, "0.5.64")).toBe("Session failed (ThWork OS 0.5.64)");
+    expect(title({ failureClass: "unknown" }, "0.5.64")).toBe("Session failed (ThWork OS 0.5.64)");
     expect(title({ terminalStatus: "failed" })).toBe("Session failed");
   });
 

@@ -60,7 +60,7 @@ export function PublicApisPanel() {
     setResponse({ status: "loading" });
     try {
       const res = await fetch(api.url, {
-        headers: { "User-Agent": "ThWorkOS/0.5.64-thwork.1" },
+        headers: { "User-Agent": "ThWorkOS/0.5.65-thwork.10" },
       });
       const ct = res.headers.get("content-type") || "";
       let data: unknown;

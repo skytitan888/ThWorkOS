@@ -1,0 +1,16 @@
+{
+  "appId": "com.thwork-os.app",
+  "appName": "ThWork OS",
+  "webDir": "dist/web",
+  "backgroundColor": "#0b0d12",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": []
+  },
+  "android": {
+    "backgroundColor": "#0b0d12"
+  },
+  "ios": {
+    "backgroundColor": "#0b0d12"
+  }
+}

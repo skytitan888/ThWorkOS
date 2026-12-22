@@ -130,6 +130,8 @@
     "package:desktop:smoke": "node scripts/smoke-desktop-artifacts.mjs",
     "package:mac:smoke": "node scripts/smoke-desktop-artifacts.mjs --platform=mac",
     "package:win:smoke": "node scripts/smoke-desktop-artifacts.mjs --platform=win",
+     "native:add": "npx -y @capacitor/cli@7 add",
+     "native:sync": "npm run build:web && npx -y @capacitor/cli@7 sync",
     "package:linux:server": "npm run numbat:build -- --target=linux-x64 && npm run build:web && npm run build:daemon && npm run build:connectors && node scripts/package-linux-server.mjs",
     "package:linux:server:smoke": "node scripts/smoke-linux-server-package.mjs",
     "fmt": "oxfmt --write src",

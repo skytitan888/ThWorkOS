@@ -100,4 +100,26 @@ describe("PWA shell", () => {
     assert.match(cache, /OFFLINE_TASK_CACHE_LIMIT/);
     assert.match(cache, /loadCachedTaskList/);
   });
+
+  it("ships a Capacitor skeleton for the native app shell", () => {
+    const config = JSON.parse(read(resolve(webRoot, "../../capacitor.config.json")));
+    assert.equal(config.appId, "com.thwork-os.app");
+    assert.equal(config.appName, "ThWork OS");
+    assert.equal(config.webDir, "dist/web");
+    assert.equal(config.server.androidScheme, "https");
+
+    const native = read(resolve(webRoot, "native-env.ts"));
+    assert.match(native, /isNativeApp/);
+    assert.match(native, /normalizeHostUrl/);
+    assert.match(native, /thwork-host-url/);
+    assert.match(native, /subscribeVisibility/);
+
+    const entry = read(resolve(webRoot, "browser-entry.tsx"));
+    assert.match(entry, /nativeEnv/);
+    assert.match(entry, /nativeHostForm/);
+    assert.match(entry, /native-host-address/);
+
+    const nativeTests = read(resolve(webRoot, "__tests__/native-env.test.ts"));
+    assert.match(nativeTests, /describe\("native-env"/);
+  });
 });

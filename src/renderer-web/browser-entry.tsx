@@ -6,6 +6,7 @@ import { installBrowserHostBridge } from "../renderer/host/browser-host-bridge";
 import { allowHostRestartReload, tabSessionStorage } from "./host-restart-reload";
 import { PwaInstallPrompt } from "./pwa-install-prompt";
 import { PwaPushToggle, PwaOfflineBanner } from "./pwa-push-ui";
+import { normalizeHostUrl, nativeEnv } from "./native-env";
 import { BrowserHostTransport, webEndpoint } from "./transport";
 import "../renderer/react-refresh-ignored-exports";
 import "../renderer/styles/index.css";
@@ -103,6 +104,7 @@ function BrowserEntry() {
     message: "Connecting to your ThWork host…",
   });
   const [pairingCode, setPairingCode] = useState("");
+  const [hostAddress, setHostAddress] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const activeBridgeRef = useRef<ActiveBridge | null>(null);
@@ -110,6 +112,11 @@ function BrowserEntry() {
   useEffect(() => {
     document.documentElement.classList.add("browser-host");
     return () => document.documentElement.classList.remove("browser-host");
+  }, []);
+
+  useEffect(() => {
+    // The bundled native shell opens the stored gateway instead of the local copy.
+    if (nativeEnv.shouldNavigateToHost()) window.location.replace(nativeEnv.storedHostUrl()!);
   }, []);
 
   const disposeActiveBridge = useCallback((expected?: ActiveBridge) => {
@@ -383,6 +390,37 @@ function BrowserEntry() {
     });
   };
 
+  const connectHost = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const normalized = normalizeHostUrl(hostAddress);
+    if (normalized === null || !nativeEnv.storeHostUrl(normalized)) return;
+    setHostAddress("");
+    window.location.replace(normalized);
+  };
+
+  const nativeHostForm =
+    nativeEnv.isNative() && (state.kind === "login" || state.kind === "error") ? (
+      <form className="browser-entry-form native-host-form" onSubmit={connectHost}>
+        <label htmlFor="native-host-address">ThWork host address</label>
+        <input
+          id="native-host-address"
+          type="text"
+          inputMode="url"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="http://192.168.1.20:4180"
+          value={hostAddress}
+          onChange={(event) => setHostAddress(event.target.value)}
+          required
+        />
+        <button type="submit">Connect</button>
+        <p className="browser-entry-hint">
+          The address of the computer running ThWork OS (Settings &gt; Web Access shows it). The app
+          remembers it and opens that host on every launch.
+        </p>
+      </form>
+    ) : null;
+
   if (state.kind === "ready") {
     const App = state.App;
     return (
@@ -449,6 +487,7 @@ function BrowserEntry() {
                 {state.error}
               </p>
             )}
+            {nativeHostForm}
           </>
         )}
         {state.kind === "version_mismatch" && (
@@ -465,6 +504,7 @@ function BrowserEntry() {
             <button type="button" onClick={recheck}>
               Retry connection
             </button>
+            {nativeHostForm}
           </>
         )}
         {state.kind === "connecting" && (

@@ -10,6 +10,10 @@ out/
 release/
 # Retired HealthKit bridge output that may remain in older checkouts
 build/healthkit-bridge/
+ # Generated Capacitor native projects stay local (W3 skeleton); regenerate with
+ # npx @capacitor/cli add android|ios (see docs/native-app-skeleton.md)
+ /android/
+ /ios/
 native/healthkit-bridge/.build/
 build/location-helper-macos/
 build/location-helper-linux/

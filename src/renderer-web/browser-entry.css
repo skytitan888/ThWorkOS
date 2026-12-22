@@ -214,3 +214,14 @@
     top: calc(8px + env(safe-area-inset-top, 0px));
   }
 }
+
+.native-host-form {
+  margin-top: 8px;
+}
+
+.native-host-form .browser-entry-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #9a9a9f);
+}

@@ -7,18 +7,23 @@ import {
   type VoiceState,
   type VoiceCapabilities,
   type ElevenLabsVoice,
-  OPENAI_VOICES,
+  AZURE_OPENAI_VOICES,
   VOICE_LANGUAGES,
   DEFAULT_VOICE_SETTINGS,
 } from "../../shared/types";
 import { useI18n } from "../i18n";
 import { MicrophonePicker } from "./MicrophonePicker/MicrophonePicker";
+import {
+  OPENAI_SPEECH_MAX_RATE,
+  OPENAI_SPEECH_VOICES,
+  resolveOpenAISpeechVoice,
+} from "../../shared/openai-voices";
 import { VOCABULARY_MAX_ENTRIES } from "../../shared/dictation-vocabulary";
 import { VocabularyField } from "./VoiceSettings/VocabularyField";
 import { LiveSessionSettings } from "./VoiceSettings/LiveSessionSettings";
 
 // Audio playback helper for renderer process
-async function playAudioData(audioData: number[], volume: number): Promise<void> {
+async function playAudioData(audioData: Uint8Array, volume: number): Promise<void> {
   const audioContext = new AudioContext();
   const arrayBuffer = new Uint8Array(audioData).buffer;
 
@@ -318,7 +323,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
       await saveSettings({ elevenLabsVoiceId: voiceId });
     } else if (settings.ttsProvider === "openai") {
       await saveSettings({
-        openaiVoice: voiceId as "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer",
+        openaiVoice: resolveOpenAISpeechVoice(voiceId),
       });
     }
   };
@@ -809,7 +814,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
                 ? t("zl4.voice.ttsAndStt", "TTS and STT")
                 : settings.ttsProvider === "openai"
                   ? t("zl4.voice.tts", "TTS")
-                  : t("zl4.voice.sttWhisper", "STT (Whisper)")}
+                  : t("zl4.voice.sttWhisper", "STT")}
               .
             </p>
             {openAITestResult && (
@@ -824,7 +829,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             <div className="settings-field">
               <label>{t("zl4.voice.voice", "Voice")}</label>
               <div className="voice-grid">
-                {OPENAI_VOICES.map((voice) => (
+                {OPENAI_SPEECH_VOICES.map((voice) => (
                   <button
                     key={voice.id}
                     className={`voice-option ${settings.openaiVoice === voice.id ? "selected" : ""}`}
@@ -941,7 +946,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             <div className="settings-field">
               <label>{t("zl4.voice.voice", "Voice")}</label>
               <div className="voice-grid">
-                {OPENAI_VOICES.map((voice) => (
+                {AZURE_OPENAI_VOICES.map((voice) => (
                   <button
                     key={voice.id}
                     className={`voice-option ${settings.azureVoice === voice.id ? "selected" : ""}`}
@@ -970,7 +975,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             onClick={() => handleSTTProviderChange("openai")}
             disabled={saving}
           >
-            <span className="llm-provider-tab-label">OpenAI Whisper</span>
+            <span className="llm-provider-tab-label">OpenAI</span>
             {settings.openaiApiKey && <span className="llm-provider-tab-status" />}
           </button>
           <button
@@ -1108,6 +1113,9 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
             onChange={(e) => handleSpeechRateChange(parseFloat(e.target.value))}
             className="settings-slider"
           />
+          {settings.ttsProvider === "openai" && settings.speechRate > OPENAI_SPEECH_MAX_RATE && (
+            <p className="settings-hint">OpenAI voices speak at up to {OPENAI_SPEECH_MAX_RATE}x.</p>
+          )}
         </div>
       </div>
 
@@ -1139,7 +1147,7 @@ export function VoiceSettings({ onStateChange }: VoiceSettingsProps) {
           {VOCABULARY_MAX_ENTRIES}
           {t(
             "zl4.voice.vocabularyHintB",
-            ". Used by OpenAI and Azure Whisper for the message box, dictation, voice tasks and the meeting recorder.",
+            ". Used by OpenAI and Azure for the message box, dictation, voice tasks and the meeting recorder.",
           )}
         </p>
         <VocabularyField

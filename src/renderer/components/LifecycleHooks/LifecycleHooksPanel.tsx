@@ -16,7 +16,7 @@ const EXAMPLE = `{
   "hooks": [
     { "event": "after_file_edit", "match": "*.ts", "command": "npx prettier --write \\"$3\\"" },
     { "event": "before_tool", "match": "run_command", "command": "./scripts/check.sh \\"$4\\"" },
-    { "event": "session_end", "command": "npm test" }
+    { "event": "before_finish", "command": "npm test", "timeoutSeconds": 120 }
   ]
 }`;
 
@@ -142,12 +142,12 @@ export function LifecycleHooksPanel() {
       <p className="settings-description">
         {t(
           "zl8.lifecyclehooks.descriptionA",
-          "Commands a workspace runs before or after the agent's tools, after it edits a file, or when a session finishes. They come from ",
+          "Commands a workspace runs before or after the agent's tools, after it edits a file, and before or after a session finishes. They come from ",
         )}
         <code>.cowork/policy/hooks.json</code>
         {t(
           "zl8.lifecyclehooks.descriptionB",
-          " in the workspace, which the agent can't change. A hook runs only after you approve it here, in the OS sandbox without network, and only where the workspace allows shell commands. A hook that runs before a tool can stop it.",
+          " in the workspace, which the agent can't change. A hook runs only after you approve it here, in the OS sandbox without network, and only where the workspace allows shell commands. One that runs before a tool can stop it, and one that runs before a session finishes can send the agent back to fix what it reports, for up to three rounds.",
         )}
       </p>
       {workspaces.length > 0 && (
@@ -202,7 +202,7 @@ export function LifecycleHooksPanel() {
         <p className="settings-description">
           {t(
             "zl8.lifecyclehooks.noShell",
-            "This workspace doesn't allow shell commands, so its hooks don't run; one that runs before a tool stops that tool.",
+            "This workspace doesn't allow shell commands, so its hooks don't run. One that runs before a tool stops that tool, and one that runs before a session finishes makes it a partial result.",
           )}
         </p>
       )}

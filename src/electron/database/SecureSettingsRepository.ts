@@ -167,6 +167,13 @@ export type SettingsCategory =
   | "taste"
   // Bots' reference examples: finished work each bot should match, keyed by agent role id.
   | "bot-examples"
+  // Linked memory sources: notes kept elsewhere that recall searches read-only.
+  | "linked-memory"
+  // API keys (or vault references) of hosted linked memory sources, keyed by source id.
+  | "linked-memory-secrets"
+  // Client tokens of the outbound memory endpoint (Settings > Memory): names, scopes and
+  // sha256 hashes only, never a token itself.
+  | "memory-host-tokens"
   // Semantic event gate: user-written event policies and per-source/per-chat modes.
   | "event-gate"
   | "improvement-loop"

@@ -53,6 +53,7 @@ import type {
 } from "../shared/types";
 import type { AlwaysAllowedComputerUseApp } from "../shared/computer-use-contract";
 import type { LiveSessionStatus } from "../shared/live-session";
+import type { OpenAISpeechVoice } from "../shared/openai-voices";
 import type {
   LiveReadinessResult,
   LiveSessionActionResult,
@@ -115,6 +116,11 @@ import { contextBridge, ipcRenderer } from "electron";
 import * as fs from "fs";
 import * as os from "os";
 import { randomBytes } from "crypto";
+import type {
+  ConnectorPauseRequest,
+  ConnectorResumeRequest,
+  ConnectorPauseStatus,
+} from "../shared/connector-pause";
 import { IPC_CHANNELS as SHARED_IPC_CHANNELS, isTempWorkspaceId } from "../shared/types";
 import type {
   SecurityFindingsResult,
@@ -183,6 +189,22 @@ import type {
   MemoryRepoLine,
   MemoryRepoStatusReport,
 } from "../shared/memory-repo-types";
+import type {
+  LinkedMemoryActionResult,
+  LinkedMemoryAddRequest,
+  LinkedMemoryAddResult,
+  LinkedMemoryListResult,
+  LinkedMemoryMcpServersResult,
+  LinkedMemoryTestSearchRequest,
+  LinkedMemoryTestSearchResult,
+  LinkedMemoryUpdateRequest,
+} from "../shared/linked-memory-types";
+import type {
+  MemoryHostCreateRequest,
+  MemoryHostCreateResult,
+  MemoryHostListResult,
+  MemoryHostRevokeRequest,
+} from "../shared/memory-host-types";
 import type {
   PactAuthorizationSignIn,
   PactAuthorizationView,
@@ -3948,6 +3970,18 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getSkillStatus: () => ipcRenderer.invoke(IPC_CHANNELS.SKILL_REGISTRY_GET_STATUS),
 
   // MCP (Model Context Protocol) APIs
+  getIncidentCoverage: (input: { workspaceId: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.INCIDENT_COVERAGE, input),
+  getIncidentReport: (input: import("../shared/incident-recovery").IncidentQuery) =>
+    ipcRenderer.invoke(IPC_CHANNELS.INCIDENT_REPORT, input),
+  reviewIncidentCall: (input: import("../shared/incident-recovery").IncidentAction) =>
+    ipcRenderer.invoke(IPC_CHANNELS.INCIDENT_REVIEW, input),
+  getConnectorPauseStatus: (input: { workspaceId: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MCP_CONNECTOR_PAUSE_STATUS, input),
+  pauseConnectorWrites: (input: ConnectorPauseRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MCP_PAUSE_CONNECTOR_WRITES, input),
+  resumeConnectorWrites: (input: ConnectorResumeRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MCP_RESUME_CONNECTOR_WRITES, input),
   getMCPSettings: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_GET_SETTINGS),
   saveMCPSettings: (settings: Any) => ipcRenderer.invoke(IPC_CHANNELS.MCP_SAVE_SETTINGS, settings),
   addMCPServer: (config: Any) => ipcRenderer.invoke(IPC_CHANNELS.MCP_ADD_SERVER, config),
@@ -4634,6 +4668,28 @@ contextBridge.exposeInMainWorld("electronAPI", {
   }) => ipcRenderer.invoke(IPC_CHANNELS.MEMORY_REPO_KEEP_ENTRY, data),
   // Main opens the folder picker; no path is sent from here.
   importMemoryRepoFolder: () => ipcRenderer.invoke(IPC_CHANNELS.MEMORY_REPO_IMPORT_FOLDER),
+  // Linked memory: main opens the file or folder picker; no path is sent from here.
+  listLinkedMemorySources: () => ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_LIST),
+  addLinkedMemorySource: (request: LinkedMemoryAddRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_ADD, request),
+  updateLinkedMemorySource: (request: LinkedMemoryUpdateRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_UPDATE, request),
+  removeLinkedMemorySource: (data: { id: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_REMOVE, data),
+  refreshLinkedMemorySource: (data: { id: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_REFRESH, data),
+  testSearchLinkedMemorySource: (request: LinkedMemoryTestSearchRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_TEST_SEARCH, request),
+  openLinkedMemorySource: (data: { id: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_OPEN, data),
+  // Configured MCP servers and their tool names for the add form; no config or secrets.
+  listLinkedMemoryMcpServers: () => ipcRenderer.invoke(IPC_CHANNELS.LINKED_MEMORY_MCP_SERVERS),
+  // Memory for other agents: the token secret comes back once, from create; never the hash.
+  listMemoryHostTokens: () => ipcRenderer.invoke(IPC_CHANNELS.MEMORY_HOST_LIST),
+  createMemoryHostToken: (request: MemoryHostCreateRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MEMORY_HOST_CREATE_TOKEN, request),
+  revokeMemoryHostToken: (request: MemoryHostRevokeRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MEMORY_HOST_REVOKE_TOKEN, request),
   // Hermes / OpenClaw import: main resolves the home folder; only the source is sent.
   detectAgentImports: () => ipcRenderer.invoke(IPC_CHANNELS.AGENT_IMPORT_DETECT),
   previewAgentImport: (request: { source: AgentImportSource; withSecrets?: boolean }) =>
@@ -5194,6 +5250,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
     periodDays?: number,
     range?: import("../shared/usageInsightsDates").UsageInsightsDateRange,
   ) => ipcRenderer.invoke(IPC_CHANNELS.USAGE_INSIGHTS_GET, workspaceId, periodDays, range),
+
+  getPilotReport: (request: import("../shared/pilot-report").PilotRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.USAGE_PILOT_REPORT, request),
 
   getUsageInsightsEarliest: (workspaceId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.USAGE_INSIGHTS_EARLIEST, workspaceId),
@@ -7990,6 +8049,18 @@ export interface ElectronAPI {
   ) => Promise<import("../shared/types").RetryQuarantinedImportResult>;
   removeQuarantinedImport: (recordId: string) => Promise<{ success: boolean; error?: string }>;
   // MCP (Model Context Protocol)
+  getIncidentCoverage: (input: {
+    workspaceId: string;
+  }) => Promise<import("../shared/incident-coverage").IncidentCoverage>;
+  getIncidentReport: (
+    input: import("../shared/incident-recovery").IncidentQuery,
+  ) => Promise<import("../shared/incident-recovery").IncidentReport | null>;
+  reviewIncidentCall: (
+    input: import("../shared/incident-recovery").IncidentAction,
+  ) => Promise<boolean>;
+  getConnectorPauseStatus: (input: { workspaceId: string }) => Promise<ConnectorPauseStatus>;
+  pauseConnectorWrites: (input: ConnectorPauseRequest) => Promise<ConnectorPauseStatus>;
+  resumeConnectorWrites: (input: ConnectorResumeRequest) => Promise<ConnectorPauseStatus>;
   getMCPSettings: () => Promise<MCPSettings>;
   saveMCPSettings: (settings: MCPSettings) => Promise<{ success: boolean }>;
   addMCPServer: (config: Omit<MCPServerConfig, "id">) => Promise<MCPServerConfig>;
@@ -8733,6 +8804,21 @@ export interface ElectronAPI {
     target: MemoryRepoKeepTarget;
   }) => Promise<MemoryRepoEntryActionResult>;
   importMemoryRepoFolder: () => Promise<MemoryRepoImportResult>;
+  listLinkedMemorySources: () => Promise<LinkedMemoryListResult>;
+  addLinkedMemorySource: (request: LinkedMemoryAddRequest) => Promise<LinkedMemoryAddResult>;
+  updateLinkedMemorySource: (
+    request: LinkedMemoryUpdateRequest,
+  ) => Promise<LinkedMemoryActionResult>;
+  removeLinkedMemorySource: (data: { id: string }) => Promise<{ success: true }>;
+  refreshLinkedMemorySource: (data: { id: string }) => Promise<LinkedMemoryActionResult>;
+  testSearchLinkedMemorySource: (
+    request: LinkedMemoryTestSearchRequest,
+  ) => Promise<LinkedMemoryTestSearchResult>;
+  openLinkedMemorySource: (data: { id: string }) => Promise<{ success: true }>;
+  listLinkedMemoryMcpServers: () => Promise<LinkedMemoryMcpServersResult>;
+  listMemoryHostTokens: () => Promise<MemoryHostListResult>;
+  createMemoryHostToken: (request: MemoryHostCreateRequest) => Promise<MemoryHostCreateResult>;
+  revokeMemoryHostToken: (request: MemoryHostRevokeRequest) => Promise<{ success: boolean }>;
   detectAgentImports: () => Promise<AgentImportDetection[]>;
   previewAgentImport: (request: {
     source: AgentImportSource;
@@ -9215,7 +9301,7 @@ export interface ElectronAPI {
   saveVoiceSettings: (settings: Partial<VoiceSettingsData>) => Promise<VoiceSettingsData>;
   voiceSpeak: (
     text: string,
-  ) => Promise<{ success: boolean; audioData?: number[] | null; error?: string }>;
+  ) => Promise<{ success: boolean; audioData?: Uint8Array | null; error?: string }>;
   voiceStopSpeaking: () => Promise<{ success: boolean }>;
   voiceTranscribe: (audioData: ArrayBuffer) => Promise<{ text: string; error?: string }>;
   getElevenLabsVoices: () => Promise<ElevenLabsVoiceData[]>;
@@ -9243,6 +9329,9 @@ export interface ElectronAPI {
     periodDays?: number,
     range?: import("../shared/usageInsightsDates").UsageInsightsDateRange,
   ) => Promise<Any>;
+  getPilotReport: (
+    request: import("../shared/pilot-report").PilotRequest,
+  ) => Promise<import("../shared/pilot-report").PilotSnapshot>;
   getUsageInsightsEarliest: (workspaceId: string) => Promise<number | null>;
 
   // CoWork Pulse
@@ -9353,7 +9442,7 @@ export interface VoiceSettingsData {
   elevenLabsVoiceId?: string;
   elevenLabsAgentId?: string;
   elevenLabsAgentPhoneNumberId?: string;
-  openaiVoice?: "alloy" | "echo" | "fable" | "onyx" | "nova" | "shimmer";
+  openaiVoice?: OpenAISpeechVoice;
   /** Azure OpenAI endpoint URL */
   azureEndpoint?: string;
   /** Azure OpenAI API key */

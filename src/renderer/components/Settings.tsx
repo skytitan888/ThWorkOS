@@ -1,3 +1,4 @@
+import { ConnectorWritePause } from "./ConnectorWritePause";
 import type {
   BrowserProviderAuthApi,
   BrowserProviderSignIn,
@@ -10937,11 +10938,14 @@ export function Settings({
                   <div className="more-channels-content">
                     {activeIntegrationsSubTab === "git" && <WorktreeSettings />}
                     {activeIntegrationsSubTab === "connectors" && (
-                      <ConnectorsSettings
-                        initialSelection={
-                          addToolsSelection?.kind === "native" ? addToolsSelection : undefined
-                        }
-                      />
+                      <>
+                        <ConnectorWritePause workspaceId={workspaceId} onOpenTask={onOpenTask} />
+                        <ConnectorsSettings
+                          initialSelection={
+                            addToolsSelection?.kind === "native" ? addToolsSelection : undefined
+                          }
+                        />
+                      </>
                     )}
                     {activeIntegrationsSubTab === "identity" && (
                       <ContactIdentitySettings workspaceId={workspaceId} />
@@ -10949,11 +10953,14 @@ export function Settings({
                   </div>
                 </div>
               ) : activeTab === "mcp" ? (
-                <MCPSettings
-                  initialSelection={
-                    addToolsSelection?.kind === "mcp" ? addToolsSelection : undefined
-                  }
-                />
+                <>
+                  <ConnectorWritePause workspaceId={workspaceId} onOpenTask={onOpenTask} />
+                  <MCPSettings
+                    initialSelection={
+                      addToolsSelection?.kind === "mcp" ? addToolsSelection : undefined
+                    }
+                  />
+                </>
               ) : activeTab === "tools" ? (
                 <div className="settings-tools-stack">
                   <BuiltinToolsSettings />

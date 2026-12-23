@@ -91,6 +91,7 @@ import type {
   LLMReasoningEffort,
   OpenAIReasoningEffort,
   LlmProfile,
+  LLMProviderCredential,
   LLMProviderFallbackConfig,
   JevSettingsData,
   LLMSettingsData,
@@ -1064,6 +1065,8 @@ interface ProviderRoutingSettings {
   automatedTaskModelKey?: string;
   preferStrongForVerification?: boolean;
   reasoningEffort?: LLMReasoningEffort;
+  /** Extra credentials rotated into when the active key exhausts its quota or is rejected. */
+  additionalCredentials?: LLMProviderCredential[];
 }
 
 /**

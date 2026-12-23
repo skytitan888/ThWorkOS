@@ -99,10 +99,11 @@ export function withAdditionalCredential(
   const next: LLMProviderConfig = {
     ...config,
     additionalCredentials: undefined,
-  } as Record<string, unknown>;
-  next[fields.key] = credential.apiKey;
-  if (credential.baseUrl && fields.base) next[fields.base] = credential.baseUrl;
-  return next as LLMProviderConfig;
+  };
+  const mutable = next as unknown as Record<string, unknown>;
+  mutable[fields.key] = credential.apiKey;
+  if (credential.baseUrl && fields.base) mutable[fields.base] = credential.baseUrl;
+  return next;
 }
 
 /**
@@ -131,10 +132,9 @@ export class MultiCredentialProvider implements LLMProvider {
     return this.labels[this.index] || "primary";
   }
 
-  getOutputBudgetSettings?(modelId: string): {
-    endpointMaxOutputTokens?: number;
-    reasoningEffort?: string;
-  } {
+  getOutputBudgetSettings?(modelId: string):
+    | { endpointMaxOutputTokens?: number; reasoningEffort?: string }
+    | undefined {
     return this.delegates[this.index].getOutputBudgetSettings?.(modelId);
   }
 

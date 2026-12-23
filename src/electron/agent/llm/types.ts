@@ -534,10 +534,9 @@ export interface LLMProviderError extends Error {
 export interface LLMProvider {
   readonly type: LLMProviderType;
   /** Limits learned on the actual deployment, scoped to this route and model. */
-  getOutputBudgetSettings?(modelId: string): {
-    endpointMaxOutputTokens?: number;
-    reasoningEffort?: string;
-  };
+  getOutputBudgetSettings?(modelId: string):
+    | { endpointMaxOutputTokens?: number; reasoningEffort?: string }
+    | undefined;
 
   /**
    * Send a message to the LLM and get a response

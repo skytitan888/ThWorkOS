@@ -917,6 +917,16 @@ const ProviderFailoverSettingsSchema = {
   failoverPrimaryRetryCooldownSeconds: z.number().int().min(0).max(3600).optional(),
 } as const;
 
+export const ProviderAdditionalCredentialsSchema = z
+  .array(
+    z.object({
+      label: z.string().max(100).optional(),
+      apiKey: z.string().max(500),
+      baseUrl: z.string().max(500).optional(),
+    }),
+  )
+  .optional();
+
 const ProviderRoutingSettingsSchema = {
   ...ProviderFailoverSettingsSchema,
   profileRoutingEnabled: z.boolean().optional(),
@@ -924,6 +934,8 @@ const ProviderRoutingSettingsSchema = {
   cheapModelKey: z.string().max(200).optional(),
   automatedTaskModelKey: z.string().max(200).optional(),
   preferStrongForVerification: z.boolean().optional(),
+  /** Sibling API keys (or sibling endpoints) rotated into when the active key is rejected. */
+  additionalCredentials: ProviderAdditionalCredentialsSchema,
 } as const;
 
 export const AnthropicSettingsSchema = z

@@ -623,3 +623,56 @@ export const CUSTOM_PROVIDER_MAP = new Map<LLMProviderType, ProviderCatalogEntry
 );
 
 export const CUSTOM_PROVIDER_IDS = new Set(CUSTOM_PROVIDER_CATALOG.map((provider) => provider.id));
+/**
+ * Provider routes that accept a plain extra API key (same endpoint or a
+ * sibling endpoint). Bedrock uses access-key pairs, MoA routes virtual
+ * presets and Pi delegates to a backend, so none of them takes one.
+ */
+export const CREDENTIAL_CAPABLE_PROVIDER_TYPES = new Set([
+  "anthropic",
+  "gemini",
+  "openrouter",
+  "deepseek",
+  "openai",
+  "azure",
+  "azure-anthropic",
+  "groq",
+  "xai",
+  "xai-oauth",
+  "kimi",
+  "ollama",
+  "openai-compatible",
+]);
+
+/** True when the route can carry `additionalCredentials` (backup keys). */
+export function supportsAdditionalCredentials(type: LLMProviderType | string): boolean {
+  const normalized = String(type ?? "").trim();
+  if (!normalized) return false;
+  return (
+    CREDENTIAL_CAPABLE_PROVIDER_TYPES.has(normalized) ||
+    CUSTOM_PROVIDER_IDS.has(normalized as LLMProviderType)
+  );
+}
+/** Preset routes whose sibling credentials may point at another endpoint. */
+export const CREDENTIAL_BASE_URL_PROVIDER_TYPES = new Set([
+  "openrouter",
+  "deepseek",
+  "groq",
+  "xai",
+  "xai-oauth",
+  "kimi",
+  "ollama",
+  "azure",
+  "azure-anthropic",
+  "openai-compatible",
+]);
+
+/** True when the route's sibling credentials accept an optional alternate base URL. */
+export function credentialAcceptsBaseUrl(type: LLMProviderType | string): boolean {
+  const normalized = String(type ?? "").trim();
+  if (!normalized) return false;
+  return (
+    CREDENTIAL_BASE_URL_PROVIDER_TYPES.has(normalized) ||
+    CUSTOM_PROVIDER_IDS.has(normalized as LLMProviderType)
+  );
+}

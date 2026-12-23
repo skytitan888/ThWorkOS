@@ -707,4 +707,72 @@ describe("LLMSettingsSchema", () => {
       }),
     ).toThrow();
   });
+
+  describe("buildSavedLLMSettings additional credentials", () => {
+    it("keeps sibling credentials through the schema and trims, dedupes and caps them", () => {
+      const legacy: LLMSettingsData = { providerType: "openai", modelKey: "gpt-5.5" };
+      const many = Array.from({ length: 12 }, (_, i) => ({ apiKey: `key-${i}` }));
+      const parsed = LLMSettingsSchema.parse({
+        ...legacy,
+        openai: {
+          additionalCredentials: [
+            { apiKey: "  dup  " },
+            { apiKey: "DUP" },
+            { apiKey: "   " },
+            ...many,
+          ],
+        },
+      });
+      const saved = buildSavedLLMSettings(parsed, legacy);
+      const credentials = saved.openai?.additionalCredentials ?? [];
+      expect(credentials.map((entry) => entry.apiKey)).toEqual([
+        "dup",
+        ...Array.from({ length: 7 }, (_, i) => `key-${i}`),
+      ]);
+    });
+
+    it("preserves the stored sibling list when the form omits the field, and clears it on an explicit empty list", () => {
+      const legacy: LLMSettingsData = { providerType: "openai-compatible", modelKey: "m" };
+      const withKeys: LLMSettingsData = {
+        ...legacy,
+        openaiCompatible: {
+          apiKey: "primary",
+          additionalCredentials: [{ apiKey: "sibling", label: "backup" }],
+        },
+      };
+      const reloaded = buildSavedLLMSettings(LLMSettingsSchema.parse(withKeys), legacy);
+      const omitted = buildSavedLLMSettings(
+        LLMSettingsSchema.parse({ ...legacy, openaiCompatible: { apiKey: "primary" } }),
+        reloaded,
+      );
+      expect(omitted.openaiCompatible?.additionalCredentials).toEqual([
+        { apiKey: "sibling", label: "backup", baseUrl: undefined },
+      ]);
+      const cleared = buildSavedLLMSettings(
+        LLMSettingsSchema.parse({
+          ...legacy,
+          openaiCompatible: { apiKey: "primary", additionalCredentials: [] },
+        }),
+        reloaded,
+      );
+      expect(cleared.openaiCompatible?.additionalCredentials).toBeUndefined();
+    });
+
+    it("caps custom-provider sibling credentials at eight", () => {
+      const legacy: LLMSettingsData = { providerType: "openai", modelKey: "gpt-5.5" };
+      const parsed = LLMSettingsSchema.parse({
+        ...legacy,
+        customProviders: {
+          zai: {
+            apiKey: "primary",
+            additionalCredentials: Array.from({ length: 12 }, (_, i) => ({
+              apiKey: `zai-key-${i}`,
+            })),
+          },
+        },
+      });
+      const saved = buildSavedLLMSettings(parsed, legacy);
+      expect(saved.customProviders?.zai?.additionalCredentials?.length).toBe(8);
+    });
+  });
 });

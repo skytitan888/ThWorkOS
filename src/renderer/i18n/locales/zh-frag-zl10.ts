@@ -38,6 +38,17 @@ export const zhFragZl10: Record<string, string> = {
   "settingsx.agentimport.workspaceNone": "无",
   "flow.status.cancelledReconcile": "任务已停止，仍有一处更改需要核对。",
   "zl1.settings.addBackupProvider": "添加备用提供程序",
+  "zl1.settings.additionalKeysDesc":
+    "为 {name} 添加备用密钥。当前密钥额度用完后，会自动切换到下一个密钥继续执行任务。",
+  "zl1.settings.additionalKeysTitle": "备用 API 密钥",
+  "zl1.settings.addCredential": "添加 API 密钥",
+  "zl1.settings.credentialBaseUrl": "Base URL（可选）",
+  "zl1.settings.credentialHint":
+    "还没有备用密钥。添加第二个密钥，第一个密钥额度用完后任务仍可继续。",
+  "zl1.settings.credentialKey": "API 密钥",
+  "zl1.settings.credentialLabel": "名称（可选）",
+  "zl1.settings.credentialLabelPlaceholder": "例如「备用」或「第二账号」",
+  "zl1.settings.removeCredential": "移除",
   "zl1.settings.awsAccessKeyIdPlaceholder": "AWS Access Key ID",
   "zl1.settings.awsCredsTitle": "AWS 凭据",
   "zl1.settings.awsDefaultChain": "使用默认凭据链（推荐）",

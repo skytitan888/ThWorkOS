@@ -89,6 +89,7 @@ import {
   type OpenAIReasoningEffort,
   type LLMTextVerbosity,
   type LLMProviderFallbackConfig,
+  type LLMProviderCredential,
   type MoaModelSlot,
   type MoaPreset,
   type RunningSendMode,
@@ -103,6 +104,10 @@ import {
   GPT_6_FIXED_EFFORT_MODELS,
   GPT_6_3_ASTRA_MODEL,
   isGpt6FixedEffortModel,
+} from "../../shared/llm-provider-catalog";
+import {
+  supportsAdditionalCredentials,
+  credentialAcceptsBaseUrl,
 } from "../../shared/llm-provider-catalog";
 import { KIMI_DEFAULT_MODEL } from "../../shared/kimi-models";
 import {
@@ -477,6 +482,7 @@ interface ProviderInfo {
 interface ProviderRoutingConfig {
   fallbackProviders?: LLMProviderFallbackConfig[];
   failoverPrimaryRetryCooldownSeconds?: number;
+  additionalCredentials?: LLMProviderCredential[];
   profileRoutingEnabled?: boolean;
   strongModelKey?: string;
   cheapModelKey?: string;
@@ -5552,6 +5558,15 @@ export function Settings({
       fallbackProviders: updater(currentFailoverProviders),
     });
   };
+  const currentAdditionalCredentials: LLMProviderCredential[] =
+    providerRouting.additionalCredentials || [];
+  const updateCurrentAdditionalCredentials = (
+    updater: (prev: LLMProviderCredential[]) => LLMProviderCredential[],
+  ) => {
+    setProviderRoutingConfig(currentProviderType, {
+      additionalCredentials: updater(currentAdditionalCredentials),
+    });
+  };
   const routingEnabled = providerRouting.profileRoutingEnabled === true;
   const providerPrimaryModel = getProviderPrimaryModel(currentProviderType);
   const moaPresets = settings.moa?.presets || {};
@@ -6713,7 +6728,7 @@ export function Settings({
               <div className="llm-provider-group-heading">
                 {translateModelAccessGroup(t, group)}
               </div>
-              <div className="llm-provider-tabs">
+              <div className="llm-provider-tabs llm-provider-list">
                 {groupedProviders.map((provider) => {
                   const providerType = provider.type as LLMProviderType;
                   const resolvedCustomType = resolveCustomProviderId(providerType);
@@ -10359,6 +10374,116 @@ export function Settings({
             </p>
           </div>
         </div>
+
+        {supportsAdditionalCredentials(currentProviderType) &&
+          (() => {
+            const credentials = currentAdditionalCredentials;
+            const showBaseUrl = credentialAcceptsBaseUrl(currentProviderType);
+            const patchCredential = (index: number, updates: Partial<LLMProviderCredential>) => {
+              updateCurrentAdditionalCredentials((prev) =>
+                prev.map((entry, credentialIndex) =>
+                  credentialIndex === index ? { ...entry, ...updates } : entry,
+                ),
+              );
+            };
+            return (
+              <div className="settings-section">
+                <h3>{t("zl1.settings.additionalKeysTitle", "Additional API keys")}</h3>
+                <p className="settings-description">
+                  {t(
+                    "zl1.settings.additionalKeysDesc",
+                    "Add backup keys for {name}. When the active key runs out of quota or is rejected, the next key is used automatically.",
+                    { name: currentProviderLabel },
+                  )}
+                </p>
+                {credentials.map((credential, index) => (
+                  <div
+                    key={`${credential.label || "credential"}:${index}`}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: showBaseUrl
+                        ? "minmax(120px, 140px) minmax(160px, 1fr) minmax(160px, 1fr) auto"
+                        : "minmax(120px, 140px) minmax(160px, 1fr) auto",
+                      gap: "8px",
+                      alignItems: "end",
+                      marginBottom: "12px",
+                    }}
+                  >
+                    <div>
+                      <label className="settings-label">
+                        {t("zl1.settings.credentialLabel", "Label (optional)")}
+                      </label>
+                      <input
+                        className="settings-input"
+                        value={credential.label ?? ""}
+                        placeholder={t(
+                          "zl1.settings.credentialLabelPlaceholder",
+                          "e.g. backup or 2nd account",
+                        )}
+                        onChange={(event) => patchCredential(index, { label: event.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="settings-label">
+                        {t("zl1.settings.credentialKey", "API key")}
+                      </label>
+                      <input
+                        type={secretFieldInputType(credential.apiKey)}
+                        className="settings-input"
+                        placeholder="sk-..."
+                        value={credential.apiKey}
+                        onChange={(event) => patchCredential(index, { apiKey: event.target.value })}
+                      />
+                    </div>
+                    {showBaseUrl && (
+                      <div>
+                        <label className="settings-label">
+                          {t("zl1.settings.credentialBaseUrl", "Base URL (optional)")}
+                        </label>
+                        <input
+                          className="settings-input"
+                          placeholder="https://example.com/v1"
+                          value={credential.baseUrl ?? ""}
+                          onChange={(event) =>
+                            patchCredential(index, { baseUrl: event.target.value })
+                          }
+                        />
+                      </div>
+                    )}
+                    <button
+                      className="button-small button-secondary"
+                      type="button"
+                      onClick={() =>
+                        updateCurrentAdditionalCredentials((prev) =>
+                          prev.filter((_, candidateIndex) => candidateIndex !== index),
+                        )
+                      }
+                    >
+                      {t("zl1.settings.removeCredential", "Remove")}
+                    </button>
+                  </div>
+                ))}
+                <button
+                  className="button-small button-secondary"
+                  type="button"
+                  disabled={credentials.length >= 8}
+                  onClick={() =>
+                    updateCurrentAdditionalCredentials((prev) => [...prev, { apiKey: "" }])
+                  }
+                >
+                  {t("zl1.settings.addCredential", "Add API key")}
+                </button>
+                {credentials.length === 0 && (
+                  <p className="settings-hint">
+                    {t(
+                      "zl1.settings.credentialHint",
+                      "No backup keys yet. Add a second key so tasks keep running when the first one is exhausted.",
+                    )}
+                  </p>
+                )}
+              </div>
+            );
+          })()}
 
         {testResult && (
           <div className={`test-result ${testResult.success ? "success" : "error"}`}>

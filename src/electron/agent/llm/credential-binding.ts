@@ -139,13 +139,33 @@ function settingsBindings(settings: LLMSettingsData): Binding[] {
       add([provider, "accessToken"], endpoint, provider);
       add([provider, "refreshToken"], endpoint, provider);
     }
+    const presetBlock =
+      settings[provider as "ollama" | "openrouter" | "groq" | "xai" | "kimi" | "deepseek"];
+    const presetCredentials = presetBlock?.additionalCredentials ?? [];
+    for (let i = 0; i < presetCredentials.length; i += 1) {
+      add(
+        [provider, "additionalCredentials", String(i), "apiKey"],
+        presetCredentials[i].baseUrl || endpoint,
+        `${provider} credential ${i + 1}`,
+      );
+    }
   }
   for (const provider of ["azure", "azureAnthropic", "openaiCompatible"]) {
+    const block = settings[provider as "azure" | "azureAnthropic" | "openaiCompatible"];
     add(
       [provider, "apiKey"],
       valueAt(settings, [provider, provider.startsWith("azure") ? "endpoint" : "baseUrl"]),
       provider,
     );
+    const blockCredentials = block?.additionalCredentials ?? [];
+    for (let i = 0; i < blockCredentials.length; i += 1) {
+      add(
+        [provider, "additionalCredentials", String(i), "apiKey"],
+        blockCredentials[i].baseUrl ||
+          valueAt(settings, [provider, provider.startsWith("azure") ? "endpoint" : "baseUrl"]),
+        `${provider} credential ${i + 1}`,
+      );
+    }
   }
   for (const provider of Object.keys(settings.customProviders ?? {})) {
     const canonical = provider === "kimi-coding" ? "kimi-code" : provider;
@@ -153,6 +173,14 @@ function settingsBindings(settings: LLMSettingsData): Binding[] {
       settings.customProviders?.[provider]?.baseUrl?.trim() ||
       CUSTOM_PROVIDER_CATALOG.find((entry) => entry.id === canonical)?.baseUrl;
     add(["customProviders", provider, "apiKey"], endpoint, `Custom provider ${provider}`);
+    const siblingCredentials = settings.customProviders?.[provider]?.additionalCredentials ?? [];
+    for (let i = 0; i < siblingCredentials.length; i += 1) {
+      add(
+        ["customProviders", provider, "additionalCredentials", String(i), "apiKey"],
+        siblingCredentials[i].baseUrl || endpoint,
+        `Custom provider ${provider} credential ${i + 1}`,
+      );
+    }
   }
   for (const [group, provider, credential, urlField, parent, parentUrl, defaultUrl] of [
     [

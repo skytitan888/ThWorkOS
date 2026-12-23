@@ -9743,10 +9743,28 @@ export interface CachedModelInfo {
   size?: number; // For Ollama models (in bytes)
   reasoningEfforts?: LLMReasoningEffort[];
 }
+/**
+ * An extra API credential for the same provider route: a second account, a
+ * different key pool, or another endpoint. Rotated into by the runtime when
+ * the active credential is rejected for quota or authentication reasons.
+ */
+export interface LLMProviderCredential {
+  /** Free-form label for the Settings UI and logs; never the key itself. */
+  label?: string;
+  apiKey: string;
+  /** Optional alternate endpoint, honoured by providers that expose a base URL. */
+  baseUrl?: string;
+}
 
 export interface CustomProviderConfig {
   apiKey?: string;
   model?: string;
+  /**
+   * Extra API credentials for this provider route. When the active key is
+   * rejected (exhausted quota, 401/403), the runtime rotates to the next
+   * entry. Encrypted at rest together with the rest of the LLM settings.
+   */
+  additionalCredentials?: LLMProviderCredential[];
   baseUrl?: string;
   cachedModels?: CachedModelInfo[];
   fallbackProviders?: LLMProviderFallbackConfig[];
@@ -9770,6 +9788,8 @@ export interface ProviderRoutingSettings {
   automatedTaskModelKey?: string;
   preferStrongForVerification?: boolean;
   reasoningEffort?: LLMReasoningEffort;
+  /** Extra credentials rotated into when the active key exhausts its quota or is rejected. */
+  additionalCredentials?: LLMProviderCredential[];
 }
 
 export interface LLMProviderFallbackConfig {

@@ -20,6 +20,9 @@ const PRESERVED_CREDENTIAL_KEYS = [
   "accessKeyId",
   "secretAccessKey",
   "sessionToken",
+  // Sibling credentials for the same route: an omitted field keeps the stored
+  // list; an explicit (possibly empty) array is what the form sent and wins.
+  "additionalCredentials",
 ] as const;
 
 function mergeProviderSettings<T extends object>(incoming?: T, existing?: T): T | undefined {
@@ -64,6 +67,33 @@ const PROVIDER_STRING_KEYS = [
   "profile",
 ] as const;
 
+/** Upper bound for sibling credentials per route, shared with the UI and the runtime. */
+const MAX_ADDITIONAL_CREDENTIALS = 8;
+
+/** Trim, drop empty and duplicate entries, and cap the sibling-credential list. */
+function cleanAdditionalCredentials(
+  value: unknown,
+): Array<{ label?: string; apiKey: string; baseUrl?: string }> | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const seen = new Set<string>();
+  const cleaned: Array<{ label?: string; apiKey: string; baseUrl?: string }> = [];
+  for (const entry of value) {
+    if (cleaned.length >= MAX_ADDITIONAL_CREDENTIALS) break;
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+    const apiKey = cleanString(entry.apiKey as string | undefined);
+    if (!apiKey) continue;
+    const dedupeKey = apiKey.toLowerCase();
+    if (seen.has(dedupeKey)) continue;
+    seen.add(dedupeKey);
+    cleaned.push({
+      apiKey,
+      label: cleanString(entry.label as string | undefined),
+      baseUrl: cleanString(entry.baseUrl as string | undefined),
+    });
+  }
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
 function cleanProviderSettings<T extends object>(settings?: T): T | undefined {
   if (!settings) return undefined;
   const cleaned = { ...settings };
@@ -73,6 +103,12 @@ function cleanProviderSettings<T extends object>(settings?: T): T | undefined {
     if (typeof value === "string") {
       mutableCleaned[key] = cleanString(value);
     }
+  }
+  const additionalCredentials = cleanAdditionalCredentials(mutableCleaned.additionalCredentials);
+  if (additionalCredentials !== undefined) {
+    mutableCleaned.additionalCredentials = additionalCredentials;
+  } else {
+    delete mutableCleaned.additionalCredentials;
   }
   return cleaned;
 }

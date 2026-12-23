@@ -16,6 +16,7 @@ import type {
   WorkerRoleKind,
   HumanInputPolicy,
   MoaPreset,
+  LLMProviderCredential,
 } from "../../../shared/types";
 import {
   FABLE_5_2_MODEL,
@@ -120,6 +121,8 @@ export interface LLMProviderConfig {
   // Generic provider support
   providerApiKey?: string;
   providerBaseUrl?: string;
+  /** Extra API credentials rotated into when the active key exhausts its quota or is rejected. */
+  additionalCredentials?: LLMProviderCredential[];
 }
 
 export interface LLMTool {

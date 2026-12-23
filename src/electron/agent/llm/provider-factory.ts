@@ -56,6 +56,11 @@ import { OpenCodeProvider } from "./opencode-go-provider";
 import { MoaProvider, type ResolvedMoaSlot } from "./moa-provider";
 import { GitHubCopilotProvider } from "./github-copilot-provider";
 import { isOpenCodeBaseUrl } from "./opencode-go-routing";
+import {
+  MultiCredentialProvider,
+  normalizeAdditionalCredentials,
+  withAdditionalCredential,
+} from "./multi-credential-provider";
 import { SecureSettingsRepository } from "../../database/SecureSettingsRepository";
 import { getDiscontinuedKimiModel, KIMI_DEFAULT_MODEL } from "../../../shared/kimi-models";
 import {
@@ -2676,6 +2681,13 @@ export class LLMProviderFactory {
       providerBaseUrl: overrideConfig?.providerBaseUrl || customConfig?.baseUrl,
     };
 
+    const additionalCredentials = normalizeAdditionalCredentials(
+      overrideConfig?.additionalCredentials ??
+        this.getProviderRoutingSettingsNode(settings, providerType, false)?.additionalCredentials,
+    );
+    if (additionalCredentials.length > 0) {
+      config.additionalCredentials = additionalCredentials;
+    }
     return config;
   }
 
@@ -2694,7 +2706,7 @@ export class LLMProviderFactory {
     if (customEntry) {
       const resolvedType = resolveCustomProviderId(config.type);
       const provider = createCustomProvider(config, customEntry, resolvedType);
-      return wrapProviderForInference(provider, config);
+      return this.wrapWithAdditionalCredentials(provider, config);
     }
 
     let provider: LLMProvider;
@@ -2767,7 +2779,35 @@ export class LLMProviderFactory {
         throw new Error(`Unknown provider type: ${config.type}`);
     }
 
-    return wrapProviderForInference(provider, config);
+    return this.wrapWithAdditionalCredentials(provider, config);
+  }
+
+  /**
+   * Wrap the primary provider with sibling credentials (extra API keys or
+   * endpoints of the same route) when the settings carry any.
+   */
+  private static wrapWithAdditionalCredentials(
+    baseProvider: LLMProvider,
+    config: LLMProviderConfig,
+  ): LLMProvider {
+    const primary = wrapProviderForInference(baseProvider, config);
+    const additional = normalizeAdditionalCredentials(config.additionalCredentials);
+    if (additional.length === 0) return primary;
+    const delegates: LLMProvider[] = [primary];
+    for (const credential of additional) {
+      const altConfig = withAdditionalCredential(config, credential);
+      if (!altConfig) continue;
+      delegates.push(this.createProviderFromConfig(altConfig));
+    }
+    if (delegates.length === 1) return primary;
+    logger.info(
+      `LLM provider "${config.type}" uses ${delegates.length} credentials; ` +
+        `the runtime rotates to the next key when the active key's quota is exhausted`,
+    );
+    return new MultiCredentialProvider(delegates, [
+      "primary",
+      ...additional.map((credential) => credential.label?.trim() || "backup"),
+    ]);
   }
 
   /**

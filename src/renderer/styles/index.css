@@ -16668,6 +16668,25 @@ a,
   margin-left: 4px;
 }
 
+/* Model provider list mode: full-width vertical rows instead of a wrapping tab row. */
+.llm-provider-tabs.llm-provider-list {
+  flex-direction: column;
+  align-items: stretch;
+  max-height: min(440px, 52vh);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.llm-provider-tabs.llm-provider-list .llm-provider-tab {
+  width: 100%;
+  padding: 10px 12px;
+  white-space: normal;
+}
+
+.llm-provider-tabs.llm-provider-list .llm-provider-access-label {
+  margin-left: auto;
+}
+
 /* Frameless settings content, matching the frameless sidebar and main section. */
 .more-channels-content,
 .llm-provider-content {

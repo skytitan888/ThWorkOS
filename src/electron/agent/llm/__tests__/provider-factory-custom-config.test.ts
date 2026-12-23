@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { LLMProviderFactory } from "../provider-factory";
 import { CUSTOM_PROVIDER_CATALOG } from "../../../../shared/llm-provider-catalog";
+import { MultiCredentialProvider } from "../multi-credential-provider";
 import type { CustomProviderConfig } from "../../../../shared/types";
 
 const dummyModelKey = "sonnet";
@@ -795,5 +796,29 @@ describe("LLMProviderFactory custom provider config resolution", () => {
     const headers = fetchSpy.mock.calls[0]?.[1]?.headers as Record<string, string>;
     expect(headers["User-Agent"]).toMatch(/^CoWork-OS(\/\S+)?$/);
     expect(headers.Authorization).toBe("Bearer zai-test");
+  });
+
+  describe("LLMProviderFactory multi-credential wrapping", () => {
+    it("wraps an openai-compatible provider with sibling credentials", () => {
+      const provider = LLMProviderFactory.createProviderFromConfig({
+        type: "openai-compatible",
+        model: "gpt-5.5",
+        openaiCompatibleApiKey: "primary-key",
+        openaiCompatibleBaseUrl: "https://primary.example/v1",
+        additionalCredentials: [{ apiKey: "backup-key", label: "backup" }],
+      });
+      expect(provider).toBeInstanceOf(MultiCredentialProvider);
+      expect((provider as InstanceType<typeof MultiCredentialProvider>).credentialCount).toBe(2);
+    });
+
+    it("returns the plain provider when no sibling credentials are configured", () => {
+      const provider = LLMProviderFactory.createProviderFromConfig({
+        type: "openai-compatible",
+        model: "gpt-5.5",
+        openaiCompatibleApiKey: "only-key",
+        openaiCompatibleBaseUrl: "https://primary.example/v1",
+      });
+      expect(provider).not.toBeInstanceOf(MultiCredentialProvider);
+    });
   });
 });

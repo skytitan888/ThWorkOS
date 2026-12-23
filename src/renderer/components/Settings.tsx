@@ -453,7 +453,7 @@ interface SettingsProps {
   onShowOnboarding?: () => void;
   onboardingCompletedAt?: string;
   workspaceId?: string;
-  onCreateTask?: (title: string, prompt: string) => void;
+  onCreateTask?: (title: string, prompt: string, connectorsOff?: string[]) => void;
   onOpenTask?: (taskId: string) => void;
 }
 
@@ -11066,6 +11066,7 @@ export function Settings({
                       <>
                         <ConnectorWritePause workspaceId={workspaceId} onOpenTask={onOpenTask} />
                         <ConnectorsSettings
+                          onCreateTask={workspaceId ? onCreateTask : undefined}
                           initialSelection={
                             addToolsSelection?.kind === "native" ? addToolsSelection : undefined
                           }

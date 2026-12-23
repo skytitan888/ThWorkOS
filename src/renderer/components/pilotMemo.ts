@@ -161,7 +161,7 @@ export function pilotMemo(
     .join("");
   return `<!doctype html><html lang="en"><meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-  <title>ThWork OS · Closure pilot</title>
+  <title>CoWork OS · Closure pilot</title>
   <style>
   @page{size:A4;margin:13mm}body{max-width:740px;margin:32px auto;padding:0 12px;color:#192e3c;font:14px/1.45 system-ui,sans-serif}
   header{border-top:4px solid #176a63;padding-top:12px;color:#176a63;font-weight:650;letter-spacing:.08em}
@@ -169,7 +169,7 @@ export function pilotMemo(
   table{width:100%;font-size:12px;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #ccd7db;padding:6px 2px}th:first-child{text-align:left}
   tr:last-child{font-weight:bold}dl{display:grid;grid-template-columns:30% 1fr;gap:6px 14px}dt{font-weight:600}dd{margin:0;overflow-wrap:anywhere}
   @media print{body{margin:0;padding:0;font-size:9.5pt}table{font-size:8pt}h1{font-size:19pt}h2{font-size:12pt}th,td{padding:4px 2px}}
-  </style><body><header>THWORK OS · CASE CLOSURE PILOT</header>
+  </style><body><header>COWORK OS · CASE CLOSURE PILOT</header>
   <h1>Recommendation — ${escapeText(decision)}</h1>
   <small>${period(s)} · Snapshot ${new Date(s.generatedAt).toISOString()}</small>
   <h2>Observed outcomes in one workspace</h2>

@@ -76,7 +76,7 @@ function WorkspacePause({ workspaceId, onOpenTask }: Props & { workspaceId: stri
         that server. Trusted reads and stop controls remain available. Work already sent can finish.
       </p>
       <p className="settings-description">
-        ThWork automatically pauses the workspace when a supported update contradicts the request on
+        CoWork automatically pauses the workspace when a supported update contradicts the request on
         read-back or a confirmed change fails its case closure check. Signed checks can also trigger
         a pause for configured shell, browser, native and API actions. Review the incident before
         resuming.

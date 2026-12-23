@@ -61,7 +61,7 @@ import "./linked-memory.css";
  * Settings → Memory → Linked memory (docs/linked-memory-design.md): notes the user keeps
  * elsewhere, searched read-only by memory recall. Main opens the file or folder picker; the
  * renderer never sends a path. A Git repository is added by its URL (checked in main), cloned
- * into ThWork's own folder and pulled on Refresh. Notion links the Notion integration; an MCP
+ * into CoWork's own folder and pulled on Refresh. Notion links the Notion integration; an MCP
  * server is linked by picking one of its tools to search with (and optionally one to read a
  * result). Both say that searches send the query to that service.
  *
@@ -364,9 +364,9 @@ function LinkedSourceRow(props: {
         <div className="linked-memory-confirm" role="group" aria-label="Confirm unlink">
           <span className="settings-form-hint">
             {isGit
-              ? `Unlink "${source.name}"? ThWork stops searching it and deletes its own copy. The repository is not changed.`
+              ? `Unlink "${source.name}"? CoWork stops searching it and deletes its own copy. The repository is not changed.`
               : usesKey
-                ? `Unlink "${source.name}"? ThWork stops searching it and deletes its stored key. Nothing in ${service ?? "the service"} is changed.`
+                ? `Unlink "${source.name}"? CoWork stops searching it and deletes its stored key. Nothing in ${service ?? "the service"} is changed.`
                 : `Unlink "${source.name}"? CoWork stops searching it. Your files are not deleted.`}
           </span>
           <div className="memory-hub-stack-gap">

@@ -1,6 +1,6 @@
 {
   "name": "cowork-os",
-  "version": "0.5.65-thwork.10",
+  "version": "0.5.66-thwork.1",
   "private": false,
   "description": "Rent the model. Own everything else. Free, open-source AI app and multi-provider agent harness for coding, knowledge work, documents, and automation",
   "keywords": [
@@ -134,6 +134,8 @@
     "native:sync": "npm run build:web && npx -y @capacitor/cli@7 sync",
     "package:linux:server": "npm run numbat:build -- --target=linux-x64 && npm run build:web && npm run build:daemon && npm run build:connectors && node scripts/package-linux-server.mjs",
     "package:linux:server:smoke": "node scripts/smoke-linux-server-package.mjs",
+    "package:linux:cli": "npm run build:cli && npm run build:connectors && node scripts/package-linux-cli.mjs",
+    "package:linux:cli:smoke": "node scripts/smoke-linux-cli-package.mjs",
     "fmt": "oxfmt --write src",
     "fmt:check": "oxfmt --check src",
     "lint": "oxlint src -c .oxlintrc.json --tsconfig tsconfig.json --max-warnings 0 && npm run -s lint:async-sqlite && npm run -s lint:path-containment",

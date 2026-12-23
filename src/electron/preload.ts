@@ -4004,10 +4004,14 @@ contextBridge.exposeInMainWorld("electronAPI", {
   testMCPServer: (serverId: string) => ipcRenderer.invoke(IPC_CHANNELS.MCP_TEST_SERVER, serverId),
 
   // MCP Connector OAuth
+  authorizeSalesforce: (input: import("../shared/salesforce").SalesforceSetup) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MCP_CONNECTOR_OAUTH_START, {
+      ...input,
+      provider: "salesforce",
+    }),
   startConnectorOAuth: (payload: {
     provider:
       | "box"
-      | "salesforce"
       | "jira"
       | "hubspot"
       | "zendesk"
@@ -4085,8 +4089,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   fetchMCPRegistry: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_REGISTRY_FETCH),
   searchMCPRegistry: (query: string, tags?: string[]) =>
     ipcRenderer.invoke(IPC_CHANNELS.MCP_REGISTRY_SEARCH, { query, tags }),
-  installMCPServer: (entryId: string) =>
-    ipcRenderer.invoke(IPC_CHANNELS.MCP_REGISTRY_INSTALL, entryId),
+  installMCPServer: (entryId: string, salesforceOrg?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.MCP_REGISTRY_INSTALL, entryId, salesforceOrg),
   uninstallMCPServer: (serverId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.MCP_REGISTRY_UNINSTALL, serverId),
   checkMCPUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.MCP_REGISTRY_CHECK_UPDATES),
@@ -8112,10 +8116,10 @@ export interface ElectronAPI {
     payload: WorkdayAgentSearchRequest,
   ) => Promise<WorkdayAgentSearchResult>;
   saveWorkdayAgent: (payload: WorkdayAgentSaveRequest) => Promise<WorkdayAgentSaveResult>;
+  authorizeSalesforce: (input: import("../shared/salesforce").SalesforceSetup) => Promise<void>;
   startConnectorOAuth: (payload: {
     provider:
       | "box"
-      | "salesforce"
       | "jira"
       | "hubspot"
       | "zendesk"
@@ -8163,7 +8167,7 @@ export interface ElectronAPI {
   // MCP Registry
   fetchMCPRegistry: () => Promise<MCPRegistry>;
   searchMCPRegistry: (query: string, tags?: string[]) => Promise<MCPRegistryEntry[]>;
-  installMCPServer: (entryId: string) => Promise<MCPServerConfig>;
+  installMCPServer: (entryId: string, salesforceOrg?: string) => Promise<MCPServerConfig>;
   uninstallMCPServer: (serverId: string) => Promise<void>;
   checkMCPUpdates: () => Promise<MCPUpdateInfo[]>;
   updateMCPServerFromRegistry: (serverId: string) => Promise<MCPServerConfig>;

@@ -1,3 +1,5 @@
+import { connectorsOffField } from "../../shared/connectors-off";
+import { salesforceMorningReview } from "./salesforce-task";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Bug, ListTodo, MessageCircle, ShieldAlert, Sparkles } from "lucide-react";
 import type { Task, Workspace } from "../../shared/types";
@@ -32,6 +34,7 @@ export interface TaskRoutineCreatePayload {
     kind: "workspace" | "worktree";
   };
   contextBindings: {
+    connectorsOff?: string[];
     metadata: Record<string, string>;
   };
   connectorPolicy: {
@@ -57,6 +60,7 @@ export interface TaskRoutineCreatePayload {
 }
 
 export interface TaskAutomationTemplate {
+  summary?: string;
   id: string;
   name: string;
   prompt: string;
@@ -94,6 +98,15 @@ export const TASK_AUTOMATION_TEMPLATES: TaskAutomationTemplate[] = [
     ),
     schedulePreset: "hourly",
     icon: ShieldAlert,
+  },
+  {
+    id: "salesforce-review",
+    summary:
+      "Salesforce morning review of escalations, overdue tasks and deals missing a next step.",
+    name: "Salesforce morning review",
+    prompt: salesforceMorningReview,
+    schedulePreset: "weekdays",
+    icon: ListTodo,
   },
   {
     id: "weekly-update",
@@ -195,6 +208,7 @@ export function buildTaskRoutineCreate({
       kind: runMode === "worktree" ? "worktree" : "workspace",
     },
     contextBindings: {
+      ...connectorsOffField(task.agentConfig?.connectorsOff),
       metadata: {
         source: "task_session",
         sourceTaskId: task.id,

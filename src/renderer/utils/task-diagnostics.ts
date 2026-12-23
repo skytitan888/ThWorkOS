@@ -215,7 +215,7 @@ export function buildIssueReportUrl(task: Task, app: DiagnosticsAppInfo = {}): s
   const [failureClass] = fixedCodes(task.failureClass);
   let title = "Session failed";
   if (failureClass && failureClass !== "unknown") title += `: ${failureClass}`;
-  else if (app.version) title += ` (ThWork OS ${app.version})`;
+  else if (app.version) title += ` (CoWork OS ${app.version})`;
 
   const details: [label: string, value: string][] = [
     ["Version", versionLabel(app)],
@@ -233,9 +233,9 @@ export function buildIssueReportUrl(task: Task, app: DiagnosticsAppInfo = {}): s
     "",
     "## Diagnostics",
     "",
-    "(Replace this line: ThWork copied the diagnostics to your clipboard. Paste them here with Cmd+V or Ctrl+V, and check them before you submit.)",
+    "(Replace this line: CoWork copied the diagnostics to your clipboard. Paste them here with Cmd+V or Ctrl+V, and check them before you submit.)",
     "",
-    "## Filled in by ThWork",
+    "## Filled in by CoWork",
     "",
     ...details.filter(([, value]) => value).map(([label, value]) => `- ${label}: ${value}`),
     "",

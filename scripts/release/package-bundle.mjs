@@ -14,7 +14,7 @@ import {
   appendFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { pathToFileURL } from "node:url";
 
@@ -275,24 +275,10 @@ function manifestFor(version, sourceSha, runId, attempt, files) {
   };
 }
 
-function resolveNpmCli() {
-  const executableDirectory = dirname(process.execPath);
-  const candidates = [
-    /[\\/]npm-cli\.(?:c?js|mjs)$/i.test(process.env.npm_execpath || "")
-      ? process.env.npm_execpath
-      : null,
-    join(executableDirectory, "node_modules", "npm", "bin", "npm-cli.js"),
-    join(executableDirectory, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
-  ];
-  const cli = candidates.find((candidate) => candidate && existsSync(candidate));
-  if (!cli) fail("Unable to locate npm-cli.js; run through npm or set npm_execpath to its path");
-  return resolve(cli);
-}
-
 async function packPackage(cwd, id, version, destination) {
   const { stdout } = await execFile(
-    process.execPath,
-    [resolveNpmCli(), "pack", "--ignore-scripts", "--json", "--pack-destination", destination],
+    "npm",
+    ["pack", "--ignore-scripts", "--json", "--pack-destination", destination],
     { cwd, maxBuffer: 4 * 1024 * 1024 },
   );
   const result = JSON.parse(stdout)[0];
@@ -440,9 +426,50 @@ async function restoreAsset(asset, context, bundleDir) {
   }
 }
 
-async function requireFirstPreparation(release, context, runAttempt, npmToken) {
-  if (String(runAttempt) !== "1" || release.draft !== true)
-    fail("missing bundle cannot be rebuilt during recovery");
+async function attemptJobs(context, runId, attempt) {
+  const result = await github(
+    `/repos/${context.repository}/actions/runs/${runId}/attempts/${attempt}/jobs?per_page=100`,
+    context,
+  );
+  if (!Array.isArray(result.jobs) || result.total_count > 100)
+    fail("incomplete release job evidence");
+  return result.jobs;
+}
+
+const PREPARE_JOB = "Prepare registry packages";
+// Only this step uploads the bundle, and every publish job needs its job to succeed.
+const RETAIN_STEP = "Retain and verify exact registry packages";
+
+// True when the job got no runner or stopped before the retain step, so it cannot have saved
+// a bundle. Anything unclear, including a renamed job or step, counts as "may have saved one".
+function stoppedBeforeRetain(jobs, sourceSha) {
+  const matches = jobs.filter((job) => job.name === PREPARE_JOB);
+  if (matches.length !== 1) return false;
+  const [job] = matches;
+  if (job.head_sha !== sourceSha || job.status !== "completed" || !Array.isArray(job.steps))
+    return false;
+  if (job.steps.length === 0)
+    return !job.runner_id && ["skipped", "cancelled"].includes(job.conclusion);
+  const retain = job.steps.findIndex((step) => step.name === RETAIN_STEP);
+  // The retain step is also skipped after a bundle was restored, so an earlier step must have failed.
+  return (
+    retain > 0 &&
+    job.steps[retain].conclusion === "skipped" &&
+    job.steps.slice(0, retain).some((step) => ["failure", "cancelled"].includes(step.conclusion))
+  );
+}
+
+async function requireFirstPreparation(release, context, { runId, runAttempt, npmToken }) {
+  if (release.draft !== true) fail("missing bundle cannot be rebuilt during recovery");
+  const current = Number(runAttempt);
+  if (!Number.isSafeInteger(current) || current < 1 || current > 50)
+    fail("invalid release attempt history");
+  if (current > 1 && (!Number.isSafeInteger(Number(runId)) || Number(runId) < 1))
+    fail("invalid source run ID");
+  for (let attempt = 1; attempt < current; attempt++) {
+    if (!stoppedBeforeRetain(await attemptJobs(context, runId, attempt), context.sourceSha))
+      fail(`missing bundle cannot be rebuilt: attempt ${attempt} may have saved one`);
+  }
   if (
     release.assets.some((asset) =>
       asset.name?.startsWith(`registry-packages-${context.tag.slice(1)}-`),
@@ -483,7 +510,7 @@ export async function prepareBundle({
     const manifest = await restoreAsset(existing, context, outputDir);
     return { manifest, reused: true };
   }
-  await requireFirstPreparation(release, context, attempt, npmToken);
+  await requireFirstPreparation(release, context, { runId, runAttempt: attempt, npmToken });
   if (!Number.isSafeInteger(Number(runId)) || Number(runId) < 1) fail("invalid source run ID");
   const original = readFileSync(join(cwd, "package.json"), "utf8");
   const pkg = JSON.parse(original);
@@ -545,6 +572,7 @@ export async function restoreBundle({
   token = process.env.GH_TOKEN,
   npmToken = process.env.NPM_TOKEN,
   allowMissing = false,
+  runId = process.env.GITHUB_RUN_ID,
   runAttempt = process.env.GITHUB_RUN_ATTEMPT,
   fetchImpl = globalThis.fetch,
 } = {}) {
@@ -553,7 +581,7 @@ export async function restoreBundle({
   const asset = release.assets.find((item) => item.name === assetNameFor(tag, sourceSha));
   if (!asset) {
     if (!allowMissing) fail("release bundle asset not found; recovery cannot rebuild it");
-    await requireFirstPreparation(release, context, runAttempt, npmToken);
+    await requireFirstPreparation(release, context, { runId, runAttempt, npmToken });
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "restored=false\n");
     return { restored: false };
   }
@@ -582,47 +610,30 @@ export async function verifyEvidence({
   const manifest = readBundle(bundleDir, { tag, sha: sourceSha });
   const base = `/repos/${repository}/actions/runs/${manifest.sourceRunId}`;
   const validateRun = (run) => {
-    const pushSource =
-      run.event === "push" && run.head_sha === sourceSha && run.head_branch === tag;
-    const dispatchSource =
-      run.event === "workflow_dispatch" &&
-      run.head_branch === "main" &&
-      run.display_title === `Release ${tag}`;
     if (
-      (!pushSource && !dispatchSource) ||
+      run.head_sha !== sourceSha ||
+      run.head_branch !== tag ||
       run.path !== ".github/workflows/release.yml" ||
+      run.event !== "push" ||
       run.repository?.full_name !== repository
     )
       fail("release evidence does not match source run");
   };
   const origin = await github(`${base}/attempts/${manifest.sourceRunAttempt}`, context);
   validateRun(origin);
-  const jobsFor = async (attempt) => {
-    const result = await github(`${base}/attempts/${attempt}/jobs?per_page=100`, context);
-    if (!Array.isArray(result.jobs) || result.total_count > 100)
-      fail("incomplete release job evidence");
-    return result.jobs;
-  };
-  const successful = (jobs, name, run) => {
-    const expectedJobSha = run.event === "push" ? sourceSha : run.head_sha;
-    return jobs.some(
+  const jobsFor = (attempt) => attemptJobs(context, manifest.sourceRunId, attempt);
+  const successful = (jobs, name) =>
+    jobs.some(
       (job) =>
         job.name === name &&
-        job.head_sha === expectedJobSha &&
+        job.head_sha === sourceSha &&
         job.status === "completed" &&
-        job.conclusion === "success" &&
-        job.steps?.some(
-          (step) =>
-            step.name === "Verify exact release checkout" &&
-            step.status === "completed" &&
-            step.conclusion === "success",
-        ),
+        job.conclusion === "success",
     );
-  };
   const originalJobs = await jobsFor(manifest.sourceRunAttempt);
   for (const name of PLATFORM_JOBS)
-    if (!successful(originalJobs, name, origin)) fail(`required release job incomplete: ${name}`);
-  if (successful(originalJobs, "Prepare registry packages", origin)) return true;
+    if (!successful(originalJobs, name)) fail(`required release job incomplete: ${name}`);
+  if (successful(originalJobs, PREPARE_JOB)) return true;
   // A smoke failure after upload can be repaired by rerunning the same run. The
   // original platform gates remain authoritative; only smoke evidence may advance.
   const latest = await github(base, context);
@@ -636,7 +647,7 @@ export async function verifyEvidence({
   for (let attempt = latest.run_attempt; attempt > manifest.sourceRunAttempt; attempt--) {
     const run = await github(`${base}/attempts/${attempt}`, context);
     validateRun(run);
-    if (successful(await jobsFor(attempt), "Prepare registry packages", run)) return true;
+    if (successful(await jobsFor(attempt), PREPARE_JOB)) return true;
   }
   fail("required release job incomplete: Prepare registry packages");
 }

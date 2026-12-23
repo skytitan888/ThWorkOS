@@ -572,7 +572,9 @@ import { CustomSkill, SkillsConfig } from "../../shared/types";
 import { SecureSettingsRepository } from "../database/SecureSettingsRepository";
 import { setupPilotReportHandlers } from "./pilot-report-handlers";
 import { setupConnectorPauseHandlers } from "./connector-pause-handlers";
-import { MCPSettingsManager } from "../mcp/settings";
+import { MCPSettingsManager, maskSalesforceEnv, restoreSalesforceEnv } from "../mcp/settings";
+import { authorizeSalesforce } from "../mcp/oauth/salesforce-setup";
+import { SalesforceSetupSchema } from "../utils/validation";
 import { mcpReadReviewRoute } from "../mcp/configuration-authority";
 import { MCPClientManager } from "../mcp/client/MCPClientManager";
 import { MCPRegistryManager } from "../mcp/registry/MCPRegistryManager";
@@ -12277,6 +12279,7 @@ function setupMCPHandlers(): void {
     for (const server of validated.servers || []) {
       const previous = previousServers.get(server.id);
       assertMcpServerEnableAllowed(previous, server);
+      if (server.env) server.env = restoreSalesforceEnv(server.env, previous?.env);
       // The Workday admin connection is edited only through its own handlers; the
       // renderer sees its secret masked, so a whole-settings save keeps the stored one.
       const workdayAdmin = previous?.workdayAdmin;
@@ -12297,7 +12300,9 @@ function setupMCPHandlers(): void {
     const validated = validateInput(MCPServerConfigSchema, serverConfig, "MCP server config");
     const { id: _id, ...configWithoutId } = validated;
     assertMcpServerEnableAllowed(undefined, { ...configWithoutId, id: "" } as MCPServerConfig);
-    return MCPSettingsManager.addServer(configWithoutId as Omit<MCPServerConfig, "id">);
+    return maskSalesforceEnv(
+      MCPSettingsManager.addServer(configWithoutId as Omit<MCPServerConfig, "id">),
+    );
   });
 
   // Update a server
@@ -12337,7 +12342,7 @@ function setupMCPHandlers(): void {
         // Not running yet: the catalog is built with the setting when servers connect.
       }
     }
-    return updated ? { ...updated, reviewedReadOnlyRoute: undefined } : null;
+    return updated ? { ...maskSalesforceEnv(updated), reviewedReadOnlyRoute: undefined } : null;
   });
 
   // Remove a server
@@ -12426,11 +12431,16 @@ function setupMCPHandlers(): void {
     return MCPRegistryManager.searchServers(validatedOptions);
   });
 
-  ipcMain.handle(IPC_CHANNELS.MCP_REGISTRY_INSTALL, async (_, entryId: string) => {
-    checkRateLimit(IPC_CHANNELS.MCP_REGISTRY_INSTALL);
-    const validatedId = validateInput(StringIdSchema, entryId, "registry entry ID");
-    return MCPRegistryManager.installServer(validatedId);
-  });
+  ipcMain.handle(
+    IPC_CHANNELS.MCP_REGISTRY_INSTALL,
+    async (_, entryId: string, salesforceOrg?: string) => {
+      checkRateLimit(IPC_CHANNELS.MCP_REGISTRY_INSTALL);
+      const validatedId = validateInput(StringIdSchema, entryId, "registry entry ID");
+      if (salesforceOrg === undefined) return MCPRegistryManager.installServer(validatedId);
+      const label = validateInput(StringIdSchema, salesforceOrg, "Salesforce org label").trim();
+      return MCPRegistryManager.installServer(validatedId, undefined, undefined, label);
+    },
+  );
 
   ipcMain.handle(IPC_CHANNELS.MCP_REGISTRY_UNINSTALL, async (_, serverId: string) => {
     const validatedId = validateInput(UUIDSchema, serverId, "server ID");
@@ -12451,7 +12461,7 @@ function setupMCPHandlers(): void {
 
   ipcMain.handle(IPC_CHANNELS.MCP_REGISTRY_UPDATE_SERVER, async (_, serverId: string) => {
     const validatedId = validateInput(UUIDSchema, serverId, "server ID");
-    return MCPRegistryManager.updateServer(validatedId);
+    return maskSalesforceEnv(await MCPRegistryManager.updateServer(validatedId));
   });
 
   // MCP Connector OAuth (Salesforce/Jira)
@@ -12460,6 +12470,16 @@ function setupMCPHandlers(): void {
     const validated = validateInput(MCPConnectorOAuthSchema, payload, "connector oauth");
     // Admin policy connectors.blocked: do not collect tokens for a blocked provider.
     assertMcpServerNotBlocked({ id: "", name: validated.provider, registryId: validated.provider });
+    if (validated.provider === "salesforce") {
+      const setup = validateInput(SalesforceSetupSchema, payload, "Salesforce setup");
+      return authorizeSalesforce(setup, () =>
+        assertMcpServerNotBlocked({
+          id: setup.serverId,
+          name: "Salesforce",
+          registryId: "salesforce",
+        }),
+      );
+    }
     return startConnectorOAuth(validated);
   });
 

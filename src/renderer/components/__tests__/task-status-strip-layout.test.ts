@@ -59,7 +59,7 @@ describe("TaskStatusStrip rollout and accessibility styles", () => {
       /const showTaskStrip =\s*taskStatusStripEnabled &&\s*!isBotConversation &&\s*taskStatusStripModel\.visible;/,
     );
     expect(mainContent).toMatch(
-      /showTaskStrip && \(\s*<div\s+className=\{`composer-status-strip\$\{/,
+      /showTaskStrip && \(\s*<div\s+className="composer-status-strip"/,
     );
   });
 });

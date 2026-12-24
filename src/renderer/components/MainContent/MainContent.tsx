@@ -144,8 +144,9 @@ import {
 } from "../../../shared/types";
 import { parseUserMessageAttachmentMetadata } from "../../../shared/user-message-attachments";
 import { useAgentContext } from "../../hooks/useAgentContext";
+import { useI18n } from "../../i18n";
 import { useComposerPrediction } from "../../hooks/useComposerPredictions";
-import { HomeHeading, HomeWork } from "./WorkHome";
+import { HomeWork } from "./WorkHome";
 import { useVisualStyle } from "../../hooks/useIsCalmTheme";
 import { usePositionUpdates } from "../../hooks/usePositionUpdates";
 import type { ReplayControls } from "../../hooks/useReplayMode";
@@ -290,7 +291,6 @@ import { BotGreetingTracker, toBotMessage, type BotMessage } from "../../../shar
 import { isPactAuthorizationInputRequest } from "../../../shared/pact";
 import { isConnectorConnectInputRequest } from "../../../shared/connector-connect";
 import { ConnectorConnectCard } from "./ConnectorConnectCard";
-import { NEEDS_INPUT_LABEL, NeedsInputStatus } from "../NeedsInputStatus";
 import { isProtectedCredentialInputRequest } from "../../../shared/protected-credential-card";
 import { ProtectedCredentialCard } from "./ProtectedCredentialCard";
 import { useHomeTodaySignals } from "../../hooks/useHomeTodaySignals";
@@ -304,7 +304,13 @@ import {
 import { resolveDisclosureExpanded } from "../../utils/disclosure-state";
 import { replaceEmojisInChildren } from "../../utils/emoji-replacer";
 import { EMPTY_HOME_SESSIONS, type HomeSessions } from "../../utils/home-sessions";
-import { EMPTY_HOME_TODAY, buildHomeToday, homeCheckedLine } from "../../utils/home-today";
+import {
+  EMPTY_HOME_TODAY,
+  buildHomeToday,
+  formatHomeDate,
+  homeCheckedLine,
+  homeGreeting,
+} from "../../utils/home-today";
 import {
   forgetRememberedAccessProfileId,
   getAccessProfileIdForPermissionMode,
@@ -786,13 +792,16 @@ export function TaskSessionLineageFooter({
   onSelectTask?: (taskId: string | null) => void;
   isBotConversation?: boolean;
 }) {
+  const { t } = useI18n();
   const sourceTaskId = task?.branchFromTaskId?.trim();
   if (!sourceTaskId) return null;
 
-  const lineageLabel = isBotConversation ? "Previous bot conversation" : "Forked from conversation";
+  const lineageLabel = isBotConversation
+    ? t("flow.lineage.botPrevious", "Previous bot conversation")
+    : t("flow.lineage.forkedFrom", "Forked from conversation");
   const sourceTitle = isBotConversation
-    ? "Open previous bot conversation"
-    : "Open source conversation";
+    ? t("flow.lineage.openBotPrevious", "Open previous bot conversation")
+    : t("flow.lineage.openSource", "Open source conversation");
   const content = (
     <>
       <GitFork size={18} strokeWidth={1.8} aria-hidden="true" />
@@ -801,7 +810,10 @@ export function TaskSessionLineageFooter({
   );
 
   return (
-    <div className="session-lineage-footer" aria-label="Session lineage">
+    <div
+      className="session-lineage-footer"
+      aria-label={t("flow.lineage.session", "Session lineage")}
+    >
       <span className="session-lineage-footer-rule" aria-hidden="true" />
       {onSelectTask ? (
         <button
@@ -813,7 +825,10 @@ export function TaskSessionLineageFooter({
           {content}
         </button>
       ) : (
-        <span className="session-lineage-link static" title="Source conversation unavailable">
+        <span
+          className="session-lineage-link static"
+          title={t("flow.lineage.unavailable", "Source conversation unavailable")}
+        >
           {content}
         </span>
       )}
@@ -1189,6 +1204,7 @@ function MainContentComponent({
   const researchWorkflowEnabled = Boolean(task?.agentConfig?.researchWorkflow?.enabled);
   // Agent personality context for personalized messages
   const agentContext = useAgentContext();
+  const { t } = useI18n();
   const [inputValue, setInputValue] = useState("");
   // The latest long paste turned into a "Pasted text" file, so it can go back into the message.
   const [pastedTextNotice, setPastedTextNotice] = useState<{
@@ -1236,12 +1252,18 @@ function MainContentComponent({
   const [mentionQuery, setMentionQuery] = useState("");
   // Your sessions, for @-mentioning one; read when the @ menu opens.
   const [mentionTasks, setMentionTasks] = useState<Task[]>([]);
-  const [mentionTarget, setMentionTarget] = useState<{ start: number; end: number } | null>(null);
+  const [mentionTarget, setMentionTarget] = useState<{
+    start: number;
+    end: number;
+  } | null>(null);
   const [mentionOpen, setMentionOpen] = useState(false);
   const [mentionSelectedIndex, setMentionSelectedIndex] = useState(0);
   const [slashOpen, setSlashOpen] = useState(false);
   const [slashQuery, setSlashQuery] = useState("");
-  const [slashTarget, setSlashTarget] = useState<{ start: number; end: number } | null>(null);
+  const [slashTarget, setSlashTarget] = useState<{
+    start: number;
+    end: number;
+  } | null>(null);
   const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
   const [showTaskHeaderMenu, setShowTaskHeaderMenu] = useState(false);
   const [saveSkillTaskId, setSaveSkillTaskId] = useState<string>();
@@ -1622,7 +1644,10 @@ function MainContentComponent({
             (async () => {
               try {
                 const p = await window.electronAPI.getUserProfile();
-                return (p?.facts ?? []).map((f) => ({ category: f.category, value: f.value }));
+                return (p?.facts ?? []).map((f) => ({
+                  category: f.category,
+                  value: f.value,
+                }));
               } catch {
                 return [];
               }
@@ -1820,8 +1845,8 @@ function MainContentComponent({
     if (selectedProfileId) {
       return {
         id: selectedProfileId,
-        label: "Unavailable access profile",
-        description: "This profile is no longer available.",
+        label: t("flow.permission.unavailableLabel", "Unavailable access profile"),
+        description: t("flow.permission.unavailableDesc", "This profile is no longer available."),
         sandbox: "read-only" as const,
         approval: "on-request" as const,
         reviewer: "user" as const,
@@ -1830,7 +1855,7 @@ function MainContentComponent({
       } satisfies AccessProfileDefinition;
     }
     return BUILTIN_ACCESS_PROFILES[0];
-  }, [accessProfiles, selectedProfileId]);
+  }, [accessProfiles, selectedProfileId, t]);
   // Suggested tasks the agent proposed in this task (propose_task), shown under each turn.
   const taskProposals = useTaskProposals(task?.id, events);
   const suggestedTaskOptionsContext = useMemo<SuggestedTaskOptionsContext>(
@@ -1867,12 +1892,19 @@ function MainContentComponent({
   const selectedAccessProfilePresentation = getAccessProfilePresentation(
     selectedAccessProfile,
     approvalPromptsEnabled,
+    t,
   );
-  const selectedAccessProfileLabel = selectedAccessProfile.label;
+  const selectedAccessProfileLabel = selectedAccessProfilePresentation.label;
   const profileConstraintNotice = useMemo(() => {
     const notices: string[] = [];
-    if (selectedProfileId && selectedAccessProfile.label === "Unavailable access profile") {
-      return "This access profile is unavailable; execution will remain paused until you choose a valid profile.";
+    const profileExists = [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].some(
+      (profile) => profile.id === selectedProfileId,
+    );
+    if (selectedProfileId && !profileExists) {
+      return t(
+        "flow.access.unavailableNotice",
+        "This access profile is unavailable; execution will remain paused until you choose a valid profile.",
+      );
     }
 
     if (selectedAccessProfilePresentation.notice) {
@@ -1884,7 +1916,12 @@ function MainContentComponent({
       isFullAccessProfile(selectedAccessProfile) &&
       hasAccessProfileScope(selectedAccessProfile)
     ) {
-      notices.push("Scoped rules force this profile to use a sandboxed execution boundary.");
+      notices.push(
+        t(
+          "flow.access.scopedSandboxNotice",
+          "Scoped rules force this profile to use a sandboxed execution boundary.",
+        ),
+      );
     }
 
     const adminRuntime = adminRuntimePolicy;
@@ -1896,7 +1933,10 @@ function MainContentComponent({
       !adminRuntime.allowedPermissionModes.includes(selectedLegacyMode)
     ) {
       notices.push(
-        "Administrator policy will constrain this profile to an allowed permission mode.",
+        t(
+          "flow.access.adminPermissionModeNotice",
+          "Administrator policy will constrain this profile to an allowed permission mode.",
+        ),
       );
     }
     if (
@@ -1905,7 +1945,12 @@ function MainContentComponent({
       isFullAccessProfile(selectedAccessProfile) &&
       selectedAccessProfile.shellAccess !== false
     ) {
-      notices.push("Administrator policy requires sandboxing for shell commands.");
+      notices.push(
+        t(
+          "flow.access.adminShellSandboxNotice",
+          "Administrator policy requires sandboxing for shell commands.",
+        ),
+      );
     }
     if (
       selectedProfileId &&
@@ -1913,15 +1958,20 @@ function MainContentComponent({
       adminRuntime?.network?.defaultAction === "deny"
     ) {
       notices.push(
-        "Administrator policy denies network access unless a domain is explicitly allowed.",
+        t(
+          "flow.access.adminNetworkNotice",
+          "Administrator policy denies network access unless a domain is explicitly allowed.",
+        ),
       );
     }
     return notices.length > 0 ? notices.join(" ") : null;
   }, [
+    accessProfiles,
     adminRuntimePolicy,
     selectedAccessProfile,
     selectedAccessProfilePresentation.notice,
     selectedProfileId,
+    t,
   ]);
   const [modeSuggestions, setModeSuggestions] = useState<ModeSuggestion[]>([]);
   const [suggestionsDismissed, setSuggestionsDismissed] = useState(false);
@@ -1954,7 +2004,9 @@ function MainContentComponent({
     taskStatusStripModel.state,
   );
   const actionLabels = getConversationActionLabels(isBotConversation);
-  const menuLabel = isBotConversation ? "Bot options" : actionLabels.menu;
+  const menuLabel = isBotConversation
+    ? t("flow.menu.botOptions", "Bot options")
+    : actionLabels.menu;
   useEffect(() => {
     const openHistory = () => {
       if (isBotConversation) setShowBotHistory(true);
@@ -2558,7 +2610,10 @@ function MainContentComponent({
     const groups = parallelGroupProjection.groupsByAnchorEventId;
     const suppressed = parallelGroupProjection.suppressedEventIds;
     if (verboseSteps) {
-      return { parallelGroupsByAnchorEventId: groups, suppressedParallelEventIds: suppressed };
+      return {
+        parallelGroupsByAnchorEventId: groups,
+        suppressedParallelEventIds: suppressed,
+      };
     }
     const compactGroups = new Map(
       [...groups].filter(([, group]) => !isToolsParallelGroupId(group.groupId)),
@@ -2870,7 +2925,12 @@ function MainContentComponent({
   );
   const sessionHeaderStatus = useMemo(
     () =>
-      getSessionHeaderStatus({ task, childTasks, queueLabel: attentionLabel, isBotConversation }),
+      getSessionHeaderStatus({
+        task,
+        childTasks,
+        queueLabel: attentionLabel,
+        isBotConversation,
+      }),
     [attentionLabel, childTasks, isBotConversation, task],
   );
   const defaultTranscriptMode = onReturnToLatestMessages
@@ -2921,10 +2981,14 @@ function MainContentComponent({
       : null;
   const workDuration = persistedWorkDuration ?? liveWorkDuration;
   const workDurationLabel = initialTurnTiming.isWorking
-    ? `Working for ${liveWorkDuration}`
+    ? t("flow.status.workingFor", "Working for {duration}", {
+        duration: liveWorkDuration,
+      })
     : initialTurnTiming.isFinished
-      ? `Worked for ${workDuration}`
-      : "Activity";
+      ? t("flow.status.workedFor", "Worked for {duration}", {
+          duration: workDuration,
+        })
+      : t("flow.status.activity", "Activity");
 
   const continuationStatusChip = useMemo(() => {
     if (!task || !isTaskWorking) return null;
@@ -3069,7 +3133,10 @@ function MainContentComponent({
         }
         if (collaborativeRun) {
           const firstChildTimestamp = Math.min(...childTasks.map((t) => t.createdAt));
-          specialItems.push({ kind: "dispatched-agents" as const, timestamp: firstChildTimestamp });
+          specialItems.push({
+            kind: "dispatched-agents" as const,
+            timestamp: firstChildTimestamp,
+          });
         } else {
           const cliChildTasks = childTasks.filter((t) =>
             isCliAgentChildTask(t, childEventsByTaskId.get(t.id) || []),
@@ -3911,7 +3978,11 @@ function MainContentComponent({
       >
         <span className="overflow-submenu-trigger-content">
           <span className="goal-mode-toggle-text">
-            <span className="goal-mode-label">Domain: {TASK_DOMAIN_LABEL[taskDomain]}</span>
+            <span className="goal-mode-label">
+              {t("flow.domain.row", "Domain: {domain}", {
+                domain: TASK_DOMAIN_LABEL[taskDomain],
+              })}
+            </span>
           </span>
           <svg
             width="14"
@@ -3934,9 +4005,13 @@ function MainContentComponent({
     if (overflowSubmenu === null) return null;
 
     return (
-      <div className="overflow-submenu-panel" role="menu" aria-label="Domain options">
+      <div
+        className="overflow-submenu-panel"
+        role="menu"
+        aria-label={t("flow.domain.title", "Domain options")}
+      >
         <div className="overflow-submenu-header">
-          <span className="overflow-submenu-title">Domain</span>
+          <span className="overflow-submenu-title">{t("flow.domain.label", "Domain")}</span>
         </div>
         {TASK_DOMAIN_ORDER.map((value) => {
           const label = TASK_DOMAIN_LABEL[value];
@@ -4034,7 +4109,9 @@ function MainContentComponent({
   const handleUseTempWorkspace = async () => {
     setShowWorkspaceDropdown(false);
     try {
-      const tempWorkspace = await window.electronAPI?.getTempWorkspace?.({ createNew: true });
+      const tempWorkspace = await window.electronAPI?.getTempWorkspace?.({
+        createNew: true,
+      });
       if (tempWorkspace) onSelectWorkspace?.(tempWorkspace);
     } catch (error) {
       console.error("Failed to switch to a temporary workspace:", error);
@@ -4426,7 +4503,10 @@ function MainContentComponent({
           output: result.output,
           exitCode: result.exitCode,
           outputTruncated: result.truncated,
-          tab: { id: result.tabId, label: terminalTabLabel(result.cwd, workspace?.name) },
+          tab: {
+            id: result.tabId,
+            label: terminalTabLabel(result.cwd, workspace?.name),
+          },
         }),
         undefined,
         undefined,
@@ -4456,7 +4536,9 @@ function MainContentComponent({
       sendOutput: handleCodeBlockRunOutput,
       openTerminalTab: (tabId: string) => {
         window.dispatchEvent(
-          new CustomEvent<OpenTerminalTabRequest>(OPEN_TERMINAL_TAB_EVENT, { detail: { tabId } }),
+          new CustomEvent<OpenTerminalTabRequest>(OPEN_TERMINAL_TAB_EVENT, {
+            detail: { tabId },
+          }),
         );
       },
     };
@@ -5074,7 +5156,7 @@ function MainContentComponent({
         {attachmentError && <div className="attachment-error">{attachmentError}</div>}
         {pastedTextNoticeActive && pastedTextNotice && (
           <div className="attachment-paste-notice">
-            <span>Long paste added as a file.</span>
+            <span>{t("flow.attachments.longPaste", "Long paste added as a file.")}</span>
             <button
               type="button"
               disabled={isUploadingAttachments}
@@ -5597,7 +5679,10 @@ function MainContentComponent({
           ? { integrationMentions: selectedIntegrationMentions }
           : {}),
         ...(agentMentions.length
-          ? { agentMentions, isSubmissionCurrent: taskConnectorSelection?.isCurrentOwner }
+          ? {
+              agentMentions,
+              isSubmissionCurrent: taskConnectorSelection?.isCurrentOwner,
+            }
           : {}),
       };
 
@@ -5692,7 +5777,7 @@ function MainContentComponent({
               : shortcut.action === "review"
                 ? `Review the current workspace using the background-agent review workflow. Focus on bugs, regressions, security issues, missing tests, and concrete follow-up actions. Do not modify files unless I explicitly ask.\n\nReview scope:\n${promptText || "Review the current uncommitted changes and any open pull request context you can derive from this workspace."}`
                 : shortcut.name === "doctor"
-                  ? `Run a CoWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
+                  ? `Run a ThWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
                   : shortcut.name === "undo"
                     ? `Review the latest task or workspace changes and prepare a safe undo plan. Do not modify files, delete data, or run rollback commands unless I explicitly approve.\n\nContext:\n${promptText || "Use the current workspace and recent task context."}`
                     : `Create a compact continuation brief for this context. Preserve goals, decisions, open questions, constraints, and next actions without executing new work.\n\nContext:\n${promptText || "Use the current conversation and workspace context."}`;
@@ -5901,7 +5986,9 @@ function MainContentComponent({
             ) {
               setInputValue((current) => current || trimmedInput);
               reportAttachmentError(
-                error instanceof Error ? error.message : "Failed to send message.",
+                error instanceof Error
+                  ? error.message
+                  : t("flow.composer.failedToSend", "Failed to send message."),
               );
             }
             if (pendingFollowUpSubmissionRef.current?.messageId === messageId) {
@@ -5968,7 +6055,10 @@ function MainContentComponent({
     } catch (error) {
       console.error("Failed to send message:", error);
       sendFailed = true;
-      const baseError = error instanceof Error ? error.message : "Failed to send message.";
+      const baseError =
+        error instanceof Error
+          ? error.message
+          : t("flow.composer.failedToSend", "Failed to send message.");
       reportAttachmentError(baseError);
     } finally {
       setIsUploadingAttachments(false);
@@ -6023,8 +6113,11 @@ function MainContentComponent({
       options.push({
         type: "everyone",
         id: "everyone",
-        label: "Everybody",
-        description: "Choose up to four active agents for this task",
+        label: t("flow.mention.everybody", "Everybody"),
+        description: t(
+          "flow.mention.everybodyDesc",
+          "Choose up to four active agents for this task",
+        ),
         icon: "👥",
         color: "#64748b",
       });
@@ -6510,13 +6603,13 @@ function MainContentComponent({
             onClick={() => handleModeSuggestionClick(s)}
             title={s.description}
           >
-            Use {s.label}
+            {t("flow.modes.use", "Use {mode}", { mode: s.label })}
           </button>
         ))}
         <button
           className="mode-suggestion-dismiss"
           onClick={() => setSuggestionsDismissed(true)}
-          title="Dismiss"
+          title={t("flow.welcome.dismiss", "Dismiss")}
         >
           <svg
             width="14"
@@ -6546,7 +6639,8 @@ function MainContentComponent({
     let optionIndex = 0;
     const renderOption = (option: MentionOption) => {
       const index = optionIndex++;
-      const displayLabel = option.type === "everyone" ? "Everybody" : option.label;
+      const displayLabel =
+        option.type === "everyone" ? t("flow.mention.everybody", "Everybody") : option.label;
       const isIntegration = option.type === "integration" && option.integration;
       const optionMascot = option.type === "agent" ? resolveBotMascot(option.icon) : null;
       return (
@@ -6597,7 +6691,9 @@ function MainContentComponent({
       <div className="mention-autocomplete-dropdown" ref={mentionDropdownRef}>
         {agentOptions.length > 0 && (
           <div className="mention-autocomplete-section">
-            <div className="mention-autocomplete-section-label">Agents</div>
+            <div className="mention-autocomplete-section-label">
+              {t("flow.mention.agents", "Agents")}
+            </div>
             <div className="mention-autocomplete-section-list">
               {agentOptions.map(renderOption)}
             </div>
@@ -6605,7 +6701,9 @@ function MainContentComponent({
         )}
         {integrationOptions.length > 0 && (
           <div className="mention-autocomplete-section">
-            <div className="mention-autocomplete-section-label">Integrations</div>
+            <div className="mention-autocomplete-section-label">
+              {t("flow.mention.integrations", "Integrations")}
+            </div>
             <div className="mention-autocomplete-section-list">
               {integrationOptions.map(renderOption)}
             </div>
@@ -6836,9 +6934,14 @@ function MainContentComponent({
     );
     if (visibleSuggestions.length === 0) return null;
     return (
-      <section className="welcome-next-actions" aria-label="Next actions">
+      <section
+        className="welcome-next-actions"
+        aria-label={t("flow.welcome.nextActions", "Next actions")}
+      >
         <div className="welcome-next-actions-header">
-          <span className="welcome-next-actions-title">Next actions</span>
+          <span className="welcome-next-actions-title">
+            {t("flow.welcome.nextActions", "Next actions")}
+          </span>
         </div>
         <div className="welcome-next-actions-list">
           {visibleSuggestions.map((suggestion) => {
@@ -6854,7 +6957,11 @@ function MainContentComponent({
               typeof suggestion.confidence === "number"
                 ? `${Math.round(suggestion.confidence * 100)}%`
                 : null,
-              suggestion.evidence?.length ? `${suggestion.evidence.length} signals` : null,
+              suggestion.evidence?.length
+                ? t("flow.welcome.signals", "{count} signals", {
+                    count: suggestion.evidence.length,
+                  })
+                : null,
             ].filter((value): value is string => Boolean(value));
             return (
               <div
@@ -6884,8 +6991,10 @@ function MainContentComponent({
                   type="button"
                   className="welcome-next-action-snooze"
                   onClick={(event) => handleSnoozeWelcomeTaskSuggestion(event, suggestion)}
-                  aria-label={`Snooze ${suggestion.title}`}
-                  title="Snooze for a day"
+                  aria-label={t("flow.welcome.snoozeItem", "Snooze {title}", {
+                    title: suggestion.title,
+                  })}
+                  title={t("flow.welcome.snooze", "Snooze for a day")}
                 >
                   <Clock size={14} aria-hidden="true" />
                 </button>
@@ -6893,8 +7002,10 @@ function MainContentComponent({
                   type="button"
                   className="welcome-next-action-dismiss"
                   onClick={(event) => handleDismissWelcomeTaskSuggestion(event, suggestion)}
-                  aria-label={`Dismiss ${suggestion.title}`}
-                  title="Dismiss"
+                  aria-label={t("flow.welcome.dismissItem", "Dismiss {title}", {
+                    title: suggestion.title,
+                  })}
+                  title={t("flow.welcome.dismiss", "Dismiss")}
                 >
                   <X size={14} aria-hidden="true" />
                 </button>
@@ -6960,14 +7071,16 @@ function MainContentComponent({
       ) || summary?.rootFiles.find((entry) => entry.path.endsWith("index.md"));
 
     return (
-      <section className="vault-browser-panel" aria-label="Research vault">
+      <section className="vault-browser-panel" aria-label={t("flow.vault.title", "Research vault")}>
         <div className="vault-browser-header">
           <div>
-            <div className="vault-browser-kicker">Research vault</div>
+            <div className="vault-browser-kicker">{t("flow.vault.title", "Research vault")}</div>
             <h2 className="vault-browser-heading">{summary?.displayPath || "research/wiki"}</h2>
             <p className="vault-browser-copy">
-              Durable markdown notes, immutable raw captures, and generated outputs that stay in the
-              workspace.
+              {t(
+                "flow.vault.copy",
+                "Durable markdown notes, immutable raw captures, and generated outputs that stay in the workspace.",
+              )}
             </p>
           </div>
           <div className="vault-browser-actions">
@@ -6976,35 +7089,35 @@ function MainContentComponent({
               className="vault-browser-action"
               onClick={() => handleQuickAction(LLM_WIKI_GUI_PROMPT)}
             >
-              Ingest
+              {t("flow.vault.ingest", "Ingest")}
             </button>
             <button
               type="button"
               className="vault-browser-action"
               onClick={() => handleQuickAction(LLM_WIKI_QUERY_GUI_PROMPT)}
             >
-              Query
+              {t("flow.vault.query", "Query")}
             </button>
             <button
               type="button"
               className="vault-browser-action"
               onClick={() => handleQuickAction(LLM_WIKI_AUDIT_GUI_PROMPT)}
             >
-              Audit
+              {t("flow.vault.audit", "Audit")}
             </button>
             <button
               type="button"
               className="vault-browser-action"
               onClick={() => handleQuickAction(LLM_WIKI_EXPLORE_GUI_PROMPT)}
             >
-              Explore
+              {t("flow.vault.explore", "Explore")}
             </button>
             <button
               type="button"
               className="vault-browser-action"
               onClick={() => handleQuickAction(LLM_WIKI_BRIEF_GUI_PROMPT)}
             >
-              Brief
+              {t("flow.vault.brief", "Brief")}
             </button>
             {rootIndexFile && (
               <button
@@ -7012,65 +7125,90 @@ function MainContentComponent({
                 className="vault-browser-action vault-browser-action-secondary"
                 onClick={() => setViewerFilePath(rootIndexFile.path)}
               >
-                Open index
+                {t("flow.vault.openIndex", "Open index")}
               </button>
             )}
           </div>
         </div>
 
         {llmWikiVaultLoading ? (
-          <div className="vault-browser-loading">Loading vault summary...</div>
+          <div className="vault-browser-loading">
+            {t("flow.vault.loading", "Loading vault summary...")}
+          </div>
         ) : summary?.exists ? (
           <>
-            <div className="vault-browser-stats" role="list" aria-label="Vault stats">
+            <div
+              className="vault-browser-stats"
+              role="list"
+              aria-label={t("flow.vault.stats", "Vault stats")}
+            >
               <div className="vault-browser-stat" role="listitem">
                 <span className="vault-browser-stat-value">{summary.counts.pages}</span>
-                <span className="vault-browser-stat-label">pages</span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statPages", "pages")}
+                </span>
               </div>
               <div className="vault-browser-stat" role="listitem">
                 <span className="vault-browser-stat-value">{summary.counts.queries}</span>
-                <span className="vault-browser-stat-label">queries</span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statQueries", "queries")}
+                </span>
               </div>
               <div className="vault-browser-stat" role="listitem">
                 <span className="vault-browser-stat-value">{summary.counts.rawSources}</span>
-                <span className="vault-browser-stat-label">raw sources</span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statRaw", "raw sources")}
+                </span>
               </div>
               <div className="vault-browser-stat" role="listitem">
                 <span className="vault-browser-stat-value">{summary.counts.outputs}</span>
-                <span className="vault-browser-stat-label">outputs</span>
+                <span className="vault-browser-stat-label">
+                  {t("flow.vault.statOutputs", "outputs")}
+                </span>
               </div>
             </div>
 
             <div className="vault-browser-groups">
               {renderVaultEntryGroup(
-                "Core files",
+                t("flow.vault.coreFiles", "Core files"),
                 summary.rootFiles,
-                "Initialize the vault to create index, inbox, log, and schema files.",
+                t(
+                  "flow.vault.coreFilesEmpty",
+                  "Initialize the vault to create index, inbox, log, and schema files.",
+                ),
               )}
-              {renderVaultEntryGroup("Recent notes", summary.recentPages, "No durable notes yet.")}
               {renderVaultEntryGroup(
-                "Recent queries",
+                t("flow.vault.recentNotes", "Recent notes"),
+                summary.recentPages,
+                t("flow.vault.recentNotesEmpty", "No durable notes yet."),
+              )}
+              {renderVaultEntryGroup(
+                t("flow.vault.recentQueries", "Recent queries"),
                 summary.recentQueries,
-                "No filed queries yet.",
+                t("flow.vault.recentQueriesEmpty", "No filed queries yet."),
               )}
               {renderVaultEntryGroup(
-                "Recent outputs",
+                t("flow.vault.recentOutputs", "Recent outputs"),
                 summary.recentOutputs,
-                "No slide decks or charts yet.",
+                t("flow.vault.recentOutputsEmpty", "No slide decks or charts yet."),
               )}
               {renderVaultEntryGroup(
-                "Recent raw captures",
+                t("flow.vault.recentRaw", "Recent raw captures"),
                 summary.recentRawSources,
-                "No raw source captures yet.",
+                t("flow.vault.recentRawEmpty", "No raw source captures yet."),
               )}
             </div>
           </>
         ) : (
           <div className="vault-browser-empty-state">
-            <div className="vault-browser-empty-title">No research vault yet</div>
+            <div className="vault-browser-empty-title">
+              {t("flow.vault.emptyTitle", "No research vault yet")}
+            </div>
             <div className="vault-browser-empty-copy">
-              Start with a normal prompt. CoWork will create the vault in this workspace and keep it
-              durable.
+              {t(
+                "flow.vault.emptyCopy",
+                "Start with a normal prompt. ThWork will create the vault in this workspace and keep it durable.",
+              )}
             </div>
           </div>
         )}
@@ -7220,7 +7358,7 @@ function MainContentComponent({
       "",
       "## Conversation",
       "",
-      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "CoWork") ||
+      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "ThWork") ||
         "_No messages yet._",
     ]
       .filter((line): line is string => line !== null)
@@ -7358,7 +7496,7 @@ function MainContentComponent({
       await promptForText({
         title: actionLabels.rename,
         defaultValue: task.title,
-        confirmLabel: "Rename",
+        confirmLabel: actionLabels.rename,
       })
     )?.trim();
     if (!nextTitle || nextTitle === task.title) return;
@@ -7632,7 +7770,7 @@ function MainContentComponent({
     const commands: SessionCommand[] = [
       {
         id: "session-find",
-        title: "Find in session",
+        title: t("flow.menu.find", "Find in session"),
         keywords: ["search", "find", "messages", "transcript"],
         shortcut: isMac ? "⌘F" : "Ctrl+F",
         run: requestSessionFind,
@@ -7664,7 +7802,7 @@ function MainContentComponent({
       if (onOpenSideChat) {
         commands.push({
           id: "session-side-chat",
-          title: "Open side chat",
+          title: t("flow.menu.openSideChat", "Open side chat"),
           keywords: ["side", "ask", "question", "session"],
           run: run("sideChat"),
         });
@@ -7673,7 +7811,7 @@ function MainContentComponent({
     if (!taskHeaderRoutineUnavailableReason) {
       commands.push({
         id: "session-routine",
-        title: "Create routine from this session",
+        title: t("flow.menu.createRoutineFromSession", "Create routine from this session"),
         keywords: ["automation", "schedule", "repeat", "routine"],
         run: run("routine"),
       });
@@ -7681,7 +7819,7 @@ function MainContentComponent({
     commands.push(
       {
         id: "session-copy-markdown",
-        title: "Copy session as Markdown",
+        title: t("flow.menu.copySessionMarkdown", "Copy session as Markdown"),
         keywords: ["export", "transcript", "clipboard"],
         run: run("copyMarkdown"),
       },
@@ -7695,7 +7833,7 @@ function MainContentComponent({
     if (!isBotConversation && taskWorkingDirectory) {
       commands.push({
         id: "session-copy-directory",
-        title: "Copy working directory",
+        title: t("flow.menu.copyWorkingDirectory", "Copy working directory"),
         keywords: ["path", "folder", "cwd", "clipboard"],
         run: run("copyDirectory"),
       });
@@ -7703,7 +7841,7 @@ function MainContentComponent({
     if (sessionHasDiagnostics) {
       commands.push({
         id: "session-diagnostics",
-        title: "Show session diagnostics",
+        title: t("flow.menu.showDiagnostics", "Show session diagnostics"),
         keywords: ["error", "failed", "report", "bug", "issue", "debug"],
         run: requestTaskDiagnostics,
       });
@@ -8017,12 +8155,15 @@ function MainContentComponent({
     notice: profileConstraintNotice,
     selectedId: selectedProfileId,
     isFullAccess: selectedProfileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
-    options: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map((profile) => ({
-      id: profile.id,
-      label: profile.label || getAccessProfileLabel(profile.id),
-      description: getAccessProfilePresentation(profile, approvalPromptsEnabled).description,
-      danger: profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
-    })),
+    options: [...BUILTIN_ACCESS_PROFILES, ...accessProfiles].map((profile) => {
+      const presentation = getAccessProfilePresentation(profile, approvalPromptsEnabled, t);
+      return {
+        id: profile.id,
+        label: presentation.label || getAccessProfileLabel(profile.id),
+        description: presentation.description,
+        danger: profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
+      };
+    }),
     onSelect: (id) => handlePermissionProfileSelect(id as AccessProfileId),
     onConfigure: () => onOpenSettings?.("system"),
   };
@@ -8036,8 +8177,8 @@ function MainContentComponent({
         className={`overflow-menu-btn ${showOverflowMenu ? "active" : ""}`}
         onClick={() => setShowOverflowMenu(!showOverflowMenu)}
         onKeyDown={handleOverflowButtonKeyDown}
-        title="More options"
-        aria-label="More options"
+        title={t("flow.menu.moreOptions", "More options")}
+        aria-label={t("flow.menu.moreOptions", "More options")}
         aria-haspopup="menu"
         aria-expanded={showOverflowMenu}
       >
@@ -8058,7 +8199,7 @@ function MainContentComponent({
         <div
           className="overflow-menu-dropdown"
           role="menu"
-          aria-label="More options"
+          aria-label={t("flow.menu.moreOptions", "More options")}
           onKeyDown={handleOverflowMenuKeyDown}
         >
           <div className="overflow-menu-item" role="none">
@@ -8069,14 +8210,16 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setAutonomousModeSelection(!autonomousModeEnabled);
               }}
-              data-tooltip="Runs without asking for approval"
+              data-tooltip={t("flow.modes.autonomousTip", "Runs without asking for approval")}
               role="menuitemcheckbox"
               aria-checked={autonomousModeEnabled}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">Autonomous</span>
+                  <span className="goal-mode-label">
+                    {t("flow.modes.autonomous", "Autonomous")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${autonomousModeEnabled ? "on" : ""}`}
@@ -8095,7 +8238,10 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setClarifyingCheckinsEnabled(!clarifyingCheckinsEnabled);
               }}
-              data-tooltip="Allow optional clarification pauses during this task"
+              data-tooltip={t(
+                "flow.modes.checkinsTip",
+                "Allow optional clarification pauses during this task",
+              )}
               role="menuitemcheckbox"
               aria-checked={clarifyingCheckinsEnabled}
               disabled={autonomousModeEnabled}
@@ -8103,7 +8249,7 @@ function MainContentComponent({
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">Check-ins</span>
+                  <span className="goal-mode-label">{t("flow.modes.checkins", "Check-ins")}</span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${clarifyingCheckinsEnabled ? "on" : ""}`}
@@ -8122,14 +8268,14 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setCollaborativeModeSelection(!collaborativeModeEnabled);
               }}
-              data-tooltip="Multiple agents share perspectives"
+              data-tooltip={t("flow.modes.collabTip", "Multiple agents share perspectives")}
               role="menuitemcheckbox"
               aria-checked={collaborativeModeEnabled}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">Collab</span>
+                  <span className="goal-mode-label">{t("flow.modes.collab", "Collab")}</span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${collaborativeModeEnabled ? "on" : ""}`}
@@ -8149,14 +8295,14 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setVerificationAgentEnabled(!verificationAgentEnabled);
               }}
-              data-tooltip="Double-checks results before finishing"
+              data-tooltip={t("flow.modes.verifyTip", "Double-checks results before finishing")}
               role="menuitemcheckbox"
               aria-checked={verificationAgentEnabled}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">Verify</span>
+                  <span className="goal-mode-label">{t("flow.modes.verify", "Verify")}</span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${verificationAgentEnabled ? "on" : ""}`}
@@ -8175,7 +8321,10 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setChronicleEnabledForTask(!chronicleEnabledForTask);
               }}
-              data-tooltip="Allow Chronicle screen context for this task"
+              data-tooltip={t(
+                "flow.modes.chronicleTip",
+                "Allow Chronicle screen context for this task",
+              )}
               role="menuitemcheckbox"
               aria-checked={chronicleEnabledForTask}
               data-overflow-menu-item
@@ -8200,14 +8349,19 @@ function MainContentComponent({
                 setOverflowSubmenu(null);
                 setTemporarySession(!temporarySession);
               }}
-              data-tooltip="No memory or Chronicle, and the session is deleted once you leave it"
+              data-tooltip={t(
+                "flow.access.temporaryOverflowTip",
+                "No memory or Chronicle, and the session is deleted once you leave it",
+              )}
               role="menuitemcheckbox"
               aria-checked={temporarySession}
               data-overflow-menu-item
             >
               <span className="goal-mode-toggle-switch-content">
                 <span className="goal-mode-toggle-text">
-                  <span className="goal-mode-label">Temporary</span>
+                  <span className="goal-mode-label">
+                    {t("flow.access.temporarySession", "Temporary")}
+                  </span>
                 </span>
                 <span
                   className={`goal-mode-switch-track ${temporarySession ? "on" : ""}`}
@@ -8259,38 +8413,67 @@ function MainContentComponent({
           <div
             className={`welcome-content cli-style${uiDensity === "focused" ? " welcome-content-focused" : ""}`}
           >
-            {!isTerminal && (
-              <HomeHeading
-                name={agentContext.userName}
-                returning={
-                  hasToday || homeSessions.recent.length > 0 || homeSessions.needsYou.length > 0
-                }
-              />
+            {isCalm && (
+              <div className="calm-hero">
+                <p className="calm-hero-eyebrow">{formatHomeDate(new Date())}</p>
+                <h1 className="calm-greeting">{homeGreeting(new Date())}</h1>
+              </div>
+            )}
+            {/* Brand and welcome heading */}
+            {isCalm ? null : uiDensity === "focused" ? (
+              <div className="welcome-header-focused modern-only">
+                <img
+                  src="./thwork-os-wordmark-dark.svg"
+                  alt="ThWork OS"
+                  className="modern-logo-text logo-for-dark"
+                />
+                <img
+                  src="./thwork-os-wordmark-light.svg"
+                  alt="ThWork OS"
+                  className="modern-logo-text logo-for-light"
+                />
+                <h1 className="focused-greeting">{agentContext.getMessage("welcomeSubtitle")}</h1>
+              </div>
+            ) : (
+              <div className="welcome-header-modern modern-only">
+                <div className="modern-logo-container">
+                  <img
+                    src="./thwork-os-wordmark-dark.svg"
+                    alt="ThWork OS"
+                    className="modern-logo-text logo-for-dark"
+                  />
+                  <img
+                    src="./thwork-os-wordmark-light.svg"
+                    alt="ThWork OS"
+                    className="modern-logo-text logo-for-light"
+                  />
+                  <span className="modern-version">{appVersion ? `v${appVersion}` : ""}</span>
+                </div>
+                <p className="modern-subtitle">{agentContext.getMessage("welcomeSubtitle")}</p>
+              </div>
+            )}
+
+            {!isCalm && (
+              <p className="welcome-positioning modern-only">
+                {t("flow.welcome.positioning", "Rent the model. Own everything else.")}
+              </p>
             )}
 
             <div className="terminal-only">
               <div className="welcome-logo">
                 <img
-                  src="./cowork-os-sl-dark-logo.png"
-                  alt="CoWork OS"
+                  src="./thwork-os-wordmark-dark.svg"
+                  alt="ThWork OS"
                   className="welcome-logo-img welcome-brand-wordmark logo-for-dark"
                 />
                 <img
-                  src="./cowork-os-sl-color-logo.png"
-                  alt="CoWork OS"
+                  src="./thwork-os-wordmark-light.svg"
+                  alt="ThWork OS"
                   className="welcome-logo-img welcome-brand-wordmark logo-for-light"
                 />
               </div>
 
-              {/* ASCII Terminal Header */}
               <div className="cli-header">
-                <pre className="ascii-art">{`
-  ██████╗ ██████╗ ██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗      ██████╗ ███████╗
- ██╔════╝██╔═══██╗██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝     ██╔═══██╗██╔════╝
- ██║     ██║   ██║██║ █╗ ██║██║   ██║██████╔╝█████╔╝      ██║   ██║███████╗
- ██║     ██║   ██║██║███╗██║██║   ██║██╔══██╗██╔═██╗      ██║   ██║╚════██║
- ╚██████╗╚██████╔╝╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗     ╚██████╔╝███████║
-  ╚═════╝ ╚═════╝  ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝      ╚═════╝ ╚══════╝`}</pre>
                 <div className="cli-version">{appVersion ? `v${appVersion}` : ""}</div>
               </div>
 
@@ -8319,159 +8502,196 @@ function MainContentComponent({
             </div>
 
             {/* Quick Start */}
-            {isTerminal && (
-              <div className="cli-commands">
-                {uiDensity !== "focused" && (
-                  <div className="cli-commands-header">
-                    <span className="cli-prompt">&gt;</span>
-                    <span className="terminal-only">QUICK START</span>
-                    <span className="modern-only">Quick start</span>
-                  </div>
-                )}
-                {uiDensity === "focused" ? (
-                  <div className="quick-start-grid focused-cards">
-                    {focusedCards.map((card) => {
-                      const handleClick = () => {
-                        if (card.action.type === "prompt") {
-                          handleQuickAction(card.action.prompt);
-                        } else {
-                          onOpenSettings?.(card.action.tab);
-                        }
-                      };
-                      return (
-                        <button
-                          key={card.id}
-                          className={`quick-start-card ${card.category !== "task" ? "card-" + card.category : ""}`}
-                          onClick={handleClick}
-                          title={card.desc}
-                        >
-                          <ThemeIcon
-                            className="quick-start-icon"
-                            emoji={card.emoji}
-                            icon={renderFocusedCardIcon(card.iconName, 22)}
-                          />
-                          <span className="quick-start-title">{card.title}</span>
-                          <span className="quick-start-desc">{card.desc}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="quick-start-grid">
-                    <button
-                      className="quick-start-card"
-                      onClick={() =>
-                        handleQuickAction(
-                          "Let's organize the files in this folder together. Sort them by type and rename them with clear, consistent names.",
-                        )
+            <div className="cli-commands" hidden={isCalm}>
+              {uiDensity !== "focused" && (
+                <div className="cli-commands-header">
+                  <span className="cli-prompt">&gt;</span>
+                  <span className="terminal-only">
+                    {t("flow.welcome.quickStartTerminal", "QUICK START")}
+                  </span>
+                  <span className="modern-only">{t("flow.welcome.quickStart", "Quick start")}</span>
+                </div>
+              )}
+              {uiDensity === "focused" ? (
+                <div className="quick-start-grid focused-cards">
+                  {focusedCards.map((card) => {
+                    const handleClick = () => {
+                      if (card.action.type === "prompt") {
+                        handleQuickAction(card.action.prompt);
+                      } else {
+                        onOpenSettings?.(card.action.tab);
                       }
-                      title="Let's sort and tidy up the workspace"
-                    >
-                      <ThemeIcon
-                        className="quick-start-icon"
-                        emoji="📁"
-                        icon={<FolderIcon size={22} />}
-                      />
-                      <span className="quick-start-title">Organize files</span>
-                      <span className="quick-start-desc">Let's sort and tidy up the workspace</span>
-                    </button>
-                    <button
-                      className="quick-start-card"
-                      onClick={() =>
-                        handleQuickAction(
-                          "Let's write a document together. I'll describe what I need and we can create it.",
-                        )
-                      }
-                      title="Co-create reports, summaries, or notes"
-                    >
-                      <ThemeIcon
-                        className="quick-start-icon"
-                        emoji="📝"
-                        icon={<EditIcon size={22} />}
-                      />
-                      <span className="quick-start-title">Write together</span>
-                      <span className="quick-start-desc">
-                        Co-create reports, summaries, or notes
-                      </span>
-                    </button>
-                    <button
-                      className="quick-start-card"
-                      onClick={() =>
-                        handleQuickAction(
-                          "Let's analyze the data files in this folder together. We'll summarize the key findings and create a report.",
-                        )
-                      }
-                      title="Work through spreadsheets or data files"
-                    >
-                      <ThemeIcon
-                        className="quick-start-icon"
-                        emoji="📊"
-                        icon={<ChartIcon size={22} />}
-                      />
-                      <span className="quick-start-title">Analyze data</span>
-                      <span className="quick-start-desc">
-                        Work through spreadsheets or data files
-                      </span>
-                    </button>
-                    <button
-                      className="quick-start-card"
-                      onClick={() =>
-                        handleQuickAction(
-                          "Let's generate documentation for this project together. We can create a README, API docs, or code comments as needed.",
-                        )
-                      }
-                      title="Build documentation for the project"
-                    >
-                      <ThemeIcon
-                        className="quick-start-icon"
-                        emoji="📖"
-                        icon={<BookIcon size={22} />}
-                      />
-                      <span className="quick-start-title">Generate docs</span>
-                      <span className="quick-start-desc">Build documentation for the project</span>
-                    </button>
-                    <button
-                      className="quick-start-card"
-                      onClick={() =>
-                        handleQuickAction(
-                          "Research the top 3-5 competitors in a market I'll describe. For each, find their positioning, key features, pricing, strengths, and weaknesses. Then identify gaps I could exploit.",
-                        )
-                      }
-                      title="Analyze a market and find opportunities"
-                    >
-                      <ThemeIcon
-                        className="quick-start-icon"
-                        emoji="🏁"
-                        icon={<SearchIcon size={22} />}
-                      />
-                      <span className="quick-start-title">Research competitors</span>
-                      <span className="quick-start-desc">
-                        Analyze a market and find opportunities
-                      </span>
-                    </button>
-                    <button
-                      className="quick-start-card"
-                      onClick={() =>
-                        handleQuickAction(
-                          "Help me validate a business idea. I'll describe the concept, and you'll assess the market size, competitors, unique angle, and give a go/no-go recommendation.",
-                        )
-                      }
-                      title="Market size, competitors, and a go/no-go call"
-                    >
-                      <ThemeIcon
-                        className="quick-start-icon"
-                        emoji="💡"
-                        icon={<ZapIcon size={22} />}
-                      />
-                      <span className="quick-start-title">Validate an idea</span>
-                      <span className="quick-start-desc">
-                        Market size, competitors, and a go/no-go call
-                      </span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
+                    };
+                    return (
+                      <button
+                        key={card.id}
+                        className={`quick-start-card ${card.category !== "task" ? "card-" + card.category : ""}`}
+                        onClick={handleClick}
+                        title={card.desc}
+                      >
+                        <ThemeIcon
+                          className="quick-start-icon"
+                          emoji={card.emoji}
+                          icon={renderFocusedCardIcon(card.iconName, 22)}
+                        />
+                        <span className="quick-start-title">{card.title}</span>
+                        <span className="quick-start-desc">{card.desc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="quick-start-grid">
+                  <button
+                    className="quick-start-card"
+                    onClick={() =>
+                      handleQuickAction(
+                        "Let's organize the files in this folder together. Sort them by type and rename them with clear, consistent names.",
+                      )
+                    }
+                    title={t(
+                      "flow.welcome.cardOrganizeDesc",
+                      "Let's sort and tidy up the workspace",
+                    )}
+                  >
+                    <ThemeIcon
+                      className="quick-start-icon"
+                      emoji="📁"
+                      icon={<FolderIcon size={22} />}
+                    />
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardOrganizeTitle", "Organize files")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t("flow.welcome.cardOrganizeDesc", "Let's sort and tidy up the workspace")}
+                    </span>
+                  </button>
+                  <button
+                    className="quick-start-card"
+                    onClick={() =>
+                      handleQuickAction(
+                        "Let's write a document together. I'll describe what I need and we can create it.",
+                      )
+                    }
+                    title={t(
+                      "flow.welcome.cardWriteDesc",
+                      "Co-create reports, summaries, or notes",
+                    )}
+                  >
+                    <ThemeIcon
+                      className="quick-start-icon"
+                      emoji="📝"
+                      icon={<EditIcon size={22} />}
+                    />
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardWriteTitle", "Write together")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t("flow.welcome.cardWriteDesc", "Co-create reports, summaries, or notes")}
+                    </span>
+                  </button>
+                  <button
+                    className="quick-start-card"
+                    onClick={() =>
+                      handleQuickAction(
+                        "Let's analyze the data files in this folder together. We'll summarize the key findings and create a report.",
+                      )
+                    }
+                    title={t(
+                      "flow.welcome.cardDataDesc",
+                      "Work through spreadsheets or data files",
+                    )}
+                  >
+                    <ThemeIcon
+                      className="quick-start-icon"
+                      emoji="📊"
+                      icon={<ChartIcon size={22} />}
+                    />
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardDataTitle", "Analyze data")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t("flow.welcome.cardDataDesc", "Work through spreadsheets or data files")}
+                    </span>
+                  </button>
+                  <button
+                    className="quick-start-card"
+                    onClick={() =>
+                      handleQuickAction(
+                        "Let's generate documentation for this project together. We can create a README, API docs, or code comments as needed.",
+                      )
+                    }
+                    title={t("flow.welcome.cardDocsDesc", "Build documentation for the project")}
+                  >
+                    <ThemeIcon
+                      className="quick-start-icon"
+                      emoji="📖"
+                      icon={<BookIcon size={22} />}
+                    />
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardDocsTitle", "Generate docs")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t("flow.welcome.cardDocsDesc", "Build documentation for the project")}
+                    </span>
+                  </button>
+                  <button
+                    className="quick-start-card"
+                    onClick={() =>
+                      handleQuickAction(
+                        "Research the top 3-5 competitors in a market I'll describe. For each, find their positioning, key features, pricing, strengths, and weaknesses. Then identify gaps I could exploit.",
+                      )
+                    }
+                    title={t(
+                      "flow.welcome.cardCompetitorsDesc",
+                      "Analyze a market and find opportunities",
+                    )}
+                  >
+                    <ThemeIcon
+                      className="quick-start-icon"
+                      emoji="🏁"
+                      icon={<SearchIcon size={22} />}
+                    />
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardCompetitorsTitle", "Research competitors")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t(
+                        "flow.welcome.cardCompetitorsDesc",
+                        "Analyze a market and find opportunities",
+                      )}
+                    </span>
+                  </button>
+                  <button
+                    className="quick-start-card"
+                    onClick={() =>
+                      handleQuickAction(
+                        "Help me validate a business idea. I'll describe the concept, and you'll assess the market size, competitors, unique angle, and give a go/no-go recommendation.",
+                      )
+                    }
+                    title={t(
+                      "flow.welcome.cardValidateDesc",
+                      "Market size, competitors, and a go/no-go call",
+                    )}
+                  >
+                    <ThemeIcon
+                      className="quick-start-icon"
+                      emoji="💡"
+                      icon={<ZapIcon size={22} />}
+                    />
+                    <span className="quick-start-title">
+                      {t("flow.welcome.cardValidateTitle", "Validate an idea")}
+                    </span>
+                    <span className="quick-start-desc">
+                      {t(
+                        "flow.welcome.cardValidateDesc",
+                        "Market size, competitors, and a go/no-go call",
+                      )}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
 
             {renderLlmWikiVaultPanel()}
 
@@ -8499,7 +8719,9 @@ function MainContentComponent({
                     <line x1="12" y1="19" x2="12" y2="23" />
                     <line x1="8" y1="23" x2="16" y2="23" />
                   </svg>
-                  <span>Voice input is not configured.</span>
+                  <span>
+                    {t("flow.welcome.voiceNotConfigured", "Voice input is not configured.")}
+                  </span>
                   <button
                     className="voice-settings-link"
                     onClick={() => {
@@ -8507,12 +8729,12 @@ function MainContentComponent({
                       onOpenSettings?.("voice");
                     }}
                   >
-                    Open Voice Settings
+                    {t("flow.welcome.voiceSettings", "Open Voice Settings")}
                   </button>
                   <button
                     className="voice-banner-close"
                     onClick={() => setShowVoiceNotConfigured(false)}
-                    title="Dismiss"
+                    title={t("flow.welcome.dismiss", "Dismiss")}
                   >
                     <svg
                       width="14"
@@ -8551,10 +8773,13 @@ function MainContentComponent({
                     ) : (
                       <span className="work-home-placeholder" aria-hidden="true">
                         {displayedInteractionMode.mode === "chat"
-                          ? "Ask a question or share an idea…"
+                          ? t("flow.welcome.placeholderChat", "Ask a question or share an idea…")
                           : displayedInteractionMode.executionOverride === "plan"
-                            ? "What would you like to plan?"
-                            : "Describe a task, drop files or type / for skills…"}
+                            ? t("flow.welcome.placeholderPlan", "What would you like to plan?")
+                            : t(
+                                "flow.welcome.placeholderTask",
+                                "Describe a task, drop files or type / for skills…",
+                              )}
                       </span>
                     ))}
                   <PromptComposerInput
@@ -8566,7 +8791,7 @@ function MainContentComponent({
                     }`}
                     value={inputValue}
                     mentions={integrationMentionSpans}
-                    ariaLabel="Message"
+                    ariaLabel={t("flow.composer.message", "Message")}
                     onChange={handleInputChange}
                     onKeyDown={handleKeyDown}
                     onPaste={handlePaste}
@@ -8610,10 +8835,13 @@ function MainContentComponent({
                     disabled={isUploadingAttachments || !hasHostMethod("selectFiles")}
                     title={
                       !hasHostMethod("selectFiles")
-                        ? "File uploads are unavailable on this host"
-                        : "Add files"
+                        ? t(
+                            "flow.composer.fileUploadsUnavailable",
+                            "File uploads are unavailable on this host",
+                          )
+                        : t("flow.composer.addFiles", "Add files")
                     }
-                    aria-label="Add files"
+                    aria-label={t("flow.composer.addFiles", "Add files")}
                   >
                     <Plus size={24} aria-hidden="true" />
                   </button>
@@ -8665,7 +8893,9 @@ function MainContentComponent({
                       onClick={() => setShowPermissionDropdown((open) => !open)}
                       aria-haspopup="menu"
                       aria-expanded={showPermissionDropdown}
-                      aria-label={`Permission access mode: ${selectedAccessProfileLabel}`}
+                      aria-label={t("flow.permission.mode", "Permission access mode: {mode}", {
+                        mode: selectedAccessProfileLabel,
+                      })}
                       title={
                         profileConstraintNotice
                           ? `${selectedAccessProfileLabel} — ${profileConstraintNotice}`
@@ -8684,12 +8914,13 @@ function MainContentComponent({
                       <div
                         className="permission-access-dropdown"
                         role="menu"
-                        aria-label="Permission access profiles"
+                        aria-label={t("flow.permission.profiles", "Permission access profiles")}
                       >
                         {BUILTIN_ACCESS_PROFILES.map((profile) => {
                           const presentation = getAccessProfilePresentation(
                             profile,
                             approvalPromptsEnabled,
+                            t,
                           );
                           return (
                             <button
@@ -8712,19 +8943,22 @@ function MainContentComponent({
                               )}
                               <span className="permission-access-option-copy">
                                 <span className="permission-access-option-title">
-                                  {profile.label}
+                                  {presentation.label}
                                 </span>
                               </span>
                             </button>
                           );
                         })}
                         {accessProfiles.length > 0 && (
-                          <div className="permission-access-custom-label">Custom profiles</div>
+                          <div className="permission-access-custom-label">
+                            {t("flow.permission.custom", "Custom profiles")}
+                          </div>
                         )}
                         {accessProfiles.map((profile) => {
                           const presentation = getAccessProfilePresentation(
                             profile,
                             approvalPromptsEnabled,
+                            t,
                           );
                           return (
                             <button
@@ -8743,7 +8977,7 @@ function MainContentComponent({
                               <SlidersHorizontal size={16} aria-hidden="true" />
                               <span className="permission-access-option-copy">
                                 <span className="permission-access-option-title">
-                                  {profile.label || getAccessProfileLabel(profile.id)}
+                                  {presentation.label || getAccessProfileLabel(profile.id)}
                                 </span>
                               </span>
                             </button>
@@ -8761,7 +8995,7 @@ function MainContentComponent({
                           <SlidersHorizontal size={16} aria-hidden="true" />
                           <span className="permission-access-option-copy">
                             <span className="permission-access-option-title">
-                              Configure custom profiles
+                              {t("flow.permission.configureCustom", "Configure custom profiles")}
                             </span>
                           </span>
                         </button>
@@ -8790,8 +9024,9 @@ function MainContentComponent({
                             </svg>
                             <span>
                               {workspace?.isTemp || isTempWorkspaceId(workspace?.id)
-                                ? "Work in a folder"
-                                : workspace?.name || "Work in a folder"}
+                                ? t("flow.composer.workInFolder", "Work in a folder")
+                                : workspace?.name ||
+                                  t("flow.composer.workInFolder", "Work in a folder")}
                             </span>
                             <svg
                               width="12"
@@ -8833,13 +9068,15 @@ function MainContentComponent({
                       {(collaborativeModeEnabled || clarifyingCheckinsEnabled) && (
                         <button
                           className="active-mode-badge"
-                          title="Click to reset mode"
+                          title={t("flow.modes.reset", "Click to reset mode")}
                           onClick={() => {
                             setCollaborativeModeEnabled(false);
                             setClarifyingCheckinsEnabled(false);
                           }}
                         >
-                          {clarifyingCheckinsEnabled ? "Check-ins" : "Collab"}
+                          {clarifyingCheckinsEnabled
+                            ? t("flow.modes.checkins", "Check-ins")
+                            : t("flow.modes.collab", "Collab")}
                           <svg
                             width="10"
                             height="10"
@@ -8861,12 +9098,15 @@ function MainContentComponent({
                         disabled={isBrowserHost || voiceInput.state === "processing"}
                         title={
                           isBrowserHost
-                            ? "Voice input is available in the desktop app"
+                            ? t(
+                                "flow.composer.voiceDesktopApp",
+                                "Voice input is available in the desktop app",
+                              )
                             : voiceInput.state === "idle"
-                              ? "Start voice input"
+                              ? t("flow.composer.startVoice", "Start voice input")
                               : voiceInput.state === "recording"
-                                ? "Stop recording"
-                                : "Processing..."
+                                ? t("flow.composer.stopRecording", "Stop recording")
+                                : t("flow.composer.processing", "Processing...")
                         }
                       >
                         {voiceInput.state === "processing" ? (
@@ -8907,8 +9147,8 @@ function MainContentComponent({
                           isUploadingAttachments ||
                           isPreparingMessage
                         }
-                        aria-label="Send message"
-                        title="Send message"
+                        aria-label={t("flow.composer.send", "Send message")}
+                        title={t("flow.composer.send", "Send message")}
                       >
                         <ArrowUp size={16} aria-hidden="true" />
                       </button>
@@ -8921,13 +9161,15 @@ function MainContentComponent({
                         <button
                           className={`skills-menu-btn ${showSkillsMenu ? "active" : ""}`}
                           onClick={() => setShowSkillsMenu(!showSkillsMenu)}
-                          title="Skills"
+                          title={t("flow.skills.title", "Skills")}
                         >
                           <span>/</span>
                         </button>
                         {showSkillsMenu && (
                           <div className="skills-dropdown">
-                            <div className="skills-dropdown-header">Custom Skills</div>
+                            <div className="skills-dropdown-header">
+                              {t("flow.skills.customHeader", "Custom Skills")}
+                            </div>
                             <div className="skills-dropdown-search">
                               <svg
                                 width="14"
@@ -8942,7 +9184,7 @@ function MainContentComponent({
                               </svg>
                               <input
                                 type="text"
-                                placeholder="Search skills..."
+                                placeholder={t("main.searchSkills", "Search skills...")}
                                 value={skillsSearchQuery}
                                 onChange={(e) => setSkillsSearchQuery(e.target.value)}
                                 autoFocus
@@ -8970,11 +9212,15 @@ function MainContentComponent({
                                 </div>
                               ) : (
                                 <div className="skills-dropdown-empty">
-                                  No skills match "{skillsSearchQuery}"
+                                  {t("flow.skills.noMatch", 'No skills match "{query}"', {
+                                    query: skillsSearchQuery,
+                                  })}
                                 </div>
                               )
                             ) : (
-                              <div className="skills-dropdown-empty">No custom skills yet.</div>
+                              <div className="skills-dropdown-empty">
+                                {t("flow.skills.noneYet", "No custom skills yet.")}
+                              </div>
                             )}
                             <div className="skills-dropdown-footer">
                               <button
@@ -8996,7 +9242,7 @@ function MainContentComponent({
                                   <line x1="12" y1="5" x2="12" y2="19" />
                                   <line x1="5" y1="12" x2="19" y2="12" />
                                 </svg>
-                                <span>Create New Skill</span>
+                                <span>{t("flow.skills.createNew", "Create New Skill")}</span>
                               </button>
                             </div>
                           </div>
@@ -9008,12 +9254,15 @@ function MainContentComponent({
                         disabled={isBrowserHost || voiceInput.state === "processing"}
                         title={
                           isBrowserHost
-                            ? "Voice input is available in the desktop app"
+                            ? t(
+                                "flow.composer.voiceDesktopApp",
+                                "Voice input is available in the desktop app",
+                              )
                             : voiceInput.state === "idle"
-                              ? "Start voice input"
+                              ? t("flow.composer.startVoice", "Start voice input")
                               : voiceInput.state === "recording"
-                                ? "Stop recording"
-                                : "Processing..."
+                                ? t("flow.composer.stopRecording", "Stop recording")
+                                : t("flow.composer.processing", "Processing...")
                         }
                       >
                         {voiceInput.state === "processing" ? (
@@ -9054,8 +9303,8 @@ function MainContentComponent({
                           isUploadingAttachments ||
                           isPreparingMessage
                         }
-                        aria-label="Send message"
-                        title="Send message"
+                        aria-label={t("flow.composer.send", "Send message")}
+                        title={t("flow.composer.send", "Send message")}
                       >
                         <ArrowUp size={16} aria-hidden="true" />
                       </button>
@@ -9080,14 +9329,14 @@ function MainContentComponent({
                     aria-expanded={showWorkspaceDropdown}
                     title={
                       isBrowserHost
-                        ? workspace?.name || "Select project"
+                        ? workspace?.name || t("flow.welcome.selectProject", "Select project")
                         : getWorkspaceStatusFolderLabel(workspace)
                     }
                   >
                     <FolderIcon size={15} />
                     <span className="calm-folder-label">
                       {isBrowserHost
-                        ? workspace?.name || "Select project"
+                        ? workspace?.name || t("flow.welcome.selectProject", "Select project")
                         : getWorkspaceStatusFolderLabel(workspace)}
                     </span>
                     <ChevronDown size={12} aria-hidden="true" />
@@ -9119,14 +9368,14 @@ function MainContentComponent({
                       aria-expanded={showWorkspaceDropdown}
                       title={
                         isBrowserHost
-                          ? workspace?.name || "Select project"
+                          ? workspace?.name || t("flow.welcome.selectProject", "Select project")
                           : getWorkspaceStatusFolderLabel(workspace)
                       }
                     >
                       <FolderIcon size={14} aria-hidden="true" />
                       <span className="input-status-workspace-path">
                         {isBrowserHost
-                          ? workspace?.name || "Select project"
+                          ? workspace?.name || t("flow.welcome.selectProject", "Select project")
                           : getWorkspaceStatusFolderLabel(workspace)}
                       </span>
                     </button>
@@ -9182,7 +9431,7 @@ function MainContentComponent({
                       <div
                         className="input-status-domain-dropdown"
                         role="listbox"
-                        aria-label="Task domain"
+                        aria-label={t("flow.domain.task", "Task domain")}
                       >
                         {TASK_DOMAIN_ORDER.map((value) => {
                           const Icon = TASK_DOMAIN_ICON[value];
@@ -9211,23 +9460,28 @@ function MainContentComponent({
                     className={`input-status-temporary${temporarySession ? " active" : ""}`}
                     aria-pressed={temporarySession}
                     onClick={() => setTemporarySession(!temporarySession)}
-                    title="Temporary: no memory or Chronicle, and the session is deleted once you leave it"
+                    title={t(
+                      "flow.access.temporaryTitle",
+                      "Temporary: no memory or Chronicle, and the session is deleted once you leave it",
+                    )}
                   >
                     <Hourglass size={13} aria-hidden="true" />
-                    <span>Temporary</span>
+                    <span>{t("flow.access.temporarySession", "Temporary")}</span>
                   </button>
                   <div className="skills-menu-container" ref={skillsMenuRef}>
                     <button
                       className={`input-status-skills ${showSkillsMenu ? "active" : ""}`}
                       onClick={() => setShowSkillsMenu(!showSkillsMenu)}
-                      title="Skills"
+                      title={t("flow.skills.title", "Skills")}
                     >
                       <span>/</span>
-                      <span>Skills</span>
+                      <span>{t("flow.skills.title", "Skills")}</span>
                     </button>
                     {showSkillsMenu && (
                       <div className="skills-dropdown">
-                        <div className="skills-dropdown-header">Custom Skills</div>
+                        <div className="skills-dropdown-header">
+                          {t("flow.skills.customHeader", "Custom Skills")}
+                        </div>
                         <div className="skills-dropdown-search">
                           <svg
                             width="14"
@@ -9242,7 +9496,7 @@ function MainContentComponent({
                           </svg>
                           <input
                             type="text"
-                            placeholder="Search skills..."
+                            placeholder={t("main.searchSkills", "Search skills...")}
                             value={skillsSearchQuery}
                             onChange={(e) => setSkillsSearchQuery(e.target.value)}
                             autoFocus
@@ -9270,11 +9524,15 @@ function MainContentComponent({
                             </div>
                           ) : (
                             <div className="skills-dropdown-empty">
-                              No skills match "{skillsSearchQuery}"
+                              {t("flow.skills.noMatch", 'No skills match "{query}"', {
+                                query: skillsSearchQuery,
+                              })}
                             </div>
                           )
                         ) : (
-                          <div className="skills-dropdown-empty">No custom skills yet.</div>
+                          <div className="skills-dropdown-empty">
+                            {t("flow.skills.noneYet", "No custom skills yet.")}
+                          </div>
                         )}
                         <div className="skills-dropdown-footer">
                           <button
@@ -9378,7 +9636,7 @@ function MainContentComponent({
                 className="use-cases-link use-cases-welcome-link"
                 onClick={() => setUseCasesOpen(true)}
               >
-                See how people use CoWork OS
+                See how people use ThWork OS
               </button>
             )}
           </div>
@@ -9545,11 +9803,11 @@ function MainContentComponent({
               type="button"
               className="main-header-parent-thread-btn"
               onClick={() => onSelectTask(task.parentTaskId || task.branchFromTaskId || null)}
-              title="Back to parent thread"
-              aria-label="Back to parent thread"
+              title={t("flow.menu.backToParent", "Back to parent thread")}
+              aria-label={t("flow.menu.backToParent", "Back to parent thread")}
             >
               <MessageCircle size={14} strokeWidth={1.5} />
-              <span>Parent thread</span>
+              <span>{t("flow.menu.parentThread", "Parent thread")}</span>
             </button>
           )}
           <div className="main-header-title-group">
@@ -9559,8 +9817,10 @@ function MainContentComponent({
                 className="bot-conversation-identity"
                 disabled={Boolean(remoteSession) || !task?.assignedAgentRoleId}
                 onClick={() => setShowBotProfile(true)}
-                title="Edit bot"
-                aria-label={`Edit bot ${botName}`}
+                title={t("flow.menu.editBot", "Edit bot")}
+                aria-label={t("flow.menu.editBotName", "Edit bot {botName}", {
+                  botName,
+                })}
               >
                 <span
                   className={`bot-conversation-identity-avatar${botMascot ? " bot-conversation-identity-avatar-mascot" : ""}`}
@@ -9574,7 +9834,7 @@ function MainContentComponent({
                 </span>
                 <span className="bot-conversation-identity-copy">
                   <strong>{botName}</strong>
-                  <small>Bot</small>
+                  <small>{t("flow.menu.botBadge", "Bot")}</small>
                 </span>
               </button>
             )}
@@ -9646,7 +9906,7 @@ function MainContentComponent({
                           }}
                         >
                           <BotGlyph size={17} weight="regular" />
-                          <span>Edit bot</span>
+                          <span>{t("flow.menu.editBot", "Edit bot")}</span>
                         </button>
                         <button
                           type="button"
@@ -9659,7 +9919,7 @@ function MainContentComponent({
                           }}
                         >
                           <Plus size={17} aria-hidden="true" />
-                          <span>New conversation</span>
+                          <span>{t("flow.menu.newConversation", "New conversation")}</span>
                         </button>
                         <button
                           type="button"
@@ -9672,7 +9932,7 @@ function MainContentComponent({
                           aria-expanded={showBotHistory}
                         >
                           <History size={17} aria-hidden="true" />
-                          <span>Conversation history</span>
+                          <span>{t("flow.menu.conversationHistory", "Conversation history")}</span>
                         </button>
                         <button
                           type="button"
@@ -9686,7 +9946,10 @@ function MainContentComponent({
                           title={
                             taskHeaderTaskMutationUnavailableReason ??
                             (!hasHostMethod("toggleTaskPin")
-                              ? "Pinning is not available on this browser host."
+                              ? t(
+                                  "flow.menu.pinningUnavailable",
+                                  "Pinning is not available on this browser host.",
+                                )
                               : undefined)
                           }
                           onClick={handleTaskHeaderPin}
@@ -9829,7 +10092,7 @@ function MainContentComponent({
                           }}
                         >
                           <ListTree size={17} aria-hidden="true" />
-                          <span>Save as skill</span>
+                          <span>{t("flow.menu.saveAsSkill", "Save as skill")}</span>
                         </button>
                       )}
                     <button
@@ -9842,13 +10105,19 @@ function MainContentComponent({
                       title={taskHeaderOpenBrowserUnavailableReason}
                       aria-label={
                         taskHeaderOpenBrowserUnavailableReason
-                          ? `Open browser unavailable. ${taskHeaderOpenBrowserUnavailableReason}`
-                          : "Open browser"
+                          ? t(
+                              "flow.menu.openBrowserUnavailable",
+                              "Open browser unavailable. {reason}",
+                              {
+                                reason: taskHeaderOpenBrowserUnavailableReason,
+                              },
+                            )
+                          : t("flow.menu.openBrowser", "Open browser")
                       }
                       onClick={handleTaskHeaderOpenBrowser}
                     >
                       <Globe size={17} aria-hidden="true" />
-                      <span>Open browser</span>
+                      <span>{t("flow.menu.openBrowser", "Open browser")}</span>
                     </button>
                     {!remoteSession && workspace?.path && !onOpenBrowserWorkbenchSidebar && (
                       <div className="main-header-task-menu-note" role="note">
@@ -9868,7 +10137,9 @@ function MainContentComponent({
                           }}
                         >
                           <Folder size={17} aria-hidden="true" />
-                          <span>Copy working directory</span>
+                          <span>
+                            {t("flow.menu.copyWorkingDirectory", "Copy working directory")}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -9909,7 +10180,7 @@ function MainContentComponent({
                       }}
                     >
                       <ClipboardCopy size={17} aria-hidden="true" />
-                      <span>Copy as Markdown</span>
+                      <span>{t("flow.menu.copyMarkdown", "Copy as Markdown")}</span>
                     </button>
                     {sessionHasDiagnostics && (
                       <button
@@ -9922,7 +10193,7 @@ function MainContentComponent({
                         }}
                       >
                         <Bug size={17} aria-hidden="true" />
-                        <span>Session diagnostics…</span>
+                        <span>{t("flow.menu.diagnosticsEllipsis", "Session diagnostics…")}</span>
                       </button>
                     )}
                     {/* Turns you bookmarked in this session: jump back to one. */}
@@ -9953,7 +10224,10 @@ function MainContentComponent({
                           title={taskHeaderForkUnavailableReason}
                           aria-label={
                             taskHeaderForkUnavailableReason
-                              ? `${actionLabels.fork} unavailable. ${taskHeaderForkUnavailableReason}`
+                              ? t("flow.menu.forkUnavailable", "{action} unavailable. {reason}", {
+                                  action: actionLabels.fork,
+                                  reason: taskHeaderForkUnavailableReason,
+                                })
                               : actionLabels.fork
                           }
                           onClick={handleTaskHeaderFork}
@@ -9970,13 +10244,17 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? `Open side chat unavailable. ${taskHeaderForkUnavailableReason}`
-                                : "Open side chat"
+                                ? t(
+                                    "flow.menu.openSideChatUnavailable",
+                                    "Open side chat unavailable. {reason}",
+                                    { reason: taskHeaderForkUnavailableReason },
+                                  )
+                                : t("flow.menu.openSideChat", "Open side chat")
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>Open side chat</span>
+                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
                           </button>
                         )}
                       </>
@@ -9991,7 +10269,10 @@ function MainContentComponent({
                           title={taskHeaderForkUnavailableReason}
                           aria-label={
                             taskHeaderForkUnavailableReason
-                              ? `${actionLabels.fork} unavailable. ${taskHeaderForkUnavailableReason}`
+                              ? t("flow.menu.forkUnavailable", "{action} unavailable. {reason}", {
+                                  action: actionLabels.fork,
+                                  reason: taskHeaderForkUnavailableReason,
+                                })
                               : actionLabels.fork
                           }
                           onClick={handleTaskHeaderFork}
@@ -10008,13 +10289,17 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? `Open side chat unavailable. ${taskHeaderForkUnavailableReason}`
-                                : "Open side chat"
+                                ? t(
+                                    "flow.menu.openSideChatUnavailable",
+                                    "Open side chat unavailable. {reason}",
+                                    { reason: taskHeaderForkUnavailableReason },
+                                  )
+                                : t("flow.menu.openSideChat", "Open side chat")
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>Open side chat</span>
+                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
                           </button>
                         )}
                       </>
@@ -10032,13 +10317,17 @@ function MainContentComponent({
                       title={taskHeaderRoutineUnavailableReason}
                       aria-label={
                         taskHeaderRoutineUnavailableReason
-                          ? `Create routine unavailable. ${taskHeaderRoutineUnavailableReason}`
-                          : "Create routine"
+                          ? t(
+                              "flow.menu.createRoutineUnavailable",
+                              "Create routine unavailable. {reason}",
+                              { reason: taskHeaderRoutineUnavailableReason },
+                            )
+                          : t("flow.menu.createRoutine", "Create routine")
                       }
                       onClick={handleTaskHeaderAddAutomation}
                     >
                       <Clock size={17} aria-hidden="true" />
-                      <span>Create routine...</span>
+                      <span>{t("flow.menu.createRoutineEllipsis", "Create routine...")}</span>
                     </button>
                     {taskHeaderRoutineUnavailableReason && (
                       <div className="main-header-task-menu-note" role="note">
@@ -10059,7 +10348,7 @@ function MainContentComponent({
                           }}
                         >
                           <ListTree size={17} aria-hidden="true" />
-                          <span>Verbose timeline</span>
+                          <span>{t("flow.menu.verboseTimeline", "Verbose timeline")}</span>
                           {verboseSteps && (
                             <CheckIcon
                               className="main-header-task-menu-check"
@@ -10079,7 +10368,7 @@ function MainContentComponent({
                           }}
                         >
                           <Code size={17} aria-hidden="true" />
-                          <span>Expand code previews</span>
+                          <span>{t("flow.menu.expandCodePreviews", "Expand code previews")}</span>
                           {codePreviewsExpanded && (
                             <CheckIcon
                               className="main-header-task-menu-check"
@@ -10103,7 +10392,7 @@ function MainContentComponent({
                               }}
                             >
                               <Play size={17} aria-hidden="true" />
-                              <span>Replay session</span>
+                              <span>{t("flow.menu.replaySession", "Replay session")}</span>
                             </button>
                           )}
                         {replayControls?.isReplayMode && !replayControls.areControlsVisible && (
@@ -10117,7 +10406,7 @@ function MainContentComponent({
                             }}
                           >
                             <SlidersHorizontal size={17} aria-hidden="true" />
-                            <span>Show replay controls</span>
+                            <span>{t("flow.menu.showReplayControls", "Show replay controls")}</span>
                           </button>
                         )}
                       </>
@@ -10133,7 +10422,7 @@ function MainContentComponent({
                         }}
                       >
                         <FileText size={17} aria-hidden="true" />
-                        <span>View outputs</span>
+                        <span>{t("flow.menu.viewOutputs", "View outputs")}</span>
                       </button>
                     )}
                     {isBotConversation && (
@@ -10146,11 +10435,15 @@ function MainContentComponent({
                         onClick={() => setShowBotAdvanced((open) => !open)}
                       >
                         <SlidersHorizontal size={17} aria-hidden="true" />
-                        <span>Advanced</span>
+                        <span>{t("flow.menu.advanced", "Advanced")}</span>
                       </button>
                     )}
                     {isBotConversation && showBotAdvanced && (
-                      <div id="bot-advanced-actions" role="group" aria-label="Advanced actions">
+                      <div
+                        id="bot-advanced-actions"
+                        role="group"
+                        aria-label={t("flow.menu.advancedActions", "Advanced actions")}
+                      >
                         <button
                           type="button"
                           className="main-header-task-menu-item"
@@ -10162,7 +10455,9 @@ function MainContentComponent({
                           }}
                         >
                           <Folder size={17} aria-hidden="true" />
-                          <span>Copy working directory</span>
+                          <span>
+                            {t("flow.menu.copyWorkingDirectory", "Copy working directory")}
+                          </span>
                         </button>
                         <button
                           type="button"
@@ -10219,7 +10514,7 @@ function MainContentComponent({
           {!isBotConversation && !followUpHold && (
             <SelectionReplyPopover
               containerRef={mainBodyRef}
-              agentName={agentContext.agentName || "CoWork"}
+              agentName={agentContext.agentName || "ThWork"}
               onReply={handleReplyToSelection}
             />
           )}
@@ -10322,7 +10617,7 @@ function MainContentComponent({
                 }}
               >
                 <span style={{ fontSize: "0.65rem" }}>&#9679;</span>
-                Research mode
+                {t("flow.status.researchMode", "Research mode")}
               </div>
             )}
 
@@ -10340,8 +10635,8 @@ function MainContentComponent({
                         aria-expanded={transcriptMode !== "delivery"}
                         title={
                           transcriptMode === "delivery"
-                            ? "Show full timeline"
-                            : "Show only final output"
+                            ? t("flow.timeline.showFull", "Show full timeline")
+                            : t("flow.timeline.showFinalOutput", "Show only final output")
                         }
                       >
                         <span>{workDurationLabel}</span>
@@ -10361,7 +10656,10 @@ function MainContentComponent({
                     {isTaskWorking && continuationStatusChip && (
                       <span
                         className="header-continuation-chip"
-                        title="Adaptive continuation status"
+                        title={t(
+                          "flow.composer.continuationStatus",
+                          "Adaptive continuation status",
+                        )}
                       >
                         <span>{continuationStatusChip.window}</span>
                         {continuationStatusChip.progress && (
@@ -10457,8 +10755,8 @@ function MainContentComponent({
                   setPinnedToLatest(true);
                 }
               }}
-              title="Scroll to bottom"
-              aria-label="Scroll to bottom"
+              title={t("flow.composer.scrollBottom", "Scroll to bottom")}
+              aria-label={t("flow.composer.scrollBottom", "Scroll to bottom")}
             >
               <svg
                 viewBox="0 0 16 16"
@@ -10495,13 +10793,8 @@ function MainContentComponent({
             under the composer with a negative margin, so render it only when the strip
             shows; an empty wrapper lifts the composer under the footer fade. */}
         {showTaskStrip && (
-          <div
-            className={`composer-status-strip${
-              hasActiveStructuredInputRequest ? " composer-status-strip-asking" : ""
-            }`}
-          >
+          <div className="composer-status-strip">
             <TaskStatusStrip
-              asking={hasActiveStructuredInputRequest}
               failureDiagnosis={
                 task && task.status === "failed" ? (
                   <ErrorDiagnosisStrip
@@ -10559,58 +10852,6 @@ function MainContentComponent({
             />
           </div>
         )}
-        {hasActiveStructuredInputRequest &&
-          inputRequest &&
-          onSubmitInputRequest &&
-          onDismissInputRequest && (
-            <div className="input-request-stage">
-              {!showTaskStrip && <NeedsInputStatus label={NEEDS_INPUT_LABEL} />}
-              {isProtectedCredentialInputRequest(inputRequest) ? (
-                // A secret the task needs: saving it to the vault answers the card.
-                <ProtectedCredentialCard
-                  request={inputRequest}
-                  onDecline={() => onDismissInputRequest(inputRequest.id)}
-                />
-              ) : isConnectorConnectInputRequest(inputRequest) ? (
-                // An integration sign-in: the integration connecting answers it, so the card only
-                // starts the sign-in, opens Settings or declines.
-                <ConnectorConnectCard
-                  request={inputRequest}
-                  onDecline={() => onDismissInputRequest(inputRequest.id)}
-                  onOpenSettings={onOpenSettings ? () => onOpenSettings("mcp") : undefined}
-                />
-              ) : isPactAuthorizationInputRequest(inputRequest) ? (
-                // A business sign-in is answered on the business's own page; the card can only
-                // open that page or cancel.
-                <Suspense
-                  fallback={
-                    <div className="input-request-card" role="status">
-                      Loading questions…
-                    </div>
-                  }
-                >
-                  <PactAuthorizationCard
-                    request={inputRequest}
-                    onCancel={() => onDismissInputRequest(inputRequest.id)}
-                  />
-                </Suspense>
-              ) : (
-                <Suspense
-                  fallback={
-                    <div className="input-request-card" role="status">
-                      Loading questions…
-                    </div>
-                  }
-                >
-                  <StructuredInputPromptCard
-                    request={inputRequest}
-                    onSubmit={(answers) => onSubmitInputRequest(inputRequest.id, answers)}
-                    onDismiss={() => onDismissInputRequest(inputRequest.id)}
-                  />
-                </Suspense>
-              )}
-            </div>
-          )}
         <div
           className={`input-container ${isDraggingFiles ? "drag-over" : ""}`}
           onDragOver={handleDragOver}
@@ -10621,24 +10862,82 @@ function MainContentComponent({
           {routineCreationNotice?.taskId === task.id && (
             <div className="task-automation-created-response" role="status">
               <div>
-                <strong>Automation created</strong>
+                <strong>{t("flow.status.automationCreated", "Automation created")}</strong>
                 <span>
-                  {routineCreationNotice.name} is saved with {routineCreationNotice.triggerSummary}.
+                  {t("flow.status.routineSaved", "{name} is saved with {trigger}.", {
+                    name: routineCreationNotice.name,
+                    trigger: routineCreationNotice.triggerSummary,
+                  })}
                 </span>
               </div>
               <button
                 type="button"
                 disabled={!onViewRoutine || !routineCreationNotice.routineId}
-                title={!onViewRoutine ? "Automation Library navigation is unavailable." : undefined}
+                title={
+                  !onViewRoutine
+                    ? t(
+                        "flow.status.automationLibraryUnavailable",
+                        "Automation Library navigation is unavailable.",
+                      )
+                    : undefined
+                }
                 onClick={() => {
                   if (routineCreationNotice.routineId)
                     onViewRoutine?.(routineCreationNotice.routineId);
                 }}
               >
-                View
+                {t("flow.status.view", "View")}
               </button>
             </div>
           )}
+          {hasActiveStructuredInputRequest &&
+            inputRequest &&
+            onSubmitInputRequest &&
+            onDismissInputRequest &&
+            (isProtectedCredentialInputRequest(inputRequest) ? (
+              // A secret the task needs: saving it to the vault answers the card.
+              <ProtectedCredentialCard
+                request={inputRequest}
+                onDecline={() => onDismissInputRequest(inputRequest.id)}
+              />
+            ) : isConnectorConnectInputRequest(inputRequest) ? (
+              // An integration sign-in: the integration connecting answers it, so the card only
+              // starts the sign-in, opens Settings or declines.
+              <ConnectorConnectCard
+                request={inputRequest}
+                onDecline={() => onDismissInputRequest(inputRequest.id)}
+                onOpenSettings={onOpenSettings ? () => onOpenSettings("mcp") : undefined}
+              />
+            ) : isPactAuthorizationInputRequest(inputRequest) ? (
+              // A business sign-in is answered on the business's own page; the card can only
+              // open that page or cancel.
+              <Suspense
+                fallback={
+                  <div className="input-request-card" role="status">
+                    {t("flow.status.loadingQuestions", "Loading questions…")}
+                  </div>
+                }
+              >
+                <PactAuthorizationCard
+                  request={inputRequest}
+                  onCancel={() => onDismissInputRequest(inputRequest.id)}
+                />
+              </Suspense>
+            ) : (
+              <Suspense
+                fallback={
+                  <div className="input-request-card" role="status">
+                    {t("flow.status.loadingQuestions", "Loading questions…")}
+                  </div>
+                }
+              >
+                <StructuredInputPromptCard
+                  request={inputRequest}
+                  onSubmit={(answers) => onSubmitInputRequest(inputRequest.id, answers)}
+                  onDismiss={() => onDismissInputRequest(inputRequest.id)}
+                />
+              </Suspense>
+            ))}
           {showVoiceNotConfigured && (
             <div className="voice-not-configured-banner">
               <svg
@@ -10654,7 +10953,7 @@ function MainContentComponent({
                 <line x1="12" y1="19" x2="12" y2="23" />
                 <line x1="8" y1="23" x2="16" y2="23" />
               </svg>
-              <span>Voice input is not configured.</span>
+              <span>{t("flow.welcome.voiceNotConfigured", "Voice input is not configured.")}</span>
               <button
                 className="voice-settings-link"
                 onClick={() => {
@@ -10662,12 +10961,12 @@ function MainContentComponent({
                   onOpenSettings?.("voice");
                 }}
               >
-                Open Voice Settings
+                {t("flow.welcome.voiceSettings", "Open Voice Settings")}
               </button>
               <button
                 className="voice-banner-close"
                 onClick={() => setShowVoiceNotConfigured(false)}
-                title="Dismiss"
+                title={t("flow.welcome.dismiss", "Dismiss")}
               >
                 <svg
                   width="14"
@@ -10685,10 +10984,13 @@ function MainContentComponent({
           {remoteSession && (
             <div className="task-status-banner task-status-banner-remote">
               <div className="task-status-banner-content">
-                <strong>Remote session view</strong>
+                <strong>{t("flow.status.remoteView", "Remote session view")}</strong>
                 <span className="task-status-banner-detail">
-                  You are inspecting the live task history from {remoteSession.deviceName}, not the
-                  current device.
+                  {t(
+                    "flow.status.remoteViewDetail",
+                    "You are inspecting the live task history from {device}, not the current device.",
+                    { device: remoteSession.deviceName },
+                  )}
                 </span>
               </div>
             </div>
@@ -10714,49 +11016,53 @@ function MainContentComponent({
                 }
               />
             )}
-          {task.status === "blocked" &&
-            (isBotHandoffWaiting ||
-              remoteSession ||
-              isReplayMode ||
-              (!hasActiveStructuredInputRequest &&
-                classifyRunOutcome(task).nextAction !== "reconcile")) && (
-              <div className="task-status-banner task-status-banner-blocked">
-                <div className="task-status-banner-content">
-                  <strong>
-                    {isBotHandoffWaiting
-                      ? "Waiting on a teammate"
-                      : task.terminalStatus === "awaiting_approval"
-                        ? "Blocked - needs approval"
-                        : task.terminalStatus === "awaiting_verification"
-                          ? "Verifying before completion"
-                          : "Blocked - waiting on you"}
-                  </strong>
-                  {isBotHandoffWaiting ? (
+          {task.status === "blocked" && (
+            <div className="task-status-banner task-status-banner-blocked">
+              <div className="task-status-banner-content">
+                <strong>
+                  {isBotHandoffWaiting
+                    ? t("flow.status.waitingTeammate", "Waiting on a teammate")
+                    : task.terminalStatus === "awaiting_approval"
+                      ? t("flow.status.blockedApproval", "Blocked - needs approval")
+                      : task.terminalStatus === "awaiting_verification"
+                        ? t("flow.status.verifying", "Verifying before completion")
+                        : t("flow.status.blockedYou", "Blocked - waiting on you")}
+                </strong>
+                {isBotHandoffWaiting ? (
+                  <span className="task-status-banner-detail">
+                    {t(
+                      "flow.status.waitingTeammateDetail",
+                      "The conversation will continue when the teammate replies.",
+                    )}
+                  </span>
+                ) : (
+                  latestApprovalEvent?.payload?.approval?.description &&
+                  task.terminalStatus === "awaiting_approval" && (
                     <span className="task-status-banner-detail">
-                      The conversation will continue when the teammate replies.
+                      {latestApprovalEvent.payload.approval.description}
                     </span>
-                  ) : (
-                    latestApprovalEvent?.payload?.approval?.description &&
-                    task.terminalStatus === "awaiting_approval" && (
-                      <span className="task-status-banner-detail">
-                        {latestApprovalEvent.payload.approval.description}
-                      </span>
-                    )
-                  )}
-                </div>
+                  )
+                )}
               </div>
-            )}
+            </div>
+          )}
           {shouldShowCancelledTaskBanner({
             taskStatus: task.status,
             isBotConversation,
           }) && (
             <div className="task-status-banner task-status-banner-cancelled">
               <div className="task-status-banner-content">
-                <strong>Cancelled</strong>
+                <strong>{t("flow.status.cancelled", "Cancelled")}</strong>
                 <span className="task-status-banner-detail">
                   {classifyRunOutcome(task).nextAction === "reconcile"
-                    ? "The task stopped. A change still needs to be checked."
-                    : "The task stopped."}
+                    ? t(
+                        "flow.status.cancelledReconcile",
+                        "The task stopped. A change still needs to be checked.",
+                      )
+                    : t(
+                        "flow.status.cancelledDetail",
+                        "The task was stopped by you. No further work is running.",
+                      )}
                 </span>
               </div>
             </div>
@@ -10783,9 +11089,12 @@ function MainContentComponent({
             classifyRunOutcome(task).nextAction !== "reconcile" && (
               <div className="task-status-banner task-status-banner-paused">
                 <div className="task-status-banner-content">
-                  <strong>Resume available</strong>
+                  <strong>{t("flow.status.resumeAvailable", "Resume available")}</strong>
                   <span className="task-status-banner-detail">
-                    The task stopped before finishing, but its progress and outputs were preserved.
+                    {t(
+                      "flow.status.resumeDetail",
+                      "The task stopped before finishing, but its progress and outputs were preserved.",
+                    )}
                   </span>
                 </div>
               </div>
@@ -10798,7 +11107,9 @@ function MainContentComponent({
               showPersistentNeedsUserActionBanner) && (
               <div className="task-status-banner task-status-banner-blocked">
                 <div className="task-status-banner-content">
-                  <strong>Needs attention</strong>
+                  <strong>
+                    {t("flow.status.completedActionRequired", "Completed - action required")}
+                  </strong>
                   <span className="task-status-banner-detail">
                     {task.outcomeReason !== "review_before_replay" &&
                     typeof latestCompletionEvent?.payload?.verificationMessage === "string" &&
@@ -10809,7 +11120,7 @@ function MainContentComponent({
                 </div>
               </div>
             )}
-          {!remoteSession && typeof window.electronAPI?.getQueuedTaskInputs === "function" && (
+          {!remoteSession && (
             <QueuedMessagesPanel
               // Sibling keys must differ: the recovery card above is keyed by this task too.
               key={`queued-messages:${task.id}`}
@@ -10832,8 +11143,8 @@ function MainContentComponent({
                   setQuotedAssistantMessage(null);
                   recordDraftMutation(onDraftPatch?.({ quotedAssistantMessage: undefined }));
                 }}
-                title="Remove quoted message"
-                aria-label="Remove quoted message"
+                title={t("flow.composer.removeQuoted", "Remove quoted message")}
+                aria-label={t("flow.composer.removeQuoted", "Remove quoted message")}
               >
                 <svg
                   width="14"
@@ -10855,10 +11166,13 @@ function MainContentComponent({
               disabled={isUploadingAttachments || !hasHostMethod("selectFiles")}
               title={
                 !hasHostMethod("selectFiles")
-                  ? "File uploads are unavailable on this host"
-                  : "Attach files"
+                  ? t(
+                      "flow.composer.fileUploadsUnavailable",
+                      "File uploads are unavailable on this host",
+                    )
+                  : t("flow.composer.attachFiles", "Attach files")
               }
-              aria-label="Attach files"
+              aria-label={t("flow.composer.attachFiles", "Attach files")}
             >
               <Plus size={24} aria-hidden="true" />
             </button>
@@ -10885,20 +11199,13 @@ function MainContentComponent({
                 ref={promptInputRef}
                 className="input-field input-textarea"
                 placeholder={
-                  composerHold
-                    ? "Draft a follow-up…"
-                    : isBotConversation
-                      ? `Message ${botName}`
-                      : task.status === "paused"
-                        ? "Reply to continue…"
-                        : !isTaskWorking && !remoteSession
-                          ? "Ask a follow-up…"
-                          : agentContext.getMessage("placeholderActive")
+                  isBotConversation
+                    ? t("main.messageBot", "Message {botName}", { botName })
+                    : t("main.placeholderActive", agentContext.getMessage("placeholderActive"))
                 }
                 value={inputValue}
                 mentions={integrationMentionSpans}
-                ariaLabel="Message"
-                prediction={composerPrediction.prediction}
+                ariaLabel={t("flow.composer.message", "Message")}
                 onDismissPrediction={composerPrediction.dismiss}
                 onChange={(...args) => {
                   composerPrediction.dismiss();
@@ -10932,14 +11239,17 @@ function MainContentComponent({
                 disabled={isBrowserHost || voiceInput.state === "processing" || talkMode.isActive}
                 title={
                   isBrowserHost
-                    ? "Voice input is available in the desktop app"
+                    ? t(
+                        "flow.composer.voiceDesktopApp",
+                        "Voice input is available in the desktop app",
+                      )
                     : talkMode.isActive
-                      ? "Talk Mode active"
+                      ? t("flow.composer.talkModeActive", "Talk Mode active")
                       : voiceInput.state === "idle"
-                        ? "Start voice input"
+                        ? t("flow.composer.startVoice", "Start voice input")
                         : voiceInput.state === "recording"
-                          ? "Stop recording"
-                          : "Processing..."
+                          ? t("flow.composer.stopRecording", "Stop recording")
+                          : t("flow.composer.processing", "Processing...")
                 }
               >
                 {voiceInput.state === "processing" ? (
@@ -10973,8 +11283,8 @@ function MainContentComponent({
                   <button
                     className="stop-btn-simple"
                     onClick={onStopTask}
-                    aria-label="Stop task"
-                    title="Stop task"
+                    aria-label={t("flow.composer.stopTask", "Stop task")}
+                    title={t("flow.composer.stopTask", "Stop task")}
                   >
                     <span className="stop-btn-glyph" aria-hidden="true" />
                   </button>
@@ -10989,8 +11299,8 @@ function MainContentComponent({
                     isUploadingAttachments ||
                     isPreparingMessage
                   }
-                  aria-label="Send message"
-                  title={composerHold ?? "Send message"}
+                  aria-label={t("flow.composer.send", "Send message")}
+                  title={t("flow.composer.send", "Send message")}
                 >
                   <ArrowUp size={16} aria-hidden="true" />
                 </button>
@@ -11024,7 +11334,10 @@ function MainContentComponent({
                     className="folder-selector"
                     onClick={handleWorkspaceDropdownToggle}
                     disabled={isWorkspaceLocked}
-                    title={workspace?.path || "Select a workspace folder"}
+                    title={
+                      workspace?.path ||
+                      t("flow.composer.selectWorkspaceFolder", "Select a workspace folder")
+                    }
                   >
                     <svg
                       width="14"
@@ -11038,8 +11351,8 @@ function MainContentComponent({
                     </svg>
                     <span>
                       {workspace?.isTemp || isTempWorkspaceId(workspace?.id)
-                        ? "Work in a folder"
-                        : workspace?.name || "Work in a folder"}
+                        ? t("flow.composer.workInFolder", "Work in a folder")
+                        : workspace?.name || t("flow.composer.workInFolder", "Work in a folder")}
                     </span>
                     <svg
                       width="12"
@@ -11069,17 +11382,16 @@ function MainContentComponent({
                 </div>
               </>
             )}
-            {!composerHold && (
-              <span className="keyboard-hint">
-                {isPreparingMessage ? (
-                  <span>Preparing your message...</span>
-                ) : (
-                  <span>
-                    <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line
-                  </span>
-                )}
-              </span>
-            )}
+            <span className="keyboard-hint">
+              {isPreparingMessage ? (
+                <span>{t("flow.composer.preparing", "Preparing your message...")}</span>
+              ) : (
+                <span>
+                  <kbd>Enter</kbd> {t("flow.composer.hintSend", "to send")} · <kbd>Shift+Enter</kbd>{" "}
+                  {t("flow.composer.hintNewLine", "for new line")}
+                </span>
+              )}
+            </span>
           </div>
         </div>
         <div className="input-status-text">
@@ -11090,14 +11402,14 @@ function MainContentComponent({
               disabled={isWorkspaceLocked}
               title={
                 isBrowserHost
-                  ? workspace?.name || "Select project"
+                  ? workspace?.name || t("flow.welcome.selectProject", "Select project")
                   : getWorkspaceStatusFolderLabel(workspace)
               }
             >
               <FolderIcon size={14} aria-hidden="true" />
               <span className="input-status-workspace-path">
                 {isBrowserHost
-                  ? workspace?.name || "Select project"
+                  ? workspace?.name || t("flow.welcome.selectProject", "Select project")
                   : getWorkspaceStatusFolderLabel(workspace)}
               </span>
             </button>
@@ -11141,7 +11453,7 @@ function MainContentComponent({
                 <div
                   className="input-status-domain-dropdown"
                   role="listbox"
-                  aria-label="Task domain"
+                  aria-label={t("flow.domain.task", "Task domain")}
                 >
                   {TASK_DOMAIN_ORDER.map((value) => {
                     const Icon = TASK_DOMAIN_ICON[value];

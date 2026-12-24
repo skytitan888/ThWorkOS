@@ -5423,6 +5423,10 @@ export interface PlanStep {
    * Optional orchestration classification used for deterministic recovery accounting.
    */
   kind?: "primary" | "verification" | "recovery";
+  /** Files the step creates or changes; [] means none. Absent when the plan did not say. */
+  outputs?: string[];
+  /** Tools the step cannot succeed without. */
+  requiredTools?: string[];
   status: "pending" | "in_progress" | "completed" | "failed" | "skipped";
   startedAt?: number;
   completedAt?: number;
@@ -5431,6 +5435,8 @@ export interface PlanStep {
   externalVerification?: ExternalStepVerification;
   /** Number of external verification attempts (tracked during execution) */
   verificationAttempts?: number;
+  /** What a verification step found, for the step that writes the final message. */
+  checkFindings?: string;
 }
 
 export interface Plan {

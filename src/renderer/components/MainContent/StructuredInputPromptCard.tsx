@@ -4,15 +4,29 @@ import {
   actionCardButtonLabel,
   normalizeApprovalActionCard,
 } from "../../../shared/approval-action-card";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
   ASSISTANT_APPROVAL_QUESTION_ID,
   RESPONSIBILITY_ACTION_REVIEW_DECISION_QUESTION_ID,
+  isApprovalDecisionQuestionId,
 } from "../../../shared/approval-draft-presentation";
-import { useI18n } from "../../i18n";
 import type { InputRequest } from "../../../shared/types";
+import {
+  QuestionOptionContent,
+  QuestionPreview,
+  StructuredQuestionCard,
+} from "./StructuredQuestionCard";
+import {
+  enterConfirmsDecision,
+  isClickableTarget,
+  isTypingTarget,
+  keyEventFromModalDialog,
+  replyFieldEnterAction,
+} from "./structured-input-flow";
+import type { InputRequestAnswers } from "./structured-input-flow";
 
-export type InputRequestAnswers = Record<string, { optionLabel?: string; otherText?: string }>;
+export { keyEventFromModalDialog, replyFieldEnterAction };
+export type { InputRequestAnswers };
 
 type ReviewDecisionState = "pending" | "valid" | "invalid";
 
@@ -67,20 +81,6 @@ export function splitApprovalQuestion(question: string): ApprovalQuestionParts {
     : { title: text || question, detail: "", scope };
 }
 
-/**
- * Enter in a typed answer does what the card's "↵ submit / next" hint says, like the message
- * box; Shift+Enter (or an IME composition) keeps the newline. null leaves the key alone.
- */
-export function replyFieldEnterAction(
-  event: { key: string; shiftKey: boolean; isComposing?: boolean },
-  isLastQuestion: boolean,
-  answered: boolean,
-): "submit" | "next" | "ignore" | null {
-  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return null;
-  if (!answered) return "ignore";
-  return isLastQuestion ? "submit" : "next";
-}
-
 /** Renders quoted parts of a scope ("commands starting with "wc -l"") as inline code. */
 function renderApprovalScope(scope: string) {
   return scope
@@ -100,18 +100,29 @@ interface StructuredInputPromptCardProps {
   onDismiss: () => void;
 }
 
-/** True when a key event comes from inside an open modal dialog, which owns its own keys. */
-export function keyEventFromModalDialog(target: EventTarget | null): boolean {
-  const element = target as Element | null;
-  return typeof element?.closest === "function" && element.closest('[aria-modal="true"]') !== null;
+/**
+ * The agent's open question above the composer. Ordinary questions are answered by choosing;
+ * approvals and exact-write reviews keep their own card, where a decision is confirmed.
+ */
+export function StructuredInputPromptCard(props: StructuredInputPromptCardProps) {
+  const { request } = props;
+  const questions = Array.isArray(request.questions) ? request.questions : [];
+  if (!questions.length) return null;
+  if (questions.some((question) => isApprovalDecisionQuestionId(question.id))) {
+    return <DecisionPromptCard {...props} />;
+  }
+  // Keyed by content: re-reading the same request from the main process keeps what was answered
+  // and typed, and another request starts over.
+  return (
+    <StructuredQuestionCard
+      key={`${request.id}:${JSON.stringify(questions)}`}
+      questions={questions}
+      {...props}
+    />
+  );
 }
 
-export function StructuredInputPromptCard({
-  request,
-  onSubmit,
-  onDismiss,
-}: StructuredInputPromptCardProps) {
-  const { t } = useI18n();
+function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPromptCardProps) {
   const questions = Array.isArray(request.questions) ? request.questions : [];
   const [selectedOptionByQuestion, setSelectedOptionByQuestion] = useState<Record<string, number>>(
     {},
@@ -119,6 +130,7 @@ export function StructuredInputPromptCard({
   const [otherTextByQuestion, setOtherTextByQuestion] = useState<Record<string, string>>({});
   const [activeQuestionIndex, setActiveQuestionIndex] = useState(0);
   const [approvalDetailsOpen, setApprovalDetailsOpen] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
   const reviewRequestKey = `${request.taskId}:${request.id}:${request.requestedAt}:${request.status}:${JSON.stringify(request.questions)}`;
   const [responsibilityReviewState, setResponsibilityReviewState] = useState<{
     key: string;
@@ -158,6 +170,18 @@ export function StructuredInputPromptCard({
       [questionId]: Math.max(0, nextIndex),
     }));
   }, []);
+
+  /** Selects with a key. Enter clicks a focused button, so the focus follows the selection. */
+  const selectWithKey = useCallback(
+    (questionId: string, optionIndex: number) => {
+      updateSelection(questionId, optionIndex);
+      if (!isClickableTarget(document.activeElement)) return;
+      cardRef.current
+        ?.querySelector<HTMLElement>(`[data-option-index="${optionIndex}"]`)
+        ?.focus({ preventScroll: true });
+    },
+    [updateSelection],
+  );
 
   const isQuestionAnswered = useCallback(
     (question: InputRequest["questions"][number]) => {
@@ -271,9 +295,9 @@ export function StructuredInputPromptCard({
         return;
       }
 
-      const activeElement = document.activeElement as HTMLElement | null;
-      const activeTag = activeElement?.tagName?.toLowerCase();
-      const typingInInput = activeTag === "textarea" || activeTag === "input";
+      const activeElement = document.activeElement;
+      // The message box is editable text too: a reply typed there never picks or sends a decision.
+      const typingInInput = isTypingTarget(activeElement);
       const selected = selectedOptionByQuestion[activeQuestion.id] ?? 0;
       const optionCount = getActiveOptionCount();
 
@@ -289,7 +313,7 @@ export function StructuredInputPromptCard({
             reviewDecisionState === "valid";
           if (!allowed) return;
           event.preventDefault();
-          updateSelection(activeQuestion.id, option.optionIndex);
+          selectWithKey(activeQuestion.id, option.optionIndex);
         } else if (
           !activeIsResponsibilityReview &&
           nextIndex === visibleOptions.length &&
@@ -308,7 +332,7 @@ export function StructuredInputPromptCard({
           visibleOptions.findIndex((option) => option.optionIndex === selected),
         );
         const option = visibleOptions[Math.max(0, currentIndex - 1)];
-        if (option) updateSelection(activeQuestion.id, option.optionIndex);
+        if (option) selectWithKey(activeQuestion.id, option.optionIndex);
         return;
       }
       if (event.key === "ArrowDown" && !typingInInput) {
@@ -316,7 +340,7 @@ export function StructuredInputPromptCard({
         const currentIndex = visibleOptions.findIndex((option) => option.optionIndex === selected);
         const option =
           visibleOptions[Math.min(visibleOptions.length - 1, Math.max(0, currentIndex) + 1)];
-        if (option) updateSelection(activeQuestion.id, option.optionIndex);
+        if (option) selectWithKey(activeQuestion.id, option.optionIndex);
         return;
       }
 
@@ -334,7 +358,9 @@ export function StructuredInputPromptCard({
       }
 
       if (event.key === "Enter" && !typingInInput) {
+        if (!enterConfirmsDecision(activeElement, selected)) return;
         event.preventDefault();
+        if (event.repeat) return;
         if (activeQuestionIndex < questions.length - 1) {
           if (currentQuestionAnswered) {
             goToNextQuestion();
@@ -362,6 +388,7 @@ export function StructuredInputPromptCard({
     onSubmit,
     questions,
     selectedOptionByQuestion,
+    selectWithKey,
     updateSelection,
     visibleOptions,
     activeIsResponsibilityReview,
@@ -374,36 +401,13 @@ export function StructuredInputPromptCard({
     return null;
   }
 
-  const optionShortcutCount = Math.min(4, getActiveOptionCount());
   const isLastQuestion = activeQuestionIndex >= questions.length - 1;
-
-  const preview = activeQuestion.preview ? (
-    <figure className="input-request-preview">
-      <figcaption className="input-request-preview-label">
-        {activeQuestion.preview.label}
-      </figcaption>
-      <pre className="input-request-preview-text" tabIndex={0}>
-        <code>{activeQuestion.preview.text}</code>
-      </pre>
-      {activeQuestion.preview.omittedChars ? (
-        <p className="input-request-preview-note">
-          {t(
-            "zl7.structuredprompt.omittedNote",
-            "{count} more characters are not shown. Deny if you need to see all of it.",
-            {
-              count: activeQuestion.preview.omittedChars.toLocaleString(),
-            },
-          )}
-        </p>
-      ) : null}
-    </figure>
-  ) : null;
 
   const otherField = activeOtherSelected ? (
     <textarea
       className="input-request-other"
-      placeholder={t("zl7.structuredprompt.otherPlaceholder", "Type your answer\u2026")}
-      aria-label={t("zl7.structuredprompt.otherAria", "Your answer")}
+      placeholder="Type your answer…"
+      aria-label="Your answer"
       rows={2}
       autoFocus
       value={otherTextByQuestion[activeQuestion.id] || ""}
@@ -438,13 +442,9 @@ export function StructuredInputPromptCard({
         : "";
     const summary = command
       ? [
-          t("zl7.structuredprompt.shellCommand", "Shell command"),
-          /\bnetwork\b/i.test(activeQuestion.question)
-            ? t("zl7.structuredprompt.mayNetwork", "may use the network")
-            : "",
-          /\bin the background\b/i.test(activeQuestion.question)
-            ? t("zl7.structuredprompt.keepsRunning", "keeps running")
-            : "",
+          "Shell command",
+          /\bnetwork\b/i.test(activeQuestion.question) ? "may use the network" : "",
+          /\bin the background\b/i.test(activeQuestion.question) ? "keeps running" : "",
         ]
           .filter(Boolean)
           .join(" · ")
@@ -467,7 +467,7 @@ export function StructuredInputPromptCard({
             className="input-request-link"
             onClick={() => updateSelection(activeQuestion.id, activeOptions.length)}
           >
-            {t("zl7.structuredprompt.replyInstead", "Reply instead")}
+            Reply instead
           </button>
         )}
       </div>
@@ -479,7 +479,7 @@ export function StructuredInputPromptCard({
           className="input-request-dismiss"
           onClick={() => updateSelection(activeQuestion.id, visibleOptions[0]?.optionIndex ?? 0)}
         >
-          {t("zl7.structuredprompt.back", "Back")}
+          Back
         </button>
         <button
           type="button"
@@ -487,7 +487,7 @@ export function StructuredInputPromptCard({
           onClick={submitIfAllowed}
           disabled={!canSubmit}
         >
-          {t("zl7.structuredprompt.send", "Send")}
+          Send
         </button>
       </>
     );
@@ -495,12 +495,11 @@ export function StructuredInputPromptCard({
     // buttons still answer with the approval's own option labels.
     if (actionCard) {
       return (
-        <div
-          className="input-request-composer-shell"
-          role="region"
-          aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}
-        >
-          <div className="input-request-card input-request-card-inline input-request-card-approval">
+        <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+          <div
+            ref={cardRef}
+            className="input-request-card input-request-card-inline input-request-card-approval"
+          >
             <ApprovalActionCard
               card={actionCard}
               state="pending"
@@ -511,6 +510,7 @@ export function StructuredInputPromptCard({
                       <button
                         key={`${activeQuestion.id}-option-${optionIndex}`}
                         type="button"
+                        data-option-index={optionIndex}
                         title={
                           option.description
                             ? `${option.description} (${displayIndex + 1})`
@@ -537,9 +537,7 @@ export function StructuredInputPromptCard({
                       aria-expanded={approvalDetailsOpen}
                       onClick={() => setApprovalDetailsOpen((open) => !open)}
                     >
-                      {approvalDetailsOpen
-                        ? t("zl7.structuredprompt.hideDetails", "Hide details")
-                        : t("zl7.structuredprompt.details", "Details")}
+                      {approvalDetailsOpen ? "Hide details" : "Details"}
                     </button>
                     {!activeOtherSelected && (
                       <button
@@ -547,7 +545,7 @@ export function StructuredInputPromptCard({
                         className="input-request-link"
                         onClick={() => updateSelection(activeQuestion.id, activeOptions.length)}
                       >
-                        {t("zl7.structuredprompt.suggestChange", "Suggest a change")}
+                        Suggest a change
                       </button>
                     )}
                   </div>
@@ -561,12 +559,11 @@ export function StructuredInputPromptCard({
       );
     }
     return (
-      <div
-        className="input-request-composer-shell"
-        role="region"
-        aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}
-      >
-        <div className="input-request-card input-request-card-inline input-request-card-approval">
+      <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+        <div
+          ref={cardRef}
+          className="input-request-card input-request-card-inline input-request-card-approval"
+        >
           <InlineApprovalDraftReview
             request={request}
             onResponsibilityActionReviewStateChange={onResponsibilityActionReviewStateChange}
@@ -588,9 +585,7 @@ export function StructuredInputPromptCard({
                   aria-expanded={approvalDetailsOpen}
                   onClick={() => setApprovalDetailsOpen((open) => !open)}
                 >
-                  {approvalDetailsOpen
-                    ? t("zl7.structuredprompt.hideDetails", "Hide details")
-                    : t("zl7.structuredprompt.details", "Details")}
+                  {approvalDetailsOpen ? "Hide details" : "Details"}
                 </button>
               </div>
             </div>
@@ -601,6 +596,7 @@ export function StructuredInputPromptCard({
                     <button
                       key={`${activeQuestion.id}-option-${optionIndex}`}
                       type="button"
+                      data-option-index={optionIndex}
                       title={
                         option.description
                           ? `${option.description} (${displayIndex + 1})`
@@ -619,7 +615,7 @@ export function StructuredInputPromptCard({
                   ))}
             </div>
           </div>
-          {!command && preview}
+          {!command && <QuestionPreview preview={activeQuestion.preview} />}
           {approvalDetails}
           {otherField}
         </div>
@@ -628,41 +624,22 @@ export function StructuredInputPromptCard({
   }
 
   return (
-    <div
-      className="input-request-composer-shell"
-      role="region"
-      aria-label={t("zl7.structuredprompt.inputNeeded", "Your input needed")}
-    >
-      <div className="input-request-card input-request-card-inline">
-        <div className="input-request-progress">
-          <span className="input-request-header">
-            {activeQuestion.header || t("zl7.structuredprompt.questionFallback", "Question")}
-          </span>
-          {questions.length > 1 && (
-            <span
-              className="input-request-steps"
-              aria-label={t("zl7.structuredprompt.questionAria", "Question {index} of {count}", {
-                index: activeQuestionIndex + 1,
-                count: questions.length,
-              })}
-            >
-              {questions.map((question, index) => (
-                <span
-                  key={question.id || index}
-                  className={`input-request-step${index === activeQuestionIndex ? " active" : ""}${
-                    index < activeQuestionIndex ? " done" : ""
-                  }`}
-                />
-              ))}
-            </span>
-          )}
+    <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+      <div
+        ref={cardRef}
+        className={`input-request-card input-request-card-inline${
+          activeIsResponsibilityReview ? " input-request-card-review" : ""
+        }`}
+      >
+        {/* Scrolls on its own, so the decision stays in view below a long file. */}
+        <div className="input-request-review">
+          <InlineApprovalDraftReview
+            request={request}
+            onResponsibilityActionReviewStateChange={onResponsibilityActionReviewStateChange}
+          />
         </div>
-        <InlineApprovalDraftReview
-          request={request}
-          onResponsibilityActionReviewStateChange={onResponsibilityActionReviewStateChange}
-        />
         <div className="input-request-title">{activeQuestion.question}</div>
-        {preview}
+        <QuestionPreview preview={activeQuestion.preview} />
         <div
           className="input-request-options"
           role="radiogroup"
@@ -674,6 +651,7 @@ export function StructuredInputPromptCard({
               type="button"
               role="radio"
               aria-checked={activeSelected === optionIndex}
+              data-option-index={optionIndex}
               className={`input-request-option ${activeSelected === optionIndex ? "selected" : ""}`}
               disabled={responsibilityActionReviewOptionDisabled(
                 activeQuestion,
@@ -684,57 +662,17 @@ export function StructuredInputPromptCard({
                 updateSelection(activeQuestion.id, optionIndex);
               }}
             >
-              <span className="input-request-option-index" aria-hidden="true">
-                {displayIndex + 1}
-              </span>
-              <span className="input-request-option-copy">
-                <span className="input-request-option-label">{option.label}</span>
-                {option.description && (
-                  <span className="input-request-option-description">{option.description}</span>
-                )}
-              </span>
+              <QuestionOptionContent badge={String(displayIndex + 1)} option={option} />
             </button>
           ))}
-          {!activeIsResponsibilityReview && (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={activeOtherSelected}
-              className={`input-request-option ${activeOtherSelected ? "selected" : ""}`}
-              onClick={() => {
-                updateSelection(activeQuestion.id, activeOptions.length);
-              }}
-            >
-              <span className="input-request-option-index" aria-hidden="true">
-                {visibleOptions.length + 1}
-              </span>
-              <span className="input-request-option-copy">
-                <span className="input-request-option-label">
-                  {t("zl7.structuredprompt.other", "Other")}
-                </span>
-                <span className="input-request-option-description">
-                  {t("zl7.structuredprompt.typeCustom", "Type a custom response")}
-                </span>
-              </span>
-            </button>
-          )}
-          {otherField}
         </div>
         <div className="input-request-actions">
-          <span className="input-request-keys" aria-hidden="true">
-            <kbd>1\u2013{optionShortcutCount}</kbd> {t("zl7.structuredprompt.hintChoose", "choose")}
-            <kbd>\u21b5</kbd>{" "}
-            {isLastQuestion
-              ? t("zl7.structuredprompt.hintSubmit", "submit")
-              : t("zl7.structuredprompt.hintNext", "next")}
-            <kbd>esc</kbd> {t("zl7.structuredprompt.hintDismiss", "dismiss")}
-          </span>
           <button type="button" className="input-request-dismiss" onClick={onDismiss}>
-            {t("zl7.structuredprompt.dismiss", "Dismiss")}
+            Dismiss
           </button>
           {activeQuestionIndex > 0 && (
             <button type="button" className="input-request-dismiss" onClick={goToPreviousQuestion}>
-              {t("zl7.structuredprompt.back", "Back")}
+              Back
             </button>
           )}
           {isLastQuestion ? (
@@ -744,7 +682,7 @@ export function StructuredInputPromptCard({
               onClick={submitIfAllowed}
               disabled={!canSubmit}
             >
-              {t("zl7.structuredprompt.submit", "Submit")}
+              Submit
             </button>
           ) : (
             <button
@@ -753,7 +691,7 @@ export function StructuredInputPromptCard({
               onClick={goToNextQuestion}
               disabled={!currentQuestionAnswered}
             >
-              {t("zl7.structuredprompt.next", "Next")}
+              Next
             </button>
           )}
         </div>

@@ -59,8 +59,10 @@ import { AutoMailComposeFrame, MailComposeFrame } from "../MailComposeFrame";
 import { ApprovalActionCard } from "../ApprovalActionCard/ApprovalActionCard";
 import { normalizeApprovalActionCard } from "../../../shared/approval-action-card";
 import { ApprovalReceiptLine } from "./ApprovalReceiptLine";
+import { QuestionAnswersCard } from "./QuestionAnswersCard";
 import { foldAdjacentAgentMessageRows, summarizeAgentMessageGroup } from "./agent-message-fold";
 import { deriveApprovalReceipts, getApprovalReceiptSignature } from "../../utils/approval-receipts";
+import { deriveQuestionAnswers, getQuestionAnswersSignature } from "../../utils/question-answers";
 import { MemoryUsedAffordance } from "../memory/MemoryUsedAffordance";
 import { type AgentContext } from "../../hooks/useAgentContext";
 import {
@@ -1402,14 +1404,19 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
   // the compact transcript the rows the receipt stands in for (the "choose below" prompt and
   // the outcome row) fold away; verbose and replay views keep every event.
   const approvalReceipts = useMemo(() => deriveApprovalReceipts(events), [events]);
-  const foldedApprovalEventIds = useMemo(
-    () => (verboseSteps || isReplayMode ? NO_FOLDED_EVENT_IDS : approvalReceipts.foldedEventIds),
-    [approvalReceipts, isReplayMode, verboseSteps],
+  // An answered question card draws as its questions and answers, and folds its rows likewise.
+  const questionAnswers = useMemo(() => deriveQuestionAnswers(events), [events]);
+  const foldedAnsweredEventIds = useMemo<ReadonlySet<string>>(
+    () =>
+      verboseSteps || isReplayMode
+        ? NO_FOLDED_EVENT_IDS
+        : new Set([...approvalReceipts.foldedEventIds, ...questionAnswers.foldedEventIds]),
+    [approvalReceipts, isReplayMode, questionAnswers, verboseSteps],
   );
   const shouldRenderTimelineEventInStepFeed = useCallback(
     (event: TaskEvent) =>
-      !foldedApprovalEventIds.has(event.id) && shouldRenderTimelineEventInStepFeedProp(event),
-    [foldedApprovalEventIds, shouldRenderTimelineEventInStepFeedProp],
+      !foldedAnsweredEventIds.has(event.id) && shouldRenderTimelineEventInStepFeedProp(event),
+    [foldedAnsweredEventIds, shouldRenderTimelineEventInStepFeedProp],
   );
   const voiceEnabled = props.voiceEnabled;
   const wrappingUp = props.wrappingUp;
@@ -1864,7 +1871,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
         }
 
         // The prompt that introduced an answered approval card folded into its receipt.
-        if (foldedApprovalEventIds.has(event.id)) return hasCommandOutputs;
+        if (foldedAnsweredEventIds.has(event.id)) return hasCommandOutputs;
 
         if (isAssistantMessage || isCompletionSummaryMessage) return true;
 
@@ -1880,7 +1887,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     [
       commandOutputSessionsByInsertIndex,
       feedRows,
-      foldedApprovalEventIds,
+      foldedAnsweredEventIds,
       initialPromptEventId,
       isConversationOnlySurface,
       isTaskWorking,
@@ -1943,6 +1950,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
             isTaskWorking,
             taskStartedAt: task?.createdAt ?? 0,
             statsByTurnId: turnWorkStats,
+            keptEventIds: questionAnswers.answersByEventId,
             isTurnExpanded: (turnId) =>
               resolveDisclosureExpanded({
                 intent: getDisclosureIntent(disclosureIntents, "group", turnId),
@@ -1952,6 +1960,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
         : searchableFeedRows,
     [
       disclosureIntents,
+      questionAnswers,
       searchableFeedRows,
       searchRowKey,
       isTaskWorking,
@@ -2113,6 +2122,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                 parallelGroupsByAnchorEventId.has(event.id) ? 1 : 0,
                 suppressedParallelEventIds.has(event.id) ? 1 : 0,
                 getApprovalReceiptSignature(approvalReceipts.receiptByEventId.get(event.id)),
+                getQuestionAnswersSignature(questionAnswers.answersByEventId.get(event.id)),
                 // A folded run of agent messages redraws when it opens or any message changes.
                 item.foldedAgentMessages
                   ? [
@@ -3170,6 +3180,17 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                     </Fragment>
                   );
                 }
+                const answeredQuestions = questionAnswers.answersByEventId.get(event.id);
+                if (answeredQuestions) {
+                  return (
+                    <Fragment key={event.id || `event-${item.eventIndex}`}>
+                      <div className="chat-message assistant-message">
+                        <QuestionAnswersCard answers={answeredQuestions} />
+                      </div>
+                      {renderCommandOutputs(commandOutputsAfterEvent)}
+                    </Fragment>
+                  );
+                }
                 // An answered calendar approval stays in the conversation as the event and the
                 // decision, in place of the plain "You chose: Allow once" line.
                 const answeredActionCard =
@@ -3807,6 +3828,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
       agentContext,
       activityGroupsById,
       approvalReceipts,
+      questionAnswers,
       shouldRenderTimelineEventInStepFeed,
       turnChangeSets,
       undoTurn,

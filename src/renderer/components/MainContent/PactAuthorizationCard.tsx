@@ -2,7 +2,7 @@ import { ExternalLink, TriangleAlert } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { PactAuthorizationView } from "../../../shared/pact";
 import type { InputRequest } from "../../../shared/types";
-import { tr, useI18n } from "../../i18n";
+import { mcpErrorMessage } from "../mcp-remote-oauth-form";
 
 interface PactAuthorizationCardProps {
   request: InputRequest;
@@ -13,10 +13,8 @@ const REFRESH_MS = 5_000;
 
 function minutesLeft(expiresAt: number, now: number): string {
   const minutes = Math.max(0, Math.round((expiresAt - now) / 60_000));
-  if (minutes <= 0) return tr("zl7.pact.expiresSoon", "expires in less than a minute");
-  return minutes === 1
-    ? tr("zl7.pact.expiresOne", "expires in 1 minute")
-    : tr("zl7.pact.expiresMany", "expires in {minutes} minutes", { minutes });
+  if (minutes <= 0) return "expires in less than a minute";
+  return minutes === 1 ? "expires in 1 minute" : `expires in ${minutes} minutes`;
 }
 
 /**
@@ -26,7 +24,6 @@ function minutesLeft(expiresAt: number, now: number): string {
  * the verified link and opens it in a new tab.
  */
 export function PactAuthorizationCard({ request, onCancel }: PactAuthorizationCardProps) {
-  const { t } = useI18n();
   const [view, setView] = useState<PactAuthorizationView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [userCode, setUserCode] = useState<string | null>(null);
@@ -45,12 +42,7 @@ export function PactAuthorizationCard({ request, onCancel }: PactAuthorizationCa
           setError(null);
         }
       } catch (loadError) {
-        if (!cancelled)
-          setError(
-            loadError instanceof Error
-              ? loadError.message
-              : t("zl7.pact.unavailable", "Unavailable"),
-          );
+        if (!cancelled) setError(mcpErrorMessage(loadError, "Unavailable"));
       }
       if (!cancelled) setNow(Date.now());
     };
@@ -77,45 +69,34 @@ export function PactAuthorizationCard({ request, onCancel }: PactAuthorizationCa
         setUserCode(opened.userCode);
       }
     } catch (openError) {
-      setError(
-        openError instanceof Error
-          ? openError.message
-          : t("zl7.pact.openFailed", "The sign-in could not be opened."),
-      );
+      setError(mcpErrorMessage(openError, "The sign-in could not be opened."));
     } finally {
       setOpening(false);
     }
   }, [view]);
 
-  const businessName = view?.businessName ?? t("zl7.pact.business", "the business");
+  const businessName = view?.businessName ?? "the business";
   return (
     <div
       className="input-request-composer-shell"
       role="region"
-      aria-label={t("zl7.pact.regionAria", "Business sign-in required")}
+      aria-label="Business sign-in required"
     >
       <div className="input-request-card input-request-card-inline pact-authorization-card">
         <div className="input-request-progress">
-          <span className="input-request-header">{t("zl7.pact.signIn", "Sign in")}</span>
+          <span className="input-request-header">Sign in</span>
           {view && view.state === "pending" && (
             <span className="input-request-progress-index">{minutesLeft(view.expiresAt, now)}</span>
           )}
         </div>
         <div className="input-request-title">
-          {t("zl7.pact.asksSignIn", "{name} asks you to sign in and approve access", {
-            name: businessName,
-          })}
+          {`${businessName} asks you to sign in and approve access`}
         </div>
         {view?.purpose && <div className="pact-authorization-purpose">{view.purpose}</div>}
         {view && view.requestedScopes.length > 0 && (
           <div className="pact-authorization-section">
-            <div className="pact-authorization-section-label">
-              {t("zl7.pact.requestedPermissions", "Requested permissions")}
-            </div>
-            <ul
-              className="pact-authorization-scopes"
-              aria-label={t("zl7.pact.requestedPermissions", "Requested permissions")}
-            >
+            <div className="pact-authorization-section-label">Requested permissions</div>
+            <ul className="pact-authorization-scopes" aria-label="Requested permissions">
               {view.requestedScopes.map((scope) => (
                 // Descriptions are shown verbatim, as the business wrote them.
                 <li key={scope.id}>
@@ -130,41 +111,28 @@ export function PactAuthorizationCard({ request, onCancel }: PactAuthorizationCa
           <div className="pact-authorization-caution" role="note">
             <TriangleAlert size={14} aria-hidden="true" />
             <span>
-              {t(
-                "zl7.pact.caution",
-                "Caution: {origin} is not on {name}'s own site. Only sign in if you recognise it.",
-                { origin: view.verificationOrigin, name: businessName },
-              )}
+              {`Caution: ${view.verificationOrigin} is not on ${businessName}'s own site. Only sign in if you recognise it.`}
             </span>
           </div>
         )}
         <div className="input-request-hint">
           {view?.verificationOrigin
-            ? t(
-                "zl7.pact.hintWithOrigin",
-                "The sign-in page is {origin}. CoWork never sees your password; you can uncheck any permission there.",
-                { origin: view.verificationOrigin },
-              )
-            : t(
-                "zl7.pact.hintNoOrigin",
-                "The sign-in happens on the business's own page. CoWork never sees your password.",
-              )}
+            ? `The sign-in page is ${view.verificationOrigin}. CoWork never sees your password; you can uncheck any permission there.`
+            : "The sign-in happens on the business's own page. CoWork never sees your password."}
         </div>
         {userCode && (
           <div className="input-request-hint pact-authorization-code">
-            {t("zl7.pact.checkCode", "Check that the page shows the code")}{" "}
+            Check that the page shows the code{" "}
             <code className="pact-authorization-code-value">{userCode}</code>
           </div>
         )}
         {view && view.state !== "pending" && (
-          <div className="input-request-hint">
-            {t("zl7.pact.stateSentence", "This sign-in is {state}.", { state: view.state })}
-          </div>
+          <div className="input-request-hint">{`This sign-in is ${view.state}.`}</div>
         )}
         {error && <div className="input-request-hint pact-authorization-error">{error}</div>}
         <div className="input-request-actions">
           <button type="button" className="input-request-dismiss" onClick={onCancel}>
-            {t("zl7.pact.cancelSignIn", "Cancel sign-in")}
+            Cancel sign-in
           </button>
           <button
             type="button"
@@ -172,9 +140,7 @@ export function PactAuthorizationCard({ request, onCancel }: PactAuthorizationCa
             onClick={() => void openSignIn()}
             disabled={!view || view.state !== "pending" || opening}
           >
-            {opening
-              ? t("zl7.pact.opening", "Opening\u2026")
-              : t("zl7.pact.openSignIn", "Open sign-in")}
+            {opening ? "Opening…" : "Open sign-in"}
             {!opening && <ExternalLink size={13} aria-hidden="true" />}
           </button>
         </div>

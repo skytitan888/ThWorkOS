@@ -116,6 +116,25 @@ describe("ToolAttemptTracker", () => {
     expect(store.rows.get(handle!.attempt.id)?.status).toBe("unknown");
   });
 
+  it("offers the approval barrier only to the write that owns the recorded intent", async () => {
+    const holdForApproval = vi.fn().mockResolvedValue(true);
+    const markDispatched = vi.fn().mockResolvedValue(false);
+    const store = Object.assign(memoryStore(), { holdForApproval, markDispatched });
+    const tracker = new ToolAttemptTracker(store, "t1", "run-1");
+    const ref = async (name: string) => {
+      const { attempt } = (await tracker.begin(name, { path: name }, "write"))!;
+      return { attemptId: attempt.id, idempotencyKey: attempt.idempotencyKey };
+    };
+    const write = await ref("write_file");
+
+    expect(tracker.reviewedWriteBarrier(undefined)).toBeUndefined();
+    expect(tracker.reviewedWriteBarrier(await ref("application_operation"))).toBeUndefined();
+    const barrier = tracker.reviewedWriteBarrier(write)!;
+    await barrier.hold();
+    expect(holdForApproval).toHaveBeenCalledWith(write.attemptId, "t1", "run-1");
+    await expect(barrier.release()).rejects.toThrow("no longer active");
+  });
+
   it("keeps a definite failure as an error", async () => {
     const store = memoryStore();
     const tracker = new ToolAttemptTracker(store, "t1");
@@ -236,6 +255,35 @@ describe("ToolAttemptTracker", () => {
       status: "completed",
       reason: "late_receipt",
     });
+  });
+
+  it("confirms the start of a background command, whose exit may beat the acknowledgement", async () => {
+    const running = {
+      success: true,
+      background: true,
+      process_id: "bg-1",
+      status: "running",
+      running: true,
+    };
+    const store = memoryStore();
+    const tracker = new ToolAttemptTracker(store, "t1");
+    const start = (exitEarly: boolean) =>
+      tracker.dispatch(
+        "run_command",
+        { command: "npm run dev", background: true },
+        {},
+        async (runtime) => {
+          if (exitEarly) tracker.backgroundExit(runtime.toolAttempt as Any)!(1, false);
+          return running;
+        },
+        (value) => value,
+      );
+    await expect(start(false)).resolves.toBe(running);
+    await expect(start(true)).resolves.toBe(running);
+    expect([...store.rows.values()]).toMatchObject([
+      { status: "completed", reason: "background_started" },
+      { status: "failed", reason: "late_receipt" },
+    ]);
   });
 
   it("stops a cancellation that arrives while intent is being saved", async () => {

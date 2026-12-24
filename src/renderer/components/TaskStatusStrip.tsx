@@ -23,6 +23,7 @@ import type {
   TaskStatusStripViewModel,
 } from "../../shared/types";
 import { LivePlan } from "./LivePlan";
+import { NEEDS_INPUT_LABEL, NeedsInputStatus } from "./NeedsInputStatus";
 import { TaskStatusPlanStepDescription } from "./TaskStatusPlanStepDescription";
 import { formatTaskImpactMetric } from "../utils/task-impact-metrics";
 import type { FileInfo } from "../utils/task-event-derived";
@@ -58,6 +59,8 @@ interface TaskStatusStripProps {
   /** Sub-agents working right now; the live plan lists them under the current step. */
   workingSubAgents?: number;
   onViewSubAgents?: () => void;
+  /** A question or approval card is open under the strip, whatever the run itself is doing. */
+  asking?: boolean;
 }
 
 function StatusIcon({ model }: { model: TaskStatusStripViewModel }) {
@@ -119,6 +122,7 @@ export function TaskStatusStrip({
   workingSubAgents = 0,
   onViewSubAgents,
   failureDiagnosis,
+  asking = false,
 }: TaskStatusStripProps) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -196,6 +200,8 @@ export function TaskStatusStrip({
   };
 
   if (!model.visible) return null;
+  const needsInput =
+    asking || model.state === "waiting_for_input" || model.state === "waiting_for_approval";
   return (
     <div
       className={`task-status-strip-shell tone-${model.tone}${actions ? " has-actions" : ""}`}
@@ -340,12 +346,20 @@ export function TaskStatusStrip({
         }
       >
         {leading}
-        <StatusIcon model={model} />
-        <strong
-          className={`task-status-strip-primary${model.state === "working" ? " work-sweep" : ""}`}
-        >
-          {model.primaryLabel}
-        </strong>
+        {needsInput ? (
+          <NeedsInputStatus
+            label={model.state === "waiting_for_approval" ? model.primaryLabel : NEEDS_INPUT_LABEL}
+          />
+        ) : (
+          <>
+            <StatusIcon model={model} />
+            <strong
+              className={`task-status-strip-primary${model.state === "working" ? " work-sweep" : ""}`}
+            >
+              {model.primaryLabel}
+            </strong>
+          </>
+        )}
         {model.hasUnreadActivity && (model.newActivityCount ?? 0) > 0 && (
           <span
             className="task-status-strip-unread"
@@ -356,12 +370,14 @@ export function TaskStatusStrip({
             {t("zl8.taskstatus.newBadge", "{count} new", { count: model.newActivityCount ?? 0 })}
           </span>
         )}
-        {model.compactMetricSlots.map((slot, index) => (
-          <span key={slot.id} className={`task-status-strip-metric metric-${index + 1}`}>
-            {slot.label}
-          </span>
-        ))}
-        {model.compactMetricSlots.length < 2 && model.phaseLabel && (
+        {/* While the task waits, the card says what is asked; the rest stays in the drawer. */}
+        {!needsInput &&
+          model.compactMetricSlots.map((slot, index) => (
+            <span key={slot.id} className={`task-status-strip-metric metric-${index + 1}`}>
+              {slot.label}
+            </span>
+          ))}
+        {!needsInput && model.compactMetricSlots.length < 2 && model.phaseLabel && (
           <span className={`task-status-strip-phase phase-${model.compactMetricSlots.length + 1}`}>
             {model.phaseLabel}
           </span>

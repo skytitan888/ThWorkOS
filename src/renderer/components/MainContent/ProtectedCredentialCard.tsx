@@ -3,7 +3,7 @@ import { useState } from "react";
 import { readProtectedCredentialTarget } from "../../../shared/protected-credential-card";
 import type { InputRequest } from "../../../shared/types";
 import { hasHostMethod } from "../../host/browser-capabilities";
-import { useI18n } from "../../i18n";
+import { mcpErrorMessage } from "../mcp-remote-oauth-form";
 
 interface ProtectedCredentialCardProps {
   request: InputRequest;
@@ -22,7 +22,6 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
   const canSave = hasHostMethod("fulfillProtectedCredentialRequest");
-  const { t } = useI18n();
 
   if (!target) return null;
 
@@ -37,45 +36,33 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
       setState("saved");
     } catch (saveError) {
       setState("idle");
-      setError(
-        saveError instanceof Error
-          ? saveError.message
-          : t("bots.credential.saveFailed", "The secret couldn't be saved."),
-      );
+      setError(mcpErrorMessage(saveError, "The secret couldn't be saved."));
     }
   };
 
   return (
-    <div
-      className="input-request-composer-shell"
-      role="region"
-      aria-label={t("bots.credential.needed", "Secret needed")}
-    >
+    <div className="input-request-composer-shell" role="region" aria-label="Secret needed">
       <div className="input-request-card input-request-card-inline protected-credential-card">
         <div className="input-request-progress">
           <span className="input-request-header">
-            <KeyRound size={13} aria-hidden="true" /> {t("bots.credential.secret", "Secret")}
+            <KeyRound size={13} aria-hidden="true" /> Secret
           </span>
         </div>
         <div className="input-request-title">
-          {t("bots.credential.addFor", "Add a secret for")}{" "}
+          Add a secret for{" "}
           {target.destinations.map((host, index) => (
             <span key={host}>
               {index > 0 ? ", " : ""}
               <code>{host}</code>
             </span>
           ))}
-          {t("bots.credential.addForTail", "?")}
+          ?
         </div>
         <div className="input-request-hint">
-          {t(
-            "bots.credential.hint",
-            "The task calls it “{name}”. Only paste a key that is meant for {sites}: it can't be sent anywhere else. ThWork keeps it in its protected vault and asks you before each use; the agent never sees it. Never paste a secret into the chat.",
-            {
-              name: target.name,
-              sites: target.destinations.length === 1 ? "this site" : "these sites",
-            },
-          )}
+          The task calls it “{target.name}”. Only paste a key that is meant for{" "}
+          {target.destinations.length === 1 ? "this site" : "these sites"}: it can't be sent
+          anywhere else. CoWork keeps it in its protected vault and asks you before each use; the
+          agent never sees it. Never paste a secret into the chat.
         </div>
         {canSave ? (
           <form
@@ -88,8 +75,8 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
             <input
               type="password"
               className="protected-credential-input"
-              aria-label={t("bots.credential.inputAria", "{name} value", { name: target.name })}
-              placeholder={t("bots.credential.pastePlaceholder", "Paste the key or token")}
+              aria-label={`${target.name} value`}
+              placeholder="Paste the key or token"
               autoComplete="off"
               spellCheck={false}
               value={value}
@@ -98,9 +85,7 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
             />
           </form>
         ) : (
-          <div className="input-request-hint">
-            {t("bots.credential.desktopOnly", "Add it from the ThWork desktop app.")}
-          </div>
+          <div className="input-request-hint">Add it from the CoWork desktop app.</div>
         )}
         {error && (
           <div className="input-request-hint protected-credential-error" role="alert">
@@ -109,7 +94,7 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
         )}
         <div className="input-request-actions">
           <button type="button" className="input-request-dismiss" onClick={onDecline}>
-            {t("bots.credential.notNow", "Not now")}
+            Not now
           </button>
           {canSave && (
             <button
@@ -118,11 +103,7 @@ export function ProtectedCredentialCard({ request, onDecline }: ProtectedCredent
               disabled={!value || state !== "idle"}
               onClick={() => void save()}
             >
-              {state === "saving"
-                ? t("art.saving", "Saving…")
-                : state === "saved"
-                  ? t("art.saved", "Saved")
-                  : t("art.save", "Save")}
+              {state === "saving" ? "Saving…" : state === "saved" ? "Saved" : "Save"}
             </button>
           )}
         </div>

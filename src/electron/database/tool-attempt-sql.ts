@@ -46,6 +46,9 @@ export class UnresolvedEffectsError extends Error {
   }
 }
 
+/** Reason of a completed `run_command` whose process may still be running in the background. */
+export const BACKGROUND_STARTED = "background_started";
+
 const MAX_LIST = 500;
 const MAX_TEXT = 1_000;
 
@@ -157,7 +160,20 @@ export class ToolAttemptStore {
       .immediate();
   }
 
-  /** Move an admitted shell call across the last local approval boundary once.
+  /** A reviewed file write asks for approval from inside its handler, before any effect. Until
+   * that approval is given the call has not started, so a restart must not read it as a possible
+   * change. `markDispatched` takes the call across the boundary again. */
+  holdForApproval(id: string, taskId: string, runId: string): boolean {
+    return (
+      this.db
+        .prepare(`UPDATE tool_attempts SET awaiting_dispatch=1
+      WHERE id=? AND task_id=? AND run_id=? AND tool_name='write_file'
+        AND awaiting_dispatch=0 AND status='started'`)
+        .run(id, taskId, runId).changes === 1
+    );
+  }
+
+  /** Move an admitted call across the last local approval boundary once.
    * Shutdown and cancellation race this write under the same SQLite lock. */
   markDispatched(id: string, taskId: string, runId: string): boolean {
     return (
@@ -380,7 +396,9 @@ export class ToolAttemptStore {
 
   /**
    * Record how a call ended. A later definite result replaces `unknown` (a late completion is
-   * more accurate than the guess made at a timeout or stop); a finished row is not reopened.
+   * more accurate than the guess made at a timeout or stop), and a background command's exit
+   * replaces its confirmed start (keeping the start's time, which step checkpoints compare
+   * with); any other finished row is not reopened.
    */
   finish(
     id: string,
@@ -392,8 +410,10 @@ export class ToolAttemptStore {
       .prepare(
         `UPDATE tool_attempts
             SET status = CASE WHEN awaiting_dispatch=1 AND ? IN ('unknown','completed') THEN 'cancelled' ELSE ? END,
-                reason = CASE WHEN awaiting_dispatch=1 THEN 'not_dispatched' ELSE ? END, finished_at = ?
-          WHERE id = ? AND status IN ('started', 'unknown')`,
+                reason = CASE WHEN awaiting_dispatch=1 THEN 'not_dispatched' ELSE ? END,
+                finished_at = CASE WHEN status = 'completed' THEN finished_at ELSE ? END
+          WHERE id = ? AND (status IN ('started', 'unknown')
+            OR (status = 'completed' AND reason = '${BACKGROUND_STARTED}'))`,
       )
       .run(status, status, reason ? reason.slice(0, MAX_TEXT) : null, finishedAt, id);
     let row = this.db.prepare("SELECT * FROM tool_attempts WHERE id = ?").get(id) as

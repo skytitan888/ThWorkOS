@@ -70,6 +70,8 @@ import { buildTaskTitle, CliAnswerDisplay } from "./format";
 import { runAgentImportCommand } from "./agent-import-command";
 import { API_KEY_STDIN_FLAG, receiveApiKey } from "./api-key-handoff";
 import { runMemoryOutboundCommand } from "./memory-outbound-command";
+import { getBackgroundProcessManager } from "../electron/agent/tools/background-processes";
+import { settleBackgroundProcesses } from "./background-processes-at-exit";
 import { NumbatService } from "../electron/security/numbat";
 import { PermissionSettingsManager } from "../electron/security/permission-settings-manager";
 import type { AgentSecurityFindingStatus } from "../shared/agent-security";
@@ -84,6 +86,7 @@ import {
   resolveSupportedProviderType,
 } from "./run-model-pin";
 import { assertTrajectoryWritable, TrajectoryFile } from "./trajectory-file";
+import { describeCommandAutoApprove, setCommandAutoApprove } from "./command-auto-approve";
 import {
   assertEffortSupported,
   resolveRunModelSettings,
@@ -120,6 +123,8 @@ interface DirectRunArgs extends PactDirectArgs {
   exitOnInput?: boolean;
   /** Let one plan step run as long as the task's own limits allow. */
   noStepLimit?: boolean;
+  /** Leave background processes the run started (a server, for example) running afterwards. */
+  keepBackground?: boolean;
   /** `cowork run`: cancel the task and exit 1 when it hasn't finished after this long. */
   timeoutMs?: number;
   /** `cowork run`: request settings for the run's model, as typed. */
@@ -160,6 +165,7 @@ interface DirectRunArgs extends PactDirectArgs {
     | "tools-info"
     | "tools-enable"
     | "tools-disable"
+    | "tools-auto-approve"
     | "mcp-list"
     | "mcp-add"
     | "mcp-remove"
@@ -445,6 +451,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       cli: cliOwnership,
     };
 
+    getBackgroundProcessManager().setKeepAfterExit(!!args.keepBackground);
     const task = await daemon.createTask({
       title: args.title || buildTaskTitle(args.prompt),
       prompt: args.prompt,
@@ -643,6 +650,9 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     } catch {
       // Best-effort.
     }
+    settleBackgroundProcesses(!!args.keepBackground && !interrupted, (text) =>
+      process.stderr.write(text),
+    );
     try {
       await daemon?.shutdown();
     } catch {
@@ -882,6 +892,9 @@ function parseDirectRunArgs(argv: string[]): DirectRunArgs {
         break;
       case "--tools-disable":
         args.command = "tools-disable";
+        break;
+      case "--tools-auto-approve":
+        args.command = "tools-auto-approve";
         break;
       case "--mcp-list":
         args.command = "mcp-list";
@@ -1232,6 +1245,9 @@ function parseDirectRunArgs(argv: string[]): DirectRunArgs {
         break;
       case "--no-step-limit":
         args.noStepLimit = true;
+        break;
+      case "--keep-background":
+        args.keepBackground = true;
         break;
       case "--trajectory":
         args.trajectory = next ?? "";
@@ -1585,6 +1601,8 @@ async function runLocalMetadataCommand(
     case "tools-enable":
     case "tools-disable":
       return toolsCommand(args);
+    case "tools-auto-approve":
+      return toolsAutoApproveCommand(args);
     case "mcp-list":
     case "mcp-add":
     case "mcp-remove":
@@ -2089,6 +2107,16 @@ function toolsCommand(args: DirectRunArgs): number {
     args,
     { type: "tool_updated", target, enabled },
     `${enabled ? "Enabled" : "Disabled"} ${isCategory ? "category" : "tool"} ${target}.`,
+  );
+  return 0;
+}
+
+function toolsAutoApproveCommand(args: DirectRunArgs): number {
+  const { tool, enabled } = setCommandAutoApprove(args.name, args.prompt);
+  writeEvent(
+    args,
+    { type: "tool_updated", target: tool, autoApprove: enabled },
+    describeCommandAutoApprove(enabled),
   );
   return 0;
 }

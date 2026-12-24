@@ -265,7 +265,7 @@ Cost estimates, cost budgets and context-window sizes come from a price list gen
 - **Bundled with each release.** A weekly CI job (`.github/workflows/model-metadata-sync.yml`) runs `npm run models:sync` and opens a pull request when prices or models change.
 - **Live provider data.** When CoWork lists OpenRouter models, OpenRouter's reported prices and context lengths take precedence.
 - **Optional daily refresh (off by default).** Enable **Refresh model prices and context limits daily** in **Settings > AI & Models > Model Access** to download the models.dev catalogue once a day between releases. It is one anonymous `GET https://models.dev/api.json` with no prompts, usage data or identifiers; set `COWORK_DISABLE_MODEL_METADATA_REFRESH=1` to block it entirely.
-- **Unknown models are not free.** A model without a price shows cost as **Unknown** (or `$x+` when some usage was priced). Usage Insights counts these calls separately, and cost budgets cannot account for them.
+- **Unknown models are not free.** A model without a price shows cost as **Unknown** (or `$x+` when some usage was priced). Usage Insights counts these calls separately, and cost budgets cannot account for them. A task with its own cost budget refuses such a model. A bot responsibility runs on it, limited only by its token budget; if the provider reports no token use, CoWork counts an estimate.
 - **Local models** (Ollama, MLX, oMLX, Rapid-MLX, Atomic Chat) and OpenRouter `:free` routes are counted as $0.
 - **Per-task cost:** the task panel's **Cost** section shows spend so far, the cap that applies (the task's own budget or **Settings > System & Security > Safety Limits**), and token counts; on a finished task it is the receipt. Before any usage it shows the typical cost of a task on the selected model, from your own last 30 tasks (computed locally).
 - **Newer Claude tokenizer:** Opus 4.7 and later (including Opus 5.x and Fable) produce up to ~1.35x as many tokens for the same text. Costs use the provider's reported token counts, so they are unaffected; CoWork's own context estimate is scaled so compaction runs early enough.
@@ -754,18 +754,18 @@ References: [xAI Grok + Hermes announcement](https://x.ai/news/grok-hermes) and 
 
 ## Web Search Providers
 
-Multi-provider web search for research tasks with automatic retry and fallback. DuckDuckGo is built-in and requires no setup — it serves as a free fallback so web search always works, even without API keys.
+Multi-provider web search for research tasks with automatic retry and fallback. DuckDuckGo is built-in and requires no setup, so web search works without API keys.
 
 | Provider                 | Types             | API Key                 | Best For                                     |
 | ------------------------ | ----------------- | ----------------------- | -------------------------------------------- |
-| **DuckDuckGo**           | Web               | Not required (built-in) | Zero-config free fallback                    |
+| **DuckDuckGo**           | Web               | Not required (built-in) | Zero-config free search                      |
 | **Tavily**               | Web, News         | Required                | AI-optimized results (recommended)           |
 | **Exa**                  | Web, News         | Required                | Semantic search and research-heavy retrieval |
 | **Brave Search**         | Web, News, Images | Required                | Privacy-focused                              |
 | **SerpAPI**              | Web, News, Images | Required                | Google results                               |
 | **Keenable**             | Web               | Optional                | Opt-in; keyless up to 1,000 searches/hour    |
 
-DuckDuckGo is always available as the last-resort fallback. When paid providers are configured, they are tried first in the configured order, with DuckDuckGo only used if all others fail. Search settings also support explicit primary/fallback ordering and provider cooldown behavior after repeated failures.
+Searches go to DuckDuckGo automatically only when you select it as primary or when no other provider is configured. When another provider is primary, a failed search goes only to the fallback you selected in Settings; with no fallback selected, the search fails instead of moving to DuckDuckGo. DuckDuckGo can't be chosen as a fallback, and as primary it has no fallback of its own. If the agent names a provider for one search, only that provider is tried. SearXNG searches never go to another provider. A provider that hits a quota or rate limit is skipped for a while when another selected provider is available.
 
 Configure paid providers in **Settings** > **Web Search**.
 
@@ -838,9 +838,8 @@ Web search works immediately via the built-in DuckDuckGo provider (free, no API 
 
 | Provider   | Setup                                                                   |
 | ---------- | ----------------------------------------------------------------------- |
-| DuckDuckGo | Built-in — no setup needed (automatic fallback)                         |
+| DuckDuckGo | Built-in — no setup needed (used when nothing else is configured)       |
 | Tavily     | Enter API key from [tavily.com](https://tavily.com)                     |
 | Exa        | Enter API key from [exa.ai](https://exa.ai/)                            |
 | Brave      | Enter API key from [brave.com/search/api](https://brave.com/search/api) |
 | SerpAPI    | Enter API key from [serpapi.com](https://serpapi.com)                   |
-| Google     | Enter API key and Search Engine ID from Google Cloud Console            |

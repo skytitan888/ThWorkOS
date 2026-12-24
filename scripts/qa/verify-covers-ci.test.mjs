@@ -19,12 +19,12 @@ const workflow = load(readFileSync(path.join(repoRoot, ".github/workflows/ci.yml
 const SETUP_PATTERNS = [
   /^npm ci\b/,
   /^npm rebuild\b/,
-  /^npm run setup:native$/,
   /^node node_modules\/electron\/install\.js$/,
   /playwright install chromium/,
   /^python -m pip install\b/,
   /^sudo apt-get\b/,
-  /^sudo chown root:root\b/,
+  /^sudo rm -f \/etc\/apt\/sources\.list\.d\//,
+  /^sudo dpkg --install\b/,
   /^echo\b/,
   /^npm run numbat:build$/,
   /^node scripts\/build_numbat_runtime\.mjs --verify-only$/,
@@ -35,15 +35,10 @@ const SETUP_BLOCK_PATTERNS = [
   /^set -euo pipefail$/, // gitleaks install and commit-range resolution
   /^if \[ "\$\{\{ github\.event_name \}\}"/, // job gating
   /^# A download that stops sending data/, // apt mirror retries
-  /^node -e "$/, // package.json rewrite for electron-builder
 ];
 
 /** CI checks that cannot run in `npm run verify`, and why. */
 const CI_ONLY = new Map([
-  [
-    "xvfb-run -a npm run test:e2e:first-run",
-    "CI supplies a Linux virtual display; the same E2E script runs directly on a desktop session",
-  ],
   [
     "npm run qa:eval:enforce-regressions",
     "reads the pull request title and body from the CI event payload",
@@ -61,7 +56,11 @@ const CI_ONLY = new Map([
     "the release build; verify runs its type checks (type-check), bundle gates (build:react, " +
       "build:web) and connector builds, and skips only the native helpers and packaging prep",
   ],
-  ["npm run package", "packages installers with electron-builder"],
+  ["npm run build:location-helper-macos", "compiles Swift, which needs macOS"],
+  [
+    "node scripts/build-native-session-probe.mjs electron",
+    "compiles Objective-C, which needs macOS",
+  ],
 ]);
 
 function ciCommands() {

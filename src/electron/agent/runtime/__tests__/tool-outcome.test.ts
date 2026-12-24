@@ -1,5 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { normalizeToolOutcome, toToolEnvelopeStatus } from "../tool-outcome";
+import { normalizeToolOutcome, projectToolResult, toToolEnvelopeStatus } from "../tool-outcome";
+
+describe("background processes", () => {
+  const running = { success: true, process_id: "bg-1", status: "running", running: true };
+
+  it("confirms a start and a read without waiting for the exit", () => {
+    expect(
+      normalizeToolOutcome({ ...running, background: true }, undefined, {
+        toolName: "run_command",
+        effect: "unknown",
+      }),
+    ).toMatchObject({ status: "success", success: true, startedProcessId: "bg-1" });
+    const read = normalizeToolOutcome(running, undefined, {
+      toolName: "process_output",
+      effect: "read",
+    });
+    expect(read).toMatchObject({ status: "success", success: true });
+    expect(read.startedProcessId).toBeUndefined();
+  });
+
+  it("takes this from CoWork's own process tools only, and never over a failure", () => {
+    const outcome = (value: object, toolName: string) =>
+      normalizeToolOutcome(value, undefined, { toolName, effect: "unknown" }).success;
+    expect(outcome({ ...running, background: true }, "mcp_ci_run_command")).toBe(false);
+    expect(outcome({ ...running, background: true, error: "lost" }, "run_command")).toBe(false);
+    expect(outcome(running, "run_command")).toBe(false);
+  });
+});
 
 describe("normalizeToolOutcome", () => {
   it("normalizes successful envelopes and nested results", () => {
@@ -192,5 +219,21 @@ describe("normalizeToolOutcome", () => {
       }),
     ).toMatchObject({ status: "error" });
     expect(normalizeToolOutcome({ status: "timeout" })).toMatchObject({ status: "error" });
+  });
+});
+
+describe("projectToolResult", () => {
+  const project = (value: object) => projectToolResult(value, normalizeToolOutcome(value));
+
+  it("names the exit code of a command that ran and failed", () => {
+    expect(
+      project({ success: false, exitCode: 1, terminationReason: "normal", stdout: "1 failing" }),
+    ).toMatchObject({ error: "Command exited with code 1", exitCode: 1, stdout: "1 failing" });
+  });
+
+  it("does not describe a stopped command as a normal exit", () => {
+    expect(
+      project({ success: false, exitCode: 143, terminationReason: "user_stopped" }),
+    ).toMatchObject({ error: "error" });
   });
 });

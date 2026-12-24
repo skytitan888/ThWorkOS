@@ -16,6 +16,7 @@ import type { Workspace, CommandTerminationReason } from "../../../shared/types"
 import type { AgentDaemon } from "../daemon";
 import { GuardrailManager, containsShellControlOperator } from "../../guardrails/guardrail-manager";
 import { BuiltinToolsSettingsManager, type RunCommandApprovalMode } from "./builtin-settings";
+import { extractArtifactPathCandidates } from "../step-contract";
 import { ShellSessionManager, isLikelyInteractiveCommand } from "./shell-session-manager";
 import { createSandbox, type ISandbox } from "../sandbox/sandbox-factory";
 import {
@@ -23,6 +24,7 @@ import {
   type LoopbackListenerViolation,
 } from "../sandbox/loopback-listener-guard";
 import { getBackgroundProcessManager, type BackgroundProcessLaunch } from "./background-processes";
+import { startOutputRelay } from "./output-relay";
 import { terminalTabMarkdownLink } from "../../../shared/terminal-tab-links";
 import { applyNonInteractiveEnvDefaults } from "../sandbox/non-interactive-env";
 import { OUTPUT_TRUNCATED_MARKER, boundOutput } from "../sandbox/bounded-output";
@@ -48,7 +50,7 @@ import {
 import {
   isLikelyNetworkShellCommand,
   maskShellDataArguments,
-  SENSITIVE_SHELL_COMMAND_WORD,
+  runsSensitiveShellCommand,
 } from "../../../shared/shell-network";
 import {
   authorizeToolActionWithFallback,
@@ -109,6 +111,8 @@ type RunCommandResult = {
 
 /** Workbooks restored after one command; more are left as the command saved them. */
 const MAX_RESTORED_WORKBOOKS = 10;
+/** Files named in one command whose changes are counted. */
+const MAX_TRACKED_FILES = 50;
 
 /**
  * Strip ANSI/VT control sequences and normalize line endings produced by the
@@ -1557,7 +1561,7 @@ export class ShellTools {
         });
       },
     });
-    retainBackgroundAction(launch.child);
+    launch.onLetGo = retainBackgroundAction(launch.child);
     const processId = summary.process_id;
     started.processId = processId;
     this.daemon.logEvent(this.taskId, "log", {
@@ -1595,7 +1599,10 @@ export class ShellTools {
         link: terminalTabMarkdownLink(status.title, processId),
       },
       next_steps: status.running
-        ? "It keeps running. The user can watch it in the task's terminal panel, in a tab named " +
+        ? (manager.keepsAfterExit() && status.sandbox === "none"
+            ? "It keeps running, also after this run ends. "
+            : "It keeps running. ") +
+          "The user can watch it in the task's terminal panel, in a tab named " +
           `"${status.title}"; when you mention it, link that tab as ` +
           `${terminalTabMarkdownLink(status.title, processId)} so they can open it with a click. ` +
           "Read new output with process_output, and stop it with stop_process when you no longer need it."
@@ -1681,18 +1688,27 @@ export class ShellTools {
   ): BackgroundProcessLaunch {
     const { resolvedShell, safeEnv, effectiveCommand } = this.prepareDirectSpawn(command, env);
     const group = process.platform !== "win32";
-    const child = dispatchExternal(() =>
-      spawn(resolvedShell, getShellArgs(resolvedShell, effectiveCommand), {
-        cwd,
-        env: safeEnv,
-        // Lead a process group so stopping it reaches everything it started.
-        detached: group,
-        stdio: ["pipe", "pipe", "pipe"],
-        windowsHide: true,
-      }),
-    );
+    const relay =
+      group && getBackgroundProcessManager().keepsAfterExit() ? startOutputRelay() : null;
+    let child: ChildProcess;
+    try {
+      child = dispatchExternal(() =>
+        spawn(resolvedShell, getShellArgs(resolvedShell, effectiveCommand), {
+          cwd,
+          env: safeEnv,
+          // Lead a process group so stopping it reaches everything it started.
+          detached: group,
+          stdio: relay ? ["ignore", relay.input, relay.input] : ["pipe", "pipe", "pipe"],
+          windowsHide: true,
+        }),
+      );
+    } finally {
+      // The command holds its own copy; the relay ends when the last holder does.
+      relay?.input.destroy();
+    }
     return {
       child,
+      ...(relay ? { output: relay.output, canOutliveHost: true } : {}),
       sandboxType: "none",
       reachableFromHost: true,
       signalTree: (signal) => signalProcessTree(child.pid, signal, group),
@@ -1796,21 +1812,57 @@ export class ShellTools {
       options,
     );
     const workbooks = await snapshotWorkbooks(command, cwd, [cwd, this.workspace.path]);
-    const result = await this.runAuthorizedCommand(
-      command,
-      cwd,
-      policies,
-      beforeEffect,
-      networkApproved,
-      options,
-    );
-    return withShellAppleScriptHint(
-      command,
-      withLongRunningCommandHint(
+    const stopTracking = await this.trackCommandFiles(command, cwd);
+    try {
+      const result = await this.runAuthorizedCommand(
         command,
-        await this.restoreWorkbookFormulaResults(workbooks, result),
-      ),
-    );
+        cwd,
+        policies,
+        beforeEffect,
+        networkApproved,
+        options,
+      );
+      return withShellAppleScriptHint(
+        command,
+        withLongRunningCommandHint(
+          command,
+          await this.restoreWorkbookFormulaResults(workbooks, result),
+        ),
+      );
+    } finally {
+      await stopTracking?.().catch((error) => {
+        log.warn("Could not record files changed by a command:", error);
+      });
+    }
+  }
+
+  /** Lets the task's file count include workspace files this command names and changes. */
+  private async trackCommandFiles(
+    command: string,
+    cwd: string,
+  ): Promise<(() => Promise<void>) | undefined> {
+    try {
+      const files: string[] = [];
+      for (const candidate of extractArtifactPathCandidates(command).slice(0, MAX_TRACKED_FILES)) {
+        const file = path.resolve(cwd, candidate);
+        const relative = path.relative(this.workspace.path, file);
+        if (relativePathEscapes(relative) || relative.split(path.sep)[0] === ".cowork") continue;
+        // A link may lead out of the workspace.
+        const real = await fsp.realpath(file).catch(() => file);
+        const root = await fsp.realpath(this.workspace.path);
+        if (real !== file && real !== path.join(root, relative)) continue;
+        if (evaluateWorkspaceFilesystemAccess(this.workspace, real, "read").decision !== "allow") {
+          continue;
+        }
+        files.push(file);
+      }
+      return files.length > 0
+        ? await this.daemon.trackCommandFiles?.(this.taskId, files)
+        : undefined;
+    } catch (error) {
+      log.warn("Could not track files named by a command:", error);
+      return undefined;
+    }
   }
 
   /**
@@ -2678,7 +2730,7 @@ export class ShellTools {
    * Safety check for auto-approving similar commands
    */
   private isAutoApprovalSafe(command: string): boolean {
-    return !SENSITIVE_SHELL_COMMAND_WORD.test(maskShellDataArguments(command));
+    return !runsSensitiveShellCommand(maskShellDataArguments(command));
   }
 
   /**

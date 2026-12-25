@@ -395,6 +395,17 @@ export function getOnboardingDefaultModel(provider: LLMProviderType): string {
   }
 }
 
+/** Join agent import source names with a language-appropriate conjunction. */
+export function formatImportSourceNames(names: string[], lang: string): string {
+  if (names.length === 0) return "";
+  if (lang === "zh") {
+    if (names.length === 1) return names[0];
+    return `${names.slice(0, -1).join("、")}和${names[names.length - 1]}`;
+  }
+  if (names.length === 1) return names[0];
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
 export function buildOnboardingLLMTestConfig(
   provider: LLMProviderType,
   apiKey: string,

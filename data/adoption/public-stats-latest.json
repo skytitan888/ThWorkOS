@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T10:25:36.402Z",
+  "generatedAt": "2026-12-25T10:31:03.054Z",
   "generatedDay": "2026-12-25",
   "privacy": {
     "source": "Public GitHub/npm APIs plus owner-only GitHub traffic APIs when available.",
@@ -18,7 +18,7 @@
       "watchers": 3,
       "openIssues": 14,
       "archived": false,
-      "pushedAt": "2026-12-25T10:17:00Z",
+      "pushedAt": "2026-12-25T10:26:30Z",
       "updatedAt": "2026-12-25T09:51:39Z"
     },
     "releases": {
@@ -47,8 +47,8 @@
           "sizeBytes": 848,
           "downloadCount": 4,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.66/builder-debug.yml",
-          "previousDownloadCount": 3,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 4,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.66",
@@ -179,8 +179,8 @@
           "sizeBytes": 544,
           "downloadCount": 49,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.66/latest-mac.yml",
-          "previousDownloadCount": 23,
-          "deltaSincePreviousSnapshot": 26
+          "previousDownloadCount": 25,
+          "deltaSincePreviousSnapshot": 24
         },
         {
           "releaseTag": "v0.5.66",
@@ -191,8 +191,8 @@
           "sizeBytes": 350,
           "downloadCount": 39,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.66/latest.yml",
-          "previousDownloadCount": 21,
-          "deltaSincePreviousSnapshot": 18
+          "previousDownloadCount": 22,
+          "deltaSincePreviousSnapshot": 17
         },
         {
           "releaseTag": "v0.5.66",
@@ -215,8 +215,8 @@
           "sizeBytes": 848,
           "downloadCount": 2,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.65/builder-debug.yml",
-          "previousDownloadCount": 1,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 2,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.65",
@@ -347,8 +347,8 @@
           "sizeBytes": 544,
           "downloadCount": 9,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.65/latest-mac.yml",
-          "previousDownloadCount": 7,
-          "deltaSincePreviousSnapshot": 2
+          "previousDownloadCount": 9,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.65",
@@ -359,8 +359,8 @@
           "sizeBytes": 350,
           "downloadCount": 8,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.65/latest.yml",
-          "previousDownloadCount": 7,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 8,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.65",
@@ -383,8 +383,8 @@
           "sizeBytes": 848,
           "downloadCount": 15,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.64/builder-debug.yml",
-          "previousDownloadCount": 14,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 15,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.64",
@@ -491,8 +491,8 @@
           "sizeBytes": 544,
           "downloadCount": 6198,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.64/latest-mac.yml",
-          "previousDownloadCount": 6196,
-          "deltaSincePreviousSnapshot": 2
+          "previousDownloadCount": 6197,
+          "deltaSincePreviousSnapshot": 1
         },
         {
           "releaseTag": "v0.5.64",
@@ -503,8 +503,8 @@
           "sizeBytes": 350,
           "downloadCount": 283,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.64/latest.yml",
-          "previousDownloadCount": 281,
-          "deltaSincePreviousSnapshot": 2
+          "previousDownloadCount": 283,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.64",
@@ -527,8 +527,8 @@
           "sizeBytes": 848,
           "downloadCount": 18,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.63/builder-debug.yml",
-          "previousDownloadCount": 17,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 18,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.63",
@@ -635,8 +635,8 @@
           "sizeBytes": 544,
           "downloadCount": 815,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.63/latest-mac.yml",
-          "previousDownloadCount": 814,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 815,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.63",
@@ -647,8 +647,8 @@
           "sizeBytes": 350,
           "downloadCount": 172,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.63/latest.yml",
-          "previousDownloadCount": 171,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 172,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.63",
@@ -671,8 +671,8 @@
           "sizeBytes": 848,
           "downloadCount": 13,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.62/builder-debug.yml",
-          "previousDownloadCount": 12,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 13,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.62",
@@ -779,8 +779,8 @@
           "sizeBytes": 544,
           "downloadCount": 594,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.62/latest-mac.yml",
-          "previousDownloadCount": 593,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 594,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.62",
@@ -791,8 +791,8 @@
           "sizeBytes": 350,
           "downloadCount": 135,
           "browserDownloadUrl": "https://github.com/CoWork-OS/CoWork-OS/releases/download/v0.5.62/latest.yml",
-          "previousDownloadCount": 134,
-          "deltaSincePreviousSnapshot": 1
+          "previousDownloadCount": 135,
+          "deltaSincePreviousSnapshot": 0
         },
         {
           "releaseTag": "v0.5.62",
@@ -4099,282 +4099,20 @@
     "traffic": {
       "note": "GitHub traffic endpoints expose roughly the last 14 days and require repository access.",
       "views": {
-        "status": "available",
-        "data": {
-          "count": 1867,
-          "uniques": 1011,
-          "views": [
-            {
-              "timestamp": "2026-12-11T00:00:00Z",
-              "count": 127,
-              "uniques": 72
-            },
-            {
-              "timestamp": "2026-12-12T00:00:00Z",
-              "count": 122,
-              "uniques": 69
-            },
-            {
-              "timestamp": "2026-12-13T00:00:00Z",
-              "count": 119,
-              "uniques": 70
-            },
-            {
-              "timestamp": "2026-12-14T00:00:00Z",
-              "count": 86,
-              "uniques": 53
-            },
-            {
-              "timestamp": "2026-12-15T00:00:00Z",
-              "count": 164,
-              "uniques": 96
-            },
-            {
-              "timestamp": "2026-12-16T00:00:00Z",
-              "count": 127,
-              "uniques": 87
-            },
-            {
-              "timestamp": "2026-12-17T00:00:00Z",
-              "count": 139,
-              "uniques": 94
-            },
-            {
-              "timestamp": "2026-12-18T00:00:00Z",
-              "count": 118,
-              "uniques": 79
-            },
-            {
-              "timestamp": "2026-12-19T00:00:00Z",
-              "count": 103,
-              "uniques": 72
-            },
-            {
-              "timestamp": "2026-12-20T00:00:00Z",
-              "count": 120,
-              "uniques": 56
-            },
-            {
-              "timestamp": "2026-12-21T00:00:00Z",
-              "count": 131,
-              "uniques": 94
-            },
-            {
-              "timestamp": "2026-12-22T00:00:00Z",
-              "count": 184,
-              "uniques": 127
-            },
-            {
-              "timestamp": "2026-12-23T00:00:00Z",
-              "count": 186,
-              "uniques": 95
-            },
-            {
-              "timestamp": "2026-12-24T00:00:00Z",
-              "count": 141,
-              "uniques": 92
-            }
-          ]
-        }
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       },
       "clones": {
-        "status": "available",
-        "data": {
-          "count": 11974,
-          "uniques": 1813,
-          "clones": [
-            {
-              "timestamp": "2026-12-11T00:00:00Z",
-              "count": 1138,
-              "uniques": 189
-            },
-            {
-              "timestamp": "2026-12-12T00:00:00Z",
-              "count": 380,
-              "uniques": 153
-            },
-            {
-              "timestamp": "2026-12-13T00:00:00Z",
-              "count": 260,
-              "uniques": 95
-            },
-            {
-              "timestamp": "2026-12-14T00:00:00Z",
-              "count": 755,
-              "uniques": 142
-            },
-            {
-              "timestamp": "2026-12-15T00:00:00Z",
-              "count": 572,
-              "uniques": 144
-            },
-            {
-              "timestamp": "2026-12-16T00:00:00Z",
-              "count": 383,
-              "uniques": 124
-            },
-            {
-              "timestamp": "2026-12-17T00:00:00Z",
-              "count": 1080,
-              "uniques": 107
-            },
-            {
-              "timestamp": "2026-12-18T00:00:00Z",
-              "count": 709,
-              "uniques": 83
-            },
-            {
-              "timestamp": "2026-12-19T00:00:00Z",
-              "count": 384,
-              "uniques": 94
-            },
-            {
-              "timestamp": "2026-12-20T00:00:00Z",
-              "count": 397,
-              "uniques": 75
-            },
-            {
-              "timestamp": "2026-12-21T00:00:00Z",
-              "count": 843,
-              "uniques": 108
-            },
-            {
-              "timestamp": "2026-12-22T00:00:00Z",
-              "count": 1031,
-              "uniques": 159
-            },
-            {
-              "timestamp": "2026-12-23T00:00:00Z",
-              "count": 2137,
-              "uniques": 464
-            },
-            {
-              "timestamp": "2026-12-24T00:00:00Z",
-              "count": 1905,
-              "uniques": 271
-            }
-          ]
-        }
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       },
       "referrers": {
-        "status": "available",
-        "data": [
-          {
-            "referrer": "Google",
-            "count": 159,
-            "uniques": 133
-          },
-          {
-            "referrer": "github.com",
-            "count": 121,
-            "uniques": 85
-          },
-          {
-            "referrer": "chatgpt.com",
-            "count": 74,
-            "uniques": 60
-          },
-          {
-            "referrer": "search.brave.com",
-            "count": 29,
-            "uniques": 13
-          },
-          {
-            "referrer": "Bing",
-            "count": 21,
-            "uniques": 16
-          },
-          {
-            "referrer": "coworkosapp.com",
-            "count": 12,
-            "uniques": 10
-          },
-          {
-            "referrer": "t.co",
-            "count": 6,
-            "uniques": 6
-          },
-          {
-            "referrer": "DuckDuckGo",
-            "count": 2,
-            "uniques": 2
-          },
-          {
-            "referrer": "yandex.ru",
-            "count": 2,
-            "uniques": 2
-          },
-          {
-            "referrer": "diedong.com",
-            "count": 2,
-            "uniques": 1
-          }
-        ]
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       },
       "paths": {
-        "status": "available",
-        "data": [
-          {
-            "path": "/CoWork-OS/CoWork-OS",
-            "title": "Overview",
-            "count": 472,
-            "uniques": 348
-          },
-          {
-            "path": "/cowork-os/cowork-os",
-            "title": "Overview",
-            "count": 234,
-            "uniques": 182
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/releases/tag/v0.5.64",
-            "title": "/releases/tag/v0.5.64",
-            "count": 81,
-            "uniques": 58
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/releases",
-            "title": "/releases",
-            "count": 57,
-            "uniques": 47
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/blob/main/i18n/README.zh-CN.md",
-            "title": "/blob/main/i18n/README.zh-CN.md",
-            "count": 50,
-            "uniques": 32
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/pulls",
-            "title": "/pulls",
-            "count": 45,
-            "uniques": 20
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-today.webp",
-            "title": "/blob/main/resources/branding/images/readme-today.webp",
-            "count": 31,
-            "uniques": 28
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/issues",
-            "title": "/issues",
-            "count": 27,
-            "uniques": 18
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-approval.webp",
-            "title": "/blob/main/resources/branding/images/readme-approval.webp",
-            "count": 19,
-            "uniques": 17
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/releases/tag/v0.5.66",
-            "title": "/releases/tag/v0.5.66",
-            "count": 16,
-            "uniques": 15
-          }
-        ]
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       }
     }
   },
@@ -4420,6 +4158,6 @@
         "windows": 36
       }
     },
-    "previousSnapshotGeneratedAt": "2026-12-24T10:16:16.954Z"
+    "previousSnapshotGeneratedAt": "2026-12-24T10:22:30.620Z"
   }
 }

@@ -1,6 +1,6 @@
 # Public Adoption Stats
 
-Generated at: 2026-12-25T10:25:36.402Z
+Generated at: 2026-12-25T10:31:03.054Z
 
 These numbers are acquisition and download-intent signals for CoWork OS. They do **not** measure active users, first launch, successful task completion, model configuration, retention, prompts, files, emails, or any in-app content.
 
@@ -21,8 +21,8 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 | npm downloads, last week | 732 |
 | npm downloads, last month | 2,281 |
 | npm downloads, all time | 13,596 |
-| GitHub views, last 14-ish days | 1,867 total / 1,011 unique |
-| GitHub clones, last 14-ish days | 11,974 total / 1,813 unique |
+| GitHub views, last 14-ish days | unavailable |
+| GitHub clones, last 14-ish days | unavailable |
 
 ## Release Downloads By Platform
 
@@ -61,31 +61,13 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 
 | Rank | Item | Count | Uniques |
 |---:|---|---:|---:|
-| 1 | Google | 159 | 133 |
-| 2 | github.com | 121 | 85 |
-| 3 | chatgpt.com | 74 | 60 |
-| 4 | search.brave.com | 29 | 13 |
-| 5 | Bing | 21 | 16 |
-| 6 | coworkosapp.com | 12 | 10 |
-| 7 | t.co | 6 | 6 |
-| 8 | DuckDuckGo | 2 | 2 |
-| 9 | yandex.ru | 2 | 2 |
-| 10 | diedong.com | 2 | 1 |
+| - | unavailable | n/a | n/a |
 
 ## Top GitHub Paths
 
 | Rank | Item | Count | Uniques |
 |---:|---|---:|---:|
-| 1 | /CoWork-OS/CoWork-OS | 472 | 348 |
-| 2 | /cowork-os/cowork-os | 234 | 182 |
-| 3 | /CoWork-OS/CoWork-OS/releases/tag/v0.5.64 | 81 | 58 |
-| 4 | /CoWork-OS/CoWork-OS/releases | 57 | 47 |
-| 5 | /CoWork-OS/CoWork-OS/blob/main/i18n/README.zh-CN.md | 50 | 32 |
-| 6 | /CoWork-OS/CoWork-OS/pulls | 45 | 20 |
-| 7 | /CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-today.webp | 31 | 28 |
-| 8 | /CoWork-OS/CoWork-OS/issues | 27 | 18 |
-| 9 | /CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-approval.webp | 19 | 17 |
-| 10 | /CoWork-OS/CoWork-OS/releases/tag/v0.5.66 | 16 | 15 |
+| - | unavailable | n/a | n/a |
 
 ## Data Policy
 

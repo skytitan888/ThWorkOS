@@ -30,7 +30,7 @@ CoWork OS is a free, open-source alternative to Claude Cowork: an AI agent deskt
   <img src="resources/branding/images/readme-demo.gif" alt="A task in CoWork OS: the plan fills in, the agent asks before running a command, and the finished spreadsheet opens beside the chat" width="820">
 </p>
 
-<p align="center"><sub>MIT licensed · runs on your machine · 26,000+ automated tests · <a href="ZeroLeaks-Report-jn70f56art03m4rj7fp4b5k9p180aqfd.pdf">independent security assessment</a> · <a href="docs/security-guide.md#post-quantum-readiness">post-quantum ready</a> · contributions welcome</sub></p>
+<p align="center"><sub>MIT licensed · runs on your machine · 25,000+ automated tests · <a href="ZeroLeaks-Report-jn70f56art03m4rj7fp4b5k9p180aqfd.pdf">independent security assessment</a> · <a href="docs/security-guide.md#post-quantum-readiness">post-quantum ready</a> · contributions welcome</sub></p>
 
 ## What you can do with it
 
@@ -174,10 +174,10 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 | Installer/server downloads | 12,350 | 12,350 |
 | Download delta | +78 | n/a |
 | npm downloads | 732 (last week) | 13,596 |
-| GitHub views, last 14-ish days | 1,867 total / 1,011 unique | n/a |
-| GitHub clones, last 14-ish days | 11,974 total / 1,813 unique | n/a |
+| GitHub views, last 14-ish days | unavailable | n/a |
+| GitHub clones, last 14-ish days | unavailable | n/a |
 
-Generated 2026-12-25T10:25:36.402Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2026-12-25T10:31:03.054Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
 ## License

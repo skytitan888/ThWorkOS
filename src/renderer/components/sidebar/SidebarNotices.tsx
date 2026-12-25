@@ -8,16 +8,16 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { flushSync } from "react-dom";
-import { ArrowUpRight, Box, CalendarClock, Orbit, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, Box, CalendarClock, Orbit, Sparkles, Trash2, X } from "lucide-react";
+import { useFileDeletionDisabledWorkspace } from "../../hooks/useFileDeletionDisabledWorkspaces";
 import { useRetiredSearchSwitch } from "../../hooks/useRetiredSearchSwitch";
 import { useComposerPredictionAvailable } from "../../hooks/useComposerPredictions";
-import { useI18n, type I18nContext } from "../../i18n";
 import { UseCasesGallery } from "../UseCasesGallery";
 import { requestUseCasesGallery, requestUseCasesGalleryWhenReady } from "../use-cases-events";
 import "./sidebar-notices.css";
 
 /**
- * Sidebar notification area — the single place for lightweight, dismissable
+ * Sidebar notification area �?the single place for lightweight, dismissable
  * notices in the left sidebar (rendered just above "Automated sessions").
  *
  * Notices show as a deck of cards: the first card sits on top with the next two
@@ -56,6 +56,8 @@ export interface SidebarNoticeVisibilityContext {
   composerPredictionAvailable: boolean;
   /** Web search was moved off a provider whose service shut down. */
   searchMovedOffRetiredProvider: boolean;
+  /** The selected workspace has a stored `delete: false` permission. */
+  fileDeletionDisabled: boolean;
 }
 
 export interface SidebarNoticeContext {
@@ -74,11 +76,25 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
     label: "Google search has ended",
     title: "Web search moved off Google",
     description:
-      "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings → AI Models → Web Search.",
+      "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings �?AI Models �?Web Search.",
     cta: "Open settings",
     isVisible: ({ searchMovedOffRetiredProvider }) => searchMovedOffRetiredProvider,
     onActivate: () => {
       window.dispatchEvent(new CustomEvent("open-settings", { detail: { tab: "search" } }));
+    },
+  },
+  {
+    // Workspaces with a stored `delete: false` refuse delete_file and rm (#609, #1174).
+    id: "file-deletion-disabled-v1",
+    icon: Trash2,
+    label: "File deletion is off for this workspace",
+    title: "File deletion is turned off",
+    description:
+      "The agent can't delete files in this workspace, so commands like rm are refused. You can allow it in settings.",
+    cta: "Open settings",
+    isVisible: ({ fileDeletionDisabled }) => fileDeletionDisabled,
+    onActivate: () => {
+      window.dispatchEvent(new CustomEvent("open-settings", { detail: { tab: "system" } }));
     },
   },
   {
@@ -87,7 +103,7 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
     label: "New: Composer predictions",
     title: "Composer predictions",
     description:
-      "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings → Appearance → Composer.",
+      "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings �?Appearance �?Composer.",
     cta: "Open settings",
     isNew: true,
     isVisible: ({ composerPredictionAvailable }) =>
@@ -104,7 +120,7 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
     label: "New: 3D models with Meshy",
     title: "3D models with Meshy",
     description:
-      "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings → Connectors → Meshy.",
+      "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings �?Connectors �?Meshy.",
     cta: "Set up",
     isNew: true,
     onActivate: () => {
@@ -215,70 +231,16 @@ interface DragState {
   moved: boolean;
 }
 
-/**
- * Card copy for a notice, resolved at render time so a language switch applies
- * without waiting for a reload. Only copy-heavy notices carry translations;
- * the rest fall through to the module-level English strings in SIDEBAR_NOTICES.
- */
-function noticeCopy(
-  t: I18nContext["t"],
-  notice: SidebarNotice,
-): { label: string; title: string; description: string; cta?: string } {
-  switch (notice.id) {
-    case "google-search-ended-v1":
-      return {
-        label: t("notice.google.label", "Google search has ended"),
-        title: t("notice.google.title", "Web search moved off Google"),
-        description: t(
-          "notice.google.desc",
-          "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings → AI Models → Web Search.",
-        ),
-        cta: t("notice.google.cta", "Open settings"),
-      };
-    case "composer-predictions-v1":
-      return {
-        label: t("composer.predictionsLabel", "New: Composer predictions"),
-        title: t("composer.predictionsTitle", "Composer predictions"),
-        description: t(
-          "composer.predictionsDesc",
-          "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings → Appearance → Composer.",
-        ),
-        cta: t("composer.openSettings", "Open settings"),
-      };
-    case "meshy-3d-v1":
-      return {
-        label: t("notice.meshy.label", "New: 3D models with Meshy"),
-        title: t("notice.meshy.title", "3D models with Meshy"),
-        description: t(
-          "notice.meshy.desc",
-          "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings → Connectors → Meshy.",
-        ),
-        cta: t("notice.meshy.cta", "Set up"),
-      };
-    case "use-cases-gallery-v1":
-      return {
-        label: t("notice.gallery.label", "See how people use ThWork OS"),
-        title: t("notice.gallery.title", "See how people use ThWork OS"),
-        description: t(
-          "notice.gallery.desc",
-          "Browse examples of real tasks. Pick one and it fills the composer for you.",
-        ),
-        cta: undefined,
-      };
-    default:
-      return {
-        label: notice.label,
-        title: notice.title,
-        description: notice.description,
-        cta: notice.cta,
-      };
-  }
-}
-
-export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () => void } = {}) {
-  const { t } = useI18n();
+export function SidebarNotices({
+  onStartNewSession,
+  workspaceId,
+}: {
+  onStartNewSession?: () => void;
+  workspaceId?: string;
+} = {}) {
   const composerPredictionAvailable = useComposerPredictionAvailable();
   const searchMovedOffRetiredProvider = useRetiredSearchSwitch()?.from === "google";
+  const fileDeletionDisabled = useFileDeletionDisabledWorkspace(workspaceId);
   const [dismissed, setDismissed] = useState(() => readIds(DISMISSED_KEY));
   // Snapshot of notices seen before this mount, so only a deck with a brand-new notice animates in.
   const [seenAtMount] = useState(() => readIds(SEEN_KEY));
@@ -300,6 +262,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
       (notice.isVisible?.({
         composerPredictionAvailable,
         searchMovedOffRetiredProvider,
+        fileDeletionDisabled,
       }) ??
         true),
   );
@@ -308,7 +271,6 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
     .map((id) => visible.find((notice) => notice.id === id))
     .filter((notice): notice is SidebarNotice => Boolean(notice));
   const top = deck[0];
-  const topCopy = top ? noticeCopy(t, top) : null;
   const topIndex = top ? visible.indexOf(top) : -1;
   const [disclosure, setDisclosure] = useState<boolean | null>(null);
   // A change to a configured service needs to be visible without opening the tips.
@@ -551,7 +513,6 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
           >
             {deck.slice(0, DECK_DEPTH).map((notice, depth) => {
               const Icon = notice.icon;
-              const copy = noticeCopy(t, notice);
               const isTop = depth === 0;
               const motion =
                 notice.id === returningId && isTop
@@ -563,7 +524,7 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
                 <article
                   key={notice.id}
                   className={`sidebar-notice-card is-depth-${depth}${motion}`}
-                  aria-label={copy.label}
+                  aria-label={notice.label}
                   aria-hidden={isTop ? undefined : true}
                   inert={isTop ? undefined : true}
                   tabIndex={isTop ? 0 : -1}
@@ -591,29 +552,27 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
                     <span className="sidebar-notice-art-icon">
                       <Icon size={22} strokeWidth={1.7} aria-hidden />
                     </span>
-                    {notice.isNew && (
-                      <span className="sidebar-notice-badge">{t("composer.newBadge", "New")}</span>
-                    )}
+                    {notice.isNew && <span className="sidebar-notice-badge">New</span>}
                   </div>
                   <button
                     type="button"
                     className="sidebar-notice-dismiss"
                     onClick={() => dismiss(notice.id)}
-                    aria-label={`Dismiss: ${copy.label}`}
+                    aria-label={`Dismiss: ${notice.label}`}
                     title="Dismiss"
                   >
                     <X size={13} />
                   </button>
                   <div className="sidebar-notice-body">
-                    <h3 className="sidebar-notice-title">{copy.title}</h3>
-                    <p className="sidebar-notice-description">{copy.description}</p>
+                    <h3 className="sidebar-notice-title">{notice.title}</h3>
+                    <p className="sidebar-notice-description">{notice.description}</p>
                     <div className="sidebar-notice-footer">
                       <button
                         type="button"
                         className="sidebar-notice-cta"
                         onClick={() => activate(notice)}
                       >
-                        {copy.cta ?? "Explore"}
+                        {notice.cta ?? "Explore"}
                         <ArrowUpRight size={13} aria-hidden="true" />
                       </button>
                       {isTop && visible.length > 1 && (
@@ -637,8 +596,8 @@ export function SidebarNotices({ onStartNewSession }: { onStartNewSession?: () =
             })}
           </div>
           {visible.length > 1 && (
-            <p className="sidebar-notice-status" aria-live="polite">
-              Notice {topIndex + 1} of {visible.length}: {topCopy?.label}
+            <p className="sidebar-notice-status" hidden={!expanded} aria-live="polite">
+              Notice {topIndex + 1} of {visible.length}: {top.label}
             </p>
           )}
         </section>

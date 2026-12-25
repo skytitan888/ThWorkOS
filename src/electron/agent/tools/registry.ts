@@ -133,6 +133,8 @@ import { VisualTools } from "./visual-tools";
 import { MentionTools } from "./mention-tools";
 import { XSearchTools } from "./x-search-tools";
 import { PACT_TOOL_NAMES, PactTools } from "./pact-tools";
+import { GpuMachineTools } from "./gpu-machine-tools";
+import { GPU_CHANGE_TOOLS, GPU_TOOL_NAMES, isGpuToolName } from "../../../shared/gpu-machines";
 import { NotionTools } from "./notion-tools";
 import { BoxTools } from "./box-tools";
 import { OneDriveTools } from "./onedrive-tools";
@@ -369,6 +371,7 @@ import { applyMeshyToolResult } from "../../meshy/meshy-tool-results";
 import { getMeshyService } from "../../meshy/meshy-service";
 import { getNumbatService } from "../../security/numbat";
 import { approvalPromptsDisabled, canAnswerInlineApproval } from "../approval-policy";
+import { findUnreachableTools, isUnreachableTool } from "./unreachable-tools";
 import {
   getResponsibilityActionReviewContext,
   responsibilityWriteReviewTarget,
@@ -788,6 +791,7 @@ export class ToolRegistry {
   private mentionTools: MentionTools;
   private xSearchTools: XSearchTools;
   private pactTools: PactTools;
+  private gpuMachineTools: GpuMachineTools;
   private notionTools: NotionTools;
   private boxTools: BoxTools;
   private oneDriveTools: OneDriveTools;
@@ -927,6 +931,7 @@ export class ToolRegistry {
     this.mentionTools = new MentionTools(workspace.id, taskId, daemon);
     this.xSearchTools = new XSearchTools(workspace, daemon, taskId);
     this.pactTools = new PactTools(workspace, daemon, taskId);
+    this.gpuMachineTools = new GpuMachineTools(workspace, daemon, taskId);
     this.notionTools = new NotionTools(workspace, daemon, taskId);
     this.boxTools = new BoxTools(workspace, daemon, taskId);
     this.oneDriveTools = new OneDriveTools(workspace, daemon, taskId);
@@ -1039,6 +1044,7 @@ export class ToolRegistry {
     const mcpSettings = MCPSettingsManager.loadSettings();
     const integrationState = {
       xSearch: XSearchTools.hasCredentials(),
+      gpuMachines: GpuMachineTools.isConfigured(),
       pact: PactTools.isAvailable() ? (PactTools.autoRouteEnabled() ? "auto" : "explicit") : false,
       notion: NotionTools.isEnabled(),
       box: BoxTools.isEnabled(),
@@ -1090,6 +1096,7 @@ export class ToolRegistry {
         executionEnvironment,
         botWorksOn: this.currentBotWorksOn() ?? null,
         headless: isHeadlessMode(),
+        unreachableTools: Array.from(this.unreachableTools ?? []).sort(),
         deepWorkMode: this._deepWorkMode,
         builtinSettings,
         chronicleSettings: ChronicleSettingsManager.loadSettings(),
@@ -1463,6 +1470,7 @@ export class ToolRegistry {
     this.visualTools.setWorkspace(workspace);
     this.xSearchTools.setWorkspace(workspace);
     this.pactTools.setWorkspace(workspace);
+    this.gpuMachineTools.setWorkspace(workspace);
     this.notionTools.setWorkspace(workspace);
     this.boxTools.setWorkspace(workspace);
     this.oneDriveTools.setWorkspace(workspace);
@@ -1766,6 +1774,40 @@ export class ToolRegistry {
     }
   }
 
+  /** Tools whose consent nobody can give in this task; see unreachable-tools.ts. */
+  private unreachableTools: ReadonlySet<string> = new Set();
+
+  /**
+   * Work out again which tools this task could never run. Only the offered list changes: a call
+   * that names one anyway still goes through the policy pipeline and gets its refusal.
+   */
+  async refreshUnreachableTools(): Promise<void> {
+    const daemon = this.daemon as Any;
+    let unreachable: ReadonlySet<string> = new Set();
+    try {
+      const task = await daemon?.getTaskById?.(this.taskId);
+      const nobodyCanConsent =
+        Boolean(task) &&
+        !canAnswerInlineApproval(task, { headless: isHeadlessMode() }) &&
+        (approvalPromptsDisabled() || this.workspace.permissions.accessApprovalPolicy === "never");
+      if (nobodyCanConsent && typeof daemon.evaluateToolPermission === "function") {
+        unreachable = await findUnreachableTools({
+          evaluate: (toolName, approvalType) =>
+            daemon.evaluateToolPermission(this.taskId, {
+              toolName,
+              approvalType,
+              allowPersistence: false,
+            }),
+          hasPossibleAllowRule: (toolName) => daemon.couldRuleAllowTool(this.taskId, toolName),
+        });
+      }
+    } catch {
+      // Unknown: keep offering the tools. Each call is still checked.
+      unreachable = new Set();
+    }
+    this.unreachableTools = unreachable;
+  }
+
   private isToolAllowedForListing(toolName: string, listing: ToolListingContext): boolean {
     if (listing.environmentSelected && !isToolSupportedInEnvironment(toolName)) return false;
     if (toolName.startsWith("android_phone_") && listing.thirdPartyGatewayTask) return false;
@@ -1825,6 +1867,9 @@ export class ToolRegistry {
 
     // web_search is always available (DuckDuckGo provides free fallback)
     allTools.push(...this.getSearchToolDefinitions());
+
+    // GPU machines over SSH, once the person has added one in Settings.
+    if (GpuMachineTools.isConfigured()) allTools.push(...GpuMachineTools.getToolDefinitions());
 
     // PACT business agents: only for the owner's own top-level tasks (never sub-agents or
     // channel conversations, whatever the guardrail phase flags say).
@@ -2162,6 +2207,7 @@ export class ToolRegistry {
     };
     const blockedTools: string[] = [];
     let filteredTools = allTools.filter((tool) => {
+      if (isUnreachableTool(tool.name, this.unreachableTools)) return false;
       const allowed = this.isToolAllowedForListing(tool.name, listing);
       if (!allowed && this.gatewayContext) blockedTools.push(tool.name);
       return allowed;
@@ -2789,6 +2835,10 @@ export class ToolRegistry {
     // A message to a business agent can change the user's account there; reading a stored
     // PACT conversation is local.
     if (canonicalToolName === "pact_send_message") return "external_service";
+    // Commands and files on a machine the person rents; GpuMachineTools asks once per machine.
+    if (isGpuToolName(canonicalToolName)) {
+      return GpuMachineTools.isLocalLookup(canonicalToolName, input) ? null : "external_service";
+    }
     if (canonicalToolName === "pact_get_conversation") return null;
     if (
       canonicalToolName.startsWith("android_phone_") ||
@@ -3290,6 +3340,17 @@ export class ToolRegistry {
         );
       }
       let hasMatchedPermissionRule = false;
+      const personCanAnswer = canAnswerInlineApproval(taskForApproval, {
+        headless: isHeadlessMode(),
+      });
+      // A sub-agent has nowhere to ask. The person's answer to its main task names the
+      // sub-agents, so with one the call goes on to that consent (requestConsent checks it
+      // again); without one it is refused as before.
+      const isGpuTool = isGpuToolName(context.request.name);
+      const coveredByGpuConsent =
+        isGpuTool &&
+        !personCanAnswer &&
+        (await this.gpuMachineTools.hasConsent(context.request.input));
       const pipeline = await evaluateToolPolicyPipeline({
         workspace: this.workspace,
         toolName: context.request.name,
@@ -3344,16 +3405,20 @@ export class ToolRegistry {
           isHeadlessTask && hasExplicitNonInteractiveAuthority && semanticReview?.mode === "active"
             ? "allow_if_authorized"
             : undefined,
-        inlineApprovalAvailable: canAnswerInlineApproval(taskForApproval, {
-          headless: isHeadlessMode(),
-        }),
+        inlineApprovalAvailable: personCanAnswer || coveredByGpuConsent,
       });
 
       if (pipeline.decision === "deny") {
         if (pipeline.agentSecurity?.decision === "deny") {
           await getNumbatService()?.recordBlockedDecision(pipeline.agentSecurity.decisionId);
         }
-        const reason = pipeline.reason ? `: ${pipeline.reason}` : "";
+        // "Approval requests are disabled" tells neither the agent nor the person what would
+        // work. The approval stage refuses only for lack of someone to ask.
+        const refusal =
+          isGpuTool && !personCanAnswer && pipeline.trace.entries.at(-1)?.stage === "approval"
+            ? await this.gpuMachineTools.consentUnavailableMessage(context.request.input)
+            : pipeline.reason;
+        const reason = refusal ? `: ${refusal}` : "";
         releaseMcpCharge();
         if (gameContextActive && paidKind) {
           this.paidReceipts.record(context.request.name, paidKind, "blocked", {
@@ -3506,6 +3571,12 @@ export class ToolRegistry {
             !gameSpendGate &&
             context.request.name === "read_terminal" &&
             pipeline.approvalSource !== "semantic_review";
+          // One consent per GPU machine for the task and its sub-agents, naming the machine.
+          const gpuMachineConsent =
+            !gameSpendGate &&
+            isGpuToolName(context.request.name) &&
+            pipeline.approvalSource !== "semantic_review" &&
+            pipeline.approvalSource !== "workspace_policy";
           const approved = chatWebConsent
             ? await this.requestChatWebConsent(context.request.name, options.signal)
             : terminalReadConsent
@@ -3513,42 +3584,44 @@ export class ToolRegistry {
                   context.request.input,
                   options.signal,
                 )
-              : codexServer
-                ? await this.requestCodexTaskConsent(
-                    `Allow ${codexServer.name} computer-use engine for this task?`,
-                    {
-                      tool: context.request.name,
-                      serverName: codexServer.name,
-                      params: {
-                        serverId: codexServer.id,
-                        configuration: createHash("sha256")
-                          .update(JSON.stringify(codexServer))
-                          .digest("hex"),
+              : gpuMachineConsent
+                ? await this.gpuMachineTools.requestConsent(context.request.input, options.signal)
+                : codexServer
+                  ? await this.requestCodexTaskConsent(
+                      `Allow ${codexServer.name} computer-use engine for this task?`,
+                      {
+                        tool: context.request.name,
+                        serverName: codexServer.name,
+                        params: {
+                          serverId: codexServer.id,
+                          configuration: createHash("sha256")
+                            .update(JSON.stringify(codexServer))
+                            .digest("hex"),
+                        },
+                        taskConsentScope:
+                          "calls to this computer-use engine; each app requires separate consent",
                       },
-                      taskConsentScope:
-                        "calls to this computer-use engine; each app requires separate consent",
-                    },
-                    options.signal,
-                  )
-                : typeof authorizer === "function"
-                  ? await authorizer.call(this.daemon, this.taskId, {
-                      toolName: context.request.name,
-                      approvalType: effectiveApprovalType || "external_service",
-                      description,
-                      details,
-                      ...options,
-                      onPolicyDeny: () => {
-                        refusedByPolicyRule = true;
-                      },
-                    })
-                  : await requester.call(
-                      this.daemon,
-                      this.taskId,
-                      effectiveApprovalType || "external_service",
-                      description,
-                      details,
-                      options,
-                    );
+                      options.signal,
+                    )
+                  : typeof authorizer === "function"
+                    ? await authorizer.call(this.daemon, this.taskId, {
+                        toolName: context.request.name,
+                        approvalType: effectiveApprovalType || "external_service",
+                        description,
+                        details,
+                        ...options,
+                        onPolicyDeny: () => {
+                          refusedByPolicyRule = true;
+                        },
+                      })
+                    : await requester.call(
+                        this.daemon,
+                        this.taskId,
+                        effectiveApprovalType || "external_service",
+                        description,
+                        details,
+                        options,
+                      );
           if (approved !== true) {
             releaseMcpCharge();
             if ((gameSpendGate || gameSpendUnattended) && paidKind) {
@@ -3942,6 +4015,20 @@ export class ToolRegistry {
         ),
       exclusiveSchedulerSpec,
     );
+    for (const gpuTool of GPU_TOOL_NAMES) {
+      register(
+        gpuTool,
+        async ({ request }) =>
+          this.gpuMachineTools.execute(
+            gpuTool,
+            request.input,
+            request.runtime?.signal instanceof AbortSignal ? request.runtime.signal : undefined,
+          ),
+        gpuTool === "gpu_machines" || gpuTool === "gpu_job_status"
+          ? readParallelSchedulerSpec
+          : serialSchedulerSpec,
+      );
+    }
     register(
       "pact_get_conversation",
       async ({ request }) => this.pactTools.getConversation(request.input),
@@ -4684,7 +4771,6 @@ export class ToolRegistry {
       return {
         success: true,
         message: `Diagram "${title}" is now displayed in the UI.`,
-        ...(validation.warning ? { warning: validation.warning } : {}),
       };
     });
     register("task_history", async ({ request }) => this.taskHistory(request.input));
@@ -5777,6 +5863,17 @@ Shell Commands:
 - read_terminal: Read recent output of one of the user's terminal tabs, secrets redacted`;
     }
 
+    if (hasAnyVisibleTools("gpu_machines")) {
+      descriptions += `
+
+GPU machines the user rents or owns, over SSH:
+- gpu_machines: List them; with machine set, show GPUs, free disk, tools and this task's jobs
+- gpu_run_command: Short command there. gpu_job_start / gpu_job_wait / gpu_job_status / gpu_job_stop: long renders, simulations and training
+- gpu_upload / gpu_download: Copy files between the workspace and this task's folder there
+- gpu_preview: Show the user frames or a short clip in the chat, and look at the frames yourself
+- A sub-agent that works there, also only to check files, needs worker_role "implementer"; the read-only roles cannot run commands there`;
+    }
+
     descriptions += `
 
 Diagrams & Charts (PREFERRED over HTML files):
@@ -6642,6 +6739,12 @@ ${skillDescriptions}`;
         _runtime?.signal instanceof AbortSignal ? _runtime.signal : undefined,
       );
     if (name === "stop_process") return await this.shellTools.stopBackgroundProcess(input);
+    if (isGpuToolName(name))
+      return await this.gpuMachineTools.execute(
+        name,
+        input,
+        _runtime?.signal instanceof AbortSignal ? _runtime.signal : undefined,
+      );
     if (name === "list_terminal_tabs") return this.terminalTabTools.listTerminalTabs();
     if (name === "read_terminal")
       return await this.terminalTabTools.readTerminal(
@@ -6901,7 +7004,6 @@ ${skillDescriptions}`;
       return {
         success: true,
         message: `Diagram "${title}" is now displayed in the UI.`,
-        ...(validation.warning ? { warning: validation.warning } : {}),
       };
     }
 
@@ -9878,7 +9980,7 @@ ${skillDescriptions}`;
             },
             content: {
               type: "string",
-              description: "Content to write to the file",
+              description: 'Content to write to the file. Pass "" to create an empty file.',
             },
           },
           required: ["path", "content"],
@@ -14106,6 +14208,16 @@ ${skillDescriptions}`;
       requestedRole: worker_role,
       prompt,
     });
+    const roleRestrictions = getWorkerRoleSpec(workerRole).toolRestrictions ?? [];
+    const deniedGpuTool = GPU_CHANGE_TOOLS.find(
+      (tool) => prompt.includes(tool) && roleRestrictions.includes(tool),
+    );
+    if (deniedGpuTool) {
+      throw new Error(
+        `A ${workerRole} is read-only and has no ${deniedGpuTool}, so it could not do this. ` +
+          `Use worker_role "implementer" for an agent that works on a GPU machine, also when it only checks files there.`,
+      );
+    }
     const extractionMode = phaseCEnabled && isExtractionLikePrompt(prompt, workerRole);
     const parentTask = await this.getDelegationParentTask();
 
@@ -15963,7 +16075,6 @@ ${skillDescriptions}`;
   private static async validateMermaidDiagram(diagram: string): Promise<{
     success: boolean;
     error?: string;
-    warning?: string;
   }> {
     try {
       const mermaid = await ToolRegistry.loadMermaidForValidation();
@@ -15972,27 +16083,11 @@ ${skillDescriptions}`;
     } catch (error) {
       const message =
         error instanceof Error && error.message ? error.message : "invalid Mermaid syntax";
-      if (ToolRegistry.isRecoverableMermaidValidationRuntimeError(message)) {
-        return {
-          success: true,
-          warning:
-            "Mermaid pre-validation is unavailable in this runtime; accepted without parser validation.",
-        };
-      }
       return {
         success: false,
         error: `invalid Mermaid syntax: ${message}`,
       };
     }
-  }
-
-  private static isRecoverableMermaidValidationRuntimeError(message: string): boolean {
-    const lower = String(message || "").toLowerCase();
-    return (
-      lower.includes("dompurify.addhook is not a function") ||
-      lower.includes("window is not defined") ||
-      lower.includes("document is not defined")
-    );
   }
 
   private getProtectedCredentialToolDefinition(): LLMTool {

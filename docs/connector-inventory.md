@@ -11,7 +11,7 @@ Every row here is **available** in the build. Whether it is **configured**, **co
 | Native app integrations | 14 |
 | Gateway channels | 17 |
 | MCP connectors (Settings > Connectors) | 113 |
-| Bundled skills | 156 |
+| Bundled skills | 157 |
 
 Requirement keys: `macos-only`, `local-service` (a local app or server must be running), `public-webhook` (a reachable HTTPS URL is needed in production), `oauth-consent`, `api-key`, `cli-binary`, `personal-account-session`.
 
@@ -108,7 +108,6 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `google-workspace` | Google Workspace | read, write | oauth-consent | first-party-api |
 | `grafana` | Grafana | read | api-key | third-party-package |
 | `growthbook` | GrowthBook | read, write | api-key | third-party-package |
-| `health-vietnam` | Health Vietnam |  |  | first-party-api |
 | `home-assistant` | Home Assistant | read, write | api-key, local-service | first-party-api |
 | `honeycomb` | Honeycomb | read, write | api-key | third-party-package |
 | `hubspot` | HubSpot | read, write | oauth-consent | first-party-api |
@@ -128,6 +127,7 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `meshy` | Meshy | read, write | api-key | third-party-package |
 | `metabase` | Metabase | read, write | api-key | third-party-package |
 | `microsoft-learn` | Microsoft Learn |  |  | first-party-api |
+| `mint` | Mint |  | oauth-consent | first-party-api |
 | `miro` | Miro | read, write | oauth-consent | third-party-package |
 | `mixpanel` | Mixpanel |  | oauth-consent | first-party-api |
 | `monday` | monday.com | read | api-key | first-party-api |
@@ -200,6 +200,7 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `usecase-chief-of-staff-briefing` | Chief of Staff Briefing | Use Cases |  |
 | `clean-imports` | Clean Imports | Utilities |  |
 | `cli-anything` | CLI-Anything | Tools |  |
+| `cloud-gpu` | Cloud GPU Work | Engineering |  |
 | `cloud-migration` | Cloud Migration | DevOps |  |
 | `code-review` | Code Review | Development |  |
 | `code-reviewer` | code-reviewer | Development |  |

@@ -39,6 +39,7 @@ import {
 import type { OrchestrationGraphSnapshot } from "./orchestration/OrchestrationGraphRepository";
 import { ExecutionEnvironmentController } from "../environments/ExecutionEnvironmentController";
 import { buildApprovalReplyMessage } from "../../shared/approval-reply-message";
+import { eventMissedText } from "../../shared/event-wait-message";
 import { describeToolApprovalRequest } from "./tool-approval-description";
 import { narrowestBotWorksOn } from "../../shared/bot-computer";
 import { isIrreversibleShellCommand } from "../../shared/irreversible-commands";
@@ -124,7 +125,11 @@ import {
   UnresolvedEffectsError,
 } from "../database/tool-attempt-sql";
 import { sameRunState } from "../database/run-state-sql";
-import { classifyRunOutcome, decideRunOutcome } from "../../shared/run-outcome";
+import {
+  AWAITING_EVENT_REASON,
+  classifyRunOutcome,
+  decideRunOutcome,
+} from "../../shared/run-outcome";
 import { describeOutcomeFollowUp } from "../../shared/run-outcome-presentation";
 import {
   FOLLOW_UP_RECOVERY_TASK_STATUSES,
@@ -205,6 +210,8 @@ import {
   EVENT_WAIT_PREFIX,
   type EventWaitRegistry,
 } from "./event-wait";
+import { findRootTaskId } from "../gpu-machines/consent";
+import { checkWaitedGpuJobs } from "../gpu-machines/job-watcher";
 import type { ApplicationToolGateway } from "../applications/ApplicationAdapterCatalog";
 import { APPLICATION_DECISION_PREFIX, resolveApplicationInput } from "./tools/application-tools";
 import { AnnotationResultService } from "../annotations/AnnotationResultService";
@@ -367,6 +374,8 @@ import {
   formatApprovalWindow,
 } from "./approval-timeouts";
 import { approvalPromptsDisabled, canAnswerInlineApproval } from "./approval-policy";
+import { buildAutoApproveRules } from "./tools/auto-approve-rules";
+import { ruleCouldAllowTool } from "./tools/unreachable-tools";
 import { isExplicitExportConsentRequest } from "./visual-consent-policy";
 import { isHeadlessMode } from "../utils/runtime-mode";
 import { normalizeApprovalActionCard } from "../../shared/approval-action-card";
@@ -1136,6 +1145,12 @@ export class AgentDaemon extends EventEmitter {
   private transientAgentConfigOverrides: Map<string, AgentConfig> = new Map();
   /** One-shot grants consumed by external filesystem operations. */
   private externalFileApprovalGrants: Map<string, number> = new Map();
+  // Why the last approval request of a task was refused, so the tool that asked can tell
+  // the model what stood in the way instead of "not approved".
+  private lastApprovalDenial: Map<
+    string,
+    { type: string; summary: string; approvalUnavailable: boolean }
+  > = new Map();
   private pendingInputRequests: Map<
     string,
     {
@@ -1355,6 +1370,7 @@ export class AgentDaemon extends EventEmitter {
       this.cleanupOldExecutors();
       // Event waits past their timeout resume here, so a timeout lands within two minutes.
       void this.sweepEventWaits();
+      void checkWaitedGpuJobs(this.eventWaitRegistry);
     }, 120_000); // Run every 2 minutes
 
     // Deferred database maintenance: prune old events and vacuum
@@ -1443,8 +1459,17 @@ export class AgentDaemon extends EventEmitter {
       .filter((wait) => wait.kind === "external" && wait.requestId?.startsWith(EVENT_WAIT_PREFIX));
   }
 
-  /** A task that asked to wait for an event pauses instead of completing. */
-  private parkForEventWait(taskId: string): boolean {
+  /** Whether the task asked to wait for an event that has not come yet. */
+  isWaitingForEvent(taskId: string): boolean {
+    try {
+      return this.pendingEventWaits(taskId).length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  /** A task that asked to wait for an event pauses, at the end of a plan step or of its turn. */
+  parkForEventWait(taskId: string): boolean {
     let waits: WaitState[];
     try {
       waits = this.pendingEventWaits(taskId);
@@ -1452,7 +1477,8 @@ export class AgentDaemon extends EventEmitter {
       return false;
     }
     if (waits.length === 0) return false;
-    this.updateTask(taskId, { status: "paused" });
+    // The reason keeps lists from showing it as paused by, or waiting for, the person.
+    this.updateTask(taskId, { status: "paused", outcomeReason: AWAITING_EVENT_REASON });
     this.logEvent(taskId, "event_wait_parked", {
       message: "Waiting for an event before continuing.",
       waits: waits.map((wait) => ({
@@ -1484,7 +1510,16 @@ export class AgentDaemon extends EventEmitter {
       source: params.event.source,
       outcome: "event",
     });
-    await this.resumeTaskAfterDurableWait(params.taskId, describeArrivedEvent(params.event));
+    // The machine said how the job ended: show that at once, before the agent looks itself.
+    if (params.event.source === "gpu_job" && params.event.fields.state !== "unreachable") {
+      const rootTaskId = await findRootTaskId(this, params.taskId);
+      for (const taskId of new Set([params.taskId, rootTaskId])) {
+        this.logEvent(taskId, "gpu_job_updated", params.event.fields);
+      }
+    }
+    await this.resumeTaskAfterDurableWait(params.taskId, describeArrivedEvent(params.event), {
+      hidden: true,
+    });
   }
 
   /**
@@ -1521,8 +1556,9 @@ export class AgentDaemon extends EventEmitter {
         });
         await this.resumeTaskAfterDurableWait(
           wait.taskId,
-          `No matching ${trigger.source} event arrived before the wait timed out` +
+          eventMissedText(trigger.source) +
             `${wait.reason ? ` (${wait.reason})` : ""}. Decide how to continue without it.`,
+          { hidden: true },
         );
       }
     } catch (error) {
@@ -4740,7 +4776,11 @@ export class AgentDaemon extends EventEmitter {
    * Resume a single interrupted task by reconstructing the executor from saved
    * conversation snapshots and plan events, then continuing execution.
    */
-  private async resumeInterruptedTask(task: Task, resumeMessage?: string): Promise<void> {
+  private async resumeInterruptedTask(
+    task: Task,
+    resumeMessage?: string,
+    options?: { hidden?: boolean },
+  ): Promise<void> {
     if (this.shutdownRequested || this.interruptedDiscards?.has(task.id)) return;
     // Guard against double-resume (e.g. rapid restarts)
     const currentTask = this.taskRepo.findById(task.id);
@@ -4928,13 +4968,16 @@ export class AgentDaemon extends EventEmitter {
       return;
     }
     const queuedResumeMessage = String(resumeMessage || "").trim();
-    if (queuedResumeMessage) {
-      if (this.shutdownRequested) return;
-      executor.queueFollowUp(queuedResumeMessage);
+    const logResumeMessage = () =>
       this.logEvent(effectiveTask.id, "user_message", {
         message: queuedResumeMessage,
         durableWaitResponse: true,
+        ...(options?.hidden ? { hidden: true } : {}),
       });
+    if (queuedResumeMessage) {
+      if (this.shutdownRequested) return;
+      executor.queueFollowUp(queuedResumeMessage);
+      if (!options?.hidden) logResumeMessage();
     }
 
     if (restored.plan) executor.setPlan(restored.plan);
@@ -4963,6 +5006,8 @@ export class AgentDaemon extends EventEmitter {
       // Clean up the executor we just created — it will be rebuilt when the
       // task is dequeued via the normal startTaskImmediate path.
       this.activeTasks.delete(effectiveTask.id);
+      // The next executor is rebuilt from the task's events, so a hidden message has to be one.
+      if (queuedResumeMessage && options?.hidden) logResumeMessage();
       this.commitRunTransition(currentTask, { status: "queued" }, "task_queued", {
         reason: "concurrency",
         message:
@@ -9371,20 +9416,9 @@ export class AgentDaemon extends EventEmitter {
           }),
         )
       : [];
-    const builtinRules: PermissionRule[] = BuiltinToolsSettingsManager.getToolAutoApprove(
-      "run_command",
-    )
-      ? [
-          {
-            source: "legacy_builtin_settings",
-            effect: "allow",
-            scope: {
-              kind: "tool",
-              toolName: "run_command",
-            },
-          },
-        ]
-      : [];
+    const builtinRules = buildAutoApproveRules((toolName) =>
+      BuiltinToolsSettingsManager.getToolAutoApprove(toolName),
+    );
     const autonomyRules: PermissionRule[] =
       task?.agentConfig?.autonomousMode === true
         ? (task.agentConfig.autoApproveTypes || []).map((approvalType): PermissionRule => ({
@@ -9835,6 +9869,14 @@ export class AgentDaemon extends EventEmitter {
       opts.allowPersistence !== false,
     );
     return result.evaluation;
+  }
+
+  /** Whether a saved rule could allow some call to this tool, such as one browser domain. */
+  async couldRuleAllowTool(taskId: string, toolName: string): Promise<boolean> {
+    const task = this.getTaskWithTransientAgentConfig(this.taskRepo.findById(taskId));
+    const workspace = task ? this.getEffectiveWorkspaceForTask(taskId) : undefined;
+    const rules = await this.buildPermissionRules(taskId, task, workspace);
+    return rules.some((rule) => ruleCouldAllowTool(rule, toolName));
   }
 
   /** Honor effective Full access for routine app consent, while rechecking policy. */
@@ -11469,7 +11511,16 @@ export class AgentDaemon extends EventEmitter {
         decision: "deny",
         reason: "approval_unavailable",
         approvalType: type,
+        permissionReason: permission.evaluation.reason,
       });
+      // Called through the prototype: tests drive requestApproval on a stand-in daemon.
+      AgentDaemon.prototype.recordApprovalDenial.call(
+        this,
+        taskId,
+        type,
+        permission.evaluation.reason?.summary,
+        true,
+      );
       return false;
     }
     // An app the user always allowed is controlled without asking, after every deny rule,
@@ -11607,6 +11658,14 @@ export class AgentDaemon extends EventEmitter {
         reason: permission.evaluation.reason.type,
         permissionReason: permission.evaluation.reason,
       });
+      // Called through the prototype: tests drive requestApproval on a stand-in daemon.
+      AgentDaemon.prototype.recordApprovalDenial.call(
+        this,
+        taskId,
+        type,
+        permission.evaluation.reason.summary,
+        false,
+      );
       return false;
     }
 
@@ -12631,10 +12690,12 @@ export class AgentDaemon extends EventEmitter {
    * daemon restart.  The durable event/checkpoint is the source of truth; a
    * follow-up message is used only when an executor is still alive (for
    * example, during a renderer reload) and can consume it directly.
+   * `hidden` keeps the message out of the conversation the person sees: they did not write it.
    */
   private async resumeTaskAfterDurableWait(
     taskId: string,
     responseMessage?: string,
+    options?: { hidden?: boolean },
   ): Promise<void> {
     const task = this.taskRepo.findById(taskId);
     if (!task || isTerminalTaskStatus(deriveCanonicalTaskStatus(task))) return;
@@ -12643,7 +12704,15 @@ export class AgentDaemon extends EventEmitter {
 
     if (this.activeTasks.has(taskId)) {
       if (responseMessage) {
-        await this.sendMessage(taskId, responseMessage).catch((error) => {
+        await (
+          options?.hidden
+            ? this.sendMessage(taskId, responseMessage, undefined, undefined, {
+                suppressUserMessageEvent: true,
+                // Event waits resume one after another: do not hold the others up for a turn.
+                returnOnAccepted: true,
+              })
+            : this.sendMessage(taskId, responseMessage)
+        ).catch((error) => {
           console.warn(
             `[AgentDaemon] Failed to deliver durable wait response for ${taskId}:`,
             error,
@@ -12676,7 +12745,7 @@ export class AgentDaemon extends EventEmitter {
     const interrupted = this.taskRepo.findById(taskId);
     if (interrupted?.status !== "interrupted") return;
     try {
-      await this.resumeInterruptedTask(interrupted, responseMessage);
+      await this.resumeInterruptedTask(interrupted, responseMessage, options);
     } catch (error: Any) {
       if (!sameRunState(this.taskRepo.findById(taskId), interrupted)) return;
       this.failTask(
@@ -16151,6 +16220,36 @@ export class AgentDaemon extends EventEmitter {
   ): void {
     const key = this.getExternalFileApprovalKey(taskId, rawPath, operation);
     if (key) this.externalFileApprovalGrants.set(key, Date.now() + APPROVAL_GRANT_TTL_MS);
+  }
+
+  private recordApprovalDenial(
+    taskId: string,
+    type: string,
+    summary: string | undefined,
+    approvalUnavailable: boolean,
+  ): void {
+    const trimmed = typeof summary === "string" ? summary.trim() : "";
+    // Callers in tests drive these methods on a stand-in daemon without the field.
+    if (!this.lastApprovalDenial) return;
+    if (!trimmed) {
+      this.lastApprovalDenial.delete(taskId);
+      return;
+    }
+    this.lastApprovalDenial.set(taskId, { type, summary: trimmed, approvalUnavailable });
+  }
+
+  /**
+   * Why the task's last approval request of this kind was refused, removed as it is read so a
+   * later unrelated failure never repeats it.
+   */
+  consumeApprovalDenialReason(
+    taskId: string,
+    type: string,
+  ): { summary: string; approvalUnavailable: boolean } | null {
+    const record = this.lastApprovalDenial?.get(taskId);
+    if (!record || record.type !== type) return null;
+    this.lastApprovalDenial.delete(taskId);
+    return { summary: record.summary, approvalUnavailable: record.approvalUnavailable };
   }
 
   consumeExternalFileApproval(

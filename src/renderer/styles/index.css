@@ -918,39 +918,6 @@ button:focus-visible,
   background: transparent !important;
 }
 
-.theme-light .cli-progress-item {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-.theme-light .cli-file-item {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-.theme-light .cli-context-item {
-  background: rgba(0, 0, 0, 0.02);
-}
-
-.theme-light .cli-active-context-icon {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-.theme-light .cli-active-context-badge {
-  background: rgba(0, 0, 0, 0.06);
-  color: var(--color-text-secondary);
-}
-
-.theme-light .cli-active-context-scroll {
-  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
-}
-
-.theme-light .cli-active-context-scroll::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-}
-
-.theme-light .cli-active-context-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.25);
-}
-
 .theme-light .task-item-menu {
   background: #ffffff !important;
   background-color: #ffffff !important;
@@ -2777,138 +2744,6 @@ a,
   color: var(--color-warning);
 }
 
-.task-status-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  margin: 4px 0 12px;
-  background: var(--color-warning-subtle, rgba(250, 204, 21, 0.1));
-  border: 1px solid var(--color-warning, #facc15);
-}
-
-.task-status-banner-content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--color-text);
-}
-
-.task-status-banner-detail {
-  font-size: 12px;
-  color: var(--color-text-secondary);
-}
-
-.task-status-banner-summary {
-  line-height: 1.5;
-}
-
-.task-status-banner-actions {
-  margin-left: auto;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.task-status-banner-secondary-btn {
-  border: 1px solid color-mix(in srgb, var(--color-warning, #facc15) 38%, transparent);
-  background: color-mix(
-    in srgb,
-    var(--color-warning-subtle, rgba(250, 204, 21, 0.1)) 72%,
-    white 28%
-  );
-  color: var(--color-text);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.task-status-banner-primary-btn {
-  border: 1px solid color-mix(in srgb, var(--color-accent, #7c3aed) 46%, transparent);
-  background: color-mix(in srgb, var(--color-accent, #7c3aed) 18%, white 82%);
-  color: var(--color-text);
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.task-status-banner-primary-btn:hover {
-  background: color-mix(in srgb, var(--color-accent, #7c3aed) 24%, white 76%);
-  border-color: color-mix(in srgb, var(--color-accent, #7c3aed) 62%, transparent);
-}
-
-.task-status-banner-primary-btn:disabled,
-.task-status-banner-secondary-btn:disabled,
-.task-status-banner-stop-btn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.task-status-banner-secondary-btn:hover {
-  background: color-mix(
-    in srgb,
-    var(--color-warning-subtle, rgba(250, 204, 21, 0.18)) 82%,
-    white 18%
-  );
-  border-color: color-mix(in srgb, var(--color-warning, #facc15) 54%, transparent);
-}
-
-.task-status-banner-stop-btn {
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.12);
-  color: #dc2626;
-  border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.task-status-banner-stop-btn:hover {
-  background: rgba(239, 68, 68, 0.2);
-  border-color: rgba(239, 68, 68, 0.5);
-}
-
-.task-status-banner-stop-btn:active {
-  transform: translateY(1px);
-}
-
-.task-status-banner-blocked {
-  background: rgba(239, 68, 68, 0.08);
-  border-color: rgba(239, 68, 68, 0.35);
-}
-
-.task-status-banner-cancelled {
-  background: color-mix(in srgb, var(--color-text-secondary) 8%, transparent);
-  border-color: color-mix(in srgb, var(--color-text-secondary) 28%, transparent);
-}
-
-.task-status-banner-remote {
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--color-accent-subtle) 72%, transparent),
-    color-mix(in srgb, var(--color-bg-glass) 86%, white 14%)
-  );
-  border-color: color-mix(in srgb, var(--color-accent) 38%, transparent);
-}
-
 .task-pause-details-modal {
   max-width: 720px;
 }
@@ -3169,19 +3004,86 @@ a,
 }
 
 /* Agent questions (StructuredInputPromptCard) and the connect, secret and PACT sign-in cards
-   share this shell. Text sits 16px from the card's edge; option rows reach out to 6px. */
+   share this shell, which looks like every other notice (task-notice.css). Text sits 16px from the card's edge; option rows reach out to 6px. */
 .input-request-card {
   border: 1px solid var(--color-border-subtle);
-  border-radius: 16px;
-  background: var(--color-bg-elevated);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  border-radius: var(--radius-lg, 14px);
+  background: color-mix(in srgb, var(--color-text) 3%, var(--color-bg-primary));
 }
 
 .input-request-card-inline {
   width: 100%;
   max-height: min(58vh, 560px);
   overflow-y: auto;
-  padding: 14px 16px 10px;
+  padding: 14px 16px;
+}
+
+/* A long question scrolls inside its card and leaves room for the conversation; the buttons stay
+   in view under it. */
+.input-request-card-question {
+  display: flex;
+  flex-direction: column;
+  max-height: min(40vh, 320px);
+  overflow: hidden;
+}
+
+/* As wide as the card, so the option rows can reach out and the scrollbar sits at the edge. */
+.input-request-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: -14px -16px 0;
+  padding: 14px 16px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.input-request-card-question > .input-request-actions {
+  position: relative;
+  flex: none;
+  margin-top: 6px;
+}
+
+/* Text fades out above the buttons while there is more to scroll to. */
+.input-request-card-question > .input-request-actions::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  left: 0;
+  height: 32px;
+  margin: 0 -16px;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-text) 3%, var(--color-bg-primary)),
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+}
+
+@supports (timeline-scope: --input-request-scroll) {
+  .input-request-card-question {
+    timeline-scope: --input-request-scroll;
+  }
+
+  .input-request-scroll {
+    scroll-timeline: --input-request-scroll block;
+  }
+
+  .input-request-card-question > .input-request-actions::before {
+    animation: input-request-fade linear;
+    animation-timeline: --input-request-scroll;
+  }
+}
+
+@keyframes input-request-fade {
+  from,
+  92% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* Exact-write review: the files scroll, the question and the choices under them stay in view.
@@ -3228,11 +3130,11 @@ a,
 }
 
 .input-request-title {
-  font-size: 14px;
-  font-weight: 450;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 20px;
   color: var(--color-text-primary);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   text-align: left;
   text-wrap: pretty;
   /* A question can list what it is about on lines of its own. */
@@ -3388,6 +3290,16 @@ a,
   overflow-wrap: anywhere;
 }
 
+/* The highlighted option reads in full; the others keep to two lines. */
+.input-request-card-question
+  .input-request-option:not(.selected)
+  .input-request-option-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 /* "Something else": the last row's text is the field itself. */
 .input-request-option-typed {
   align-items: center;
@@ -3520,8 +3432,8 @@ a,
 .input-request-submit {
   height: 28px;
   padding: 0 12px;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   font-size: 12.5px;
   font-weight: 500;
   cursor: pointer;
@@ -3532,8 +3444,9 @@ a,
 }
 
 .input-request-dismiss {
+  border-color: var(--color-border);
   background: transparent;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
 }
 
 .input-request-dismiss:hover:not(:disabled) {
@@ -3556,41 +3469,9 @@ a,
   cursor: not-allowed;
 }
 
-/* A card's own footer: a plain text button, then the filled one when there is something to send. */
-.input-request-actions > .input-request-dismiss,
-.input-request-actions > .input-request-submit {
-  height: 32px;
-  font-size: 14px;
-  font-weight: 450;
-}
-
-.input-request-actions > .input-request-submit {
-  margin-left: 4px;
-  padding: 0 14px;
-  border-radius: 10px;
-}
-
-.input-request-actions > .input-request-dismiss {
-  padding: 0 10px;
-  border-radius: 10px;
-  color: var(--color-text-primary);
-}
-
-.input-request-actions > .input-request-dismiss:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
-}
-
-/* Without a fill, its text is what lines up with the card's inset. */
-.input-request-actions > .input-request-dismiss:last-child {
-  margin-right: -10px;
-}
-
 /* Approval decision: one row (what will run + Deny / Allow), one quiet line, details on demand. */
 .input-request-card.input-request-card-approval {
-  padding: 10px 10px 10px 14px;
-  border-color: var(--color-border);
-  border-radius: 12px;
-  box-shadow: none;
+  padding: 12px 14px 12px 16px;
 }
 
 .input-request-approval-row {
@@ -3631,9 +3512,9 @@ a,
 }
 
 .input-request-approval-title {
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 20px;
   color: var(--color-text-primary);
   text-wrap: pretty;
 }
@@ -4194,14 +4075,6 @@ a,
   padding-left: 18px;
 }
 
-.theme-light .input-request-card {
-  border-color: rgba(15, 23, 42, 0.1);
-  background: #ffffff;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 4px 16px rgba(15, 23, 42, 0.05);
-}
-
 .theme-light .composer-quoted-assistant {
   border-color: rgba(59, 130, 246, 0.22);
   background:
@@ -4210,7 +4083,7 @@ a,
 }
 
 @media (max-width: 768px) {
-  .input-request-card-inline {
+  .input-request-card-inline:not(.input-request-card-question) {
     max-height: min(62vh, 500px);
   }
 }
@@ -4271,8 +4144,7 @@ a,
    the work sweep (tokens above). */
 .work-sweep,
 .cli-task-item.task-item-running .cli-task-title,
-.action-block-minimal-label.current,
-.live-plan-item.is-active .task-status-plan-step-description {
+.action-block-minimal-label.current {
   background-image: var(--work-sweep-image);
   background-size: 600px 100%;
   background-repeat: repeat-x;
@@ -4280,11 +4152,6 @@ a,
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation: work-sweep 3.2s linear infinite;
-}
-
-/* Inline code keeps its own chip, so it keeps solid ink inside swept text. */
-.live-plan-item.is-active .task-status-plan-step-description code {
-  -webkit-text-fill-color: currentColor;
 }
 
 @keyframes work-sweep {
@@ -4300,8 +4167,7 @@ a,
    motion: it is the only running cue. Everywhere else a glyph or spinner also
    marks the work, so the sweep stops (the transcript label stops in main-content.css). */
 @media (prefers-reduced-motion: reduce) {
-  .work-sweep,
-  .live-plan-item.is-active .task-status-plan-step-description {
+  .work-sweep {
     background: none;
     -webkit-text-fill-color: currentColor;
     animation: none;
@@ -14080,8 +13946,9 @@ a,
   word-break: break-word;
 }
 
+/* Eight lines fit whole; a longer command shows half a line more, as a sign that it scrolls. */
 .command-shell-command {
-  max-height: 120px;
+  max-height: 178px;
   overflow-y: auto;
   padding: 8px 44px 6px 14px;
 }
@@ -19218,49 +19085,8 @@ a,
   font-size: 14px;
 }
 
-.visual-oblivion .cli-section-title {
-  font-family: var(--font-ui);
-  letter-spacing: 0.2px;
-  text-transform: none;
-}
-
-.visual-oblivion .cli-section-toggle .modern-only {
-  font-size: 12px;
-  line-height: 1;
-}
-
-.visual-oblivion .cli-section-header {
-  border-radius: var(--radius-md);
-  margin: 10px 10px 0;
-  padding: 10px 12px;
-}
-
-.visual-oblivion .cli-section-content {
-  padding: 12px 14px 16px;
-}
-
-.visual-oblivion .cli-progress-item,
-.visual-oblivion .cli-file-item,
-.visual-oblivion .cli-context-item,
 .visual-oblivion .cli-task-item {
   border-radius: var(--radius-md);
-}
-
-.visual-oblivion .cli-progress-item,
-.visual-oblivion .cli-file-item,
-.visual-oblivion .cli-context-item {
-  padding: 8px 10px;
-  font-size: 12px;
-  background: var(--color-bg-primary);
-  border: 1px solid var(--color-border);
-}
-
-.visual-oblivion .cli-active-context-icon {
-  background: rgba(255, 255, 255, 0.04);
-}
-
-.visual-oblivion .cli-active-context-badge {
-  background: rgba(255, 255, 255, 0.06);
 }
 
 .visual-oblivion .cli-task-item {
@@ -19269,41 +19095,23 @@ a,
   padding: 6px 10px !important;
 }
 
-.visual-oblivion .cli-task-title,
-.visual-oblivion .cli-progress-text,
-.visual-oblivion .cli-file-name,
-.visual-oblivion .cli-context-file {
+.visual-oblivion .cli-task-title {
   font-family: var(--font-ui);
   font-size: 13px;
 }
 
-.visual-oblivion .cli-task-num,
-.visual-oblivion .cli-progress-num {
+.visual-oblivion .cli-task-num {
   font-variant-numeric: tabular-nums;
 }
 
-.visual-oblivion .cli-task-num,
-.visual-oblivion .cli-progress-num {
+.visual-oblivion .cli-task-num {
   display: none;
 }
 
-.visual-oblivion .cli-progress-status,
-.visual-oblivion .cli-file-action {
-  font-family: var(--font-ui);
-}
-
-.visual-oblivion .cli-progress-status,
 .visual-oblivion .cli-task-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}
-
-.visual-oblivion .cli-file-action {
-  width: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .visual-oblivion .queue-status-dot {
@@ -21194,15 +21002,6 @@ a,
   display: block;
 }
 
-/* Hide right panel Context section entirely — noise for most users */
-.density-focused .right-panel .cli-section:last-of-type {
-  display: none;
-}
-
-.density-focused .right-panel .cli-section {
-  border-bottom: 0;
-}
-
 /* Hide right panel footer */
 .density-focused .cli-panel-footer {
   display: none;
@@ -21210,11 +21009,6 @@ a,
 
 /* Hide terminal-style prompt characters in right panel */
 .density-focused .cli-section-prompt {
-  display: none;
-}
-
-/* Hide step numbering in progress list — cleaner */
-.density-focused .cli-progress-num {
   display: none;
 }
 
@@ -21296,8 +21090,7 @@ a,
 
 /* Message actions: reserve their space and fade in on hover, so revealing
    them never shifts the surrounding layout. */
-.density-focused .message-actions,
-.density-focused .chat-message.user-message > .message-copy-btn {
+.density-focused .message-actions {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -21307,16 +21100,9 @@ a,
 
 .density-focused .chat-message:hover .message-actions,
 .density-focused .chat-message:focus-within .message-actions,
-.density-focused .chat-message.user-message:hover > .message-copy-btn,
-.density-focused .chat-message.user-message:focus-within > .message-copy-btn {
+.density-focused .message-actions:has(> .turn-bookmark-btn.active) {
   opacity: 1;
   visibility: visible;
-}
-
-/* The reserved copy row already spaces the user turn, so drop the turn's
-   bottom margin by about the row's height. */
-.density-focused .chat-message.user-message {
-  margin-bottom: 8px;
 }
 
 /* ---- MAIN HEADER: minimal ---- */
@@ -21349,7 +21135,11 @@ a,
 /* ---- TIMELINE: compact ---- */
 .density-focused .timeline-controls {
   margin-top: 4px;
-  margin-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.density-focused .timeline-controls:has(> .timeline-controls-status:empty) {
+  margin-top: 0;
 }
 
 .density-focused .timeline-event {
@@ -21416,43 +21206,6 @@ a,
   scroll-padding-bottom: max(44px, env(safe-area-inset-bottom, 0px));
 }
 
-.density-focused .cli-section-header {
-  padding: 10px 16px;
-}
-
-.density-focused .cli-section-title {
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--color-text-secondary);
-}
-
-.density-focused .cli-section-toggle {
-  font-family: var(--font-ui);
-  font-size: 13px;
-  color: var(--color-text-muted);
-}
-
-.density-focused .cli-progress-item {
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  background: rgba(0, 0, 0, 0.12);
-  gap: 8px;
-}
-
-.density-focused .cli-progress-item.in_progress {
-  background: var(--color-accent-subtle);
-}
-
-.density-focused .cli-progress-text {
-  font-family: var(--font-ui);
-  font-size: 12px;
-}
-
 .density-focused .cli-empty-state {
   padding: 12px 0;
 }
@@ -21462,46 +21215,8 @@ a,
   font-family: var(--font-ui);
 }
 
-.density-focused .cli-file-item {
-  font-family: var(--font-ui);
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 5px;
-}
-
-.density-focused .cli-context-item {
-  font-family: var(--font-ui);
-  font-size: 12px;
-  padding: 4px 8px;
-  border-radius: 5px;
-}
-
-.density-focused .cli-file-item:hover {
-  background: var(--color-bg-hover);
-}
-
 .density-focused .clickable-file-path {
   font-family: var(--font-ui);
-}
-
-.right-panel .cli-progress-item,
-.right-panel .cli-file-item,
-.right-panel .cli-context-item {
-  border: 1px solid color-mix(in srgb, var(--color-border-subtle) 58%, transparent) !important;
-  border-radius: 6px !important;
-  background: color-mix(in srgb, var(--color-bg-primary) 42%, transparent) !important;
-  box-shadow: none !important;
-}
-
-.right-panel .cli-progress-item,
-.right-panel .cli-file-item,
-.right-panel .cli-context-item {
-  padding: 5px 8px !important;
-}
-
-.right-panel .cli-progress-item.in_progress {
-  background: color-mix(in srgb, var(--color-accent-subtle) 48%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-accent) 18%, transparent) !important;
 }
 
 .right-panel {
@@ -21522,317 +21237,13 @@ a,
   --right-panel-row-border: rgba(56, 63, 75, 0.12);
 }
 
-.right-panel .cli-section-title {
-  color: var(--right-panel-text-primary);
-}
-
-.right-panel .cli-section-toggle,
-.right-panel .cli-progress-num,
-.right-panel .cli-progress-status,
-.right-panel .cli-context-label,
-.right-panel .cli-context-sep,
-.right-panel .cli-footer-text,
-.right-panel .right-panel-preserved-line {
-  color: var(--right-panel-text-muted);
-}
-
-.right-panel .cli-progress-text,
-.right-panel .cli-progress-item.completed .cli-progress-text,
-.right-panel .cli-file-name,
-.right-panel .cli-path,
-.right-panel .cli-context-val,
-.right-panel .cli-context-file,
-.right-panel .right-panel-preserved-line:hover {
-  color: var(--right-panel-text-secondary);
-}
-
-.right-panel .cli-progress-item.in_progress .cli-progress-text {
-  color: var(--right-panel-text-primary);
-}
-
-.right-panel .cli-progress-item.compact-overflow .cli-progress-num,
-.right-panel .cli-progress-item.compact-overflow .cli-progress-status,
-.right-panel .cli-progress-item.compact-overflow .cli-progress-text,
-.right-panel .cli-progress-status.skipped,
-.right-panel .cli-progress-item.skipped .cli-progress-text {
+.right-panel .cli-footer-text {
   color: var(--right-panel-text-muted);
 }
 
 .right-panel .cli-section-prompt,
-.right-panel .cli-label,
-.right-panel .cli-context-key,
 .right-panel .cli-footer-prompt {
   color: var(--right-panel-accent-text);
-}
-
-.right-panel .cli-context-key {
-  font-weight: 400;
-}
-
-.right-panel .cli-progress-item,
-.right-panel .cli-file-item,
-.right-panel .cli-context-item {
-  border-color: var(--right-panel-row-border) !important;
-  background: var(--right-panel-row-bg) !important;
-}
-
-/* Right panel: refined app-sidebar layout */
-.right-panel .cli-section {
-  padding: 22px 22px 0;
-  border-bottom: 0;
-}
-
-.right-panel .cli-section-header {
-  min-height: 30px;
-  padding: 0 0 14px;
-  border-radius: 8px;
-}
-
-.right-panel .cli-section-header:hover {
-  background: transparent;
-}
-
-.right-panel .cli-section-header:active .cli-section-title {
-  transform: translateY(1px);
-}
-
-.right-panel .cli-section-title {
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0;
-  line-height: 1.2;
-}
-
-.right-panel .cli-section-toggle {
-  width: 26px;
-  display: inline-flex;
-  justify-content: center;
-  font-size: 16px;
-  line-height: 1;
-}
-
-.right-panel .cli-section-content {
-  max-height: none;
-  padding: 0;
-  overflow: visible;
-}
-
-.right-panel .cli-progress-list,
-.right-panel .cli-file-list {
-  gap: 6px;
-}
-
-.right-panel .cli-context-list {
-  gap: 12px;
-}
-
-.right-panel .cli-context-group {
-  gap: 6px;
-}
-
-.right-panel .cli-context-tool-usage-list,
-.right-panel .cli-context-file-list {
-  --right-panel-context-row-height: 34px;
-  --right-panel-context-row-gap: 6px;
-  gap: var(--right-panel-context-row-gap);
-  max-height: calc(
-    (var(--right-panel-context-row-height) * 4) + (var(--right-panel-context-row-gap) * 3)
-  );
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 2px;
-  scrollbar-gutter: stable;
-}
-
-/* Files list shows a six-row window; the rest scroll. A half row peeks out
-   below the window so it reads as scrollable. */
-.right-panel .cli-file-list {
-  --right-panel-file-row-height: 34px;
-  --right-panel-file-row-gap: 6px;
-  gap: var(--right-panel-file-row-gap);
-  max-height: calc(
-    (var(--right-panel-file-row-height) * 6.5) + (var(--right-panel-file-row-gap) * 6)
-  );
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.right-panel .cli-file-list::-webkit-scrollbar,
-.right-panel .cli-context-tool-usage-list::-webkit-scrollbar,
-.right-panel .cli-context-file-list::-webkit-scrollbar {
-  width: 6px;
-}
-
-.right-panel .cli-file-list::-webkit-scrollbar-track,
-.right-panel .cli-context-tool-usage-list::-webkit-scrollbar-track,
-.right-panel .cli-context-file-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.right-panel .cli-file-list::-webkit-scrollbar-thumb,
-.right-panel .cli-context-tool-usage-list::-webkit-scrollbar-thumb,
-.right-panel .cli-context-file-list::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: transparent;
-}
-
-/* Thumb only shows while the list is hovered; the stable gutter keeps rows
-   from shifting when it appears. */
-.right-panel .cli-file-list:hover::-webkit-scrollbar-thumb,
-.right-panel .cli-context-tool-usage-list:hover::-webkit-scrollbar-thumb,
-.right-panel .cli-context-file-list:hover::-webkit-scrollbar-thumb {
-  background: var(--right-panel-row-border);
-}
-
-.right-panel .cli-context-label {
-  margin-bottom: 4px;
-  font-size: 11px;
-  font-weight: 550;
-  letter-spacing: 0;
-}
-
-.right-panel .cli-progress-item,
-.right-panel .cli-file-item,
-.right-panel .cli-context-item {
-  min-height: 34px;
-  border-radius: 8px !important;
-  transition:
-    background-color 0.16s ease,
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    transform 0.16s ease;
-}
-
-.right-panel .cli-progress-item {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 0 10px !important;
-}
-
-.right-panel .cli-progress-num {
-  display: none;
-}
-
-.right-panel .cli-progress-status {
-  display: inline-flex;
-  width: 16px;
-  align-items: center;
-  justify-content: center;
-}
-
-.right-panel .cli-progress-status svg {
-  width: 14px;
-  height: 14px;
-  stroke-width: 2.4;
-}
-
-.right-panel .cli-progress-text,
-.right-panel .cli-file-name,
-.right-panel .cli-context-key,
-.right-panel .cli-context-file {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.right-panel .cli-progress-text,
-.right-panel .cli-file-name,
-.right-panel .cli-context-item {
-  font-size: 12px;
-  line-height: 1.25;
-}
-
-.right-panel .cli-progress-item.in_progress {
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent);
-}
-
-.right-panel .cli-progress-item .cli-context-key {
-  max-width: 78px;
-  justify-self: end;
-  color: var(--right-panel-accent-text);
-  font-size: 11px;
-}
-
-.right-panel .cli-progress-item.completed .cli-progress-text {
-  color: var(--right-panel-text-secondary);
-}
-
-.right-panel .cli-progress-item.compact-overflow {
-  border-style: dashed !important;
-  background: transparent !important;
-}
-
-/* Third column: the hover "More" button. Without it the button wrapped to a second row and
-   every file card doubled in height. */
-.right-panel .cli-file-item {
-  display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 10px !important;
-}
-
-.right-panel .cli-file-action {
-  width: 18px;
-  flex-basis: 18px;
-}
-
-.right-panel .cli-file-type-icon svg {
-  width: 15px;
-  height: 15px;
-}
-
-.right-panel .cli-file-item.primary-output {
-  border-color: color-mix(in srgb, var(--color-accent) 24%, transparent) !important;
-  background: color-mix(in srgb, var(--color-accent-subtle) 46%, transparent) !important;
-}
-
-.right-panel .cli-file-item:hover,
-.right-panel .cli-context-item:hover {
-  background: color-mix(in srgb, var(--right-panel-row-bg) 70%, var(--color-bg-hover)) !important;
-  transform: translateY(-1px);
-}
-
-.right-panel .cli-context-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 10px !important;
-}
-
-.right-panel .cli-active-context-scroll .cli-context-item {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-}
-
-.right-panel .cli-context-val {
-  justify-self: end;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.right-panel .cli-workspace-path {
-  margin-top: 14px;
-  padding-top: 0;
-  border-top: 0;
-}
-
-.right-panel .cli-workspace-path {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
-  font-size: 12px;
-}
-
-.right-panel .cli-label {
-  color: var(--right-panel-accent-text);
-}
-
-.right-panel .cli-path {
-  min-width: 0;
 }
 
 /* Hide the ascii-tree empty states in right panel */
@@ -21874,17 +21285,6 @@ a,
   line-height: 1.55;
 }
 
-/* ---- STATUS BANNERS ---- */
-.density-focused .task-status-banner {
-  border-radius: 10px;
-  font-family: var(--font-ui);
-  margin-bottom: 8px;
-}
-
-.density-focused .task-status-banner-detail {
-  font-size: 13px;
-}
-
 /* ---- Entrance animation ---- */
 @keyframes focusedMessageFadeIn {
   from {
@@ -21906,17 +21306,8 @@ a,
   }
 }
 
-.density-focused .conversation-flow > *:last-child {
+.density-focused .task-feed-rows > *:last-child {
   animation: focusedMessageFadeIn 0.22s var(--ease-out) both;
-}
-
-/* ---- Light theme ---- */
-.theme-light.density-focused .cli-progress-item {
-  background: rgba(0, 0, 0, 0.04);
-}
-
-.theme-light.density-focused .cli-progress-item.in_progress {
-  background: var(--color-accent-subtle);
 }
 
 /* ==================== FOCUSED MODE: TITLE BAR ==================== */
@@ -24591,8 +23982,10 @@ html
   background: var(--color-bg-primary) !important;
   border: 1px solid color-mix(in srgb, var(--color-border) 82%, transparent) !important;
   border-radius: var(--app-shell-panel-radius);
+  /* Pulled in by its own blur, so it falls below the card only: beside it, it showed as a
+     band on the transcript that broke off where the message area starts. */
   box-shadow:
-    0 18px 42px rgba(3, 7, 18, 0.22),
+    0 22px 24px -24px rgba(3, 7, 18, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
@@ -24600,7 +23993,7 @@ html
   background: var(--color-bg-primary) !important;
   border-color: rgba(40, 47, 60, 0.14) !important;
   box-shadow:
-    0 12px 30px rgba(31, 41, 55, 0.1),
+    0 18px 20px -20px rgba(31, 41, 55, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 

@@ -1,5 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { GPU_TOOL_NAMES } from "../../../../shared/gpu-machines";
 import type { PermissionRule, Workspace } from "../../../../shared/types";
 import { PermissionEngine } from "../PermissionEngine";
 
@@ -1254,6 +1255,8 @@ describe("PermissionEngine", () => {
         : []),
       'git commit -m "Document shutdown in examples"',
       'echo "Document reboot and shutdown"',
+      'for x in ls cat dd od; do command -v "$x"; done',
+      'dd if="$archive" bs=1 skip="$offset" count=160 2>/dev/null | od -An -tx1 -c',
     ])("allows quoted shell data under Full access: %s", (command) => {
       const request = {
         workspace: namedWorkspace({
@@ -1273,6 +1276,7 @@ describe("PermissionEngine", () => {
 
     it.each([
       "rm -rf ./build",
+      "dd bs=1 if=secrets.7z of=/tmp/7z-header.lzma",
       "git reset --hard",
       'git commit -m "revision $(rm scratch-note)"',
       'git log --grep="report `rm scratch-note`"',
@@ -1489,6 +1493,23 @@ describe("PermissionEngine", () => {
         expect(result.reason.summary).toContain("explicit consent");
       },
     );
+
+    it("asks before using a GPU machine even in Full access, unlike other services", () => {
+      const inFullAccess = (toolName: string) =>
+        evaluate({
+          workspace: namedWorkspace({
+            accessProfileId: "full_access",
+            accessSandboxMode: "danger-full-access",
+            accessApprovalPolicy: "never",
+            accessNetworkMode: "enabled",
+          }),
+          toolName,
+          approvalType: "external_service",
+          toolInput: { machine: "render-box" },
+        }).decision;
+      expect(GPU_TOOL_NAMES.map(inFullAccess)).toEqual(GPU_TOOL_NAMES.map(() => "ask"));
+      expect(inFullAccess("pact_send_message")).toBe("deny");
+    });
 
     it("still denies unrelated exports when Full access cannot request consent", () => {
       const result = evaluate({

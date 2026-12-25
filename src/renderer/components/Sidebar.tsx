@@ -4397,7 +4397,7 @@ function SidebarComponent({
               </div>
 
               {/* Sidebar notification area: add new notices in sidebar/SidebarNotices.tsx. */}
-              <SidebarNotices onStartNewSession={handleNewTask} />
+              <SidebarNotices onStartNewSession={handleNewTask} workspaceId={workspace?.id} />
 
               {showAutomatedDrawer && (
                 <section

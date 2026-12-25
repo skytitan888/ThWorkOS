@@ -20,11 +20,14 @@ import type {
   LLMProviderCredential,
 } from "../../../shared/types";
 import {
+  CLAUDE_OPUS_5_6_MODEL,
+  CLAUDE_SONNET_5_6_MODEL,
   FABLE_5_2_MODEL,
   GPT_6_3_ASTRA_MODEL,
   GEMINI_NEON_MODEL,
   QWEN4_MAX_MODEL,
 } from "../../../shared/llm-provider-catalog";
+import { GROQ_DEFAULT_MODEL, GROQ_LARGE_MODEL } from "../../../shared/groq-models";
 import type { ProviderDiagnosticFetch } from "./provider-diagnostic-fetch";
 
 export type { LLMProviderType, AzureReasoningEffort, OpenAIReasoningEffort, LLMTextVerbosity };
@@ -559,6 +562,16 @@ export interface LLMProvider {
 export const ANTHROPIC_HEALTHCHECK_MODEL_ID = "claude-haiku-4-5-20251001";
 
 export const MODELS = {
+  [CLAUDE_OPUS_5_6_MODEL.key]: {
+    anthropic: CLAUDE_OPUS_5_6_MODEL.id,
+    bedrock: CLAUDE_OPUS_5_6_MODEL.bedrockId,
+    displayName: CLAUDE_OPUS_5_6_MODEL.shortName,
+  },
+  [CLAUDE_SONNET_5_6_MODEL.key]: {
+    anthropic: CLAUDE_SONNET_5_6_MODEL.id,
+    bedrock: CLAUDE_SONNET_5_6_MODEL.bedrockId,
+    displayName: CLAUDE_SONNET_5_6_MODEL.shortName,
+  },
   "opus-5-5": {
     anthropic: "claude-opus-5-5",
     bedrock: "anthropic.claude-opus-5-5",
@@ -742,6 +755,16 @@ export const OPENROUTER_MODELS = {
     displayName: "Claude Opus 4.6",
     description: "Anthropic's most capable model",
   },
+  [CLAUDE_OPUS_5_6_MODEL.gatewayId]: {
+    id: CLAUDE_OPUS_5_6_MODEL.gatewayId,
+    displayName: CLAUDE_OPUS_5_6_MODEL.name,
+    description: CLAUDE_OPUS_5_6_MODEL.description,
+  },
+  [CLAUDE_SONNET_5_6_MODEL.gatewayId]: {
+    id: CLAUDE_SONNET_5_6_MODEL.gatewayId,
+    displayName: CLAUDE_SONNET_5_6_MODEL.name,
+    description: CLAUDE_SONNET_5_6_MODEL.description,
+  },
   "anthropic/claude-fable-5.2": {
     id: "anthropic/claude-fable-5.2",
     displayName: FABLE_5_2_MODEL.name,
@@ -865,14 +888,14 @@ export const OPENAI_MODELS = {
  * Popular Groq models
  */
 export const GROQ_MODELS = {
-  "llama-3.1-8b-instant": {
-    id: "llama-3.1-8b-instant",
-    displayName: "Llama 3.1 8B Instant",
+  [GROQ_DEFAULT_MODEL]: {
+    id: GROQ_DEFAULT_MODEL,
+    displayName: "GPT-OSS 20B",
     description: "Fast, cost-efficient Groq model",
   },
-  "llama-3.3-70b-versatile": {
-    id: "llama-3.3-70b-versatile",
-    displayName: "Llama 3.3 70B Versatile",
+  [GROQ_LARGE_MODEL]: {
+    id: GROQ_LARGE_MODEL,
+    displayName: "GPT-OSS 120B",
     description: "Higher capability Groq model",
   },
 } as const;

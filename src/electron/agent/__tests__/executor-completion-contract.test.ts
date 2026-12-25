@@ -26,6 +26,27 @@ import {
   responseHasExecutionReportEvidenceSignal,
 } from "../executor-completion-utils";
 
+describe("a sample command's redirect", () => {
+  const elf =
+    "Write me a program extract.js that, when run with `node extract.js /app/a.out > out.json` " +
+    "will extract memory values from the binary and output them as a JSON object.";
+
+  it("is not a requested output file", () => {
+    expect(extractExplicitOutputRequirements("Task", elf).paths).toEqual([]);
+    expect(extractExplicitOutputExtensions("Task", elf)).toEqual([]);
+  });
+
+  it("still keeps a file the user asks us to save", () => {
+    const prompt = `${elf} Also save your notes to notes.md.`;
+    expect(extractExplicitOutputExtensions("Task", prompt)).toEqual([".md"]);
+  });
+
+  it("keeps a redirect the user asks us to run", () => {
+    const prompt = "Run the importer and save its output to out.json.";
+    expect(extractExplicitOutputExtensions("Task", prompt)).toEqual([".json"]);
+  });
+});
+
 describe("verification of referenced material", () => {
   it.each([
     ["Read the schedule and verify the launch date.", true],
@@ -160,6 +181,13 @@ function createExecuteHarness(options: HarnessOptions) {
       getTaskEvents: ReturnType<typeof vi.fn>;
     };
   };
+}
+
+/** The one re-prompt for an evidence-grounded answer, apart from any other model call. */
+function synthesisCalls(executor: Any): Any[] {
+  return (executor as Any).createMessageWithTimeout.mock.calls.filter(
+    (call: Any[]) => call[2] === "Final answer verification synthesis",
+  );
 }
 
 describe("TaskExecutor completion contract integration", () => {
@@ -310,6 +338,15 @@ describe("TaskExecutor completion contract integration", () => {
 
     it("requires a command or API tool before reported command results count", () => {
       const steps = [{ status: "completed", description: "Check build health" }];
+      for (const tool of ["gpu_run_command", "gpu_job_status", "gpu_job_wait"]) {
+        expect(
+          hasVerificationEvidence({
+            bestCandidate: fabricatedReport,
+            planSteps: steps,
+            successfulTools: [tool],
+          }),
+        ).toBe(true);
+      }
       expect(
         hasVerificationEvidence({
           bestCandidate: fabricatedReport,
@@ -516,7 +553,11 @@ describe("TaskExecutor completion contract integration", () => {
     (filename) => {
       expect(
         extractExplicitOutputRequirements("", "Read prior.csv and create " + filename),
-      ).toEqual({ extensions: [".pdf"], paths: ["Q4 Analysis.pdf"] });
+      ).toEqual({
+        extensions: [".pdf"],
+        paths: ["Q4 Analysis.pdf"],
+        alternatives: [],
+      });
     },
   );
 
@@ -2404,7 +2445,8 @@ End with a final section titled "Verification Evidence".`,
 
     await (executor as Any).execute();
 
-    expect((executor as Any).createMessageWithTimeout).toHaveBeenCalledTimes(1);
+    // The run also reviews the answer it is about to deliver; only the synthesis is counted here.
+    expect(synthesisCalls(executor)).toHaveLength(1);
     expect((executor as Any).createMessageWithTimeout).toHaveBeenCalledWith(
       expect.objectContaining({ maxTokens: 4000 }),
       35_000,
@@ -2438,7 +2480,7 @@ End with a final section titled "Verification Evidence".`,
 
     await (executor as Any).execute();
 
-    expect((executor as Any).createMessageWithTimeout).toHaveBeenCalledTimes(1);
+    expect(synthesisCalls(executor)).toHaveLength(1);
     expect(executor.daemon.completeTask).not.toHaveBeenCalled();
     expect(executor.daemon.failTask).toHaveBeenCalledWith(
       "task-1",

@@ -104,6 +104,9 @@ const READ_GROUP_TOOLS = new Set<string>(TOOL_GROUPS["group:read"]);
 // execution report claims (exit codes, HTTP statuses, pass/fail results).
 const COMMAND_OR_API_EVIDENCE_TOOLS = new Set([
   "run_command",
+  "gpu_run_command",
+  "gpu_job_status",
+  "gpu_job_wait",
   "execute_code",
   "http_request",
   "web_fetch",
@@ -404,15 +407,17 @@ export function promptRequestsCanvasArtifactOutput(taskTitle: string, taskPrompt
 export function promptIsMultiFileWebAppCreation(prompt: string): boolean {
   const normalized = typeof prompt === "string" ? prompt : String(prompt || "");
   const creationVerb = String.raw`(?:create|make|develop|write|build out|scaffold|set up|implement|build(?!\s+status\b))`;
-  const webAppTarget = String.raw`(?:web\s+app|webapp|react\s+app|next\.?js\s+app|nextjs\s+app|vue\s+app|vite\s+app|svelte\s+app|angular\s+app|frontend|website|site|dashboard|portal|ui|interface|single-page\s+app|spa)`;
+  const webAppTarget = String.raw`(?:web\s+app|webapp|react\s+app|next\.?js\s+app|nextjs\s+app|vue\s+app|vite\s+app|svelte\s+app|angular\s+app|frontend|website|site|dashboard|portal|ui|user\s+interface|single-page\s+app|spa)`;
   const frameworkTarget = String.raw`(?:react|vue|svelte|next\.?js|nextjs|vite|angular)`;
+  // "interface" alone is a code interface as often as a screen ("implement the
+  // provided BaseTerminal interface"), so only "user interface" counts.
 
   const directCreation = new RegExp(
     String.raw`\b${creationVerb}\b[\s\S]{0,60}\b(?:a|an|the|new|simple|full|working|interactive|production-ready|polished|responsive)?\s*${webAppTarget}\b`,
     "i",
   ).test(normalized);
   const frameworkCreation = new RegExp(
-    String.raw`\b${creationVerb}\b[\s\S]{0,60}\b${frameworkTarget}\b[\s\S]{0,40}\b(?:app|application|site|website|dashboard|frontend|ui|interface)\b`,
+    String.raw`\b${creationVerb}\b[\s\S]{0,60}\b${frameworkTarget}\b[\s\S]{0,40}\b(?:app|application|site|website|dashboard|frontend|ui|user\s+interface)\b`,
     "i",
   ).test(normalized);
   const scaffoldCreation = new RegExp(
@@ -553,6 +558,13 @@ export function extractExplicitOutputRequirements(taskTitle: string, taskPrompt:
     let pathMatch = pathPattern.exec(clause);
     while (pathMatch) {
       const prefix = clause.slice(0, pathMatch.index);
+      // A path a sample command only redirects into shows how to run the
+      // deliverable ("run it with `node extract.js a.out > out.json`"); the file
+      // that run would write is the reader's, not one we were asked to save.
+      // A quoted span holding such a command is matched whole, so test both.
+      const quotedSpan = pathMatch[1] ?? "";
+      const redirectedByExample =
+        (/>>?\s*$/.test(prefix) && /`[^`\n]*$/.test(prefix)) || />>?\s/.test(quotedSpan);
       // A path after an input/source cue belongs to the source material, not
       // the requested deliverable ("create report from notes.txt", "write a
       // summary of README.md"). A path right after "as"/"to"/"into"/"at" is
@@ -561,12 +573,13 @@ export function extractExplicitOutputRequirements(taskTitle: string, taskPrompt:
         prefix,
       );
       if (
-        namesDestination ||
-        // Extension dots may sit in between: "from scene-1.png and clip-1.mp4"
-        // cites both files as sources.
-        !/\b(?:read|from|based\s+on|using|input|source|original|prior|previous|include|including|of|about|for)\b(?:[^.!?\n]|\.(?=[A-Za-z0-9])){0,60}$/i.test(
-          prefix,
-        )
+        !redirectedByExample &&
+        (namesDestination ||
+          // Extension dots may sit in between: "from scene-1.png and clip-1.mp4"
+          // cites both files as sources.
+          !/\b(?:read|from|based\s+on|using|input|source|original|prior|previous|include|including|of|about|for)\b(?:[^.!?\n]|\.(?=[A-Za-z0-9])){0,60}$/i.test(
+            prefix,
+          ))
       ) {
         const filename = pathMatch[1] ?? pathMatch[0];
         const ext = path.extname(filename).toLowerCase();
@@ -594,7 +607,34 @@ export function extractExplicitOutputRequirements(taskTitle: string, taskPrompt:
     extensions.add(".mp4");
   }
 
-  return { extensions: [...extensions], paths: [...paths] };
+  return {
+    extensions: [...extensions],
+    paths: [...paths],
+    alternatives: findPathAlternatives(prompt, [...paths]),
+  };
+}
+
+/** Groups of requested files where one is enough: "a.txt or b.txt", "a.txt, b.txt or c.txt". */
+function findPathAlternatives(prompt: string, paths: string[]): string[][] {
+  const places = paths
+    .map((file) => ({ file, start: prompt.indexOf(file) }))
+    .sort((a, b) => a.start - b.start);
+  const groups: string[][] = [];
+  let list: string[] = [];
+  for (const [index, { file, start }] of places.entries()) {
+    list.push(file);
+    const next = places[index + 1];
+    const joint = next ? prompt.slice(start + file.length, next.start) : "";
+    const bare = joint.replace(/["'`“”‘’\s]/g, "").toLowerCase();
+    if (bare === ",") continue;
+    if (bare === "or" || bare === ",or") {
+      // "a, b or c" is one choice; keep collecting in case of "a or b or c".
+      groups.push(list);
+      continue;
+    }
+    list = [];
+  }
+  return [...new Set(groups)];
 }
 
 /**

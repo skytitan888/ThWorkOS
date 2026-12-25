@@ -1,18 +1,21 @@
 import { ModalDialog } from "./ModalDialog";
+import { NoticeActions, NoticeMessage } from "./TaskNotice/TaskNotice";
 import { useEffect, useId, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { AWAITING_EVENT_REASON } from "../../shared/run-outcome";
 import { fixUnclosedBold } from "../utils/markdown-inline-lists";
 import { buildPauseBannerPreview } from "../utils/pause-banner-summary";
-import { tr, useI18n } from "../i18n";
 
 type TaskPauseBannerProps = {
   message?: string | null;
   /** The conversation already displays this exact text directly above the composer. */
   messageInConversation?: boolean;
   reasonCode?: string | null;
+  /** What a task that goes on by itself waits for, such as a GPU job. */
+  waitingFor?: string;
   markdownComponents?: Any;
   onStopTask?: (() => void) | undefined;
   /** Offered when the app closed before the turn saved anything (crashed_before_progress). */
@@ -62,76 +65,65 @@ function hasConcreteDecisionRequest(message: string): boolean {
 function getPauseBannerCopy(
   reasonCode?: string | null,
   displayMessage: string = "",
+  waitingFor: string = "",
 ): { title: string; instruction: string } {
   if (
     reasonCode === "shell_permission_required" ||
     reasonCode === "shell_permission_still_disabled"
   ) {
     return {
-      title: tr("views.taskpause.titleShell", "This task needs command tools to continue."),
-      instruction: tr(
-        "views.taskpause.instrShell",
+      title: "This task needs command tools to continue.",
+      instruction:
         "Choose an access profile that permits command tools, or continue without commands using a limited path.",
-      ),
+    };
+  }
+  if (reasonCode === AWAITING_EVENT_REASON) {
+    return {
+      title: waitingFor ? `Waiting · ${waitingFor}` : "Waiting",
+      instruction:
+        "This task goes on by itself. You can close it, reply with a new instruction, or stop it here.",
     };
   }
   if (reasonCode === "crashed_before_progress") {
     return {
-      title: tr("views.taskpause.titlePaused", "Task paused."),
-      instruction: tr(
-        "views.taskpause.instrCrashed",
-        "Resume runs your request again from the start, or stop this task here.",
-      ),
+      title: "Task paused.",
+      instruction: "Resume runs your request again from the start, or stop this task here.",
     };
   }
   if (reasonCode === "skill_parameters") {
     return {
-      title: tr("views.taskpause.titleSkill", "Skill needs one more detail."),
-      instruction: tr(
-        "views.taskpause.instrSkill",
-        "Reply below with the requested value, or stop this task here.",
-      ),
+      title: "Skill needs one more detail.",
+      instruction: "Reply below with the requested value, or stop this task here.",
     };
   }
   if (reasonCode === "missing_required_workspace_artifact") {
     return {
-      title: tr("views.taskpause.titleFile", "A required file is missing."),
-      instruction: tr(
-        "views.taskpause.instrFile",
-        "Attach the missing file or tell me where to find it, or stop this task here.",
-      ),
+      title: "A required file is missing.",
+      instruction: "Attach the missing file or tell me where to find it, or stop this task here.",
     };
   }
   if (reasonCode === "user_action_required_failure" || reasonCode === "user_action_required_tool") {
     return {
-      title: tr("views.taskpause.titleDecision", "I need your decision to continue."),
-      instruction: tr(
-        "views.taskpause.instrDecision",
-        "Reply with what you want me to do next, or stop this task here.",
-      ),
+      title: "I need your decision to continue.",
+      instruction: "Reply with what you want me to do next, or stop this task here.",
     };
   }
   if (reasonCode && REQUIRED_DECISION_REASON_CODES.has(reasonCode)) {
     if (displayMessage && !hasConcreteDecisionRequest(displayMessage)) {
       return {
-        title: tr("views.taskpause.titleAfterUpdate", "Paused after an update."),
-        instruction: tr(
-          "views.taskpause.instrAfterUpdate",
+        title: "Paused after an update.",
+        instruction:
           "I don't see a specific decision request here. Reply with changes to guide the task, or type continue to let it proceed.",
-        ),
       };
     }
     return {
-      title: tr("views.taskpause.titleDecisionNeeded", "Decision needed to continue."),
-      instruction: tr(
-        "views.taskpause.instrDecisionNeeded",
-        "Reply with your choice or answer, or stop this task here.",
-      ),
+      title: "Decision needed to continue.",
+      instruction: "Reply with your choice or answer, or stop this task here.",
     };
   }
   return {
-    title: tr("views.taskpause.titlePaused", "Task paused."),
-    instruction: tr("views.taskpause.instrDefault", "Reply to continue or give a new instruction."),
+    title: "Task paused.",
+    instruction: "Reply to continue or give a new instruction.",
   };
 }
 
@@ -167,17 +159,18 @@ export function TaskPauseBannerDetailsContent({
   );
 }
 
+/** What a paused task needs. Goes inside a notice card. */
 export function TaskPauseBanner({
   message,
   messageInConversation,
   reasonCode,
+  waitingFor,
   markdownComponents,
   onStopTask,
   onResumeTask,
   onOpenAccessProfilePicker,
   onContinueWithoutCommands,
 }: TaskPauseBannerProps) {
-  const { t } = useI18n();
   const [showDetails, setShowDetails] = useState(false);
   const [pendingAction, setPendingAction] = useState<
     "switch_access_profile" | "continue_without_commands" | "resume" | null
@@ -192,7 +185,7 @@ export function TaskPauseBanner({
     () => buildInlineMarkdownComponents(markdownComponents),
     [markdownComponents],
   );
-  const copy = getPauseBannerCopy(reasonCode, displayMessage);
+  const copy = getPauseBannerCopy(reasonCode, displayMessage, waitingFor);
   const waitingForShellPermission =
     reasonCode === "shell_permission_required" || reasonCode === "shell_permission_still_disabled";
   const canResume = reasonCode === "crashed_before_progress" && Boolean(onResumeTask);
@@ -220,84 +213,86 @@ export function TaskPauseBanner({
 
   return (
     <>
-      <div className="task-status-banner task-status-banner-paused">
-        <div className="task-status-banner-content">
-          <strong>{copy.title}</strong>
-          {displayMessage && !messageInConversation && (
-            <span className="task-status-banner-detail task-status-banner-summary">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} components={inlineMarkdownComponents}>
-                {fixUnclosedBold(preview.summary)}
-              </ReactMarkdown>
-            </span>
-          )}
-          <span className="task-status-banner-detail">{copy.instruction}</span>
-        </div>
+      <NoticeMessage
+        className="task-status-banner-paused"
+        title={copy.title}
+        detail={
+          <>
+            {displayMessage && !messageInConversation && (
+              <div>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} components={inlineMarkdownComponents}>
+                  {fixUnclosedBold(preview.summary)}
+                </ReactMarkdown>
+              </div>
+            )}
+            <div>{copy.instruction}</div>
+          </>
+        }
+      >
         {(waitingForShellPermission || canResume || preview.showDetails || onStopTask) && (
-          <div className="task-status-banner-actions">
+          <NoticeActions>
             {canResume && (
               <button
                 type="button"
-                className="task-status-banner-primary-btn"
+                className="notice-btn primary"
                 onClick={() => void runBannerAction("resume", onResumeTask)}
                 disabled={pendingAction !== null}
               >
-                {pendingAction === "resume"
-                  ? t("views.taskpause.resuming", "Resuming...")
-                  : t("views.taskpause.resume", "Resume")}
+                {pendingAction === "resume" ? "Resuming..." : "Resume"}
               </button>
             )}
             {waitingForShellPermission && onOpenAccessProfilePicker && (
               <button
                 type="button"
-                className="task-status-banner-primary-btn"
+                className="notice-btn primary"
                 onClick={() =>
                   void runBannerAction("switch_access_profile", onOpenAccessProfilePicker)
                 }
                 disabled={pendingAction !== null}
               >
                 {pendingAction === "switch_access_profile"
-                  ? t("views.taskpause.openingProfiles", "Opening access profiles...")
-                  : t("views.taskpause.switchProfile", "Switch access profile")}
+                  ? "Opening access profiles..."
+                  : "Switch access profile"}
               </button>
             )}
             {waitingForShellPermission && onContinueWithoutCommands && (
               <button
                 type="button"
-                className="task-status-banner-secondary-btn"
+                className="notice-btn"
                 onClick={() =>
                   void runBannerAction("continue_without_commands", onContinueWithoutCommands)
                 }
                 disabled={pendingAction !== null}
               >
                 {pendingAction === "continue_without_commands"
-                  ? t("views.taskpause.continuing", "Continuing...")
-                  : t("views.taskpause.continueNoCommands", "Continue without commands")}
+                  ? "Continuing..."
+                  : "Continue without commands"}
               </button>
             )}
             {preview.showDetails && (
               <button
                 type="button"
-                className="task-status-banner-secondary-btn"
+                className="notice-btn"
                 onClick={() => setShowDetails(true)}
                 disabled={pendingAction !== null}
               >
-                {t("views.taskpause.viewDetails", "View details")}
+                Show full message
               </button>
             )}
             {onStopTask && (
               <button
                 type="button"
-                className="task-status-banner-stop-btn"
+                className="notice-btn"
                 onClick={onStopTask}
-                title={t("views.taskpause.stop", "Stop task")}
+                title="Stop task"
                 disabled={pendingAction !== null}
               >
-                {t("views.taskpause.stop", "Stop task")}
+                Stop task
               </button>
             )}
-          </div>
+          </NoticeActions>
         )}
-      </div>
+      </NoticeMessage>
 
       {/* Portaled: inside the composer's stacking context the timeline's bottom fade
           painted over the overlay and the dialog text. */}
@@ -314,12 +309,12 @@ export function TaskPauseBanner({
               aria-labelledby={detailsTitleId}
             >
               <div className="modal-header">
-                <h2 id={detailsTitleId}>{t("views.taskpause.detailsTitle", "Pause details")}</h2>
+                <h2 id={detailsTitleId}>Full message</h2>
                 <button
                   type="button"
                   className="modal-close"
                   onClick={() => setShowDetails(false)}
-                  aria-label={t("views.taskpause.closeDetails", "Close details")}
+                  aria-label="Close message"
                 >
                   ×
                 </button>

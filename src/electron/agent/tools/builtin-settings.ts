@@ -15,6 +15,12 @@ import {
   normalizeNativeComputerUseMode,
   type ComputerUseAutomationSettings,
 } from "../../../shared/computer-use-contract";
+import {
+  ANALYZE_IMAGE_AUTO_APPROVE_KEY,
+  RUN_COMMAND_AUTO_APPROVE_KEY,
+  RUN_COMMAND_RM_AUTO_APPROVE_KEY,
+  withSafeCommandAutoApprove,
+} from "../../../shared/command-auto-approve";
 
 const log = createLogger("BuiltinSettings");
 
@@ -171,6 +177,16 @@ const TOOL_CATEGORIES: Record<string, keyof BuiltinToolsSettings["categories"]> 
   pact_discover: "webfetch",
   pact_send_message: "webfetch",
   pact_get_conversation: "webfetch",
+  // GPU machines over SSH: turned off with the other tools that reach outside this computer.
+  gpu_machines: "webfetch",
+  gpu_run_command: "webfetch",
+  gpu_upload: "webfetch",
+  gpu_download: "webfetch",
+  gpu_preview: "webfetch",
+  gpu_job_start: "webfetch",
+  gpu_job_status: "webfetch",
+  gpu_job_wait: "webfetch",
+  gpu_job_stop: "webfetch",
   box_action: "webfetch",
   onedrive_action: "webfetch",
   google_drive_action: "webfetch",
@@ -523,6 +539,17 @@ export class BuiltinToolsSettingsManager {
   }
 
   /**
+   * Whether auto-approved shell commands include `rm`. Only the CLI command grants this; the
+   * desktop switch covers non-destructive commands.
+   */
+  static getRmAutoApprove(): boolean {
+    return (
+      this.getToolAutoApprove(RUN_COMMAND_AUTO_APPROVE_KEY) &&
+      this.getToolAutoApprove(RUN_COMMAND_RM_AUTO_APPROVE_KEY)
+    );
+  }
+
+  /**
    * Get run_command approval mode
    */
   static getRunCommandApprovalMode(): RunCommandApprovalMode {
@@ -611,13 +638,23 @@ export class BuiltinToolsSettingsManager {
   }
 
   /**
-   * Switch auto-approval of a tool on or off
+   * Switch auto-approval of shell commands, `rm` included, on or off
    */
-  static setToolAutoApprove(toolName: string, enabled: boolean): void {
+  static setCommandAutoApprove(enabled: boolean): void {
+    const settings = this.loadSettings();
+    const toolAutoApprove = withSafeCommandAutoApprove(settings.toolAutoApprove, enabled);
+    if (enabled) toolAutoApprove[RUN_COMMAND_RM_AUTO_APPROVE_KEY] = true;
+    this.saveSettings({ ...settings, toolAutoApprove });
+  }
+
+  /**
+   * Switch standing consent for analyze_image on or off
+   */
+  static setImageAnalysisAutoApprove(enabled: boolean): void {
     const settings = this.loadSettings();
     const toolAutoApprove = { ...settings.toolAutoApprove };
-    if (enabled) toolAutoApprove[toolName] = true;
-    else delete toolAutoApprove[toolName];
+    if (enabled) toolAutoApprove[ANALYZE_IMAGE_AUTO_APPROVE_KEY] = true;
+    else delete toolAutoApprove[ANALYZE_IMAGE_AUTO_APPROVE_KEY];
     this.saveSettings({ ...settings, toolAutoApprove });
   }
 

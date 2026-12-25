@@ -1,5 +1,4 @@
 import { hasHostMethods } from "../host/browser-capabilities";
-import { useI18n } from "../i18n";
 import { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
@@ -74,7 +73,6 @@ export function SessionDashboardCard({
   onOpenFile,
   workspacePath,
 }: SessionDashboardCardProps) {
-  const { t } = useI18n();
   const [progress, setProgress] = useState<SessionProgressState>();
   const [artifactCount, setArtifactCount] = useState(0);
   const [memberCount, setMemberCount] = useState(0);
@@ -199,11 +197,7 @@ export function SessionDashboardCard({
       });
       setPreview(next);
     } catch (cause) {
-      setPreviewError(
-        cause instanceof Error
-          ? cause.message
-          : t("views.session.startFailed", "Unable to start local preview."),
-      );
+      setPreviewError(cause instanceof Error ? cause.message : "Unable to start local preview.");
     } finally {
       setPreviewBusy(false);
     }
@@ -216,11 +210,7 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.stopLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(
-        cause instanceof Error
-          ? cause.message
-          : t("views.session.stopFailed", "Unable to stop local preview."),
-      );
+      setPreviewError(cause instanceof Error ? cause.message : "Unable to stop local preview.");
     } finally {
       setPreviewBusy(false);
     }
@@ -233,11 +223,7 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.restartLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(
-        cause instanceof Error
-          ? cause.message
-          : t("views.session.restartFailed", "Unable to restart local preview."),
-      );
+      setPreviewError(cause instanceof Error ? cause.message : "Unable to restart local preview.");
     } finally {
       setPreviewBusy(false);
     }
@@ -251,19 +237,14 @@ export function SessionDashboardCard({
     try {
       setPreview(await window.electronAPI.openLocalPreview(preview.id));
     } catch (cause) {
-      setPreviewError(
-        cause instanceof Error
-          ? cause.message
-          : t("views.session.openFailed", "Unable to open local preview."),
-      );
+      setPreviewError(cause instanceof Error ? cause.message : "Unable to open local preview.");
     } finally {
       setPreviewBusy(false);
     }
   };
 
   if (!task) return null;
-  const branchLabel =
-    task.branchLabel || (task.branchFromTaskId ? t("views.session.branch", "Branch") : undefined);
+  const branchLabel = task.branchLabel || (task.branchFromTaskId ? "Branch" : undefined);
   const hasPreviewCapability = Boolean(
     workspacePath && previewTemplates.length > 0 && hasDevScript,
   );
@@ -283,9 +264,8 @@ export function SessionDashboardCard({
         onClick={() => setPreviewExpanded(true)}
         aria-expanded={false}
       >
-        <Play size={12} aria-hidden="true" />
-        <span>{t("views.session.localPreview", "Local preview")}</span>
-        <ChevronDown size={12} aria-hidden="true" />
+        <Play size={15} strokeWidth={1.75} aria-hidden="true" />
+        <span>Local preview</span>
       </button>
     );
   }
@@ -293,18 +273,14 @@ export function SessionDashboardCard({
   return (
     <section
       className={`session-dashboard-card${showSummary ? "" : " tools-only"}`}
-      aria-label={
-        showSummary
-          ? t("views.session.ariaSummary", "Session dashboard")
-          : t("views.session.ariaTools", "Session tools")
-      }
+      aria-label={showSummary ? "Session dashboard" : "Session tools"}
     >
       {showSummary && progress && metrics ? (
         <>
           <div className="session-dashboard-header">
             <div>
               <span className="session-dashboard-eyebrow">
-                <ListChecks size={13} /> {t("views.session.eyebrow", "Session dashboard")}
+                <ListChecks size={13} /> Session dashboard
               </span>
               <strong>{progress.headline}</strong>
             </div>
@@ -314,56 +290,47 @@ export function SessionDashboardCard({
             {metrics.progressPercent !== null ? (
               <Metric
                 icon={<CheckCircle2 size={14} />}
-                label={t("views.session.progress", "Progress")}
+                label="Progress"
                 value={`${metrics.progressPercent}%`}
-                detail={t("views.session.steps", "{done}/{total} steps", {
-                  done: metrics.completedSteps,
-                  total: metrics.totalSteps,
-                })}
+                detail={`${metrics.completedSteps}/${metrics.totalSteps} steps`}
               />
             ) : null}
             <Metric
               icon={<FileOutput size={14} />}
-              label={t("views.session.artifacts", "Artifacts")}
+              label="Artifacts"
               value={String(metrics.artifactCount)}
-              detail={t("views.session.outputs", "outputs")}
+              detail="outputs"
             />
             <Metric
               icon={<KeyRound size={14} />}
-              label={t("views.session.approvals", "Approvals")}
+              label="Approvals"
               value={String(metrics.approvalCount)}
-              detail={
-                metrics.approvalCount
-                  ? t("views.session.needsAttention", "needs attention")
-                  : t("views.session.clear", "clear")
-              }
+              detail={metrics.approvalCount ? "needs attention" : "clear"}
             />
             <Metric
               icon={<Users size={14} />}
-              label={t("views.session.members", "Members")}
+              label="Members"
               value={String(metrics.memberCount)}
-              detail={t("views.session.active", "active")}
+              detail="active"
             />
             <Metric
               icon={<Workflow size={14} />}
-              label={t("views.session.automation", "Automation")}
+              label="Automation"
               value={String(metrics.automationRunCount)}
-              detail={t("views.session.runs", "runs")}
+              detail="runs"
             />
             <Metric
               icon={<GitBranch size={14} />}
-              label={t("views.session.workspaceLabel", "Workspace")}
+              label="Workspace"
               value={String(metrics.workspaceChangeCount)}
-              detail={branchLabel || t("views.session.changes", "changes")}
+              detail={branchLabel || "changes"}
             />
           </div>
         </>
       ) : null}
       {showSummary && metrics && metrics.recentChanges.length > 0 ? (
         <div className="session-dashboard-changes">
-          <span className="session-dashboard-section-label">
-            {t("views.session.recentChanges", "Recent workspace changes")}
-          </span>
+          <span className="session-dashboard-section-label">Recent workspace changes</span>
           {metrics.recentChanges.map(({ id, label, path, deleted }) => (
             <button
               type="button"
@@ -384,7 +351,7 @@ export function SessionDashboardCard({
           className="session-dashboard-branch"
           onClick={() => onSelectTask(task.branchFromTaskId!)}
         >
-          <GitBranch size={13} /> {t("views.session.openParent", "Open parent session")}
+          <GitBranch size={13} /> Open parent session
         </button>
       ) : null}
       {showPreviewTrigger ? (
@@ -395,18 +362,16 @@ export function SessionDashboardCard({
           aria-expanded={false}
         >
           <Play size={12} aria-hidden="true" />
-          <span>{t("views.session.localPreview", "Local preview")}</span>
+          <span>Local preview</span>
           <ChevronDown size={12} aria-hidden="true" />
         </button>
       ) : null}
       {hasPreviewTools ? (
         <div className="session-dashboard-preview">
-          <div className="session-dashboard-section-label">
-            {t("views.session.localPreview", "Local preview")}
-          </div>
+          <div className="session-dashboard-section-label">Local preview</div>
           <div className="session-dashboard-preview-controls">
             <select
-              aria-label={t("views.session.previewCommandAria", "Local preview command")}
+              aria-label="Local preview command"
               value={previewTemplateId}
               onChange={(event) =>
                 setPreviewTemplateId(event.target.value as LocalPreviewTemplateId)
@@ -425,24 +390,22 @@ export function SessionDashboardCard({
             {!preview || preview.status === "stopped" || preview.status === "failed" ? (
               <button type="button" onClick={() => void startPreview()} disabled={previewBusy}>
                 <Play size={12} aria-hidden="true" />
-                {previewBusy
-                  ? t("views.session.starting", "Starting…")
-                  : t("views.session.start", "Start")}
+                {previewBusy ? "Starting…" : "Start"}
               </button>
             ) : null}
             {preview && preview.status !== "stopped" && preview.status !== "failed" ? (
               <>
                 <button type="button" onClick={() => void openPreview()} disabled={previewBusy}>
                   <ExternalLink size={12} aria-hidden="true" />
-                  {t("views.session.open", "Open")}
+                  Open
                 </button>
                 <button type="button" onClick={() => void restartPreview()} disabled={previewBusy}>
                   <RotateCw size={12} aria-hidden="true" />
-                  {t("views.session.restart", "Restart")}
+                  Restart
                 </button>
                 <button type="button" onClick={() => void stopPreview()} disabled={previewBusy}>
                   <Square size={12} aria-hidden="true" />
-                  {t("views.session.stop", "Stop")}
+                  Stop
                 </button>
               </>
             ) : null}
@@ -454,10 +417,7 @@ export function SessionDashboardCard({
             </div>
           ) : (
             <small className="session-dashboard-preview-help">
-              {t(
-                "views.session.previewHelp",
-                "Starts the project’s named dev script on loopback only.",
-              )}
+              Starts the project’s named dev script on loopback only.
             </small>
           )}
           {previewError || preview?.lastError ? (
@@ -469,8 +429,7 @@ export function SessionDashboardCard({
       ) : null}
       {showSummary && metrics && metrics.approvalCount > 0 ? (
         <span className="session-dashboard-refresh-hint">
-          <RefreshCw size={11} />{" "}
-          {t("views.session.approvalWaiting", "Approval or input is waiting in this session")}
+          <RefreshCw size={11} /> Approval or input is waiting in this session
         </span>
       ) : null}
     </section>

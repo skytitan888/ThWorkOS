@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { isLikelyNetworkShellCommand, runsSensitiveShellCommand } from "../shell-network";
+import {
+  isLikelyNetworkShellCommand,
+  maskShellDataArguments,
+  runsAutoApprovalBarredCommand,
+  runsSensitiveShellCommand,
+} from "../shell-network";
 
 describe("isLikelyNetworkShellCommand", () => {
   it("does not classify a documentation URL in a cat file heredoc as network access", () => {
@@ -202,5 +207,152 @@ describe("runsSensitiveShellCommand", () => {
     "alias x=sudo; x rm -rf /",
   ])("stays conservative for %s, which it cannot read as plain data", (command) => {
     expect(runsSensitiveShellCommand(command)).toBe(true);
+  });
+});
+
+describe("runsAutoApprovalBarredCommand", () => {
+  it.each([
+    "rm -rf build",
+    "rm -rf /tmp/scandi-mteb && git clone https://example.invalid/r.git /tmp/scandi-mteb",
+    "rm -f .venv/bin/activate",
+    "set -eu\nrm -rf .venv\npython3 -m venv .venv",
+    "rm -rf /app/model_cache/sentiment_model",
+  ])("clears %s, the work the setting exists to allow", (command) => {
+    expect(runsAutoApprovalBarredCommand(command)).toBe(false);
+    // Still sensitive, so it keeps asking while the setting is off.
+    expect(runsSensitiveShellCommand(command)).toBe(true);
+  });
+
+  it.each([
+    "sudo apt-get install -y nginx",
+    "sudo rm -rf build",
+    "doas rm -rf build",
+    "dd if=/dev/zero of=/dev/disk2",
+    "mkfs.ext4 /dev/sda1",
+    "diskutil eraseDisk JHFS+ Blank /dev/disk2",
+    "shutdown -h now",
+    "reboot",
+    "killall -9 Finder",
+    "/usr/bin/sudo apt-get update",
+    "cat file | sudo tee /etc/hosts",
+    "make && sudo make install",
+    "xargs -0 sudo rm -rf /",
+    "env -i sudo whoami",
+    "timeout 5 sudo apt-get update",
+  ])("still bars %s whatever the setting says", (command) => {
+    expect(runsAutoApprovalBarredCommand(command)).toBe(true);
+  });
+
+  it.each([
+    'bash -c "sudo rm -rf /var/lib/data"',
+    "sh -c 'sudo apt-get update'",
+    "SUDO=sudo; $SUDO apt-get update",
+    "echo $(sudo cat /etc/shadow)",
+    'eval "sudo rm -rf /"',
+    "alias x=sudo; x apt-get update",
+    "{ sudo apt-get update; }",
+    "if true; then sudo reboot; fi",
+    'trap "sudo reboot" EXIT',
+    "ssh host sudo reboot",
+    "python3 -c \"import os; os.system('sudo rm -rf /')\"",
+  ])("stays conservative for %s, which it cannot read as plain data", (command) => {
+    expect(runsAutoApprovalBarredCommand(command)).toBe(true);
+  });
+
+  it.each([
+    'echo "run it with sudo on the server" > README.md',
+    "grep sudo /var/log/auth.log",
+    "git commit -m 'drop the sudo wrapper'",
+  ])("leaves %s alone, since it only mentions a barred name", (command) => {
+    expect(runsAutoApprovalBarredCommand(command)).toBe(false);
+  });
+});
+
+describe("commands that name dd without writing", () => {
+  // The callers mask data before they ask, so these check both steps together.
+  const barred = (command: string) =>
+    runsAutoApprovalBarredCommand(maskShellDataArguments(command));
+  const sensitive = (command: string) => runsSensitiveShellCommand(maskShellDataArguments(command));
+
+  it.each([
+    // The two commands from issue 1240.
+    [
+      "for x in ls cat dd od hexdump xxd strings grep sed awk; do",
+      '  if command -v "$x" >/dev/null 2>&1; then printf \'%s=\' "$x"; command -v "$x"; fi',
+      "done",
+    ].join("\n"),
+    'dd if="$archive" bs=1 skip="$offset" count=160 2>/dev/null | od -An -tx1 -c',
+    'for t in dd reboot; do which $t || echo "missing: $t"; done | sort',
+    "command -v dd >/dev/null && echo found",
+    "dd if=a.bin bs=1 count=4 status=none | xxd",
+    "dd if=$f bs=1 skip=$((offset + 6)) count=4 2>/dev/null | xxd -p",
+    "sig=$(dd if=a.bin bs=1 count=4 2>/dev/null | xxd -p)",
+    "if true; then /bin/dd if=a.bin count=1 2>&1 | head -1; fi",
+    "dd if=a.bin \\\n  bs=1 \\\n  count=4 | od -c",
+    "dd bs=512 count=1 < disk.img | od -c",
+  ])("clears %s", (command) => {
+    expect(barred(command)).toBe(false);
+    expect(sensitive(command)).toBe(false);
+  });
+
+  it.each([
+    // It writes a file or a device.
+    "dd if=secrets.7z of=/tmp/7z-header.lzma bs=1 skip=32",
+    "dd if=a.bin bs=1 | od -c; dd if=a.bin of=b.bin",
+    "dd if=a.bin > b.bin",
+    "dd if=a.bin >| b.bin",
+    "dd if=a.bin 1<>b.bin",
+    "dd if=/dev/zero >/dev/disk2",
+    "dd if=a.bin \\\n  of=b.bin",
+    "dd if=a.bin \\\nof=b.bin",
+    'dd if=a.bin "of=b.bin"',
+    "dd if=a.bin o\\f=b.bin",
+    "for f in a b; do dd if=$f of=/tmp/$f; done",
+    // Something in it could turn into an output file.
+    "dd if=a.bin $EXTRA",
+    'dd "$@"',
+    'dd if="$@"',
+    'dd if="${args[@]}"',
+    "dd if=a.bin {o,}f=b.bin",
+    "dd if=a.bin $(echo of=b.bin)",
+    "dd if=a.bin `echo of=b.bin`",
+    "dd if=a.bin skip=$(cat n) of=b.bin",
+    'X="1 of=/dev/disk2"; dd if=/dev/zero bs=$X',
+    "echo of=/dev/disk2 | xargs dd if=/dev/zero",
+    // It is still another barred command.
+    "sudo dd if=/dev/disk2 count=1 | od -c",
+    "dd if=a.bin | sudo tee /etc/hosts",
+    // dd here may not be the real one, or the text is not read as plain words.
+    "alias dd=reboot; dd if=a.bin",
+    "sh -c 'dd if=a.bin of=b.bin'",
+  ])("still bars %s", (command) => {
+    expect(barred(command)).toBe(true);
+    expect(sensitive(command)).toBe(true);
+  });
+
+  it.each([
+    "for x in dd reboot; do $x; done",
+    'for x in dd reboot; do "$x" --version; done',
+    "for x in dd reboot; do command $x; done",
+    "for x in dd reboot; do echo $x | sh; done",
+    "for x in dd reboot; do echo $x; done | sh",
+    "for x in dd reboot; do echo $x; done | while read y; do $y; done",
+    "for x in dd reboot; do echo $x > run.sh; done; sh run.sh",
+    "for x in dd reboot; do echo $x; done > run.sh; sh run.sh",
+    "for x in dd reboot; do $(command -v $x); done",
+    "for x in dd reboot; do printf -v y %s $x; done; $y",
+    "for x in dd reboot; do y=$x; done; $y",
+    "for x in dd reboot; do echo hi; done; $x",
+    "for x in dd reboot; do env $x; done",
+    "bash <(for x in dd reboot; do echo $x; done)",
+    "for x in dd; do command -v $x; done; reboot",
+  ])("still bars a listed name that may run: %s", (command) => {
+    expect(barred(command)).toBe(true);
+    expect(sensitive(command)).toBe(true);
+  });
+
+  it("keeps a loop variable visible when a command removes what it names", () => {
+    const command = "for d in / /etc; do rm -rf $d; done";
+    expect(maskShellDataArguments(command)).toBe(command);
   });
 });

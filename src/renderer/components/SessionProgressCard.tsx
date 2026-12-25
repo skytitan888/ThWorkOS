@@ -1,34 +1,31 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, RotateCw } from "lucide-react";
+import { AWAITING_EVENT_REASON } from "../../shared/run-outcome";
 import type { SessionProgressState, Task } from "../../shared/types";
 import { MarkdownRenderer } from "./MarkdownRenderer";
+import { NoticeActions, NoticeMessage, TaskNotice } from "./TaskNotice/TaskNotice";
 import { TruncatedText } from "./TruncatedText";
-import { tr, useI18n } from "../i18n";
 
 interface SessionProgressCardProps {
   task?: Task;
   onSelectTask?: (taskId: string) => void;
   refreshKey?: string | number;
+  /** Leave out the card, for use inside one. */
+  messageOnly?: boolean;
 }
 
 function statusLabel(progress: SessionProgressState): string {
-  if (progress.status === "interrupted")
-    return tr("zl8.sessionprogress.interrupted", "Turn interrupted");
-  if (progress.waiting?.kind === "approval")
-    return tr("zl8.sessionprogress.approvalNeeded", "Approval needed");
-  if (progress.waiting?.kind === "input")
-    return tr("zl8.sessionprogress.waitingAnswer", "Waiting for your answer");
-  if (progress.waiting?.kind === "reconnect")
-    return tr("zl8.sessionprogress.reconnectRequired", "Reconnect required");
-  if (progress.phase === "completed") return tr("zl8.sessionprogress.completed", "Completed");
-  if (progress.phase === "failed") return tr("zl8.sessionprogress.failed", "Failed");
-  if (progress.phase === "stale") return tr("zl8.sessionprogress.stale", "Stale session");
-  if (progress.phase === "paused") return tr("zl8.sessionprogress.paused", "Paused");
-  if (progress.phase === "blocked") return tr("zl8.sessionprogress.blocked", "Blocked");
-  if (progress.phase === "ready") return tr("zl8.sessionprogress.ready", "Ready");
-  return progress.phase === "queued"
-    ? tr("zl8.sessionprogress.queued", "Queued")
-    : tr("zl8.sessionprogress.inProgress", "In progress");
+  if (progress.status === "interrupted") return "Turn interrupted";
+  if (progress.waiting?.kind === "approval") return "Approval needed";
+  if (progress.waiting?.kind === "input") return "Waiting for your answer";
+  if (progress.waiting?.kind === "reconnect") return "Reconnect required";
+  if (progress.phase === "completed") return "Completed";
+  if (progress.phase === "failed") return "Failed";
+  if (progress.phase === "stale") return "Stale session";
+  if (progress.phase === "paused") return "Paused";
+  if (progress.phase === "blocked") return "Blocked";
+  if (progress.phase === "ready") return "Ready";
+  return progress.phase === "queued" ? "Queued" : "In progress";
 }
 
 /**
@@ -53,8 +50,12 @@ export function sessionRecoveryDetail(progress: SessionProgressState): string | 
   return reason === progress.headline.trim() ? undefined : reason;
 }
 
-export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionProgressCardProps) {
-  const { t } = useI18n();
+export function SessionProgressCard({
+  task,
+  onSelectTask,
+  refreshKey,
+  messageOnly = false,
+}: SessionProgressCardProps) {
   const [loadedProgress, setProgress] = useState<SessionProgressState | undefined>();
   const [busyAction, setBusyAction] = useState<"resume" | "discard" | "checkpoint" | null>(null);
   const busy = busyAction !== null;
@@ -99,7 +100,7 @@ export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionP
           taskId: task.id,
           status: "interrupted",
           phase: "paused",
-          headline: t("zl8.sessionprogress.turnStopped", "This turn stopped before finishing."),
+          headline: "This turn stopped before finishing.",
           completedSteps: 0,
           totalSteps: 0,
           activeAgentCount: 0,
@@ -114,8 +115,15 @@ export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionP
 
   // The composer status strip owns routine live progress. This card is reserved
   // for the exceptional state where the user can actually recover a session.
-  if (!task || !progress || !canResume) return null;
-  if (task.status === "interrupted" && discardedRevision === task.updatedAt) return null;
+  if (!task || !progress) return null;
+  // It goes on by itself once the event arrives, so there is nothing to recover.
+  const goesOnByItself = task.status === "paused" && task.outcomeReason === AWAITING_EVENT_REASON;
+  if (!canResume || goesOnByItself)
+    return messageOnly ? (
+      <NoticeMessage title={statusLabel(progress)} detail={progress.headline} />
+    ) : null;
+  if (task.status === "interrupted" && discardedRevision === task.updatedAt)
+    return messageOnly ? <NoticeMessage title="Discarded" /> : null;
   const detail = sessionRecoveryDetail(progress);
 
   const resume = async () => {
@@ -128,11 +136,7 @@ export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionP
       if (currentTaskId.current === task.id) setProgress(next);
     } catch (cause) {
       if (currentTaskId.current === task.id)
-        setActionError(
-          cause instanceof Error
-            ? cause.message
-            : t("zl8.sessionprogress.resumeFailed", "Unable to resume this session."),
-        );
+        setActionError(cause instanceof Error ? cause.message : "Unable to resume this session.");
     } finally {
       if (currentTaskId.current === task.id) setBusyAction(null);
     }
@@ -150,11 +154,7 @@ export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionP
       }
     } catch (cause) {
       if (currentTaskId.current === task.id)
-        setActionError(
-          cause instanceof Error
-            ? cause.message
-            : t("zl8.sessionprogress.discardFailed", "Unable to discard this turn."),
-        );
+        setActionError(cause instanceof Error ? cause.message : "Unable to discard this turn.");
     } finally {
       if (currentTaskId.current === task.id) setBusyAction(null);
     }
@@ -173,41 +173,33 @@ export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionP
       if (forked?.id) onSelectTask?.(forked.id);
     } catch (cause) {
       setActionError(
-        cause instanceof Error
-          ? cause.message
-          : t("zl8.sessionprogress.checkpointFailed", "Unable to resume from this checkpoint."),
+        cause instanceof Error ? cause.message : "Unable to resume from this checkpoint.",
       );
     } finally {
       setBusyAction(null);
     }
   };
 
-  return (
-    <section
-      className={`session-progress-card ${progress.phase}`}
-      aria-label={t("zl8.sessionprogress.aria", "Session recovery")}
+  const message = (
+    <NoticeMessage
+      className="session-progress-card"
+      label={messageOnly ? "Session recovery" : undefined}
+      title={statusLabel(progress)}
+      detail={
+        <>
+          <div className="session-progress-card-headline markdown-content">
+            <MarkdownRenderer>{progress.headline}</MarkdownRenderer>
+          </div>
+          {task.status === "interrupted" && (
+            <div>
+              {task.error || "The runtime stopped before this turn finished."} Progress and saved
+              outputs are preserved.
+            </div>
+          )}
+          {detail ? <div>{detail}</div> : null}
+        </>
+      }
     >
-      <div className="session-progress-card-header">
-        <span className="session-progress-card-label">
-          <RotateCw size={13} aria-hidden="true" />
-          {t("zl8.sessionprogress.label", "Session recovery")}
-        </span>
-        <span className="session-progress-card-status">{statusLabel(progress)}</span>
-      </div>
-      <div className="session-progress-card-headline markdown-content">
-        <MarkdownRenderer>{progress.headline}</MarkdownRenderer>
-      </div>
-      {task.status === "interrupted" && (
-        <div className="session-progress-card-waiting">
-          {task.error ||
-            t(
-              "zl8.sessionprogress.runtimeStopped",
-              "The runtime stopped before this turn finished.",
-            )}{" "}
-          {t("zl8.sessionprogress.progressKept", "Progress and saved outputs are preserved.")}
-        </div>
-      )}
-      {detail ? <div className="session-progress-card-waiting">{detail}</div> : null}
       {progress.latestArtifact ? (
         <div className="session-progress-card-artifact" title={progress.latestArtifact.path}>
           <FileText size={12} aria-hidden="true" />
@@ -223,26 +215,47 @@ export function SessionProgressCard({ task, onSelectTask, refreshKey }: SessionP
           {actionError}
         </div>
       ) : null}
-      <div className="session-progress-card-actions">
-        {task.status === "interrupted" && (
-          <button type="button" disabled={busy} onClick={() => void discard()}>
-            {busyAction === "discard"
-              ? t("zl8.sessionprogress.discarding", "Discarding…")
-              : t("zl8.sessionprogress.discardTurn", "Discard turn")}
-          </button>
-        )}
-        <button type="button" onClick={() => void resume()} disabled={busy}>
-          <RotateCw size={12} aria-hidden="true" />
-          {busyAction === "resume"
-            ? t("zl8.sessionprogress.resuming", "Resuming…")
-            : t("zl8.sessionprogress.resume", "Resume")}
+      <NoticeActions>
+        <button
+          type="button"
+          className="notice-btn primary"
+          onClick={() => void resume()}
+          disabled={busy}
+        >
+          {busyAction === "resume" ? "Resuming…" : "Resume"}
         </button>
         {canResumeFromCheckpoint ? (
-          <button type="button" onClick={() => void resumeFromCheckpoint()} disabled={busy}>
-            {t("zl8.sessionprogress.resumeFromCheckpoint", "Resume from checkpoint")}
+          <button
+            type="button"
+            className="notice-btn"
+            onClick={() => void resumeFromCheckpoint()}
+            disabled={busy}
+          >
+            Resume from checkpoint
           </button>
         ) : null}
-      </div>
-    </section>
+        {task.status === "interrupted" && (
+          <button
+            type="button"
+            className="notice-btn"
+            disabled={busy}
+            onClick={() => void discard()}
+          >
+            {busyAction === "discard" ? "Discarding…" : "Discard turn"}
+          </button>
+        )}
+      </NoticeActions>
+    </NoticeMessage>
+  );
+  if (messageOnly) return message;
+  return (
+    <TaskNotice
+      tone={progress.status === "interrupted" ? "neutral" : "warning"}
+      icon={<RotateCw />}
+      className="session-progress-notice"
+      label="Session recovery"
+    >
+      {message}
+    </TaskNotice>
   );
 }

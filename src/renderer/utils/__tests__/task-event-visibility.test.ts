@@ -7,6 +7,7 @@ import {
   filterBotConversationTranscriptEvents,
   filterResolvedApprovalNarration,
   filterVerboseTimelineNoise,
+  findLatestActivityEvent,
   IMPORTANT_EVENT_TYPES,
   isImportantTaskEvent,
   isLlmRequestCancelledEvent,
@@ -31,6 +32,15 @@ function makeEvent(
 }
 
 describe("task event visibility helpers", () => {
+  it("leaves the executor's notes on a step's tools out of the feed and the row names", () => {
+    const started = makeEvent("step_started", { step: { id: "s1", description: "Render" } });
+    const note = makeEvent("required_tool_inference_decision");
+    const promoted = makeEvent("execution_mode_auto_promoted");
+    expect(shouldShowTaskEventInStepFeed(note)).toBe(false);
+    expect(shouldShowTaskEventInStepFeed(promoted)).toBe(false);
+    expect(findLatestActivityEvent([started, note, promoted])).toBe(started);
+  });
+
   it("keeps bot transcripts message-first and removes duplicate lifecycle receipts", () => {
     const events = [
       makeEvent(
@@ -250,7 +260,7 @@ describe("task event visibility helpers", () => {
     );
 
     expect(isImportantTaskEvent(browserAction)).toBe(false);
-    expect(shouldShowTaskEventInStepFeed(browserAction, { verboseSteps: true })).toBe(false);
+    expect(shouldShowTaskEventInStepFeed(browserAction)).toBe(false);
   });
 
   it("keeps canonical browser tool calls visible in the verbose step feed", () => {
@@ -259,7 +269,7 @@ describe("task event visibility helpers", () => {
       input: { session_id: "default" },
     });
 
-    expect(shouldShowTaskEventInStepFeed(browserToolCall, { verboseSteps: true })).toBe(true);
+    expect(shouldShowTaskEventInStepFeed(browserToolCall)).toBe(true);
   });
 
   it("keeps timeline assistant messages visible in summary mode", () => {
@@ -438,19 +448,6 @@ describe("task event visibility helpers", () => {
     ).toBe(false);
   });
 
-  it("keeps generic stage-start cards in the verbose step feed", () => {
-    expect(
-      shouldShowTaskEventInStepFeed(makeEvent("timeline_group_started", { stage: "DISCOVER" }), {
-        verboseSteps: true,
-      }),
-    ).toBe(true);
-    expect(
-      shouldShowTaskEventInStepFeed(makeEvent("timeline_group_started", { stage: "BUILD" }), {
-        verboseSteps: true,
-      }),
-    ).toBe(true);
-  });
-
   it("keeps sub-stage and custom group cards in the step feed", () => {
     expect(
       shouldShowTaskEventInStepFeed(
@@ -518,6 +515,16 @@ describe("task event visibility helpers", () => {
     });
     expect(shouldShowTaskEventInSummaryMode(laneCall, "executing")).toBe(true);
     expect(shouldShowTaskEventInStepFeed(laneCall)).toBe(true);
+  });
+
+  // Live 2026-12-25: with Verbose steps on, the test frame a task showed never reached the chat.
+  it("keeps frames shown from a GPU machine in verbose mode", () => {
+    const shown = makeEvent("timeline_step_updated", {
+      legacyType: "gpu_preview_shown",
+      machine: "Test box",
+      files: [{ path: ".cowork/tmp/gpu-previews/frame.png", kind: "image" }],
+    });
+    expect(filterVerboseTimelineNoise([shown])).toEqual([shown]);
   });
 
   it("keeps non-internal assistant timeline_step_updated events in verbose mode", () => {
@@ -1116,5 +1123,18 @@ describe("business-agent (PACT) timeline rows", () => {
     const admitted = pactRow("pact_operation_admitted", { effectClass: "change" });
     expect(isImportantTaskEvent(admitted)).toBe(false);
     expect(filterVerboseTimelineNoise([admitted])).toEqual([]);
+  });
+});
+
+describe("findLatestActivityEvent", () => {
+  it("skips the markers around tool batches and phases", () => {
+    const call = makeEvent("tool_call", { tool: "read_file" });
+    const batch = makeEvent("timeline_group_finished", {
+      groupId: "tools:step:batch",
+      groupLabel: "Tool batch (1)",
+    });
+    const phase = makeEvent("timeline_group_started", { stage: "BUILD", groupLabel: "BUILD" });
+    expect(findLatestActivityEvent([call, batch, phase])).toBe(call);
+    expect(findLatestActivityEvent([batch, phase])).toBeUndefined();
   });
 });

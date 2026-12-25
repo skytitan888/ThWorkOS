@@ -9,6 +9,7 @@ import {
   resolveOutputTokenParamName,
   withReasoningOutputHeadroom,
 } from "../output-token-policy";
+import { getModelPricing } from "../pricing";
 
 describe("output-token-policy", () => {
   const envSnapshot = { ...process.env };
@@ -144,7 +145,10 @@ describe("output-token-policy", () => {
     );
     expect(a).toMatchObject({ limitingFactor: "cost", chosenBudget: 1_000, priceStatus: "priced" });
     expect(b.limitingFactor).toBe("cost");
-    expect(b.chosenBudget).toBe(Math.floor(1_980 / 1.5625));
+    // Read the rate from the catalogue: the weekly price sync changes it.
+    const routedOutputRate = getModelPricing(routed.modelId)?.outputPer1M;
+    expect(routedOutputRate).toBeGreaterThan(0);
+    expect(b.chosenBudget).toBe(Math.floor(1_980 / routedOutputRate!));
     expect(
       resolveOutputTokenBudget({ ...direct, messages: [], remainingCostUsd: 0 }).chosenBudget,
     ).toBe(0);
@@ -283,6 +287,8 @@ describe("output-token-policy", () => {
     // Thinking/reasoning models spend part of the budget before the answer.
     expect(resolve("openai", "gpt-5.5")).toBeGreaterThanOrEqual(32_000);
     expect(resolve("anthropic", "claude-opus-5-5")).toBeGreaterThanOrEqual(32_000);
+    expect(resolve("anthropic", "claude-opus-5-6")).toBeGreaterThanOrEqual(32_000);
+    expect(resolve("bedrock", "global.anthropic.claude-sonnet-5-6")).toBeGreaterThanOrEqual(32_000);
     // Opus/Sonnet 4.6 think only when asked; the Anthropic providers ask.
     expect(resolve("anthropic", "claude-opus-4-6")).toBeGreaterThanOrEqual(32_000);
     expect(resolve("azure-anthropic", "claude-sonnet-4-6")).toBeGreaterThanOrEqual(32_000);

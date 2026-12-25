@@ -6,9 +6,11 @@ import {
   formatTimelineActivityLabel,
   inferTimelineStageForLegacyType,
   inferTimelineSubStageLabel,
+  isToolBatchLabel,
   normalizeTaskEventToTimelineV2,
   projectTimelineEventToLegacy,
 } from "../timeline-v2";
+import { AGENT_DISPATCH_STEP_DESCRIPTION } from "../generated-plan-steps";
 
 describe("timeline v2 helpers", () => {
   it("formats internal activity labels for user-facing progress", () => {
@@ -17,6 +19,12 @@ describe("timeline v2 helpers", () => {
     expect(formatTimelineActivityLabel("FIX")).toBe("Fixing issues");
     expect(formatTimelineActivityLabel("Inspect repository")).toBe("Inspecting repository");
     expect(formatTimelineActivityLabel("Working on: BUILD")).toBe("Building");
+  });
+
+  it("names a step the executor wrote by its short label", () => {
+    expect(formatTimelineActivityLabel(AGENT_DISPATCH_STEP_DESCRIPTION)).toBe(
+      "Hand the separate parts to sub-agents",
+    );
   });
 
   it("keeps stage identifiers out of completed and running status labels", () => {
@@ -216,5 +224,16 @@ describe("evidence refs keep citation details", () => {
     expect(refs[1].citationIndex).toBeUndefined();
     expect(refs[1].title).toHaveLength(300);
     expect(refs[1].sourceLabel).toBeUndefined();
+  });
+});
+
+describe("isToolBatchLabel", () => {
+  it.each(["Tool batch", "Tool batch (1)", "Follow-up tool batch (12)", "Starting tool batch (2)"])(
+    "recognizes %s",
+    (label) => expect(isToolBatchLabel(label)).toBe(true),
+  );
+
+  it("leaves labels written for people alone", () => {
+    expect(isToolBatchLabel("Compare the tool batch sizes")).toBe(false);
   });
 });

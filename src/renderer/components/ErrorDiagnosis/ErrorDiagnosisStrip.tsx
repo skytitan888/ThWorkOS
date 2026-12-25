@@ -5,26 +5,17 @@ import {
   type ErrorFacts,
   type ErrorNextStep,
 } from "../../../shared/error-diagnosis";
+import { NoticeActions, NoticeMessage } from "../TaskNotice/TaskNotice";
 import { requestTaskDiagnostics } from "../../utils/task-diagnostics";
-import { tr, useI18n } from "../../i18n";
-import "./error-diagnosis.css";
 
-function stepLabel(step: ErrorNextStep): string {
-  switch (step) {
-    case "open_providers":
-      return tr("zl8.errordiag.openProviders", "Open AI settings");
-    case "switch_model":
-      return tr("zl8.errordiag.switchModel", "Switch model");
-    case "retry":
-      return tr("zl8.errordiag.retry", "Try again");
-    case "status_page":
-      return tr("zl8.errordiag.statusPage", "Provider status");
-    case "open_permissions":
-      return tr("zl8.errordiag.openPermissions", "Open permissions");
-    case "diagnostics":
-      return tr("zl8.errordiag.diagnostics", "Diagnostics");
-  }
-}
+const STEP_LABEL: Record<ErrorNextStep, string> = {
+  open_providers: "Open AI settings",
+  switch_model: "Switch model",
+  retry: "Try again",
+  status_page: "Provider status",
+  open_permissions: "Open permissions",
+  diagnostics: "Diagnostics",
+};
 
 function openSettings(tab: "llm" | "system") {
   window.dispatchEvent(new CustomEvent("open-settings", { detail: { tab } }));
@@ -38,13 +29,21 @@ export function ErrorDiagnosisStrip({
   facts,
   taskId,
   canRetry,
+  guidance,
+  reason,
+  alert,
 }: {
   facts: ErrorFacts;
   taskId?: string;
   /** Only the newest error, on a session that isn't working, offers Try again. */
   canRetry?: boolean;
+  /** Replaces the general advice when the run itself calls for something more specific. */
+  guidance?: string;
+  /** The failure in the provider's or tool's own words. */
+  reason?: string;
+  /** Announce the message to screen readers when it appears. */
+  alert?: boolean;
 }) {
-  const { t } = useI18n();
   const diagnosis = diagnoseError(facts);
   const [retry, setRetry] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const canSend =
@@ -76,30 +75,30 @@ export function ErrorDiagnosisStrip({
 
   const steps = diagnosis.steps.filter((step) => step !== "retry" || canSend);
   return (
-    <div
-      className="error-diagnosis"
-      role="group"
-      aria-label={t("zl8.errordiag.aria", "What happened")}
+    <NoticeMessage
+      label="What happened"
+      title={diagnosis.title}
+      detail={guidance || diagnosis.detail}
+      reason={reason}
+      role={alert ? "alert" : undefined}
     >
-      <div className="error-diagnosis-title">{diagnosis.title}</div>
-      <div className="error-diagnosis-detail">{diagnosis.detail}</div>
-      <div className="error-diagnosis-steps">
+      <NoticeActions>
         {steps.map((step) => (
           <button
             key={step}
             type="button"
-            className={`error-diagnosis-step${step === steps[0] ? " primary" : ""}`}
+            className={`notice-btn${step === steps[0] && step !== "diagnostics" ? " primary" : ""}`}
             disabled={step === "retry" && (retry === "sending" || retry === "sent")}
             onClick={() => run(step)}
           >
             {step === "retry" && retry === "sent"
-              ? t("zl8.errordiag.askedRetry", "Asked to try again")
+              ? "Asked to try again"
               : step === "retry" && retry === "failed"
-                ? t("zl8.errordiag.retryFailed", "Couldn't send. Try again")
-                : stepLabel(step)}
+                ? "Couldn't send. Try again"
+                : STEP_LABEL[step]}
           </button>
         ))}
-      </div>
-    </div>
+      </NoticeActions>
+    </NoticeMessage>
   );
 }

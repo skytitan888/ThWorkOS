@@ -8,6 +8,7 @@ import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as pause from "../../../mcp/connector-pause";
+import { missDeadline } from "../../../mcp/__tests__/helpers/miss-deadline";
 
 // Each test removes its simulated profile. Give its SQLite journal the same lifetime.
 beforeEach(() => {
@@ -67,6 +68,7 @@ vi.mock("../../sandbox/sandbox-factory", () => ({
 import { GuardrailManager } from "../../../guardrails/guardrail-manager";
 import { BuiltinToolsSettingsManager } from "../builtin-settings";
 import { ShellSessionManager } from "../shell-session-manager";
+import { withExternalAction } from "../../runtime/external-action";
 import { ShellTools, _testUtils } from "../shell-tools";
 import { AgentDaemon } from "../../daemon";
 import { PermissionEngine } from "../../runtime/PermissionEngine";
@@ -211,9 +213,32 @@ describe.skipIf(process.platform === "win32")("ShellTools execution with real sh
     );
 
     expect(result).toMatchObject({ success: false, terminationReason: "timeout" });
+    expect(result.hint).toContain("It hit its 1s limit.");
     const runs = await readFile(path.join(workspacePath, "runs.log"), "utf8");
     expect(runs.trim().split("\n")).toEqual(["run"]);
     expect(spawnCalls.some(({ args }) => args.includes("sh record-run.sh"))).toBe(false);
+  }, 15_000);
+
+  it("does not re-run a command that was sent when the pause journal missed its deadline", async () => {
+    const workspace = createWorkspace();
+    const taskId = `task-${randomUUID()}`;
+    sessions.push({ taskId, workspaceId: workspace.id });
+    const shellTools = new ShellTools(workspace, createDaemon() as unknown as AgentDaemon, taskId);
+    const run = (command: string) =>
+      withExternalAction(
+        { workspaceId: workspace.id, taskId, tool: "run_command", route: "shell" },
+        () => shellTools.runCommand(command, { cwd: workspacePath }),
+      );
+    await run("echo ready");
+
+    missDeadline(pause.connectorPauseStore(), "release");
+    await expect(run("echo run >> runs.log")).rejects.toThrow(/timed out/);
+
+    const log = path.join(workspacePath, "runs.log");
+    await vi.waitFor(async () => expect(await readFile(log, "utf8")).toContain("run"), 5_000);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(await readFile(log, "utf8")).toBe("run\n");
+    expect(spawnCalls.some(({ args }) => args.includes("echo run >> runs.log"))).toBe(false);
   }, 15_000);
 
   it("keeps an explicit SPACE selection remote even under full access and enabled local networking", async () => {
@@ -399,6 +424,40 @@ describe.skipIf(process.platform === "win32")("ShellTools execution with real sh
     expect(spawnCalls.some(({ args }) => args.includes("sleep 30"))).toBe(false);
   }, 15_000);
 
+  it("ends a timed-out command whose daemon still holds its output", async () => {
+    // A daemon leaves the command's process group, so stopping the command does not reach it.
+    await writeFile(
+      path.join(workspacePath, "daemon.cjs"),
+      `const child = require("node:child_process").spawn("sleep", ["30"], {
+        detached: true,
+        stdio: ["ignore", "inherit", "inherit"],
+      });
+      require("node:fs").writeFileSync("daemon.pid", String(child.pid));
+      child.unref();`,
+    );
+    const shellTools = new ShellTools(
+      createWorkspace(),
+      createDaemon() as unknown as AgentDaemon,
+      `task-${randomUUID()}`,
+    );
+    let daemonPid: number | undefined;
+    try {
+      const result = await waitFor(
+        shellTools.runCommand(`"${process.execPath}" daemon.cjs 2>&1 && echo started && sleep 30`, {
+          cwd: workspacePath,
+          timeout: 2_000,
+        }),
+        10_000,
+        "the timed-out command",
+      );
+      expect(result).toMatchObject({ success: false, terminationReason: "timeout" });
+      expect(result.stdout).toContain("started");
+    } finally {
+      daemonPid = Number(await readFile(path.join(workspacePath, "daemon.pid"), "utf8"));
+      if (isRunning(daemonPid)) process.kill(daemonPid, "SIGKILL");
+    }
+  }, 15_000);
+
   describe("long output", () => {
     const writeNoisyScript = () =>
       writeFile(
@@ -443,6 +502,22 @@ describe.skipIf(process.platform === "win32")("ShellTools execution with real sh
       expect(result.stdout.length).toBeLessThan(110 * 1024);
       expect(result.truncated).toBe(true);
     });
+  });
+
+  it("says that no test ran when python only loads a pytest file", async () => {
+    await writeFile(path.join(workspacePath, "test_app.py"), "def test_app():\n    assert False\n");
+    const shellTools = new ShellTools(
+      createWorkspace(),
+      createDaemon() as unknown as AgentDaemon,
+      `task-${randomUUID()}`,
+    );
+
+    const result = await shellTools.runCommand("python3 test_app.py | cat", {
+      cwd: workspacePath,
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.hint).toContain("No test ran");
   });
 
   describe("non-interactive environment", () => {

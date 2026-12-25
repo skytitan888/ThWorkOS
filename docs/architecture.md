@@ -7,14 +7,14 @@ CoWork OS is a free, open-source, GUI-first, CLI-capable local AI super app, eve
 The local daemon coordinates a run against the profile's SQLite database. An open conversation can
 span several runs. A project can contain several tasks. Each task run has its own evidence.
 
-| Decision | Owner | Durable boundary |
-| --- | --- | --- |
-| Who starts the request | Composer, task admission and the configured runtime | A submission ID binds the request and its attachments. Repeating an identical submission returns the original task. |
-| Which changes can be attempted | Permissions, tool policy and `ToolAttemptTracker` | Each write or unknown effect has a recorded intent before dispatch. The host supplies the attempt identity. |
-| What the tool reported | `runtime/tool-outcome.ts` | The classified result feeds the model, timeline and attempt store. A submitted job awaits a final receipt. |
-| Whether the result meets the request | `src/shared/run-outcome.ts` and the run's evidence checks | The decision includes the outcome, reason, missing work and next action. |
-| Which transition wins | `TaskStore.transitionAndRead` | The database checks the expected run, revision, prior state and outstanding changes before saving a decision, event and projection work together. |
-| What can advance | `classifyRunOutcome` and declared project output checks | Clients share the outcome. A project can also require the exact output revision and human acceptance. |
+| Decision                             | Owner                                                     | Durable boundary                                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who starts the request               | Composer, task admission and the configured runtime       | A submission ID binds the request and its attachments. Repeating an identical submission returns the original task.                               |
+| Which changes can be attempted       | Permissions, tool policy and `ToolAttemptTracker`         | Each write or unknown effect has a recorded intent before dispatch. The host supplies the attempt identity.                                       |
+| What the tool reported               | `runtime/tool-outcome.ts`                                 | The classified result feeds the model, timeline and attempt store. A submitted job awaits a final receipt.                                        |
+| Whether the result meets the request | `src/shared/run-outcome.ts` and the run's evidence checks | The decision includes the outcome, reason, missing work and next action.                                                                          |
+| Which transition wins                | `TaskStore.transitionAndRead`                             | The database checks the expected run, revision, prior state and outstanding changes before saving a decision, event and projection work together. |
+| What can advance                     | `classifyRunOutcome` and declared project output checks   | Clients share the outcome. A project can also require the exact output revision and human acceptance.                                             |
 
 The run ID identifies a particular execution within a task. A revision changes when its lifecycle
 or a recovery decision changes. A delayed reply cannot take ownership of a newer run. Terminal
@@ -103,7 +103,7 @@ The opt-in Control Plane `/ui` voice preview uses shared registration in desktop
 - **Runtime visibility surfaces**: the task runtime emits learning progression, unified recall, persistent shell, live terminal tabs, routing events, semantic tool-batch summaries, curated external progress relays for text-first channels, session-checklist events, and follow-up completion events into Mission Control and the renderer so operator state stays visible instead of hidden in services
 - **Everything Workbench artifact surfaces**: completion cards, timeline details, and Files panels share output metadata so generated docs, sheets, decks, web pages, PDFs, previews, and live browser sessions stay attached to the task that produced or used them. Spreadsheet outputs render as compact cards; editable workbook/CSV/TSV files open into a sidebar/fullscreen artifact workbench with editable grid state, persisted sidebar width, and fullscreen follow-up context, while native app formats keep external-app/folder actions. Word-style document outputs render as compact cards; DOCX opens into a direct-edit sidebar/fullscreen document workbench with Google Docs-style controls, save/copy actions, persisted sidebar width, fullscreen follow-up context, and preview refresh after follow-up edits, while non-editable document formats keep best-effort preview and external-app/folder actions. Presentation outputs render as compact cards; PPTX opens into a sidebar/fullscreen presentation workbench with thumbnails, navigation, zoom, speaker notes, cached slide rendering, persisted sidebar width, and deferred refresh after follow-up completion, while legacy PowerPoint formats keep external actions. Web page outputs render as compact cards; generated HTML/HTM and built React output open into a sandboxed sidebar/fullscreen iframe workbench with browser/folder/copy actions, persisted sidebar width, and deferred refresh after follow-up completion, while React-style projects without build output show a build-output-needed state instead of starting a dev server. Sidebar widths are clamped by one shared constraint helper (`src/renderer/utils/resizable-sidebar-layout.ts`, mirrored in CSS) so the main conversation column always keeps its minimum width and the sidebar minimum shrinks in narrow windows. Live website testing opens a browser workbench in the same right-sidebar/fullscreen model so the agent can interact with a visible page and validate responsive breakpoints without launching an external browser. LaTeX PDFs compiled through `compile_latex` carry `sourcePath` metadata so the renderer can pair the editable `.tex` source with the generated PDF in one artifact workbench.
 - **Lifecycle reconciliation**: completion persists terminal task state before emitting terminal events, and resume paths re-derive canonical persisted status before writing `executing`, so late approval or follow-up resumes cannot reopen completed tasks
-- **Completion hardening**: verified-mode evidence bundles, step-intent alignment/decomposition heuristics, read-only entropy sweeps, and verifier verdict/report projection make completion checks more explicit without mutating the task's final result
+- **Completion hardening**: verified-mode evidence bundles, a model review of whether plan steps serve the task, step decomposition heuristics, read-only entropy sweeps, and verifier verdict/report projection make completion checks more explicit without mutating the task's final result
 - **Outcome classification**: ACP (acpx) prompt results pass through one classifier (`src/electron/agent/runtime/acp-prompt-outcome.ts`) shared by initial prompts and follow-ups. A stop reason is not success: `end_turn` completes only with a final response or a reported file that exists in the workspace, limits become budget-exhausted partial success, refusals and missing/unknown reasons fail, and externally reported cancellation is persisted through the daemon's shared cancellation cleanup. A local cancellation always wins, and ACP completion never records learning success
 - **Scheduled-run accounting**: each cron job keeps versioned per-category outcome counts (`src/shared/cron-outcomes.ts`, `src/electron/cron/outcome-counts.ts`) recorded together with each run's history entry. Run success is `ok / classified attempts`; partial, needs-attention, failed, cancelled, skipped, and unknown-outcome runs are reported separately, follow-ups are classified from the thread's durable result, and legacy aggregates keep their old semantics for existing callers
 - **Learning evidence**: Playbook promotion and success context read the `playbook_success_evidence` ledger (`src/electron/memory/PlaybookEvidenceStore.ts`) instead of searching memory text. Outcomes are `playbook_entries` rows, not archive memories, written only when memory settings allow (privacy redaction applied); only terminal-ok executions with a durably recorded entry create success evidence; one row per task; the ledger holds no text, so readable fields come from the source entry and private entries are never served; reinforcement is a durable link that requires a deterministic relevance gate plus a matching approach key; corrections and deleted/edited source entries invalidate dependent evidence. Playbook outcomes never reach generic prompt recall or archive synthesis, and skill proposals carry evidence provenance (legacy auto-proposals are `unverified` and cannot be approved until revalidated)
@@ -143,30 +143,26 @@ Task conversation history loads separately from `MainContent`, so its composer
 and task-scoped unsent drafts keep their existing owner during history loading.
 React, React DOM and the scheduler share one cached runtime chunk.
 
-Mermaid keeps all 15 parser grammars and its complete public parser API. The
-production-only build adapter reconstructs the original modular TypeScript from
-the installed parser's source maps and retained upstream forwarding barrels,
-then preserves per-language grammar caches and lazy initialization. It accepts
-only the reviewed Mermaid 12.4.1, parser 2.0.1 and Langium 4.4.2 sources; version,
-source hash or source-shape drift fails the build. Development uses the published
-parser. See the [parser adaptation contract](../scripts/build/mermaid-parser/README.md)
-before upgrading those dependencies.
+Mermaid loads on the first diagram, and each diagram type is its own chunk that
+loads when a chart needs it. It draws without touching the page, so charts leave
+no temporary elements behind and `create_diagram` checks a chart's syntax in the
+main process before showing it. `initMermaid` in
+`src/renderer/components/markdown-components.tsx` sets the colours for both
+themes. Charts can change single colours but not the theme, security level or
+size limits.
 
-ELK layout uses the full engine in real short-lived workers. The adapter retains
-render callbacks and DOM handles in the renderer, transports structured graph
-data and restores worker geometry into the original graph identities. Success,
-failure and explicit adapter cancellation release the workers; component
-unmount prevents stale SVG updates and releases the worker after settlement.
-Vite supplies the worker URL for HTTP and production file assets without
-loosening the renderer's content security policy. Mermaid rendering also owns
-and cleans its measurement container, while invalid charts keep visible inline
-errors.
+Diagram text can come from agents and web pages. Mermaid runs with
+`securityLevel: "strict"`, which keeps only web, email and relative links, and
+`sanitizeMermaidSvg` then removes scripts, `foreignObject`, event handlers and
+`javascript:` links before the SVG enters the page. Invalid charts show their
+error and source inline. The optional ELK layout engine is not bundled, because
+its single 1.6 MB script exceeds the chunk budget and would run on the UI thread;
+a chart that asks for it is drawn with the built-in layout.
 
 Both production build commands enforce the unchanged 500,000-byte budget for
 every emitted JavaScript chunk, including optional chunks. The gate binds its
 inventory to the actual output directory, complete script list, byte lengths and
-SHA-256 hashes. Full worker assets are accounted separately and remain shipped;
-moving ELK off the UI thread is not a reduction of its engine download size.
+SHA-256 hashes. The pdf.js worker is accounted separately and remains shipped.
 Run `npm run qa:bundle-sizes` after building to recheck the emitted artifacts.
 
 ## Profiles and Isolation
@@ -309,7 +305,6 @@ and L0/L1 deduplication. The memory quality benchmark compares selective, file-o
 no-memory arms with accuracy, recall, retention and token-overhead gates. See
 [Selective memory recall](selective-memory-recall.md).
 
-
 ## Workspace Kit
 
 The `.cowork/` workspace kit holds durable human-edited operating context.
@@ -432,9 +427,20 @@ through the existing SPACE transfer helpers, and project control/recovery state
 into `ComputerViewService` and WorkSession waits. The legacy global desktop-only
 provider remains separate for compatibility.
 
+## GPU machines over SSH
+
+`src/electron/gpu-machines/` runs work on a Linux machine the person added in Settings; the agent reaches it through the `gpu_*` tools in `src/electron/agent/tools/gpu-machine-tools.ts`. [Cloud GPU machines](cloud-gpu.md) is the user guide.
+
+- **Connection** (`ssh.ts`): the system `ssh`, in batch mode, accepting only a host key the person trusted, in Settings or in their own `known_hosts`.
+- **Jobs** (`remote.ts`): a job is a detached process group on the machine with its own folder, log, exit code and time limit, so it does not depend on the connection or the app.
+- **Waiting** (`job-watcher.ts`): `gpu_job_wait` parks the task on a `gpu_job` trigger. The daemon asks the machine about awaited jobs every two minutes and fires the event when one is over, also after an app restart.
+- **Files** (`transfer.ts`, `tar.ts`): copies go through the workspace file rules, and a download is unpacked by a reader that refuses links and paths outside its folder.
+- **Consent** (`consent.ts`): one answer per root task and machine, void when the machine's address or the task's rights change.
+- **State in the task**: `gpu_job_updated` events drive the GPU jobs section of the task panel. `gpu_preview` copies frames or a clip to `.cowork/tmp/gpu-previews/` and logs `gpu_preview_shown`, which draws them in the chat without counting them as files the task delivered; the model gets the frames as images with the tool result.
+
 ## Application execution and background app control
 
-Application work runs locally; there is no SSH or remote worker route. Routes are an application's API (MCP or a connector, including [remote OAuth MCP servers](remote-mcp-oauth.md)), its own scripting through an application operation, and its window through `native_app`. A route is chosen by what it can actually do for the target (identity, authority, fidelity, readiness and a verification path), not by a fixed ranking of protocols, and a denial is never routed around. [Working with apps in the background](background-app-work.md) is the user-facing overview.
+Application work runs locally; there is no SSH or remote worker route. (Compute work can run on a [GPU machine over SSH](#gpu-machines-over-ssh), which is separate.) Routes are an application's API (MCP or a connector, including [remote OAuth MCP servers](remote-mcp-oauth.md)), its own scripting through an application operation, and its window through `native_app`. A route is chosen by what it can actually do for the target (identity, authority, fidelity, readiness and a verification path), not by a fixed ranking of protocols, and a denial is never routed around. [Working with apps in the background](background-app-work.md) is the user-facing overview.
 
 - **Application operations** (`src/electron/applications/`, tool `application_operation`): a durable operation lifecycle of prepare, optional feedback, dispatch, observation, cancellation and domain verification. Operations are stored through services-domain database units, use task-scoped consent and recovery boundaries, and never replay a dispatched effect. A lost reply is reconciled against durable state and the original route.
 - **Android phone route** (`phone.android.v1`, `src/electron/phone/`): opt-in ADB device selection and a profile-local pinned phone-harness/Pillow runtime. Approved observations provide screenshots and accessibility data; with workspace write authority, captures are also delivered as task-owned PNG files with linkable paths and independently checked artifact hashes. Each input uses a fresh task-owned capture, explicit approval, the shared device resource lock, and a durable worker receipt. The trusted approval-only `authorize` hook runs before the adapter effect deadline; cancellation there releases the lock without dispatch. Stop invalidates pending approvals/discovery and interrupts workers. Unknown input is reconciled through its original receipt without replay. Bounded volatile context carries phone operation IDs/status and the latest approved observation across steps; a planned operation is never described as executed work. Package/text readback is bounded verification; this initial adapter is unqualified. See [Android phone control](android-phone-control.md).

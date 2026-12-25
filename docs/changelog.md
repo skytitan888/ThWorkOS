@@ -11,15 +11,66 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `cowork run --keep-background` leaves servers and other processes the task started in the background running after the run ends, and prints how to stop them. Without it the run still stops them, and now says so. See [Task results and exit codes](cli.md#task-results-and-exit-codes).
 - `cowork tools auto-approve run_command on|off` lets shell commands such as `rm` run without asking, for unattended runs in a disposable container. Commands that discard Git changes, force-push, publish or destroy infrastructure still need consent. See [CLI](cli.md).
+- `cowork tools auto-approve analyze_image on|off` lets a task open images with `analyze_image` without asking, so an unattended run can read one. Each image is sent to your model provider. It is off by default. See [CLI](cli.md).
 
 ### Fixed
 
-- A command that only mentions `sudo`, `rm` or another sensitive command — in a quoted string, a commit message or a file it writes — no longer needs your consent. The guard now reads where a command runs, and still asks for `sudo apt-get install`, `rm -rf build` and anything it cannot read plainly, such as `bash -c` or a name from a variable.
+- A sub-agent that researches or checks something now opens files and pages before it answers. A researcher, web researcher or verifier gave its answer at once, without any tools, so it could report something it had never looked at and the task passed that on as a finding.
+- A task is no longer reported as completed when the answer it delivers does not do what was asked. Before a task finishes, the model reviews the answer against the request and the run's evidence, and a task whose answer gives a made-up value, or says a requested part could not be done, is reported as partly done with that reason in plain words. Work that meets the request is unaffected, including an answer whose finding is a negative one.
+- A step no longer fails because a look-up the plan named beside the real work was not used, once the step has made the change it was for: reading a file, listing a folder, or a command the step did try. A task whose work was finished and correct could be reported as failed because the plan listed a command beside the edit that did the work. A step still has to do everything else it was given, so one that was meant to send mail, drive an app or run the tests is still reported as failed when it did not.
+- In deep work and `/goal` tasks, plan steps that fit the task are no longer rewritten because they share few words with it. The model now reviews the plan once and replaces only steps that are off task.
+- A coding step that mentions a word like "calculator" or "notes", as in "using the calculator example" or "fix `calculator.py`", is no longer taken for work in the Mac app of that name, which blocked shell commands for the step. A run with no tools to control the desktop, such as one in a container, now always keeps its shell commands.
+- A check at the end of a task now accepts files that shell commands wrote, also when no file tool was used at all or the request named only the file type. Finished work was reported as "Partly done" with "missing required artifact types" or "expected artifact file evidence was not detected".
+- After a PDF's text was extracted, a command that only looks up or names a PDF or OCR tool, such as `which pdftotext` or `tesseract --version`, is no longer refused. Only running such a tool on a file is.
+- A step that only reads an image no longer has to use `read_file`, which cannot open one. Such a step could not be completed however the task went. `read_file` now also points to `analyze_image` when it refuses an image.
+- A step check now sees a requested file that a command wrote, such as `openssl ... > verification.txt`, instead of calling it missing and reporting the task as "Partly done".
+- A deliverable of a less common type, such as `merged_users.parquet`, now counts as saved output when a command wrote it. Tasks that produced one were reported with "I could not verify a saved output from this turn".
+- A finished task is no longer reported as "Partly done" because an early look-up step failed, for example when it tried a command that isn't installed. Once a later check of the work passes, including a recheck after a repair, the failed look-up no longer counts.
+- A step check now accepts a program or other file without an extension, such as `/app/sqlite/sqlite3`. It was called missing even when the check had just run it.
 
+- Short questions in **Ask** can start faster and cost less on local models and other routes that reuse a cached prompt. The folder path, completed-task count, recent projects and memories recalled for a message now come after the fixed instructions; before, any change to them made the model read most of the prompt again.
+
+- A file a request lists only as input, such as "`climate_data.csv` - Input data", is no longer counted as a file the task must produce.
+
+- One slow handoff no longer costs a task every later command. When the pause journal closes itself after a missed deadline, the next call reopens it. The call that missed still fails and is never sent twice, and a command that had not been sent no longer blocks the commands after it.
+
+- A file the task asked for is now accepted when a shell command wrote it, not only when a file tool did. Runs that saved the requested file with `openssl` or a script were reported as failed with "expected an output artifact ... but no matching created file was detected".
+
+- A check step that builds something no longer fails before it runs because the file it is about to build is not there yet. A step's own listed outputs are no longer required to exist beforehand.
+
+- A step check no longer asks for both files when the task offers a choice, as in "create `requirements.txt` OR `pyproject.toml`". Saving one of them now satisfies the step.
+
+- A task that shows how to run its deliverable, such as "run it with `node extract.js a.out > out.json`", no longer counts the file in that example as something CoWork must save. Before, the task was reported as failed for a missing output file even when the requested program was written and worked.
+
+- When a command runs out of time, the agent is now told the limit it hit, that `timeout` can be raised to 30 minutes, and that `background: true` has no such limit. Before, it saw only that the command timed out, and in one run it gave up on a model training at 73% and trained smaller models instead.
+- An `edit_file` call that misspells one of its parameters now gets a message naming what is missing and the keys the call carried. Before, the agent got an internal error about an undefined value and had nothing to go on.
+- A file type a task only reads, as in "read the CSV file using pandas", is no longer treated as a file the task must produce. A run that did everything asked was reported as "Partly done" over a missing CSV it was never meant to write.
+
+- New Groq setups start on `openai/gpt-oss-20b`. The old default, `llama-3.1-8b-instant`, and `llama-3.3-70b-versatile` were shut down for free and developer accounts on 2026-08-16. If you saved a model Groq shut down, it stays selected, because enterprise accounts can still use some of them; **Settings > AI & Models** explains this and offers the replacement, and a refused request now names it.
+- When a shell command is refused because nobody can approve it in an unattended run, the agent is now told why — the rule or boundary that stood in the way — and that no approval can be asked for. Before, it was told only that the command "was not approved", and the logged event carried no reason either.
+- Data a program only prints, as in "print the table as CSV", and the file in a sample command's redirect, as in "when run with `node extract.js a.out > out.json`", are no longer treated as files the task has to save.
+
+- A task whose first step could not read something, but which then got the work done another way and checked it, is reported as done instead of "Partly done". The failed look-up no longer decides the outcome once every later step finished and a check passed.
+
+- A step that names a file outside the project folder, such as `/etc/app.cfg` or `/usr/local/bin/tool`, now counts as done when a shell command writes that file, also when a later part of the same command fails. Before, CoWork stopped such a step after a few rounds and called the task failed. Rounds spent building or installing also no longer use up the limit meant for steps that only read.
+- `cowork tools auto-approve run_command on` now really lets `rm` run without asking, as it says it does. The setting was checked against the same list that decides whether a command needs consent at all, so `rm -rf build` kept asking; an unattended run with no one to answer then ended there. Taking another identity (`sudo`, `doas`), overwriting a device (`dd`, `mkfs`, `diskutil`) and `shutdown` or `reboot` are never cleared by the setting, not even hidden behind `bash -c` or a variable, and discarding Git changes, force-pushing and publishing still need consent. Only the CLI command covers `rm`: the desktop switch "Auto-approve safe commands" still leaves `rm` asking. If you turned the setting on with the CLI before this change, run the command again to include `rm`.
+- A task that says "implement the provided `BaseTerminal` interface" is no longer taken for a request to build a web page. CoWork then looked for a rendered app, found none and reported the finished work as failed; only "user interface" counts now.
+
+- A step that failed to write its file no longer fails the whole task once a later recovery step has written it. Before, the task was reported as failed although the work was done. The recovery step must really have changed the file.
+- A command that only mentions `sudo`, `rm` or another sensitive command — in a quoted string, a commit message or a file it writes — no longer needs your consent. The guard now reads where a command runs, and still asks for `sudo apt-get install`, `rm -rf build` and anything it cannot read plainly, such as `bash -c` or a name from a variable.
+- A command that only names `dd`, as in `for x in ls dd od; do command -v "$x"; done`, or only reads with it, as in `dd if=archive bs=1 count=160 | od -c`, is no longer blocked or held for consent. A `dd` that writes a file or a device, or that could, is handled as before.
+
+- A task that asks for one file or another, such as "`a.txt` or `b.txt`", now counts as done when either is saved. Before, CoWork wanted both and reported the task as partly done.
+- Reading an image or another binary file as text now fails with a clear message. Before, the agent got the raw bytes, which filled its context and told it nothing.
 - A coding task that mentions a simulator, a calculator, a terminal, mail, music or a preview no longer loses its shell. CoWork read those words as a request to drive a desktop app; it now needs app context, such as "Calculator.app", "the Notes app" or "open Preview".
+- A command that times out after starting a daemon, such as a mail server, now ends at its time limit and returns its output. The daemon kept the command's output open, so the call ran on for minutes, ended as "Outcome unknown", and every later command in the task was refused.
 - A command left running in the background no longer blocks the task's later commands or makes a finished task end with "Needs attention". This affected 0.5.65 and 0.5.66.
+- When the agent runs a pytest file with plain `python`, such as `python3 test_app.py`, the result now says that no test ran. Before, the silent exit looked like a pass, and the task could be reported as checked although nothing was.
 - A bot responsibility now runs on a model without a known price instead of failing with "No model price is available to enforce this task's spending limit". Its cost budget can't be applied there, so its token budget is the only limit; the responsibility form says so. Other tasks with their own cost budget still refuse such a model.
+- Unattended runs, such as `cowork run` in a container, are no longer offered tools that need a person's consent, such as the browser and image analysis. Before, the agent called one, was refused, and the run stopped to wait for an answer nobody could give. A saved rule that allows such a tool keeps it available.
+- A request that says what the user will do, such as "when I run your test function, it should print the results", is no longer read as an order to run tests. Before, a finished task could be reported as partly done because no known test command had run.
 - Bots set to work in **Its own folder** (the default) start their scheduled, heartbeat, channel and other unattended runs again. Since 0.5.65 those runs stayed queued without an error. A responsibility now works in the project it was set up in, limited to the files and actions you approved, instead of moving to the bot's folder.
+- `compile_latex` now works on a computer without an OS sandbox, such as a plain Linux container, when the task runs in Full access. There the agent could already run `pdflatex` itself without a sandbox. Other access profiles still refuse, and the message now says why and what to do instead. Before, it refused everywhere and the agent kept retrying.
 
 ## [0.5.66]
 

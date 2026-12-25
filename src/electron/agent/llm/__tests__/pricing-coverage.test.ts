@@ -57,7 +57,6 @@ const KNOWN_UNPRICED: Record<string, string> = {
   "scrokroad::glm-5.3-flash-uncensored": "Scrokroad route, not in the catalogue",
   "scrokroad::kimi-k3.1-pro-uncensored": "Scrokroad route, not in the catalogue",
   "scrokroad::qwen4-35b-uncensored": "Scrokroad route, not in the catalogue",
-  "scrokroad::deepseek-v4.1-flash-1214": "Scrokroad route, not in the catalogue",
   "scrokroad::kimi-k3.1-pro-turbo": "Scrokroad route, not in the catalogue",
 };
 
@@ -122,6 +121,15 @@ describe("catalogue prices for current models", () => {
   it.each([
     ["claude-opus-5-5", 4, 20],
     ["claude-sonnet-5", 2, 10],
+    ["opus-5-6", 4, 20],
+    ["claude-opus-5-6", 4, 20],
+    ["anthropic/claude-opus-5.6", 4, 20],
+    ["global.anthropic.claude-opus-5-6", 4, 20],
+    ["us.anthropic.claude-opus-5-6", 4.4, 22],
+    ["claude-sonnet-5-6", 2, 10],
+    ["anthropic/claude-sonnet-5.6", 2, 10],
+    ["global.anthropic.claude-sonnet-5-6", 2, 10],
+    ["in.anthropic.claude-sonnet-5-6", 2.2, 11],
     ["claude-fable-5-1", 10, 50],
     ["claude-fable-5-2", 8, 40],
     ["gpt-6.3-astra", 8, 40],

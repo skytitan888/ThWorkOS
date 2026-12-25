@@ -1,26 +1,22 @@
 import { useCallback, useEffect, useRef } from "react";
-import type { LucideIcon } from "lucide-react";
-import {
-  ChevronDown,
-  CircleCheck,
-  Globe2,
-  ListChecks,
-  PencilLine,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  SquareTerminal,
-} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useTaskDuration } from "../../hooks/useTaskDuration";
-import { tr } from "../../i18n";
 import { AnimatedDisclosure } from "./AnimatedDisclosure";
 import { VirtualizedActivityList } from "./VirtualizedActivityList";
 
-import type { ActionBlockIconKind } from "./ActionBlockSummary";
+import { isToolBatchLabel } from "../../../shared/timeline-v2";
+import {
+  ACTIVITY_ICON_SIZE,
+  ACTIVITY_ICON_STROKE,
+  ACTIVITY_ICONS,
+  activityIconKindForLabel,
+  type ActivityIconKind,
+} from "./activity-icons";
 
 function formatDurationMs(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return "";
-  const seconds = Math.max(0, Math.floor(ms / 1000));
+  // "0s" says nothing, so work under a second shows no time.
+  if (!Number.isFinite(ms) || ms < 1000) return "";
+  const seconds = Math.floor(ms / 1000);
   if (seconds < 60) return `${seconds}s`;
   const minutes = Math.floor(seconds / 60);
   const remainingSeconds = seconds % 60;
@@ -51,14 +47,14 @@ function normalizeHeaderLabel(value: string): string {
 /** Returns the muted latest-activity label, or "" when it would just repeat the state label. */
 function resolveSecondaryHeaderLabel(label: string | undefined, primaryLabel: string): string {
   const trimmed = (label || "").trim();
-  if (!trimmed) return "";
+  if (!trimmed || isToolBatchLabel(trimmed)) return "";
   return normalizeHeaderLabel(trimmed) === normalizeHeaderLabel(primaryLabel) ? "" : trimmed;
 }
 
 interface ActionBlockProps {
   blockId: string;
   summary: string;
-  iconKind: ActionBlockIconKind;
+  iconKind: ActivityIconKind;
   stepCount: number;
   toolCallCount: number;
   durationMs: number;
@@ -78,36 +74,6 @@ interface ActionBlockProps {
   /** Compact progressive-disclosure header used when Verbose is off. */
   minimal?: boolean;
   children: React.ReactNode;
-}
-
-const ACTION_BLOCK_ICONS: Record<ActionBlockIconKind, LucideIcon> = {
-  explore: Search,
-  search: Search,
-  command: SquareTerminal,
-  write: PencilLine,
-  web: Globe2,
-  verify: ShieldCheck,
-  approval: CircleCheck,
-  generate: Sparkles,
-  work: ListChecks,
-};
-
-const ACTION_BLOCK_ICON_LABELS: Record<ActionBlockIconKind, { label: string; i18nKey: string }> = {
-  explore: { label: "Exploration activity", i18nKey: "zl12.actionblock.exploration" },
-  search: { label: "Search activity", i18nKey: "zl12.actionblock.search" },
-  command: { label: "Command activity", i18nKey: "zl12.actionblock.command" },
-  write: { label: "File change activity", i18nKey: "zl12.actionblock.write" },
-  web: { label: "Web activity", i18nKey: "zl12.actionblock.web" },
-  verify: { label: "Verification activity", i18nKey: "zl12.actionblock.verify" },
-  approval: { label: "Approved activity", i18nKey: "zl12.actionblock.approval" },
-  generate: { label: "Generation activity", i18nKey: "zl12.actionblock.generate" },
-  work: { label: "Agent activity", i18nKey: "zl12.actionblock.work" },
-};
-
-/** Icon tooltip, resolved at call time so a language switch updates it. */
-function actionBlockIconLabel(kind: ActionBlockIconKind): string {
-  const entry = ACTION_BLOCK_ICON_LABELS[kind];
-  return tr(entry.i18nKey, entry.label);
 }
 
 /**
@@ -135,7 +101,6 @@ export function ActionBlock({
   compactLabel,
   children,
 }: ActionBlockProps) {
-  const ActivityIcon = ACTION_BLOCK_ICONS[iconKind];
   const headerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
@@ -149,10 +114,11 @@ export function ActionBlock({
   );
   const durationLabel =
     isActive && !replay && hasLiveStartTimestamp ? liveDurationLabel : formatDurationMs(durationMs);
-  const primaryLabel = isActive ? tr("zl12.actionblock.working", "Working") : summary;
+  const primaryLabel = isActive ? "Working" : summary;
   const compactSummary = compactLabel?.trim() || "";
   const usefulLastStepLabel =
     lastStepLabel &&
+    !isToolBatchLabel(lastStepLabel) &&
     !["working", "thinking", "activity", "activity complete"].includes(
       normalizeHeaderLabel(lastStepLabel),
     )
@@ -162,13 +128,18 @@ export function ActionBlock({
     (isActive && usefulLastStepLabel) ||
     (!isActive && compactSummary) ||
     usefulLastStepLabel ||
-    (isActive
-      ? tr("zl12.actionblock.thinking", "Thinking")
-      : summary || tr("zl12.actionblock.activity", "Activity"));
+    (isActive ? "Thinking" : summary || "Activity");
   // The header pairs a bold state label with a muted "latest activity" label. When the
   // latest activity resolves to the same text (a running block whose newest event has no
   // better label than "Working"), rendering both just repeats the state twice.
   const secondaryLabel = resolveSecondaryHeaderLabel(lastStepLabel || summary, primaryLabel);
+
+  // A wait shows as one whatever ran before it. Otherwise the wording only fills in for a block
+  // whose tools don't tell what it did.
+  const labelKind = activityIconKindForLabel(minimal ? minimalLabel : secondaryLabel);
+  const shownKind =
+    iconKind === "work" || (isActive && labelKind === "wait") ? labelKind : iconKind;
+  const { icon: ActivityIcon, label: activityIconLabel } = ACTIVITY_ICONS[shownKind];
 
   const handleToggle = useCallback(() => {
     if (visibleExpanded) {
@@ -221,11 +192,12 @@ export function ActionBlock({
           aria-controls={`action-block-content-${blockId}`}
           id={`action-block-toggle-${blockId}`}
         >
-          <span
-            className={`action-block-kind-icon kind-${iconKind}`}
-            title={actionBlockIconLabel(iconKind)}
-          >
-            <ActivityIcon size={16} strokeWidth={1.8} aria-hidden="true" />
+          <span className={`action-block-kind-icon kind-${shownKind}`} title={activityIconLabel}>
+            <ActivityIcon
+              size={ACTIVITY_ICON_SIZE}
+              strokeWidth={ACTIVITY_ICON_STROKE}
+              aria-hidden="true"
+            />
           </span>
           {minimal ? (
             <span
@@ -250,16 +222,7 @@ export function ActionBlock({
               {durationLabel ? (
                 <span
                   className="action-block-meta"
-                  title={tr(
-                    "zl12.actionblock.metaTitle",
-                    "Duration: {duration}; {steps} activities, {tools} tool calls, {tokens} output tokens",
-                    {
-                      duration: durationLabel,
-                      steps: stepCount,
-                      tools: toolCallCount,
-                      tokens: formatTokenCount(outputTokens),
-                    },
-                  )}
+                  title={`Duration: ${durationLabel}; ${stepCount} activities, ${toolCallCount} tool calls, ${formatTokenCount(outputTokens)} output tokens`}
                 >
                   {durationLabel}
                 </span>
@@ -267,10 +230,9 @@ export function ActionBlock({
             </>
           )}
           <span className="action-block-chevron" aria-hidden="true">
-            <ChevronDown size={14} strokeWidth={2.5} />
+            <ChevronDown size={12} strokeWidth={2} />
           </span>
         </button>
-        {!minimal && <span className="action-block-rule" aria-hidden="true" />}
         <div ref={contentRef}>
           <AnimatedDisclosure
             id={`action-block-content-${blockId}`}

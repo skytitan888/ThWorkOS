@@ -15,6 +15,20 @@ const ASTRA_STANDARD_PRICING: ModelPricing = {
   },
 };
 
+// https://platform.claude.com/docs/en/about-claude/pricing
+const OPUS_5_6_PRICING: ModelPricing = {
+  inputPer1M: 4,
+  outputPer1M: 20,
+  cachedInputPer1M: 0.2,
+  cacheWritePer1M: 5,
+};
+const SONNET_5_6_PRICING: ModelPricing = {
+  inputPer1M: 2,
+  outputPer1M: 10,
+  cachedInputPer1M: 0.1,
+  cacheWritePer1M: 2.5,
+};
+
 /**
  * Hand-maintained pricing exceptions. Everything else comes from the generated
  * models.dev snapshot (src/shared/model-metadata.json, `npm run models:sync`).
@@ -57,6 +71,25 @@ export const PRICING_OVERRIDES: Record<string, ModelPricing> = {
       cacheWritePer1M: 5,
     },
   },
+  // Claude 5.6 is newer than the bundled snapshot. Bedrock's global profiles bill at
+  // Anthropic's rates; its regional profiles cost 10% more. The region prefix is stripped
+  // before matching, so the "global." entries must stay separate.
+  "claude-opus-5-6": OPUS_5_6_PRICING,
+  "global.anthropic.claude-opus-5-6": OPUS_5_6_PRICING,
+  "anthropic.claude-opus-5-6": {
+    inputPer1M: 4.4,
+    outputPer1M: 22,
+    cachedInputPer1M: 0.22,
+    cacheWritePer1M: 5.5,
+  },
+  "claude-sonnet-5-6": SONNET_5_6_PRICING,
+  "global.anthropic.claude-sonnet-5-6": SONNET_5_6_PRICING,
+  "anthropic.claude-sonnet-5-6": {
+    inputPer1M: 2.2,
+    outputPer1M: 11,
+    cachedInputPer1M: 0.11,
+    cacheWritePer1M: 2.75,
+  },
   // Retired Anthropic models (list prices at retirement).
   "claude-sonnet-4-5": {
     inputPer1M: 3.0,
@@ -97,6 +130,11 @@ export const PRICING_OVERRIDES: Record<string, ModelPricing> = {
   "o1-mini": { inputPer1M: 3.0, outputPer1M: 12.0 },
   "o1-preview": { inputPer1M: 15.0, outputPer1M: 60.0 },
   "llama-3.1-405b-instruct": { inputPer1M: 3.0, outputPer1M: 3.0 },
+  // Groq shut these down for free and developer accounts on 2026-08-16, and they left the
+  // catalogue on 2026-12-21. Enterprise accounts can still use them; these are their last rates.
+  // https://console.groq.com/docs/deprecations
+  "llama-3.1-8b-instant": { inputPer1M: 0.05, outputPer1M: 0.08 },
+  "llama-3.3-70b-versatile": { inputPer1M: 0.59, outputPer1M: 0.79 },
   // OpenRouter's "mistralai/mistral-large" left the catalogue on 2026-12-07 and is still in
   // the offered OpenRouter list; these are its last catalogue rates. Current ids such as
   // "mistral-large-latest" and "mistralai/mistral-large-2512" still match the catalogue first.
@@ -111,6 +149,12 @@ export const PRICING_OVERRIDES: Record<string, ModelPricing> = {
 /** Overrides that intentionally shadow a catalogue price, with the reason. */
 export const INTENTIONAL_OVERRIDES: Record<string, string> = {
   "gpt-6.1-sol": "official launch pricing until the bundled catalogue includes this model",
+  "claude-opus-5-6": "official launch pricing until the bundled catalogue includes this model",
+  "global.anthropic.claude-opus-5-6": "official launch pricing, as above",
+  "anthropic.claude-opus-5-6": "official launch pricing, as above",
+  "claude-sonnet-5-6": "official launch pricing until the bundled catalogue includes this model",
+  "global.anthropic.claude-sonnet-5-6": "official launch pricing, as above",
+  "anthropic.claude-sonnet-5-6": "official launch pricing, as above",
   "gpt-6.3-astra": "official standard and long-context pricing",
   "gpt-6.2-astra": "official standard and long-context pricing",
   "gpt-6.2-sol": "official standard and long-context pricing",

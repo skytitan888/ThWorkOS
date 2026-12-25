@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Copy, UserPlus, Users } from "lucide-react";
+import { Check, Copy, UserPlus, Users } from "lucide-react";
 import type { SessionHumanRole, SessionShareSnapshot, Task } from "../../shared/types";
 import { hasSharedSessionActivity } from "../utils/session-sidebar-visibility";
 import { hasHostMethod } from "../host/browser-capabilities";
-import { tr, useI18n } from "../i18n";
 
 interface SessionMembersCardProps {
   task?: Task;
@@ -17,28 +16,15 @@ const INVITE_ROLES: Array<Exclude<SessionHumanRole, "owner">> = [
 ];
 
 function roleLabel(role: SessionHumanRole): string {
-  switch (role) {
-    case "owner":
-      return tr("zl6.sessionMembers.roleOwner", "Owner");
-    case "contributor":
-      return tr("zl6.sessionMembers.roleContributor", "Contributor");
-    case "reviewer":
-      return tr("zl6.sessionMembers.roleReviewer", "Reviewer");
-    case "viewer":
-      return tr("zl6.sessionMembers.roleViewer", "Viewer");
-    default:
-      return (role as string).charAt(0).toUpperCase() + (role as string).slice(1);
-  }
+  return role.charAt(0).toUpperCase() + role.slice(1);
 }
 
 function presenceLabel(lastSeenAt: number | undefined, isViewer: boolean): string {
   // The person looking at this card is here, however long ago they last acted in the
   // session: presence is only touched by recorded actions, so the owner read "Away".
-  if (isViewer) return tr("zl6.sessionMembers.presenceActive", "Active now");
-  if (!lastSeenAt) return tr("zl6.sessionMembers.presenceNotSeen", "Not seen yet");
-  return Date.now() - lastSeenAt < 2 * 60 * 1000
-    ? tr("zl6.sessionMembers.presenceActive", "Active now")
-    : tr("zl6.sessionMembers.presenceAway", "Away");
+  if (isViewer) return "Active now";
+  if (!lastSeenAt) return "Not seen yet";
+  return Date.now() - lastSeenAt < 2 * 60 * 1000 ? "Active now" : "Away";
 }
 
 export function SessionMembersCard({ task, refreshKey }: SessionMembersCardProps) {
@@ -47,14 +33,11 @@ export function SessionMembersCard({ task, refreshKey }: SessionMembersCardProps
 }
 
 function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: string | number }) {
-  const { t } = useI18n();
   const [snapshot, setSnapshot] = useState<SessionShareSnapshot>();
   const [inviteRole, setInviteRole] = useState<Exclude<SessionHumanRole, "owner">>("reviewer");
   const [inviteToken, setInviteToken] = useState<string | null>(null);
   const [inviteTokenInput, setInviteTokenInput] = useState("");
-  const [displayName, setDisplayName] = useState(
-    t("zl6.sessionMembers.participant", "Session participant"),
-  );
+  const [displayName, setDisplayName] = useState("Session participant");
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -74,11 +57,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       })
       .catch((cause) => {
         if (!cancelled) {
-          setError(
-            cause instanceof Error
-              ? cause.message
-              : t("zl6.sessionMembers.loadFailed", "Unable to load members."),
-          );
+          setError(cause instanceof Error ? cause.message : "Unable to load members.");
           setHasLoaded(true);
         }
       });
@@ -99,13 +78,8 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
         onClick={() => setExpanded(true)}
         aria-expanded={false}
       >
-        <Users size={13} aria-hidden="true" />
-        <span>
-          {sharedSessionActive
-            ? t("zl6.sessionMembers.sharedSession", "Shared session")
-            : t("zl6.sessionMembers.shareSession", "Share session")}
-        </span>
-        <ChevronDown size={12} aria-hidden="true" />
+        <UserPlus size={15} strokeWidth={1.75} aria-hidden="true" />
+        <span>{sharedSessionActive ? "Shared session" : "Share session"}</span>
       </button>
     );
   }
@@ -124,11 +98,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
         await window.electronAPI.getSessionMembers({ contextId: result.member.contextId }),
       );
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : t("zl6.sessionMembers.acceptFailed", "Unable to accept invite."),
-      );
+      setError(cause instanceof Error ? cause.message : "Unable to accept invite.");
     } finally {
       setBusy(false);
     }
@@ -136,33 +106,28 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
 
   if (!snapshot) {
     return (
-      <section
-        className="session-members-card"
-        aria-label={t("zl6.sessionMembers.joinShared", "Join shared session")}
-      >
+      <section className="session-members-card" aria-label="Join shared session">
         <div className="session-members-card-header">
           <span className="session-members-card-label">
             <Users size={13} aria-hidden="true" />
-            {t("zl6.sessionMembers.joinShared", "Join shared session")}
+            Join shared session
           </span>
         </div>
         <p className="session-members-card-help">
-          {t(
-            "zl6.sessionMembers.joinHelp",
-            "Paste a local invite token to join this session. Your access is limited by the invited role.",
-          )}
+          Paste a local invite token to join this session. Your access is limited by the invited
+          role.
         </p>
         <div className="session-members-card-join">
           <input
-            aria-label={t("zl6.sessionMembers.inviteTokenAria", "Invite token")}
-            placeholder={t("zl6.sessionMembers.pasteInviteToken", "Paste invite token")}
+            aria-label="Invite token"
+            placeholder="Paste invite token"
             value={inviteTokenInput}
             onChange={(event) => setInviteTokenInput(event.target.value)}
             disabled={busy}
           />
           <input
-            aria-label={t("zl6.sessionMembers.displayNameAria", "Display name")}
-            placeholder={t("zl6.sessionMembers.yourDisplayName", "Your display name")}
+            aria-label="Display name"
+            placeholder="Your display name"
             value={displayName}
             onChange={(event) => setDisplayName(event.target.value)}
             disabled={busy}
@@ -172,9 +137,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
             onClick={() => void acceptInvite()}
             disabled={busy || !inviteTokenInput.trim() || !displayName.trim()}
           >
-            {busy
-              ? t("zl6.sessionMembers.joining", "Joiningâ€¦")
-              : t("zl6.sessionMembers.joinSession", "Join session")}
+            {busy ? "Joiningâ€? : "Join session"}
           </button>
         </div>
         {error ? (
@@ -200,11 +163,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       setInviteToken(result.token);
       setSnapshot(await window.electronAPI.getSessionMembers({ contextId: snapshot.contextId }));
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : t("zl6.sessionMembers.createFailed", "Unable to create invite."),
-      );
+      setError(cause instanceof Error ? cause.message : "Unable to create invite.");
     } finally {
       setBusy(false);
     }
@@ -216,9 +175,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       await navigator.clipboard.writeText(inviteToken);
       setCopied(true);
     } catch {
-      setError(
-        t("zl6.sessionMembers.copyFailed", "Copy failed. Select the token and copy it manually."),
-      );
+      setError("Copy failed. Select the token and copy it manually.");
     }
   };
 
@@ -234,11 +191,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       });
       setSnapshot(await window.electronAPI.getSessionMembers({ contextId: snapshot.contextId }));
     } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : t("zl6.sessionMembers.revokeFailed", "Unable to revoke member."),
-      );
+      setError(cause instanceof Error ? cause.message : "Unable to revoke member.");
     } finally {
       setBusy(false);
     }
@@ -247,10 +200,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
   const activeMemberCount = snapshot.members.filter((member) => member.status === "active").length;
 
   return (
-    <section
-      className="session-members-card"
-      aria-label={t("zl6.sessionMembers.sectionMembers", "Session members")}
-    >
+    <section className="session-members-card" aria-label="Session members">
       <div className="session-members-card-header">
         <button
           type="button"
@@ -259,16 +209,10 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
           aria-expanded={true}
         >
           <Users size={13} aria-hidden="true" />
-          {t("zl6.sessionMembers.sharedSession", "Shared session")}
+          Shared session
         </button>
         <span className="session-members-card-count">
-          {activeMemberCount}{" "}
-          {t(
-            activeMemberCount === 1
-              ? "zl6.sessionMembers.memberOne"
-              : "zl6.sessionMembers.memberMany",
-            activeMemberCount === 1 ? "member" : "members",
-          )}
+          {activeMemberCount} {activeMemberCount === 1 ? "member" : "members"}
         </span>
       </div>
       <div className="session-members-card-list">
@@ -289,7 +233,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
                 onClick={() => void revokeMember(member.id)}
                 disabled={busy}
               >
-                {t("zl6.sessionMembers.revoke", "Revoke")}
+                Revoke
               </button>
             ) : null}
           </div>
@@ -298,7 +242,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
       {snapshot.actor.role === "owner" ? (
         <div className="session-members-card-actions">
           <select
-            aria-label={t("zl6.sessionMembers.inviteRoleAria", "Invite role")}
+            aria-label="Invite role"
             value={inviteRole}
             onChange={(event) => setInviteRole(event.target.value as typeof inviteRole)}
             disabled={busy}
@@ -311,29 +255,18 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
           </select>
           <button type="button" onClick={() => void createInvite()} disabled={busy}>
             <UserPlus size={12} aria-hidden="true" />
-            {busy
-              ? t("zl6.sessionMembers.creating", "Creatingâ€¦")
-              : t("zl6.sessionMembers.createInvite", "Create local invite")}
+            {busy ? "Creatingâ€? : "Create local invite"}
           </button>
         </div>
       ) : null}
       {inviteToken ? (
         <div className="session-invite-token">
           <div>
-            <strong>{t("zl6.sessionMembers.tokenTitle", "Local-only invite token")}</strong>
-            <span>
-              {t(
-                "zl6.sessionMembers.tokenNote",
-                "Usable only in this CoWork installation. It expires in 24 hours.",
-              )}
-            </span>
+            <strong>Local-only invite token</strong>
+            <span>Usable only in this ThWork installation. It expires in 24 hours.</span>
           </div>
           <code>{inviteToken}</code>
-          <button
-            type="button"
-            onClick={() => void copyInvite()}
-            aria-label={t("zl6.sessionMembers.copyTokenAria", "Copy invite token")}
-          >
+          <button type="button" onClick={() => void copyInvite()} aria-label="Copy invite token">
             {copied ? (
               <Check size={12} aria-hidden="true" />
             ) : (

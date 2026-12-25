@@ -221,7 +221,7 @@ describe("MCPRegistryManager install defaults", () => {
       if (server.id === "unreal-engine") expect(url.hostname).toBe("127.0.0.1");
       else expect(url.protocol).toBe("https:");
     }
-    expect(hosted.filter((server) => server.remoteAuth === "oauth")).toHaveLength(34);
+    expect(hosted.filter((server) => server.remoteAuth === "oauth")).toHaveLength(35);
   });
 
   it("curates overlapping official MCP servers out of the built-in registry", async () => {

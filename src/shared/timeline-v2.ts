@@ -1,3 +1,4 @@
+import { generatedPlanStepLabel } from "./generated-plan-steps";
 import type {
   EventType,
   EvidenceRef,
@@ -84,6 +85,13 @@ export function isTimelineEventType(value: unknown): value is TimelineEventType 
   return typeof value === "string" && TIMELINE_EVENT_SET.has(value);
 }
 
+/** The executor's own name for a group of tool calls ("Tool batch (2)"); not for people to read. */
+export function isToolBatchLabel(label: string): boolean {
+  return /^(?:(?:starting|completed)\s+)?(?:follow-up\s+)?tool\s+batch(?:\s*\(\d+\))?$/i.test(
+    label.trim(),
+  );
+}
+
 /**
  * Timeline headers render plain text, so markdown emphasis coming from model-authored
  * step descriptions (e.g. "**Collect the details**") must be unwrapped instead of shown raw.
@@ -100,6 +108,10 @@ function stripInlineMarkdown(value: string): string {
 export function formatTimelineActivityLabel(raw: string, maxLength = 72): string {
   let text = stripInlineMarkdown(String(raw || "").trim()).trim();
   if (!text) return "";
+
+  // Steps the executor adds itself are instructions to the model.
+  const generatedLabel = generatedPlanStepLabel(text.replace(/^Working on:\s*/i, ""));
+  if (generatedLabel) return generatedLabel;
 
   text = text.replace(/^["\u201c\u201d'`]+/, "").replace(/["\u201c\u201d'`]+$/, "");
   const quotedLead = text.match(/^["\u201c\u201d'`]([^"\u201c\u201d'`]{3,})["\u201c\u201d'`]/);

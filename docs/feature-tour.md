@@ -276,9 +276,9 @@ Advanced web scraping powered by [Scrapling](https://github.com/D4Vinci/Scraplin
 
 [Learn more](features.md)
 
-### Active Context Sidebar
+### Task Panel
 
-Real-time overview of your active integrations, always visible in the right panel. Shows connected MCP connectors (see the [Connector Inventory](connector-inventory.md)) and native integrations with branded Lucide icons (HubSpot, Salesforce, Google Workspace, Discord, GitHub, Postgres, and more) and green status dots, plus enabled skills from active packs. Each section shows 4 items with internal scrolling for more. Auto-refreshes every 30 seconds. [Learn more](plugin-packs.md#context-panel)
+What a task has produced and what it works with, in one short panel beside the conversation. **Files** lists the five newest files, with the rest under "Show more". **Subagents** says how helpers are doing and opens the list. **Context** has one line each for the folder, connectors, skills, tools used and files read; open a line for its details, for example to turn a connector off for this conversation. **Other tasks** counts what else is running or waiting for you. Connector status refreshes every 30 seconds. [Learn more](plugin-packs.md#context-panel)
 
 ### Usage Insights
 
@@ -409,7 +409,7 @@ See [Architecture](architecture.md) for the full technical deep-dive.
 - **Sandbox isolation**: macOS `sandbox-exec` (native), Docker containers, or process-level isolation on Windows
 - **Managed deployment hardening**: Headless Control Plane access is loopback-first and blocks unsafe public binds unless Tailscale, private container context, or an explicit break-glass override is configured
 - **Encrypted storage**: OS keychain + AES-256 fallback
-- **17,018 Vitest cases** (**16,998 passing, 18 skipped, 2 todo**) across **1,515 test files**, including **160** security cases under `tests/security/` and **455** control-plane/WebSocket-related cases
+- **26,000+ automated tests**, including security suites under `tests/security/` and `src/electron/security/` and Control Plane suites under `src/electron/control-plane/`
 
 See [Security Guide](security-guide.md) and [Security Architecture](security/README.md) for details.
 

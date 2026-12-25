@@ -25,8 +25,10 @@ import {
 } from "../sandbox/loopback-listener-guard";
 import { getBackgroundProcessManager, type BackgroundProcessLaunch } from "./background-processes";
 import { startOutputRelay } from "./output-relay";
+import { unrunTestsHint } from "./unrun-tests-hint";
 import { terminalTabMarkdownLink } from "../../../shared/terminal-tab-links";
 import { applyNonInteractiveEnvDefaults } from "../sandbox/non-interactive-env";
+import { releaseHeldOutput } from "../sandbox/release-held-output";
 import { OUTPUT_TRUNCATED_MARKER, boundOutput } from "../sandbox/bounded-output";
 import { loadPolicies, type AdminPolicies } from "../../admin/policies";
 import { canEnableSubprocessNetwork } from "../../security/subprocess-network-policy";
@@ -50,6 +52,7 @@ import {
 import {
   isLikelyNetworkShellCommand,
   maskShellDataArguments,
+  runsAutoApprovalBarredCommand,
   runsSensitiveShellCommand,
 } from "../../../shared/shell-network";
 import {
@@ -105,6 +108,8 @@ type RunCommandResult = {
   truncated?: boolean;
   terminationReason?: CommandTerminationReason;
   hint?: string;
+  /** The limit the command hit. Unset when an aborted call stopped it instead. */
+  timedOutAfterMs?: number;
   /** Formula results restored in workbooks the command saved without them (see runCommand). */
   workbookNotes?: string[];
 };
@@ -540,11 +545,30 @@ export function looksLikeLongRunningCommand(command: string): boolean {
   return LONG_RUNNING_COMMAND_PATTERN.test(String(command || ""));
 }
 
-function withLongRunningCommandHint(command: string, result: RunCommandResult): RunCommandResult {
-  if (result.terminationReason !== "timeout" || !looksLikeLongRunningCommand(command)) {
-    return result;
+/**
+ * Tells the agent which limit stopped its command and how to give it more time.
+ * A bare "timed out" reads as "the work is too big", and it shrinks the work instead.
+ */
+function withTimeoutHint(command: string, result: RunCommandResult): RunCommandResult {
+  if (result.terminationReason !== "timeout" || result.hint) return result;
+  const limitMs = result.timedOutAfterMs;
+  const limit = limitMs === undefined ? "" : `It hit its ${limitMs / 1000}s limit. `;
+  if (looksLikeLongRunningCommand(command)) {
+    return { ...result, hint: `${limit}${LONG_RUNNING_COMMAND_HINT}` };
   }
-  return { ...result, hint: LONG_RUNNING_COMMAND_HINT };
+  if (limitMs === undefined) return result;
+  const longerTimeout =
+    limitMs < MAX_TIMEOUT
+      ? `set timeout higher (up to ${MAX_TIMEOUT} ms, ${MAX_TIMEOUT / 60_000} minutes, but just ` +
+        "under 15 minutes outside deep work), or "
+      : "";
+  return {
+    ...result,
+    hint:
+      `${limit}This does not mean the work is too big. If the command needs more time, ` +
+      `${longerTimeout}start it with background: true, which has no such limit, and follow it ` +
+      "with process_output.",
+  };
 }
 
 export const SHELL_APPLESCRIPT_HINT =
@@ -1196,6 +1220,9 @@ export class ShellTools {
               ? "error"
               : "normal";
       const success = terminationReason === "normal" && result.exitCode === 0;
+      // The SPACE sandbox has a shorter limit of its own and no background runs.
+      const timedOutAfterMs =
+        terminationReason === "timeout" && sandbox.type !== "space" ? options.timeout : undefined;
       const errorMessage =
         listenerViolationMessage ||
         result.error ||
@@ -1203,7 +1230,9 @@ export class ShellTools {
           ? `Shell sandbox failed before command completion: sandbox-exec aborted${result.exitCode !== null ? ` (exit ${result.exitCode})` : ""}. If this command was creating or editing files, use write_file or edit_file instead of shell heredocs/redirection.`
           : undefined) ||
         (terminationReason === "timeout"
-          ? "Command timed out"
+          ? timedOutAfterMs === undefined
+            ? "Command timed out"
+            : `Command timed out after ${timedOutAfterMs / 1000}s`
           : terminationReason === "user_stopped"
             ? "Command stopped by user"
             : !success
@@ -1239,6 +1268,7 @@ export class ShellTools {
           (result.stdout.includes(OUTPUT_TRUNCATED_MARKER) ||
             result.stderr.includes(OUTPUT_TRUNCATED_MARKER)),
         terminationReason,
+        ...(timedOutAfterMs === undefined ? {} : { timedOutAfterMs }),
       };
     } finally {
       this.activeRemoteController = null;
@@ -1346,6 +1376,7 @@ export class ShellTools {
 
       try {
         signalProcessTree(pid, "SIGKILL", ownsProcessGroup);
+        releaseHeldOutput(this.activeProcess);
         if (byUser) {
           this.daemon.logEvent(this.taskId, "command_output", {
             type: "error",
@@ -1428,6 +1459,8 @@ export class ShellTools {
         }
       }, 4000);
       this.escalationTimeouts.push(sigkillTimeout);
+      // Wait past the last escalation: closing the output earlier would cancel it.
+      releaseHeldOutput(this.activeProcess, 5000);
 
       return true;
     } catch (error) {
@@ -1822,13 +1855,16 @@ export class ShellTools {
         networkApproved,
         options,
       );
-      return withShellAppleScriptHint(
+      const hinted = withTimeoutHint(
         command,
-        withLongRunningCommandHint(
+        withShellAppleScriptHint(
           command,
           await this.restoreWorkbookFormulaResults(workbooks, result),
         ),
       );
+      if (!hinted.success || hinted.hint) return hinted;
+      const hint = await unrunTestsHint(command, cwd, this.workspace);
+      return hint ? { ...hinted, hint } : hinted;
     } finally {
       await stopTracking?.().catch((error) => {
         log.warn("Could not record files changed by a command:", error);
@@ -2043,6 +2079,22 @@ export class ShellTools {
     const approvalMode: RunCommandApprovalMode =
       BuiltinToolsSettingsManager.getRunCommandApprovalMode();
     const safeForAutoApproval = this.isAutoApprovalSafe(command);
+    // Taking another identity, overwriting a device or stopping the machine always needs
+    // consent, whatever else says the command is safe. This is the outer bar: it must sit
+    // outside the widening below, or the older `safeForAutoApproval` check would clear a name
+    // it happens not to list, such as `doas`.
+    const barredFromAutoApproval = runsAutoApprovalBarredCommand(maskShellDataArguments(command));
+    // `cowork tools auto-approve run_command on` is the person's own decision to let `rm` run
+    // unattended, and says so. The desktop switch "Auto-approve safe commands" promises only
+    // non-destructive commands, so it leaves `rm` asking. This widens only this one lane: the
+    // permission engine still refuses discarding Git work, force-pushing and publishing. Under
+    // Full access the command runs without a sandbox, so nothing here limits which paths `rm`
+    // reaches beyond the guardrails. Trusted *prefix* patterns keep the stricter check, because
+    // a bare prefix match on "git" would otherwise carry `git status; rm -rf ~/Documents`.
+    const safeForSettingAutoApproval =
+      autoApproveEnabled &&
+      !barredFromAutoApproval &&
+      (safeForAutoApproval || BuiltinToolsSettingsManager.getRmAutoApprove());
     const bundleEligible =
       !networkRequiresApproval && approvalMode === "single_bundle" && safeForAutoApproval;
     let approved = false;
@@ -2082,7 +2134,10 @@ export class ShellTools {
         // allowed without ever reaching a reviewer. These two facts are the
         // same guards the legacy branches below apply; they must gate the
         // typed path too, or they are dead code in every shipping build.
-        allowAutoApprove: safeForAutoApproval && !networkRequiresApproval,
+        allowAutoApprove:
+          (safeForAutoApproval || safeForSettingAutoApproval) &&
+          !barredFromAutoApproval &&
+          !networkRequiresApproval,
         ...(networkRequiresApproval
           ? { requireExplicitApproval: true, noStandingApproval: true }
           : {}),
@@ -2095,7 +2150,7 @@ export class ShellTools {
         message: `Auto-approved command via single bundle (${this.bundleApproval?.count || 1} approved in current bundle)`,
         command,
       });
-    } else if (!networkRequiresApproval && autoApproveEnabled && safeForAutoApproval) {
+    } else if (!networkRequiresApproval && autoApproveEnabled && safeForSettingAutoApproval) {
       approved = true;
       this.daemon.logEvent(this.taskId, "log", {
         message: "Auto-approved command (user setting enabled)",
@@ -2174,8 +2229,16 @@ export class ShellTools {
     }
 
     if (!approved) {
+      const denial =
+        typeof this.daemon.consumeApprovalDenialReason === "function"
+          ? this.daemon.consumeApprovalDenialReason(this.taskId, "run_command")
+          : null;
       throw new Error(
-        "Command execution was not approved. The request may have been denied by policy, unavailable in this task configuration, expired, or declined by the user; inspect the authorization event for the reason.",
+        "Command execution was not approved. The request may have been denied by policy, unavailable in this task configuration, expired, or declined by the user" +
+          (denial ? `: ${denial.summary}` : "; inspect the authorization event for the reason.") +
+          (denial?.approvalUnavailable
+            ? " Nobody can be asked for approval in this run, so take a route that needs none."
+            : ""),
       );
     }
     if (options?.signal?.aborted) {
@@ -2349,6 +2412,9 @@ export class ShellTools {
             exitCode: persistentResult.exitCode,
             truncated: persistentResult.truncated || stdout.truncated || stderr.truncated,
             terminationReason,
+            ...(persistentResult.terminationReason === "timeout"
+              ? { timedOutAfterMs: timeout }
+              : {}),
           });
         }
       } catch (error) {
@@ -2516,7 +2582,9 @@ export class ShellTools {
         const exitCodeLabel = code === null ? "unknown" : String(code);
         const errorMessage =
           terminationReason === "timeout"
-            ? "Command timed out"
+            ? killed
+              ? `Command timed out after ${timeout / 1000}s`
+              : "Command stopped because the tool call was aborted"
             : terminationReason === "user_stopped"
               ? "Command stopped by user"
               : !success
@@ -2548,6 +2616,7 @@ export class ShellTools {
             exitCode: code,
             truncated: stdout.length > MAX_OUTPUT_SIZE || stderr.length > MAX_OUTPUT_SIZE,
             terminationReason,
+            ...(terminationReason === "timeout" && killed ? { timedOutAfterMs: timeout } : {}),
           }),
         );
       });

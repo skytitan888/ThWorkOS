@@ -719,44 +719,6 @@
   cursor: pointer;
 }
 
-.task-automation-created-response {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 0 10px;
-  padding: 10px 12px;
-  border: 1px solid rgba(34, 197, 94, 0.28);
-  border-radius: 8px;
-  background: rgba(34, 197, 94, 0.12);
-  color: var(--color-text-primary);
-  font-size: 13px;
-}
-
-.task-automation-created-response div {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.task-automation-created-response span {
-  color: var(--color-text-secondary);
-  overflow-wrap: anywhere;
-}
-
-.task-automation-created-response button {
-  appearance: none;
-  border: 1px solid rgba(34, 197, 94, 0.35);
-  border-radius: 999px;
-  background: rgba(34, 197, 94, 0.16);
-  color: var(--color-text-primary);
-  padding: 6px 10px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .task-automation-modal-footer {
   position: relative;
   min-height: 76px;
@@ -2859,8 +2821,38 @@
   margin-top: 4px;
 }
 
-.chat-message.user-message .message-actions {
-  justify-content: flex-end;
+/* A user message keeps its buttons beside the bubble: a row below it was empty until hovered. */
+.user-message-line {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: 6px;
+  width: 100%;
+}
+
+.user-message-line > .message-actions {
+  flex: none;
+  margin: 0 0 9px;
+}
+
+.chat-message.assistant-message {
+  position: relative;
+}
+
+.chat-message.assistant-message .message-actions.floating {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  margin: 0;
+  border-radius: 8px;
+  background: var(--color-bg-primary);
+}
+
+/* The feed sets the space between its own rows. */
+.task-feed-row-body > .chat-message.user-message,
+.task-feed-rows > div > .chat-message.user-message {
+  margin-bottom: 0;
 }
 
 /* Pull the first icon back so its glyph lines up with the reply's text. */
@@ -2915,11 +2907,6 @@
 }
 
 /* User turns: the copy button sits under the bubble, right-aligned. */
-.chat-message.user-message > .message-copy-btn {
-  margin-top: 2px;
-  margin-left: auto;
-}
-
 .message-speak-btn.speaking svg {
   animation: pulse 1s ease-in-out infinite;
 }
@@ -3843,7 +3830,6 @@
    in the same voice as the "Read files, ran commands" activity rows. */
 .agent-lifecycle-event {
   font-family: var(--font-ui);
-  padding: 2px 0;
 }
 
 .agent-roster {
@@ -4038,17 +4024,17 @@ button.agent-lifecycle-item:hover .agent-lifecycle-item-open {
 .collaborative-summary-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   font-family: var(--font-ui);
 }
 
+/* Every line brings its own 4px above and below, like the activity rows around the panel. */
 .collab-summary-timeline {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .collab-timeline-strategic {
+  padding: 4px 0;
   font-size: 14px;
   line-height: 1.6;
   color: var(--color-text-primary);
@@ -4076,7 +4062,7 @@ button.agent-lifecycle-item:hover .agent-lifecycle-item-open {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 2px 0;
+  padding: 6px 0;
   font-size: 13.5px;
   line-height: 1.55;
   color: var(--color-text-secondary);
@@ -4131,6 +4117,7 @@ button.collab-timeline-thought-agent:hover {
 }
 
 .collab-summary-synthesis-output {
+  margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -4203,7 +4190,6 @@ button.collab-timeline-thought-agent:hover {
 /* Collaborative Thoughts in main content area */
 /* The collaborative run reads as part of the transcript, not a framed card. */
 .collaborative-thoughts-main {
-  margin: 8px 0;
   font-family: var(--font-ui);
 }
 
@@ -4463,8 +4449,10 @@ button.collab-timeline-thought-agent:hover {
   contain: layout style;
 }
 
-/* A feed row whose content renders nothing would still take two flex gaps. */
-.conversation-flow > div:empty {
+/* A feed row whose content renders nothing would still take its space. */
+.conversation-flow > div:empty,
+.task-feed-rows > div:empty,
+.task-feed-row-body:empty {
   display: none;
 }
 
@@ -4489,6 +4477,12 @@ button.collab-timeline-thought-agent:hover {
   margin-bottom: 18px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--color-border-subtle);
+}
+
+/* A running task shows no label here, so the row is only its divider. */
+.timeline-controls:has(> .timeline-controls-status:empty) {
+  margin-top: 0;
+  padding-bottom: 0;
 }
 
 /* Each turn draws its own "Worked for" divider, so the controls row stays a plain toolbar. */
@@ -5321,11 +5315,6 @@ button.collab-timeline-thought-agent:hover {
   color: var(--color-text-muted);
 }
 
-/* Expanded: no middle “last step” flex filler — pin stats to the right like collapsed */
-.action-block.expanded .action-block-meta {
-  margin-left: auto;
-}
-
 .action-block-count {
   flex-shrink: 0;
 }
@@ -5340,7 +5329,7 @@ button.collab-timeline-thought-agent:hover {
 }
 
 .action-block-content {
-  padding: 0 8px 6px;
+  padding: 0 8px;
   border-top: none;
   transform-origin: top center;
   will-change: transform, opacity, clip-path;
@@ -5408,7 +5397,7 @@ button.collab-timeline-thought-agent:hover {
 }
 
 .action-block-last-step-label {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   font-family: var(--font-ui);
   font-size: 12px;
@@ -5503,26 +5492,17 @@ button.collab-timeline-thought-agent:hover {
   overflow-wrap: anywhere;
 }
 
-.event-details.event-details-failure {
-  padding: 7px 10px 7px 12px;
-  border: 1px solid color-mix(in srgb, var(--color-error) 24%, transparent);
-  border-left-width: 3px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-error) 8%, transparent);
-  color: color-mix(in srgb, var(--color-error) 76%, var(--color-text));
-  font-family: var(--font-ui);
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.step-feed-card .event-details.event-details-failure {
+/* A failure or an unfinished result in the timeline is a notice card (TaskNotice) of its own. */
+.event-details:is(.event-details-failure, .completion-output-card),
+.step-feed-card .event-details:is(.event-details-failure, .completion-output-card) {
+  max-height: none;
   margin-top: 6px;
-  padding: 7px 10px 7px 12px;
-}
-
-.theme-light .event-details.event-details-failure {
-  background: color-mix(in srgb, var(--color-error) 7%, #ffffff);
-  color: color-mix(in srgb, var(--color-error) 70%, #3f3f46);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .event-details pre {
@@ -5668,25 +5648,6 @@ button.collab-timeline-thought-agent:hover {
   align-self: flex-start;
   margin-top: 4px;
   margin-left: -6px;
-}
-
-.completion-output-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.completion-output-header {
-  font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--color-success);
-}
-
-.completion-output-subtitle {
-  font-family: var(--font-ui);
-  font-size: 12px;
-  color: var(--color-text-secondary);
 }
 
 .completion-output-primary {
@@ -6034,10 +5995,6 @@ button.collab-timeline-thought-agent:hover {
   background: var(--color-bg-hover);
 }
 
-.conversation-artifact-stack {
-  margin: 4px 0 14px;
-}
-
 .inline-image-preview {
   display: flex;
   flex-direction: column;
@@ -6181,109 +6138,7 @@ button.collab-timeline-thought-agent:hover {
 }
 
 .inline-video-preview {
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  overflow: hidden;
   max-width: 100%;
-  background: var(--color-bg-secondary);
-}
-
-.inline-video-loading,
-.inline-video-error {
-  padding: 16px;
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-.inline-video-error {
-  color: var(--color-error);
-}
-
-.inline-video-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.inline-video-header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.inline-video-icon {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: #7c3aed;
-  color: #fff;
-}
-
-.inline-video-name-wrap {
-  min-width: 0;
-}
-
-.inline-video-filename {
-  font-size: 13px;
-  color: var(--color-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.inline-video-subtitle {
-  margin-top: 1px;
-  font-size: 11px;
-  color: var(--color-text-muted);
-}
-
-.inline-video-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.inline-video-action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-
-.inline-video-action-btn:hover {
-  background: var(--color-bg-tertiary);
-  color: var(--color-text);
-}
-
-.inline-video-player-wrap {
-  padding: 12px;
-}
-
-.inline-video-player {
-  display: block;
-  width: min(100%, 720px);
-  max-width: 100%;
-  max-height: 520px;
-  background: #000;
-  border-radius: 8px;
 }
 
 .assistant-video-embed {
@@ -8009,6 +7864,7 @@ button.collab-timeline-thought-agent:hover {
 }
 
 /* Mermaid diagram rendering */
+/* Keep both panel colours in step with initMermaid in markdown-components.tsx. */
 .mermaid-diagram {
   display: flex;
   justify-content: center;
@@ -8027,23 +7883,8 @@ button.collab-timeline-thought-agent:hover {
   height: auto;
 }
 
-/* Ensure text/labels in Mermaid SVGs are visible (fallback for theme quirks) */
-.mermaid-diagram svg text,
-.mermaid-diagram svg .nodeLabel,
-.mermaid-diagram svg .edgeLabel,
-.mermaid-diagram svg .label {
-  fill: #e8e8e8 !important;
-}
-
 .theme-light .mermaid-diagram {
   background: #f5f5f7;
-}
-
-.theme-light .mermaid-diagram svg text,
-.theme-light .mermaid-diagram svg .nodeLabel,
-.theme-light .mermaid-diagram svg .edgeLabel,
-.theme-light .mermaid-diagram svg .label {
-  fill: #333333 !important;
 }
 
 .mermaid-loading {
@@ -9120,12 +8961,6 @@ button.collab-timeline-thought-agent:hover {
   gap: 12px;
 }
 
-/* Under a task composer the footer shares the status tab's 20px inset, so
-   both sit on the same vertical lines above and below the composer. */
-.composer-status-strip ~ .input-status-text {
-  padding: 0 20px;
-}
-
 .input-status-left {
   display: flex;
   align-items: center;
@@ -9575,13 +9410,8 @@ button.collab-timeline-thought-agent:hover {
   gap: 8px;
 }
 
-.attachment-error {
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  background: rgba(239, 68, 68, 0.12);
-  border: 1px solid rgba(239, 68, 68, 0.25);
-  color: var(--color-text);
-  font-size: 12px;
+.density-focused .attachment-panel {
+  max-width: 780px;
 }
 
 .attachment-list {
@@ -9735,76 +9565,6 @@ button.collab-timeline-thought-agent:hover {
   to {
     transform: rotate(360deg);
   }
-}
-
-/* Voice Not Configured Banner */
-.voice-not-configured-banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 10px;
-  background: var(--color-warning-subtle, rgba(250, 204, 21, 0.1));
-  border: 1px solid var(--color-warning, #facc15);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  font-size: 13px;
-}
-
-.voice-not-configured-banner svg {
-  flex-shrink: 0;
-  color: var(--color-warning, #facc15);
-}
-
-.voice-not-configured-banner span {
-  flex: 1;
-}
-
-.voice-settings-link {
-  background: var(--color-accent);
-  color: white;
-  border: none;
-  padding: 6px 12px;
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s ease;
-  white-space: nowrap;
-}
-
-.voice-settings-link:hover {
-  background: var(--color-accent-hover);
-}
-
-.voice-banner-close {
-  background: transparent;
-  border: none;
-  padding: 4px;
-  cursor: pointer;
-  color: var(--color-text-muted);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  transition:
-    color 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.voice-banner-close:hover {
-  background: var(--color-bg-hover);
-  color: var(--color-text);
-}
-
-/* Light theme overrides for voice banner */
-.theme-light .voice-not-configured-banner {
-  background: rgba(250, 204, 21, 0.15);
-  border-color: #d97706;
-}
-
-.theme-light .voice-not-configured-banner svg {
-  color: #d97706;
 }
 
 .cli-input-wrapper {
@@ -12412,13 +12172,6 @@ button.collab-timeline-thought-agent:hover {
   margin-bottom: 8px;
 }
 
-/* While the agent works: what Enter and Cmd/Ctrl+Enter do with a new message. */
-.composer-running-send-hint {
-  margin: 6px 12px 0;
-  font-size: 11px;
-  color: var(--color-text-tertiary, var(--color-text-secondary));
-}
-
 @container (max-width: 900px) {
   .density-focused .input-actions .model-dropdown-container-label .model-dropdown {
     right: -48px;
@@ -12899,7 +12652,7 @@ button.collab-timeline-thought-agent:hover {
 /* --- User question ------------------------------------------------------ */
 
 .chat-message.user-message {
-  margin-bottom: 26px;
+  margin-bottom: 16px;
 }
 
 /* Messages injected by a parent agent stay in the transcript as a distinct
@@ -13071,7 +12824,7 @@ button.collab-timeline-thought-agent:hover {
 
 /* Action buttons stay out of the way until the turn is hovered. */
 .chat-message.assistant-message .message-actions {
-  margin-top: 2px;
+  margin-top: 8px;
   opacity: 0;
   transition: opacity 0.15s ease;
 }
@@ -13096,15 +12849,17 @@ button.collab-timeline-thought-agent:hover {
   color: var(--color-text-secondary);
 }
 
+/* The chevron follows the text, as on every other row of the transcript. */
 .action-block-header .action-block-chevron {
   display: inline-flex;
   align-items: center;
   margin-right: auto;
+  opacity: 0.7;
 }
 
 .action-block-header .action-block-chevron svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
   transform: rotate(-90deg);
   transition: transform 160ms var(--ease-out);
 }
@@ -13118,12 +12873,79 @@ button.collab-timeline-thought-agent:hover {
 .action-block-kind-icon {
   width: 16px;
   height: 16px;
-  opacity: 0.6;
+  color: var(--color-text-muted);
 }
 
-.action-block-kind-icon svg {
-  width: 14px;
-  height: 14px;
+/* While a row is running its icon moves the way its work does. */
+.action-block.active:not(.replay) .action-block-kind-icon svg {
+  animation: activity-icon-breathe 1.8s ease-in-out infinite;
+}
+
+.action-block.active:not(.replay) .kind-search svg,
+.action-block.active:not(.replay) .kind-view svg {
+  animation: activity-icon-look 2.4s ease-in-out infinite;
+}
+
+.action-block.active:not(.replay) .kind-write svg {
+  animation: activity-icon-write 1.2s ease-in-out infinite;
+}
+
+/* The prompt's cursor blinks and the clock's hands turn; the rest of the icon stays still. */
+.action-block.active:not(.replay) .kind-command svg,
+.action-block.active:not(.replay) .kind-wait svg {
+  animation: none;
+}
+
+.action-block.active:not(.replay) .kind-command svg > path[d*="h4"] {
+  animation: activity-icon-blink 1.1s steps(1) infinite;
+}
+
+.action-block.active:not(.replay) .kind-wait svg > :not(circle) {
+  transform-origin: 12px 12px;
+  animation: activity-icon-turn 4s linear infinite;
+}
+
+@keyframes activity-icon-breathe {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes activity-icon-look {
+  25% {
+    transform: translate(-1px, -1px);
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+  75% {
+    transform: translate(1px, 1px);
+  }
+}
+
+@keyframes activity-icon-write {
+  50% {
+    transform: translateX(1.5px) rotate(-6deg);
+  }
+}
+
+@keyframes activity-icon-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes activity-icon-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-block.active:not(.replay) .action-block-kind-icon svg,
+  .action-block.active:not(.replay) .action-block-kind-icon svg > * {
+    animation: none;
+  }
 }
 
 .action-block-summary,
@@ -13132,13 +12954,6 @@ button.collab-timeline-thought-agent:hover {
   font-size: 12px;
   font-weight: 400;
   opacity: 0.72;
-}
-
-.action-block-rule {
-  display: block;
-  height: 1px;
-  margin: 6px 0 10px;
-  background: var(--color-border-subtle);
 }
 
 /* Verbose-off keeps each action segment to one quiet summary row; the complete
@@ -13158,17 +12973,6 @@ button.collab-timeline-thought-agent:hover {
   min-height: 26px;
   padding: 3px 0;
   gap: 8px;
-}
-
-.action-block.minimal .action-block-kind-icon {
-  width: 16px;
-  height: 16px;
-  opacity: 0.62;
-}
-
-.action-block.minimal .action-block-kind-icon svg {
-  width: 14px;
-  height: 14px;
 }
 
 .action-block-minimal-label {
@@ -13201,7 +13005,7 @@ button.collab-timeline-thought-agent:hover {
 
 .action-block.minimal .action-block-header:hover .action-block-kind-icon,
 .action-block.minimal .action-block-header:focus-visible .action-block-kind-icon {
-  opacity: 1;
+  color: var(--color-text);
 }
 
 .action-block.minimal .action-block-chevron {
@@ -13290,7 +13094,7 @@ button.collab-timeline-thought-agent:hover {
 
 .timeline-event.step-feed-card {
   grid-template-columns: 16px minmax(0, 1fr);
-  gap: 9px;
+  gap: 8px;
   padding: 3px 0;
   align-items: start;
 }
@@ -13300,6 +13104,11 @@ button.collab-timeline-thought-agent:hover {
   align-self: start;
   min-height: 0;
   height: 21px;
+}
+
+/* As wide as its icon, so it lines up with the icons of the rows that head a group. */
+.timeline-event.step-feed-card .event-indicator {
+  --timeline-indicator-size: 16px;
 }
 
 /* Flat glyph, not a bordered chip. */
@@ -13320,13 +13129,10 @@ button.collab-timeline-thought-agent:hover {
   color: var(--color-text-muted);
 }
 
-.step-feed-card .event-indicator-icon.tone-active {
-  color: var(--color-accent);
-}
-
-.step-feed-card .event-indicator-icon > svg {
-  width: 14px;
-  height: 14px;
+/* Outranks the density rule that shrinks chip icons. */
+.timeline-event.step-feed-card .event-indicator-icon > svg {
+  width: 16px;
+  height: 16px;
 }
 
 .step-feed-card .event-header {
@@ -13387,9 +13193,13 @@ button.collab-timeline-thought-agent:hover {
   opacity: 0.7;
 }
 
-/* Chevron points down when collapsed, up when open — no 90° rotation. */
+/* Right when collapsed, down when open, like every chevron in the transcript. */
+.step-feed-card .event-expand-icon {
+  transform: rotate(-90deg);
+}
+
 .step-feed-card .event-header.expanded .event-expand-icon {
-  transform: rotate(180deg);
+  transform: rotate(0deg);
 }
 
 /* --- Expanded detail card ("Shell" block) ------------------------------- */
@@ -13409,14 +13219,6 @@ button.collab-timeline-thought-agent:hover {
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
-}
-
-.step-feed-card .event-details.event-details-failure {
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-error) 8%, transparent);
-  -webkit-mask-image: none;
-  mask-image: none;
-  max-height: none;
 }
 
 .step-feed-card .event-details pre {
@@ -13543,16 +13345,13 @@ button.collab-timeline-thought-agent:hover {
   }
 }
 
-/* Adaptive task status: a tab tucked behind the top of the composer. It is
-   inset from the composer's sides with only its top corners rounded, and the
-   composer overlaps its lower edge, so the two read as one piece. The drawer
-   opens inside the tab, above the strip. */
+/* Adaptive task status: a one-line card in the notices' style (TaskNotice), at
+   the composer's width and clear of it. The drawer opens inside the card,
+   above the line. */
 .composer-status-strip {
-  --composer-status-tuck: 14px;
   width: 100%;
   max-width: 800px;
-  margin: 0 auto calc(-1 * var(--composer-status-tuck));
-  padding: 0 20px;
+  margin: 0 auto 10px;
 }
 
 /* Matches .density-focused .input-container. */
@@ -13564,19 +13363,9 @@ button.collab-timeline-thought-agent:hover {
   max-width: 760px;
 }
 
-.composer-status-strip + .input-container {
-  position: relative;
-  z-index: 1;
-}
-
 .task-status-strip-shell {
   position: relative;
   overflow: hidden;
-  padding-bottom: var(--composer-status-tuck, 0px);
-  border: 1px solid var(--color-border-subtle);
-  border-bottom: 0;
-  border-radius: 14px 14px 0 0;
-  background: color-mix(in srgb, var(--color-text) 3%, var(--color-bg-primary));
   font-family: var(--font-ui);
 }
 
@@ -13592,35 +13381,63 @@ button.collab-timeline-thought-agent:hover {
   border: 0;
 }
 
-/* 20px tab inset + 1px border + 11px puts the 15px status icon's centre on the
-   composer's attach button; 12px on the right puts the chevron over send. */
-.task-status-strip {
-  width: 100%;
-  min-height: 32px;
+/* The icon, text and chevron sit on the same columns as in a notice card.
+   Controls that don't fit beside the text go under it. */
+.task-status-strip-row {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  padding-right: 12px;
+}
+
+.task-status-strip-row:has(> .task-status-strip-chevron) {
+  padding-right: 44px;
+}
+
+.task-status-strip {
+  min-width: 0;
+  min-height: 40px;
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  padding: 4px 12px 4px 11px;
+  padding: 4px 8px 4px 16px;
   border: 0;
   background: transparent;
   color: var(--color-text-secondary);
   text-align: left;
+}
+
+button.task-status-strip {
   cursor: pointer;
 }
 
-.task-status-strip:hover .task-status-strip-primary,
-.task-status-strip:hover .task-status-strip-chevron {
+/* The whole row opens the details. */
+button.task-status-strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.task-status-strip:hover ~ .task-status-strip-chevron {
   color: var(--color-text);
 }
 
 .task-status-strip-icon {
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
   flex: 0 0 auto;
 }
 
 .tone-active .task-status-strip-icon {
   color: var(--color-accent);
+}
+
+.tone-active .task-status-strip-icon.is-still {
+  color: var(--color-text-muted);
 }
 
 .tone-success .task-status-strip-icon {
@@ -13641,9 +13458,9 @@ button.collab-timeline-thought-agent:hover {
 
 .task-status-strip-primary {
   flex: 0 0 auto;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  font-weight: 500;
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-weight: 600;
 }
 
 .task-status-strip-unread {
@@ -13674,22 +13491,24 @@ button.collab-timeline-thought-agent:hover {
 }
 
 .task-status-strip-chevron {
+  position: absolute;
+  top: 13px;
+  right: 20px;
   width: 14px;
   height: 14px;
-  margin-left: auto;
-  flex: 0 0 auto;
+  pointer-events: none;
   color: var(--color-text-muted);
   transition: transform 160ms var(--ease-out);
 }
 
-.task-status-strip[aria-expanded="true"] .task-status-strip-chevron {
+.task-status-strip[aria-expanded="true"] ~ .task-status-strip-chevron {
   transform: rotate(180deg);
 }
 
 .task-status-drawer {
-  max-height: min(430px, 48vh);
+  max-height: min(300px, 34vh);
   overflow: auto;
-  padding: 12px 14px;
+  padding: 14px 20px 12px 16px;
   background: transparent;
   border-bottom: 1px solid var(--color-border-subtle);
   animation: task-status-drawer-in 200ms var(--ease-out);
@@ -13706,28 +13525,15 @@ button.collab-timeline-thought-agent:hover {
   }
 }
 
-.task-status-drawer-header,
-.task-status-drawer-header > div,
 .task-status-drawer-section,
 .task-status-output-list {
   display: flex;
   flex-direction: column;
 }
 
-.task-status-drawer-header {
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.task-status-drawer-header strong {
-  color: var(--color-text);
-  font-size: 13px;
-}
-
-.task-status-drawer-header span,
+.task-status-phase,
 .task-status-verification {
+  margin: 0;
   color: var(--color-text-muted);
   font-size: 12px;
 }
@@ -13736,7 +13542,6 @@ button.collab-timeline-thought-agent:hover {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-top: 10px;
   padding: 8px 10px;
   border-radius: 8px;
   background: color-mix(in srgb, var(--color-warning) 9%, transparent);
@@ -13744,23 +13549,11 @@ button.collab-timeline-thought-agent:hover {
   font-size: 12px;
 }
 
-.task-status-failure {
-  align-items: flex-start;
-  margin-bottom: 8px;
-  background: color-mix(in srgb, var(--color-error) 9%, transparent);
-}
-
-.task-status-failure svg {
-  flex-shrink: 0;
-}
-
-.task-status-failure span {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 .task-status-drawer-section {
   gap: 6px;
+}
+
+.task-status-drawer > * + * {
   margin-top: 12px;
 }
 
@@ -13787,6 +13580,7 @@ button.collab-timeline-thought-agent:hover {
   width: 100%;
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 8px;
   padding: 6px 7px;
   border: 0;
@@ -13924,7 +13718,7 @@ button.collab-timeline-thought-agent:hover {
 }
 
 /* Live plan: the running task's checklist, listed at the top of the status shell
-   so the plan, the strip, and the composer read as one stacked card. It unfolds
+   so the plan and the strip read as one card. It unfolds
    when a plan appears and folds away a beat after the task ends. Glyphs sit on
    the strip's status-icon column; a hairline separates the list from the strip. */
 .live-plan {
@@ -13963,7 +13757,7 @@ button.collab-timeline-thought-agent:hover {
 .live-plan-toggle {
   position: absolute;
   top: 10px;
-  right: 7px;
+  right: 15px;
   z-index: 1;
   display: grid;
   place-items: center;
@@ -13983,6 +13777,11 @@ button.collab-timeline-thought-agent:hover {
 .live-plan-toggle svg {
   width: 14px;
   height: 14px;
+  transition: transform 160ms var(--ease-out);
+}
+
+.live-plan-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 
 .live-plan-toggle:hover {
@@ -13996,31 +13795,26 @@ button.collab-timeline-thought-agent:hover {
 }
 
 .live-plan-toggle + .live-plan-list {
-  padding-right: 40px;
-}
-
-/* One line is enough for the current step while folded; full text stays on hover. */
-.live-plan.is-collapsed .live-plan-item .task-status-plan-step-description {
-  -webkit-line-clamp: 1;
+  padding-right: 48px;
 }
 
 .live-plan-inner::after {
   content: "";
   display: block;
   height: 1px;
-  margin: 0 12px 0 11px;
+  margin: 0 20px 0 16px;
   background: var(--color-border-subtle);
 }
 
 .live-plan-list {
   display: grid;
   margin: 0;
-  padding: 9px 12px 7px 11px;
+  padding: 10px 20px 8px 16px;
   list-style: none;
 }
 
 .live-plan-list.is-expanded {
-  max-height: min(40vh, 320px);
+  max-height: min(34vh, 240px);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -14030,7 +13824,8 @@ button.collab-timeline-thought-agent:hover {
   width: 100%;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 12px;
   padding: 3px 0;
   border: 0;
   background: transparent;
@@ -14057,17 +13852,27 @@ button.live-plan-item-body:hover,
   border-radius: 6px;
 }
 
-/* Planner steps can run long; two lines keep the list scannable (full text on hover). */
+/* Planner steps can run long; one line each keeps the card small (full text on hover, and more
+   of it in the full list). */
 .live-plan-item .task-status-plan-step-description {
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.live-plan-list.is-expanded .task-status-plan-step-description {
+  -webkit-line-clamp: 3;
+}
+
+/* Folded down to the current step, there is room for its second line. */
+.live-plan.is-collapsed .task-status-plan-step-description {
   -webkit-line-clamp: 2;
 }
 
 .live-plan-glyph-slot {
-  width: 15px;
+  width: 18px;
   height: 20px;
   display: inline-grid;
   flex: 0 0 auto;
@@ -14077,8 +13882,8 @@ button.live-plan-item-body:hover,
 }
 
 .live-plan-glyph {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   overflow: visible;
 }
 
@@ -14198,7 +14003,7 @@ button.live-plan-item-body:hover,
 /* Sub-agents running under the current step: a quiet line on the step's text column. */
 .live-plan-subagents {
   display: block;
-  margin: -2px 0 2px 23px;
+  margin: -2px 0 2px 30px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -14226,7 +14031,7 @@ button.live-plan-subagents:focus-visible {
 
 /* Three small dots on the glyph column stand in for the folded rows. */
 .live-plan-fold-dots {
-  width: 15px;
+  width: 18px;
   height: 20px;
   flex: 0 0 auto;
   background: radial-gradient(circle, currentColor 0.9px, transparent 1.3px) center / 5px 20px
@@ -14404,11 +14209,6 @@ button.live-plan-subagents:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
-.task-header-action-error {
-  padding: 8px 24px;
-  color: var(--color-error, #dc2626);
-  font-size: 12px;
-}
 .task-automation-bot-note {
   margin: 0;
   color: var(--color-text-muted);
@@ -14455,7 +14255,6 @@ button.live-plan-subagents:focus-visible {
 .bot-conversation .chat-message.user-message {
   display: flex;
   justify-content: flex-end;
-  /* The reserved copy row below the bubble supplies the rest of the gap. */
   margin-bottom: 14px;
 }
 
@@ -14492,7 +14291,7 @@ button.live-plan-subagents:focus-visible {
 
 /* Copy stays out of the conversation until the turn is hovered; its row keeps
    its space so revealing it never shifts the stream. */
-.bot-conversation .chat-message.user-message > .message-copy-btn {
+.bot-conversation .chat-message.user-message .message-actions {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -14500,8 +14299,8 @@ button.live-plan-subagents:focus-visible {
     visibility 0.15s ease;
 }
 
-.bot-conversation .chat-message.user-message:hover > .message-copy-btn,
-.bot-conversation .chat-message.user-message:focus-within > .message-copy-btn {
+.bot-conversation .chat-message.user-message:hover .message-actions,
+.bot-conversation .chat-message.user-message:focus-within .message-actions {
   opacity: 1;
   visibility: visible;
 }
@@ -15001,18 +14800,6 @@ button.live-plan-subagents:focus-visible {
   letter-spacing: 0.01em;
 }
 
-.task-status-strip-shell.has-actions .task-status-strip {
-  padding-right: 230px;
-}
-
-.task-status-strip-shell:has(.task-status-strip-stop) .task-status-strip {
-  padding-right: 100px;
-}
-
-.task-status-strip-shell:has(.task-status-strip-stop) .task-status-strip-actions {
-  right: 8px;
-}
-
 .task-status-strip-stop {
   padding: 4px 8px;
   border: 0;
@@ -15029,13 +14816,14 @@ button.live-plan-subagents:focus-visible {
 }
 
 .task-status-strip-actions {
-  position: absolute;
-  right: 38px;
-  bottom: var(--composer-status-tuck, 0px);
-  height: 32px;
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-height: 40px;
+  padding-left: 16px;
 }
 
 .build-strip-preview {
@@ -15343,6 +15131,13 @@ html.visual-calm .calm-main .prompt-composer-input[data-has-prediction="true"]:e
 
 .chat-message.assistant-message .chat-bubble-content.markdown-content p:not(.answer-surface *) {
   margin: 0 0 14px;
+}
+
+/* The feed spaces the rows, so a reply ends where its text ends. */
+.chat-message.assistant-message
+  .chat-bubble-content.markdown-content
+  > :last-child:not(.answer-surface *) {
+  margin-bottom: 0;
 }
 
 .chat-message.assistant-message
@@ -15695,29 +15490,6 @@ html.visual-calm .calm-main .prompt-composer-input[data-has-prediction="true"]:e
   stroke: var(--color-error, #ff453a);
 }
 
-/* After a long paste became a "Pasted text" file: a way to put it back in the message. */
-.attachment-paste-notice {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-}
-
-.attachment-paste-notice button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent);
-  font: inherit;
-  cursor: pointer;
-}
-
-.attachment-paste-notice button:hover:not(:disabled) {
-  text-decoration: underline;
-}
-
 /* Connect card: an integration the task needs is signed out. */
 .connector-connect-card .input-request-header {
   display: inline-flex;
@@ -15957,44 +15729,6 @@ html.visual-calm .calm-main .prompt-composer-input[data-has-prediction="true"]:e
   margin: 4px 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-
-/* The status strip owns progress. The adjacent banner carries a decision or a next step. */
-.main-content .main-footer .task-status-banner {
-  max-width: 100%;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-}
-.main-footer .task-status-banner-content {
-  flex: 1 1 220px;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.main-footer .task-status-banner-actions {
-  max-width: 100%;
-}
-html.visual-oblivion .main-footer .task-status-banner-paused {
-  background: color-mix(in srgb, var(--color-warning) 6%, var(--color-bg-primary));
-  border-color: color-mix(in srgb, var(--color-warning) 27%, var(--color-border-subtle));
-  margin: 4px 4px 8px;
-  padding: 10px 12px;
-  border-radius: 12px;
-}
-html.visual-oblivion .main-footer .task-status-banner-paused .task-status-banner-content {
-  font: 400 13px/1.45 var(--font-ui);
-  gap: 2px;
-}
-html.visual-oblivion .main-footer .task-status-banner-paused .task-status-banner-stop-btn {
-  color: var(--color-text-secondary);
-  background: transparent;
-  border-color: var(--color-border);
-}
-html.visual-oblivion
-  .main-footer
-  .task-status-banner-paused
-  .task-status-banner-stop-btn:is(:hover, :focus-visible) {
-  color: color-mix(in srgb, var(--color-error) 70%, var(--color-text));
-  border-color: currentColor;
 }
 .composer-follow-up-hold {
   padding: 0 14px 10px;

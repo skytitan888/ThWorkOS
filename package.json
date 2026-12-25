@@ -291,7 +291,8 @@
     "undici": "8.14.1",
     "uuid": "^14.0.2",
     "ws": "^8.21.3",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "electron": "45.8.2"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -320,8 +321,7 @@
     "twilio": "^6.1.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.0",
-    "vitest": "^5.0.1",
-    "electron": "45.8.2"
+    "vitest": "^5.0.1"
   },
   "optionalDependencies": {
     "better-sqlite3": "13.2.0"

@@ -132,8 +132,8 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
   {
     id: "use-cases-gallery-v1",
     icon: Orbit,
-    label: "See how people use CoWork OS",
-    title: "See how people use CoWork OS",
+    label: "See how people use ThWork OS",
+    title: "See how people use ThWork OS",
     description: "Browse examples of real tasks. Pick one and it fills the composer for you.",
     onActivate: (ctx) => {
       // Prefer the gallery centered over the visible composer: a picked example fills it.

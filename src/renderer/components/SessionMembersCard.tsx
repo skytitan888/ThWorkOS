@@ -137,7 +137,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
             onClick={() => void acceptInvite()}
             disabled={busy || !inviteTokenInput.trim() || !displayName.trim()}
           >
-            {busy ? "Joiningâ€? : "Join session"}
+            {busy ? "Joiningâ€¦" : "Join session"}
           </button>
         </div>
         {error ? (
@@ -255,7 +255,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
           </select>
           <button type="button" onClick={() => void createInvite()} disabled={busy}>
             <UserPlus size={12} aria-hidden="true" />
-            {busy ? "Creatingâ€? : "Create local invite"}
+            {busy ? "Creatingâ€¦" : "Create local invite"}
           </button>
         </div>
       ) : null}
@@ -263,7 +263,7 @@ function SessionMembers({ taskId, refreshKey }: { taskId: string; refreshKey?: s
         <div className="session-invite-token">
           <div>
             <strong>Local-only invite token</strong>
-            <span>Usable only in this ThWork installation. It expires in 24 hours.</span>
+            <span>Usable only in this CoWork installation. It expires in 24 hours.</span>
           </div>
           <code>{inviteToken}</code>
           <button type="button" onClick={() => void copyInvite()} aria-label="Copy invite token">

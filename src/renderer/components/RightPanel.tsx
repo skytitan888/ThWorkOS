@@ -198,7 +198,7 @@ function getFileTypeIcon(path: string): { Icon: ComponentType<LucideProps>; labe
 function humanizeStepDescription(description: string): string {
   if (!description) return description;
 
-  // "Use the `Skill` tool with skill ID `<id>`..." â†?"Run the <Id> skill"
+  // "Use the `Skill` tool with skill ID `<id>`..." â†’ "Run the <Id> skill"
   const useSkillMatch = description.match(
     /use\s+the\s+`?Skill`?\s+tool\s+with\s+skill\s+(?:ID\s+)?`?([a-z0-9_-]+)`?/i,
   );
@@ -214,11 +214,11 @@ function humanizeStepDescription(description: string): string {
       .split(/[.]/)[0]
       .trim();
     const humanized =
-      suffix.length > 4 ? `Run the ${skillName} skill â€?${suffix}` : `Run the ${skillName} skill`;
+      suffix.length > 4 ? `Run the ${skillName} skill â€” ${suffix}` : `Run the ${skillName} skill`;
     return stripInlineMarkdownFormatting(humanized);
   }
 
-  // "Use request_user_input to collect..." â†?"Collect details from you"
+  // "Use request_user_input to collect..." â†’ "Collect details from you"
   if (/use\s+request_user_input\b/i.test(description)) {
     const rest = description.replace(/use\s+request_user_input\s+(to\s+)?/i, "").trim();
     const clean = rest.replace(/`[^`]+`/g, "").trim();
@@ -226,7 +226,7 @@ function humanizeStepDescription(description: string): string {
     return stripInlineMarkdownFormatting(humanized);
   }
 
-  // Detect raw tool-call text leaking into descriptions: "to=glob ã€‘ã€?.." or "assistant to=read ..."
+  // Detect raw tool-call text leaking into descriptions: "to=glob ã€‘ã€..." or "assistant to=read ..."
   const rawToolCallMatch = description.match(/^\s*(?:assistant\s+)?to=([a-z_][\w-]*)\b/i);
   if (rawToolCallMatch) {
     const toolName = rawToolCallMatch[1].toLowerCase();
@@ -445,7 +445,7 @@ const CostSection = memo(function CostSection({
         onToggle={toggleSection}
       >
         <span className="cli-section-meta">
-          {summary.hasUsage ? spent : estimate ? `~${formatCost(estimate.medianCost)}` : "â€?}
+          {summary.hasUsage ? spent : estimate ? `~${formatCost(estimate.medianCost)}` : "â€”"}
         </span>
       </RightPanelSectionHeader>
       {expanded && (
@@ -861,10 +861,10 @@ const ProgressSectionContent = memo(
                   className={`cli-progress-item ${step.status}${step.isOverflow ? " compact-overflow" : ""}`}
                 >
                   <span className="cli-progress-num">
-                    {step.isOverflow ? "â€? : String(index + 1).padStart(2, "0")}
+                    {step.isOverflow ? "â€¦" : String(index + 1).padStart(2, "0")}
                   </span>
                   <span className={`cli-progress-status ${step.status}`}>
-                    {step.isOverflow ? "â€? : getStatusIndicator(step.status)}
+                    {step.isOverflow ? "â€¦" : getStatusIndicator(step.status)}
                   </span>
                   <span className="cli-progress-text" title={displayDescription}>
                     {displayDescription}
@@ -1146,7 +1146,7 @@ const FolderSection = memo(
                       type="button"
                       className="cli-file-more"
                       aria-label={`More actions for ${fileLabels.get(file.path) ?? file.path}`}
-                      title="Open with another app, show in Finderâ€?
+                      title="Open with another app, show in Finderâ€¦"
                       onClick={(event) => {
                         event.stopPropagation();
                         openFileActionMenuAt(event.currentTarget, file.path);
@@ -1321,7 +1321,7 @@ const CollaborativeAgentsSection = memo(
                           : "Some models used here have no known price, so the real cost is higher."
                       }
                     >
-                      {totals.hasUsage ? formatCost(totals.cost, totals.costKnown) : "â€?}
+                      {totals.hasUsage ? formatCost(totals.cost, totals.costKnown) : "â€”"}
                     </strong>
                   </div>
                 </div>
@@ -2239,7 +2239,7 @@ function RightPanelComponent({
         getChecklistStatusLabel={getChecklistStatusLabel}
       />
 
-      {/* Working Folder Section â€?only shown when files were touched */}
+      {/* Working Folder Section â€” only shown when files were touched */}
       <FolderSection
         visible={showFolderSection}
         expanded={expandedSections.folder}
@@ -2313,14 +2313,14 @@ function RightPanelComponent({
 
       {/* Below the other sections, in the panel's free space. */}
       {task ? (
-        <ComputerUseLiveCard taskId={task.id} agentName={agentContext.agentName || "ThWork"} />
+        <ComputerUseLiveCard taskId={task.id} agentName={agentContext.agentName || "CoWork"} />
       ) : null}
 
       {/* Footer note */}
       <div className="cli-panel-footer">
         <span className="cli-footer-prompt">
           <span className="terminal-only">$</span>
-          <span className="modern-only">â€?/span>
+          <span className="modern-only">â€¢</span>
         </span>
         <span className="cli-footer-text">
           <span className="terminal-only">{agentContext.getUiCopy("rightFooterText")}</span>

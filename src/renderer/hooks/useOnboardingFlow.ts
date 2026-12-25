@@ -87,7 +87,7 @@ const SCRIPT = {
   confirm_name: (name: string) =>
     name
       ? `${name}. Great choice. I'll carry that into every conversation.`
-      : "I'll go by ThWork. Ready when you are.",
+      : "I'll go by CoWork. Ready when you are.",
   ask_assistant_traits: "What kind of assistant do you want me to be? Pick what fits.",
   confirm_assistant_traits:
     "Good. I have the shape of the role now. Let me understand who I'm working with.",
@@ -121,14 +121,14 @@ const SCRIPT = {
   reflect_style_flexible: "Great. I'll move quickly and adapt as context changes.",
   // Implications shown after work style selection
   style_implications_planner: [
-    "â€?I'll map work into clear step-by-step plans",
-    "â€?You'll get steady updates with explicit next actions",
-    "â€?I'll remember repeat patterns so future tasks start faster",
+    "â€¢ I'll map work into clear step-by-step plans",
+    "â€¢ You'll get steady updates with explicit next actions",
+    "â€¢ I'll remember repeat patterns so future tasks start faster",
   ],
   style_implications_flexible: [
-    "â€?I'll start fast and adjust in real time",
-    "â€?We'll iterate quickly instead of over-planning upfront",
-    "â€?I'll carry forward context from our conversations",
+    "â€¢ I'll start fast and adjust in real time",
+    "â€¢ We'll iterate quickly instead of over-planning upfront",
+    "â€¢ I'll carry forward context from our conversations",
   ],
   ask_memory_trust:
     "One trust setting before we continue: decide whether I should remember helpful context across conversations.",
@@ -168,11 +168,11 @@ const SCRIPT = {
   llm_error: "That didn't connect. Want to try another key?",
   recap_intro: (name: string) => `Quick recap${name ? `, ${name}` : ""}, before we begin.`,
   final_try_prompt: (name: string) =>
-    `${name || "ThWork"} is ready. Give me one quick prompt by voice or text.`,
+    `${name || "CoWork"} is ready. Give me one quick prompt by voice or text.`,
   completion: (name: string) =>
     `All set${name ? `, ${name}` : ""}. Tell me what you want done, or just talk with me.`,
   save_error:
-    "I couldn't save your onboarding setup cleanly. Review the recap and try entering ThWork again.",
+    "I couldn't save your onboarding setup cleanly. Review the recap and try entering CoWork again.",
 };
 
 interface UseOnboardingOptions {
@@ -774,7 +774,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
           setState(firstResultModeRef.current ? "completion" : "recap");
           setCurrentText(
             firstResultModeRef.current
-              ? "Starting your taskâ€?
+              ? "Starting your taskâ€¦"
               : SCRIPT.recap_intro(data.assistantName),
           );
         }, 1000);
@@ -833,7 +833,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     const trimmedName = name.trim();
     setData((d) => ({
       ...d,
-      assistantName: trimmedName || "ThWork",
+      assistantName: trimmedName || "CoWork",
     }));
     setState("confirm_name");
     setCurrentText(SCRIPT.confirm_name(trimmedName));
@@ -1032,7 +1032,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         )
       ) {
         setState("completion");
-        setCurrentText("Starting your taskâ€?);
+        setCurrentText("Starting your taskâ€¦");
         return config;
       } else {
         setState("transition_setup");
@@ -1887,7 +1887,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     setState(firstResultModeRef.current ? "first_result" : "recap");
     setCurrentText(
       firstResultModeRef.current
-        ? "Connect AI access before running a task, or explore ThWork for now."
+        ? "Connect AI access before running a task, or explore CoWork for now."
         : SCRIPT.recap_intro(data.assistantName),
     );
   }, [
@@ -1901,7 +1901,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
 
   // Save onboarding choices to settings
   const saveOnboardingSettings = useCallback(async (): Promise<OnboardingSaveResult> => {
-    const name = data.assistantName || "ThWork";
+    const name = data.assistantName || "CoWork";
     const responseStyle = deriveResponseStylePreferences(data);
     const activePersona = deriveOnboardingPersona(data);
     const activePersonality = deriveOnboardingPersonalityPreset(data);

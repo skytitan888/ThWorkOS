@@ -17,7 +17,7 @@ import { requestUseCasesGallery, requestUseCasesGalleryWhenReady } from "../use-
 import "./sidebar-notices.css";
 
 /**
- * Sidebar notification area �?the single place for lightweight, dismissable
+ * Sidebar notification area — the single place for lightweight, dismissable
  * notices in the left sidebar (rendered just above "Automated sessions").
  *
  * Notices show as a deck of cards: the first card sits on top with the next two
@@ -76,7 +76,7 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
     label: "Google search has ended",
     title: "Web search moved off Google",
     description:
-      "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings �?AI Models �?Web Search.",
+      "Google shut down Custom Search on 1 January 2027, so web search now uses another provider you set up, or DuckDuckGo. Choose a different one in Settings → AI Models → Web Search.",
     cta: "Open settings",
     isVisible: ({ searchMovedOffRetiredProvider }) => searchMovedOffRetiredProvider,
     onActivate: () => {
@@ -103,7 +103,7 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
     label: "New: Composer predictions",
     title: "Composer predictions",
     description:
-      "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings �?Appearance �?Composer.",
+      "Your next message, suggested after a response. Press Tab to accept, then edit and send. Uses your selected LLM provider and consumes tokens. Turn them on or off in Settings → Appearance → Composer.",
     cta: "Open settings",
     isNew: true,
     isVisible: ({ composerPredictionAvailable }) =>
@@ -120,7 +120,7 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
     label: "New: 3D models with Meshy",
     title: "3D models with Meshy",
     description:
-      "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings �?Connectors �?Meshy.",
+      "Ask for a game asset, a character or a 3D print. The approval card shows the credit cost first, and the model appears in the chat as a 3D view. Add your Meshy key in Settings → Connectors → Meshy.",
     cta: "Set up",
     isNew: true,
     onActivate: () => {
@@ -132,8 +132,8 @@ export const SIDEBAR_NOTICES: SidebarNotice[] = [
   {
     id: "use-cases-gallery-v1",
     icon: Orbit,
-    label: "See how people use ThWork OS",
-    title: "See how people use ThWork OS",
+    label: "See how people use CoWork OS",
+    title: "See how people use CoWork OS",
     description: "Browse examples of real tasks. Pick one and it fills the composer for you.",
     onActivate: (ctx) => {
       // Prefer the gallery centered over the visible composer: a picked example fills it.

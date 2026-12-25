@@ -166,7 +166,7 @@ export function ClickableFilePath({
         onClick={handleClick}
         onKeyDown={handleKeyDown}
         onContextMenu={handleContextMenu}
-        title={`${path}\n\nClick to open â€?Right-click for more options`}
+        title={`${path}\n\nClick to open â€¢ Right-click for more options`}
       >
         {fileName}
       </span>
@@ -245,7 +245,7 @@ export function formatStepContractEscalatedMessage(reason: string): string {
   const r = reason.trim().toLowerCase();
   switch (r) {
     case "end_turn_before_required_mutation":
-      return "Still working on this step â€?waiting for the first file write";
+      return "Still working on this step â€” waiting for the first file write";
     case "loop_warning_threshold_reached":
       return "Trying a different approach";
     case "mutation_starvation_guard":
@@ -404,8 +404,8 @@ function renderCompactionDetails(event: TaskEvent): React.ReactNode {
           {details.inputMessageCount !== undefined ||
           details.replacementMessageCount !== undefined ? (
             <div>
-              Messages: {details.inputMessageCount ?? "â€?} â†’{" "}
-              {details.replacementMessageCount ?? "â€?}
+              Messages: {details.inputMessageCount ?? "â€”"} â†’{" "}
+              {details.replacementMessageCount ?? "â€”"}
             </div>
           ) : null}
           {details.contextRatio !== undefined ? (
@@ -616,7 +616,7 @@ export function renderEventTitle(
         quirks: agentCtx.quirks,
       }
     : {
-        agentName: "ThWork",
+        agentName: "CoWork",
         userName: undefined,
         personality: "professional" as const,
         persona: undefined,
@@ -910,13 +910,13 @@ export function renderEventTitle(
           const next =
             typeof nextRunAtMs === "number" ? new Date(nextRunAtMs).toLocaleString() : null;
           const parts = [scheduleDesc, next ? `Next: ${next}` : null].filter(Boolean) as string[];
-          return parts.length > 0 ? `${jobName} â†?${parts.join(" â€?")}` : jobName;
+          return parts.length > 0 ? `${jobName} â†’ ${parts.join(" â€¢ ")}` : jobName;
         }
 
         // "list" returns an array of jobs.
         if (Array.isArray(result)) {
           const n = result.length;
-          return `schedule_task ${status} â†?${n} task${n === 1 ? "" : "s"}`;
+          return `schedule_task ${status} â†’ ${n} task${n === 1 ? "" : "s"}`;
         }
       }
 
@@ -962,7 +962,7 @@ export function renderEventTitle(
       let fmSuffix = "";
       if (fmp.action === "rename" && fmp.to) {
         const toName = fmp.to.split("/").pop();
-        fmSuffix = ` â†?${toName}`;
+        fmSuffix = ` â†’ ${toName}`;
       } else if (fmp.type === "edit" && fmp.replacements) {
         const netStr =
           fmp.netLines != null
@@ -1251,7 +1251,7 @@ export function renderEventDetails(
         data-target-task-id={targetTaskId || undefined}
       >
         <div>
-          {sender} â†?{event.payload?.recipientLabel || "agent"}
+          {sender} â†’ {event.payload?.recipientLabel || "agent"}
         </div>
         {message ? <div className="agent-message-preview">{message}</div> : null}
         <div className={`agent-message-delivery agent-message-delivery-${status}`}>
@@ -1790,7 +1790,7 @@ export function renderEventDetails(
         return (
           <div className="event-details event-details-file-preview">
             <React.Suspense
-              fallback={<div className="model-card model-card-line">Loading 3D viewerâ€?/div>}
+              fallback={<div className="model-card model-card-line">Loading 3D viewerâ€¦</div>}
             >
               <LazyModelCard path={fcPath} workspacePath={workspacePath} />
             </React.Suspense>
@@ -1993,7 +1993,7 @@ export function renderEventDetails(
               workspacePath={workspacePath}
               onOpenViewer={onOpenViewer}
             />
-            {" â†?"}
+            {" â†’ "}
             <ClickableFilePath
               path={fmPayload.to}
               workspacePath={workspacePath}

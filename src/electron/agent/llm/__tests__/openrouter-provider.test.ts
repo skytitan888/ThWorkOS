@@ -188,7 +188,7 @@ describe("OpenRouterProvider attribution headers", () => {
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: "Bearer test-key",
-          "X-OpenRouter-Title": "ThWork OS",
+          "X-OpenRouter-Title": "CoWork OS",
         }),
       }),
     );
@@ -234,9 +234,9 @@ describe("OpenRouterProvider attribution headers", () => {
           Authorization: "Bearer test-key",
           "Content-Type": "application/json",
           "HTTP-Referer": "https://github.com/CoWork-OS/CoWork-OS",
-          "X-OpenRouter-Title": "ThWork OS",
+          "X-OpenRouter-Title": "CoWork OS",
           "X-OpenRouter-Categories": "personal-agent,programming-app",
-          "X-Title": "ThWork OS",
+          "X-Title": "CoWork OS",
         }),
       }),
     );
@@ -308,7 +308,7 @@ describe("OpenRouterProvider attribution headers", () => {
     });
     const result = await provider.testConnection();
     expect(result.success).toBe(false);
-    expect(result.error).toContain("HTTP 400: Provider returned error â€?max_tokens is too small");
+    expect(result.error).toContain("HTTP 400: Provider returned error â€” max_tokens is too small");
     expect(result.error).not.toContain("private-test-key");
     expect(result.error!.length).toBeLessThan(560);
   });
@@ -472,9 +472,9 @@ describe("OpenRouterProvider attribution headers", () => {
       headers: {
         Authorization: "Bearer test-key",
         "HTTP-Referer": "https://github.com/CoWork-OS/CoWork-OS",
-        "X-OpenRouter-Title": "ThWork OS",
+        "X-OpenRouter-Title": "CoWork OS",
         "X-OpenRouter-Categories": "personal-agent,programming-app",
-        "X-Title": "ThWork OS",
+        "X-Title": "CoWork OS",
       },
     });
   });

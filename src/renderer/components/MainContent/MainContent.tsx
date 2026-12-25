@@ -2597,9 +2597,9 @@ function MainContentComponent({
     if (!verboseSteps && effectiveSharedTaskEventUi) {
       return effectiveSharedTaskEventUi.toolCallPairing;
     }
-    // callId �?tool_call event
+    // callId → tool_call event
     const callIdToEvent = new Map<string, TaskEvent>();
-    // tool_call event ID �?tool_result event
+    // tool_call event ID → tool_result event
     const completions = new Map<string, TaskEvent>();
     // tool_result event IDs claimed by a matching tool_call
     const claimedResultIds = new Set<string>();
@@ -3102,7 +3102,7 @@ function MainContentComponent({
 
           if (nonCliChildTasks.length > 0) {
             // Other sub-agents read as lifecycle rows at the moments they started and
-            // ended ("Anansi and 2 more started working" �?"Anansi finished"), so the
+            // ended ("Anansi and 2 more started working" … "Anansi finished"), so the
             // parent's own narration interleaves between them. Those rows replace the
             // parent's per-agent "Created an agent" / "Agent finished" events.
             for (const row of buildAgentLifecycleRows(nonCliChildTasks)) {
@@ -5735,7 +5735,7 @@ function MainContentComponent({
               : shortcut.action === "review"
                 ? `Review the current workspace using the background-agent review workflow. Focus on bugs, regressions, security issues, missing tests, and concrete follow-up actions. Do not modify files unless I explicitly ask.\n\nReview scope:\n${promptText || "Review the current uncommitted changes and any open pull request context you can derive from this workspace."}`
                 : shortcut.name === "doctor"
-                  ? `Run a ThWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
+                  ? `Run a CoWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
                   : shortcut.name === "undo"
                     ? `Review the latest task or workspace changes and prepare a safe undo plan. Do not modify files, delete data, or run rollback commands unless I explicitly approve.\n\nContext:\n${promptText || "Use the current workspace and recent task context."}`
                     : `Create a compact continuation brief for this context. Preserve goals, decisions, open questions, constraints, and next actions without executing new work.\n\nContext:\n${promptText || "Use the current conversation and workspace context."}`;
@@ -6298,7 +6298,7 @@ function MainContentComponent({
   const updateMentionState = useCallback((value: string, cursor: number | null) => {
     const mention = findMentionAtCursor(value, cursor);
     if (!mention) {
-      // Only update state if it actually changed �?avoids unnecessary re-renders
+      // Only update state if it actually changed — avoids unnecessary re-renders
       if (mentionOpenRef.current) setMentionOpen(false);
       if (mentionQueryRef.current !== "") setMentionQuery("");
       if (mentionTargetRef.current !== null) setMentionTarget(null);
@@ -7112,7 +7112,7 @@ function MainContentComponent({
           <div className="vault-browser-empty-state">
             <div className="vault-browser-empty-title">No research vault yet</div>
             <div className="vault-browser-empty-copy">
-              Start with a normal prompt. ThWork will create the vault in this workspace and keep it
+              Start with a normal prompt. CoWork will create the vault in this workspace and keep it
               durable.
             </div>
           </div>
@@ -7263,7 +7263,7 @@ function MainContentComponent({
       "",
       "## Conversation",
       "",
-      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "ThWork") ||
+      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "CoWork") ||
         "_No messages yet._",
     ]
       .filter((line): line is string => line !== null)
@@ -7574,7 +7574,7 @@ function MainContentComponent({
             "Routine creation is not available on this browser host.")
           : undefined));
 
-  // The same actions as the "�? menu, offered in the command menu (Cmd/Ctrl+K) while this
+  // The same actions as the "…" menu, offered in the command menu (Cmd/Ctrl+K) while this
   // session is on screen. Only actions available now are listed.
   // How full the context was on the latest turn, for the composer's context meter.
   const contextUsage = useMemo(
@@ -7593,7 +7593,7 @@ function MainContentComponent({
     workspace?.id,
     keepCurrentAvailable,
   );
-  // Turns bookmarked in this session, listed in its "�? menu.
+  // Turns bookmarked in this session, listed in its "…" menu.
   const sessionTurnBookmarks = useTurnBookmarks(isBotConversation ? undefined : task?.id);
   // What the latest error was, for the plain-language diagnosis under a failed session.
   const latestErrorFacts = useMemo(() => {
@@ -7636,7 +7636,7 @@ function MainContentComponent({
     };
   }, [keepCurrentAvailable, keepCurrentWorkspacePath, keptCurrentFiles]);
 
-  // Session diagnostics: opened from a failure row, the "�? menu or the command menu.
+  // Session diagnostics: opened from a failure row, the "…" menu or the command menu.
   const [showTaskDiagnostics, setShowTaskDiagnostics] = useState(false);
   const diagnosticsTaskId = task?.id;
   useEffect(() => {
@@ -8320,13 +8320,13 @@ function MainContentComponent({
             <div className="terminal-only">
               <div className="welcome-logo">
                 <img
-                  src="./thwork-os-wordmark-dark.svg"
-                  alt="ThWork OS"
+                  src="./cowork-os-sl-dark-logo.png"
+                  alt="CoWork OS"
                   className="welcome-logo-img welcome-brand-wordmark logo-for-dark"
                 />
                 <img
-                  src="./thwork-os-wordmark-light.svg"
-                  alt="ThWork OS"
+                  src="./cowork-os-sl-color-logo.png"
+                  alt="CoWork OS"
                   className="welcome-logo-img welcome-brand-wordmark logo-for-light"
                 />
               </div>
@@ -8334,12 +8334,12 @@ function MainContentComponent({
               {/* ASCII Terminal Header */}
               <div className="cli-header">
                 <pre className="ascii-art">{`
-  ██████�?██████�?██�?   ██�?██████�?██████�?██�? ██�?     ██████�?███████╗
- ██╔════╝██╔═══██╗██║    ██║██╔═══██╗██╔══██╗██�?██╔╝     ██╔═══██╗██╔════�?
- ██�?    ██�?  ██║██║ █╗ ██║██║   ██║██████╔╝█████╔╝      ██�?  ██║███████�?
- ██�?    ██�?  ██║██║███╗██║██║   ██║██╔══██╗██╔═██╗      ██�?  ██║╚════██�?
- ╚██████╗╚██████╔╝╚███╔███╔╝╚██████╔╝██�? ██║██║  ██�?    ╚██████╔╝███████�?
-  ╚═════�?╚═════�? ╚══╝╚══╝  ╚═════�?╚═�? ╚═╝╚═╝  ╚═�?     ╚═════�?╚══════╝`}</pre>
+  ██████╗ ██████╗ ██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗      ██████╗ ███████╗
+ ██╔════╝██╔═══██╗██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝     ██╔═══██╗██╔════╝
+ ██║     ██║   ██║██║ █╗ ██║██║   ██║██████╔╝█████╔╝      ██║   ██║███████╗
+ ██║     ██║   ██║██║███╗██║██║   ██║██╔══██╗██╔═██╗      ██║   ██║╚════██║
+ ╚██████╗╚██████╔╝╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗     ╚██████╔╝███████║
+  ╚═════╝ ╚═════╝  ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝      ╚═════╝ ╚══════╝`}</pre>
                 <div className="cli-version">{appVersion ? `v${appVersion}` : ""}</div>
               </div>
 
@@ -8558,10 +8558,10 @@ function MainContentComponent({
                     ) : (
                       <span className="work-home-placeholder" aria-hidden="true">
                         {displayedInteractionMode.mode === "chat"
-                          ? "Ask a question or share an idea�?
+                          ? "Ask a question or share an idea…"
                           : displayedInteractionMode.executionOverride === "plan"
                             ? "What would you like to plan?"
-                            : "Describe a task, drop files or type / for skills�?}
+                            : "Describe a task, drop files or type / for skills…"}
                       </span>
                     ))}
                   <PromptComposerInput
@@ -8675,7 +8675,7 @@ function MainContentComponent({
                       aria-label={`Permission access mode: ${selectedAccessProfileLabel}`}
                       title={
                         profileConstraintNotice
-                          ? `${selectedAccessProfileLabel} �?${profileConstraintNotice}`
+                          ? `${selectedAccessProfileLabel} — ${profileConstraintNotice}`
                           : selectedAccessProfileLabel
                       }
                     >
@@ -9385,7 +9385,7 @@ function MainContentComponent({
                 className="use-cases-link use-cases-welcome-link"
                 onClick={() => setUseCasesOpen(true)}
               >
-                See how people use ThWork OS
+                See how people use CoWork OS
               </button>
             )}
           </div>
@@ -10100,7 +10100,7 @@ function MainContentComponent({
                         }}
                       >
                         <Bug size={17} aria-hidden="true" />
-                        <span>Session diagnostics�?/span>
+                        <span>Session diagnostics…</span>
                       </button>
                     )}
                     {/* Turns you bookmarked in this session: jump back to one. */}
@@ -10442,7 +10442,7 @@ function MainContentComponent({
                 <Suspense
                   fallback={
                     <div className="input-request-card" role="status">
-                      Loading questions�?
+                      Loading questions…
                     </div>
                   }
                 >
@@ -10459,7 +10459,7 @@ function MainContentComponent({
                 <Suspense
                   fallback={
                     <div className="input-request-card" role="status">
-                      Loading questions�?
+                      Loading questions…
                     </div>
                   }
                 >
@@ -10560,7 +10560,7 @@ function MainContentComponent({
                 </div>
               )}
 
-            {/* Replay controls bar �?shown when replay mode is active */}
+            {/* Replay controls bar — shown when replay mode is active */}
             {replayControls?.isReplayMode && replayControls.areControlsVisible && (
               <Suspense fallback={null}>
                 <ReplayControlsBar controls={replayControls} />
@@ -10575,7 +10575,7 @@ function MainContentComponent({
             <Suspense
               fallback={
                 <div className="task-conversation-loading" role="status">
-                  Loading conversation�?
+                  Loading conversation…
                 </div>
               }
             >
@@ -10608,7 +10608,7 @@ function MainContentComponent({
       )}
       {/* Footer with Input */}
       <div className="main-footer">
-        {/* Scroll to bottom button �?only when there is actually content above the fold */}
+        {/* Scroll to bottom button — only when there is actually content above the fold */}
         {!autoScroll &&
           task &&
           mainBodyRef.current &&
@@ -10809,7 +10809,7 @@ function MainContentComponent({
                 <Suspense
                   fallback={
                     <div className="input-request-card" role="status">
-                      Loading questions�?
+                      Loading questions…
                     </div>
                   }
                 >
@@ -10822,7 +10822,7 @@ function MainContentComponent({
                 <Suspense
                   fallback={
                     <div className="input-request-card" role="status">
-                      Loading questions�?
+                      Loading questions…
                     </div>
                   }
                 >
@@ -10845,7 +10845,7 @@ function MainContentComponent({
           {quotedAssistantMessage && (
             <div className="composer-quoted-assistant">
               <div className="composer-quoted-assistant-copy">
-                <span className="composer-quoted-assistant-icon">�?/span>
+                <span className="composer-quoted-assistant-icon">↪</span>
                 <span className="composer-quoted-assistant-text">
                   {summarizeQuotedAssistantMessage(quotedAssistantMessage.message, 420)}
                 </span>
@@ -10911,13 +10911,13 @@ function MainContentComponent({
                 className="input-field input-textarea"
                 placeholder={
                   composerHold
-                    ? "Draft a follow-up�?
+                    ? "Draft a follow-up…"
                     : isBotConversation
                       ? `Message ${botName}`
                       : task.status === "paused" && task.outcomeReason !== AWAITING_EVENT_REASON
-                        ? "Reply to continue�?
+                        ? "Reply to continue…"
                         : !isTaskWorking && !remoteSession
-                          ? "Ask a follow-up�?
+                          ? "Ask a follow-up…"
                           : agentContext.getMessage("placeholderActive")
                 }
                 value={inputValue}

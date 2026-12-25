@@ -3930,13 +3930,13 @@ export function Settings({
         providerType === "mlx" && model && !model.startsWith("mlx://") ? `mlx://${model}` : model;
       const result = await window.electronAPI.startLocalAIServer?.(runtimeModel);
       if (result && !result.ok && result.error) {
-        // Show error in the server log panel ‚Ä?NOT in hfHardwareOutput
+        // Show error in the server log panel ‚Äî NOT in hfHardwareOutput
         setServerLog({ lines: result.error.split("\n"), state: "error" });
         setStartingServer(false);
         return;
       }
       // Poll status + log every 2s while the process is alive
-      // (model may be downloading ‚Ä?could take many minutes)
+      // (model may be downloading ‚Äî could take many minutes)
       let pollCount = 0;
       const maxPolls = 450; // 15 min max at 2s intervals
       const poll = async () => {
@@ -6275,7 +6275,7 @@ export function Settings({
       <div className="llm-provider-groups" aria-label="Model access routes">
         {providerSearchTerms.length > 0 && matchingProviders.length === 0 && (
           <p className="settings-description" role="status">
-            No providers match ‚Äú{providerSearch.trim()}‚Ä?
+            No providers match ‚Äú{providerSearch.trim()}‚Äù.
           </p>
         )}
         {MODEL_ACCESS_GROUP_ORDER.map((group) => {
@@ -8252,11 +8252,11 @@ export function Settings({
                       gap: "4px",
                     }}
                   >
-                    {!hfStatus.hfInstalled && <span># Step 1 ‚Ä?install hf CLI</span>}
+                    {!hfStatus.hfInstalled && <span># Step 1 ‚Äî install hf CLI</span>}
                     {!hfStatus.hfInstalled && <span>pip install huggingface_hub</span>}
                     <span style={{ marginTop: !hfStatus.hfInstalled ? "6px" : 0 }}>
                       {!hfStatus.hfInstalled
-                        ? "# Step 2 ‚Ä?install agents extension"
+                        ? "# Step 2 ‚Äî install agents extension"
                         : "# Install agents extension"}
                     </span>
                     <span>hf extensions install hf-agents</span>
@@ -8291,11 +8291,11 @@ export function Settings({
                     : hfServerStatus?.serverRunning
                       ? `Server running on :8080${hfServerStatus.models?.length ? ` ¬∑ ${hfServerStatus.models[0]}` : ""}`
                       : hfServerStatus?.processAlive
-                        ? "Starting‚Ä?(model may be downloading)"
+                        ? "Starting‚Ä¶ (model may be downloading)"
                         : "Server not running"}
                 </span>
               </div>
-              {/* Live server log panel ‚Ä?shown while starting or after error */}
+              {/* Live server log panel ‚Äî shown while starting or after error */}
               {serverLog && !hfServerStatus?.serverRunning && (
                 <div
                   style={{
@@ -8335,16 +8335,16 @@ export function Settings({
                       />
                     )}
                     {serverLog.state === "error" && (
-                      <span style={{ color: "var(--color-error, #dc2626)" }}>‚ö?/span>
+                      <span style={{ color: "var(--color-error, #dc2626)" }}>‚ö†</span>
                     )}
                     <span style={{ fontSize: "12px", fontWeight: 500 }}>
                       {serverLog.state === "downloading"
                         ? `Downloading${serverLog.downloadingFile ? ` ${serverLog.downloadingFile}` : " model"}‚Ä¶`
                         : serverLog.state === "loading"
-                          ? "Loading model into memory‚Ä?
+                          ? "Loading model into memory‚Ä¶"
                           : serverLog.state === "error"
                             ? "Server failed to start"
-                            : "Starting server‚Ä?}
+                            : "Starting server‚Ä¶"}
                     </span>
                   </div>
                   {/* Log lines */}
@@ -8393,7 +8393,7 @@ export function Settings({
                 (hfHardwareOutput.modelDetails?.length ?? hfHardwareOutput.models?.length ?? 0) >
                   0 && (
                   <div style={{ marginTop: "12px" }}>
-                    {/* Model list ‚Ä?show all, mark MLX-only as not usable with llama-server */}
+                    {/* Model list ‚Äî show all, mark MLX-only as not usable with llama-server */}
                     {(hfHardwareOutput.modelDetails ?? []).length > 0 ? (
                       <>
                         <p className="settings-description" style={{ marginBottom: "8px" }}>
@@ -8403,7 +8403,7 @@ export function Settings({
                           {hfStatus?.mlxInstalled === "ok" ? (
                             <>
                               <span style={{ color: "var(--color-accent)" }}>MLX</span> runs
-                              natively on Apple Silicon via mlx_lm ‚Ä?fastest on your M-series Mac.
+                              natively on Apple Silicon via mlx_lm ‚Äî fastest on your M-series Mac.
                             </>
                           ) : hfStatus?.isAppleSilicon ? (
                             <>
@@ -8536,7 +8536,7 @@ export function Settings({
                                       color: "var(--color-text-muted, #888)",
                                     }}
                                   >
-                                    ‚ò?best
+                                    ‚òÖ best
                                   </span>
                                 )}
                               </span>
@@ -8554,7 +8554,7 @@ export function Settings({
                             </div>
                           ))}
                         </div>
-                        {/* Smaller model quick-picks ‚Ä?always shown since hf agents fit only recommends top-scoring (large) models */}
+                        {/* Smaller model quick-picks ‚Äî always shown since hf agents fit only recommends top-scoring (large) models */}
                         <div
                           style={{
                             marginBottom: "8px",
@@ -8879,7 +8879,7 @@ export function Settings({
                     : hfServerStatus?.serverRunning
                       ? `Server running${hfServerStatus.models?.length ? ` ¬∑ ${hfServerStatus.models[0]}` : ""}`
                       : hfServerStatus?.processAlive
-                        ? "Starting‚Ä?(model may be downloading)"
+                        ? "Starting‚Ä¶ (model may be downloading)"
                         : "Server not running"}
                 </span>
               </div>

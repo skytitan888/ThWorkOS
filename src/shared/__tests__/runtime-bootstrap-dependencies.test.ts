@@ -11,10 +11,10 @@ const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8")) as {
 };
 
 describe("runtime bootstrap dependencies", () => {
-  it("keeps Electron bootstrap packages in production dependencies", () => {
-    expect(packageJson.dependencies?.electron).toBeTruthy();
+  it("keeps Electron bootstrap packages pinned for the builder", () => {
+    expect(packageJson.devDependencies?.electron).toBeTruthy();
     expect(packageJson.dependencies?.["@electron/rebuild"]).toBeTruthy();
-    expect(packageJson.devDependencies?.electron).toBeUndefined();
+    expect(packageJson.dependencies?.electron).toBeUndefined();
   });
 
   it("keeps the ordinary build independent from the networked Numbat build", () => {

@@ -80,7 +80,7 @@ describe("Sidebar top-level destinations", () => {
 
     it("names the primary button after what the panel shows", () => {
       const home = renderCalm("home");
-      expect(home).toMatch(/data-action="session"[\s\S]*>New<\/span>/);
+      expect(home).toMatch(/data-action="session"[\s\S]*>New session<\/span>/);
       expect(home).not.toContain("sidebar-panel-kbd");
 
       const build = renderCalm("build");
@@ -450,7 +450,7 @@ describe("Sidebar top-level destinations", () => {
         onTasksChanged: () => {},
       }),
     );
-    expect(markup).toContain('placeholder="Search"');
+    expect(markup).toContain('placeholder="Filter sessions"');
     // Cmd/Ctrl+K opens the command menu, so the sidebar search no longer claims a shortcut.
     expect(markup).not.toContain("aria-keyshortcuts=");
     expect(markup).toContain('aria-label="Session status"');
@@ -659,7 +659,7 @@ describe("Sidebar top-level destinations", () => {
     expect(markup).toContain("Projects");
     // Recents are grouped under day labels.
     expect(markup).toContain('aria-label="Today sessions" aria-expanded="true"');
-    expect(markup).toContain("Organize projects to add a folder.");
+    expect(markup).toContain("Add folder");
     expect(markup).toContain('aria-label="Organize projects"');
     expect(markup).not.toContain('sidebar-workspace-label">cowork');
     expect(markup).toContain("Pinned session");
@@ -750,7 +750,7 @@ describe("Sidebar top-level destinations", () => {
   it("uses the project menu treatment for session actions", () => {
     const source = readFileSync(sidebarSourcePath, "utf8");
     const sessionMenu = source.match(
-      /className="task-item-menu sidebar-workspace-menu sidebar-session-menu"[\s\S]*?aria-label=\{localize\("zl3\.sidebar\.sessionActions", "Session actions"\)\}[\s\S]*?<\/div>/,
+      /className="task-item-menu sidebar-workspace-menu sidebar-session-menu"[\s\S]*?aria-label="Session actions"[\s\S]*?<\/div>/,
     )?.[0];
 
     expect(sessionMenu).toContain('className="sidebar-workspace-menu-option"');
@@ -889,12 +889,11 @@ describe("Sidebar top-level destinations", () => {
       }),
     );
 
-    expect(markup).not.toContain("cli-task-time-wrap");
-    expect(markup).toContain("cli-session-indicator-completed");
+    expect(markup).toContain("cli-task-time-wrap");
+    expect(markup).toContain("task-completion-unread-dot");
     expect(markup).not.toContain('class="cli-task-time"');
-    const attentionIndex = markup.indexOf("cli-session-indicator-completed");
-    expect(attentionIndex).toBeLessThan(
-      markup.indexOf('class="task-item-actions cli-task-actions"', attentionIndex),
+    expect(markup.indexOf("task-completion-unread-dot")).toBeLessThan(
+      markup.indexOf('class="task-item-actions cli-task-actions"'),
     );
   });
 

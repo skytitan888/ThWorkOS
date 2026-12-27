@@ -172,12 +172,12 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 | GitHub stars | 589 | n/a |
 | GitHub forks | 132 | n/a |
 | Installer/server downloads | 12,641 | 12,641 |
-| Download delta | +206 | n/a |
+| Download delta | +148 | n/a |
 | npm downloads | 816 (last week) | 13,747 |
-| GitHub views, last 14-ish days | 1,859 total / 1,019 unique | n/a |
-| GitHub clones, last 14-ish days | 17,212 total / 2,082 unique | n/a |
+| GitHub views, last 14-ish days | unavailable | n/a |
+| GitHub clones, last 14-ish days | unavailable | n/a |
 
-Generated 2026-12-27T10:12:32.442Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2026-12-27T10:16:09.310Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
 ## License

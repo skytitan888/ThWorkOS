@@ -2713,6 +2713,8 @@ export interface AgentConfig {
   allowedTools?: string[];
   /** Internal one-turn side-chat context injected by the daemon; never persisted as user-visible transcript. */
   sideChatTurnContext?: string;
+  /** Set only by the daemon, on the hidden session of a second opinion: what it is about. */
+  secondOpinion?: import("./second-opinion").SecondOpinionConfig;
   /** Internal scheduled-job identifier used to prevent duplicate cron task creation after restarts. */
   scheduledJobId?: string;
   /** Exact persisted cron run lease timestamp; scopes restart recovery to one occurrence. */
@@ -5580,6 +5582,12 @@ export interface RequestUserInputQuestion {
    */
   actionCard?: ApprovalActionCard;
   /**
+   * The app an approval would let CoWork open or control, drawn with its icon and what the
+   * access covers. Set only by the main process for approvals; presentation only, and the answer
+   * is still one of `options`.
+   */
+  appCard?: import("./approval-app-card").ApprovalAppCard;
+  /**
    * The integration a "connect" card asks the person to sign in to. Set only by the main
    * process (src/shared/connector-connect.ts); the server connecting answers the card.
    */
@@ -5599,6 +5607,8 @@ export interface RequestUserInputPreview {
   why?: string;
   /** What the command is for, in the words of the agent that asks. Not checked by CoWork. */
   purpose?: string;
+  /** What happens when nobody answers, where that is not simply waiting. */
+  unanswered?: string;
 }
 
 /** One reason a command needs consent, and the part of the command it is about. */
@@ -9175,6 +9185,7 @@ export const IPC_CHANNELS = {
   // Apps computer use may control without asking (added only by an approved "Always allow")
   COMPUTER_USE_ALLOWED_APPS_LIST: "computerUse:allowedApps:list",
   COMPUTER_USE_ALLOWED_APPS_REMOVE: "computerUse:allowedApps:remove",
+  COMPUTER_USE_APP_ICON: "computerUse:appIcon",
 
   // Chronicle (desktop passive screen context)
   CHRONICLE_GET_SETTINGS: "chronicle:getSettings",

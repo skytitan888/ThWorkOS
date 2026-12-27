@@ -16,7 +16,10 @@ import {
   actionCardButtonLabel,
   approvalActionCardFromDetails,
 } from "../../shared/approval-action-card";
+import { normalizeApprovalAppCard, type ApprovalAppCard } from "../../shared/approval-app-card";
+import { formatApprovalWindow } from "./approval-timeouts";
 import { describeCommandRisks } from "./runtime/command-risks";
+import { withoutHarmlessDeletes } from "./runtime/scratch-deletes";
 
 // Shared so the needs-you queue can tell approval decisions from ordinary questions.
 export { ASSISTANT_APPROVAL_QUESTION_ID };
@@ -53,8 +56,14 @@ function buildApprovalPreview(details: Record<string, unknown> | undefined) {
   const maxLength = label === "Command" ? MAX_COMMAND_PREVIEW_LENGTH : MAX_APPROVAL_PREVIEW_LENGTH;
   const omittedChars = Math.max(0, content.length - maxLength);
   const purposeText = label === "Command" ? normalizeText(purpose, 160) : "";
+  const since = details?.ownTempFilesSince;
   const { asks, risks, more } =
-    label === "Command" ? describeCommandRisks(content) : { asks: false, risks: [], more: 0 };
+    label === "Command"
+      ? describeCommandRisks(content, (command) =>
+          typeof since === "number" ? withoutHarmlessDeletes(command, since) : command,
+        )
+      : { asks: false, risks: [], more: 0 };
+  const answerWithinMs = details?.answerWithinMs;
   const profile = details?.accessProfile as { id?: unknown } | undefined;
   const why =
     label !== "Command" || risks.length > 0
@@ -72,6 +81,11 @@ function buildApprovalPreview(details: Record<string, unknown> | undefined) {
     ...(more > 0 ? { moreRisks: more } : {}),
     ...(why ? { why } : {}),
     ...(purposeText ? { purpose: purposeText } : {}),
+    ...(typeof answerWithinMs === "number"
+      ? {
+          unanswered: `Without an answer in ${formatApprovalWindow(answerWithinMs)}, the work goes on without this.`,
+        }
+      : {}),
   };
 }
 
@@ -192,6 +206,26 @@ function alwaysAllowOption(details: unknown): PermissionPromptActionOption | und
   return prompt.suggestedActions.find((option) => option?.action === "allow_workspace");
 }
 
+/**
+ * The card for an approval to open or control an app. "Always allow" can reach further than the
+ * app on the card: opening is remembered for the tool, so for every app. The card says so.
+ */
+function approvalAppCard(details: unknown): ApprovalAppCard | undefined {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return undefined;
+  const record = details as Record<string, unknown>;
+  const card = normalizeApprovalAppCard(record.appAccess);
+  if (!card) return undefined;
+  const alwaysAllowApp = getAlwaysAllowApp(details);
+  const alwaysCovers = alwaysAllowApp
+    ? `${ALWAYS_ALLOW_LABEL} covers controlling ${alwaysAllowApp.name} in every session you start.`
+    : record.taskConsentScope || !alwaysAllowOption(details)
+      ? ""
+      : card.level === "open"
+        ? `${ALWAYS_ALLOW_LABEL} covers opening any app in this workspace.`
+        : `${ALWAYS_ALLOW_LABEL} covers any app this tool can control in this workspace.`;
+  return { ...card, ...(alwaysCovers ? { alwaysCovers } : {}) };
+}
+
 /** "Continue this <noun> only once": the approval type in words, not its code. */
 const APPROVAL_OPERATION_NOUNS: Record<string, string> = {
   delete_file: "deletion",
@@ -274,6 +308,7 @@ export function buildAssistantApprovalRequest(
   const actionCard = requiresExactWriteReview
     ? undefined
     : approvalActionCardFromDetails(detailsRecord);
+  const appCard = requiresExactWriteReview ? undefined : approvalAppCard(details);
   const operation =
     APPROVAL_OPERATION_NOUNS[approvalType] ??
     (normalizeText(approvalType, 80).replace(/_/g, " ") || "operation");
@@ -334,6 +369,7 @@ export function buildAssistantApprovalRequest(
         }${coverageText} Do you want CoWork to continue?`,
         ...(preview ? { preview } : {}),
         ...(actionCard ? { actionCard } : {}),
+        ...(appCard ? { appCard } : {}),
         options,
       },
     ],
@@ -351,7 +387,8 @@ export function buildAssistantApprovalMessage(
   details?: unknown,
 ): string {
   const request = buildAssistantApprovalRequest(approvalType, description, details);
-  const { actionCard, options } = request.questions[0];
+  const { actionCard, appCard, options } = request.questions[0];
+  if (appCard) return `Asking to ${appCard.level === "open" ? "open" : "use"} ${appCard.name}`;
   // Name the buttons as the card draws them ("Send invite", not "Allow once").
   const labels = options.map(
     (option) =>

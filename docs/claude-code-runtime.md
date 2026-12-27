@@ -26,7 +26,7 @@ Anthropic's sales team answers questions about a specific setup; the legal page 
 
 1. Install Claude Code from Anthropic. CoWork never downloads, bundles, changes or updates it. Version 2.1.358 or newer is required, because that is the version the safety settings below were tested with.
 2. In your own terminal, run `claude auth login`. CoWork has no sign-in screen for it.
-3. Open **Settings > AI & Models > Claude Code**, read the notice, accept it and choose **Turn on**.
+3. Open **Settings > AI & Models > Claude Code**, read the notice, accept it and choose **Turn on**. On the first start, the opening screen offers the same when Claude Code is already signed in; see [Accounts found on this computer](first-result-onboarding.md#accounts-found-on-this-computer).
 4. In a new session, open the model menu and pick **Claude Code**. The access menu (the shield) decides how much Claude Code may do without asking; see [Permissions](#permissions). CoWork never switches it for you.
 5. In the same menu, choose the model (Fable 5.2, Opus 5.6, Sonnet 5.6 or Haiku 5.5) and how much it reasons. **Default** follows your own Claude Code settings. With a cloud provider set in the environment, CoWork passes only the family name and your provider setup decides the version. You can change both during a session under the message box; the change applies from your next message. A new session starts with what you picked last, also after a restart, until you pick another model.
 
@@ -37,10 +37,12 @@ No other model provider is needed. CoWork never moves a session out of Claude Co
 | CoWork reads | From |
 | --- | --- |
 | The version | `claude --version` |
-| Whether you are signed in, and the kind of sign-in | `claude auth status --json`. Account name, email, organization and plan are dropped before anything else sees the answer |
+| Whether you are signed in, and the kind of sign-in | `claude auth status --json`. Account name, email, organization and plan are dropped before anything else sees the answer. To notice a switch to another account, the desktop app keeps a fingerprint made with a random key in memory until it closes |
 | The conversation it shows you | The output of the session it started |
 | The conversation's id, kept in the session's log so a follow-up can continue it | The same output |
 | Plan limits | See [Plan limits](#plan-limits) |
+
+Before you turn it on, CoWork asks only the first two, when the opening screen or the Claude Code settings are shown. It starts no session.
 
 CoWork never reads your tokens, the Keychain, `~/.claude.json` or `~/.claude/.credentials.json`, and never calls Anthropic for this feature. Claude Code does that itself.
 
@@ -69,12 +71,23 @@ The access menu keeps its choices. With Claude Code selected they mean:
 | --- | --- | --- |
 | **Ask for approval** | Its asking mode (`manual`) | You, for every change, command and web request. This is stricter than CoWork's own agent, which may edit workspace files without asking |
 | **Approve for me** | Its own auto mode (`auto`) | Claude Code. It edits files in the workspace and sends other actions to Anthropic's safety check, which allows or blocks them. If auto mode isn't available to you, you are asked instead |
-| **Full access** | Its asking mode, answered by CoWork | Nobody. CoWork's permission rules answer: a deny rule still refuses, and the few things that need consent in every profile, such as a command that deletes files, still ask. Deleting the session's own files in its temporary folder does not |
+| **Full access** | Its asking mode, answered by CoWork | Nobody. CoWork's permission rules answer: a deny rule still refuses, and the few things that need consent in every profile, such as a command that deletes files, still ask, for [15 minutes](#full-access-while-you-are-away). Deleting the session's own files in its temporary folder does not |
 | A custom profile | By its approval setting and reviewer, as above | Profiles that are read-only, turn off commands or the network, or have folder or site rules are refused, because a program outside the sandbox can't be held to them |
 
 In every choice, the places and commands in the last rows of the next table stay refused. CoWork never uses Claude Code's own bypass mode, and turns it off, because it would skip that check too.
 
 You can change the choice during a session. It applies from your next message.
+
+### Full access while you are away
+
+In **Full access**, a request that nobody answers within 15 minutes counts as a no. The card says so. Claude Code is told that you are away, goes on with everything that doesn't need that step, and says at the end what it left out. The step itself is never done without your yes. In the other choices a request waits up to 24 hours. A question that Claude Code asks you also waits.
+
+These deletions are not asked about in Full access:
+
+- Files and folders under `/tmp` or the system's temporary folder, given by their full path, when everything in them was made since the session began. A folder with a Git repository still asks.
+- Python's cache folders: `__pycache__`, `.pytest_cache`, `.mypy_cache` and `.ruff_cache`.
+
+A path may start with a variable that the same command sets once. Deleting anything else still asks, and so do `sudo`, merging a pull request, discarding Git changes and similar steps.
 
 ### What Ask for approval asks, allows and refuses
 
@@ -91,7 +104,7 @@ You can change the choice during a session. It applies from your next message.
 
 Only **Ask for approval** shows these cards. There is no "Always allow" here. A card that is dismissed, fails or belongs to a stopped session counts as no. Your own allow rules in Claude Code do not skip the cards, and hooks from your settings do not run. In auto mode both apply, as in your terminal, but neither can lift what CoWork refuses.
 
-Claude Code loads a file named as `@file` without asking. CoWork leaves such a mention alone only when it points into the workspace. Any other one is turned into plain text.
+Claude Code loads a file named as `@file` without asking. CoWork leaves such a mention alone only when it points into the workspace. Any other one is turned into plain text. In a second opinion every mention of a file becomes plain text, because it comes from the quoted reply and files and not from you.
 
 **There is no CoWork sandbox.** Native sessions run commands in a sandbox; here an approved command runs with your own rights. Read each command before you allow it.
 
@@ -105,7 +118,7 @@ Claude Code loads a file named as `@file` without asking. CoWork leaves such a m
 | `--setting-sources user` | Your settings are needed for sign-in helpers. The project's own settings and `CLAUDE.md` are not loaded |
 | `--strict-mcp-config`, `--mcp-config <file>` | Only the approval connection, no other MCP servers. The file is readable by you alone and removed after the turn |
 | `--permission-prompt-tool mcp__cowork__approve` | Sends each request to CoWork |
-| `--tools <list>` | Only the ten tools CoWork has a decision for |
+| `--tools <list>` | Only the ten tools CoWork has a decision for; for a second opinion only the three that read |
 | `--append-system-prompt <note>` | Says that you read the conversation in a window that shows files and plays videos, so it doesn't hand you terminal commands to open them |
 | `--disable-slash-commands`, `--no-chrome` | No skills or browser control that would act another way |
 | `--settings <json>` | Asks for every tool, turns off bypass mode, hooks and automatic approval of sandboxed commands, and denies reading credential stores. In auto mode this is a private file, removed after the turn, with a hook that sends each action to CoWork first instead of the asking rule |
@@ -115,11 +128,13 @@ Settings that your organization manages for Claude Code still apply.
 
 ## Who can start it
 
-Only you, in the desktop window. CoWork refuses it for scheduled tasks, bots, message channels, the browser app, remote and headless callers, autonomous, team and temporary sessions, and chat-only, planning and read-only sessions. A message from another agent can't use it either.
+Only you, in the desktop window. CoWork refuses it for scheduled tasks, bots, message channels, the browser app, remote and headless callers, autonomous, team and temporary sessions, and chat-only, planning and read-only sessions, except a second opinion. A message from another agent can't use it either.
 
 If the app closes during a turn, the session waits as interrupted. **Resume** continues the same conversation and doesn't repeat your message. Nothing starts again until you press it. If the session's temporary folder has gone, it is made again, empty, and both you and Claude Code are told.
 
 One exception starts from an agent: in a session that you started, an agent may propose handing a brief to Claude Code. You see the whole brief and approve it once. That run may only read in the workspace; it can't change files, run commands or use the network.
+
+You can also ask Claude Code for a [second opinion](second-opinion.md) on a reply of another model. That run starts with `Read`, `Glob` and `Grep` only, may read in the workspace, and never asks for more.
 
 CoWork used to run Claude Code through the acpx adapter. That route is gone for Claude Code. See [ACP / acpx](acp-acpx-integration.md) for the other agents.
 
@@ -128,12 +143,12 @@ CoWork used to run Claude Code through the acpx adapter. That route is gone for 
 Settings shows how much of your 5-hour, weekly and per-model weekly limits is used, when each resets, and whether extra usage is on. A Claude Code session shows the fullest limit as a small ring under the message box; click it for all of them. The ring changes color when a limit is close, reached, or when extra usage is being billed.
 
 - **Source.** The structured report behind Claude Code's `/usage` command, and the limit notices it sends during a turn. Anthropic marks the report as experimental, so it can change or disappear.
-- **How often.** When you open the Claude Code settings or a Claude Code session, every ten minutes while that session is on screen, after a turn, and when you choose **Refresh**. Automatic reads are at least five minutes apart, and failures wait longer each time.
+- **How often.** When you open the Claude Code settings or a Claude Code session, about every five minutes while either is on screen, after a turn, right after a limit resets, and when you choose **Refresh**. Other automatic reads are at least five minutes apart, and failures wait longer each time. **Refresh** also works during that wait. The panel says how long ago the figures were read, and when a refresh failed.
 - **Cost.** `/usage` makes no model call. CoWork checks that on every read and stops asking if a version ever makes one.
 - **What is kept.** Percentages, the name of each limit, reset times and the state of extra usage, in memory only.
-- **What it means.** The figures are Claude Code's own, include your use outside CoWork, and may lag. CoWork only shows them. It never uses them to change your account, model or runtime.
+- **What it means.** The figures are Claude Code's own, include your use outside CoWork, and don't include your use since they were read. A limit that has reset since then shows no percentage until the next read, and the figures of one account are removed when CoWork sees another one. CoWork only shows them. It never uses them to change your account, model or runtime.
 
-With an API key or a cloud provider there are no plan limits, and Settings says so. What can't be read is left out instead of guessed.
+With an API key or a cloud provider there are no plan limits, and Settings says so. What can't be read is left out instead of guessed, and the panel says so.
 
 ## Troubleshooting
 
@@ -162,6 +177,7 @@ With an API key or a cloud provider there are no plan limits, and Settings says 
 | Plan limits, timing and back-off | `src/electron/agent/claude-code/__tests__/usage-limits.test.ts` |
 | What each access choice allows | `src/electron/agent/claude-code/__tests__/access.test.ts` |
 | Full access answers by CoWork's rules | `src/electron/agent/__tests__/daemon-approval.test.ts`, `src/electron/agent/runtime/__tests__/PermissionEngine.test.ts` |
+| Silence in Full access, and deletions that don't ask | `src/electron/agent/__tests__/daemon-input-request.test.ts`, `src/electron/agent/runtime/__tests__/scratch-deletes.test.ts` |
 | What it is doing, shown while it works | `src/electron/agent/claude-code/__tests__/progress.test.ts`, `src/renderer/utils/__tests__/task-event-append.test.ts` |
 | No route through acpx | `src/electron/agent/__tests__/AcpxRuntimeRunner.test.ts` |
 | Settings and message box | `src/renderer/components/__tests__/claude-code-ui.test.ts` |

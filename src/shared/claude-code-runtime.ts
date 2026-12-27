@@ -97,13 +97,17 @@ export interface ClaudeCodeLimits {
    */
   state: "available" | "not_applicable" | "unavailable" | "unchecked";
   windows: ClaudeCodeLimitWindow[];
+  /** How many limits were reported in a form CoWork can't read, so `windows` lacks them. */
+  unreadable?: number;
   extraUsage?: { enabled: boolean; percent?: number };
   /** When the figures in `windows` were read. A failed refresh keeps the older time. */
   checkedAt?: number;
-  /** The last refresh failed; `windows` may hold older figures. */
-  refreshFailed?: boolean;
-  /** Not before this time, after a failed or rate-limited read. */
+  /** When the last refresh failed; `windows` may hold older figures. */
+  failedAt?: number;
+  /** No automatic read before this time, after a failed one. */
   retryAt?: number;
+  /** Reading the limits would now cost a model call, so CoWork no longer asks. */
+  stopped?: boolean;
   notice?: ClaudeCodeLimitNotice;
 }
 
@@ -231,6 +235,9 @@ export const CLAUDE_CODE_NOTICE_CHANGED_MESSAGE =
 
 export const CLAUDE_CODE_ACCESS_MESSAGE =
   "Claude Code runs outside CoWork's sandbox, so it can't keep to this access profile's limits. Choose Ask for approval, Approve for me or Full access, or pick another model.";
+
+export const CLAUDE_CODE_REVIEW_ACCESS_MESSAGE =
+  "This session's access has folder or site rules, or your administrator limits it, and Claude Code can't be held to that. Ask another model.";
 
 const LIMIT_LABELS: Record<ClaudeCodeLimitKind, string> = {
   session: "5-hour limit",

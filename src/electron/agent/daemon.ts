@@ -256,6 +256,7 @@ import type { LlmCallRow } from "../database/llm-call-events";
 import { TaskMutationLedger } from "./task-mutation-ledger";
 import { USER_TYPED_FOLLOW_UP } from "./follow-up-provenance";
 import { claudeCodeTurnPermits } from "./claude-code/provenance";
+import { SecondOpinionService } from "./second-opinion/service";
 import {
   HELD_AFTER_RESTART_MESSAGE,
   SENT_IN_WINDOW_FIELD,
@@ -270,6 +271,7 @@ import {
   withClaudeCodeOptions,
   type ClaudeCodeOptions,
 } from "../../shared/claude-code-runtime";
+import { isClaudeCodeReview } from "../../shared/second-opinion";
 import { assertClaudeCodeMode } from "./claude-code/admission";
 import { claudeCodeErrors } from "./claude-code/errors";
 import { ClaudeCodeSettingsManager } from "./claude-code/settings";
@@ -369,6 +371,7 @@ import {
   ComputerUseAppAllowlist,
   computerUseAlwaysAllowCandidate,
   type AlwaysAllowAppCandidate,
+  sensitiveAppCategory,
 } from "../computer-use/always-allowed-apps";
 import { normalizeBotConversationAgentConfig } from "../../shared/bot-conversation-config";
 import { findUnfinishedBotUserTurn, findUnfinishedUserFollowUp } from "../agents/bot-turn-recovery";
@@ -415,6 +418,7 @@ import { mainTaskCanAnswerPictureQuestion } from "./sub-agent-picture-question";
 import { rulesForTaskConsent } from "./runtime/task-consent-rules";
 import { isStandingVisualConsent } from "./runtime/visual-standing-consent";
 import { isHeadlessMode } from "../utils/runtime-mode";
+import type { AppAccessRequest } from "../../shared/approval-app-card";
 import { normalizeApprovalActionCard } from "../../shared/approval-action-card";
 import {
   buildAssistantApprovalMessage,
@@ -1164,6 +1168,7 @@ export class AgentDaemon extends EventEmitter {
   private annotationRepo: AnnotationRepository;
   private annotationResults?: AnnotationResultService;
   private turnChangeJournal?: TurnChangeJournal;
+  private secondOpinions?: SecondOpinionService;
   private activityRepo: ActivityStore;
   private agentRoleRepo: AgentRoleStore;
   private mentionRepo: MentionStore;
@@ -2447,9 +2452,9 @@ export class AgentDaemon extends EventEmitter {
   private resolveRequiredWorktreeWorkspace(task: Task, workspace: Workspace): Workspace {
     const requiresWorktree =
       task.agentConfig?.requireWorktree === true || task.agentConfig?.worktreeMode === "worktree";
-    const hasActiveWorktree = task.worktreeStatus === "active" && Boolean(task.worktreePath);
-    if (requiresWorktree || hasActiveWorktree) {
-      const worktreePath = task.worktreePath?.trim();
+    const activeWorktree = this.activeWorktreePath(task);
+    if (requiresWorktree || activeWorktree) {
+      const worktreePath = (activeWorktree ?? task.worktreePath)?.trim();
       if (!worktreePath || !fs.existsSync(worktreePath)) {
         throw new Error(
           `Task ${task.id} requires its isolated worktree, but the checkout is missing. Recreate the worktree before continuing.`,
@@ -2458,6 +2463,19 @@ export class AgentDaemon extends EventEmitter {
       return this.applyTaskWorkspaceOverridesForPath(task, workspace, worktreePath);
     }
     return this.applyTaskWorkspaceOverrides(task, workspace);
+  }
+
+  /**
+   * The checkout a task works in, or undefined for the workspace folder. A second opinion reads
+   * the checkout of the session it reviews, without owning it: its own row names none, so
+   * nothing that merges or removes a task's worktree can act on it through the review.
+   */
+  private activeWorktreePath(task: Task): string | undefined {
+    const owner =
+      task.agentConfig?.secondOpinion && task.branchFromTaskId
+        ? this.taskRepo.findById(task.branchFromTaskId)
+        : task;
+    return owner?.worktreeStatus === "active" ? owner.worktreePath || undefined : undefined;
   }
 
   /** Return the live task workspace, resolving profile rules against its checkout. */
@@ -2473,9 +2491,7 @@ export class AgentDaemon extends EventEmitter {
     if (!baseWorkspace) return undefined;
 
     const liveWorkspace = this.getExecutorForTask(taskId)?.getWorkspace?.();
-    const runtimePath =
-      liveWorkspace?.path ||
-      (task.worktreeStatus === "active" && task.worktreePath ? task.worktreePath : undefined);
+    const runtimePath = liveWorkspace?.path || this.activeWorktreePath(task);
     return this.applyTaskWorkspaceOverridesForPath(task, baseWorkspace, runtimePath);
   }
 
@@ -5488,6 +5504,12 @@ export class AgentDaemon extends EventEmitter {
       throw new Error("Open one of the project's tasks to branch from it.");
     }
     if (sourceTask.agentConfig?.liveSession) throw new Error(LIVE_SESSION_RECORD_MESSAGE);
+    // Outside a review, Claude Code takes no read-only session, so the fork could never answer.
+    if (!params.sideChat && isClaudeCodeReview(sourceTask)) {
+      throw new Error(
+        "A second opinion from Claude Code can't be forked. Ask it more here, or open a side chat.",
+      );
+    }
     const sourceEvents = this.getTaskEventsForReplay(sourceTask.id);
     const explicitPrompt =
       typeof params.prompt === "string" && params.prompt.trim().length > 0
@@ -5519,9 +5541,15 @@ export class AgentDaemon extends EventEmitter {
       params.keepPromptProvenance === true && !explicitPrompt && !forkHistory.prefillPrompt,
     );
 
+    // A branch of a second opinion is a conversation of its own, not another review.
+    const { secondOpinion: _review, ...copiedConfig } = sourceTask.agentConfig ?? {};
+    const sourceAgentConfig = sourceTask.agentConfig && copiedConfig;
     const sideChatAgentConfig: AgentConfig | undefined = params.sideChat
       ? {
-          ...sourceTask.agentConfig,
+          ...sourceAgentConfig,
+          // A side chat only talks, and an outside runtime has no such mode: a connected
+          // model answers instead.
+          externalRuntime: undefined,
           conversationMode: "chat",
           executionMode: "chat",
           executionModeSource: "user",
@@ -5539,7 +5567,7 @@ export class AgentDaemon extends EventEmitter {
           windowTurnCap: 2,
           lifetimeMaxTurns: 8,
         }
-      : sourceTask.agentConfig;
+      : sourceAgentConfig;
 
     const { task: forkedTask, derived } = this.createTaskRecord({
       title: `${sourceTask.title} (${branchLabel})`,
@@ -5596,6 +5624,67 @@ export class AgentDaemon extends EventEmitter {
     }
 
     return forkedTask;
+  }
+
+  /** Reviews of a session's replies by another model, each in a hidden session of its own. */
+  getSecondOpinions(): SecondOpinionService {
+    this.secondOpinions ??= new SecondOpinionService({
+      getTask: (taskId) => this.taskRepo.findById(taskId),
+      getEvents: (taskId, types) => this.getTaskEvents(taskId, types ? { types } : undefined),
+      getWorkspace: (taskId) => this.getEffectiveWorkspaceForTask(taskId),
+      findReviews: (taskId) =>
+        this.taskRepo
+          .findSideSessions(taskId)
+          .filter((task) => Boolean(task.agentConfig?.secondOpinion)),
+      createReview: (source, { title, agentConfig }) =>
+        this.createTaskRecord({
+          title,
+          prompt: "Give a second opinion on a reply. The request is in the first message.",
+          workspaceId: source.workspaceId,
+          agentConfig,
+          // Hidden everywhere a side chat is: it belongs to the session it is about.
+          source: "side_chat",
+          taskOverrides: {
+            sessionId: crypto.randomUUID(),
+            branchFromTaskId: source.id,
+            branchFromEventId: agentConfig.secondOpinion?.eventId,
+            branchLabel: "second opinion",
+          },
+        }).task,
+      saveConfig: (taskId, agentConfig) => this.taskRepo.update(taskId, { agentConfig }),
+      isWorking: (taskId) => this.getExecutorForTask(taskId)?.isRunning === true,
+      // CoWork wrote this request and it quotes the session, so it isn't marked as typed.
+      sendRequest: (taskId, message, { fromMainWindow }) => {
+        // The person pressed Ask in the app's own window, which is what a Claude Code turn needs.
+        if (fromMainWindow) claudeCodeTurnPermits.permitMessage(taskId, message);
+        return this.sendMessage(taskId, message, undefined, undefined, { messageSource: "user" });
+      },
+      stop: (taskId) => this.cancelTask(taskId),
+      carryUntrustedSources: (from, to) => this.carryUntrustedSources(from, to),
+      sendToSession: (taskId, message, { messageId, fromMainWindow }) => {
+        // The person chose these points and pressed Send in the app's own window, which is what
+        // a Claude Code turn needs. The words are the reviewer's, so the message is not marked
+        // "user_typed": it can't expose the tools that change the person's own settings.
+        if (fromMainWindow) claudeCodeTurnPermits.permitMessage(taskId, message, messageId);
+        return this.sendMessage(taskId, message, undefined, undefined, {
+          messageId,
+          messageSource: "user",
+          returnOnAccepted: true,
+        });
+      },
+      onStartFailed: (taskId, error) => {
+        log.error(`[AgentDaemon] Second opinion ${taskId} failed to run:`, error);
+        const task = this.taskRepo.findById(taskId);
+        // A review that never began would wait for its first message forever.
+        if (task?.status === "pending") {
+          this.taskRepo.update(taskId, {
+            status: "failed",
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+      },
+    });
+    return this.secondOpinions;
   }
 
   private buildForkHistory(
@@ -5782,8 +5871,9 @@ export class AgentDaemon extends EventEmitter {
     });
   }
 
+  /** A second opinion is stored like a side chat, but never takes in the session's history. */
   private isSideChatTask(task: Task): boolean {
-    return task.source === "side_chat";
+    return task.source === "side_chat" && !task.agentConfig?.secondOpinion;
   }
 
   private isSideChatStatusQuestion(message: string): boolean {
@@ -9726,6 +9816,8 @@ export class AgentDaemon extends EventEmitter {
       trustedLocalComputerUse,
       askInFullAccess: details?.askInFullAccess === true,
       startsInOwnFolder: details?.startsInOwnFolder === true,
+      ownTempFilesSince:
+        typeof details?.ownTempFilesSince === "number" ? details.ownTempFilesSince : undefined,
       trustedTaskComputer: Boolean(
         task &&
         workspace &&
@@ -10069,9 +10161,11 @@ export class AgentDaemon extends EventEmitter {
     scope: PermissionRule["scope"],
   ): RecurringApprovalFingerprintInput {
     const toolName = this.inferPermissionToolName(type, details);
+    // The app card's wording changes from one request to the next; the operation does not.
+    const { appAccess: _appAccess, ...operation } = details;
     const toolInput = Object.prototype.hasOwnProperty.call(details, "permissionInput")
       ? details.permissionInput
-      : (details.params ?? details);
+      : (details.params ?? operation);
     return {
       workspaceId: workspace.id,
       toolName,
@@ -10102,6 +10196,7 @@ export class AgentDaemon extends EventEmitter {
         // Only requestApproval sets this (see its option).
         askInFullAccess: undefined,
         startsInOwnFolder: undefined,
+        ownTempFilesSince: undefined,
       },
       opts.allowPersistence !== false,
     );
@@ -10212,6 +10307,7 @@ export class AgentDaemon extends EventEmitter {
       signal?: AbortSignal;
       requireExplicitApproval?: boolean;
       noStandingApproval?: boolean;
+      appAccess?: AppAccessRequest;
       /** Called when a permission rule refused the action without asking anyone. */
       onPolicyDeny?: () => void;
     },
@@ -10249,6 +10345,7 @@ export class AgentDaemon extends EventEmitter {
         signal: request.signal,
         requireExplicitApproval: request.requireExplicitApproval,
         ...(request.noStandingApproval ? { noStandingApproval: true } : {}),
+        ...(request.appAccess ? { appAccess: request.appAccess } : {}),
       },
     );
   }
@@ -10889,6 +10986,7 @@ export class AgentDaemon extends EventEmitter {
     signal?: AbortSignal,
     validateDecision?: (approved: boolean, action: ApprovalResponseAction) => Promise<boolean>,
     approvalBinding?: { approvalId: string; revisionHash: string },
+    onUnanswered?: () => void,
   ): Promise<boolean> {
     if (signal?.aborted) {
       throw new Error("Approval request cancelled because tool execution ended");
@@ -10924,6 +11022,10 @@ export class AgentDaemon extends EventEmitter {
     let abortListener: (() => void) | undefined;
     let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     let timedOut = false;
+    const answerWithinMs: number = details?.answerWithinMs ?? APPROVAL_REQUEST_TIMEOUT_MS;
+    const timeoutMessage = details?.answerWithinMs
+      ? `Nobody answered this within ${formatApprovalWindow(answerWithinMs)}, so it counted as a no. The work goes on without it.`
+      : INLINE_APPROVAL_TIMEOUT_MESSAGE;
     // The tool continues with the denial, so the task is running again.
     const resumeAfterDenial = () => {
       const currentTask = this.taskRepo.findById(taskId);
@@ -10953,8 +11055,8 @@ export class AgentDaemon extends EventEmitter {
         new Promise<never>((_, reject) => {
           timeoutHandle = setTimeout(() => {
             timedOut = true;
-            reject(new Error(INLINE_APPROVAL_TIMEOUT_MESSAGE));
-          }, APPROVAL_REQUEST_TIMEOUT_MS);
+            reject(new Error(timeoutMessage));
+          }, answerWithinMs);
         }),
       ];
       if (signal) {
@@ -11026,10 +11128,11 @@ export class AgentDaemon extends EventEmitter {
     } catch (error) {
       if (timedOut && !signal?.aborted) {
         await dismissPendingCard.call(this, taskId, error, "approval_timeout");
+        onUnanswered?.();
         runtime?.recordPermissionDenial?.(trackingKey);
         resumeAfterDenial();
         this.logEvent(taskId, "assistant_message", {
-          message: INLINE_APPROVAL_TIMEOUT_MESSAGE,
+          message: timeoutMessage,
           source: "assistant_approval_timeout",
           approvalType: type,
         });
@@ -11037,7 +11140,7 @@ export class AgentDaemon extends EventEmitter {
           assistantInput: true,
           approvalType: type,
           reason: "timeout",
-          message: INLINE_APPROVAL_TIMEOUT_MESSAGE,
+          message: timeoutMessage,
         });
         return false;
       }
@@ -11685,6 +11788,13 @@ export class AgentDaemon extends EventEmitter {
       askInFullAccess?: boolean;
       /** The caller runs the command only from inside the session's own temporary folder. */
       startsInOwnFolder?: boolean;
+      /** Full access of an external runtime: clearing its own temporary files asks nothing. */
+      clearsOwnTempFiles?: boolean;
+      /** Counts as a no when nobody answers for this long, in place of the usual window. */
+      answerWithinMs?: number;
+      onUnanswered?: () => void;
+      /** The app this opens or controls, for the card to show. Never part of the decision. */
+      appAccess?: AppAccessRequest;
     },
   ): Promise<boolean> {
     if (opts?.signal?.aborted) {
@@ -11710,9 +11820,16 @@ export class AgentDaemon extends EventEmitter {
         : { value: details };
     // Only this method marks a request as one the card may offer "Always allow <app>" for.
     delete enrichedDetails.alwaysAllowApp;
+    delete enrichedDetails.appAccess;
     // Likewise, only a caller's option lets a Full access task show and honor this card.
     delete enrichedDetails.askInFullAccess;
     delete enrichedDetails.startsInOwnFolder;
+    delete enrichedDetails.ownTempFilesSince;
+    delete enrichedDetails.answerWithinMs;
+    if (opts?.clearsOwnTempFiles === true) {
+      enrichedDetails.ownTempFilesSince = this.taskRepo.findById(taskId)?.createdAt;
+    }
+    if (opts?.answerWithinMs) enrichedDetails.answerWithinMs = opts.answerWithinMs;
     if (opts?.startsInOwnFolder === true) enrichedDetails.startsInOwnFolder = true;
     if (opts?.askInFullAccess === true) enrichedDetails.askInFullAccess = true;
     const alwaysAllowApp = computerUseAlwaysAllowCandidate(
@@ -11826,6 +11943,14 @@ export class AgentDaemon extends EventEmitter {
     const permissionDetails = {
       ...enrichedDetails,
       ...(alwaysAllowApp ? { alwaysAllowApp } : {}),
+      ...(opts?.appAccess
+        ? {
+            appAccess: {
+              ...opts.appAccess,
+              sensitive: sensitiveAppCategory(opts.appAccess.bundleId),
+            },
+          }
+        : {}),
       permissionPrompt: permission.promptDetails,
       ...(permission.authorizationKey
         ? { authorization: { version: 1, key: permission.authorizationKey } }
@@ -12207,6 +12332,7 @@ export class AgentDaemon extends EventEmitter {
           opts?.signal,
           validateDecision,
           { approvalId: approval.id, revisionHash: approvalRequestRevisionHash(approval) },
+          ...(opts?.onUnanswered ? [opts.onUnanswered] : []),
         );
         // Denied, dismissed or lapsed; a cancelled request throws, and an Allow that no longer
         // held keeps its own action.
@@ -17569,7 +17695,7 @@ export class AgentDaemon extends EventEmitter {
     const current = task.agentConfig?.externalRuntime;
     const enters = !isClaudeCodeRuntime(task.agentConfig);
     if (enters) {
-      if (current || task.parentTaskId || this.isSideChatTask(task)) {
+      if (current || task.parentTaskId || task.source === "side_chat") {
         throw new Error("This session can't move to Claude Code. Start a new one for it.");
       }
       if (!ClaudeCodeSettingsManager.isEnabled()) throw claudeCodeErrors.disabled();
@@ -21130,8 +21256,7 @@ export class AgentDaemon extends EventEmitter {
     const effectiveWorkspace = this.applyTaskWorkspaceOverridesForPath(
       effectiveTask,
       workspace,
-      cached?.executor.getWorkspace?.().path ||
-        (effectiveTask.worktreeStatus === "active" ? effectiveTask.worktreePath : undefined),
+      cached?.executor.getWorkspace?.().path || this.activeWorktreePath(effectiveTask),
     );
     const effectiveAccessProfile = resolveEffectiveAccessProfile({
       task: effectiveTask,

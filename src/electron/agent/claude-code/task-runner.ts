@@ -6,12 +6,15 @@ import type {
   Task,
   Workspace,
 } from "../../../shared/types";
+import { isClaudeCodeReview } from "../../../shared/second-opinion";
 import { loadPolicies } from "../../admin/policies";
 import type { LLMImageContent, LLMImageMimeType } from "../llm/types";
 import { loadImageFromFile } from "../llm/image-utils";
+import { UNATTENDED_ANSWER_MS } from "../approval-timeouts";
 import type { AgentDaemon } from "../daemon";
-import { resolveClaudeCodeAccess } from "./access";
+import { resolveClaudeCodeTaskAccess } from "./access";
 import { ClaudeCodeError } from "./errors";
+import { NobodyAnswered } from "./permission";
 import { ClaudeCodeRunner } from "./runner";
 import {
   earlierConversation,
@@ -64,27 +67,60 @@ export function createClaudeCodeTaskRunner(input: {
     }
   };
 
+  const review = isClaudeCodeReview(input.getTask());
+  /** A second opinion begins with its request; the task's own prompt only says what it is. */
+  const reviewRequest = () => {
+    const [first] = daemon.getTaskEvents?.(taskId, { types: ["user_message"] }) ?? [];
+    const message = (first?.payload as { message?: unknown } | undefined)?.message;
+    return typeof message === "string" ? message : input.originalPrompt();
+  };
+
   return new ClaudeCodeRunner({
     taskId,
     getWorkspace: input.getWorkspace,
     onReady: input.onReady,
     getOptions: () => input.getTask().agentConfig?.externalRuntime,
     delegated: Boolean(input.getTask().parentTaskId),
+    review,
     emitEvent: input.emitEvent,
     getAccess: () =>
-      resolveClaudeCodeAccess(input.getWorkspace().permissions, loadPolicies().runtime),
-    ask: (question, signal, access) =>
+      resolveClaudeCodeTaskAccess(
+        input.getTask(),
+        input.getWorkspace().permissions,
+        loadPolicies().runtime,
+      ),
+    ask: async (question, signal, access) => {
+      // Set when the time to answer ran out, which only Full access has.
+      let unanswered = false;
       // Full access answers by the task's own permission rules: an action they allow gets no
       // card, a denied one stays denied, and one that needs consent in every profile still asks.
       // In the other profiles every action that comes here is the person's to decide.
-      daemon.requestApproval(taskId, question.type, question.description, question.details, {
-        allowAutoApprove: access === "full",
-        requireExplicitApproval: access !== "full",
-        noStandingApproval: true,
-        askInFullAccess: true,
-        startsInOwnFolder: access === "full" && question.startsInOwnFolder === true,
-        signal,
-      }),
+      const approved = await daemon.requestApproval(
+        taskId,
+        question.type,
+        question.description,
+        question.details,
+        {
+          allowAutoApprove: access === "full",
+          requireExplicitApproval: access !== "full",
+          noStandingApproval: true,
+          askInFullAccess: true,
+          startsInOwnFolder: access === "full" && question.startsInOwnFolder === true,
+          ...(access === "full"
+            ? {
+                clearsOwnTempFiles: true,
+                answerWithinMs: UNATTENDED_ANSWER_MS,
+                onUnanswered: () => {
+                  unanswered = true;
+                },
+              }
+            : {}),
+          signal,
+        },
+      );
+      if (unanswered) throw new NobodyAnswered();
+      return approved;
+    },
     askQuestions,
     loadSessionId: () =>
       // A conversation from before the session left Claude Code lacks everything said since.
@@ -98,8 +134,10 @@ export function createClaudeCodeTaskRunner(input: {
         message: "Claude Code conversation started.",
         [SESSION_FIELD]: { id, cwd: input.getWorkspace().path },
       }),
-    originalPrompt: input.originalPrompt,
+    originalPrompt: review ? reviewRequest : input.originalPrompt,
     earlierHistory: () => {
+      // It gets one reply to judge, not the conversation of the session it is about.
+      if (review) return "";
       const task = input.getTask();
       const source = task.branchFromTaskId ? daemon.getTask?.(task.branchFromTaskId) : undefined;
       const messages =

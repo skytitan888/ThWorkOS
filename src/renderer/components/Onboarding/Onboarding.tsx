@@ -8,6 +8,7 @@ import type { LLMProviderType } from "../../../shared/types";
 import { getModelAccessDescriptor } from "../../../shared/model-access";
 import { translateModelAccessKind } from "../../i18n/model-access";
 import { STARTER_MISSIONS } from "../../../shared/starter-missions";
+import { FoundAccounts } from "./FoundAccounts";
 import { OnboardingImportStep } from "./OnboardingImportStep";
 import { TasteEditor } from "../taste/TasteEditor";
 import { useTasteProfile } from "../../hooks/useTasteProfile";
@@ -35,7 +36,6 @@ import {
 import {
   FIRST_TASK_WORKSPACE_CHANGED,
   firstTaskAction,
-  firstTaskRoute,
   type FirstTaskDraft,
   type OnboardingExit,
 } from "./first-task-submission";
@@ -786,9 +786,9 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     exitRef.current = action;
     setVoiceError(null);
     if (onboarding.state === "first_result") {
-      void onboarding.startFirstResult().then((config) => {
-        if (config && "prompt" in action && exitRef.current === action) {
-          exitRef.current = { ...action, route: firstTaskRoute(config) };
+      void onboarding.startFirstResult().then((route) => {
+        if (route && "prompt" in action && exitRef.current === action) {
+          exitRef.current = { ...action, route };
         }
       });
     } else onboarding.completeOnboarding();
@@ -1491,17 +1491,23 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           ? "LM Studio"
           : PROVIDERS.find((provider) => provider.id === onboarding.data.selectedProvider)?.name ||
             getModelAccessDescriptor(onboarding.data.selectedProvider).name
-      : t("zl5.onboarding.notConfigured", "Not configured yet");
+      : onboarding.usesClaudeCode
+        ? "Claude Code"
+        : t("zl5.onboarding.notConfigured", "Not configured yet");
     const providerAccess = onboarding.data.selectedProvider
       ? onboarding.data.selectedProvider === "openai" && !onboarding.data.apiKey
         ? t("zl5.onboarding.accountSignIn", "Account sign-in")
         : isLmStudio
           ? t("zl5.onboarding.localAccess", "Local")
-          : translateModelAccessKind(
-              t,
-              getModelAccessDescriptor(onboarding.data.selectedProvider).kind,
-            )
-      : t("zl5.onboarding.connectLater", "Connect later");
+          : onboarding.usesClaudeCode
+            ? "Claude Code"
+            : translateModelAccessKind(
+                t,
+                getModelAccessDescriptor(onboarding.data.selectedProvider).kind,
+              )
+      : onboarding.usesClaudeCode
+        ? "Its own sign-in"
+        : t("zl5.onboarding.connectLater", "Connect later");
     const workStyleLabel =
       onboarding.data.workStyle === "planner"
         ? t("zl5.onboarding.structuredPlanning", "Structured planning")
@@ -1615,15 +1621,19 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
                 <strong>{providerName}</strong>
                 <p>
                   {onboarding.data.selectedProvider
-                    ? t(
-                        "zl5.onboarding.routeNote",
-                        "{access}. This route powers the same ThWork tools, memory, and workflows.",
-                        { access: providerAccess },
-                      )
-                    : t(
-                        "zl5.onboarding.connectLaterNote",
-                        "Connect an account, API, gateway, cloud route, or local model later in Settings.",
-                      )}
+                    ? onboarding.usesClaudeCode
+                      ? "New sessions run in your own Claude Code."
+                      : t(
+                          "zl5.onboarding.routeNote",
+                          "{access}. This route powers the same ThWork tools, memory, and workflows.",
+                          { access: providerAccess },
+                        )
+                    : onboarding.usesClaudeCode
+                      ? "New sessions run in your own Claude Code."
+                      : t(
+                          "zl5.onboarding.connectLaterNote",
+                          "Connect an account, API, gateway, cloud route, or local model later in Settings.",
+                        )}
                 </p>
               </div>
               <div className="onboarding-recap-edit-actions">
@@ -1780,6 +1790,16 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           {t("zl5.onboarding.firstTaskTitle", "What would you like to get done?")}
         </h1>
       )}
+      {onboarding.state === "first_result" && (
+        <FoundAccounts
+          signingIn={onboarding.accountSignInLoading === "chatgpt"}
+          error={onboarding.accountSignInError}
+          disabled={onboarding.preparingFirstResult}
+          onConnectChatGPT={() => void onboarding.signInWithAccount("chatgpt", { stay: true })}
+          onCancelSignIn={onboarding.cancelAccountSignIn}
+          onClaudeCode={onboarding.confirmClaudeCode}
+        />
+      )}
       <p className="onboarding-final-try-copy">
         {t("zl5.onboarding.choosePromptOrWrite", FINAL_TRY_HEADLINE)}
       </p>
@@ -1878,7 +1898,11 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         <button
           className="onboarding-btn onboarding-btn-primary"
           onClick={handleConfidencePromptSubmit}
-          disabled={!inputValue.trim() || onboarding.preparingFirstResult}
+          disabled={
+            !inputValue.trim() ||
+            onboarding.preparingFirstResult ||
+            onboarding.accountSignInLoading !== null
+          }
         >
           {onboarding.preparingFirstResult
             ? t("zl5.onboarding.checkingAccess", "Checking AI access…")
@@ -1931,6 +1955,15 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
     const signingIn = onboarding.accountSignInLoading;
     return (
       <div className={`onboarding-setup-section ${onboarding.showProviders ? "visible" : ""}`}>
+        <FoundAccounts
+          signingIn={false}
+          disabled={signingIn !== null}
+          onConnectChatGPT={() => void onboarding.signInWithAccount("chatgpt")}
+          onClaudeCode={onboarding.confirmClaudeCode}
+          onContinue={(account) =>
+            account === "claude" ? onboarding.confirmClaudeCode() : onboarding.confirmChatGPT()
+          }
+        />
         <button
           type="button"
           className="onboarding-ai-primary-card onboarding-route-primary"

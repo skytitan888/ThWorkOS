@@ -49,6 +49,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- When CoWork asks to open or control an app, the card now shows the app's icon and name, why the agent needs it, how far the access goes and how long it lasts, with a warning for apps that hold passwords, run commands or change system settings. **Esc** denies and **⌘Enter** allows. An app the agent starts and then controls in the background is asked about once instead of twice. See [Computer use](docs/computer-use.md#the-card-that-asks-for-an-app).
+- The first screen lists the AI subscriptions already signed in on your computer: your own Claude Code, and ChatGPT when Codex is signed in with it. Each takes one step to use. CoWork asks those programs and never reads their credentials. See [Accounts found on this computer](docs/first-result-onboarding.md#accounts-found-on-this-computer).
+- Ask another connected model for a **second opinion** on a reply. Press the glasses icon under it, or type `/second-opinion`. The model reads the reply, the files that turn changed and the rest of the folder, can change nothing, and lists its points beside the session. Tick the ones you agree with to send them back. It works in every kind of session, also one that runs in Claude Code. See [Second opinion](docs/second-opinion.md).
 - Run a session in your own installed Claude Code, with its own sign-in, an approval for each write, command and web request, and your plan limits shown. Off by default. See [Running a session in your own Claude Code](docs/claude-code-runtime.md).
 - The left sidebar can be resized: drag its right edge, or focus the edge and use the arrow keys. The width is kept after a restart. Double-click the edge to go back to the automatic width. See [Getting Started](docs/getting-started.md#sidebar-left).
 - Claude Opus 5.6 and Claude Sonnet 5.6 can be selected on the Claude API, Azure Anthropic, Amazon Bedrock, OpenRouter, OpenCode Zen, Vercel AI Gateway and NanoGPT. Existing model choices and defaults do not change. See [Models and Access](docs/providers.md#claude-opus-56-and-sonnet-56).
@@ -82,6 +85,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Claude Code plan limits no longer show outdated figures as if they were current. A limit that has reset shows no percentage until it is read again, and another account's figures are removed. The panel updates about every five minutes while it is open, says how old its figures are, and tells you when a refresh failed or a limit could not be read. See [Plan limits](docs/claude-code-runtime.md#plan-limits).
+- A Claude Code session in **Full access** no longer stands still for hours when nobody answers an approval. After 15 minutes the step counts as not allowed, and the work goes on without it. See [Full access while you are away](docs/claude-code-runtime.md#full-access-while-you-are-away).
+- Fewer needless approvals: a variable named `dd` or the word "format" in a script is no longer taken for a command that erases a disk. In Full access, Claude Code may also delete temporary files made since the session began, and Python's cache folders, without asking.
+- Side Chat works beside a session that runs in Claude Code. It failed before; now your default connected model answers it.
 - A session started without a folder no longer loses its files when the computer restarts. Its folder was in the system's temporary folder, which a restart empties; it is now in CoWork's data folder and counts under **Settings > Storage**. Folders of existing sessions stay where they are. A session whose folder has gone says so and goes on in an empty one, instead of failing. Leaving a **Temporary** session also deletes the files it made there.
 - Going to another session and back no longer turns the pictures and file previews of a session into "Preview unavailable". They were looked up in the other session's folder and never tried again.
 - The saved run time of a follow-up counts from the message that started it, not from an earlier or later one.

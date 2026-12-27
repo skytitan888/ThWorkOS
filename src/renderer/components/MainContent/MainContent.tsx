@@ -111,6 +111,7 @@ import {
   type InteractionModeSelection,
 } from "../../../shared/interaction-mode";
 import { parseLeadingMessageAppShortcut } from "../../../shared/message-shortcuts";
+import { useSecondOpinionActions } from "../../second-opinion/context";
 import {
   detectModeSuggestions,
   type ModeSuggestion,
@@ -986,6 +987,12 @@ function renderFocusedCardIcon(iconName: string, size: number): React.ReactEleme
   return <Icon size={size} />;
 }
 
+/**
+ * Set when a message starts a new session. That session's view replaces the one it was typed in,
+ * and the keyboard focus would be lost with it, so the new message box takes it over.
+ */
+let focusNewSessionComposer = false;
+
 function MainContentComponent({
   task,
   selectedTaskId,
@@ -1525,6 +1532,7 @@ function MainContentComponent({
   );
   // The person's own Claude Code. The last choice stays for the next new session.
   const claudeCodeState = useClaudeCodeState();
+  const secondOpinionActions = useSecondOpinionActions();
   const openClaudeCodeSettings = onOpenSettings ? () => onOpenSettings("claudecode") : undefined;
   const claudeCodeProblem = newLocalWorkspaceId
     ? describeClaudeCodeOffer(claudeCodeState)
@@ -4373,6 +4381,14 @@ function MainContentComponent({
   const lastAutoScrollTargetRef = useRef<number | null>(null);
   const activeScrollbarTimeoutRef = useRef<number | null>(null);
   const promptInputRef = useRef<PromptComposerInputHandle>(null);
+  useEffect(() => {
+    if (!task?.id || !focusNewSessionComposer || !promptInputRef.current) return;
+    focusNewSessionComposer = false;
+    // Not when the person has gone on to something else meanwhile.
+    if (!document.activeElement || document.activeElement === document.body) {
+      promptInputRef.current.focus();
+    }
+  }, [task?.id]);
   const mentionContainerRef = useRef<HTMLDivElement>(null);
   const mentionDropdownRef = useRef<HTMLDivElement>(null);
   const cliInputWrapperRef = useRef<HTMLDivElement>(null);
@@ -5443,6 +5459,33 @@ function MainContentComponent({
       return;
     }
 
+    if (appSlashCommand.matched && appSlashCommand.shortcut?.action === "second-opinion") {
+      if (!secondOpinionActions || !lastAssistantMessage?.id || isTaskWorking) {
+        setAttachmentError(
+          !secondOpinionActions
+            ? "/second-opinion is not available in this session."
+            : "/second-opinion needs a finished reply.",
+        );
+        return;
+      }
+      if (hasAttachments) {
+        setAttachmentError("/second-opinion takes a text question only.");
+        return;
+      }
+      pendingProgrammaticResizeRef.current = true;
+      setInputValue("");
+      void onDraftAccepted?.(draftRevision);
+      setIntegrationMentionSpans([]);
+      setSlashOpen(false);
+      setSlashQuery("");
+      setSlashTarget(null);
+      setModeSuggestions([]);
+      setQuotedAssistantMessage(null);
+      setAttachmentError(null);
+      secondOpinionActions.ask(lastAssistantMessage.id, String(appSlashCommand.args || "").trim());
+      return;
+    }
+
     // Cmd/Ctrl+Shift+Enter: the message runs in a new session forked from this one. Slash
     // commands still run here.
     if (
@@ -5517,6 +5560,7 @@ function MainContentComponent({
     setIsPreparingMessage(true);
     setAttachmentError(null);
     let sendFailed = false;
+    focusNewSessionComposer = !task;
     const submittedInputValue = inputValue;
     let submittedDraftKey = draftKeyRef.current;
     let submittedDraftRevision = draftRevisionRef.current;
@@ -5981,7 +6025,9 @@ function MainContentComponent({
             returnOnAccepted: true,
             deliveryMode: "follow_up",
             ...(shouldWaitForTurn({
-              working: isTaskWorking,
+              // A turn that waits for an approval or an answer goes on after it, so the shortcut
+              // still queues then. Plain Enter may be the reply it waits for.
+              working: isTaskWorking || (alternateSend && isTurnOpen),
               mode: runningSendMode,
               alternate: alternateSend,
             })
@@ -6094,7 +6140,9 @@ function MainContentComponent({
     } finally {
       setIsUploadingAttachments(false);
       setIsPreparingMessage(false);
-      if (!sendFailed) {
+      if (sendFailed) {
+        focusNewSessionComposer = false;
+      } else {
         setAttachmentError(null);
       }
     }
@@ -7555,7 +7603,7 @@ function MainContentComponent({
       }
     } catch (error) {
       console.error("Failed to fork task session from header:", error);
-      setHeaderActionError("Could not fork this task. Please try again.");
+      setHeaderActionError(ipcErrorMessage(error) || "Could not fork this task. Please try again.");
     }
   }, [
     closeTaskHeaderMenu,
@@ -7600,7 +7648,9 @@ function MainContentComponent({
           onSelectTask?.(forkedTask.id);
         }
       } catch (error) {
-        void error;
+        setHeaderActionError(
+          ipcErrorMessage(error) || "Could not fork this task. Please try again.",
+        );
       }
     },
     [onSelectTask, onTasksChanged, remoteSession, task, workspace?.permissions.write],
@@ -8018,7 +8068,6 @@ function MainContentComponent({
         <CollapsibleUserBubble
           actions={
             <div className="message-actions">
-              <MessageCopyButton text={cleanedDisplayPrompt} />
               {task?.id && (
                 <TurnBookmarkButton
                   active={sessionTurnBookmarks.isBookmarked(INITIAL_PROMPT_TURN_ID)}
@@ -8027,6 +8076,7 @@ function MainContentComponent({
                   }
                 />
               )}
+              <MessageCopyButton text={cleanedDisplayPrompt} />
             </div>
           }
         >

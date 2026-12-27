@@ -29,6 +29,9 @@ export const CLAUDE_CODE_TOOLS = [
   "Write",
 ] as const;
 
+/** All that a second opinion is started with. */
+export const CLAUDE_CODE_REVIEW_TOOLS = ["Glob", "Grep", "Read"] as const;
+
 export type PermissionDecision =
   | { behavior: "allow"; updatedInput: Record<string, unknown> }
   | { behavior: "deny"; message: string };
@@ -60,10 +63,15 @@ export interface PermissionDeps {
 
 const NOT_APPROVED =
   "This was not approved. Don't try another way to do the same thing; continue without it or explain what you need.";
+const NOBODY_ANSWERED =
+  "The user is away and did not answer, so this was not done. Don't try another way to do the same thing. Go on with everything that doesn't need it, without deleting files, and say at the end what you left out.";
 const DELEGATED =
   "This run may only read files in the workspace. Report what you would change in your reply instead.";
 const ASK_IN_REPLY =
   "Ask this in your reply as plain text and end your turn; the user will answer.";
+
+/** Thrown by `ask` when the time to answer ran out, so Claude Code can be told to go on. */
+export class NobodyAnswered extends Error {}
 
 /** Outside the workspace is a question for `ask`, not a refusal. Hard limits still refuse. */
 const ASKED_FOR = { externalApprovalGranted: true } as const;
@@ -367,7 +375,8 @@ export async function decidePermission(
       }
     })();
     return deps.signal.aborted ? deny("The task was stopped.") : decision;
-  } catch {
+  } catch (error) {
+    if (error instanceof NobodyAnswered && !deps.signal.aborted) return deny(NOBODY_ANSWERED);
     return deny("CoWork could not get a decision for this, so it was not allowed.");
   }
 }
@@ -403,8 +412,10 @@ const MENTION = /(^|[^A-Za-z0-9._%+\-`'"(])@("[^"\n]*"|[^\s"]+)/g;
  * mention is left alone only when it can't reach anything the person would be asked about: it
  * names nothing on disk, or something in the workspace that may be read. Any other one gets a
  * space after the @, which turns it into plain text; the agent can still ask to read the file.
+ * In a second opinion no file may be named this way: the text quotes a reply and files, so the
+ * person didn't choose what it mentions.
  */
-export function neutralizeMentions(prompt: string, workspace: Workspace): string {
+export function neutralizeMentions(prompt: string, workspace: Workspace, review = false): string {
   return prompt.replace(MENTION, (whole, before: string, raw: string) => {
     const bare = raw.replace(/^"|"$/g, "");
     const plain = `${before}@ ${raw}`;
@@ -413,6 +424,7 @@ export function neutralizeMentions(prompt: string, workspace: Workspace): string
     for (const candidate of candidates) {
       const file = path.resolve(workspace.path, candidate);
       if (!fs.existsSync(file)) continue;
+      if (review) return plain;
       const access = evaluateWorkspaceFilesystemAccess(workspace, file, "read");
       if (access.decision !== "allow" || access.reason !== "workspace_path") return plain;
     }

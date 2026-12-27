@@ -404,7 +404,7 @@ function BrowserEntry() {
     <main className="browser-entry">
       <section className="browser-entry-card" aria-live="polite">
         <div className="browser-entry-brand">
-          <img src="./thwork-os-mark-ink.svg" alt="" width="40" height="40" />
+          <img src="./cowork-os-app-logo-dark.png" alt="" width="40" height="40" />
           <span>ThWork OS</span>
         </div>
         <h1>{state.kind === "login" ? "Connect to your workspace" : "Your ThWork workspace"}</h1>

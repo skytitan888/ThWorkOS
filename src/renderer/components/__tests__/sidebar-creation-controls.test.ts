@@ -9,7 +9,7 @@ const source = readFileSync(fileURLToPath(new URL("../Sidebar.tsx", import.meta.
 
 // Follow the existing Sidebar suite's SSR and source-contract testing pattern.
 describe("Sidebar creation controls", () => {
-  it("shows the compact New label and keeps New project inside the Organize projects menu", () => {
+  it("shows New session and keeps New project inside the Organize projects menu", () => {
     const markup = renderToStaticMarkup(
       React.createElement(Sidebar, {
         workspace: { id: "ws-1", name: "Workspace", path: "/workspace" } as Any,
@@ -22,7 +22,7 @@ describe("Sidebar creation controls", () => {
     );
 
     expect(markup).toContain('data-action="session"');
-    expect(markup).toContain('class="sidebar-panel-new-label">New</span>');
+    expect(markup).toContain('class="sidebar-panel-new-label">New session</span>');
     expect(markup).toContain('aria-label="New session"');
     expect(markup).toContain('aria-label="Organize projects"');
     expect(markup).not.toContain('title="New project"');
@@ -35,9 +35,7 @@ describe("Sidebar creation controls", () => {
     expect(sessionHandler).toContain("onNewSession();");
     expect(sessionHandler).toContain("onSelectTask(null);");
     expect(sessionHandler).not.toContain("handleAddWorkspace");
-    expect(source).toContain(
-      '{ kind: "session", label: localize("sidebar.newTask", "New"), onClick: handleNewTask };',
-    );
+    expect(source).toContain('{ kind: "session", label: "New session", onClick: handleNewTask }');
     expect(source).toMatch(
       /className="sidebar-panel-row sidebar-panel-new"\s+onClick=\{primaryAction.onClick\}/,
     );
@@ -48,9 +46,7 @@ describe("Sidebar creation controls", () => {
       /<button\s+type="button"\s+className="sidebar-workspace-menu-option"\s+role="menuitem"\s+data-menu-option="add-folder"[\s\S]*?<\/button>/,
     )?.[0];
     expect(projectItem).toBeDefined();
-    expect(projectItem).toContain(
-      '<span>{localize("zl3.sidebar.newProject", "New project")}</span>',
-    );
+    expect(projectItem).toContain("<span>New project</span>");
     expect(projectItem).toContain('disabled={!hasHostMethod("createWorkspace")}');
     expect(projectItem).toContain("void handleAddWorkspace();");
     expect(projectItem).not.toContain("handleNewTask");

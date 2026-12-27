@@ -51,10 +51,10 @@ describe("TaskStatusStrip rollout and accessibility styles", () => {
     // Left empty, the wrapper's margin would leave a gap above the composer.
     expect(css).toMatch(/\.composer-status-strip \{[^}]*margin: 0 auto 10px;/);
     expect(mainContent).toMatch(
-      /const showTaskStrip =\s*taskStatusStripEnabled &&\s*!isBotConversation &&\s*taskStatusStripModel\.visible;/,
+      /const showTaskStrip =\s*taskStatusStripEnabled && !isBotConversation && taskStatusStripModel\.visible;/,
     );
     expect(mainContent).toMatch(
-      /showTaskStrip && \(\s*<div\s+className="composer-status-strip"/,
+      /showTaskStrip && \(\s*<div\s+className=\{`composer-status-strip\$\{/,
     );
   });
 

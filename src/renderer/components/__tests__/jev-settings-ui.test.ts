@@ -10,7 +10,7 @@ const settingsStyles = readFileSync(
   fileURLToPath(new URL("../settings.css", import.meta.url)),
   "utf8",
 );
-const normalizedSettingsSource = settingsSource.replace(/\s+/g, " ").replace(/\(\s+/g, "(");
+const normalizedSettingsSource = settingsSource.replace(/\s+/g, " ");
 
 describe("Jev settings experience", () => {
   it("keeps Jev optional and separate from the chat model", () => {
@@ -21,9 +21,7 @@ describe("Jev settings experience", () => {
     expect(normalizedSettingsSource).toContain("Enable optional JEV harness");
     expect(normalizedSettingsSource).toContain("Contextual tool review");
     expect(normalizedSettingsSource).toContain("Observation never changes permissions");
-    expect(normalizedSettingsSource).toContain(
-      '<option value="active">{t("zl1.settings.jevActive", "Active")}</option>',
-    );
+    expect(normalizedSettingsSource).toContain('<option value="active">Active</option>');
     expect(normalizedSettingsSource).toContain(
       "hard policy, permissions, and security remain authoritative",
     );
@@ -41,7 +39,7 @@ describe("Jev settings experience", () => {
     expect(normalizedSettingsSource).toContain("jevTestResult.model");
     expect(normalizedSettingsSource).toContain("jevTestResult.latencyMs");
     expect(normalizedSettingsSource).toContain(
-      't("zl1.settings.jevReusesKey", "Jev reuses the OpenRouter API key from AI & Models',
+      "Jev reuses the OpenRouter API key from AI &amp; Models",
     );
     expect(normalizedSettingsSource).not.toContain("API key configured above");
     expect(settingsStyles).toContain(".jev-settings-save-bar");

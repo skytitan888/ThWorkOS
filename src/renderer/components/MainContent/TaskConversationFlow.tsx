@@ -2,6 +2,7 @@ import { getFollowUpHold } from "../../utils/task-working-state";
 import { classifyRunOutcome } from "../../../shared/run-outcome";
 import { createPortal, flushSync } from "react-dom";
 import { supersededAnswerSurfaceEvents } from "../../utils/superseded-answer-surfaces";
+import { useI18n } from "../../i18n";
 import { useTranscriptSearchJump } from "./useTranscriptSearchJump";
 import { projectTranscriptSearchRow, type TranscriptSearchJump } from "./transcript-search-jump";
 import { useSessionFind } from "../../hooks/useSessionFind";
@@ -1369,6 +1370,7 @@ interface TaskConversationFlowProps {
 export const TaskConversationFlow = memo(function TaskConversationFlow(
   props: TaskConversationFlowProps,
 ) {
+  const { t } = useI18n();
   const rendererPerfLoggingEnabled = props.rendererPerfLoggingEnabled;
   const taskSwitchId = props.taskSwitchId;
   const hasMoreTimelineHistory = props.hasMoreTimelineHistory;
@@ -3667,7 +3669,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                           className="agent-outbound-message-receipt"
                           data-message-id={agentMessageProtocolReceipt.messageId || undefined}
                           data-delivery-state={agentMessageProtocolReceipt.status}
-                          aria-label={`Agent message ${agentMessageProtocolReceipt.label.toLowerCase()}`}
+                          aria-label={t("flow.agentMessageReceipt", "Agent message {name}", { name: agentMessageProtocolReceipt.label })}
                         >
                           <div className="bot-message-attribution">
                             <BotMessageAvatar mascot={senderMascot} />

@@ -7,6 +7,7 @@ import {
 } from "../../../shared/run-outcome";
 import { isEventWaitMessage } from "../../../shared/event-wait-message";
 import { failureReasonForDisplay } from "../../../shared/error-diagnosis";
+import { useI18n } from "../../i18n";
 import { describeOutcomeFollowUp } from "../../../shared/run-outcome-presentation";
 import { groupCommandsByInsertIndex } from "./command-placement";
 import { SaveTaskAsSkillDialog } from "./SaveTaskAsSkillDialog";
@@ -1083,6 +1084,7 @@ function MainContentComponent({
   headerPlacement = "inline",
   rightPanelOpen = false,
 }: MainContentProps) {
+  const { t } = useI18n();
   const titleBarSlot = useTitleBarContextSlot(headerPlacement === "title-bar");
   recordRendererRender(
     "MainContent",
@@ -2060,7 +2062,7 @@ function MainContentComponent({
     taskStatusStripModel.state,
   );
   const actionLabels = getConversationActionLabels(isBotConversation);
-  const menuLabel = isBotConversation ? "Bot options" : actionLabels.menu;
+  const menuLabel = isBotConversation ? t("flow.menu.botOptions", "Bot options") : actionLabels.menu;
   useEffect(() => {
     const openHistory = () => {
       if (isBotConversation) setShowBotHistory(true);
@@ -9871,7 +9873,7 @@ function MainContentComponent({
                 className="bot-conversation-identity"
                 disabled={Boolean(remoteSession) || !task?.assignedAgentRoleId}
                 onClick={() => setShowBotProfile(true)}
-                title="Edit bot"
+                title={t("flow.menu.editBot", "Edit bot")}
                 aria-label={`Edit bot ${botName}`}
               >
                 <span
@@ -9958,7 +9960,7 @@ function MainContentComponent({
                           }}
                         >
                           <BotGlyph size={17} weight="regular" />
-                          <span>Edit bot</span>
+                          <span>{t("flow.menu.editBot", "Edit bot")}</span>
                         </button>
                         <button
                           type="button"
@@ -9971,7 +9973,7 @@ function MainContentComponent({
                           }}
                         >
                           <Plus size={17} aria-hidden="true" />
-                          <span>New conversation</span>
+                          <span>{t("flow.menu.newConversation", "New conversation")}</span>
                         </button>
                         <button
                           type="button"
@@ -9984,7 +9986,7 @@ function MainContentComponent({
                           aria-expanded={showBotHistory}
                         >
                           <History size={17} aria-hidden="true" />
-                          <span>Conversation history</span>
+                          <span>{t("flow.menu.conversationHistory", "Conversation history")}</span>
                         </button>
                         <button
                           type="button"
@@ -10154,13 +10156,15 @@ function MainContentComponent({
                       title={taskHeaderOpenBrowserUnavailableReason}
                       aria-label={
                         taskHeaderOpenBrowserUnavailableReason
-                          ? `Open browser unavailable. ${taskHeaderOpenBrowserUnavailableReason}`
-                          : "Open browser"
+                          ? t("flow.menu.openBrowserUnavailable", "Open browser unavailable. {reason}", {
+                              reason: taskHeaderOpenBrowserUnavailableReason,
+                            })
+                          : t("flow.menu.openBrowser", "Open browser")
                       }
                       onClick={handleTaskHeaderOpenBrowser}
                     >
                       <Globe size={17} aria-hidden="true" />
-                      <span>Open browser</span>
+                      <span>{t("flow.menu.openBrowser", "Open browser")}</span>
                     </button>
                     {!remoteSession && workspace?.path && !onOpenBrowserWorkbenchSidebar && (
                       <div className="main-header-task-menu-note" role="note">
@@ -10221,7 +10225,7 @@ function MainContentComponent({
                       }}
                     >
                       <ClipboardCopy size={17} aria-hidden="true" />
-                      <span>Copy as Markdown</span>
+                      <span>{t("flow.menu.copyMarkdown", "Copy as Markdown")}</span>
                     </button>
                     {sessionHasDiagnostics && (
                       <button
@@ -10282,13 +10286,15 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? `Open side chat unavailable. ${taskHeaderForkUnavailableReason}`
-                                : "Open side chat"
+                                ? t("flow.menu.openSideChatUnavailable", "Open side chat unavailable. {reason}", {
+                                    reason: taskHeaderForkUnavailableReason,
+                                  })
+                                : t("flow.menu.openSideChat", "Open side chat")
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>Open side chat</span>
+                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
                           </button>
                         )}
                       </>
@@ -10320,13 +10326,15 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? `Open side chat unavailable. ${taskHeaderForkUnavailableReason}`
-                                : "Open side chat"
+                                ? t("flow.menu.openSideChatUnavailable", "Open side chat unavailable. {reason}", {
+                                    reason: taskHeaderForkUnavailableReason,
+                                  })
+                                : t("flow.menu.openSideChat", "Open side chat")
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>Open side chat</span>
+                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
                           </button>
                         )}
                       </>

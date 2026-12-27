@@ -44,7 +44,9 @@ tool or MCP server) and allows saving a rule for it, the card also offers
 rule for that scope, so the same request in this workspace no longer asks. The rule
 is saved only after the decision passes the same checks as **Allow once**, and
 never for task-scoped consent or an exact-write review. Remove it from the
-workspace-local rules in the permission settings.
+workspace-local rules in the permission settings. For a picture or PDF pages the saved rule is wider
+than the request: it covers [all of them in this workspace](permission-system.md#looking-at-pictures-and-pdf-pages),
+and the card says so.
 
 A command rule covers the saved command and the same command with more arguments:
 a rule for `git status` covers `git status --short`, but not `git statusx`, and not a
@@ -65,6 +67,12 @@ terminal tabs (`read_terminal`, once per tab for the task; see
 [Terminal Tabs](terminal-tabs.md#your-own-tabs)), and using a GPU machine (once
 per machine for the task; see [Cloud GPU machines](cloud-gpu.md#use-it-in-a-task)).
 Full access is not a promise that every native operation will be allowed.
+
+A shell command that deletes files asks for consent, with one exception. A session that runs in
+Claude Code and has no folder of its own may use `rm` on what it made in the temporary folder
+CoWork gave it. The paths must be plain and relative, without hidden parts, must not lead through
+a link, and must not hold files older than the session. The command then stops if its shell is
+outside that folder. In a folder you chose, `rm` always asks. Tests: `scratch-deletes.test.ts`.
 
 Connected MCP tools are available to the agent without mentioning MCP, a server
 name, or an exact tool name. Their approval policy is independent of blanket
@@ -146,7 +154,8 @@ Open **Settings → System & Security → Permissions** to:
 
 - choose the default profile for newly created tasks;
 - create, edit, validate, or remove custom profiles;
-- review profile rules and workspace-local permission rules; and
+- review profile rules and workspace-local permission rules;
+- see and revoke recurring approvals from every workspace; and
 - see the effective profile used by the runtime.
 
 Custom profiles are stored through CoWork's encrypted settings store. The

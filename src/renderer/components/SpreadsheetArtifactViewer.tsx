@@ -53,6 +53,7 @@ type SpreadsheetArtifactViewerMode = "sidebar" | "fullscreen";
 type SpreadsheetSettingsTab =
   | "appearance"
   | "llm"
+  | "claudecode"
   | "search"
   | "telegram"
   | "slack"

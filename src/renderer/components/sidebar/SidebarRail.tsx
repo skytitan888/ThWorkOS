@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   memo,
   useCallback,
   useEffect,
@@ -8,12 +10,11 @@ import {
   type ComponentType,
   type DragEvent,
 } from "react";
-import { CircleArrowUp, Ellipsis, Pin, PinOff, RotateCcw, Settings } from "lucide-react";
+import { CircleArrowUp, Ellipsis, Pin, PinOff, Plus, RotateCcw, Settings } from "lucide-react";
 import { useIsCalmTheme } from "../../hooks/useIsCalmTheme";
 import { useInboxUnreadCount } from "../../hooks/useInboxUnreadCount";
 import { useDismissable } from "../calm/useDismissable";
 import { useMenuKeyboard } from "../calm/useMenuKeyboard";
-import { useI18n } from "../../i18n";
 import {
   getSidebarRailLayout,
   getSidebarRailShortcutTargets,
@@ -28,8 +29,14 @@ import {
   type SidebarDestination,
   type SidebarDestinationId,
 } from "./sidebar-destinations";
+import type { SidebarStripItemsProps } from "./SidebarStripItems";
 import { suppressMotionBriefly } from "../../utils/motion";
 import "./sidebar-rail.css";
+
+// Its icons are only needed while the panel is hidden, so they stay out of the start-up bundle.
+const SidebarStripItems = lazy(() =>
+  import("./SidebarStripItems").then((module) => ({ default: module.SidebarStripItems })),
+);
 
 export interface SidebarRailProps {
   activeId: SidebarDestinationId | null;
@@ -43,6 +50,15 @@ export interface SidebarRailProps {
   updateSupported?: boolean;
   /** Opens Settings at the update. An installable update gets its own rail item. */
   onViewUpdate?: () => void;
+  /**
+   * Given while the panel is hidden: the rail then also starts sessions and lists the panel's
+   * projects and current sessions as icons.
+   */
+  strip?: SidebarStripItemsProps & {
+    onNewSession: () => void;
+    /** Leaves the open session for Home. */
+    onShowHome: () => void;
+  };
   /** Test seams; the app reads pins and order from localStorage. */
   initialPinnedIds?: SidebarDestinationId[];
   initialRailOrder?: SidebarDestinationId[];
@@ -131,8 +147,7 @@ function RailButton({
   onDragEnd: () => void;
   onKeyboardMove: (delta: -1 | 1) => void;
 }) {
-  const { t } = useI18n();
-  const name = t(destination.i18nKey, destination.label);
+  const name = destination.label;
   return (
     <button
       type="button"
@@ -152,9 +167,7 @@ function RailButton({
       onDrop={onDrop}
       onDragEnd={onDragEnd}
       aria-current={active ? "page" : undefined}
-      aria-label={
-        badge > 0 ? `${name}, ${t("rail.unread", "{count} unread", { count: badge })}` : name
-      }
+      aria-label={badge > 0 ? `${name}, ${badge} unread` : name}
       aria-keyshortcuts={shortcut?.keys}
       data-tooltip={shortcut ? `${name} (${shortcut.label})` : name}
       data-destination={destination.id}
@@ -172,17 +185,17 @@ function RailButton({
 function SidebarRailComponent({
   activeId,
   settingsActive = false,
-  onNavigate,
+  onNavigate: onNavigateView,
   onOpenSettings,
   workspaceId,
   updateAvailable = false,
   updateSupported = true,
   onViewUpdate,
+  strip,
   initialPinnedIds,
   initialRailOrder,
 }: SidebarRailProps) {
   const isCalm = useIsCalmTheme();
-  const { t: moreMenuT } = useI18n();
   const isBrowserHost = typeof window !== "undefined" && window.coworkBrowserHost === true;
   const inboxUnreadCount = useInboxUnreadCount(workspaceId);
   const [pinnedIds, setPinnedIds] = useState<SidebarDestinationId[]>(
@@ -200,6 +213,18 @@ function SidebarRailComponent({
   useDismissable(moreRef, moreOpen, closeMore);
   useMenuKeyboard(moreRef, moreOpen, closeMore);
   const mac = useMemo(isMacPlatform, []);
+
+  // The strip shows the open session as its own item, so Home leaves it. With the panel open,
+  // Home stands for the session view as well and keeps the session.
+  const sessionOpenInStrip = Boolean(strip?.selectedTaskId);
+  const onShowHome = strip?.onShowHome;
+  const onNavigate = useCallback(
+    (id: SidebarDestinationId) => {
+      if (id === "home" && sessionOpenInStrip) onShowHome?.();
+      else onNavigateView(id);
+    },
+    [onNavigateView, onShowHome, sessionOpenInStrip],
+  );
 
   const layout = useMemo(
     () => getSidebarRailLayout({ isCalm, isBrowserHost }, pinnedIds, railOrder),
@@ -317,16 +342,38 @@ function SidebarRailComponent({
   };
 
   const badgeFor = (id: SidebarDestinationId) => (id === "inbox" ? inboxUnreadCount : 0);
+  // The strip marks the open session itself; Home would be a second highlight.
+  const highlightedId = sessionOpenInStrip && activeId === "home" ? null : activeId;
   const showUpdateItem = updateAvailable && updateSupported && Boolean(onViewUpdate);
   const flagSettings = updateAvailable && !showUpdateItem;
 
   return (
-    <nav className="sidebar-rail" aria-label={moreMenuT("sidebar.main", "Main")} ref={navRef}>
+    <nav
+      className={`sidebar-rail${strip ? " sidebar-rail-strip" : ""}`}
+      aria-label="Main"
+      ref={navRef}
+    >
+      {strip && (
+        <button
+          type="button"
+          className="sidebar-rail-btn sidebar-strip-new"
+          onClick={strip.onNewSession}
+          aria-label="New session"
+          data-tooltip={mac ? "New session (⌘N)" : "New session"}
+        >
+          <span className="sidebar-rail-icon" aria-hidden="true">
+            <span className="sidebar-strip-new-badge">
+              <Plus size={15} strokeWidth={2.4} />
+            </span>
+          </span>
+        </button>
+      )}
+
       {layout.rail.map((destination) => (
         <RailButton
           key={destination.id}
           destination={destination}
-          active={destination.id === activeId}
+          active={destination.id === highlightedId}
           badge={badgeFor(destination.id)}
           shortcut={shortcutFor(destination.id)}
           onSelect={onNavigate}
@@ -342,8 +389,8 @@ function SidebarRailComponent({
             onClick={() => setMoreOpen((open) => !open)}
             aria-haspopup="menu"
             aria-expanded={moreOpen}
-            aria-label={moreMenuT("sidebar.more", "More")}
-            data-tooltip={moreOpen ? undefined : moreMenuT("sidebar.more", "More")}
+            aria-label="More"
+            data-tooltip={moreOpen ? undefined : "More"}
           >
             <RailItemContent icon={Ellipsis} active={activeIsHiddenInMore} />
           </button>
@@ -351,7 +398,7 @@ function SidebarRailComponent({
             <div
               className="task-item-menu sidebar-workspace-menu sidebar-rail-menu"
               role="menu"
-              aria-label={moreMenuT("sidebar.moreDestinations", "More destinations")}
+              aria-label="More destinations"
             >
               {layout.more.map((destination) => {
                 const Icon = destination.icon;
@@ -368,7 +415,7 @@ function SidebarRailComponent({
                       }}
                     >
                       <Icon size={16} />
-                      <span>{moreMenuT(destination.i18nKey, destination.label)}</span>
+                      <span>{destination.label}</span>
                     </button>
                     <button
                       type="button"
@@ -376,14 +423,8 @@ function SidebarRailComponent({
                       className={`sidebar-rail-pin${pinned ? " pinned" : ""}`}
                       onClick={() => handleTogglePin(destination.id)}
                       aria-checked={pinned}
-                      aria-label={moreMenuT("sidebar.pinAction", "Pin {label} to the sidebar", {
-                        label: moreMenuT(destination.i18nKey, destination.label),
-                      })}
-                      title={
-                        pinned
-                          ? moreMenuT("sidebar.unpinFromSidebar", "Unpin from sidebar")
-                          : moreMenuT("sidebar.pinToSidebar", "Pin to sidebar")
-                      }
+                      aria-label={`Pin ${destination.label} to the sidebar`}
+                      title={pinned ? "Unpin from sidebar" : "Pin to sidebar"}
                     >
                       {pinned ? <PinOff size={14} /> : <Pin size={14} />}
                     </button>
@@ -400,7 +441,7 @@ function SidebarRailComponent({
                     onClick={resetRailOrder}
                   >
                     <RotateCcw size={16} />
-                    <span>{moreMenuT("sidebar.resetOrder", "Reset sidebar order")}</span>
+                    <span>Reset sidebar order</span>
                   </button>
                 </>
               )}
@@ -416,7 +457,7 @@ function SidebarRailComponent({
             <RailButton
               key={destination.id}
               destination={destination}
-              active={destination.id === activeId}
+              active={destination.id === highlightedId}
               badge={badgeFor(destination.id)}
               shortcut={shortcutFor(destination.id)}
               onSelect={onNavigate}
@@ -426,6 +467,12 @@ function SidebarRailComponent({
         </>
       )}
 
+      {strip && (
+        <Suspense fallback={null}>
+          <SidebarStripItems {...strip} />
+        </Suspense>
+      )}
+
       <div className="sidebar-rail-spacer" />
 
       {showUpdateItem && (
@@ -433,11 +480,8 @@ function SidebarRailComponent({
           type="button"
           className="sidebar-rail-btn sidebar-rail-update"
           onClick={onViewUpdate}
-          aria-label={moreMenuT("sidebar.updateAvailable", "Update available")}
-          data-tooltip={moreMenuT(
-            "sidebar.updateReady",
-            "An update is ready. Open update settings",
-          )}
+          aria-label="Update available"
+          data-tooltip="An update is ready. Open update settings"
         >
           <RailItemContent icon={CircleArrowUp} />
         </button>
@@ -448,20 +492,13 @@ function SidebarRailComponent({
         className={`sidebar-rail-btn${settingsActive ? " active" : ""}`}
         onClick={onOpenSettings}
         aria-current={settingsActive ? "page" : undefined}
-        aria-label={
-          flagSettings
-            ? moreMenuT("sidebar.settingsUpdateAvailable", "Settings, update available")
-            : moreMenuT("settings.title", "Settings")
-        }
+        aria-label={flagSettings ? "Settings, update available" : "Settings"}
         data-tooltip={
           flagSettings
             ? updateSupported
-              ? moreMenuT("sidebar.updateAvailable", "Update available")
-              : moreMenuT(
-                  "sidebar.updateRequiresNewerMac",
-                  "An update is available but needs a newer macOS",
-                )
-            : moreMenuT("settings.title", "Settings")
+              ? "Update available"
+              : "An update is available but needs a newer macOS"
+            : "Settings"
         }
       >
         <RailItemContent

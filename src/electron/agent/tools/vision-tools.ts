@@ -7,11 +7,12 @@ import { promisify } from "util";
 import type Anthropic from "@anthropic-ai/sdk";
 import type { BedrockRuntimeClientConfig } from "@aws-sdk/client-bedrock-runtime";
 import { SensitiveSourceRef, Workspace } from "../../../shared/types";
+import { visualPdfPageRange } from "../../../shared/visual-consent";
 import { AgentDaemon } from "../daemon";
 import { LLMTool, MODELS } from "../llm/types";
 import { LLMProviderFactory, type LLMSettings } from "../llm/provider-factory";
 import {
-  loadAnthropicSdk,
+  createAnthropicClient,
   loadAwsIniCredentialProvider,
   loadBedrockRuntimeSdk,
 } from "../llm/sdk-loaders";
@@ -23,7 +24,9 @@ import { createLogger } from "../../utils/logger";
 import { buildSensitiveSourceRefForPath } from "../security/export-permission-context";
 import { assertWorkspaceReadableFileAccessWithApproval } from "../../security/access-profile-paths";
 import { evaluateNetworkPolicy } from "../../security/network-policy";
+import { visualAnalysisMayUseNetwork } from "../../security/visual-analysis-network";
 import { resolveSecretValue } from "../../security/secret-references/resolver";
+import { ANTHROPIC_SUBSCRIPTION_TOKEN_REMOVED } from "../../../shared/anthropic-subscription-token";
 
 type VisionProvider = "azure" | "openai" | "anthropic" | "bedrock";
 
@@ -34,22 +37,6 @@ const VISION_CACHE_MAX_ENTRIES = 128;
 const logger = createLogger("VisionTools");
 
 const execFileAsync = promisify(execFile);
-
-function isAnthropicSubscriptionToken(value?: string | null): boolean {
-  return typeof value === "string" && value.includes("sk-ant-oat");
-}
-
-function resolveAnthropicCredential(settings: LLMSettings): string | undefined {
-  const apiKey = settings.anthropic?.apiKey?.trim();
-  const subscriptionToken = settings.anthropic?.subscriptionToken?.trim();
-  if (settings.anthropic?.authMethod === "subscription") {
-    return subscriptionToken || apiKey;
-  }
-  if (settings.anthropic?.authMethod === "api_key") {
-    return apiKey || subscriptionToken;
-  }
-  return subscriptionToken || apiKey;
-}
 
 function normalizeAzureBaseEndpoint(endpoint: string): string {
   const trimmed = endpoint.trim();
@@ -135,12 +122,15 @@ export class VisionTools {
    * SDK or direct fetch.
    */
   private assertNetworkAccess(url: string, toolName = "analyze_image"): void {
+    const { permissions } = this.workspace;
+    // A verifier has no network except this one endpoint; domain rules still apply to it.
+    const allowed = visualAnalysisMayUseNetwork(toolName, permissions);
     const decision = evaluateNetworkPolicy({
       url,
       toolName,
-      networkEnabled: this.workspace.permissions.network,
-      accessNetworkMode: this.workspace.permissions.accessNetworkMode,
-      profileDomainRules: this.workspace.permissions.accessDomainRules,
+      networkEnabled: allowed || permissions.network,
+      accessNetworkMode: allowed ? "enabled" : permissions.accessNetworkMode,
+      profileDomainRules: permissions.accessDomainRules,
     });
     if (decision.action !== "allow") {
       throw new Error(`Network access denied for ${decision.url}: ${decision.reason}`);
@@ -713,9 +703,11 @@ export class VisionTools {
         }
 
         if (provider === "anthropic") {
-          const apiKey = await resolveSecretValue(resolveAnthropicCredential(settings));
+          const apiKey = await resolveSecretValue(settings.anthropic?.apiKey?.trim());
           if (!apiKey) {
-            lastError = "Claude credentials not configured.";
+            lastError = settings.anthropic?.legacySignInRemoved
+              ? ANTHROPIC_SUBSCRIPTION_TOKEN_REMOVED
+              : "Claude API key not configured.";
             continue;
           }
           this.assertNetworkAccess("https://api.anthropic.com/v1", toolName);
@@ -864,7 +856,7 @@ export class VisionTools {
     const provenance = buildSensitiveSourceRefForPath(this.workspace, absPath);
 
     // Parse and canonicalize page range up front so equivalent specs share cache entries.
-    const { firstPage, lastPage } = this.parsePageRange(pagesSpec);
+    const { firstPage, lastPage } = visualPdfPageRange(pagesSpec);
     const normalizedPages = `${firstPage}-${lastPage}`;
 
     // Check vision cache with request-specific key so different page-ranges/prompts don't collide.
@@ -1041,34 +1033,6 @@ export class VisionTools {
     }
   }
 
-  private parsePageRange(spec: string): {
-    firstPage: number;
-    lastPage: number;
-  } {
-    const maxPages = 5;
-    const cleaned = spec.trim().toLowerCase();
-
-    if (cleaned === "all") {
-      return { firstPage: 1, lastPage: maxPages };
-    }
-
-    if (cleaned.includes("-")) {
-      const [startStr, endStr] = cleaned.split("-");
-      let start = Math.max(1, parseInt(startStr, 10) || 1);
-      let end = Math.max(1, parseInt(endStr, 10) || start);
-      if (end < start) {
-        const tmp = start;
-        start = end;
-        end = tmp;
-      }
-      end = Math.min(start + maxPages - 1, end);
-      return { firstPage: start, lastPage: end };
-    }
-
-    const page = Math.max(1, parseInt(cleaned, 10) || 1);
-    return { firstPage: page, lastPage: page };
-  }
-
   private async analyzeWithOpenAI(args: {
     apiKey: string;
     model: string;
@@ -1241,17 +1205,7 @@ export class VisionTools {
     mimeType: string;
     maxTokens: number;
   }): Promise<string> {
-    const Anthropic = await loadAnthropicSdk();
-    const client = isAnthropicSubscriptionToken(args.apiKey)
-      ? new Anthropic({
-          apiKey: null,
-          authToken: args.apiKey,
-          defaultHeaders: {
-            "anthropic-beta": "claude-code-20250219,oauth-2025-04-20",
-            "x-app": "cli",
-          },
-        })
-      : new Anthropic({ apiKey: args.apiKey });
+    const client = await createAnthropicClient(args.apiKey);
 
     const response = await client.messages.create({
       model: args.model,

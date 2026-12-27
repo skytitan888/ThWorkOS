@@ -5,6 +5,7 @@ import {
   withoutDeletedTemporarySession,
 } from "./hooks/useTemporarySessionCleanup";
 import { OPEN_TERMINAL_TAB_EVENT, type OpenTerminalTabRequest } from "./utils/code-block-runs";
+import { SessionFolderContext, getSessionFolderState } from "./utils/preview-files";
 import { OPEN_SESSION_EVENT, type OpenSessionRequest } from "./utils/session-links";
 import type { TerminalTabFocusRequest } from "./components/TerminalTabsDock";
 import { requestBotMemoryContext } from "./components/memory/memory-hub-focus";
@@ -19,6 +20,7 @@ import {
   hasBrowserHostFolderPicker,
 } from "./host/browser-host-folders";
 import { BrowserFolderPickerHost } from "./components/BrowserFolderPicker/BrowserFolderPicker";
+import { isClaudeCodeRuntime } from "../shared/claude-code-runtime";
 import { matchBrowserShortcut } from "../shared/browser-shortcuts";
 import {
   memo,
@@ -82,6 +84,10 @@ import {
   type HomeSessions,
 } from "./utils/home-sessions";
 import { SidebarRail } from "./components/sidebar/SidebarRail";
+import {
+  readSidebarPanelHidden,
+  writeSidebarPanelHidden,
+} from "./components/sidebar/sidebar-panel-hidden";
 import { SidebarResizeHandle } from "./components/sidebar/SidebarResizeHandle";
 import { TITLE_BAR_CONTEXT_SLOT_ID } from "./utils/title-bar-slot";
 import { useMainColumnRightEdge } from "./hooks/useMainColumnRightEdge";
@@ -203,7 +209,7 @@ import {
   latestArtifactWrite,
   normalizeWorkspacePathKey,
 } from "./utils/artifact-revisions";
-import { getEffectiveTaskEventType } from "./utils/task-event-compat";
+import { getEffectiveTaskEventType, getStoredTaskEventType } from "./utils/task-event-compat";
 import {
   clampResizableSidebarWidth,
   getResizableSidebarWidthConstraints,
@@ -226,6 +232,7 @@ import {
 } from "./utils/task-create-reconciliation";
 import { isLlmRequestCancelledEvent } from "./utils/task-event-visibility";
 import { markSessionAutoResolvingApproval } from "./utils/approval-event-state";
+import { useSessionToolUsage, type SessionToolUsage } from "./hooks/useSessionToolUsage";
 import { appendRendererTaskEvents, capTaskEvents } from "./utils/task-event-append";
 import {
   accumulateTaskUsage,
@@ -310,10 +317,12 @@ import {
 } from "./utils/task-event-derived";
 import { deferredInputForSelectedTask } from "./utils/deferred-task-input";
 import { reconcilePendingInputRequests } from "./utils/pending-input-requests";
+import { showsInputRequest } from "./utils/input-request-visibility";
 import {
   getFollowUpHold,
   hasArtifactFollowUpSettled,
   isTaskActivelyWorking,
+  selectLiveProjectionEvents,
 } from "./utils/task-working-state";
 import { deriveReplayTaskSnapshot } from "./utils/task-replay-state";
 import {
@@ -323,6 +332,7 @@ import {
   shouldRefreshCanonicalEventsForTerminalUpdate,
 } from "./utils/task-event-stream";
 import {
+  getSidebarReloadLimit,
   getTaskHydrationAttemptKey,
   hasTaskHydrationAttempted,
   loadTaskForHydration,
@@ -489,6 +499,10 @@ const IDLE_PREFETCHED_SCREENS = [
   LazyMarkdownRenderer.preload,
   LazyHighlightedCodeBlock.preload,
   RightPanel.preload,
+  // The placeholder of a question card is taller than the card, so without this the feed moved
+  // twice when the first one opened.
+  () =>
+    import("./components/MainContent/MainContent").then((module) => module.preloadPromptCards()),
   Settings.preload,
   InboxAgentPanel.preload,
   AgentsHubPanel.preload,
@@ -831,6 +845,7 @@ const EMPTY_RIGHT_PANEL_INPUT = {
   workspace: null,
   events: [],
   sharedTaskEventUi: null,
+  sessionToolUsage: null,
   hasActiveChildren: false,
   childTasks: [],
   childEvents: [],
@@ -1068,6 +1083,7 @@ type SelectedTaskWorkspaceViewProps = {
     workspace: Workspace | null;
     events: TaskEvent[];
     sharedTaskEventUi: SharedTaskEventUiState | null;
+    sessionToolUsage: SessionToolUsage | null;
     hasActiveChildren: boolean;
     childTasks: Task[];
     childEvents: TaskEvent[];
@@ -1142,6 +1158,7 @@ type SelectedTaskWorkspaceViewProps = {
   subAgentsFocusRequest: number;
   onSubAgentsFocusConsumed: () => void;
   onTasksChanged: () => void | Promise<void>;
+  onTaskUpdated: (task: Task) => void;
   onCancelTaskById: (taskId: string) => Promise<void>;
   onHighlightConsumed: () => void;
   onCloseTerminalTabs: () => void;
@@ -1303,6 +1320,7 @@ const SelectedTaskWorkspaceView = memo(
     subAgentsFocusRequest,
     onSubAgentsFocusConsumed,
     onTasksChanged,
+    onTaskUpdated,
     onCancelTaskById,
     onHighlightConsumed,
     onCloseTerminalTabs,
@@ -2190,6 +2208,7 @@ const SelectedTaskWorkspaceView = memo(
                 onViewTaskOutputs={remoteTaskView || botRailActive ? undefined : onViewTaskOutputs}
                 onViewSubAgents={viewSubAgents}
                 onTasksChanged={onTasksChanged}
+                onTaskUpdated={onTaskUpdated}
                 selectedModel={selectedModel}
                 selectedProvider={selectedProvider}
                 selectedReasoningEffort={selectedReasoningEffort}
@@ -2371,6 +2390,7 @@ const SelectedTaskWorkspaceView = memo(
                       workspace={rightPanelInput.workspace}
                       events={rightPanelInput.events}
                       sharedTaskEventUi={rightPanelInput.sharedTaskEventUi}
+                      sessionToolUsage={rightPanelInput.sessionToolUsage}
                       hasActiveChildren={rightPanelInput.hasActiveChildren}
                       childTasks={rightPanelInput.childTasks}
                       childEvents={rightPanelInput.childEvents}
@@ -2730,6 +2750,8 @@ function extractInputRequestId(event: TaskEvent): string | null {
 
 export function App() {
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
+  // The folder of the open session, when it could not be opened.
+  const [missingWorkspaceId, setMissingWorkspaceId] = useState<string | null>(null);
   // The folder whose project plan is open when it was picked from the sidebar's folder menu;
   // null shows the current workspace's.
   const [projectWorkspace, setProjectWorkspace] = useState<Workspace | null>(null);
@@ -3040,8 +3062,9 @@ export function App() {
     }
   }, [currentView]);
 
-  // Sidebar collapse state. Collapsing hides the panel; the rail stays.
-  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(false);
+  // Sidebar collapse state. Collapsing hides the panel; the rail stays and lists the panel's
+  // projects and sessions as icons. Kept after a restart.
+  const [leftSidebarCollapsed, setLeftSidebarCollapsed] = useState(readSidebarPanelHidden);
   const [sidebarPanelTab, setSidebarPanelTab] = useState<SidebarPanelTab>("sessions");
   const [rightSidebarCollapsed, setRightSidebarCollapsed] = useState(false);
   const [rightPanelMode, setRightPanelMode] = useState<RightPanelMode>("docked");
@@ -3097,6 +3120,8 @@ export function App() {
   const taskEventSchedulerRef = useRef(createTaskEventScheduler());
   const taskEventTargetRef = useRef<TaskEventTarget | null>(null);
   const taskEventGenerationRef = useRef(0);
+  /** Set while events are committed that must reach the screen with a new task status. */
+  const commitEventsWithStatusRef = useRef(false);
   const sideChatEventTargetRef = useRef<TaskEventTarget | null>(null);
   const sideChatEventGenerationRef = useRef(0);
   const sideChatRef = useRef<SideChatState | null>(null);
@@ -3407,7 +3432,7 @@ export function App() {
         hasMoreHistory: cachedTimeline?.hasMoreHistory ?? false,
       });
       if (!isCurrentSurface) return;
-      startTransition(() => {
+      const applyEvents = () => {
         setEvents((previous) => capTaskEvents(appendRendererTaskEvents(previous, incomingEvents)));
         if (taskEventTarget.source === "remote" && taskEventTarget.deviceId) {
           setRemoteTaskView((previous) =>
@@ -3421,7 +3446,11 @@ export function App() {
               : previous,
           );
         }
-      });
+      };
+      // The new status is an urgent update, and a transition would be drawn after it: for a
+      // frame the feed would show the new status with the old events, and jump.
+      if (commitEventsWithStatusRef.current) applyEvents();
+      else startTransition(applyEvents);
     };
 
     const unsubscribe = scheduler.subscribe(taskEventTarget, applySchedulerSnapshot);
@@ -4511,6 +4540,12 @@ export function App() {
     }
   }, [currentWorkspace?.id]);
 
+  const sessionFolderState = getSessionFolderState({
+    sessionWorkspaceId: remoteTaskView ? undefined : selectedTask?.workspaceId,
+    currentWorkspaceId: currentWorkspace?.id,
+    missingWorkspaceId,
+  });
+
   // Sync current workspace to the selected task's workspace
   useEffect(() => {
     if (!window.electronAPI?.selectWorkspace || !window.electronAPI?.getTempWorkspace) return;
@@ -4529,11 +4564,16 @@ export function App() {
         if (!resolved && isTempWorkspaceId(selectedTask.workspaceId)) {
           resolved = await window.electronAPI.getTempWorkspace();
         }
-        if (!cancelled && resolved) {
+        if (cancelled) return;
+        setMissingWorkspaceId(
+          resolved?.id === selectedTask.workspaceId ? null : selectedTask.workspaceId,
+        );
+        if (resolved) {
           setCurrentWorkspace((prev) => (prev?.id === resolved.id ? prev : resolved));
         }
       } catch (error) {
         console.error("Failed to load task workspace:", error);
+        if (!cancelled) setMissingWorkspaceId(selectedTask.workspaceId);
       }
     };
 
@@ -4762,11 +4802,21 @@ export function App() {
     [addToast, syncPendingInputRequests],
   );
 
-  const handleSessionApproveAllConfirm = () => {
+  const handleSessionApproveAllConfirm = async () => {
+    // The main process keeps this setting so it survives HMR and renderer resets. It refuses a
+    // guest of a shared session, so nothing here may act as if it were on until it is saved.
+    try {
+      await window.electronAPI.setSessionAutoApprove(true);
+    } catch (error) {
+      console.error("Failed to turn on session auto-approve:", error);
+      addToast({
+        type: "error",
+        title: "Auto-approve is still off",
+        message: "It could not be turned on. In a shared session, only the owner can do this.",
+      });
+      return;
+    }
     setSessionAutoApproveAll(true);
-
-    // Persist to main process so it survives HMR / renderer state resets
-    void window.electronAPI.setSessionAutoApprove(true);
 
     setComputerUseAppGrantApproval(null);
     setGenericApproval(null);
@@ -5024,14 +5074,21 @@ export function App() {
           return;
         }
         if (RENDERER_DROPPED_EVENT_TYPES.has(event.type)) return;
-        taskEventSchedulerRef.current.enqueue({
-          target: activeTarget,
-          generation: taskEventGenerationRef.current,
-          event,
-        });
         const newStatus = isLlmRequestCancelledEvent(event)
           ? undefined
           : getTaskEventStatus(event.type, event.payload);
+        const shownStatus = remoteTaskViewRef.current?.task.status;
+        commitEventsWithStatusRef.current = Boolean(newStatus && newStatus !== shownStatus);
+        try {
+          taskEventSchedulerRef.current.enqueue({
+            target: activeTarget,
+            generation: taskEventGenerationRef.current,
+            event: { ...event, type: getStoredTaskEventType(rawEvent) },
+          });
+          if (commitEventsWithStatusRef.current) taskEventSchedulerRef.current.flush(activeTarget);
+        } finally {
+          commitEventsWithStatusRef.current = false;
+        }
         if (newStatus) {
           setRemoteTaskView((prev) =>
             prev && prev.task.id === remoteTaskId && prev.deviceId === remoteDeviceId
@@ -5258,13 +5315,18 @@ export function App() {
           t.error ? t : mergeTaskPreservingIdentity(t, { error: failureReason.trim() });
         setTasks((prev) => updateTaskPreservingIdentity(prev, event.taskId, withFailureReason));
       }
+      let selectedStatusChanged = false;
       if (newStatus && !skipBlockedStateForAutoApproval && !hasOtherPendingApproval) {
+        const previousStatus = tasksRef.current.find((t) => t.id === event.taskId)?.status;
         const updateTaskStatus = (task: Task): Task => projectTaskRunEvent(task, event, newStatus);
         tasksRef.current = updateTaskPreservingIdentity(
           tasksRef.current,
           event.taskId,
           updateTaskStatus,
         );
+        selectedStatusChanged =
+          event.taskId === selectedTaskIdRef.current &&
+          tasksRef.current.find((t) => t.id === event.taskId)?.status !== previousStatus;
         const applyTaskStatusUpdate = () => {
           setTasks((prev) => updateTaskPreservingIdentity(prev, event.taskId, updateTaskStatus));
           setBotConversationTasks((prev) =>
@@ -5636,14 +5698,20 @@ export function App() {
           taskEventTargetRef.current.taskId === event.taskId
         ) {
           noteRendererTaskEventsAppendDispatched([event], rendererPerfLoggingEnabled);
-          if (
-            taskEventSchedulerRef.current.enqueue({
-              target: taskEventTargetRef.current,
+          const target = taskEventTargetRef.current;
+          commitEventsWithStatusRef.current = selectedStatusChanged;
+          try {
+            const accepted = taskEventSchedulerRef.current.enqueue({
+              target,
               generation: taskEventGenerationRef.current,
-              event,
-            })
-          ) {
-            return;
+              event: { ...event, type: getStoredTaskEventType(rawEvent) },
+            });
+            if (accepted) {
+              if (selectedStatusChanged) taskEventSchedulerRef.current.flush(target);
+              return;
+            }
+          } finally {
+            commitEventsWithStatusRef.current = false;
           }
         }
 
@@ -6492,6 +6560,7 @@ export function App() {
   // Bumped by every full reload so a slower project fetch cannot re-add a
   // session that reload just dropped (archived, deleted).
   const sidebarListGenerationRef = useRef(0);
+  const sidebarReloadRef = useRef<Promise<void>>(Promise.resolve());
   const fetchSidebarProjectTasks = useCallback(
     async (workspaceIds: readonly string[]): Promise<Task[]> => {
       // The browser host already lists only its selected folder.
@@ -6538,18 +6607,23 @@ export function App() {
     // Project pages load alongside the global page and replace together, so a
     // refresh drops archived project sessions without emptying the groups.
     const projectTasksPromise = fetchSidebarProjectTasks(sidebarProjectWorkspaceIdsRef.current);
+    let settleReload = () => {};
+    sidebarReloadRef.current = new Promise<void>((resolve) => {
+      settleReload = resolve;
+    });
     try {
-      taskOffsetRef.current = 0;
-      sidebarTaskCursorRef.current = null;
-      isLoadingMoreRef.current = false;
-      setIsLoadingMoreTasks(false);
+      const reloadLimit = getSidebarReloadLimit(
+        taskOffsetRef.current,
+        INITIAL_TASK_LOAD,
+        TASK_LOAD_MORE,
+      );
       const startedAt = performance.now();
       markRendererPerfEvent("sidebar_request_start", rendererPerfLoggingEnabled, {
-        limit: INITIAL_TASK_LOAD + TASK_PAGE_LOOKAHEAD,
+        limit: reloadLimit + TASK_PAGE_LOOKAHEAD,
         offset: 0,
       });
       const loadedTaskPage = await listSidebarTasks({
-        limit: INITIAL_TASK_LOAD + TASK_PAGE_LOOKAHEAD,
+        limit: reloadLimit + TASK_PAGE_LOOKAHEAD,
         offset: 0,
         prioritizeSidebar: true,
         excludeBotConversations: true,
@@ -6561,7 +6635,7 @@ export function App() {
         rowCount: loadedTaskPage.length,
         receiveMs: Number(receiveMs.toFixed(1)),
       });
-      const loadedTasks = loadedTaskPage.slice(0, INITIAL_TASK_LOAD);
+      const loadedTasks = loadedTaskPage.slice(0, reloadLimit);
       const projectTasks = await projectTasksPromise;
       if (sidebarListGenerationRef.current !== generation) return;
       const loadedTaskIds = new Set(loadedTasks.map((task) => task.id));
@@ -6588,7 +6662,7 @@ export function App() {
           selectedTaskIdRef.current,
         ),
       );
-      const more = loadedTaskPage.length > INITIAL_TASK_LOAD;
+      const more = loadedTaskPage.length > reloadLimit;
       setHasMoreTasks(more);
       hasMoreTasksRef.current = more;
       taskOffsetRef.current = loadedTasks.length;
@@ -6596,6 +6670,7 @@ export function App() {
     } catch (error) {
       console.error("Failed to load tasks:", error);
     } finally {
+      settleReload();
       // A superseded reload leaves the flag to the newer one.
       if (sidebarListGenerationRef.current === generation) setIsInitialTaskListLoading(false);
     }
@@ -6703,16 +6778,26 @@ export function App() {
     isLoadingMoreRef.current = true;
     setIsLoadingMoreTasks(true);
     try {
-      const offset = taskOffsetRef.current;
-      const cursor = sidebarTaskCursorRef.current;
-      const moreTaskPage = await listSidebarTasks({
-        limit: TASK_LOAD_MORE + TASK_PAGE_LOOKAHEAD,
-        offset: cursor ? undefined : offset,
-        cursor: cursor ?? undefined,
-        prioritizeSidebar: true,
-        excludeBotConversations: true,
-        excludeSources: MAIN_SIDEBAR_EXCLUDED_TASK_SOURCES,
-      });
+      let offset: number;
+      let moreTaskPage: Task[];
+      let generation: number;
+      // A reload decides where the list ends, so continue from there: wait for one under way,
+      // and ask again when one started while this page loaded.
+      do {
+        await sidebarReloadRef.current;
+        if (!hasMoreTasksRef.current) return;
+        generation = sidebarListGenerationRef.current;
+        offset = taskOffsetRef.current;
+        const cursor = sidebarTaskCursorRef.current;
+        moreTaskPage = await listSidebarTasks({
+          limit: TASK_LOAD_MORE + TASK_PAGE_LOOKAHEAD,
+          offset: cursor ? undefined : offset,
+          cursor: cursor ?? undefined,
+          prioritizeSidebar: true,
+          excludeBotConversations: true,
+          excludeSources: MAIN_SIDEBAR_EXCLUDED_TASK_SOURCES,
+        });
+      } while (sidebarListGenerationRef.current !== generation);
       const moreTasks = moreTaskPage.slice(0, TASK_LOAD_MORE);
       if (moreTasks.length > 0) {
         setTasks((prev) => appendSidebarTaskPage(prev, moreTasks));
@@ -7084,7 +7169,10 @@ export function App() {
       options?.integrationMentions && options.integrationMentions.length > 0
         ? options.integrationMentions
         : undefined;
-    const trimmedSessionModelOverride = options?.submissionId ? "" : sessionModelOverride.trim();
+    // The person's own Claude Code picks its model itself and needs no CoWork provider.
+    const runsClaudeCode = isClaudeCodeRuntime(explicitAgentConfig);
+    const trimmedSessionModelOverride =
+      options?.submissionId || runsClaudeCode ? "" : sessionModelOverride.trim();
     const hasSelectedModelInCurrentProvider = availableModels.some(
       (m) => m.key === trimmedSessionModelOverride,
     );
@@ -7144,7 +7232,11 @@ export function App() {
         : undefined;
 
     try {
-      if (window.electronAPI?.getLLMSettings && !explicitAgentConfig?.botConversation) {
+      if (
+        window.electronAPI?.getLLMSettings &&
+        !explicitAgentConfig?.botConversation &&
+        !runsClaudeCode
+      ) {
         const llmSettings = await window.electronAPI.getLLMSettings();
         if (!valid()) return false;
         const readiness = getFirstRunReadiness(llmSettings, { workspace: effectiveWorkspace });
@@ -7528,10 +7620,19 @@ export function App() {
     currentWorkspace?.id,
     selectedTaskId,
   ]);
-  const deferredEvents = useDeferredValue(events);
+  // Events may lag behind while a task streams, but never across a change of task or status: the
+  // old events under the new status drew the finished turn as running for a frame.
+  const liveEvents = useMemo(
+    () => ({ events, taskId: selectedTask?.id, status: selectedTask?.status }),
+    [events, selectedTask?.id, selectedTask?.status],
+  );
+  const deferredLiveEvents = useDeferredValue(liveEvents);
   const selectedTaskUsesLiveProjection =
     !replayControls.isReplayMode && isTaskPossiblyRunning(selectedTask?.status);
-  const projectionSource = selectedTaskUsesLiveProjection ? deferredEvents : events;
+  const projectionSource = selectLiveProjectionEvents(
+    liveEvents,
+    selectedTaskUsesLiveProjection ? deferredLiveEvents : liveEvents,
+  );
   const projectedTaskEvents = useMemo(
     () => scopeEventsToTask(projectionSource, selectedTask?.id),
     [projectionSource, selectedTask?.id],
@@ -7593,6 +7694,15 @@ export function App() {
     rightPanelReplayTask,
     sharedTaskEventUi,
   ]);
+  const sessionToolUsage = useSessionToolUsage(
+    selectedTask?.id,
+    projectedTaskEvents,
+    selectedTaskTimelineHistory.hasMoreHistory ? selectedTaskTimelineHistory.cursor : null,
+    {
+      enabled: !remoteTaskView && !replayControls.isReplayMode,
+      windowIsFull: events.length >= MAX_TIMELINE_HISTORY_EVENTS,
+    },
+  );
   const rightPanelChildTasks = remoteTaskView ? [] : childTasks;
   const rightPanelHasActiveChildren = useMemo(
     () =>
@@ -7614,6 +7724,7 @@ export function App() {
       workspace: currentWorkspace,
       events: rightPanelEvents,
       sharedTaskEventUi: rightPanelSharedTaskEventUi,
+      sessionToolUsage,
       hasActiveChildren: replayControls.isReplayMode ? false : rightPanelHasActiveChildren,
       childTasks: replayControls.isReplayMode ? [] : rightPanelChildTasks,
       childEvents: replayControls.isReplayMode ? [] : childEvents,
@@ -7631,6 +7742,7 @@ export function App() {
       rightPanelChildTasks,
       rightPanelReplayTask,
       rightPanelSharedTaskEventUi,
+      sessionToolUsage,
       childEvents,
       childUsageByTaskId,
     ],
@@ -7641,18 +7753,11 @@ export function App() {
     if (!selectedTaskId) return null;
     const candidates = pendingInputRequests.filter(
       (request) =>
-        request.status === "pending" &&
-        (request.taskId === selectedTaskId ||
-          childTasks.some(
-            (child) =>
-              child.id === request.taskId &&
-              child.parentTaskId === selectedTaskId &&
-              child.agentConfig?.teamWorkItemLane === true,
-          )),
+        request.status === "pending" && showsInputRequest(request, selectedTaskId, tasks),
     );
     if (candidates.length === 0) return null;
     return [...candidates].sort((a, b) => b.requestedAt - a.requestedAt)[0];
-  }, [pendingInputRequests, selectedTaskId, remoteTaskView, childTasks]);
+  }, [pendingInputRequests, selectedTaskId, remoteTaskView, tasks]);
 
   const clearRemoteTaskView = useCallback(() => {
     remoteTaskOpenRequestSeqRef.current += 1;
@@ -8112,6 +8217,18 @@ export function App() {
     setEvents([]);
     clearRemoteTaskView();
   };
+  const handleClearTaskViewRef = useRef(handleClearTaskView);
+  handleClearTaskViewRef.current = handleClearTaskView;
+
+  /** Shows a task the main process has just changed, without waiting for the next refresh. */
+  const applyUpdatedTask = useCallback((updated: Task) => {
+    const merge = (tasks: Task[]) =>
+      updateTaskPreservingIdentity(tasks, updated.id, (task) =>
+        mergeTaskPreservingIdentity(task, updated),
+      );
+    setTasks(merge);
+    setBotConversationTasks(merge);
+  }, []);
 
   const handleModelChange = async (selection: {
     providerType?: LLMProviderType;
@@ -8799,6 +8916,40 @@ export function App() {
     setCurrentView("settings");
   }, []);
 
+  // Only while the panel is hidden; kept stable so the memoized rail skips unrelated renders.
+  const stripSelectedTaskId = currentView === "main" ? selectedTaskId : null;
+  const sidebarStrip = useMemo(
+    () =>
+      leftSidebarCollapsed
+        ? {
+            tasks,
+            currentWorkspace,
+            selectedTaskId: stripSelectedTaskId,
+            attentionWaiting,
+            unseenCompletedTaskIds,
+            onSelectTask: handleSelectTaskFromShell,
+            onNewSession: () => void handleNewSessionRef.current(),
+            onShowHome: () => void handleClearTaskViewRef.current(),
+            onNewProjectSession: handleNewProjectSession,
+            onKnownWorkspaces: setHomeWorkspaces,
+            onProjectWorkspaceIdsChange: handleSidebarProjectWorkspaceIdsChange,
+            onSessionOrderChange: handleSidebarSessionOrderChange,
+          }
+        : undefined,
+    [
+      attentionWaiting,
+      currentWorkspace,
+      handleNewProjectSession,
+      handleSelectTaskFromShell,
+      handleSidebarProjectWorkspaceIdsChange,
+      handleSidebarSessionOrderChange,
+      leftSidebarCollapsed,
+      stripSelectedTaskId,
+      tasks,
+      unseenCompletedTaskIds,
+    ],
+  );
+
   // One rail for the shell views and Settings, so its pins, order and More
   // menu read the same everywhere.
   const sidebarRail = (
@@ -8815,6 +8966,7 @@ export function App() {
       updateAvailable={Boolean(updateInfo?.available)}
       updateSupported={updateInfo?.supported !== false}
       onViewUpdate={handleViewUpdate}
+      strip={sidebarStrip}
     />
   );
 
@@ -9743,7 +9895,7 @@ export function App() {
             title={titleBarT("app.titlebar.back", "Back")}
             aria-label={titleBarT("app.titlebar.back", "Back")}
           >
-            <ArrowLeft size={18} strokeWidth={1.9} aria-hidden="true" />
+            <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -9753,13 +9905,16 @@ export function App() {
             title={titleBarT("app.titlebar.forward", "Forward")}
             aria-label={titleBarT("app.titlebar.forward", "Forward")}
           >
-            <ArrowRight size={18} strokeWidth={1.9} aria-hidden="true" />
+            <ArrowRight size={16} strokeWidth={1.9} aria-hidden="true" />
           </button>
           {/* Settings and the full-screen browser have no sidebar to toggle. */}
           <button
             type="button"
             className="title-bar-btn title-bar-sidebar-toggle"
-            onClick={() => setLeftSidebarCollapsed(!leftSidebarCollapsed)}
+            onClick={() => {
+              writeSidebarPanelHidden(!leftSidebarCollapsed);
+              setLeftSidebarCollapsed(!leftSidebarCollapsed);
+            }}
             hidden={!SIDEBAR_SHELL_VIEWS.has(currentView)}
             title={titleBarT(
               leftSidebarCollapsed ? "app.titlebar.showSidebar" : "app.titlebar.hideSidebar",
@@ -10395,137 +10550,144 @@ export function App() {
                   />
                 </main>
               ) : (
-                <SelectedTaskWorkspaceView
-                  workbenchNavigation={workbenchNavigation}
-                  task={selectedTask}
-                  homeSessions={homeSessions}
-                  selectedTaskId={selectedTaskId}
-                  workspace={currentWorkspace}
-                  onViewRoutine={(routineId) => {
-                    setFocusAutomationRoutine({ id: routineId });
-                    setCurrentView("automations");
-                  }}
-                  onReviewApproval={reviewApprovalInPlace}
-                  replayControls={replayControls}
-                  sharedTaskEventUi={sharedTaskEventUi}
-                  remoteTaskView={remoteTaskView}
-                  botConversations={botConversationTasks}
-                  isLoadingBotConversations={isLoadingBotConversations}
-                  draftValue={composerDraft.draft?.text ?? ""}
-                  draftRevision={composerDraft.draft?.revision ?? 0}
-                  onDraftValueChange={handleComposerDraftValueChange}
-                  onDraftAccepted={handleComposerDraftAccepted}
-                  draftSnapshot={composerDraft.draft}
-                  onReadDraftForSubmission={composerDraft.readForSubmission}
-                  onDraftPatch={handleComposerDraftPatch}
-                  onStageDraftAttachment={handleStageDraftAttachment}
-                  onResolveDraftAttachment={handleResolveDraftAttachment}
-                  onReleaseDraftAttachment={handleReleaseDraftAttachment}
-                  childTasks={childTasks}
-                  childEvents={childEvents}
-                  attentionLabel={selectedTaskId ? attentionWaiting.get(selectedTaskId) : undefined}
-                  activeInputRequest={activeInputRequest}
-                  pendingInputRequests={pendingInputRequests}
-                  selectedModel={threadModel.modelKey}
-                  selectedProvider={threadModel.providerType}
-                  selectedReasoningEffort={threadModel.reasoningEffort}
-                  availableModels={threadModel.models}
-                  availableProviders={availableProviders}
-                  uiDensity={uiDensity}
-                  homeResearchVaultEnabled={homeResearchVaultEnabled}
-                  homeNextActionsEnabled={homeNextActionsEnabled}
-                  todayFeedEnabled={todayFeedEnabled}
-                  costReceiptEnabled={costReceiptEnabled}
-                  subAgentStatsEnabled={subAgentStatsEnabled}
-                  autoOpenTurnOutput={autoOpenTurnOutput}
-                  runningSendMode={runningSendMode}
-                  windowCaptureRequest={windowCaptureRequest}
-                  onWindowCaptureConsumed={handleWindowCaptureConsumed}
-                  rendererPerfLoggingEnabled={rendererPerfLoggingEnabled}
-                  taskSwitchId={selectedTaskSwitchId}
-                  hasMoreTimelineHistory={
-                    !searchTranscript?.historical && selectedTaskTimelineHistory.hasMoreHistory
-                  }
-                  isLoadingTimelineHistory={
-                    !searchTranscript?.historical && selectedTaskTimelineHistory.isLoadingMore
-                  }
-                  timelineHistoryError={
-                    searchTranscript?.historical ? null : selectedTaskTimelineHistory.error
-                  }
-                  onLoadMoreTimelineHistory={handleLoadMoreTaskTimelineHistory}
-                  transcriptSearchJump={activeSearchLocation?.jump ?? null}
-                  transcriptSearchEvents={searchTranscript?.events}
-                  onReturnToLatestMessages={
-                    searchTranscript?.historical ? returnToLatestMessages : undefined
-                  }
-                  onTranscriptSearchJumpResult={onTranscriptSearchJumpResult}
-                  onLoadTaskEventDetail={handleLoadTaskEventDetail}
-                  onReleaseTaskEventDetail={handleReleaseTaskEventDetail}
-                  effectiveRightCollapsed={effectiveRightCollapsed}
-                  onCloseRightPanel={handleRightSidebarToggle}
-                  rightPanelMode={rightPanelMode}
-                  onRightPanelModeChange={handleRightPanelModeChange}
-                  onCollapseRightPanel={handleCollapseRightPanel}
-                  rightPanelAnchorRef={rightPanelToggleRef}
-                  terminalTabsOpen={terminalTabsOpen}
-                  terminalFocusRequest={terminalFocusRequest}
-                  browserWorkbenchRequest={browserWorkbenchRequest}
-                  consumeBrowserRequest={consumeBrowserRequest}
-                  sideChat={sideChat}
-                  sideChatDraftValue={sideChatDraft.draft?.text ?? ""}
-                  sideChatDraftRevision={sideChatDraft.draft?.revision ?? 0}
-                  sideChatDraftSnapshot={sideChatDraft.draft}
-                  onSideChatDraftValueChange={handleSideChatDraftValueChange}
-                  onSideChatDraftAccepted={handleSideChatDraftAccepted}
-                  rightPanelInput={visibleRightPanelInput}
-                  inFlight={inFlight}
-                  onSelectChildTask={handleSelectChildTaskFromMainContent}
-                  onSelectBotConversation={handleSelectBotConversation}
-                  onNewBotConversation={handleNewBotConversation}
-                  onSelectTask={handleSelectTaskFromShell}
-                  onSendMessage={handleSendMessage}
-                  onOpenSideChat={hasHostMethod("forkTaskSession") ? handleOpenSideChat : undefined}
-                  onSendInBackground={
-                    hasHostMethod("forkTaskSession") ? handleSendInBackground : undefined
-                  }
-                  onSendSideChatMessage={handleSendSideChatMessage}
-                  onCloseSideChat={handleCloseSideChat}
-                  onOpenSideChatFullThread={handleOpenSideChatFullThread}
-                  onStartOnboarding={handleShowOnboarding}
-                  onStartFreshSession={handleClearTaskView}
-                  onOpenPersonalAppBuilder={
-                    isBrowserHost || remoteTaskView ? undefined : openPersonalAppBuilder
-                  }
-                  onCreateTask={handleCreateTask}
-                  onAskInbox={handleAskInboxFromComposer}
-                  onChangeWorkspace={handleChangeWorkspace}
-                  onSelectWorkspace={handleSelectWorkspace}
-                  onOpenSettings={(tab) => {
-                    setSettingsTab((tab as typeof settingsTab | undefined) || "appearance");
-                    setCurrentView("settings");
-                  }}
-                  browserApproval={browserTabApproval}
-                  onBrowserApprovalRespond={respondToBrowserApproval}
-                  onBrowserApprovalDockedChange={setDockedBrowserApprovalId}
-                  onStopTask={handleCancelTask}
-                  onContinueWithoutCommandsForPausedTask={
-                    handleContinueWithoutCommandsForPausedTask
-                  }
-                  onWrapUpTask={handleWrapUpTask}
-                  onSubmitInputRequest={handleSubmitInputRequestFromMainContent}
-                  onDismissInputRequest={handleDismissInputRequestFromMainContent}
-                  onOpenBrowserView={handleOpenBrowserView}
-                  onRevealRightSidebar={handleRevealRightSidebar}
-                  onViewTaskOutputs={handleViewTaskOutputsFromMainContent}
-                  onViewSubAgents={handleViewSubAgents}
-                  subAgentsFocusRequest={subAgentsFocusRequest}
-                  onSubAgentsFocusConsumed={handleSubAgentsFocusConsumed}
-                  onTasksChanged={refreshTaskLists}
-                  onCancelTaskById={handleCancelTaskById}
-                  onHighlightConsumed={handleRightPanelHighlightConsumed}
-                  onCloseTerminalTabs={handleCloseTerminalTabs}
-                  onModelChange={handleModelChange}
-                />
+                <SessionFolderContext.Provider value={sessionFolderState}>
+                  <SelectedTaskWorkspaceView
+                    workbenchNavigation={workbenchNavigation}
+                    task={selectedTask}
+                    homeSessions={homeSessions}
+                    selectedTaskId={selectedTaskId}
+                    workspace={currentWorkspace}
+                    onViewRoutine={(routineId) => {
+                      setFocusAutomationRoutine({ id: routineId });
+                      setCurrentView("automations");
+                    }}
+                    onReviewApproval={reviewApprovalInPlace}
+                    replayControls={replayControls}
+                    sharedTaskEventUi={sharedTaskEventUi}
+                    remoteTaskView={remoteTaskView}
+                    botConversations={botConversationTasks}
+                    isLoadingBotConversations={isLoadingBotConversations}
+                    draftValue={composerDraft.draft?.text ?? ""}
+                    draftRevision={composerDraft.draft?.revision ?? 0}
+                    onDraftValueChange={handleComposerDraftValueChange}
+                    onDraftAccepted={handleComposerDraftAccepted}
+                    draftSnapshot={composerDraft.draft}
+                    onReadDraftForSubmission={composerDraft.readForSubmission}
+                    onDraftPatch={handleComposerDraftPatch}
+                    onStageDraftAttachment={handleStageDraftAttachment}
+                    onResolveDraftAttachment={handleResolveDraftAttachment}
+                    onReleaseDraftAttachment={handleReleaseDraftAttachment}
+                    childTasks={childTasks}
+                    childEvents={childEvents}
+                    attentionLabel={
+                      selectedTaskId ? attentionWaiting.get(selectedTaskId) : undefined
+                    }
+                    activeInputRequest={activeInputRequest}
+                    pendingInputRequests={pendingInputRequests}
+                    selectedModel={threadModel.modelKey}
+                    selectedProvider={threadModel.providerType}
+                    selectedReasoningEffort={threadModel.reasoningEffort}
+                    availableModels={threadModel.models}
+                    availableProviders={availableProviders}
+                    uiDensity={uiDensity}
+                    homeResearchVaultEnabled={homeResearchVaultEnabled}
+                    homeNextActionsEnabled={homeNextActionsEnabled}
+                    todayFeedEnabled={todayFeedEnabled}
+                    costReceiptEnabled={costReceiptEnabled}
+                    subAgentStatsEnabled={subAgentStatsEnabled}
+                    autoOpenTurnOutput={autoOpenTurnOutput}
+                    runningSendMode={runningSendMode}
+                    windowCaptureRequest={windowCaptureRequest}
+                    onWindowCaptureConsumed={handleWindowCaptureConsumed}
+                    rendererPerfLoggingEnabled={rendererPerfLoggingEnabled}
+                    taskSwitchId={selectedTaskSwitchId}
+                    hasMoreTimelineHistory={
+                      !searchTranscript?.historical && selectedTaskTimelineHistory.hasMoreHistory
+                    }
+                    isLoadingTimelineHistory={
+                      !searchTranscript?.historical && selectedTaskTimelineHistory.isLoadingMore
+                    }
+                    timelineHistoryError={
+                      searchTranscript?.historical ? null : selectedTaskTimelineHistory.error
+                    }
+                    onLoadMoreTimelineHistory={handleLoadMoreTaskTimelineHistory}
+                    transcriptSearchJump={activeSearchLocation?.jump ?? null}
+                    transcriptSearchEvents={searchTranscript?.events}
+                    onReturnToLatestMessages={
+                      searchTranscript?.historical ? returnToLatestMessages : undefined
+                    }
+                    onTranscriptSearchJumpResult={onTranscriptSearchJumpResult}
+                    onLoadTaskEventDetail={handleLoadTaskEventDetail}
+                    onReleaseTaskEventDetail={handleReleaseTaskEventDetail}
+                    effectiveRightCollapsed={effectiveRightCollapsed}
+                    onCloseRightPanel={handleRightSidebarToggle}
+                    rightPanelMode={rightPanelMode}
+                    onRightPanelModeChange={handleRightPanelModeChange}
+                    onCollapseRightPanel={handleCollapseRightPanel}
+                    rightPanelAnchorRef={rightPanelToggleRef}
+                    terminalTabsOpen={terminalTabsOpen}
+                    terminalFocusRequest={terminalFocusRequest}
+                    browserWorkbenchRequest={browserWorkbenchRequest}
+                    consumeBrowserRequest={consumeBrowserRequest}
+                    sideChat={sideChat}
+                    sideChatDraftValue={sideChatDraft.draft?.text ?? ""}
+                    sideChatDraftRevision={sideChatDraft.draft?.revision ?? 0}
+                    sideChatDraftSnapshot={sideChatDraft.draft}
+                    onSideChatDraftValueChange={handleSideChatDraftValueChange}
+                    onSideChatDraftAccepted={handleSideChatDraftAccepted}
+                    rightPanelInput={visibleRightPanelInput}
+                    inFlight={inFlight}
+                    onSelectChildTask={handleSelectChildTaskFromMainContent}
+                    onSelectBotConversation={handleSelectBotConversation}
+                    onNewBotConversation={handleNewBotConversation}
+                    onSelectTask={handleSelectTaskFromShell}
+                    onSendMessage={handleSendMessage}
+                    onOpenSideChat={
+                      hasHostMethod("forkTaskSession") ? handleOpenSideChat : undefined
+                    }
+                    onSendInBackground={
+                      hasHostMethod("forkTaskSession") ? handleSendInBackground : undefined
+                    }
+                    onSendSideChatMessage={handleSendSideChatMessage}
+                    onCloseSideChat={handleCloseSideChat}
+                    onOpenSideChatFullThread={handleOpenSideChatFullThread}
+                    onStartOnboarding={handleShowOnboarding}
+                    onStartFreshSession={handleClearTaskView}
+                    onOpenPersonalAppBuilder={
+                      isBrowserHost || remoteTaskView ? undefined : openPersonalAppBuilder
+                    }
+                    onCreateTask={handleCreateTask}
+                    onAskInbox={handleAskInboxFromComposer}
+                    onChangeWorkspace={handleChangeWorkspace}
+                    onSelectWorkspace={handleSelectWorkspace}
+                    onOpenSettings={(tab) => {
+                      setSettingsTab((tab as typeof settingsTab | undefined) || "appearance");
+                      setCurrentView("settings");
+                    }}
+                    browserApproval={browserTabApproval}
+                    onBrowserApprovalRespond={respondToBrowserApproval}
+                    onBrowserApprovalDockedChange={setDockedBrowserApprovalId}
+                    onStopTask={handleCancelTask}
+                    onContinueWithoutCommandsForPausedTask={
+                      handleContinueWithoutCommandsForPausedTask
+                    }
+                    onWrapUpTask={handleWrapUpTask}
+                    onSubmitInputRequest={handleSubmitInputRequestFromMainContent}
+                    onDismissInputRequest={handleDismissInputRequestFromMainContent}
+                    onOpenBrowserView={handleOpenBrowserView}
+                    onRevealRightSidebar={handleRevealRightSidebar}
+                    onViewTaskOutputs={handleViewTaskOutputsFromMainContent}
+                    onViewSubAgents={handleViewSubAgents}
+                    subAgentsFocusRequest={subAgentsFocusRequest}
+                    onSubAgentsFocusConsumed={handleSubAgentsFocusConsumed}
+                    onTasksChanged={refreshTaskLists}
+                    onTaskUpdated={applyUpdatedTask}
+                    onCancelTaskById={handleCancelTaskById}
+                    onHighlightConsumed={handleRightPanelHighlightConsumed}
+                    onCloseTerminalTabs={handleCloseTerminalTabs}
+                    onModelChange={handleModelChange}
+                  />
+                </SessionFolderContext.Provider>
               )}
             </Suspense>
           </div>
@@ -10539,7 +10701,7 @@ export function App() {
             <ApproveAllSessionWarningDialog
               onConfirm={() => {
                 setApproveAllSessionWarningOpen(false);
-                handleSessionApproveAllConfirm();
+                void handleSessionApproveAllConfirm();
               }}
               onCancel={() => {
                 setApproveAllSessionWarningOpen(false);

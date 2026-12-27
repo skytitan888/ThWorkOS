@@ -321,9 +321,79 @@ This is separate from the coarse workspace `network` capability:
 The session-level "Approve all" convenience toggle also stays narrow. It can auto-approve
 `run_command` and `network_access`, but not `data_export`.
 
-`cowork tools auto-approve analyze_image on` is standing consent for that one tool. It works like a
-saved allow rule for `analyze_image`, so an unattended run can read images; every other export
-still asks.
+### Looking at pictures and PDF pages
+
+The card for `analyze_image` or `read_pdf_visual` shows what would be sent: the picture, or the first
+requested page of the PDF. The main process reads it from the exact file version the request
+recorded and checks its type; a file it cannot show is named in a sentence instead.
+
+There are two ways to stop the question. Both cover `analyze_image` and `read_pdf_visual`, in every
+task and sub-agent they apply to, and no other export:
+
+- **Always allow** on the card covers the workspace. It saves one tool rule for each of the two
+  tools, with the effect class `data_export`. The card says what it covers before you answer.
+  **Allow once** and every deny answer stay about the one file.
+- **Settings > Built-in Tools > Shell Commands > Look at pictures and PDF pages without asking** covers every
+  workspace. It is off by default and applies from the next request. `cowork tools auto-approve
+  analyze_image on` saves the same setting for the data folder the CLI uses. With it on, a run that
+  nobody watches is offered both tools.
+
+This consent answers only whether the file may go to the model provider
+(`src/electron/agent/runtime/visual-standing-consent.ts`):
+
+- A deny rule wins, from any source, for the tool, the file or its folder, also when the request
+  names the file through a link or another spelling. So do Plan mode, administrator policy, the
+  access profile and network rules.
+- Reading a file outside the workspace is a separate question (`external_file_access`), or is
+  refused by the access profile. The consent does not answer it.
+- Under Full access, and in folders you added to the workspace or the access profile, it also covers
+  files outside the workspace, because you already let the task read them. Credential stores stay
+  refused.
+- Where the app lets a task read an outside file for its own reasons, as in an old temporary
+  workspace, the consent does not cover that file: it asks, and **Always allow** then covers only
+  that file.
+
+A `verifier` sub-agent may use both tools under the same consent, so a check of a rendered frame or a
+page layout can look at it. The rest of its read-only role stays: it has no other network access,
+no memory, shell, write, connector or GPU-changing tools, and it cannot open files outside its access.
+The network must also be open to the session that started it, and what that session is refused (these
+tools, a shared chat, Plan mode, a site rule) is refused to the verifier. Researchers and other
+read-only helpers do not get them.
+
+A sub-agent has no chat of its own to ask in. When it could look at a picture with your consent and
+nobody has answered yet, its `analyze_image` or `read_pdf_visual` call puts the question in the chat of
+its main task: the same card, with that picture, titled **Allow a sub-agent to ...**. The request stays
+the sub-agent's own. The answer is checked against its rules, its access profile and the exact file
+version shown, and nothing else a sub-agent wants is asked this way.
+
+- **Allow once** covers that one call. The next picture, another sub-agent and the main task ask again.
+- **Always allow** covers the workspace, as on any picture card, so calls that wait go on without a card.
+- **Deny**, dismissing the card or letting it lapse: the sub-agent is told and continues without looking.
+  It asks no more about pictures, and neither do the other sub-agents the main task has at that moment.
+  A sub-agent started later may ask. The app forgets this when it restarts.
+- When the file or the rules changed while the card was open, an Allow no longer applies and nothing is
+  sent or saved. The sub-agent is told so and may ask again with the new version.
+
+Sub-agents of one main task ask one question at a time. While a picture card of the main task, or of
+another sub-agent of it, is open in the same workspace, a sub-agent that calls one of the tools waits for
+the answer, and then the saved rules are read again. Waiting never gives consent, and neither the wait
+nor the card counts against the sub-agent's time limits, or against those of a task that waits for the
+sub-agent with `spawn_agent`, `orchestrate_agents` or `wait_for_agent`. Both end when the sub-agent or its
+main task is stopped, and the card then disappears. **Wrap up** ends only the main task's wait: the
+sub-agent goes on, and its card stays in that chat until it is answered or lapses. A card of an
+unrelated task, in another workspace, or about something else is not waited for. **Always allow** on an
+unrelated task's card is still saved for the workspace, so it also lets a waiting sub-agent go on.
+
+Without a person in the main task's chat, nothing is asked: in a headless, command-line, scheduled or
+Autonomous task, a live session, a channel chat, or a task that may not ask for input, a sub-agent
+without a saved answer is not offered the tools and a call is refused. Nothing is asked either about a
+file that is missing or that the sub-agent may not read: the call fails and names the path, and the
+sub-agent can call the tool again with another. The rule is in `src/electron/agent/sub-agent-picture-question.ts`.
+
+Tests: `src/electron/agent/runtime/__tests__/visual-standing-consent.test.ts`,
+`src/electron/agent/__tests__/visual-consent-workspace.test.ts`,
+`src/electron/agent/__tests__/verifier-visual-tools.test.ts` and
+`src/electron/agent/__tests__/picture-consent-wait.test.ts`.
 
 ## Denial Fallback
 
@@ -347,6 +417,8 @@ Different rule sources persist in different places:
 - session rules and temporary grants live in `SessionRuntime` snapshots
 - workspace-local rules are stored in SQLite and mirrored to `.cowork/policy/permissions.json`
 - profile rules are stored in encrypted secure settings
+- recurring approvals (an approval prompt answered with **Remember for** set to **Recurring**) are stored
+  in SQLite. Each answers one exact request in its workspace and expires after seven days
 
 Workspace-local rule removal updates both the database row and the manifest mirror. If the
 manifest write fails, the database removal still succeeds and the UI reports the partial state.
@@ -379,10 +451,11 @@ Users can manage permission state from two places:
 - the optional legacy approval queue (`COWORK_APPROVAL_PROMPTS=on`), which can create one-shot or persisted rules
 - inline assistant decision cards for interactive exceptions in the normal runtime
 - the main composer access selector, which chooses an access profile for the next task or follow-up
-- Settings > System & Security, which manages default profiles, custom profiles, profile rules, and workspace-local rules
+- Settings > System & Security, which manages default profiles, custom profiles, profile rules, workspace-local rules, and recurring approvals
 
 The workspace-rule panel lets users browse and remove workspace-local rules directly without having
-to wait for another approval prompt.
+to wait for another approval prompt. The recurring-approvals list shows the active ones of every
+workspace; revoking one makes the next matching request ask again.
 
 ## Provenance-Aware Approval Context
 

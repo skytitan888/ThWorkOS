@@ -1017,6 +1017,7 @@ describe("Skill tool", () => {
       expect(result.available_skills).toContain("skill-1");
       expect(result.available_skills).toContain("skill-2");
       expect(result.did_you_mean).toBeUndefined();
+      expect(result.retryable).toBeUndefined();
     });
 
     it("loads the one skill a guessed ID fully matches and reports the real ID", async () => {
@@ -1067,6 +1068,7 @@ describe("Skill tool", () => {
       expect(ambiguous.success).toBe(false);
       expect(ambiguous.did_you_mean).toEqual(["unity:audio-setup-mixers", "unity:optimize-audio"]);
       expect(ambiguous.hint).toContain("unity:audio-setup-mixers");
+      expect(ambiguous.retryable).toBe(true);
 
       const partial = await registry.executeTool("Skill", { skill: "unity-audio-compression" });
       expect(partial.success).toBe(false);

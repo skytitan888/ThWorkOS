@@ -198,6 +198,11 @@ export const STORAGE_UNITS = {
     "reconcileApplications",
     { readonly: false },
   ),
+  toolAttempt_reconcileAgentStarts: storeUnit(
+    (db: Database.Database) => new ToolAttemptStore(db),
+    "reconcileAgentStarts",
+    { readonly: false },
+  ),
   toolAttempt_listForTask: storeUnit(
     (db: Database.Database) => new ToolAttemptStore(db),
     "listForTask",
@@ -462,6 +467,11 @@ export const STORAGE_UNITS = {
   approval_draftPreviews: storeUnit(
     (db: Database.Database) => new ApprovalStore(db),
     "draftPreviews",
+    { readonly: true },
+  ),
+  approval_draftVisualFile: storeUnit(
+    (db: Database.Database) => new ApprovalStore(db),
+    "draftVisualFile",
     { readonly: true },
   ),
   approval_approvedRevisionCurrent: storeUnit(

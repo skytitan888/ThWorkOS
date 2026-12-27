@@ -4,6 +4,7 @@ export { ApprovalDraftPreviewText } from "./ApprovalDraftReview";
 import {
   type ApprovalDraftPreview,
   approvalDraftPresentation,
+  inlineDraftPreviews,
   MAX_APPROVAL_PREVIEW_LENGTH,
   responsibilityActionReviewPresentation,
 } from "../../shared/approval-draft-presentation";
@@ -27,6 +28,8 @@ interface ScopePair {
   label: string;
   denyAction: ApprovalResponseAction;
   allowAction: ApprovalResponseAction;
+  /** What Allow covers, when it is not just this request's own scope. */
+  coverage?: string;
 }
 
 const SCOPE_ORDER: ScopeKey[] = ["once", "session", "workspace", "recurring", "profile"];
@@ -45,8 +48,8 @@ function scopeLabel(scope: ScopeKey): string {
   }
 }
 
-function extractScopePairs(
-  actions: { action: ApprovalResponseAction; label: string }[],
+export function extractScopePairs(
+  actions: { action: ApprovalResponseAction; label: string; coverage?: string }[],
 ): ScopePair[] | null {
   const actionSet = new Set(actions.map((a) => a.action));
   const pairs: ScopePair[] = [];
@@ -60,6 +63,7 @@ function extractScopePairs(
         label: scopeLabel(scope),
         allowAction: allow,
         denyAction: deny,
+        coverage: actions.find((action) => action.action === allow)?.coverage,
       });
     }
   }
@@ -205,15 +209,7 @@ export function GenericApprovalDialog({
         .then((result) => {
           if (current && Array.isArray(result))
             setDraftPreviews(
-              result.filter(
-                (entry) =>
-                  typeof entry?.text === "string" &&
-                  entry.text.length <= 2000 &&
-                  typeof entry.sha256 === "string" &&
-                  /^[a-f0-9]{64}$/.test(entry.sha256) &&
-                  typeof entry.reference === "string" &&
-                  typeof entry.truncated === "boolean",
-              ),
+              inlineDraftPreviews(result).filter((entry) => entry.text.length <= 2000),
             );
         })
         .catch(() => {
@@ -933,6 +929,11 @@ export function GenericApprovalDialog({
           </div>
         ) : scopePairs ? (
           <div className="session-approval-actions session-approval-actions--scoped">
+            {activePair?.coverage && (
+              <p className="session-approval-coverage">
+                Allow covers {activePair.coverage} Deny covers only this file.
+              </p>
+            )}
             <div className="session-approval-scope-row">
               <span className="session-approval-scope-label">
                 {t("zl6.approvalDialog.rememberFor", "Remember for")}

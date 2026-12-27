@@ -297,6 +297,36 @@ describe("approval content preview", () => {
     expect(question.preview?.omittedChars).toBe(50);
   });
 
+  it("carries a long command whole, with what the agent says it is for", () => {
+    const text = `cat > a.metal <<'EOF'\n${"x".repeat(39_000)}\nEOF`;
+    const preview = (label: string) =>
+      buildAssistantApprovalRequest("run_command", "Run a command", {
+        approvalPreview: { label, text, purpose: "Write  the\nkernels" },
+      }).questions[0].preview;
+    expect(preview("Command")).toEqual({ label: "Command", text, purpose: "Write the kernels" });
+    expect(preview("AppleScript")?.omittedChars).toBeGreaterThan(0);
+    expect(preview("AppleScript")?.purpose).toBeUndefined();
+  });
+
+  it("says what in a command needs the yes, and otherwise which setting asks", () => {
+    const preview = (text: string, profile: string) =>
+      buildAssistantApprovalRequest("run_command", "Run a command", {
+        command: text,
+        approvalPreview: { label: "Command", text },
+        accessProfile: { id: profile },
+      }).questions[0].preview;
+    expect(preview("ls && rm -r old", "ask_for_approval")).toEqual({
+      label: "Command",
+      text: "ls && rm -r old",
+      risks: [{ reason: "Deletes files for good", text: "rm -r old" }],
+    });
+    expect(preview("ls", "ask_for_approval")?.why).toBe("Ask for approval is on");
+    expect(preview('r"m" -r old', "ask_for_approval")?.why).toBe(
+      "Runs a command that always needs approval",
+    );
+    expect(preview("ls", "full_access")).toEqual({ label: "Command", text: "ls" });
+  });
+
   it("adds no preview when the tool supplies none", () => {
     const question = buildAssistantApprovalRequest("run_command", "Run", { command: "ls" })
       .questions[0];

@@ -69,7 +69,6 @@ import {
   DEFAULT_WORKSPACE_PERMISSIONS,
   Task,
   TEMP_WORKSPACE_NAME,
-  TEMP_WORKSPACE_ROOT_DIR_NAME,
   AgentRole,
   Workspace,
   WorkspacePermissions,
@@ -80,7 +79,6 @@ import {
 import { PermissionSettingsManager } from "../security/permission-settings-manager";
 import { taskAgentConfigForCreation } from "../../shared/security/task-entrypoint";
 import { buildGatewayOriginRefs } from "../../shared/task-origin-refs";
-import * as os from "os";
 import { LLMProviderFactory, LLMSettings } from "../agent/llm/provider-factory";
 import { LLMProviderType } from "../agent/llm/types";
 import { recordLlmCallError, recordLlmCallSuccess } from "../agent/llm/usage-telemetry";
@@ -103,7 +101,10 @@ import {
 import { formatTimelineActivityLabel } from "../../shared/timeline-v2";
 import { DEFAULT_QUIRKS } from "../../shared/types";
 import { botIconText } from "../../shared/bot-mascots";
-import { CHANNEL_ATTACHMENTS_SAVED_HEADER } from "../../shared/attachment-summary";
+import {
+  CHANNEL_ATTACHMENTS_SAVED_HEADER,
+  textBeforeAttachedFiles,
+} from "../../shared/attachment-summary";
 import { CHANNEL_REPLY_CONTEXT_PREFIX } from "../../shared/channel-reply-context";
 import { formatChatTranscriptForPrompt, prefetchTranscriptUsers } from "./chat-transcript";
 import { evaluateWorkspaceRouterRules } from "./router-rules";
@@ -111,7 +112,10 @@ import { applyResearchChatRouting } from "./router-research-routing";
 import { extractJsonValues } from "../utils/json-utils";
 import {
   createUniqueScopedTempWorkspaceDirectorySync,
-  ensureTempWorkspaceDirectoryPathSync,
+  ensureSavedTempWorkspaceDirectorySync,
+  getLegacyTempWorkspaceRoot,
+  getTempWorkspaceRoot,
+  isTempWorkspacePath,
   pruneTempWorkspaces,
 } from "../utils/temp-workspace";
 import {
@@ -541,7 +545,6 @@ export class MessageRouter {
       /^execution_run_summary$/i.test(normalized) ||
       /^resuming execution after user input$/i.test(normalized) ||
       /^running\s+[a-z0-9_:-]+$/i.test(normalized) ||
-      /^running scraping session with \d+ steps$/i.test(normalized) ||
       /^grep search:/i.test(normalized) ||
       /^glob search:/i.test(normalized) ||
       /^tool error\b/i.test(normalized) ||
@@ -735,8 +738,7 @@ export class MessageRouter {
       normalized.startsWith("grep search:") ||
       normalized.startsWith("glob search:") ||
       normalized.startsWith("tool error:") ||
-      /^running\s+[a-z0-9_:-]+$/.test(normalized) ||
-      /^running scraping session with \d+ steps$/.test(normalized)
+      /^running\s+[a-z0-9_:-]+$/.test(normalized)
     ) {
       return true;
     }
@@ -955,10 +957,7 @@ export class MessageRouter {
     workspacePath: string,
     existing?: Workspace,
   ): Promise<Workspace> {
-    const safeWorkspacePath = ensureTempWorkspaceDirectoryPathSync(
-      path.join(os.tmpdir(), TEMP_WORKSPACE_ROOT_DIR_NAME),
-      workspacePath,
-    );
+    const safeWorkspacePath = ensureSavedTempWorkspaceDirectorySync(workspacePath);
 
     const createdAt = existing?.createdAt ?? Date.now();
     const lastUsedAt = Date.now();
@@ -1004,11 +1003,7 @@ export class MessageRouter {
 
     const workspacePath = typeof workspace.path === "string" ? workspace.path.trim() : "";
     if (workspacePath) {
-      const tempRoot = path.resolve(os.tmpdir(), TEMP_WORKSPACE_ROOT_DIR_NAME);
-      const resolvedPath = path.resolve(workspacePath);
-      if (resolvedPath === tempRoot || resolvedPath.startsWith(`${tempRoot}${path.sep}`)) {
-        return false;
-      }
+      if (isTempWorkspacePath(workspacePath)) return false;
     }
 
     return true;
@@ -1156,7 +1151,7 @@ export class MessageRouter {
     const createNew = options?.createNew === true;
     let workspace: Workspace;
     if (sessionId) {
-      const tempRoot = path.join(os.tmpdir(), TEMP_WORKSPACE_ROOT_DIR_NAME);
+      const tempRoot = getTempWorkspaceRoot();
       const identity = createNew
         ? createUniqueScopedTempWorkspaceDirectorySync(
             tempRoot,
@@ -1185,7 +1180,7 @@ export class MessageRouter {
         );
       } else {
         const created = createUniqueScopedTempWorkspaceDirectorySync(
-          path.join(os.tmpdir(), TEMP_WORKSPACE_ROOT_DIR_NAME),
+          getTempWorkspaceRoot(),
           "gateway",
         );
         workspace = await this.ensureTempWorkspaceRecord(created.workspaceId, created.path);
@@ -1195,7 +1190,8 @@ export class MessageRouter {
     try {
       await pruneTempWorkspaces({
         db: this.db,
-        tempWorkspaceRoot: path.join(os.tmpdir(), TEMP_WORKSPACE_ROOT_DIR_NAME),
+        tempWorkspaceRoot: getTempWorkspaceRoot(),
+        legacyTempWorkspaceRoot: getLegacyTempWorkspaceRoot(),
         currentWorkspaceId: workspace.id,
         protectedWorkspaceIds: getActiveTempWorkspaceLeases(),
       });
@@ -7114,8 +7110,13 @@ export class MessageRouter {
       message.text,
       securityContext?.channelSpecialization?.systemGuidance,
     );
-    const taskTitle =
-      message.text.length > 50 ? message.text.substring(0, 50) + "..." : message.text;
+    // The saved-attachments block is for the agent; the title is what the person wrote, or the
+    // file names when they sent only files.
+    const titleText =
+      textBeforeAttachedFiles(message.text).trim() ||
+      savedAttachments.map((att) => path.basename(att.relPath)).join(", ") ||
+      message.text;
+    const taskTitle = titleText.length > 50 ? titleText.substring(0, 50) + "..." : titleText;
 
     const gatewayContext = contextType === "group" ? "group" : "private";
     const toolRestrictions = this.buildTaskToolRestrictions(

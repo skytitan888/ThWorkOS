@@ -2,12 +2,18 @@ import { useState } from "react";
 import type { Task } from "../../shared/types";
 import { useComputerView } from "../hooks/useComputerView";
 import "./task-computer-panel.css";
-import { useI18n } from "../i18n";
-import { GhostCursor, NumberedLabels } from "./ComputerUseLiveCard";
 
-/** One computer identity for the task, including non-bot tasks. Recovery never replays work. */
-export function TaskComputerPanel({ task }: { task: Task }) {
-  const { t } = useI18n();
+/**
+ * One computer identity for the task, including non-bot tasks. Recovery never replays work. With
+ * `botDesktop`, the task runs as a bot and the panel appears once it uses that bot's own desktop.
+ */
+export function TaskComputerPanel({
+  task,
+  botDesktop = false,
+}: {
+  task: Task;
+  botDesktop?: boolean;
+}) {
   const binding = task.agentConfig?.executionEnvironmentBinding;
   const selection = binding?.selection || task.agentConfig?.executionEnvironment;
   const { state, busy, error, takeOver, handBack, openDesktop } = useComputerView(task.id, true);
@@ -33,60 +39,42 @@ export function TaskComputerPanel({ task }: { task: Task }) {
       };
       setRecoveryMessage(
         result?.outcome_unknown
-          ? t(
-              "zl8.taskcomputer.noReceipt",
-              "No completion receipt yet. Work was retained and has not been replayed.",
-            )
-          : t(
-              "zl8.taskcomputer.refreshed",
-              "Computer state refreshed. Resume the task when it is ready.",
-            ),
+          ? "No completion receipt yet. Work was retained and has not been replayed."
+          : "Computer state refreshed. Resume the task when it is ready.",
       );
     } catch (cause) {
-      setRecoveryMessage(
-        cause instanceof Error
-          ? cause.message
-          : t("zl8.taskcomputer.recoveryPending", "Recovery is still pending."),
-      );
+      setRecoveryMessage(cause instanceof Error ? cause.message : "Recovery is still pending.");
     } finally {
       setRecoveryBusy(false);
     }
   };
   const held = state?.status === "held";
+  if (botDesktop && state?.surface !== "own_desktop") return null;
   return (
-    <aside className="task-computer-panel" aria-label={t("zl8.taskcomputer.aria", "Task computer")}>
+    <aside className="task-computer-panel" aria-label="Task computer">
       <div>
         <strong>
-          {(environment?.backend || selection?.backend) === "cua"
-            ? t("zl8.taskcomputer.cuaSpace", "Cua Space")
-            : t("zl8.taskcomputer.dedicatedLinux", "Dedicated Linux computer")}
+          {botDesktop
+            ? "The bot's own desktop"
+            : (environment?.backend || selection?.backend) === "cua"
+              ? "Cua Space"
+              : "Dedicated Linux computer"}
         </strong>
-        <span>
-          {" "}
-          ·{" "}
-          {(environment?.lifetime || selection?.lifetime) === "persistent"
-            ? t("zl8.taskcomputer.kept", "Kept for this bot")
-            : t("zl8.taskcomputer.fresh", "Fresh for this task")}{" "}
-          · {environment?.state || t("zl8.taskcomputer.notStarted", "Not started")}
-        </span>
+        {!botDesktop ? (
+          <span>
+            {" "}
+            ·{" "}
+            {(environment?.lifetime || selection?.lifetime) === "persistent"
+              ? "Kept for this bot"
+              : "Fresh for this task"}{" "}
+            · {environment?.state || "Not started"}
+          </span>
+        ) : null}
       </div>
-      {environment?.id ? (
-        <small>
-          {t("zl8.taskcomputer.computer", "Computer {id}", { id: environment.id.slice(0, 8) })}
-        </small>
-      ) : null}
+      {environment?.id ? <small>Computer {environment.id.slice(0, 8)}</small> : null}
       {environment?.error ? <p role="status">{environment.error}</p> : null}
       {state?.frame && !held ? (
-        <div className="task-computer-frame">
-          <img
-            src={state.frame.dataUrl}
-            alt={state.frame.label || t("zl8.taskcomputer.preview", "Task computer preview")}
-          />
-          {state.frame.cursor ? <GhostCursor cursor={state.frame.cursor} /> : null}
-          {state.frame.labels && state.frame.labels.length > 0 ? (
-            <NumberedLabels labels={state.frame.labels} />
-          ) : null}
-        </div>
+        <img src={state.frame.dataUrl} alt={state.frame.label || "Task computer preview"} />
       ) : null}
       {environment?.state !== "released" ? (
         <div>
@@ -95,28 +83,22 @@ export function TaskComputerPanel({ task }: { task: Task }) {
             disabled={busy}
             onClick={() => void (held ? handBack() : takeOver())}
           >
-            {held
-              ? t("zl8.taskcomputer.handBack", "Hand back")
-              : t("zl8.taskcomputer.takeOver", "Take over")}
+            {held ? "Hand back" : "Take over"}
           </button>
           <button type="button" disabled={busy} onClick={() => void openDesktop()}>
-            {t("zl8.taskcomputer.openDesktop", "Open desktop")}
+            Open desktop
           </button>
           {["unknown", "allocating", "cleanup_pending"].includes(environment?.state || "") ? (
             <button type="button" disabled={recoveryBusy} onClick={() => void recover()}>
-              {recoveryBusy
-                ? t("zl8.taskcomputer.checking", "Checking…")
-                : t("zl8.taskcomputer.reconcile", "Reconcile computer")}
+              {recoveryBusy ? "Checking…" : "Reconcile computer"}
             </button>
           ) : null}
         </div>
       ) : null}
       {held ? (
         <p>
-          {t(
-            "zl8.taskcomputer.controlNote",
-            "You have control. Agent actions are paused; previously started background jobs may still run.",
-          )}
+          You have control. Agent actions are paused; previously started background jobs may still
+          run.
         </p>
       ) : null}
       {error || recoveryMessage ? <p role="status">{error || recoveryMessage}</p> : null}

@@ -30,6 +30,8 @@ import {
   resolveTaskTraceWorkspaceFilter,
   TASK_TRACE_ALL_WORKSPACES,
 } from "../utils/task-trace-debugger";
+import { markdownTableComponents } from "./MarkdownTable";
+import { remarkOrdinalSentences } from "../utils/remark-ordinal-sentences";
 import { createRendererLogger } from "../utils/logger";
 import { formatCount } from "../utils/plural";
 import { useI18n } from "../i18n";
@@ -58,7 +60,7 @@ const ACTOR_FILTERS: Array<{ value: TaskTraceRowActor | "all"; label: string }> 
   { value: "result", label: "Result" },
   { value: "system", label: "System" },
 ];
-const markdownPlugins = [remarkGfm, remarkBreaks];
+const markdownPlugins = [remarkGfm, remarkBreaks, remarkOrdinalSentences];
 const logger = createRendererLogger("TaskTraceDebugger");
 const inlineMarkdownComponents: Components = {
   p: ({ children }) => <span>{children}</span>,
@@ -77,7 +79,7 @@ function MarkdownInline({ text }: { text: string }) {
 function MarkdownBlock({ text }: { text: string }) {
   return (
     <div className="markdown-content task-trace-markdown-block">
-      <ReactMarkdown remarkPlugins={markdownPlugins}>
+      <ReactMarkdown remarkPlugins={markdownPlugins} components={markdownTableComponents}>
         {normalizeTaskTraceMarkdownDisplay(text)}
       </ReactMarkdown>
     </div>

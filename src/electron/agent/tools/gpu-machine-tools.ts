@@ -301,9 +301,9 @@ export class GpuMachineTools {
         description:
           "Show the user frames or a short clip from a GPU machine in the chat, also while a job runs, " +
           "and see the frames yourself. Use when the user asks how it looks, after the first good test " +
-          "frame, once or twice in a long render, and to check frames there: downloading them for " +
-          "analyze_image makes the user approve every file. Not after every frame, and not for the " +
-          "final result: use gpu_download.",
+          "frame, once or twice in a long render, and to check frames there instead of " +
+          "downloading them for analyze_image, which can ask the user first. Not after every frame, " +
+          "and not for the final result: use gpu_download.",
         input_schema: {
           type: "object",
           properties: {
@@ -719,7 +719,7 @@ export class GpuMachineTools {
       this.daemon.logEvent(taskId, "gpu_preview_shown", shown);
     }
     const frames = results.filter(({ mimeType }) => mimeType.startsWith("image/"));
-    const seen = await this.framesForModel(frames.slice(0, MAX_FRAMES_FOR_MODEL));
+    const seen = await this.framesForModel(machine, frames.slice(0, MAX_FRAMES_FOR_MODEL));
     return {
       success: true,
       machine: machine.name,
@@ -742,10 +742,11 @@ export class GpuMachineTools {
   }
 
   private async framesForModel(
-    frames: { name: string; absolutePath: string; mimeType: string }[],
+    machine: GpuMachine,
+    frames: { name: string; remotePath: string; absolutePath: string; mimeType: string }[],
   ): Promise<GpuPreviewImage[]> {
     const images: GpuPreviewImage[] = [];
-    for (const { name, absolutePath, mimeType } of frames) {
+    for (const { name, remotePath, absolutePath, mimeType } of frames) {
       const small = await downscaleImage(await fs.promises.readFile(absolutePath), mimeType, {
         maxDimension: FRAME_SIZE_FOR_MODEL,
       });
@@ -757,6 +758,7 @@ export class GpuMachineTools {
           data: small.buffer.toString("base64"),
           mimeType: small.mimeType as LLMImageMimeType,
           originalSizeBytes: small.buffer.length,
+          openedWith: `gpu_preview of ${remotePath} on ${machine.name}`,
         },
       });
     }

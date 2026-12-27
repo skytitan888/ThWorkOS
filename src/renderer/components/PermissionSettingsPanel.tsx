@@ -1,4 +1,5 @@
 import { useFullAccessConfirmation } from "./FullAccessConfirmationDialog";
+import { RecurringApprovalsSettings } from "./RecurringApprovalsSettings";
 import {
   hasUnsavedPermissionChanges,
   permissionSaveErrorMessage,
@@ -22,7 +23,6 @@ import {
   type AccessProfileId,
 } from "../../shared/access-profiles";
 import type { BuiltinToolsSettings as BuiltinToolsSettingsData } from "../../electron/agent/tools/builtin-settings";
-import { tr, useI18n } from "../i18n";
 
 type RuleDraft = {
   effect: "allow" | "deny" | "ask";
@@ -68,8 +68,8 @@ const DEFAULT_RULE_DRAFT: RuleDraft = {
 
 const DEFAULT_CUSTOM_PROFILE: AccessProfileDefinition = {
   id: "custom_workspace",
-  label: tr("zl4.permission.defaultProfileLabel", "Custom workspace"),
-  description: tr("zl4.permission.defaultProfileDesc", "A named CoWork access profile."),
+  label: "Custom workspace",
+  description: "A named CoWork access profile.",
   sandbox: "workspace-write",
   approval: "on-request",
   reviewer: "user",
@@ -151,23 +151,17 @@ export function PermissionUnsavedChangesBar({
   onSave: () => void;
   onDiscard: () => void;
 }) {
-  const { t } = useI18n();
   return (
     <div
       className={`permission-unsaved-bar${error ? " permission-unsaved-bar--error" : ""}`}
       role={error ? "alert" : "status"}
     >
       <div className="permission-unsaved-bar-copy">
-        <span className="permission-unsaved-bar-title">
-          {t("zl4.permission.unsavedChanges", "Unsaved changes")}
-        </span>
+        <span className="permission-unsaved-bar-title">Unsaved changes</span>
         <span className="permission-unsaved-bar-detail">
           {error
-            ? t("zl4.permission.couldntSave", "Couldn't save: {error}", { error })
-            : t(
-                "zl4.permission.notAppliedUntilSaved",
-                "Not applied until saved. Leaving this page saves them.",
-              )}
+            ? `Couldn't save: ${error}`
+            : "Not applied until saved. Leaving this page saves them."}
         </span>
       </div>
       <div className="permission-unsaved-bar-actions">
@@ -177,7 +171,7 @@ export function PermissionUnsavedChangesBar({
           onClick={onDiscard}
           disabled={saving}
         >
-          {t("settingsx.permission.discard", "Discard")}
+          Discard
         </button>
         <button
           type="button"
@@ -185,9 +179,7 @@ export function PermissionUnsavedChangesBar({
           onClick={onSave}
           disabled={saving}
         >
-          {saving
-            ? t("settingsx.permission.saving", "Saving...")
-            : t("settingsx.permission.save", "Save changes")}
+          {saving ? "Saving..." : "Save changes"}
         </button>
       </div>
     </div>
@@ -197,36 +189,21 @@ export function PermissionUnsavedChangesBar({
 export function scopeToLabel(scope: PermissionRuleScope): string {
   switch (scope.kind) {
     case "tool":
-      return tr("zl4.permission.scopeTool", "Tool: {tool}", { tool: scope.toolName });
+      return `Tool: ${scope.toolName}`;
     case "domain":
       if (scope.toolName) {
-        return tr("zl4.permission.scopeDomainWithTool", "Domain: {domain} ({tool})", {
-          domain: scope.domain,
-          tool: scope.toolName,
-        });
+        return `Domain: ${scope.domain} (${scope.toolName})`;
       }
       if (scope.toolPrefix) {
-        return tr("zl4.permission.scopeDomainWithPrefix", "Domain: {domain} ({prefix}*)", {
-          domain: scope.domain,
-          prefix: scope.toolPrefix,
-        });
+        return `Domain: ${scope.domain} (${scope.toolPrefix}*)`;
       }
-      return tr("zl4.permission.scopeDomain", "Domain: {domain}", { domain: scope.domain });
+      return `Domain: ${scope.domain}`;
     case "path":
-      return scope.toolName
-        ? tr("zl4.permission.scopePathWithTool", "Path: {path} ({tool})", {
-            path: scope.path,
-            tool: scope.toolName,
-          })
-        : tr("zl4.permission.scopePath", "Path: {path}", { path: scope.path });
+      return scope.toolName ? `Path: ${scope.path} (${scope.toolName})` : `Path: ${scope.path}`;
     case "command_prefix":
-      return tr("zl4.permission.scopeCommandPrefixLabel", "Command prefix: {prefix}", {
-        prefix: scope.prefix,
-      });
+      return `Command prefix: ${scope.prefix}`;
     case "mcp_server":
-      return tr("zl4.permission.scopeMcpServer", "MCP server: {server}", {
-        server: scope.serverName,
-      });
+      return `MCP server: ${scope.serverName}`;
   }
   const exhaustiveCheck: never = scope;
   return exhaustiveCheck;
@@ -322,7 +299,6 @@ export function detectApprovalExperiencePreset(
 }
 
 export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanelProps) {
-  const { t } = useI18n();
   const fullAccessConfirmation = useFullAccessConfirmation();
   const [settings, setSettings] = useState<PermissionSettingsData>(DEFAULT_SETTINGS);
   // What main last stored or returned; `settings` differing from it means unsaved edits.
@@ -374,10 +350,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
           setWorkspaceRuleListing({
             workspaceId,
             state: "error",
-            message: permissionSaveErrorMessage(
-              error,
-              t("zl4.permission.loadWsRulesFailed", "Couldn't load workspace rules."),
-            ),
+            message: permissionSaveErrorMessage(error, "Couldn't load workspace rules."),
           });
         }
       }
@@ -461,7 +434,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
       // Edits made while the save ran stay unsaved; only what was sent is stored.
       setSavedSettings(next);
       if (!hasUnsavedPermissionChanges(next, latestStateRef.current.settings)) {
-        setStatusMessage(t("zl4.permission.saved", "Permission settings saved."));
+        setStatusMessage("Permission settings saved.");
       }
     } catch (error) {
       console.error("Failed to save permission settings:", error);
@@ -478,12 +451,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
 
   const applyApprovalPreset = async (preset: Exclude<ApprovalExperiencePreset, "custom">) => {
     if (!builtinSettings) {
-      setStatusMessage(
-        t(
-          "zl4.permission.builtinToolsUnavailable",
-          "Built-in tools settings are unavailable right now.",
-        ),
-      );
+      setStatusMessage("Built-in tools settings are unavailable right now.");
       return;
     }
 
@@ -510,16 +478,12 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
       );
       setStatusMessage(
         preset === "fewer_prompts"
-          ? t("zl4.permission.fewerPromptsEnabled", "Fewer approval prompts enabled.")
-          : t("zl4.permission.standardPromptsRestored", "Standard approval prompts restored."),
+          ? "Fewer approval prompts enabled."
+          : "Standard approval prompts restored.",
       );
     } catch (error) {
       console.error("Failed to apply approval preset:", error);
-      setStatusMessage(
-        t("zl4.permission.updateApprovalFailed", "Failed to update approval settings: {msg}", {
-          msg: permissionSaveErrorMessage(error),
-        }),
-      );
+      setStatusMessage(`Failed to update approval settings: ${permissionSaveErrorMessage(error)}`);
     } finally {
       setSaving(false);
     }
@@ -568,26 +532,16 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
       setRemoval({
         state: "finished",
         message: result.manifestRemoved
-          ? t(
-              "zl4.permission.wsRuleRemovedBoth",
-              "Workspace rule removed from the database and manifest.",
-            )
+          ? "Workspace rule removed from the database and manifest."
           : result.manifestError
-            ? t(
-                "zl4.permission.wsRuleRemovedManifestFailed",
-                "Workspace rule removed from the database. Manifest removal failed: {msg}",
-                { msg: result.manifestError },
-              )
-            : t("zl4.permission.wsRuleRemoved", "Workspace rule removed."),
+            ? `Workspace rule removed from the database. Manifest removal failed: ${result.manifestError}`
+            : "Workspace rule removed.",
         error: Boolean(result.manifestError),
       });
     } catch (error) {
       setRemoval({
         state: "finished",
-        message: permissionSaveErrorMessage(
-          error,
-          t("zl4.permission.wsRuleRemoveFailed", "Failed to remove workspace rule."),
-        ),
+        message: permissionSaveErrorMessage(error, "Failed to remove workspace rule."),
         error: true,
       });
     }
@@ -614,15 +568,11 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
     const id = newProfile.id.trim();
     const label = newProfile.label.trim();
     if (!id || !label || BUILTIN_ACCESS_PROFILES.some((profile) => profile.id === id)) {
-      setStatusMessage(
-        t("zl4.permission.uniqueProfileNeeded", "Choose a unique custom profile ID and label."),
-      );
+      setStatusMessage("Choose a unique custom profile ID and label.");
       return;
     }
     if (settings.accessProfiles?.some((profile) => profile.id === id)) {
-      setStatusMessage(
-        t("zl4.permission.profileIdInUse", "That custom profile ID is already in use."),
-      );
+      setStatusMessage("That custom profile ID is already in use.");
       return;
     }
     updateSettings({
@@ -632,7 +582,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
     setNewProfile({
       ...DEFAULT_CUSTOM_PROFILE,
       id: `custom_${(settings.accessProfiles?.length || 0) + 2}`,
-      label: t("zl4.permission.customProfileLabel", "Custom profile"),
+      label: "Custom profile",
     });
     setProfileFormOpen(false);
   };
@@ -653,43 +603,33 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
   const inheritanceOptions = [...BUILTIN_ACCESS_PROFILES, ...(settings.accessProfiles || [])];
 
   if (loading) {
-    return (
-      <div className="settings-loading">
-        {t("settingsx.permission.loading", "Loading permission settings...")}
-      </div>
-    );
+    return <div className="settings-loading">Loading permission settings...</div>;
   }
 
   return (
     <div className="settings-section">
       {fullAccessConfirmation.dialog}
       <div className="settings-section-header">
-        <h3>{t("settingsx.permission.title", "Permissions")}</h3>
+        <h3>Permissions</h3>
       </div>
       <p className="settings-description">
-        {t(
-          "settingsx.permission.desc",
-          "Configure task access profiles, the legacy permission fallback, global profile rules, and workspace-local rules for the current workspace.",
-        )}
+        Configure task access profiles, the legacy permission fallback, global profile rules,
+        workspace-local rules for the current workspace, and recurring approvals.
       </p>
 
       <div className="settings-subsection">
-        <h4 style={{ margin: "0 0 8px" }}>
-          {t("zl4.permission.approvalExperience", "Approval experience")}
-        </h4>
+        <h4 style={{ margin: "0 0 8px" }}>Approval experience</h4>
         <p className="settings-hint">
-          {t(
-            "zl4.permission.fewerPromptsHint",
-            "Fewer prompts keeps approvals for deletes, risky command tools, browser/system actions, and external side effects, while letting routine repo work proceed with less friction.",
-          )}
+          Fewer prompts keeps approvals for deletes, risky command tools, browser/system actions,
+          and external side effects, while letting routine repo work proceed with less friction.
         </p>
         <p className="settings-hint" style={{ marginTop: "6px" }}>
-          {t("zl4.permission.currentLabel", "Current: ")}
+          Current:{" "}
           {approvalPreset === "fewer_prompts"
-            ? t("zl4.permission.presetFewer", "Fewer prompts")
+            ? "Fewer prompts"
             : approvalPreset === "standard"
-              ? t("zl4.permission.presetStandard", "Standard prompts")
-              : t("zl4.permission.presetCustom", "Custom")}
+              ? "Standard prompts"
+              : "Custom"}
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "10px" }}>
           <button
@@ -697,22 +637,20 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             onClick={() => void applyApprovalPreset("fewer_prompts")}
             disabled={saving || !builtinSettings}
           >
-            {t("settingsx.permission.fewerPrompts", "Use fewer prompts")}
+            Use fewer prompts
           </button>
           <button
             className="button-small button-secondary"
             onClick={() => void applyApprovalPreset("standard")}
             disabled={saving || !builtinSettings}
           >
-            {t("settingsx.permission.restoreStandard", "Restore standard prompts")}
+            Restore standard prompts
           </button>
         </div>
       </div>
 
       <div className="settings-subsection">
-        <label className="settings-label">
-          {t("zl4.permission.legacyFallbackLabel", "Legacy fallback mode (advanced)")}
-        </label>
+        <label className="settings-label">Legacy fallback mode (advanced)</label>
         <select
           className="settings-select"
           value={settings.defaultMode}
@@ -723,31 +661,23 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             );
           }}
         >
-          <option value="default">{t("zl4.permission.modeDefault", "Default")}</option>
-          <option value="plan">{t("zl4.permission.modePlan", "Plan")}</option>
-          <option value="dangerous_only">
-            {t("zl4.permission.modeDangerousOnly", "Dangerous only")}
-          </option>
-          <option value="accept_edits">
-            {t("zl4.permission.modeAcceptEdits", "Accept edits")}
-          </option>
-          <option value="dont_ask">{t("zl4.permission.modeDontAsk", "Don't ask")}</option>
-          <option value="bypass_permissions">
-            {t("zl4.permission.modeBypassPermissions", "Bypass permissions")}
-          </option>
+          <option value="default">Default</option>
+          <option value="plan">Plan</option>
+          <option value="dangerous_only">Dangerous only</option>
+          <option value="accept_edits">Accept edits</option>
+          <option value="dont_ask">Don't ask</option>
+          <option value="bypass_permissions">Bypass permissions</option>
         </select>
         <p className="settings-hint">
-          {t(
-            "zl4.permission.legacyFallbackHint",
-            "Named access profiles control new tasks. This compatibility fallback is retained for older tasks and API callers that do not select a profile.",
-          )}
+          Named access profiles control new tasks. This compatibility fallback is retained for older
+          tasks and API callers that do not select a profile.
         </p>
       </div>
 
       <div className="settings-subsection">
-        <h4 style={{ margin: "0 0 8px" }}>{t("zl4.permission.defaultAccess", "Default access")}</h4>
+        <h4 style={{ margin: "0 0 8px" }}>Default access</h4>
         <label className="settings-label" style={{ marginTop: "12px" }}>
-          {t("zl4.permission.newTaskAccess", "New task access")}
+          New task access
         </label>
         <select
           className="settings-select"
@@ -787,27 +717,25 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
           ))}
         </select>
         <p className="settings-hint">
-          {t(
-            "zl4.permission.defaultAccessHint",
-            "Ask and Approve for me use the workspace-write sandbox. Full access can run commands without a local sandbox when administrator policy and access restrictions permit it. Full access blocks most actions that need separate consent. Visual file analysis and reading your terminal tabs can still ask when you can answer in the app. In profiles that prompt for approval, interactive tasks show a Deny / Allow once card. Unattended tasks deny requests that need a person. Set COWORK_APPROVAL_PROMPTS=on before launch to restore the legacy approval queue for a diagnostic run. Custom profiles can narrow the command-tool surface further.",
-          )}
+          Ask and Approve for me use the workspace-write sandbox. Full access can run commands
+          without a local sandbox when administrator policy and access restrictions permit it. Full
+          access blocks most actions that need separate consent. Visual file analysis and reading
+          your terminal tabs can still ask when you can answer in the app. In profiles that prompt
+          for approval, interactive tasks show a Deny / Allow once card. Unattended tasks deny
+          requests that need a person. Set COWORK_APPROVAL_PROMPTS=on before launch to restore the
+          legacy approval queue for a diagnostic run. Custom profiles can narrow the command-tool
+          surface further.
         </p>
       </div>
 
       <div className="settings-subsection">
-        <h4 style={{ margin: "0 0 8px" }}>
-          {t("zl4.permission.customProfiles", "Custom access profiles")}
-        </h4>
+        <h4 style={{ margin: "0 0 8px" }}>Custom access profiles</h4>
         <p className="settings-hint">
-          {t(
-            "zl4.permission.customProfilesHint",
-            "Named profiles are stored in encrypted settings and applied by the main process. Use comma- or newline-separated paths and domains when a profile needs additional scope.",
-          )}
+          Named profiles are stored in encrypted settings and applied by the main process. Use
+          comma- or newline-separated paths and domains when a profile needs additional scope.
         </p>
         {(settings.accessProfiles || []).length === 0 ? (
-          <p className="settings-hint">
-            {t("zl4.permission.noCustomProfiles", "No custom profiles yet.")}
-          </p>
+          <p className="settings-hint">No custom profiles yet.</p>
         ) : (
           <div className="access-profile-list">
             {(settings.accessProfiles || []).map((profile) => (
@@ -817,9 +745,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               >
                 <div className="access-profile-card-title">{profile.id}</div>
                 <div className="settings-inline-input">
-                  <label htmlFor={`${profile.id}-label`}>
-                    {t("zl4.permission.lblLabel", "Label")}
-                  </label>
+                  <label htmlFor={`${profile.id}-label`}>Label</label>
                   <input
                     id={`${profile.id}-label`}
                     className="settings-input"
@@ -840,9 +766,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   />
                 </div>
                 <div className="settings-inline-input">
-                  <label htmlFor={`${profile.id}-description`}>
-                    {t("zl4.permission.lblDescription", "Description")}
-                  </label>
+                  <label htmlFor={`${profile.id}-description`}>Description</label>
                   <input
                     id={`${profile.id}-description`}
                     className="settings-input"
@@ -863,9 +787,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   />
                 </div>
                 <div className="settings-inline-input">
-                  <label htmlFor={`${profile.id}-extends`}>
-                    {t("zl4.permission.inheritFrom", "Inherit from")}
-                  </label>
+                  <label htmlFor={`${profile.id}-extends`}>Inherit from</label>
                   <select
                     id={`${profile.id}-extends`}
                     className="settings-select"
@@ -885,7 +807,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                       })
                     }
                   >
-                    <option value="">{t("zl4.permission.none", "None")}</option>
+                    <option value="">None</option>
                     {inheritanceOptions
                       .filter((candidate) => candidate.id !== profile.id)
                       .map((candidate) => (
@@ -895,14 +817,11 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                       ))}
                   </select>
                   <span className="settings-hint">
-                    {t(
-                      "zl4.permission.inheritanceHint",
-                      "Inheritance can narrow access, but cannot widen the parent boundary.",
-                    )}
+                    Inheritance can narrow access, but cannot widen the parent boundary.
                   </span>
                 </div>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblSandbox", "Sandbox")}</label>
+                  <label>Sandbox</label>
                   <select
                     className="settings-select"
                     value={profile.sandbox}
@@ -919,19 +838,13 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                       })
                     }
                   >
-                    <option value="read-only">
-                      {t("zl4.permission.sandboxReadOnly", "Read-only")}
-                    </option>
-                    <option value="workspace-write">
-                      {t("zl4.permission.sandboxWorkspaceWrite", "Workspace-write")}
-                    </option>
-                    <option value="danger-full-access">
-                      {t("zl4.permission.sandboxDangerFull", "Danger full access")}
-                    </option>
+                    <option value="read-only">Read-only</option>
+                    <option value="workspace-write">Workspace-write</option>
+                    <option value="danger-full-access">Danger full access</option>
                   </select>
                 </div>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblApproval", "Approval")}</label>
+                  <label>Approval</label>
                   <select
                     className="settings-select"
                     value={profile.approval}
@@ -948,17 +861,13 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                       })
                     }
                   >
-                    <option value="untrusted">
-                      {t("zl4.permission.approvalUntrusted", "Untrusted")}
-                    </option>
-                    <option value="on-request">
-                      {t("zl4.permission.onRequest", "On request")}
-                    </option>
-                    <option value="never">{t("zl4.permission.approvalNever", "Never")}</option>
+                    <option value="untrusted">Untrusted</option>
+                    <option value="on-request">On request</option>
+                    <option value="never">Never</option>
                   </select>
                 </div>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblReviewer", "Reviewer")}</label>
+                  <label>Reviewer</label>
                   <select
                     className="settings-select"
                     value={profile.reviewer}
@@ -975,15 +884,13 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                       })
                     }
                   >
-                    <option value="user">{t("zl4.permission.reviewerUser", "User")}</option>
-                    <option value="auto-review">
-                      {t("zl4.permission.reviewerAuto", "Auto-review")}
-                    </option>
-                    <option value="none">{t("zl4.permission.none", "None")}</option>
+                    <option value="user">User</option>
+                    <option value="auto-review">Auto-review</option>
+                    <option value="none">None</option>
                   </select>
                 </div>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblNetwork", "Network")}</label>
+                  <label>Network</label>
                   <select
                     className="settings-select"
                     value={profile.network}
@@ -1000,27 +907,20 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                       })
                     }
                   >
-                    <option value="disabled">{t("zl4.permission.netDisabled", "Disabled")}</option>
-                    <option value="on-request">
-                      {t("zl4.permission.onRequest", "On request")}
-                    </option>
-                    <option value="enabled">{t("zl4.permission.netEnabled", "Enabled")}</option>
+                    <option value="disabled">Disabled</option>
+                    <option value="on-request">On request</option>
+                    <option value="enabled">Enabled</option>
                   </select>
                 </div>
                 <p className="settings-help">
-                  {t(
-                    "zl4.permission.commandToolsHint",
-                    "Command tools follow this profile's access mode. There is no separate shell switch.",
-                  )}
+                  Command tools follow this profile&apos;s access mode. There is no separate shell
+                  switch.
                 </p>
                 <input
                   className="settings-input"
                   value={(profile.workspaceRoots || []).join(", ")}
                   aria-label={`${profile.id} additional roots`}
-                  placeholder={t(
-                    "zl4.permission.additionalRootsPlaceholder",
-                    "Additional workspace roots",
-                  )}
+                  placeholder="Additional workspace roots"
                   onChange={(e) =>
                     updateSettings({
                       ...settings,
@@ -1036,10 +936,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                     .map((rule) => `${rule.access}:${rule.path}`)
                     .join(", ")}
                   aria-label={`${profile.id} filesystem rules`}
-                  placeholder={t(
-                    "zl4.permission.fsRulesPlaceholder",
-                    "Filesystem rules: read:/path, write:/path, deny:/path",
-                  )}
+                  placeholder="Filesystem rules: read:/path, write:/path, deny:/path"
                   onChange={(e) =>
                     updateSettings({
                       ...settings,
@@ -1055,10 +952,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                     .map((rule) => `${rule.access}:${rule.pattern}`)
                     .join(", ")}
                   aria-label={`${profile.id} domain rules`}
-                  placeholder={t(
-                    "zl4.permission.domainRulesPlaceholder",
-                    "Domain rules: allow:example.com, deny:private.example.com",
-                  )}
+                  placeholder="Domain rules: allow:example.com, deny:private.example.com"
                   onChange={(e) =>
                     updateSettings({
                       ...settings,
@@ -1072,7 +966,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   className="button-small button-secondary"
                   onClick={() => removeCustomProfile(profile.id)}
                 >
-                  {t("zl4.permission.removeProfile", "Remove profile")}
+                  Remove profile
                 </button>
               </div>
             ))}
@@ -1080,23 +974,21 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
         )}
         {profileFormOpen ? (
           <div className="access-profile-form">
-            <label>{t("zl4.permission.newProfileIdLabel", "New profile ID")}</label>
+            <label>New profile ID</label>
             <input
               className="settings-input"
               value={newProfile.id}
               onChange={(e) => setNewProfile((profile) => ({ ...profile, id: e.target.value }))}
               placeholder="custom_workspace"
             />
-            <label>{t("zl4.permission.displayLabel", "Display label")}</label>
+            <label>Display label</label>
             <input
               className="settings-input"
               value={newProfile.label}
               onChange={(e) => setNewProfile((profile) => ({ ...profile, label: e.target.value }))}
               placeholder="Custom workspace"
             />
-            <label htmlFor="new-access-profile-extends">
-              {t("zl4.permission.inheritFrom", "Inherit from")}
-            </label>
+            <label htmlFor="new-access-profile-extends">Inherit from</label>
             <select
               id="new-access-profile-extends"
               className="settings-select"
@@ -1108,7 +1000,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                 }))
               }
             >
-              <option value="">{t("zl4.permission.none", "None")}</option>
+              <option value="">None</option>
               {inheritanceOptions
                 .filter((candidate) => candidate.id !== newProfile.id)
                 .map((candidate) => (
@@ -1122,13 +1014,13 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               onClick={addCustomProfile}
               disabled={saving}
             >
-              {t("settingsx.permission.addProfile", "Add custom profile")}
+              Add custom profile
             </button>
             <button
               className="button-secondary access-profile-form-submit"
               onClick={() => setProfileFormOpen(false)}
             >
-              {t("zl4.permission.cancel", "Cancel")}
+              Cancel
             </button>
           </div>
         ) : (
@@ -1137,17 +1029,15 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             onClick={() => setProfileFormOpen(true)}
             aria-expanded={false}
           >
-            {t("zl4.permission.newProfile", "New profile")}
+            New profile
           </button>
         )}
       </div>
 
       <div className="settings-subsection">
-        <h4 style={{ margin: "0 0 8px" }}>{t("zl4.permission.profileRules", "Profile rules")}</h4>
+        <h4 style={{ margin: "0 0 8px" }}>Profile rules</h4>
         {settings.rules.length === 0 ? (
-          <p className="settings-hint">
-            {t("zl4.permission.noProfileRules", "No profile rules saved yet.")}
-          </p>
+          <p className="settings-hint">No profile rules saved yet.</p>
         ) : (
           <div style={{ display: "grid", gap: "8px" }}>
             {settings.rules.map((rule, index) => (
@@ -1157,15 +1047,12 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               >
                 <div style={{ minWidth: 0 }}>
                   <div className="settings-label settings-list-row-title">
-                    {t("zl4.permission.effectViaSource", "{effect} via {source}", {
-                      effect: rule.effect.toUpperCase(),
-                      source: rule.source,
-                    })}
+                    {rule.effect.toUpperCase()} via {rule.source}
                   </div>
                   <div className="settings-hint">{scopeToLabel(rule.scope)}</div>
                 </div>
                 <button className="button-small button-secondary" onClick={() => removeRule(index)}>
-                  {t("zl4.permission.remove", "Remove")}
+                  Remove
                 </button>
               </div>
             ))}
@@ -1176,9 +1063,9 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
       <div className="settings-subsection">
         {ruleFormOpen ? (
           <>
-            <h4 style={{ margin: "0 0 8px" }}>{t("zl4.permission.addRuleBtn", "Add rule")}</h4>
+            <h4 style={{ margin: "0 0 8px" }}>Add rule</h4>
             <div className="settings-inline-input">
-              <label>{t("zl4.permission.lblEffect", "Effect")}</label>
+              <label>Effect</label>
               <select
                 className="settings-select"
                 value={ruleDraft.effect}
@@ -1189,14 +1076,14 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   }))
                 }
               >
-                <option value="allow">{t("zl4.permission.effectAllow", "Allow")}</option>
-                <option value="deny">{t("zl4.permission.effectDeny", "Deny")}</option>
-                <option value="ask">{t("zl4.permission.effectAsk", "Ask")}</option>
+                <option value="allow">Allow</option>
+                <option value="deny">Deny</option>
+                <option value="ask">Ask</option>
               </select>
             </div>
 
             <div className="settings-inline-input">
-              <label>{t("zl4.permission.lblScope", "Scope")}</label>
+              <label>Scope</label>
               <select
                 className="settings-select"
                 value={ruleDraft.scopeKind}
@@ -1207,19 +1094,17 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   }))
                 }
               >
-                <option value="tool">{t("zl4.permission.scopeOptTool", "Tool")}</option>
-                <option value="domain">{t("zl4.permission.scopeOptDomain", "Domain")}</option>
-                <option value="path">{t("zl4.permission.scopeOptPath", "Path")}</option>
-                <option value="command_prefix">
-                  {t("zl4.permission.scopeOptCommandPrefix", "Command prefix")}
-                </option>
-                <option value="mcp_server">{t("zl4.permission.scopeOptMcp", "MCP server")}</option>
+                <option value="tool">Tool</option>
+                <option value="domain">Domain</option>
+                <option value="path">Path</option>
+                <option value="command_prefix">Command prefix</option>
+                <option value="mcp_server">MCP server</option>
               </select>
             </div>
 
             {ruleDraft.scopeKind === "tool" && (
               <div className="settings-inline-input">
-                <label>{t("zl4.permission.lblToolName", "Tool name")}</label>
+                <label>Tool name</label>
                 <input
                   className="settings-input"
                   value={ruleDraft.toolName}
@@ -1232,7 +1117,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             {ruleDraft.scopeKind === "path" && (
               <>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblToolName", "Tool name")}</label>
+                  <label>Tool name</label>
                   <input
                     className="settings-input"
                     value={ruleDraft.toolName}
@@ -1243,7 +1128,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   />
                 </div>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblPathPrefix", "Path prefix")}</label>
+                  <label>Path prefix</label>
                   <input
                     className="settings-input"
                     value={ruleDraft.path}
@@ -1257,7 +1142,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             {ruleDraft.scopeKind === "domain" && (
               <>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblToolName", "Tool name")}</label>
+                  <label>Tool name</label>
                   <input
                     className="settings-input"
                     value={ruleDraft.toolName}
@@ -1268,7 +1153,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   />
                 </div>
                 <div className="settings-inline-input">
-                  <label>{t("zl4.permission.lblDomain", "Domain")}</label>
+                  <label>Domain</label>
                   <input
                     className="settings-input"
                     value={ruleDraft.domain}
@@ -1281,7 +1166,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
 
             {ruleDraft.scopeKind === "command_prefix" && (
               <div className="settings-inline-input">
-                <label>{t("zl4.permission.lblCommandPrefix", "Command prefix")}</label>
+                <label>Command prefix</label>
                 <input
                   className="settings-input"
                   value={ruleDraft.prefix}
@@ -1293,7 +1178,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
 
             {ruleDraft.scopeKind === "mcp_server" && (
               <div className="settings-inline-input">
-                <label>{t("zl4.permission.lblMcpServer", "MCP server name")}</label>
+                <label>MCP server name</label>
                 <input
                   className="settings-input"
                   value={ruleDraft.serverName}
@@ -1313,13 +1198,13 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   setRuleFormOpen(false);
                 }}
               >
-                {t("zl4.permission.cancel", "Cancel")}
+                Cancel
               </button>
               <button className="button-secondary" onClick={loadSettings}>
-                {t("settingsx.permission.reload", "Reload")}
+                Reload
               </button>
               <button className="button-primary" onClick={addRule} disabled={!canAddRule}>
-                {t("settingsx.permission.addRule", "Add Rule")}
+                Add Rule
               </button>
             </div>
           </>
@@ -1329,7 +1214,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
             onClick={() => setRuleFormOpen(true)}
             aria-expanded={false}
           >
-            {t("zl4.permission.addRuleBtn", "Add rule")}
+            Add rule
           </button>
         )}
       </div>
@@ -1337,14 +1222,9 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
       {statusMessage && <div className="settings-hint">{statusMessage}</div>}
 
       <div className="settings-subsection">
-        <h4 style={{ margin: "0 0 8px" }}>
-          {t("zl4.permission.workspaceLocalRules", "Workspace-local rules")}
-        </h4>
+        <h4 style={{ margin: "0 0 8px" }}>Workspace-local rules</h4>
         <p className="settings-hint">
-          {t(
-            "zl4.permission.wsLocalHint",
-            "These rules are persisted for the current workspace and can be removed directly here.",
-          )}
+          These rules are persisted for the current workspace and can be removed directly here.
         </p>
         {workspaceRemoval?.state === "finished" && (
           <p className="settings-hint" role={workspaceRemoval.error ? "alert" : "status"}>
@@ -1352,14 +1232,10 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
           </p>
         )}
         {!workspaceId ? (
-          <p className="settings-hint">
-            {t("zl4.permission.openWorkspaceHint", "Open a workspace to manage its local rules.")}
-          </p>
+          <p className="settings-hint">Open a workspace to manage its local rules.</p>
         ) : !workspaceListing || workspaceListing.state === "loading" ? (
           <p className="settings-hint" role="status">
-            {deletingRuleId
-              ? t("zl4.permission.removingWsRule", "Removing workspace rule...")
-              : t("zl4.permission.loadingWsRules", "Loading workspace rules...")}
+            {deletingRuleId ? "Removing workspace rule..." : "Loading workspace rules..."}
           </p>
         ) : workspaceListing.state === "error" ? (
           <>
@@ -1371,13 +1247,11 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               className="button-small button-secondary"
               onClick={() => setWorkspaceRuleRetry((retry) => retry + 1)}
             >
-              {t("settingsx.permission.retryRules", "Retry workspace rules")}
+              Retry workspace rules
             </button>
           </>
         ) : workspaceListing.rules.length === 0 ? (
-          <p className="settings-hint">
-            {t("zl4.permission.noWsRules", "No workspace-local rules saved yet.")}
-          </p>
+          <p className="settings-hint">No workspace-local rules saved yet.</p>
         ) : (
           <div style={{ display: "grid", gap: "8px" }}>
             {workspaceListing.rules.map((rule) => (
@@ -1387,9 +1261,7 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
               >
                 <div style={{ minWidth: 0 }}>
                   <div className="settings-label settings-list-row-title">
-                    {t("zl4.permission.effectViaWorkspace", "{effect} via workspace", {
-                      effect: rule.effect.toUpperCase(),
-                    })}
+                    {rule.effect.toUpperCase()} via workspace
                   </div>
                   <div className="settings-hint">{scopeToLabel(rule.scope)}</div>
                 </div>
@@ -1399,15 +1271,15 @@ export function PermissionSettingsPanel({ workspaceId }: PermissionSettingsPanel
                   onClick={() => void removeWorkspaceRule(rule.id || "")}
                   disabled={!rule.id || Boolean(deletingRuleId)}
                 >
-                  {deletingRuleId === rule.id
-                    ? t("zl4.permission.removing", "Removing...")
-                    : t("zl4.permission.remove", "Remove")}
+                  {deletingRuleId === rule.id ? "Removing..." : "Remove"}
                 </button>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      <RecurringApprovalsSettings />
 
       {isDirty && (
         <PermissionUnsavedChangesBar

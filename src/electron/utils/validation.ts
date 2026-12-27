@@ -29,6 +29,8 @@ import { BOT_FILE_ACCESS_VALUES } from "../../shared/bot-containment";
 import { z } from "zod";
 import { isSpaceRelativePath, isSpaceTemplate } from "../../shared/space-sandbox";
 import {
+  CLAUDE_CODE_EFFORTS,
+  CLAUDE_CODE_MODELS,
   EXTERNAL_RUNTIME_AGENTS,
   CoreEvalCaseStatus,
   CoreExperimentStatus,
@@ -464,8 +466,13 @@ export const AgentConfigSchema = z
         outputMode: z.literal("json"),
         permissionMode: z.enum(["approve-reads", "approve-all", "deny-all"]),
         ttlSeconds: z.number().int().min(0).max(86_400).optional(),
+        model: z.enum(CLAUDE_CODE_MODELS).optional(),
+        effort: z.enum(CLAUDE_CODE_EFFORTS).optional(),
       })
       .strict()
+      .refine((runtime) => runtime.agent === "claude" || (!runtime.model && !runtime.effort), {
+        message: "Only Claude Code takes a model or an effort here",
+      })
       .optional(),
     videoGenerationMode: z.boolean().optional(),
   })
@@ -601,6 +608,12 @@ export const TaskCreateSchema = z
 export const TaskRenameSchema = z.object({
   id: z.string().uuid(),
   title: z.string().min(1).max(MAX_TITLE_LENGTH),
+});
+
+export const TaskKillCommandSchema = z.object({
+  taskId: z.string().uuid(),
+  force: z.boolean().optional(),
+  commandId: z.string().min(1).max(200).optional(),
 });
 
 export const TaskWorkspaceUpdateSchema = z.object({
@@ -961,8 +974,6 @@ const ProviderRoutingSettingsSchema = {
 export const AnthropicSettingsSchema = z
   .object({
     apiKey: z.string().max(500).optional(),
-    subscriptionToken: z.string().max(2000).optional(),
-    authMethod: z.enum(["api_key", "subscription"]).optional(),
     ...ProviderRoutingSettingsSchema,
   })
   .optional();
@@ -3203,6 +3214,17 @@ export const AgentTerminalListRequestSchema = z.object({
 export const AgentTerminalTabRequestSchema = z.object({
   taskId: UUIDSchema,
   tabId: z.string().regex(/^bg-[0-9a-f]{8}$/, "Not an agent terminal tab id."),
+});
+
+/**
+ * Built-in tools settings from the renderer. The switches that let tools run without asking are
+ * checked one by one; the other fields are normalized when the settings are loaded.
+ */
+export const BuiltinToolsSettingsSaveSchema = z.looseObject({
+  toolAutoApprove: z
+    .record(z.string().min(1).max(200), z.boolean())
+    .refine((map) => Object.keys(map).length <= 500, "Too many entries")
+    .optional(),
 });
 
 export function validateInput<T>(schema: z.ZodSchema<T>, input: unknown, context?: string): T {

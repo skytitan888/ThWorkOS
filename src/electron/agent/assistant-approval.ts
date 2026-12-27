@@ -2,18 +2,21 @@ import type {
   ApprovalResponseAction,
   ApprovalType,
   InputRequest,
+  PermissionPromptActionOption,
   PermissionPromptDetails,
   RequestUserInputArgs,
 } from "../../shared/types";
 import {
   ASSISTANT_APPROVAL_QUESTION_ID,
   MAX_APPROVAL_PREVIEW_LENGTH,
+  MAX_COMMAND_PREVIEW_LENGTH,
   RESPONSIBILITY_ACTION_REVIEW_DECISION_QUESTION_ID,
 } from "../../shared/approval-draft-presentation";
 import {
   actionCardButtonLabel,
   approvalActionCardFromDetails,
 } from "../../shared/approval-action-card";
+import { describeCommandRisks } from "./runtime/command-risks";
 
 // Shared so the needs-you queue can tell approval decisions from ordinary questions.
 export { ASSISTANT_APPROVAL_QUESTION_ID };
@@ -39,19 +42,36 @@ const MAX_REVIEW_PERMISSION_LENGTH = 720;
 
 /**
  * The exact content an approval covers, kept line for line: a tool supplies it as
- * `approvalPreview: { label, text }` in the approval details.
+ * `approvalPreview: { label, text }` in the approval details. A command can add its `purpose`.
  */
 function buildApprovalPreview(details: Record<string, unknown> | undefined) {
   const raw = details?.approvalPreview;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const { label, text } = raw as Record<string, unknown>;
+  const { label, text, purpose } = raw as Record<string, unknown>;
   if (typeof text !== "string" || !text.trim()) return undefined;
   const content = text.replace(/\r\n?/g, "\n");
-  const omittedChars = Math.max(0, content.length - MAX_APPROVAL_PREVIEW_LENGTH);
+  const maxLength = label === "Command" ? MAX_COMMAND_PREVIEW_LENGTH : MAX_APPROVAL_PREVIEW_LENGTH;
+  const omittedChars = Math.max(0, content.length - maxLength);
+  const purposeText = label === "Command" ? normalizeText(purpose, 160) : "";
+  const { asks, risks, more } =
+    label === "Command" ? describeCommandRisks(content) : { asks: false, risks: [], more: 0 };
+  const profile = details?.accessProfile as { id?: unknown } | undefined;
+  const why =
+    label !== "Command" || risks.length > 0
+      ? ""
+      : asks
+        ? "Runs a command that always needs approval"
+        : profile?.id === "ask_for_approval"
+          ? "Ask for approval is on"
+          : "";
   return {
     label: normalizeText(label, 40) || "Content",
-    text: omittedChars > 0 ? content.slice(0, MAX_APPROVAL_PREVIEW_LENGTH) : content,
+    text: omittedChars > 0 ? content.slice(0, maxLength) : content,
     ...(omittedChars > 0 ? { omittedChars } : {}),
+    ...(risks.length > 0 ? { risks } : {}),
+    ...(more > 0 ? { moreRisks: more } : {}),
+    ...(why ? { why } : {}),
+    ...(purposeText ? { purpose: purposeText } : {}),
   };
 }
 
@@ -144,11 +164,6 @@ function getPermissionPrompt(details: unknown): Partial<PermissionPromptDetails>
 }
 
 /**
- * "Always allow" saves a workspace rule for the prompt's scope, so the card offers it only
- * when the permission engine produced a scope and suggested `allow_workspace`. The engine
- * withholds persistence for requests that must be decided one at a time.
- */
-/**
  * The app a computer use card may "Always allow", when the main process marked the request
  * (`AgentDaemon.computerUseAlwaysAllowCandidate`). Tool details never carry this mark.
  */
@@ -162,10 +177,19 @@ export function getAlwaysAllowApp(details: unknown): { bundleId: string; name: s
 }
 
 export function canOfferAssistantAlwaysAllow(details: unknown): boolean {
-  if (getAlwaysAllowApp(details)) return true;
+  return Boolean(getAlwaysAllowApp(details) || alwaysAllowOption(details));
+}
+
+/**
+ * "Always allow" saves a workspace rule for the prompt's scope (or the rules the option
+ * names), so the card offers it only when the permission engine produced a scope and
+ * suggested `allow_workspace`. The engine withholds persistence for requests that must be
+ * decided one at a time.
+ */
+function alwaysAllowOption(details: unknown): PermissionPromptActionOption | undefined {
   const prompt = getPermissionPrompt(details);
-  if (!prompt?.scope || !Array.isArray(prompt.suggestedActions)) return false;
-  return prompt.suggestedActions.some((option) => option?.action === "allow_workspace");
+  if (!prompt?.scope || !Array.isArray(prompt.suggestedActions)) return undefined;
+  return prompt.suggestedActions.find((option) => option?.action === "allow_workspace");
 }
 
 /** "Continue this <noun> only once": the approval type in words, not its code. */
@@ -205,7 +229,12 @@ export function buildAssistantApprovalRequest(
       : ASSISTANT_APPROVAL_QUESTION_ID;
   const requiresExactWriteReview = questionId === RESPONSIBILITY_ACTION_REVIEW_DECISION_QUESTION_ID;
   const safeDescription = normalizeText(description) || "The next operation needs your decision.";
-  const scopePreview = normalizeText(getPermissionPrompt(details)?.scopePreview);
+  // The scope of a command is its whole text. The card shows the command itself, so a long one
+  // is only named here.
+  const scopePreview = normalizeText(
+    getPermissionPrompt(details)?.scopePreview,
+    approvalType === "run_command" ? 120 : undefined,
+  );
   const taskConsent =
     (approvalType === "external_service" ||
       approvalType === "network_access" ||
@@ -222,7 +251,11 @@ export function buildAssistantApprovalRequest(
       ? consentLabel
       : "Allow for this task"
     : "Allow once";
-  const scopeText = scopePreview ? ` Scope: ${scopePreview}.` : "";
+  // Without "Always allow" the answer covers this one request, which the preview shows in full.
+  const scopeText =
+    scopePreview && !(detailsRecord?.approvalPreview && !canOfferAssistantAlwaysAllow(details))
+      ? ` Scope: ${scopePreview}.`
+      : "";
   // Exact content the decision is about (a PACT message is up to 4000 characters), written by
   // the main process; it gets its own bound so the description limit never truncates it.
   const reviewText = normalizeText(detailsRecord?.approvalReviewText, 4600);
@@ -253,6 +286,9 @@ export function buildAssistantApprovalRequest(
     },
   ];
   const alwaysAllowApp = getAlwaysAllowApp(details);
+  // Set when "Always allow" covers more, or less, than the scope alone suggests; the card then
+  // says so before the person answers.
+  let coverageText = "";
   if (alwaysAllowApp && !requiresExactWriteReview) {
     options.push({
       label: ALWAYS_ALLOW_LABEL,
@@ -262,11 +298,17 @@ export function buildAssistantApprovalRequest(
   }
   // Task consent already covers the task, and an exact-write review approves one write only.
   else if (!taskConsent && !requiresExactWriteReview && canOfferAssistantAlwaysAllow(details)) {
+    const option = alwaysAllowOption(details);
+    const coverage = normalizeText(option?.coverage);
+    if (coverage) coverageText = ` ${ALWAYS_ALLOW_LABEL} covers ${coverage}`;
     options.push({
       label: ALWAYS_ALLOW_LABEL,
-      description: scopePreview
-        ? `Continue and stop asking in this workspace for ${scopePreview}.`
-        : `Continue and stop asking for this ${operation} in this workspace.`,
+      description:
+        coverage && option?.scopes?.length
+          ? `Continue and stop asking for ${coverage}`
+          : scopePreview
+            ? `Continue and stop asking in this workspace for ${scopePreview}.`
+            : `Continue and stop asking for this ${operation} in this workspace.`,
     });
   }
   options.push({
@@ -289,7 +331,7 @@ export function buildAssistantApprovalRequest(
               ? ` Consent covers ${taskConsent}.`
               : ` Consent covers ${taskConsent} until this task ends.`
             : ""
-        } Do you want CoWork to continue?`,
+        }${coverageText} Do you want CoWork to continue?`,
         ...(preview ? { preview } : {}),
         ...(actionCard ? { actionCard } : {}),
         options,

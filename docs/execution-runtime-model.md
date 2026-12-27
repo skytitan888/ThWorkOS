@@ -109,7 +109,7 @@ Execution is now provenance-aware as well as tool-aware.
 That provenance is then reused by the approval layer:
 
 - `http_request` can resolve to either `network_access` or `data_export` depending on request shape
-- `analyze_image` and `read_pdf_visual` are modeled as `data_export`
+- `analyze_image` and `read_pdf_visual` are modeled as `data_export`; [standing consent](permission-system.md#looking-at-pictures-and-pdf-pages) for a workspace, or for all of them, covers both
 - export-sensitive approval prompts can include the destination plus the direct source and recent-read security context
 
 This preserves the existing rich read/search workflow while making outbound transfer decisions aware
@@ -348,6 +348,18 @@ If `worker_role` is omitted or set to `auto`, the runtime infers a role from the
 - merge/combine/summarize predecessor outputs -> `synthesizer`
 - everything else -> `implementer`
 
+A researcher cannot look at pictures. When a delegation gets that role, asked for or inferred, but the
+work is a picture check, it runs as a `verifier` instead, and the tool result says so when the role was
+asked for. A picture check is a `vision` capability hint, a prompt that says to use `analyze_image` or
+`read_pdf_visual`, or one that asks to look at a named picture file, at PDF pages, or at frames,
+screenshots or other pictures it only describes.
+The role stays `researcher` when the picture is only mentioned in work on code or text, when a described
+picture may be code or data (a call stack frame, an image component), for a text extraction with no
+`vision` hint and no picture tool in the prompt, when the work also needs the web, when the parent may
+not use the picture tools itself, and for an agent picked with `acp_agent_id` or `runtime`. Choose
+`implementer` when the work also needs commands.
+Test: `src/electron/agent/__tests__/picture-check-role.test.ts`.
+
 ### Structured delegation brief
 
 Every delegated target receives a brief with the same fields:
@@ -383,6 +395,11 @@ Researcher work is limited to local workspace inspection. Shell, browser, comput
 connector, MCP, and other system actions are denied by the read-only contract. Assign
 web or external-service research to a separately authorized task.
 
+A verifier is read-only in the same way, with one addition: with
+[your consent](permission-system.md#looking-at-pictures-and-pdf-pages) it may look at pictures
+and PDF pages with `analyze_image` and `read_pdf_visual`. Without a saved answer it asks in the chat of
+its main task.
+
 The researcher boundary is re-applied at daemon entrypoints and when the executor
 merges or restores task configuration. Turn-only overrides and recovered queued
 messages cannot restore shell, write, or external ACP runtime access. The boundary
@@ -402,6 +419,11 @@ A mandatory verifier must finish and return a usable verdict. A thrown exception
 missing result or blocking verdict withholds success. If the work otherwise passed, the desktop
 can run the read-only verification again on the same run. A clean retry never reproduces the
 original operation. See [recovery actions](work-session-model.md#recovery-actions).
+
+The time limit of the final check follows the files it has to look at: 5 minutes, plus more for each
+picture, video, PDF, Office document and other file, up to 15 minutes. A check that makes no progress for
+150 seconds ends earlier. Time in the queue does not count, and an open
+question to you is not taken for standing still. The rules are in `src/electron/agent/runtime/verification-scope.ts`.
 
 ### Checklist reminders
 

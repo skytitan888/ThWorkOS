@@ -1,4 +1,10 @@
 import type { AttemptResolution } from "../../shared/run-recovery";
+import {
+  collectReadFiles,
+  countToolUsage,
+  TOOL_USAGE_EVENT_TYPES,
+  type EarlierToolUsage,
+} from "../../shared/task-tool-usage";
 import { TimelineProjectionOutboxRepository } from "./TimelineProjectionOutboxRepository";
 import { sameRunState, type RunFence } from "./run-state-sql";
 import { ToolAttemptStore, UnresolvedEffectsError } from "./tool-attempt-sql";
@@ -10,6 +16,7 @@ import {
   assertApprovalDraftsCurrent,
   captureApprovalDrafts,
   readApprovalDraftPreviews,
+  readApprovalVisualFile,
   type ApprovalDraftReadContext,
 } from "./approval-drafts";
 import {
@@ -3800,6 +3807,75 @@ export class TaskEventRepository {
       .deferred();
   }
 
+  /** The tool calls before a point in a session. Only the fields that the counts need are read. */
+  findToolUsageBefore(taskId: string, before: TaskTimelinePageCursor): EarlierToolUsage {
+    flushPendingTimelineTask(this.db, taskId);
+    // As in the pages: the row itself knows its place, also after a legacy task was renumbered.
+    const anchor = before.id
+      ? (this.prepareTimelineRead(`
+          SELECT COALESCE(seq, timestamp) AS position, timestamp, id
+          FROM task_events WHERE id = ? AND task_id = ?
+        `).get(before.id, taskId) as
+          | { position: number; timestamp: number; id: string }
+          | undefined)
+      : undefined;
+    const position = anchor?.position ?? before.order;
+    const timestamp = anchor?.timestamp ?? before.timestamp;
+    const rows = this.prepareTimelineRead(`
+      SELECT
+        COALESCE(legacy_type, type) AS type,
+        timestamp,
+        json_extract(payload, '$.tool') AS tool,
+        json_extract(payload, '$.toolUseId') AS toolUseId,
+        json_extract(payload, '$.callId') AS callId,
+        json_extract(payload, '$.id') AS id,
+        json_extract(payload, '$.command') AS command,
+        json_extract(payload, '$.cwd') AS cwd,
+        json_extract(payload, '$.input.path') AS inputPath,
+        json_extract(payload, '$.input.command') AS inputCommand,
+        json_extract(payload, '$.input.cwd') AS inputCwd
+      FROM task_events
+      WHERE task_id = ?
+        AND COALESCE(legacy_type, type) IN (${TOOL_USAGE_EVENT_TYPES.map(() => "?").join(", ")})
+        AND COALESCE(seq, timestamp) <= ?
+        AND (COALESCE(seq, timestamp) < ? OR timestamp < ? OR (timestamp = ? AND id < ?))
+        AND json_valid(payload)
+      ORDER BY COALESCE(seq, timestamp), timestamp, task_events.id
+    `).all(
+      taskId,
+      ...TOOL_USAGE_EVENT_TYPES,
+      position,
+      position,
+      timestamp,
+      timestamp,
+      anchor?.id ?? before.id ?? "",
+    ) as Any[];
+    const events = rows.map((row) => ({
+      taskId,
+      type: String(row.type),
+      timestamp: Number(row.timestamp) || 0,
+      payload: {
+        tool: row.tool,
+        toolUseId: row.toolUseId,
+        callId: row.callId,
+        id: row.id,
+        command: row.command,
+        cwd: row.cwd,
+        input: {
+          path: row.inputPath,
+          command: row.inputCommand,
+          // Absent and null differ when a command is paired with its copy.
+          ...(row.inputCwd === null ? {} : { cwd: row.inputCwd }),
+        },
+      },
+    }));
+    const typeOf = (event: { type: string }) => event.type;
+    return {
+      tools: countToolUsage(events, typeOf),
+      readFiles: collectReadFiles(events, typeOf),
+    };
+  }
+
   findTimelinePage(request: TaskTimelinePageRequest): TaskTimelinePageResult {
     const taskId = typeof request.taskId === "string" ? request.taskId.trim() : "";
     const seeking = request.aroundEventId !== undefined;
@@ -5265,6 +5341,15 @@ export class ApprovalStore {
   }
 
   draftPreviews(approvalId: string, revisionHash: string) {
+    return readApprovalDraftPreviews(this.db, this.pendingRevision(approvalId, revisionHash));
+  }
+
+  /** The picture or PDF a pending visual analysis request would send, in the recorded version. */
+  draftVisualFile(approvalId: string, revisionHash: string) {
+    return readApprovalVisualFile(this.db, this.pendingRevision(approvalId, revisionHash));
+  }
+
+  private pendingRevision(approvalId: string, revisionHash: string): ApprovalRequest {
     const request = this.findById(approvalId);
     if (
       !request ||
@@ -5274,7 +5359,7 @@ export class ApprovalStore {
       approvalRequestRevisionHash(request) !== revisionHash
     )
       throw new Error("Approval request changed or expired");
-    return readApprovalDraftPreviews(this.db, request);
+    return request;
   }
 
   /** Fresh approved-request/file check at grant consumption, never a read-scope grant. */

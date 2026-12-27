@@ -1,3 +1,4 @@
+import { isSubAgentStillRunning } from "../../shared/run-outcome";
 import { truncateToolResult } from "./context-manager";
 import { takeGpuPreviewImages } from "./gpu-preview-images";
 import type { LLMImageMimeType, LLMToolResult, LLMToolResultCompanionContent } from "./llm";
@@ -522,6 +523,7 @@ const TOOL_FAILURE_RESULT_ITEMS_MAX = 8;
 const TOOL_FAILURE_DETAIL_FIELDS = [
   "message",
   "hint",
+  "did_you_mean",
   "suggestion",
   "details",
   "status",
@@ -891,6 +893,10 @@ function buildComputerUseCompanionContent(
         type: "image",
         data: imageBase64,
         mimeType: mediaType,
+        // A built page can be judged in a later step. A live screen must be captured again.
+        ...(toolName === "preview_web_page"
+          ? { openedWith: `preview_web_page of ${result.path}` }
+          : {}),
       },
     ],
   };
@@ -943,7 +949,10 @@ export function buildNormalizedToolResult(opts: {
   spill?: ToolResultSpillSink;
 }): { toolResult: LLMToolResult; resultIsError: boolean; toolFailureReason: string } {
   const resultIsError = Boolean(
-    opts.result && opts.result.success === false && !isPendingVideoJob(opts.toolName, opts.result),
+    opts.result &&
+    opts.result.success === false &&
+    !isPendingVideoJob(opts.toolName, opts.result) &&
+    !isSubAgentStillRunning(opts.toolName, opts.result),
   );
   const advisoryFallbackFailure = isAdvisoryToolFailureResult(opts.result);
   const normalizedFailure = resultIsError
@@ -1484,6 +1493,9 @@ export function isHardToolFailure(toolName: string, result: Any, failureReason =
   }
 
   if (toolName === "Skill") {
+    // The answer names a real skill close to the one asked for, so the next call can use it.
+    // The tool failure tracker still stops a model that keeps guessing.
+    if (message.endsWith("not found") && result.did_you_mean?.length > 0) return false;
     return /not currently executable|cannot be invoked automatically|not found|blocked by|disabled/.test(
       message,
     );

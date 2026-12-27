@@ -132,6 +132,7 @@ const TOOL_ATTEMPT_METHODS = [
   "settleJob",
   "settleApplication",
   "reconcileApplications",
+  "reconcileAgentStarts",
   "finish",
   "listForTask",
   "unresolvedTaskIds",
@@ -300,6 +301,7 @@ export const AnnotationRepository = repositoryFacade<
 
 const APPROVAL_METHODS = [
   "draftPreviews",
+  "draftVisualFile",
   "approvedRevisionCurrent",
   "resolvePending",
   "create",

@@ -129,7 +129,7 @@ CoWork now models outbound transfer separately from generic network reads.
 - `web_fetch` is a network read and stays in the `network_access` lane
 - `http_request` stays in `network_access` only for plain `GET` or `HEAD` requests with no body and no custom headers
 - mutating or payload-carrying `http_request` calls are classified as `data_export`
-- `analyze_image` and `read_pdf_visual` are also classified as `data_export` because file bytes are sent to external model providers
+- `analyze_image` and `read_pdf_visual` are also classified as `data_export` because file bytes are sent to external model providers. [Standing consent](../permission-system.md#looking-at-pictures-and-pdf-pages) can answer that question for a workspace or for all of them; it never answers whether a file outside the workspace may be read
 - `parse_document` is the local document/PDF text extraction path. Uploaded PDF excerpts and parser results remain untrusted document data, but ordinary PDF text reading does not become `data_export` unless the task uses an outbound tool such as `read_pdf_visual`.
 
 ### Destination Controls
@@ -328,6 +328,51 @@ All sensitive settings including API keys, preferences, and configurations are s
 - Search provider credentials
 - Channel/gateway settings
 - All user preferences
+
+### Subscription Tokens
+
+No path in CoWork OS may use a Claude subscription token (`sk-ant-oat...`) as a model credential.
+[Anthropic's terms](https://code.claude.com/docs/en/legal-and-compliance) don't let third-party
+products collect, store or send requests with one. The user-facing side is in
+[Claude subscription tokens](../providers.md#claude-subscription-tokens).
+
+`src/shared/anthropic-subscription-token.ts` is the only definition of what such a token looks like
+and of the messages people see. The checks run in the main process; the note in Settings is only a
+convenience.
+
+| Stage | Check |
+| --- | --- |
+| Final gate | `createAnthropicClient` in `src/electron/agent/llm/sdk-loaders.ts` is the only place that creates the direct Anthropic SDK client. It refuses a token as the key or in `ANTHROPIC_CUSTOM_HEADERS`. It also refuses a missing key, because the SDK would then look for other credentials on the machine. |
+| Other clients | The Pi, Anthropic-compatible and OpenAI-compatible providers refuse a token when they are created. |
+| Provider factory | `LLMProviderFactory` refuses a token for any provider, also after resolving a password manager reference. |
+| Saving | `LLMProviderFactory.saveSettings` rejects provider settings that contain a token, whoever the caller is. |
+| Loading | `LLMProviderFactory.loadSettings` deletes a saved token and writes the cleaned settings. It writes nothing when there is nothing to remove or the settings can't be decrypted. If the write fails, the token is still left out of the settings in use. |
+| Importing | Imports from other assistants, `.env` files and the process environment skip a token and report it. |
+| Agent commands | `ShellTools` does not pass a token in `ANTHROPIC_API_KEY` to the command-line agents it starts. |
+
+Deleting a token does not revoke it at Anthropic. Copies of the database made before the upgrade,
+and profiles that have not been opened since, still hold it in encrypted form.
+
+New code that sends a model credential to Anthropic must use `createAnthropicClient`, or call
+`assertNotAnthropicSubscriptionToken` where it creates its client. Redaction still covers these
+tokens, so keep the `sk-ant-` patterns.
+
+Tests: `src/shared/__tests__/anthropic-subscription-token.test.ts` (detection and cleanup),
+`src/electron/agent/llm/__tests__/subscription-token-removal.test.ts` (saved settings, decryption
+failure, saving, password managers, every client type),
+`src/electron/agent/llm/__tests__/sdk-loaders.test.ts` (final gate),
+`src/electron/agent/llm/__tests__/anthropic-cache-transport.test.ts` (headers sent),
+`src/electron/agent-import/__tests__/agent-import.test.ts` and
+`src/electron/utils/__tests__/env-migration.test.ts` (imports).
+
+### Claude Code Sessions
+
+Claude Code sessions run outside CoWork's sandbox. With Ask for approval, each write, command, web
+request and read outside the workspace needs its own approval. With Approve for me, Claude Code's
+own auto mode decides; with Full access, CoWork's permission rules answer without a card. Protected
+paths and blocked commands are refused in every one, and profiles with limits that a program
+outside the sandbox can't be held to are refused as a whole. Only messages the person sends in the desktop window can start a turn. The checks and
+their tests are in [Running a session in your own Claude Code](../claude-code-runtime.md).
 
 ### Memory Write Governance
 

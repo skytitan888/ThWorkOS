@@ -1,3 +1,4 @@
+import type { EarlierToolUsage, EarlierToolUsageRequest } from "../shared/task-tool-usage";
 import type { RecoveryCommand, RecoveryResult } from "../shared/run-recovery";
 import type {
   ApproveCompletedTaskSkill,
@@ -45,6 +46,7 @@ import {
   COMPOSER_PREDICTION_CHANNEL,
   COMPOSER_PREDICTION_CANCEL_CHANNEL,
 } from "../shared/composer-predictions";
+import { SIDEBAR_ICONS_PICK_CHANNEL } from "../shared/sidebar-icons";
 import type {
   ApprovalRequest,
   SpaceSandboxConfig,
@@ -67,6 +69,7 @@ import type {
   StorageTrashResult,
 } from "../shared/storage-usage";
 import { GPU_MACHINE_IPC_CHANNELS } from "../shared/gpu-machines";
+import { CLAUDE_CODE_IPC_CHANNELS } from "../shared/claude-code-runtime";
 import type { AndroidPhoneSettings, AndroidPhoneStatus } from "../shared/android-phone";
 import type {
   CuaSpaceConnectionResult,
@@ -2697,6 +2700,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
     >,
   cancelComposerPrediction: (requestId: string) =>
     ipcRenderer.invoke(COMPOSER_PREDICTION_CANCEL_CHANNEL, requestId) as Promise<void>,
+  pickSidebarIcons: (request: import("../shared/sidebar-icons").SidebarIconPickRequest) =>
+    ipcRenderer.invoke(SIDEBAR_ICONS_PICK_CHANNEL, request) as Promise<
+      import("../shared/sidebar-icons").SidebarIconPicks
+    >,
   // Task APIs
   createTask: (data: Any) => ipcRenderer.invoke(IPC_CHANNELS.TASK_CREATE, data),
   getTask: (id: string) => invokeTaskIpcWithRendererTiming(IPC_CHANNELS.TASK_GET, id),
@@ -2919,8 +2926,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke(IPC_CHANNELS.TASK_PROPOSAL_DISMISS, { proposalId }),
   sendStdin: (taskId: string, input: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.TASK_SEND_STDIN, { taskId, input }),
-  killCommand: (taskId: string, force?: boolean) =>
-    ipcRenderer.invoke(IPC_CHANNELS.TASK_KILL_COMMAND, { taskId, force }),
+  killCommand: (taskId: string, force?: boolean, commandId?: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TASK_KILL_COMMAND, { taskId, force, commandId }),
   renameTask: (id: string, title: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.TASK_RENAME, { id, title }),
   updateTaskWorkspace: (taskId: string, workspaceId: string) =>
@@ -2961,6 +2968,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ),
   getTaskEventDetail: (request: TaskEventDetailRequest) =>
     invokeTaskIpcWithRendererTiming<TaskEventDetailResult>(IPC_CHANNELS.TASK_EVENT_DETAIL, request),
+  getEarlierToolUsage: (request: EarlierToolUsageRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.TASK_EARLIER_TOOL_USAGE, request) as Promise<EarlierToolUsage>,
   getTaskLearningProgress: (taskId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.TASK_LEARNING_PROGRESS, taskId) as Promise<
       TaskLearningProgress[]
@@ -3027,6 +3036,14 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke(IPC_CHANNELS.TASK_EDIT_QUEUED_INPUT, input) as Promise<
       import("../shared/queued-task-input").QueuedTaskInput
     >,
+
+  deleteQueuedTaskInput: (
+    input: import("../shared/queued-task-input").DeleteQueuedTaskInput,
+  ): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TASK_DELETE_QUEUED_INPUT, input),
+
+  sendQueuedInputNow: (
+    input: import("../shared/queued-task-input").SendQueuedNowInput,
+  ): Promise<void> => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.SEND_QUEUED_NOW, input),
 
   // Send follow-up message to a task (optionally with image attachments)
   sendMessage: (
@@ -3467,11 +3484,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   ) => ipcRenderer.invoke(IPC_CHANNELS.LLM_SET_MODEL, selection),
   getProviderModels: (providerType: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.LLM_GET_PROVIDER_MODELS, providerType),
-  getAnthropicModels: (credentials?: {
-    apiKey?: string;
-    subscriptionToken?: string;
-    authMethod?: "api_key" | "subscription";
-  }) => ipcRenderer.invoke(IPC_CHANNELS.LLM_GET_ANTHROPIC_MODELS, credentials),
+  getAnthropicModels: (credentials?: { apiKey?: string }) =>
+    ipcRenderer.invoke(IPC_CHANNELS.LLM_GET_ANTHROPIC_MODELS, credentials),
   refreshCustomProviderModels: (
     providerType: string,
     overrides?: { apiKey?: string; baseUrl?: string },
@@ -4584,6 +4598,28 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke(GPU_MACHINE_IPC_CHANNELS.JOB_STATUS, data),
   stopGpuJob: (data: { taskId: string; jobId: string }) =>
     ipcRenderer.invoke(GPU_MACHINE_IPC_CHANNELS.JOB_STOP, data),
+  // The person's own Claude Code as a runtime (Settings > AI & Models > Claude Code)
+  getClaudeCodeState: () => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.GET_STATE),
+  checkClaudeCode: () => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.CHECK_STATUS),
+  setClaudeCodeEnabled: (
+    data: { enabled: true; acceptedDisclosureVersion: number } | { enabled: false },
+  ) => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.SET_ENABLED, data),
+  getClaudeCodeLimits: (data: { refresh: boolean }) =>
+    ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.GET_LIMITS, data),
+  setClaudeCodeNewSession: (
+    data: import("../shared/claude-code-runtime").ClaudeCodeNewSession,
+  ): Promise<void> => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.SET_NEW_SESSION, data),
+  setClaudeCodeTaskOptions: (
+    data: { taskId: string } & import("../shared/claude-code-runtime").ClaudeCodeOptions,
+  ) => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.SET_TASK_OPTIONS, data),
+  onClaudeCodeLimits: (
+    callback: (limits: import("../shared/claude-code-runtime").ClaudeCodeLimits) => void,
+  ) => {
+    const handler = (_: Any, limits: import("../shared/claude-code-runtime").ClaudeCodeLimits) =>
+      callback(limits);
+    ipcRenderer.on(CLAUDE_CODE_IPC_CHANNELS.LIMITS_UPDATED, handler);
+    return () => ipcRenderer.removeListener(CLAUDE_CODE_IPC_CHANNELS.LIMITS_UPDATED, handler);
+  },
   // 3D model cards (::model{}) and the Meshy connector's cards and gallery
   readModel3d: (data: { filePath: string; workspacePath?: string }) =>
     ipcRenderer.invoke(IPC_CHANNELS.MODEL3D_READ, data),
@@ -6654,6 +6690,10 @@ export interface ElectronAPI {
     request: import("../shared/composer-predictions").ComposerPredictionRequest,
   ) => Promise<import("../shared/composer-predictions").ComposerPrediction | null>;
   cancelComposerPrediction?: (requestId: string) => Promise<void>;
+  /** Icons for the sidebar's strip, picked by the model from the titles. Desktop only. */
+  pickSidebarIcons?: (
+    request: import("../shared/sidebar-icons").SidebarIconPickRequest,
+  ) => Promise<import("../shared/sidebar-icons").SidebarIconPicks>;
   getComposerDraft?: (request: ComposerDraftGetRequest) => Promise<ComposerDraft | null>;
   upsertComposerDraft?: (draft: ComposerDraft) => Promise<{
     accepted: boolean;
@@ -6712,7 +6752,7 @@ export interface ElectronAPI {
   doTaskProposalHere: (proposalId: string) => Promise<void>;
   dismissTaskProposal: (proposalId: string) => Promise<void>;
   sendStdin: (taskId: string, input: string) => Promise<boolean>;
-  killCommand: (taskId: string, force?: boolean) => Promise<boolean>;
+  killCommand: (taskId: string, force?: boolean, commandId?: string) => Promise<boolean>;
   renameTask: (id: string, title: string) => Promise<void>;
   updateTaskWorkspace: (taskId: string, workspaceId: string) => Promise<Any>;
   setTaskModel: (selection: {
@@ -6739,6 +6779,8 @@ export interface ElectronAPI {
   getTaskEvents: (taskId: string) => Promise<Any[]>;
   getTaskTimelinePage: (request: TaskTimelinePageRequest) => Promise<TaskTimelinePageResult>;
   getTaskEventDetail: (request: TaskEventDetailRequest) => Promise<TaskEventDetailResult>;
+  /** The tool calls and files read before the loaded part of a session. */
+  getEarlierToolUsage: (request: EarlierToolUsageRequest) => Promise<EarlierToolUsage>;
   getTaskLearningProgress: (taskId: string) => Promise<TaskLearningProgress[]>;
   /** Settings > Storage: automatic archiving and deleting old archived sessions. */
   getSessionCleanupSettings: () => Promise<
@@ -6788,6 +6830,13 @@ export interface ElectronAPI {
   editQueuedTaskInput: (
     input: import("../shared/queued-task-input").EditQueuedTaskInput,
   ) => Promise<import("../shared/queued-task-input").QueuedTaskInput>;
+  deleteQueuedTaskInput: (
+    input: import("../shared/queued-task-input").DeleteQueuedTaskInput,
+  ) => Promise<void>;
+  /** Desktop only: adds a waiting message to the running Claude Code turn. */
+  sendQueuedInputNow?: (
+    input: import("../shared/queued-task-input").SendQueuedNowInput,
+  ) => Promise<void>;
   sendMessage: (
     taskId: string,
     message: string,
@@ -7130,8 +7179,6 @@ export interface ElectronAPI {
   >;
   getAnthropicModels: (credentials?: {
     apiKey?: string;
-    subscriptionToken?: string;
-    authMethod?: "api_key" | "subscription";
   }) => Promise<Array<{ id: string; displayName: string; description: string }>>;
   refreshCustomProviderModels: (
     providerType: string,
@@ -8291,6 +8338,8 @@ export interface ElectronAPI {
   handBackComputer: (taskId: string) => Promise<ComputerViewState>;
   /** Opens the bot's own desktop in a window (full view; you can use it after taking over). */
   openBotDesktop: (taskId: string) => Promise<{ opened: boolean }>;
+  /** Browser app only: the server's room for computers of their own. */
+  getTaskComputerCapacity?: () => Promise<import("../shared/bot-computer").TaskComputerCapacity>;
   stopBotDesktop: (taskId: string) => Promise<{ stopped: boolean }>;
   /** The newest files in the bot's work folder on its own desktop. */
   listBotDesktopFiles: (
@@ -8717,6 +8766,25 @@ export interface ElectronAPI {
     taskId: string;
     jobId: string;
   }) => Promise<import("../shared/gpu-machines").GpuJobReport>;
+  /** Desktop only: the person's own Claude Code as a runtime. Status fields only, no account. */
+  getClaudeCodeState?: () => Promise<import("../shared/claude-code-runtime").ClaudeCodeState>;
+  checkClaudeCode?: () => Promise<import("../shared/claude-code-runtime").ClaudeCodeState>;
+  setClaudeCodeEnabled?: (
+    data: { enabled: true; acceptedDisclosureVersion: number } | { enabled: false },
+  ) => Promise<import("../shared/claude-code-runtime").ClaudeCodeState>;
+  getClaudeCodeLimits?: (data: {
+    refresh: boolean;
+  }) => Promise<import("../shared/claude-code-runtime").ClaudeCodeLimits>;
+  /** The model and effort of one Claude Code session, from its next message on. */
+  setClaudeCodeNewSession?: (
+    data: import("../shared/claude-code-runtime").ClaudeCodeNewSession,
+  ) => Promise<void>;
+  setClaudeCodeTaskOptions?: (
+    data: { taskId: string } & import("../shared/claude-code-runtime").ClaudeCodeOptions,
+  ) => Promise<Task>;
+  onClaudeCodeLimits?: (
+    callback: (limits: import("../shared/claude-code-runtime").ClaudeCodeLimits) => void,
+  ) => () => void;
   /** Desktop only: a .glb/.gltf from the workspace or one Meshy saved, for the 3D viewer. */
   readModel3d?: (data: {
     filePath: string;

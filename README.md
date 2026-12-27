@@ -149,6 +149,7 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 | [Models & Access](docs/providers.md) | Provider routes, sign-ins, local models, fallbacks |
 | [Migrating from Hermes](docs/migrating-from-hermes.md) · [OpenClaw](docs/migrating-from-openclaw.md) · [Claude Code and Cursor](docs/migrating-from-claude-code-and-cursor.md) | Import persona, memory, skills, MCP servers, bots and schedules |
 | [Access Profiles](docs/access-profiles.md) | Approvals, sandbox, network and filesystem policy |
+| [Claude Code Runtime](docs/claude-code-runtime.md) | Run a session in the Claude Code you installed, and what CoWork reads, asks and refuses |
 | [Security Guide](docs/security-guide.md) | Threat model, guardrails, sandboxing, credential storage, post-quantum status |
 | [Self-Hosting](docs/self-hosting.md) | Linux server, Docker and remote access |
 | [Development](docs/development.md) | Build from source and run the tests |
@@ -170,14 +171,14 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 | Signal | Current | All time |
 |---|---:|---:|
 | GitHub stars | 587 | n/a |
-| GitHub forks | 127 | n/a |
-| Installer/server downloads | 12,350 | 12,350 |
-| Download delta | +78 | n/a |
-| npm downloads | 732 (last week) | 13,596 |
-| GitHub views, last 14-ish days | unavailable | n/a |
-| GitHub clones, last 14-ish days | unavailable | n/a |
+| GitHub forks | 130 | n/a |
+| Installer/server downloads | 12,435 | 12,435 |
+| Download delta | +85 | n/a |
+| npm downloads | 787 (last week) | 13,701 |
+| GitHub views, last 14-ish days | 1,826 total / 1,000 unique | n/a |
+| GitHub clones, last 14-ish days | 14,420 total / 1,979 unique | n/a |
 
-Generated 2026-12-25T10:31:03.054Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2026-12-26T09:52:47.366Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
 ## License

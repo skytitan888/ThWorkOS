@@ -47,7 +47,13 @@ import {
 import {
   isExplicitExportConsentRequest,
   isGpuMachineConsentRequest,
+  isVisualAnalysisConsentRequest,
 } from "../visual-consent-policy";
+import {
+  isStandingVisualConsent,
+  standingVisualConsentApplies,
+  withVisualConsentCoverage,
+} from "./visual-standing-consent";
 import {
   isLikelyNetworkShellCommand,
   maskShellDataArguments,
@@ -55,6 +61,7 @@ import {
 } from "../../../shared/shell-network";
 import { isIrreversibleShellCommand } from "../../../shared/irreversible-commands";
 import { domainMatches } from "../../security/network-policy";
+import { visualAnalysisMayUseNetwork } from "../../security/visual-analysis-network";
 import type { MCPToolPolicy } from "../../mcp/tool-policy";
 import {
   evaluateWorkspaceFilesystemAccess,
@@ -64,6 +71,8 @@ import {
   type AccessFilesystemOperation,
 } from "../../security/access-profile-paths";
 import { ENVIRONMENT_BROWSER_TOOLS } from "../../../shared/execution-environment";
+import { isDiskFormatCommand, matchesDangerousCommandRule } from "./command-risks";
+import { withoutOwnScratchDeletes } from "./scratch-deletes";
 import { EXPLICIT_CONSENT_KINDS, type ExplicitConsentKind } from "../../../shared/explicit-consent";
 
 const SOURCE_PRECEDENCE: Record<string, number> = {
@@ -104,6 +113,16 @@ export interface PermissionEngineRequest {
   trustedLocalComputerUse?: boolean;
   /** Host-resolved routing to the task's isolated browser, never a tool input flag. */
   trustedTaskComputer?: boolean;
+  /**
+   * Set by requestApproval for an external runtime, never by a tool: what needs consent stays a
+   * question in Full access. requestApproval refuses it when nobody can answer a card.
+   */
+  askInFullAccess?: boolean;
+  /**
+   * Set by requestApproval for an external runtime, never by a tool: the command will be run with
+   * the check of guardOwnScratchDeletes, so it can only start inside the session's own folder.
+   */
+  startsInOwnFolder?: boolean;
 }
 
 type PermissionFacts = {
@@ -172,24 +191,6 @@ const NON_WORKSPACE_SYSTEM_TOOLS = new Set([
   "get_app_paths",
   "run_applescript",
 ]);
-const DANGEROUS_COMMAND_PATTERNS = [
-  /\brm\s+-rf\b/i,
-  /\bgit\s+reset\s+--hard\b/i,
-  /\bgit\s+clean\b.*(?:^|\s)-f/i,
-  /\bmkfs(?:\.[a-z0-9_+-]+)?\b/i,
-  /\bdd\b/i,
-  /\bshutdown\b/i,
-  /\breboot\b/i,
-  /\bpoweroff\b/i,
-  /\bhalt\b/i,
-  /\bdiskutil\s+erase/i,
-  /\bformat-volume\b/i,
-  /\bdel\b.*(?:^|\s)\/f\b/i,
-];
-// Keep disk-format detection independent of shell quoting and nesting. The
-// command requires a following argument, while Swift's String(format: ...)
-// label has a colon and is not a disk-format invocation.
-const DISK_FORMAT_COMMAND_PATTERN = /\bformat(?:\.com|\.exe)?(?=\s|$)/i;
 const SAFE_DANGEROUS_ONLY_COMMAND_PREFIXES = [
   "pwd",
   "ls",
@@ -310,7 +311,8 @@ const SKILL_STORAGE_TARGET_KEYS = [
 
 export class PermissionEngine {
   static evaluate(request: PermissionEngineRequest): PermissionEvaluationResult {
-    return this.withSkillStorageApproval(request, this.evaluateRequest(request));
+    const result = this.withSkillStorageApproval(request, this.evaluateRequest(request));
+    return { ...result, suggestions: withVisualConsentCoverage(request, result.suggestions) };
   }
 
   private static evaluateRequest(request: PermissionEngineRequest): PermissionEvaluationResult {
@@ -363,7 +365,12 @@ export class PermissionEngine {
       });
     }
 
-    const matchedRule = this.findBestRule(request.rules, facts);
+    // A named profile decides on its own terms; without one, Plan mode refuses every export.
+    // A verifier's plan mode comes from its role, not from the person, so there the picture
+    // tools get the consent question any other task gets: a saved answer, or an ask.
+    const verifierLooks = this.isVerifierVisualRequest(request, facts);
+    const planModeDecides = request.mode === "plan" && !useNamedBoundary && !verifierLooks;
+    const matchedRule = this.findBestRule(request, facts, planModeDecides);
     // A connector with the person's own rules: a saved "allow" (say, an earlier Always allow)
     // doesn't skip checking a call that can change something against those rules.
     const connectorRulesCheck = this.connectorRulesNeedCheck(request, profile);
@@ -438,6 +445,16 @@ export class PermissionEngine {
     }
 
     let modeDecision = this.evaluateModeDefaults(request.mode, facts);
+    if (verifierLooks) {
+      modeDecision = {
+        decision: "ask",
+        reason: {
+          type: "mode",
+          mode: request.mode,
+          summary: "Sending a picture or PDF page to the model provider requires consent.",
+        },
+      };
+    }
     // Older tasks without an access profile can run in a mode that never asks. The first use of
     // a GPU machine still does, as it does under Full access.
     if (
@@ -602,7 +619,8 @@ export class PermissionEngine {
     facts: PermissionFacts,
   ): { decision: PermissionEffect; reason: PermissionDecisionReason } | null {
     const permissions = request.workspace.permissions || {};
-    const isNetworkBoundaryFact = this.isNetworkBoundaryFact(facts);
+    const isNetworkBoundaryFact =
+      this.isNetworkBoundaryFact(facts) && !this.isVerifierVisualRequest(request, facts);
     const profile = this.getRuntimeAccessProfile(request);
 
     if (request.mcpToolPolicy?.enabled === false) {
@@ -868,7 +886,8 @@ export class PermissionEngine {
     // including in Full access: a desktop task can ask the user, while a headless task
     // without an approval channel remains blocked.
     const exportConsent = isExplicitExportConsentRequest(facts.toolName, request.approvalType);
-    const deniedByNever = never && result.decision === "ask" && !exportConsent;
+    const deniedByNever =
+      never && result.decision === "ask" && !exportConsent && request.askInFullAccess !== true;
     const decision = deniedByNever ? "deny" : result.decision;
     const reason = deniedByNever
       ? {
@@ -1276,6 +1295,17 @@ export class PermissionEngine {
     return operations;
   }
 
+  /** A verifier asking to send a picture or PDF page: its closed network does not decide this. */
+  private static isVerifierVisualRequest(
+    request: PermissionEngineRequest,
+    facts: PermissionFacts,
+  ): boolean {
+    return (
+      isVisualAnalysisConsentRequest(facts.toolName, request.approvalType) &&
+      visualAnalysisMayUseNetwork(facts.toolName, request.workspace.permissions)
+    );
+  }
+
   private static isNetworkBoundaryFact(facts: PermissionFacts): boolean {
     // Connector actions, MCP calls, location access, and data exports all
     // cross the local execution boundary even when they do not carry a URL.
@@ -1484,6 +1514,11 @@ export class PermissionEngine {
       approvalType === "run_command" || toolName === "run_command" || toolName === "execute_code";
     const executableCommand = isShell ? maskShellDataArguments(rawCommand) : rawCommand;
     const isIrreversibleCommand = isShell && isIrreversibleShellCommand(rawCommand);
+    // Deleting what the session made in its own temporary folder needs no consent.
+    const consentCommand =
+      isShell && request.startsInOwnFolder === true
+        ? withoutOwnScratchDeletes(executableCommand, request.workspace)
+        : executableCommand;
     const isExternalFileAccess = approvalType === "external_file_access";
     const isDeleteLike =
       approvalType === "delete_file" ||
@@ -1513,9 +1548,9 @@ export class PermissionEngine {
       dangerous_shell:
         isShell &&
         (isIrreversibleCommand ||
-          DANGEROUS_COMMAND_PATTERNS.some((pattern) => pattern.test(executableCommand)) ||
-          DISK_FORMAT_COMMAND_PATTERN.test(executableCommand) ||
-          runsSensitiveShellCommand(executableCommand)),
+          matchesDangerousCommandRule(consentCommand) ||
+          isDiskFormatCommand(consentCommand) ||
+          runsSensitiveShellCommand(consentCommand)),
       risk_gate: approvalType === "risk_gate",
       delete:
         approvalType === "delete_file" ||
@@ -1720,7 +1755,7 @@ export class PermissionEngine {
     }
 
     const lowered = normalized.toLowerCase();
-    if (DANGEROUS_COMMAND_PATTERNS.some((pattern) => pattern.test(normalized))) {
+    if (matchesDangerousCommandRule(normalized)) {
       return false;
     }
 
@@ -1817,11 +1852,18 @@ export class PermissionEngine {
   }
 
   private static findBestRule(
-    rules: PermissionRule[],
+    request: PermissionEngineRequest,
     facts: PermissionFacts,
+    planModeDecides: boolean,
   ): PermissionRule | undefined {
-    const candidates = rules
-      .filter((rule) => this.ruleMatches(rule, facts))
+    let matching = request.rules.filter((rule) => this.ruleMatches(rule, facts));
+    if (
+      matching.some(isStandingVisualConsent) &&
+      (planModeDecides || !standingVisualConsentApplies(request))
+    ) {
+      matching = matching.filter((rule) => !isStandingVisualConsent(rule));
+    }
+    const candidates = matching
       .map((rule) => ({
         rule: {
           ...rule,

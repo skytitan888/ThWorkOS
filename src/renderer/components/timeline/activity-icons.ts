@@ -35,9 +35,11 @@ export type ActivityIconKind =
   | "work"
   | "write";
 
-/** Every activity row draws its icon at this size and weight. */
-export const ACTIVITY_ICON_SIZE = 16;
-export const ACTIVITY_ICON_STROKE = 1.5;
+/**
+ * Every activity row draws its icon at this weight, which matches the strokes of the text beside
+ * it. The size is `--cw-transcript-icon-size` in main-content.css, next to the size of that text.
+ */
+export const ACTIVITY_ICON_STROKE = 1.75;
 
 export const ACTIVITY_ICONS: Record<ActivityIconKind, { icon: LucideIcon; label: string }> = {
   agent: { icon: Bot, label: "Sub-agent activity" },
@@ -95,7 +97,7 @@ const LABEL_KINDS: [RegExp, ActivityIconKind][] = [
   [/^(?:search|find|found|explor|discover|research|matched)/i, "search"],
   [/^read(?!y)/i, "read"],
   [/^(?:verif|check|test|confirm|validat)/i, "verify"],
-  [/^(?:run|ran|execut|install|build|built)(?:n?ing|ed|s)?\b/i, "command"],
+  [/^(?:run|ran|stopped|execut|install|build|built)(?:n?ing|ed|s)?\b/i, "command"],
   [/^(?:brows|open|visit|fetch|navigat)/i, "web"],
   [/^(?:writ|wrote|edit|creat|updat|add(?:ing|ed)?\b|draft|sav|chang|fix|prepar)/i, "write"],
   [/^(?:generat|design)/i, "generate"],

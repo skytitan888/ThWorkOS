@@ -71,11 +71,12 @@ import {
 import { resolveTwinIcon } from "../utils/twin-icons";
 import { stripAllEmojis } from "../utils/emoji-replacer";
 import { Task, Workspace, UiDensity, isTempWorkspaceId } from "../../shared/types";
-import { tr, useI18n } from "../i18n";
 import { isActiveTaskStatus, isIdleFork } from "../../shared/task-status";
+import { formatCount } from "../utils/plural";
 import { sessionOrderFromSidebarRows } from "../utils/session-navigation";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import { promptForText } from "./TextPromptDialog";
+import { titleBeforeAttachedFiles } from "../../shared/attachment-summary";
 import { isAutomatedTaskLike, isSpeculativeTask } from "../../shared/automated-task-detection";
 import { VirtualList } from "./VirtualList";
 import { capitalizeSidebarSessionTitle } from "../utils/sidebar-title";
@@ -83,6 +84,7 @@ import {
   countSidebarSessionStates,
   filterSidebarSessionsByState,
   getSidebarSessionRowHeight,
+  showsActivityBesideTitle,
   sidebarSessionNeedsYou,
   withAttentionOverlay,
   type SidebarSessionFilter,
@@ -93,6 +95,7 @@ import { useIsCalmTheme } from "../hooks/useIsCalmTheme";
 import { BUILD_FOCUS_COMPOSER_EVENT } from "./calm/build-events";
 import { bindMenuKeyboard, useMenuKeyboard } from "./calm/useMenuKeyboard";
 import type { SidebarDestinationId, SidebarPanelTab } from "./sidebar/sidebar-destinations";
+import { getProjectTints } from "./sidebar/sidebar-tints";
 import "./sidebar/sidebar-panel.css";
 import { BOT_PROFILE_DELETED_EVENT, BOT_PROFILE_UPDATED_EVENT } from "./BotProfileDialog";
 import type { BotConversationRosterProjection } from "../../shared/bot-lifecycle";
@@ -103,6 +106,9 @@ const SESSION_STATE_FILTERS = [
   ["running", "Running"],
   ["needs-you", "Needs you"],
 ] as const satisfies ReadonlyArray<readonly [SidebarSessionFilter, string]>;
+const SESSION_STATE_FILTER_LABELS: Record<SidebarSessionFilter, string> = Object.fromEntries(
+  SESSION_STATE_FILTERS,
+) as Record<SidebarSessionFilter, string>;
 const SIDEBAR_DATE_HEADER_HEIGHT = 40;
 // How long "Session archived · Undo" stays after archiving from the sidebar.
 const ARCHIVE_UNDO_MS = 8000;
@@ -119,6 +125,8 @@ const SIDEBAR_LOAD_MORE_HEIGHT = 32;
 const SIDEBAR_WORK_LINK_HEIGHT = 44;
 /** In Calm, sessions outside a project shown before "All work" hands over to Work. */
 const CALM_RECENT_SESSION_LIMIT = 5;
+/** The same with no project in the sidebar, where a short list would leave most of it empty. */
+const CALM_RECENT_SESSION_LIMIT_WITHOUT_PROJECTS = 8;
 const SIDEBAR_VIRTUALIZATION_MIN_ROWS = 30;
 const SIDEBAR_LOAD_MORE_THRESHOLD_PX = 320;
 
@@ -201,43 +209,16 @@ export type SessionMode =
   | "think"
   | "video";
 
-const SESSION_MODE_META: Record<
-  SessionMode,
-  { key: string; fallback: string; shortLabel: string; color: string }
-> = {
-  standard: {
-    key: "zl3.sidebar.modeStandard",
-    fallback: "Standard",
-    shortLabel: "STD",
-    color: "standard",
-  },
-  autonomous: {
-    key: "zl3.sidebar.modeAutonomous",
-    fallback: "Autonomous",
-    shortLabel: "AUTO",
-    color: "autonomous",
-  },
-  collab: {
-    key: "zl3.sidebar.modeCollaborative",
-    fallback: "Collaborative",
-    shortLabel: "COLLAB",
-    color: "collab",
-  },
-  multitask: {
-    key: "zl3.sidebar.modeMultitask",
-    fallback: "Multitask",
-    shortLabel: "MULTI",
-    color: "collab",
-  },
-  scheduled: {
-    key: "zl3.sidebar.modeScheduled",
-    fallback: "Scheduled",
-    shortLabel: "SCHED",
-    color: "scheduled",
-  },
-  think: { key: "zl3.sidebar.modeThink", fallback: "Think", shortLabel: "THINK", color: "think" },
-  video: { key: "zl3.sidebar.modeVideo", fallback: "Video", shortLabel: "VID", color: "video" },
-};
+const SESSION_MODE_META: Record<SessionMode, { label: string; shortLabel: string; color: string }> =
+  {
+    standard: { label: "Standard", shortLabel: "STD", color: "standard" },
+    autonomous: { label: "Autonomous", shortLabel: "AUTO", color: "autonomous" },
+    collab: { label: "Collaborative", shortLabel: "COLLAB", color: "collab" },
+    multitask: { label: "Multitask", shortLabel: "MULTI", color: "collab" },
+    scheduled: { label: "Scheduled", shortLabel: "SCHED", color: "scheduled" },
+    think: { label: "Think", shortLabel: "THINK", color: "think" },
+    video: { label: "Video", shortLabel: "VID", color: "video" },
+  };
 
 /** Derive the primary session mode from task metadata */
 export function getSessionMode(task: Task): SessionMode {
@@ -265,6 +246,7 @@ const ACTIVE_SESSION_STATUSES: ReadonlySet<Task["status"]> = new Set([
   "interrupted",
 ]);
 const AWAITING_SESSION_STATUSES: ReadonlySet<Task["status"]> = new Set(["paused", "blocked"]);
+const ARCHIVE_RUNNING_HINT = "Stop this session or let it finish before archiving it.";
 
 export function isActiveSessionStatus(status: Task["status"]): boolean {
   return ACTIVE_SESSION_STATUSES.has(status);
@@ -307,14 +289,14 @@ export function getSidebarDateGroup(
   task: Pick<Task, "createdAt" | "pinned">,
   now = new Date(),
 ): string {
-  if (task.pinned) return tr("zl3.sidebar.pinnedGroup", "Pinned");
+  if (task.pinned) return "Pinned";
 
   const date = new Date(task.createdAt);
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
-  if (date >= today) return tr("zl3.sidebar.todayGroup", "Today");
-  if (date >= yesterday) return tr("zl3.sidebar.yesterdayGroup", "Yesterday");
-  return tr("zl3.sidebar.earlierGroup", "Earlier");
+  if (date >= today) return "Today";
+  if (date >= yesterday) return "Yesterday";
+  return "Earlier";
 }
 
 const SIDEBAR_DAY_MS = 86_400_000;
@@ -326,11 +308,10 @@ export function getSidebarRecencyBucket(
 ): string {
   const timestamp = task.updatedAt || task.createdAt;
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (timestamp >= today) return tr("zl3.sidebar.todayGroup", "Today");
-  if (timestamp >= today - SIDEBAR_DAY_MS) return tr("zl3.sidebar.yesterdayGroup", "Yesterday");
-  if (timestamp >= today - 6 * SIDEBAR_DAY_MS)
-    return tr("zl3.sidebar.previous7Days", "Previous 7 days");
-  return tr("zl3.sidebar.earlierGroup", "Earlier");
+  if (timestamp >= today) return "Today";
+  if (timestamp >= today - SIDEBAR_DAY_MS) return "Yesterday";
+  if (timestamp >= today - 6 * SIDEBAR_DAY_MS) return "Previous 7 days";
+  return "Earlier";
 }
 
 function areStringSetsEqual(left: ReadonlySet<string>, right: ReadonlySet<string>): boolean {
@@ -426,7 +407,8 @@ function stripSidebarTitleEllipsis(value: string): string {
 
 function normalizeSidebarTitleCandidate(value?: string | null): string {
   if (typeof value !== "string") return "";
-  const trimmed = value.trim();
+  // Before the line breaks go: the attachment block is found by its header line.
+  const trimmed = titleBeforeAttachedFiles(value);
   if (!trimmed) return "";
   const userRequestMatch = trimmed.match(/(?:^|\n)User request:\s*([\s\S]+)/i);
   const candidate = stripSidebarTitleEllipsis(
@@ -463,7 +445,8 @@ export function getSidebarSessionTitle(node: Pick<TaskTreeNode, "displayTitle" |
     if (normalized) return capitalizeSidebarSessionTitle(normalized);
   }
 
-  return tr("zl3.sidebar.untitledSession", "Untitled session");
+  // Only an attachment block, with no words of the person's own.
+  return node.task.title?.trim() ? "Attached files" : "Untitled session";
 }
 
 type TextMeasurer = (value: string) => number;
@@ -855,7 +838,7 @@ const EMPTY_SIDEBAR_WORKSPACE_SETTINGS: SidebarWorkspaceSettings = {
   labels: {},
 };
 
-function readSidebarWorkspaceSettings(): SidebarWorkspaceSettings {
+export function readSidebarWorkspaceSettings(): SidebarWorkspaceSettings {
   if (typeof window === "undefined" || !window.localStorage) {
     return EMPTY_SIDEBAR_WORKSPACE_SETTINGS;
   }
@@ -1059,13 +1042,6 @@ function SidebarComponent({
   onBotDeleted,
 }: SidebarProps) {
   const isBrowserHost = typeof window !== "undefined" && window.coworkBrowserHost === true;
-  const { t: localize } = useI18n();
-  const stateFilterLabel = (filter: SidebarSessionFilter): string =>
-    filter === "running"
-      ? localize("zl3.sidebar.filterRunning", "Running")
-      : filter === "needs-you"
-        ? localize("zl3.sidebar.filterNeedsYou", "Needs you")
-        : localize("zl3.sidebar.filterAll", "All");
   const [browserNotice, setBrowserNotice] = useState<string | null>(null);
   const [newWorkspaceName, setNewWorkspaceName] = useState<string | null>(null);
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
@@ -1073,13 +1049,7 @@ function SidebarComponent({
     hasHostMethods(...methods) && action
       ? action
       : () =>
-          setBrowserNotice(
-            localize(
-              "zl3.sidebar.hostServiceUnavailable",
-              "{label} requires a host service that is unavailable in this session.",
-              { label },
-            ),
-          );
+          setBrowserNotice(`${label} requires a host service that is unavailable in this session.`);
   const isCalm = useIsCalmTheme();
   const [menuOpenTaskId, setMenuOpenTaskId] = useState<string | null>(null);
   const [taskMenuPosition, setTaskMenuPosition] = useState({ top: 0, left: 0 });
@@ -1201,6 +1171,10 @@ function SidebarComponent({
     () => new Map(knownSidebarWorkspaces.map((candidate) => [candidate.id, candidate])),
     [knownSidebarWorkspaces],
   );
+  const projectTints = useMemo(
+    () => getProjectTints(knownSidebarWorkspaces.filter((item) => !isSidebarRecentWorkspace(item))),
+    [knownSidebarWorkspaces],
+  );
   // Share the folder names the sidebar already resolved. Home needs no extra IPC.
   useEffect(() => {
     onKnownWorkspaces?.(workspaceById);
@@ -1293,14 +1267,11 @@ function SidebarComponent({
       }));
       setWorkspaceActionError(null);
     } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : localize("zl3.sidebar.addFolderFailed", "Could not add that folder.");
+      const message = error instanceof Error ? error.message : "Could not add that folder.";
       console.error("Failed to add sidebar workspace:", error);
       setWorkspaceActionError(message);
     }
-  }, [updateWorkspaceNavSettings, isBrowserHost, localize]);
+  }, [updateWorkspaceNavSettings, isBrowserHost]);
 
   // A browser session picks an existing host folder through the host folder
   // picker, which returns that folder's workspace (added when it is new).
@@ -1325,12 +1296,10 @@ function SidebarComponent({
       setWorkspaceActionError(null);
     } catch (error) {
       setWorkspaceActionError(
-        error instanceof Error
-          ? error.message
-          : localize("zl3.sidebar.addFolderFailed", "Could not add that folder."),
+        error instanceof Error ? error.message : "Could not add that folder.",
       );
     }
-  }, [updateWorkspaceNavSettings, localize]);
+  }, [updateWorkspaceNavSettings]);
 
   const handleAddAllWorkspaces = useCallback(() => {
     const workspaceIds = knownSidebarWorkspaces
@@ -1431,9 +1400,9 @@ function SidebarComponent({
       const currentLabel = getWorkspaceLabel(candidate);
       const nextLabel = (
         await promptForText({
-          title: localize("zl3.sidebar.renameProject", "Rename project"),
+          title: "Rename project",
           defaultValue: currentLabel,
-          confirmLabel: localize("zl3.sidebar.rename", "Rename"),
+          confirmLabel: "Rename",
         })
       )?.trim();
       if (!nextLabel || nextLabel === currentLabel) return;
@@ -1442,26 +1411,20 @@ function SidebarComponent({
         labels: { ...current.labels, [candidate.id]: nextLabel },
       }));
     },
-    [getWorkspaceLabel, updateWorkspaceNavSettings, localize],
+    [getWorkspaceLabel, updateWorkspaceNavSettings],
   );
 
-  const handleRevealWorkspace = useCallback(
-    async (candidate: Workspace) => {
-      setWorkspaceMenuOpenId(null);
-      if (!window.electronAPI?.showInFinder) return;
-      try {
-        await window.electronAPI.showInFinder(".", candidate.path);
-      } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : localize("zl3.sidebar.revealFolderFailed", "Could not reveal that folder.");
-        console.error("Failed to reveal sidebar workspace:", error);
-        setWorkspaceActionError(message);
-      }
-    },
-    [localize],
-  );
+  const handleRevealWorkspace = useCallback(async (candidate: Workspace) => {
+    setWorkspaceMenuOpenId(null);
+    if (!window.electronAPI?.showInFinder) return;
+    try {
+      await window.electronAPI.showInFinder(".", candidate.path);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not reveal that folder.";
+      console.error("Failed to reveal sidebar workspace:", error);
+      setWorkspaceActionError(message);
+    }
+  }, []);
 
   const handleArchiveWorkspace = useCallback(
     async (workspaceId: string) => {
@@ -1475,23 +1438,12 @@ function SidebarComponent({
           const skipped = result?.skippedRunning ?? 0;
           if (skipped > 0) {
             setWorkspaceActionError(
-              skipped === 1
-                ? localize(
-                    "zl3.sidebar.archiveSkippedOne",
-                    "1 running session stayed in the list. Archive it when finished.",
-                  )
-                : localize(
-                    "zl3.sidebar.archiveSkippedMany",
-                    "{count} running sessions stayed in the list. Archive them when finished.",
-                    { count: skipped },
-                  ),
+              `${formatCount(skipped, "running session")} stayed in the list. Archive ${skipped === 1 ? "it" : "them"} when finished.`,
             );
           }
         } catch (error) {
           console.error("Failed to archive project sessions:", error);
-          setWorkspaceActionError(
-            localize("zl3.sidebar.archiveAllFailed", "Project sessions could not be archived."),
-          );
+          setWorkspaceActionError("Project sessions could not be archived.");
         }
       } else {
         const taskIds = tasks
@@ -1503,12 +1455,7 @@ function SidebarComponent({
           taskIds.map((taskId) => window.electronAPI.archiveTask(taskId)),
         );
         if (results.some((result) => result.status === "rejected")) {
-          setWorkspaceActionError(
-            localize(
-              "zl3.sidebar.archiveSomeFailed",
-              "Some project sessions could not be archived.",
-            ),
-          );
+          setWorkspaceActionError("Some project sessions could not be archived.");
         }
       }
       if (tasks.some((task) => task.workspaceId === workspaceId && task.id === selectedTaskId)) {
@@ -1516,7 +1463,7 @@ function SidebarComponent({
       }
       onTasksChanged();
     },
-    [localize, onSelectTask, onTasksChanged, selectedTaskId, tasks],
+    [onSelectTask, onTasksChanged, selectedTaskId, tasks],
   );
 
   const handleRemoveWorkspace = useCallback(
@@ -1566,15 +1513,11 @@ function SidebarComponent({
       }
       setAgentRoles(map);
     } catch (error) {
-      setBotsError(
-        error instanceof Error
-          ? error.message
-          : localize("zl3.sidebar.loadBotsFailed", "Could not load bots."),
-      );
+      setBotsError(error instanceof Error ? error.message : "Could not load bots.");
     } finally {
       setIsLoadingBots(false);
     }
-  }, [localize]);
+  }, []);
 
   // Keep role labels available for existing Sessions rows immediately on
   // startup, then refresh again when the Bots surface is opened.
@@ -1905,11 +1848,12 @@ function SidebarComponent({
       Math.min(
         220,
         automatedTaskRows.reduce(
-          (height, row) => height + getSidebarSessionRowHeight(row.node.task, activityOf),
+          (height, row) =>
+            height + getSidebarSessionRowHeight(row.node.task, activityOf, false, groupByActivity),
           0,
         ),
       ),
-    [automatedTaskRows, activityOf],
+    [automatedTaskRows, activityOf, groupByActivity],
   );
 
   const workspaceGroups = useMemo(() => {
@@ -1991,6 +1935,10 @@ function SidebarComponent({
   );
   const workTakesOverSessions =
     isCalm && Boolean(onNavigate) && !hasSessionSearch && !hasSessionStateFilter;
+  const calmRecentLimit =
+    workspaceGroups.groups.length > 0
+      ? CALM_RECENT_SESSION_LIMIT
+      : CALM_RECENT_SESSION_LIMIT_WITHOUT_PROJECTS;
   // With Work open, "All work" also lists the rest of the sessions here. It stays open while
   // one of them is the open session, so the row the user picked doesn't vanish.
   const allWorkExpanded = useMemo(() => {
@@ -1998,14 +1946,12 @@ function SidebarComponent({
     if (activeDestinationId === "work") return true;
     if (!highlightSelection || !selectedTaskId) return false;
     return taskTreeContains(
-      [
-        ...workspaceGroups.recentNodes.slice(CALM_RECENT_SESSION_LIMIT),
-        ...unpinnedAutomatedTaskTree,
-      ],
+      [...workspaceGroups.recentNodes.slice(calmRecentLimit), ...unpinnedAutomatedTaskTree],
       selectedTaskId,
     );
   }, [
     activeDestinationId,
+    calmRecentLimit,
     highlightSelection,
     selectedTaskId,
     unpinnedAutomatedTaskTree,
@@ -2101,7 +2047,7 @@ function SidebarComponent({
       rows.push({
         kind: "section-header",
         id: "section:needs-you",
-        label: localize("zl3.sidebar.needsYou", NEEDS_YOU_GROUP_LABEL),
+        label: NEEDS_YOU_GROUP_LABEL,
         count: needsYouSplit.group.length,
       });
       appendTaskRows(needsYouSplit.group, "user");
@@ -2109,11 +2055,7 @@ function SidebarComponent({
 
     const pinnedGroups = groupByActivity ? [] : pinnedWorkspaceGroups;
     if (pinnedTaskTree.length > 0 || pinnedGroups.length > 0) {
-      rows.push({
-        kind: "section-header",
-        id: "section:pinned",
-        label: localize("sidebar.pinned", "Pinned"),
-      });
+      rows.push({ kind: "section-header", id: "section:pinned", label: "Pinned" });
       appendTaskRows(pinnedTaskTree, "user");
       for (const group of pinnedGroups) appendWorkspaceGroup(group);
     }
@@ -2169,7 +2111,7 @@ function SidebarComponent({
       rows.push({
         kind: "section-header",
         id: "section:projects",
-        label: localize("sidebar.projects", "Projects"),
+        label: "Projects",
         action: "add-workspace",
       });
       for (const group of regularWorkspaceGroups) appendWorkspaceGroup(group);
@@ -2184,14 +2126,10 @@ function SidebarComponent({
     if (workTakesOverSessions) {
       const recentNodes = workspaceGroups.recentNodes;
       if (recentNodes.length > 0) {
-        rows.push({
-          kind: "date-header",
-          id: "recents:Recent",
-          label: localize("sidebar.recent", "Recent"),
-        });
-        appendTaskRows(recentNodes.slice(0, CALM_RECENT_SESSION_LIMIT), "user");
+        rows.push({ kind: "date-header", id: "recents:Recent", label: "Recent" });
+        appendTaskRows(recentNodes.slice(0, calmRecentLimit), "user");
       }
-      const olderNodes = recentNodes.slice(CALM_RECENT_SESSION_LIMIT);
+      const olderNodes = recentNodes.slice(calmRecentLimit);
       const hiddenNodes = [...olderNodes, ...unpinnedAutomatedTaskTree];
       rows.push({
         kind: "work-link",
@@ -2215,13 +2153,13 @@ function SidebarComponent({
   }, [
     activeDestinationId,
     allWorkExpanded,
+    calmRecentLimit,
     effectiveCollapsedTasks,
     hasMoreTasks,
     hasSessionSearch,
     hasSessionStateFilter,
     isLoadingMoreTasks,
     isWorkspaceExpanded,
-    localize,
     needsYouSplit,
     pinnedTaskTree,
     pinnedWorkspaceGroups,
@@ -2433,9 +2371,7 @@ function SidebarComponent({
       onTasksChanged();
     } catch (error) {
       const message =
-        error instanceof Error
-          ? error.message
-          : localize("zl3.sidebar.pinStateFailed", "Unable to update pin state. Please try again.");
+        error instanceof Error ? error.message : "Unable to update pin state. Please try again.";
       console.error("Failed to toggle pin:", error);
       setPinActionError(message);
       if (pinActionErrorTimeoutRef.current !== null) {
@@ -2498,10 +2434,7 @@ function SidebarComponent({
       const message =
         error instanceof Error
           ? ipcErrorMessage(error)
-          : localize(
-              "zl3.sidebar.archiveSessionFailed",
-              "Unable to archive session. Please try again.",
-            );
+          : "Unable to archive session. Please try again.";
       console.error("Failed to archive task:", error);
       setArchiveActionError(message);
       if (pinActionErrorTimeoutRef.current !== null) {
@@ -2530,12 +2463,7 @@ function SidebarComponent({
     } catch (error) {
       console.error("Failed to undo archive:", error);
       setArchiveUndo(null);
-      setArchiveActionError(
-        localize(
-          "zl3.sidebar.undoArchiveFailed",
-          "Could not undo. Find the session under Archived sessions.",
-        ),
-      );
+      setArchiveActionError("Could not undo. Find the session under Archived sessions.");
       if (pinActionErrorTimeoutRef.current !== null) {
         window.clearTimeout(pinActionErrorTimeoutRef.current);
       }
@@ -2683,7 +2611,7 @@ function SidebarComponent({
     }
     if (task.agentType === "parallel") {
       return (
-        <span title={localize("zl3.sidebar.parallelAgent", "Parallel agent")}>
+        <span title="Parallel agent">
           <Workflow
             className="cli-subagent-icon cli-subagent-icon-parallel"
             size={14}
@@ -2708,18 +2636,14 @@ function SidebarComponent({
   // the roster, a build on Build, otherwise a session.
   const primaryAction: { kind: "session" | "build" | "bot"; label: string; onClick: () => void } =
     !isDevicesActive && visibleSidebarTab === "bots"
-      ? {
-          kind: "bot",
-          label: localize("sidebar.newBot", "New bot"),
-          onClick: () => setBotCreateOpen(true),
-        }
+      ? { kind: "bot", label: "New bot", onClick: () => setBotCreateOpen(true) }
       : activeDestinationId === "build"
         ? {
             kind: "build",
-            label: localize("sidebar.newBuild", "New build"),
+            label: "New build",
             onClick: () => window.dispatchEvent(new Event(BUILD_FOCUS_COMPOSER_EVENT)),
           }
-        : { kind: "session", label: localize("sidebar.newTask", "New"), onClick: handleNewTask };
+        : { kind: "session", label: "New session", onClick: handleNewTask };
 
   const navigateDevicesSection = useCallback(
     (section: "overview" | "tasks" | "devices" | "apps" | "storage" | "alerts") => {
@@ -2776,6 +2700,7 @@ function SidebarComponent({
     const isSpeculative = isSpeculativeTask(task);
     const showCompletionAttention = isCompletionUnread(task);
     const activity = activityOf(task);
+    const activityBesideTitle = showsActivityBesideTitle(activity, groupByActivity);
     const resultSnippet =
       groupByActivity && !activity && !isSubAgent ? sidebarResultSnippet(task) : null;
     const rowStatus =
@@ -2797,9 +2722,7 @@ function SidebarComponent({
           aria-haspopup="menu"
           aria-expanded={menuOpenTaskId === task.id}
           aria-controls={`task-menu-${task.id}`}
-          aria-label={localize("zl3.sidebar.sessionActionsFor", "Session actions for {title}", {
-            title: sessionTitle,
-          })}
+          aria-label={`Session actions for ${sessionTitle}`}
           onClick={(e) => handleMenuToggle(e, task.id)}
           onKeyDown={(event) => {
             if (event.key === "ArrowDown" && menuOpenTaskId !== task.id) {
@@ -2826,7 +2749,7 @@ function SidebarComponent({
               ref={menuRef}
               style={taskMenuPosition}
               role="menu"
-              aria-label={localize("zl3.sidebar.sessionActions", "Session actions")}
+              aria-label="Session actions"
               onClick={(e) => e.stopPropagation()}
               onMouseDown={(e) => e.stopPropagation()}
             >
@@ -2843,7 +2766,7 @@ function SidebarComponent({
                   }}
                 >
                   <AppWindow size={16} />
-                  <span>{localize("zl3.sidebar.openInNewTab", "Open in new tab")}</span>
+                  <span>Open in new tab</span>
                 </button>
               )}
               <button
@@ -2855,7 +2778,7 @@ function SidebarComponent({
                 onClick={(event) => handleRenameClick(event, task)}
               >
                 <Pencil size={16} />
-                <span>{localize("zl3.sidebar.rename", "Rename")}</span>
+                <span>Rename</span>
               </button>
               <button
                 type="button"
@@ -2866,11 +2789,7 @@ function SidebarComponent({
                 onClick={(event) => void handlePinClick(event, task)}
               >
                 {task.pinned ? <PinOff size={16} /> : <Pin size={16} />}
-                <span>
-                  {task.pinned
-                    ? localize("zl3.sidebar.unpin", "Unpin")
-                    : localize("zl3.sidebar.pin", "Pin")}
-                </span>
+                <span>{task.pinned ? "Unpin" : "Pin"}</span>
               </button>
               {!task.pinned && !task.parentTaskId && (
                 <SessionSectionMenuItems
@@ -2900,18 +2819,11 @@ function SidebarComponent({
                 role="menuitem"
                 data-menu-option="archive"
                 disabled={!hasHostMethod("archiveTask") || archiveBlockedByRunningWork}
-                title={
-                  archiveBlockedByRunningWork
-                    ? localize(
-                        "zl3.sidebar.archiveRunningHint",
-                        "Stop this session or let it finish before archiving it.",
-                      )
-                    : undefined
-                }
+                title={archiveBlockedByRunningWork ? ARCHIVE_RUNNING_HINT : undefined}
                 onClick={(event) => void handleArchiveClick(event, task.id)}
               >
                 <Archive size={16} />
-                <span>{localize("zl3.sidebar.archive", "Archive")}</span>
+                <span>Archive</span>
               </button>
             </div>,
             document.body,
@@ -2921,7 +2833,7 @@ function SidebarComponent({
 
     return (
       <div
-        className={`task-item cli-task-item ${activity || resultSnippet ? "cli-task-item-with-activity" : ""} ${highlightSelection && selectedTaskId === task.id ? "task-item-selected" : ""} ${isSubAgent ? "task-item-subagent" : ""} ${node.synthetic ? "task-item-group-root" : ""} ${modeClass} ${hasChildren ? "task-item-has-children" : ""} ${showCompletionAttention ? "task-completion-unread" : ""} ${isActiveSessionStatus(rowStatus) ? "task-item-running" : ""}`}
+        className={`task-item cli-task-item ${(activity && !activityBesideTitle) || resultSnippet ? "cli-task-item-with-activity" : ""} ${highlightSelection && selectedTaskId === task.id ? "task-item-selected" : ""} ${isSubAgent ? "task-item-subagent" : ""} ${node.synthetic ? "task-item-group-root" : ""} ${modeClass} ${hasChildren ? "task-item-has-children" : ""} ${showCompletionAttention ? "task-completion-unread" : ""} ${isActiveSessionStatus(rowStatus) ? "task-item-running" : ""}`}
         data-task-id={node.synthetic ? undefined : task.id}
         onClick={(event) => {
           if (node.synthetic) return;
@@ -2945,11 +2857,7 @@ function SidebarComponent({
             "--cli-task-depth": depth,
           } as React.CSSProperties
         }
-        title={
-          taskMode && taskMode !== "standard"
-            ? localize(SESSION_MODE_META[taskMode].key, SESSION_MODE_META[taskMode].fallback)
-            : undefined
-        }
+        title={taskMode && taskMode !== "standard" ? SESSION_MODE_META[taskMode].label : undefined}
       >
         {/* Tree connector for sub-agents */}
         {depth > 0 && <span className="cli-tree-prefix">{treePrefix}</span>}
@@ -2960,13 +2868,16 @@ function SidebarComponent({
 
         <span
           className={`cli-task-status ${getStatusClass(rowStatus, showCompletionAttention)}`}
+          title={
+            rowStatus === "failed" ? "Failed" : rowStatus === "cancelled" ? "Cancelled" : undefined
+          }
           aria-hidden="true"
         >
-          {getStatusIndicator(rowStatus, showCompletionAttention)}
+          {getStatusIndicator(rowStatus, false)}
         </span>
 
         {task.pinned && (
-          <span className="cli-task-pinned" title={localize("zl3.sidebar.pinned", "Pinned")}>
+          <span className="cli-task-pinned" title="Pinned">
             📌
           </span>
         )}
@@ -2979,11 +2890,8 @@ function SidebarComponent({
           <span
             className="cli-task-speculative-badge"
             role="img"
-            aria-label={localize("zl3.sidebar.speculativeFix", "Speculative fix")}
-            title={localize(
-              "zl3.sidebar.speculativeFixHint",
-              "Speculative fix: a background run that stays silent unless it confirms a small fix",
-            )}
+            aria-label="Speculative fix"
+            title="Speculative fix: a background run that stays silent unless it confirms a small fix"
           >
             <FlaskConical size={11} strokeWidth={2.2} aria-hidden="true" />
           </span>
@@ -3060,78 +2968,66 @@ function SidebarComponent({
                     title={sessionTitle}
                   />
                 )}
-                {hasChildren &&
-                  (() => {
-                    const subagentLabel =
-                      children.length === 1
-                        ? localize(
-                            "zl3.sidebar.multiAgentOne",
-                            "Multi-agent session with 1 sub-agent",
-                          )
-                        : localize(
-                            "zl3.sidebar.multiAgentMany",
-                            "Multi-agent session with {count} sub-agents",
-                            { count: children.length },
-                          );
-                    // One compact control marks the session as multi-agent and
-                    // expands it; while a search or filter forces the tree open
-                    // it is a plain marker.
-                    if (hasSessionSearch || hasSessionStateFilter) {
-                      return (
-                        <span className="cli-task-subagent-count" title={subagentLabel}>
-                          <Users size={12} strokeWidth={2} aria-hidden="true" />
-                          {children.length}
-                        </span>
-                      );
-                    }
+              </TaskTitleSelect>
+              {activity && activityBesideTitle && (
+                <span className={`cli-task-activity beside-title ${activity.category ?? "queued"}`}>
+                  {activity.label}
+                </span>
+              )}
+              {hasChildren &&
+                (() => {
+                  const subagentLabel = `Multi-agent session with ${children.length} sub-agent${
+                    children.length === 1 ? "" : "s"
+                  }`;
+                  // One compact control marks the session as multi-agent and
+                  // expands it; while a search or filter forces the tree open
+                  // it is a plain marker.
+                  if (hasSessionSearch || hasSessionStateFilter) {
                     return (
-                      <button
-                        type="button"
-                        className="cli-task-subagent-count cli-subagent-toggle"
-                        onClick={(e) => toggleCollapse(e, task.id)}
-                        aria-expanded={!isCollapsed}
-                        aria-label={localize(
-                          "zl3.sidebar.subagentToggleLabel",
-                          "{action} subagents. {label}",
-                          {
-                            action: isCollapsed
-                              ? localize("zl3.sidebar.show", "Show")
-                              : localize("zl3.sidebar.hide", "Hide"),
-                            label: subagentLabel,
-                          },
-                        )}
-                        title={localize("zl3.sidebar.subagentToggleTitle", "{label}. {verb}", {
-                          label: subagentLabel,
-                          verb: isCollapsed
-                            ? localize("zl3.sidebar.expand", "Expand")
-                            : localize("zl3.sidebar.collapse", "Collapse"),
-                        })}
-                      >
+                      <span className="cli-task-subagent-count" title={subagentLabel}>
                         <Users size={12} strokeWidth={2} aria-hidden="true" />
                         {children.length}
-                        <ChevronRight
-                          className="cli-subagent-toggle-chevron"
-                          size={11}
-                          strokeWidth={2.4}
-                          aria-hidden="true"
-                        />
-                      </button>
+                      </span>
                     );
-                  })()}
+                  }
+                  return (
+                    <button
+                      type="button"
+                      className="cli-task-subagent-count cli-subagent-toggle"
+                      onClick={(e) => toggleCollapse(e, task.id)}
+                      aria-expanded={!isCollapsed}
+                      aria-label={`${isCollapsed ? "Show" : "Hide"} subagents. ${subagentLabel}`}
+                      title={`${subagentLabel}. ${isCollapsed ? "Expand" : "Collapse"}`}
+                    >
+                      <Users size={12} strokeWidth={2} aria-hidden="true" />
+                      {children.length}
+                      <ChevronRight
+                        className="cli-subagent-toggle-chevron"
+                        size={11}
+                        strokeWidth={2.4}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  );
+                })()}
+              <span className="cli-task-time-wrap">
+                {showCompletionAttention && (
+                  <span className="task-completion-unread-dot" aria-hidden="true" />
+                )}
                 {isAutomatedTask && (
                   <span
                     className="cli-task-automation-icon"
-                    title={localize("zl3.sidebar.automatedTask", "Automated task")}
-                    aria-label={localize("zl3.sidebar.automatedTask", "Automated task")}
+                    title="Automated task"
+                    aria-label="Automated task"
                   >
                     <Repeat2 size={13} strokeWidth={2} />
                   </span>
                 )}
                 {sessionActions}
-              </TaskTitleSelect>
+              </span>
             </div>
           )}
-          {activity && renameTaskId !== task.id && (
+          {activity && !activityBesideTitle && renameTaskId !== task.id && (
             <div className={`cli-task-activity ${activity.category ?? "queued"}`}>
               {activity.label}
             </div>
@@ -3147,17 +3043,15 @@ function SidebarComponent({
   };
 
   const renderWorkspaceMenu = (workspaceId: string): React.ReactNode => {
-    const isPinned = workspaceNavSettings.pinnedWorkspaceIds.includes(workspaceId);
     const candidate = workspaceById.get(workspaceId);
     if (!candidate || workspaceMenuOpenId !== workspaceId) return null;
+    const isPinned = workspaceNavSettings.pinnedWorkspaceIds.includes(workspaceId);
 
     return (
       <div
         className="task-item-menu sidebar-workspace-menu"
         role="menu"
-        aria-label={localize("zl3.sidebar.projectActions", "{name} project actions", {
-          name: getWorkspaceLabel(candidate),
-        })}
+        aria-label={`${getWorkspaceLabel(candidate)} project actions`}
         onClick={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
       >
@@ -3170,9 +3064,7 @@ function SidebarComponent({
           onClick={() => handleToggleWorkspacePin(workspaceId)}
         >
           {isPinned ? <PinOff size={16} /> : <Pin size={16} />}
-          <span>
-            {isPinned ? localize("zl3.sidebar.unpin", "Unpin") : localize("zl3.sidebar.pin", "Pin")}
-          </span>
+          <span>{isPinned ? "Unpin" : "Pin"}</span>
         </button>
         <button
           type="button"
@@ -3182,7 +3074,7 @@ function SidebarComponent({
           onClick={() => void handleEditWorkspace(candidate)}
         >
           <Pencil size={16} />
-          <span>{localize("zl3.sidebar.edit", "Edit")}</span>
+          <span>Edit</span>
         </button>
         {onOpenWorkspacePlan && !candidate.isTemp && !isTempWorkspaceId(candidate.id) && (
           <button
@@ -3196,7 +3088,7 @@ function SidebarComponent({
             }}
           >
             <ListChecks size={16} />
-            <span>{localize("zl3.sidebar.planWork", "Plan work")}</span>
+            <span>Plan work</span>
           </button>
         )}
         <div className="sidebar-workspace-menu-separator" role="separator" />
@@ -3206,13 +3098,10 @@ function SidebarComponent({
           role="menuitem"
           data-menu-option="section"
           disabled
-          title={localize(
-            "zl3.sidebar.sectionsNotYetAvailable",
-            "Sections are not available for folders yet",
-          )}
+          title="Sections are not available for folders yet"
         >
           <ListTree size={16} />
-          <span>{localize("zl3.sidebar.section", "Section")}</span>
+          <span>Section</span>
           <ChevronRight size={15} className="sidebar-workspace-menu-chevron" />
         </button>
         <button
@@ -3221,18 +3110,11 @@ function SidebarComponent({
           role="menuitem"
           data-menu-option="reveal"
           disabled={isBrowserHost}
-          title={
-            isBrowserHost
-              ? localize(
-                  "zl3.sidebar.hostFoldersDesktopHint",
-                  "Open host folders from the desktop app",
-                )
-              : undefined
-          }
+          title={isBrowserHost ? "Open host folders from the desktop app" : undefined}
           onClick={() => void handleRevealWorkspace(candidate)}
         >
           <FolderOpen size={16} />
-          <span>{localize("zl3.sidebar.revealInFinder", "Reveal in Finder")}</span>
+          <span>Reveal in Finder</span>
         </button>
         <button
           type="button"
@@ -3240,15 +3122,10 @@ function SidebarComponent({
           role="menuitem"
           data-menu-option="worktree"
           disabled
-          title={localize(
-            "zl3.sidebar.permanentWorktreeHint",
-            "Permanent worktrees are created from a session's worktree controls",
-          )}
+          title="Permanent worktrees are created from a session's worktree controls"
         >
           <GitBranch size={16} />
-          <span>
-            {localize("zl3.sidebar.createPermanentWorktree", "Create permanent worktree")}
-          </span>
+          <span>Create permanent worktree</span>
         </button>
         <div className="sidebar-workspace-menu-separator" role="separator" />
         <button
@@ -3260,7 +3137,7 @@ function SidebarComponent({
           onClick={() => void handleArchiveWorkspace(workspaceId)}
         >
           <Archive size={16} />
-          <span>{localize("zl3.sidebar.archiveChats", "Archive chats")}</span>
+          <span>Archive chats</span>
         </button>
         <div className="sidebar-workspace-menu-separator" role="separator" />
         <button
@@ -3271,7 +3148,7 @@ function SidebarComponent({
           onClick={() => handleRemoveWorkspace(workspaceId)}
         >
           <X size={16} />
-          <span>{localize("zl3.sidebar.removeProject", "Remove project")}</span>
+          <span>Remove project</span>
         </button>
       </div>
     );
@@ -3285,6 +3162,7 @@ function SidebarComponent({
       groupByActivity &&
         !row.node.task.parentTaskId &&
         sidebarResultSnippet(row.node.task) !== null,
+      groupByActivity,
     );
 
   const renderSidebarVirtualRow = (row: SidebarVirtualRow): React.ReactNode => {
@@ -3297,23 +3175,13 @@ function SidebarComponent({
         <button
           type="button"
           className="sidebar-date-group sidebar-date-group-toggle"
-          aria-label={localize("zl3.sidebar.groupSessions", "{label} sessions", {
-            label: row.label,
-          })}
+          aria-label={`${row.label} sessions`}
           aria-expanded={row.expanded}
           disabled={filtering}
           title={
             filtering
-              ? localize(
-                  "zl3.sidebar.groupsStayOpen",
-                  "Groups stay open while searching or filtering sessions",
-                )
-              : localize("zl3.sidebar.groupToggle", "{verb} {label} sessions", {
-                  verb: row.expanded
-                    ? localize("zl3.sidebar.collapse", "Collapse")
-                    : localize("zl3.sidebar.expand", "Expand"),
-                  label: row.label,
-                })
+              ? "Groups stay open while searching or filtering sessions"
+              : `${row.expanded ? "Collapse" : "Expand"} ${row.label} sessions`
           }
           onClick={() => handleToggleRecentGroup(row.label)}
         >
@@ -3372,8 +3240,8 @@ function SidebarComponent({
                   setWorkspaceMenuOpenId(null);
                   setWorkspaceSectionMenuOpen((current) => !current);
                 }}
-                title={localize("zl3.sidebar.organizeProjects", "Organize projects")}
-                aria-label={localize("zl3.sidebar.organizeProjects", "Organize projects")}
+                title="Organize projects"
+                aria-label="Organize projects"
                 aria-haspopup="menu"
                 aria-expanded={workspaceSectionMenuOpen}
               >
@@ -3383,10 +3251,7 @@ function SidebarComponent({
                 <div
                   className="task-item-menu sidebar-workspace-section-menu"
                   role="menu"
-                  aria-label={localize(
-                    "zl3.sidebar.projectSidebarActions",
-                    "Project sidebar actions",
-                  )}
+                  aria-label="Project sidebar actions"
                   onClick={(event) => event.stopPropagation()}
                   onMouseDown={(event) => event.stopPropagation()}
                 >
@@ -3402,7 +3267,7 @@ function SidebarComponent({
                     }}
                   >
                     <Folder size={16} />
-                    <span>{localize("zl3.sidebar.newProject", "New project")}</span>
+                    <span>New project</span>
                   </button>
                   <button
                     type="button"
@@ -3412,9 +3277,7 @@ function SidebarComponent({
                     onClick={handleAddAllWorkspaces}
                   >
                     <ListTree size={16} />
-                    <span>
-                      {localize("zl3.sidebar.addAllProjects", "Add all worked-on projects")}
-                    </span>
+                    <span>Add all worked-on projects</span>
                   </button>
                   <div className="sidebar-workspace-menu-separator" role="separator" />
                   <button
@@ -3426,12 +3289,7 @@ function SidebarComponent({
                     disabled={sidebarWorkspaceIds.size === 0}
                   >
                     <X size={16} />
-                    <span>
-                      {localize(
-                        "zl3.sidebar.removeAllProjects",
-                        "Remove all projects from sidebar",
-                      )}
-                    </span>
+                    <span>Remove all projects from sidebar</span>
                   </button>
                 </div>
               )}
@@ -3442,34 +3300,30 @@ function SidebarComponent({
     }
     if (row.kind === "workspace-empty") {
       return (
-        <div className="sidebar-navigation-section-empty">
-          <span>{localize("zl3.sidebar.noProjectsAdded", "No projects added")}</span>
-          <small
-            title={localize(
-              "zl3.sidebar.organizeProjectsHint",
-              "Use Organize projects to create a new project or add all worked-on projects.",
-            )}
-          >
-            {localize("zl3.sidebar.organizeAddFolderHint", "Organize projects to add a folder.")}
-          </small>
-        </div>
+        <button
+          type="button"
+          className="sidebar-panel-row sidebar-add-folder"
+          disabled={!hasHostMethods("createWorkspace", "listWorkspaces")}
+          onClick={() => void handleAddWorkspace()}
+        >
+          <Folder size={16} aria-hidden="true" />
+          {isBrowserHost ? "Add project" : "Add folder"}
+        </button>
       );
     }
     if (row.kind === "workspace-session-action") {
       const label = row.expanded
-        ? localize("zl3.sidebar.showLess", "Show less")
+        ? "Show less"
         : row.remainingCount > 0
-          ? localize("zl3.sidebar.showMoreCount", "Show more ({count})", {
-              count: row.remainingCount,
-            })
-          : localize("zl3.sidebar.showMore", "Show more");
+          ? `Show more (${row.remainingCount})`
+          : "Show more";
       return (
         <button
           type="button"
           className="sidebar-workspace-session-action"
           onClick={() => handleToggleWorkspaceSessionList(row.workspaceId)}
           aria-expanded={row.expanded}
-          aria-label={localize("zl3.sidebar.groupSessions", "{label} sessions", { label })}
+          aria-label={`${label} sessions`}
         >
           <span>{label}</span>
         </button>
@@ -3494,15 +3348,15 @@ function SidebarComponent({
               <span className="sidebar-workspace-chevron" aria-hidden="true">
                 {row.expanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
               </span>
-              <span className="sidebar-workspace-icon" aria-hidden="true">
+              <span
+                className={`sidebar-workspace-icon sidebar-tint-${projectTints.get(row.workspaceId) ?? 0}`}
+                aria-hidden="true"
+              >
                 {row.expanded ? <FolderOpen size={16} /> : <Folder size={16} />}
               </span>
               <span className="sidebar-workspace-label">{row.label}</span>
               {row.current && (
-                <span
-                  className="sidebar-workspace-current-dot"
-                  aria-label={localize("zl3.sidebar.currentProject", "Current project")}
-                />
+                <span className="sidebar-workspace-current-dot" aria-label="Current project" />
               )}
             </button>
             <div
@@ -3528,11 +3382,7 @@ function SidebarComponent({
                 className="sidebar-workspace-more"
                 aria-haspopup="menu"
                 aria-expanded={workspaceMenuOpen}
-                aria-label={localize(
-                  "zl3.sidebar.projectActionsFor",
-                  "Project actions for {label}",
-                  { label: row.label },
-                )}
+                aria-label={`Project actions for ${row.label}`}
                 onClick={(event) => {
                   event.stopPropagation();
                   setMenuOpenTaskId(null);
@@ -3550,27 +3400,20 @@ function SidebarComponent({
       );
     }
     if (row.kind === "work-link") {
-      const more =
-        row.hidden === 1
-          ? localize("zl3.sidebar.moreOne", "1 more session")
-          : localize("zl3.sidebar.moreSessions", "{count} more sessions", { count: row.hidden });
+      const more = `${row.hidden} more ${row.hidden === 1 ? "session" : "sessions"}`;
       return (
         <button
           type="button"
           className={`sidebar-work-link${row.active ? " active" : ""}`}
           onClick={() => onNavigate?.("work")}
           aria-current={row.active ? "page" : undefined}
-          aria-label={`${localize("sidebar.allWork", "All work")}${row.hidden > 0 ? `, ${more}` : ""}${row.needsYou ? `, ${localize("zl3.sidebar.someNeedYou", "some need you")}` : ""}`}
+          aria-label={`All work${row.hidden > 0 ? `, ${more}` : ""}${row.needsYou ? ", some need you" : ""}`}
         >
           <Layers size={15} aria-hidden="true" />
           <span className="sidebar-work-link-copy">
-            <span className="sidebar-work-link-label">
-              {localize("sidebar.allWork", "All work")}
-            </span>
+            <span className="sidebar-work-link-label">All work</span>
             <span className="sidebar-work-link-summary">
-              {row.hidden > 0
-                ? more
-                : localize("sidebar.everySessionByProject", "Every session, by project")}
+              {row.hidden > 0 ? more : "Every session, by project"}
             </span>
           </span>
           {row.needsYou && (
@@ -3597,14 +3440,10 @@ function SidebarComponent({
           aria-busy={row.loading}
         >
           <span className="terminal-only">
-            {row.loading
-              ? localize("zl3.sidebar.loadingMore", "loading more...")
-              : localize("zl3.sidebar.loadMore", "load more sessions")}
+            {row.loading ? "loading more..." : "load more sessions"}
           </span>
           <span className="modern-only">
-            {row.loading
-              ? localize("zl3.sidebar.loadingMoreSessions", "Loading more sessions...")
-              : localize("zl3.sidebar.loadMoreSessions", "Load more sessions")}
+            {row.loading ? "Loading more sessions..." : "Load more sessions"}
           </span>
         </button>
       );
@@ -3618,16 +3457,13 @@ function SidebarComponent({
       </div>
     );
   };
+
   return (
     <div className={`sidebar cli-sidebar sidebar-panel${isCalm ? " calm-sidebar" : ""}`}>
       {browserNotice && (
         <div className="sidebar-browser-host-notice" role="status">
           <span>{browserNotice}</span>
-          <button
-            type="button"
-            aria-label={localize("zl3.sidebar.dismissNotice", "Dismiss notice")}
-            onClick={() => setBrowserNotice(null)}
-          >
+          <button type="button" aria-label="Dismiss notice" onClick={() => setBrowserNotice(null)}>
             <X size={14} />
           </button>
         </div>
@@ -3641,7 +3477,7 @@ function SidebarComponent({
             className="modal-content"
             role="dialog"
             aria-modal="true"
-            aria-label={localize("zl3.sidebar.createProject", "Create project")}
+            aria-label="Create project"
             onClick={(event) => event.stopPropagation()}
             onSubmit={async (event) => {
               event.preventDefault();
@@ -3675,24 +3511,17 @@ function SidebarComponent({
                 setNewWorkspaceName(null);
               } catch (error) {
                 setWorkspaceActionError(
-                  error instanceof Error
-                    ? error.message
-                    : localize("zl3.sidebar.createProjectFailed", "Could not create project"),
+                  error instanceof Error ? error.message : "Could not create project",
                 );
               } finally {
                 setCreatingWorkspace(false);
               }
             }}
           >
-            <h2>{localize("zl3.sidebar.createProject", "Create project")}</h2>
-            <p>
-              {localize(
-                "zl3.sidebar.createProjectDesc",
-                "Your host will create a folder for this project.",
-              )}
-            </p>
+            <h2>Create project</h2>
+            <p>Your host will create a folder for this project.</p>
             <label>
-              {localize("zl3.sidebar.projectName", "Project name")}
+              Project name
               <input
                 autoFocus
                 required
@@ -3709,7 +3538,7 @@ function SidebarComponent({
                   disabled={creatingWorkspace}
                   onClick={() => void handleChooseHostFolder()}
                 >
-                  {localize("zl3.sidebar.chooseExistingFolder", "Choose existing folder…")}
+                  Choose existing folder…
                 </button>
               )}
               <button
@@ -3717,12 +3546,10 @@ function SidebarComponent({
                 disabled={creatingWorkspace}
                 onClick={() => setNewWorkspaceName(null)}
               >
-                {localize("zl3.sidebar.cancel", "Cancel")}
+                Cancel
               </button>
               <button type="submit" disabled={creatingWorkspace || !newWorkspaceName.trim()}>
-                {creatingWorkspace
-                  ? localize("zl3.sidebar.creating", "Creating…")
-                  : localize("zl3.sidebar.createProject", "Create project")}
+                {creatingWorkspace ? "Creating…" : "Create project"}
               </button>
             </div>
           </form>
@@ -3740,7 +3567,7 @@ function SidebarComponent({
         <div
           className="calm-segmented sidebar-panel-segments"
           role="tablist"
-          aria-label={localize("zl3.sidebar.workspace", "Workspace")}
+          aria-label="Workspace"
         >
           {CALM_PANEL_SEGMENTS.map((segment) => (
             <button
@@ -3751,16 +3578,13 @@ function SidebarComponent({
               className={activeDestinationId === segment.id ? "active" : ""}
               onClick={() => onNavigate(segment.id)}
             >
-              {localize(`sidebar.${segment.id}`, segment.label)}
+              {segment.label}
             </button>
           ))}
         </div>
       )}
       {Boolean(pinnedPersonalApps?.length) && (
-        <nav
-          className="sidebar-app-pins"
-          aria-label={localize("zl3.sidebar.pinnedPersonalApps", "Pinned personal apps")}
-        >
+        <nav className="sidebar-app-pins" aria-label="Pinned personal apps">
           {pinnedPersonalApps?.map((app) => (
             <button
               type="button"
@@ -3780,11 +3604,7 @@ function SidebarComponent({
           className="sidebar-panel-row sidebar-panel-new"
           onClick={primaryAction.onClick}
           data-action={primaryAction.kind}
-          aria-label={
-            primaryAction.kind === "session"
-              ? localize("sidebar.newSession", "New session")
-              : primaryAction.label
-          }
+          aria-label={primaryAction.kind === "session" ? "New session" : primaryAction.label}
         >
           <span className="sidebar-panel-new-badge" aria-hidden="true">
             <Plus className="sidebar-panel-new-icon" size={14} strokeWidth={2.4} />
@@ -3792,6 +3612,7 @@ function SidebarComponent({
           <span className="sidebar-panel-new-label">{primaryAction.label}</span>
         </button>
       </div>
+
       {isDevicesActive ? (
         <div className="devices-sidebar-panel">
           <div className="devices-sidebar-header">
@@ -3804,7 +3625,7 @@ function SidebarComponent({
                 <span className="devices-sidebar-home-icon">
                   <Server size={14} />
                 </span>
-                <span>{localize("zl3.sidebar.fleetHome", "Fleet Home")}</span>
+                <span>Fleet Home</span>
                 <span className="devices-sidebar-home-count">{remoteDeviceIds.size}</span>
               </button>
             </div>
@@ -3815,7 +3636,7 @@ function SidebarComponent({
                 onClick={() => triggerDevicesAction("pairing")}
               >
                 <Server size={14} />
-                <span>{localize("zl3.sidebar.pairRemote", "Pair remote")}</span>
+                <span>Pair remote</span>
                 <strong>+</strong>
               </button>
               <button
@@ -3824,7 +3645,7 @@ function SidebarComponent({
                 onClick={() => navigateDevicesSection("alerts")}
               >
                 <Bell size={14} />
-                <span>{localize("zl3.sidebar.attentionQueue", "Attention queue")}</span>
+                <span>Attention queue</span>
                 <strong>{remoteAttentionCount}</strong>
               </button>
               <button
@@ -3833,7 +3654,7 @@ function SidebarComponent({
                 onClick={() => navigateDevicesSection("apps")}
               >
                 <AppWindow size={14} />
-                <span>{localize("zl3.sidebar.setupInbox", "Setup inbox")}</span>
+                <span>Setup inbox</span>
               </button>
               <button
                 type="button"
@@ -3841,23 +3662,19 @@ function SidebarComponent({
                 onClick={() => navigateDevicesSection("storage")}
               >
                 <HardDrive size={14} />
-                <span>{localize("zl3.sidebar.isolationCheck", "Isolation check")}</span>
+                <span>Isolation check</span>
               </button>
             </div>
           </div>
 
           <div className="devices-sidebar-subhead">
-            <span>{localize("zl3.sidebar.observer", "Observer")}</span>
+            <span>Observer</span>
             <button
               type="button"
               className="devices-sidebar-sort"
               onClick={() => navigateDevicesSection("alerts")}
             >
-              {remoteAttentionCount > 0
-                ? localize("zl3.sidebar.attentionCount", "Attention ({count})", {
-                    count: remoteAttentionCount,
-                  })
-                : localize("zl3.sidebar.attention", "Attention")}
+              Attention {remoteAttentionCount > 0 ? `(${remoteAttentionCount})` : ""}
             </button>
           </div>
 
@@ -3868,26 +3685,17 @@ function SidebarComponent({
               type="button"
               className="devices-sidebar-item"
               onClick={() => navigateDevicesSection("tasks")}
-              title={localize(
-                "zl3.sidebar.executionLaneHint",
-                "Launch and supervise work happening on paired remotes.",
-              )}
+              title="Launch and supervise work happening on paired remotes."
             >
               <span className="devices-sidebar-item-icon" aria-hidden="true">
                 <Rows3 size={15} />
               </span>
               <span className="devices-sidebar-item-copy">
-                <span className="devices-sidebar-item-label">
-                  {localize("zl3.sidebar.executionLane", "Execution lane")}
-                </span>
+                <span className="devices-sidebar-item-label">Execution lane</span>
                 <span className="devices-sidebar-item-status">
                   {remoteTasks.length > 0
-                    ? remoteTasks.length === 1
-                      ? localize("zl3.sidebar.remoteRunInView", "1 remote run in view")
-                      : localize("zl3.sidebar.remoteRunsInView", "{count} remote runs in view", {
-                          count: remoteTasks.length,
-                        })
-                    : localize("zl3.sidebar.noRemoteRuns", "No remote runs yet")}
+                    ? `${remoteTasks.length} remote ${remoteTasks.length === 1 ? "run" : "runs"} in view`
+                    : "No remote runs yet"}
                 </span>
               </span>
             </button>
@@ -3895,26 +3703,17 @@ function SidebarComponent({
               type="button"
               className="devices-sidebar-item"
               onClick={() => triggerDevicesAction("pairing")}
-              title={localize(
-                "zl3.sidebar.fleetShapeHint",
-                "Separate work, personal, archive, or automation machines without mixing disks.",
-              )}
+              title="Separate work, personal, archive, or automation machines without mixing disks."
             >
               <span className="devices-sidebar-item-icon" aria-hidden="true">
                 <Server size={15} />
               </span>
               <span className="devices-sidebar-item-copy">
-                <span className="devices-sidebar-item-label">
-                  {localize("zl3.sidebar.fleetShape", "Fleet shape")}
-                </span>
+                <span className="devices-sidebar-item-label">Fleet shape</span>
                 <span className="devices-sidebar-item-status">
                   {remoteDeviceIds.size > 0
-                    ? remoteDeviceIds.size === 1
-                      ? localize("zl3.sidebar.remotePaired", "1 remote paired or active")
-                      : localize("zl3.sidebar.remotesPaired", "{count} remotes paired or active", {
-                          count: remoteDeviceIds.size,
-                        })
-                    : localize("zl3.sidebar.startFirstRemote", "Start with your first remote")}
+                    ? `${remoteDeviceIds.size} ${remoteDeviceIds.size === 1 ? "remote" : "remotes"} paired or active`
+                    : "Start with your first remote"}
                 </span>
               </span>
             </button>
@@ -3922,26 +3721,17 @@ function SidebarComponent({
               type="button"
               className="devices-sidebar-item"
               onClick={() => navigateDevicesSection("alerts")}
-              title={localize(
-                "zl3.sidebar.observerFeedHint",
-                "Approvals, failed app connections, and offline remotes surface here.",
-              )}
+              title="Approvals, failed app connections, and offline remotes surface here."
             >
               <span className="devices-sidebar-item-icon" aria-hidden="true">
                 <Bell size={15} />
               </span>
               <span className="devices-sidebar-item-copy">
-                <span className="devices-sidebar-item-label">
-                  {localize("zl3.sidebar.observerFeed", "Observer feed")}
-                </span>
+                <span className="devices-sidebar-item-label">Observer feed</span>
                 <span className="devices-sidebar-item-status">
                   {remoteAttentionCount > 0
-                    ? remoteAttentionCount === 1
-                      ? localize("zl3.sidebar.issueWaiting", "1 issue waiting")
-                      : localize("zl3.sidebar.issuesWaiting", "{count} issues waiting", {
-                          count: remoteAttentionCount,
-                        })
-                    : localize("zl3.sidebar.observerQuiet", "Observer is quiet")}
+                    ? `${remoteAttentionCount} ${remoteAttentionCount === 1 ? "issue" : "issues"} waiting`
+                    : "Observer is quiet"}
                 </span>
               </span>
               {remoteAttentionCount > 0 && (
@@ -3979,7 +3769,7 @@ function SidebarComponent({
               onOpenAgents={browserAction(
                 ["listManagedAgents", "listManagedSessions"],
                 onOpenAgents,
-                localize("zl3.sidebar.agents", "Agents"),
+                "Agents",
               )}
               onBotCreated={handleBotCreated}
               createOpen={botCreateOpen}
@@ -4016,13 +3806,13 @@ function SidebarComponent({
                 )}
                 {archiveUndo && (
                   <div className="sidebar-archive-undo" role="status">
-                    <span>{localize("zl3.sidebar.sessionArchived", "Session archived")}</span>
+                    <span>Session archived</span>
                     <button
                       type="button"
                       onClick={() => void handleUndoArchive()}
                       disabled={undoingArchive}
                     >
-                      {localize("zl3.sidebar.undo", "Undo")}
+                      Undo
                     </button>
                   </div>
                 )}
@@ -4030,27 +3820,17 @@ function SidebarComponent({
                 <div className="sidebar-panel-search">
                   <label className="sidebar-sessions-search">
                     <span className="sidebar-search-icon-slot" aria-hidden="true">
-                      <Search size={18} strokeWidth={1.75} />
+                      <Search size={16} strokeWidth={1.75} />
                     </span>
                     <input
                       ref={sessionSearchInputRef}
                       type="search"
-                      aria-label={localize("zl3.sidebar.searchSessions", "Search sessions")}
-                      placeholder={
-                        showArchivedSessions
-                          ? localize("zl3.sidebar.searchArchived", "Search archived")
-                          : localize("zl3.sidebar.search", "Search")
-                      }
+                      aria-label="Search sessions"
+                      placeholder={showArchivedSessions ? "Search archived" : "Filter sessions"}
                       title={
                         hasMoreTasks
-                          ? localize(
-                              "zl3.sidebar.searchHistoryHint",
-                              "Search loaded sessions by title, prompt, or ID. Load older sessions to search more history.",
-                            )
-                          : localize(
-                              "zl3.sidebar.searchHint",
-                              "Search sessions by title, prompt, or ID",
-                            )
+                          ? "Search loaded sessions by title, prompt, or ID. Load older sessions to search more history."
+                          : "Search sessions by title, prompt, or ID"
                       }
                       value={sessionSearch}
                       onChange={(event) => setSessionSearch(event.target.value)}
@@ -4066,12 +3846,10 @@ function SidebarComponent({
                         type="button"
                         className="sidebar-search-state-chip"
                         onClick={() => setSessionStateFilter("all")}
-                        aria-label={localize("zl3.sidebar.clearFilter", "Clear filter: {label}", {
-                          label: stateFilterLabel(sessionStateFilter),
-                        })}
-                        title={localize("sidebar.showAllSessions", "Show all sessions")}
+                        aria-label={`Clear filter: ${SESSION_STATE_FILTER_LABELS[sessionStateFilter]}`}
+                        title="Show all sessions"
                       >
-                        <span>{stateFilterLabel(sessionStateFilter)}</span>
+                        <span>{SESSION_STATE_FILTER_LABELS[sessionStateFilter]}</span>
                         <X size={11} strokeWidth={2.4} aria-hidden="true" />
                       </button>
                     )}
@@ -4081,21 +3859,10 @@ function SidebarComponent({
                         className={`sidebar-panel-icon-btn sidebar-search-filter-btn${showSessionFilters || showArchivedSessions ? " active" : ""}`}
                         onClick={() => setShowSessionFilters((value) => !value)}
                         aria-pressed={showSessionFilters}
-                        aria-label={
-                          isCalm && sessionStateCounts["needs-you"] > 0
-                            ? `Filter sessions, ${sessionStateCounts["needs-you"]} need you`
-                            : "Filter sessions"
-                        }
-                        title={localize("sidebar.filterSessions", "Filter sessions")}
+                        aria-label="Filter sessions"
+                        title="Filter sessions"
                       >
                         <ListFilter size={16} strokeWidth={1.9} />
-                        {isCalm &&
-                          !hasSessionStateFilter &&
-                          sessionStateCounts["needs-you"] > 0 && (
-                            <span className="sidebar-search-filter-badge" aria-hidden="true">
-                              {sessionStateCounts["needs-you"]}
-                            </span>
-                          )}
                       </button>
                     )}
                   </label>
@@ -4105,10 +3872,17 @@ function SidebarComponent({
                 <div
                   className="sidebar-session-state-filters"
                   role="group"
-                  aria-label={localize("zl3.sidebar.sessionStatus", "Session status")}
-                  hidden={isCalm || showArchivedSessions}
+                  aria-label="Session status"
+                  hidden={
+                    isCalm ||
+                    showArchivedSessions ||
+                    (uiDensity === "focused" &&
+                      !showSessionFilters &&
+                      !hasSessionStateFilter &&
+                      !hasSessionSearch)
+                  }
                 >
-                  {SESSION_STATE_FILTERS.map(([filter]) => (
+                  {SESSION_STATE_FILTERS.map(([filter, label]) => (
                     <button
                       key={filter}
                       type="button"
@@ -4117,18 +3891,11 @@ function SidebarComponent({
                       onClick={() => setSessionStateFilter(filter)}
                       title={
                         hasSessionSearch && filter !== "all"
-                          ? localize(
-                              "zl3.sidebar.filterMatching",
-                              '{label} sessions matching "{query}"',
-                              {
-                                label: stateFilterLabel(filter),
-                                query: sessionSearch.trim(),
-                              },
-                            )
+                          ? `${label} sessions matching "${sessionSearch.trim()}"`
                           : undefined
                       }
                     >
-                      <span>{stateFilterLabel(filter)}</span>
+                      <span>{label}</span>
                       {filter !== "all" && (
                         <span
                           className={`sidebar-session-state-count${sessionStateCounts[filter] === 0 ? " is-zero" : ""}`}
@@ -4145,20 +3912,16 @@ function SidebarComponent({
                     "Running 0". */}
                 {hasSessionSearch && (
                   <div className="sidebar-session-search-scope" role="status">
-                    <span>
-                      {localize("zl3.sidebar.showingMatches", "Showing matches for “{query}”", {
-                        query: sessionSearch.trim(),
-                      })}
-                    </span>
+                    <span>Showing matches for “{sessionSearch.trim()}”</span>
                     <button
                       type="button"
-                      aria-label={localize("zl3.sidebar.clearSearch", "Clear session search")}
+                      aria-label="Clear session search"
                       onClick={() => {
                         setSessionSearch("");
                         sessionSearchInputRef.current?.focus();
                       }}
                     >
-                      {localize("zl3.sidebar.clear", "Clear")}
+                      Clear
                     </button>
                   </div>
                 )}
@@ -4171,9 +3934,9 @@ function SidebarComponent({
                       <div
                         className="sidebar-session-filter-status"
                         role="group"
-                        aria-label={localize("zl3.sidebar.sessionStatus", "Session status")}
+                        aria-label="Session status"
                       >
-                        {SESSION_STATE_FILTERS.map(([filter]) => (
+                        {SESSION_STATE_FILTERS.map(([filter, label]) => (
                           <button
                             key={filter}
                             type="button"
@@ -4184,7 +3947,7 @@ function SidebarComponent({
                               setShowSessionFilters(false);
                             }}
                           >
-                            <span>{stateFilterLabel(filter)}</span>
+                            <span>{label}</span>
                             {filter !== "all" && sessionStateCounts[filter] > 0 && (
                               <span className="sidebar-session-state-count">
                                 {sessionStateCounts[filter]}
@@ -4202,9 +3965,7 @@ function SidebarComponent({
                         aria-pressed={showFailedSessions}
                         disabled={failedSessionCount === 0}
                       >
-                        <span>
-                          {localize("zl3.sidebar.showStoppedSessions", "Show stopped sessions")}
-                        </span>
+                        <span>Show stopped sessions</span>
                         {failedSessionCount > 0 && <span>{failedSessionCount}</span>}
                       </button>
                     )}
@@ -4216,12 +3977,9 @@ function SidebarComponent({
                         setShowSessionFilters(false);
                       }}
                       aria-pressed={groupByActivity}
-                      title={localize(
-                        "zl3.sidebar.groupByActivityHint",
-                        "Sessions that need you first, then by day across projects, with each result",
-                      )}
+                      title="Sessions that need you first, then by day across projects, with each result"
                     >
-                      <span>{localize("zl3.sidebar.groupByActivity", "Group by activity")}</span>
+                      <span>Group by activity</span>
                     </button>
                     {canShowArchivedSessions && (
                       <button
@@ -4233,7 +3991,7 @@ function SidebarComponent({
                         }}
                         aria-pressed={showArchivedSessions}
                       >
-                        <span>{localize("zl3.sidebar.archived", "Archived")}</span>
+                        <span>Archived</span>
                       </button>
                     )}
                   </div>
@@ -4266,35 +4024,23 @@ function SidebarComponent({
                     <div className="sidebar-session-filter-empty" role="status">
                       <p>
                         {hasSessionSearch
-                          ? localize("zl3.sidebar.noMatchingSessions", "No matching sessions")
+                          ? "No matching sessions"
                           : sessionStateFilter === "running"
-                            ? localize("zl3.sidebar.noRunningSessions", "No running sessions")
-                            : localize("zl3.sidebar.noSessionsNeedYou", "No sessions need you")}
+                            ? "No running sessions"
+                            : "No sessions need you"}
                       </p>
                       <span>
                         {hasMoreTasks
-                          ? localize(
-                              "zl3.sidebar.loadOlderHint",
-                              "Load older sessions to search more history.",
-                            )
+                          ? "Load older sessions to search more history."
                           : hasSessionSearch
-                            ? localize(
-                                "zl3.sidebar.tryDifferentHint",
-                                "Try a different title, prompt, or session ID.",
-                              )
-                            : localize(
-                                "zl3.sidebar.chooseAllHint",
-                                "Choose All to see your other sessions.",
-                              )}
+                            ? "Try a different title, prompt, or session ID."
+                            : "Choose All to see your other sessions."}
                       </span>
                     </div>
                   )}
                   {sidebarVirtualRows.length === 0 ? (
                     isLoadingSessions && !hasSessionSearch && !hasSessionStateFilter ? (
-                      <div
-                        className="sidebar-session-skeleton"
-                        aria-label={localize("zl3.sidebar.loadingSessions", "Loading sessions")}
-                      >
+                      <div className="sidebar-session-skeleton" aria-label="Loading sessions">
                         <span className="sidebar-session-skeleton-line" />
                         <span className="sidebar-session-skeleton-line" />
                         <span className="sidebar-session-skeleton-line" />
@@ -4303,38 +4049,18 @@ function SidebarComponent({
                       <div
                         className={`sidebar-empty cli-empty ${uiDensity === "focused" ? "sidebar-empty-focused" : ""}`}
                       >
-                        <pre className="cli-tree terminal-only">{`├── ${localize("zl3.sidebar.noSessionsYet", "(no sessions yet)")}
+                        <pre className="cli-tree terminal-only">{`├── (no sessions yet)
 └── ...`}</pre>
                         {uiDensity === "focused" ? (
                           <div className="sidebar-empty-message">
                             <EyeOff size={32} style={{ opacity: 0.3 }} />
-                            <p>
-                              {localize(
-                                "zl3.sidebar.conversationsHere",
-                                "Your conversations will appear here",
-                              )}
-                            </p>
-                            <span>
-                              {localize(
-                                "zl3.sidebar.startNewSessionHint",
-                                "Start a new session to get going",
-                              )}
-                            </span>
+                            <p>Your conversations will appear here</p>
+                            <span>Start a new session to get going</span>
                           </div>
                         ) : (
                           <p className="cli-hint">
-                            <span className="terminal-only">
-                              {localize(
-                                "zl3.sidebar.startSessionAbove",
-                                "# start a new session above",
-                              )}
-                            </span>
-                            <span className="modern-only">
-                              {localize(
-                                "zl3.sidebar.startNewSession",
-                                "Start a new session to begin",
-                              )}
-                            </span>
+                            <span className="terminal-only"># start a new session above</span>
+                            <span className="modern-only">Start a new session to begin</span>
                           </p>
                         )}
                       </div>
@@ -4400,10 +4126,7 @@ function SidebarComponent({
               <SidebarNotices onStartNewSession={handleNewTask} workspaceId={workspace?.id} />
 
               {showAutomatedDrawer && (
-                <section
-                  className="sidebar-automated-section"
-                  aria-label={localize("zl3.sidebar.automatedSessions", "Automated sessions")}
-                >
+                <section className="sidebar-automated-section" aria-label="Automated sessions">
                   <button
                     type="button"
                     className="automated-folder-header"
@@ -4413,30 +4136,20 @@ function SidebarComponent({
                   >
                     <Workflow className="automated-folder-icon" size={16} aria-hidden="true" />
                     <span className="automated-folder-copy">
-                      <span className="automated-folder-label">
-                        {localize("zl3.sidebar.automatedSessions", "Automated sessions")}
-                      </span>
+                      <span className="automated-folder-label">Automated sessions</span>
                       <span className="automated-folder-summary">
                         {automatedStateCounts.running > 0 || automatedStateCounts["needs-you"] > 0
                           ? [
                               automatedStateCounts.running > 0
-                                ? localize("zl3.sidebar.automatedRunning", "{count} running", {
-                                    count: automatedStateCounts.running,
-                                  })
+                                ? `${automatedStateCounts.running} running`
                                 : "",
                               automatedStateCounts["needs-you"] > 0
-                                ? localize("zl3.sidebar.automatedNeedsYou", "{count} needs you", {
-                                    count: automatedStateCounts["needs-you"],
-                                  })
+                                ? `${automatedStateCounts["needs-you"]} needs you`
                                 : "",
                             ]
                               .filter(Boolean)
                               .join(" · ")
-                          : automatedStateCounts.all === 1
-                            ? localize("zl3.sidebar.sessionCountOne", "1 session")
-                            : localize("zl3.sidebar.sessionCountMany", "{count} sessions", {
-                                count: automatedStateCounts.all,
-                              })}
+                          : `${automatedStateCounts.all} ${automatedStateCounts.all === 1 ? "session" : "sessions"}`}
                       </span>
                     </span>
                     {automatedStateCounts["needs-you"] > 0 && (
@@ -4462,7 +4175,12 @@ function SidebarComponent({
                           items={automatedTaskRows}
                           getItemKey={(row) => row.node.task.id}
                           getItemHeight={(row) =>
-                            getSidebarSessionRowHeight(row.node.task, activityOf)
+                            getSidebarSessionRowHeight(
+                              row.node.task,
+                              activityOf,
+                              false,
+                              groupByActivity,
+                            )
                           }
                           renderItem={(row) =>
                             renderTaskRow(row.node, row.rootIndex, row.depth, row.isLast)

@@ -14,8 +14,6 @@ import {
   SUPPORTED_LANGUAGES,
   LANGUAGE_NAMES,
   changeLanguage,
-  getLanguage,
-  useI18n,
   type SupportedLanguage,
 } from "../i18n";
 
@@ -86,8 +84,7 @@ export function AppearanceSettings({
 }: AppearanceSettingsProps) {
   const [predictionsEnabled, setPredictionsEnabled] = useComposerPredictionsEnabled();
   const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
-  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>(() => getLanguage());
-  const { t } = useI18n();
+  const [currentLanguage, setCurrentLanguage] = useState<SupportedLanguage>("en");
   const isModernVisualTheme = visualTheme === "warm" || visualTheme === "oblivion";
   const formatCompletedDate = (isoString?: string) => {
     if (!isoString) return null;
@@ -107,18 +104,13 @@ export function AppearanceSettings({
     <div className="appearance-settings">
       {/* Onboarding Section - at the top */}
       <div className="settings-section onboarding-section">
-        <h3>{t("appearance.setupWizard", "Setup Wizard")}</h3>
+        <h3>Setup Wizard</h3>
         <p className="settings-description">
-          {t(
-            "appearance.setupWizardDesc",
-            "Re-run the initial setup wizard to configure your AI provider and messaging channels.",
-          )}
+          Re-run the initial setup wizard to configure your AI provider and messaging channels.
           {onboardingCompletedAt && (
             <span className="onboarding-completed-info">
               {" "}
-              {t("appearance.completedOn", "Completed on {date}.", {
-                date: formatCompletedDate(onboardingCompletedAt) ?? "",
-              })}
+              Completed on {formatCompletedDate(onboardingCompletedAt)}.
             </span>
           )}
         </p>
@@ -133,36 +125,31 @@ export function AppearanceSettings({
           >
             <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
           </svg>
-          {t("appearance.showSetupWizard", "Show Setup Wizard")}
+          Show Setup Wizard
         </button>
       </div>
 
       <div className="settings-section">
-        <h3>{t("appearance.heading", "Appearance")}</h3>
-        <p className="settings-description">
-          {t("appearance.headingDesc", "Customize the look and feel of the application")}
-        </p>
+        <h3>Appearance</h3>
+        <p className="settings-description">Customize the look and feel of the application</p>
       </div>
 
       <div className="appearance-section">
-        <h4>{t("appearance.composer", "Composer")}</h4>
+        <h4>Composer</h4>
         <label className="settings-checkbox">
           <input
             type="checkbox"
             checked={predictionsEnabled}
             onChange={(event) => setPredictionsEnabled(event.target.checked)}
           />
-          <span>{t("appearance.composerPredictions", "Enable composer predictions")}</span>
+          <span>Enable composer predictions</span>
         </label>
         <p className="settings-description">
-          {t(
-            "appearance.composerPredictionsDesc",
-            "Suggest your next message after a response. Press Tab to accept, then review and send. Uses your selected LLM provider and consumes tokens, even when you do not accept a suggestion. Your provider's normal usage limits and charges apply.",
-          )}
+          Suggest your next message after a response. Press Tab to accept, then review and send.
+          Uses your selected LLM provider and consumes tokens, even when you do not accept a
+          suggestion. Your provider's normal usage limits and charges apply.
         </p>
-        <p className="settings-description">
-          {t("appearance.enterWhileWorking", "When you press Enter while the agent is working:")}
-        </p>
+        <p className="settings-description">When you press Enter while the agent is working:</p>
         <label className="settings-checkbox">
           <input
             type="radio"
@@ -170,7 +157,7 @@ export function AppearanceSettings({
             checked={runningSendMode === "steer"}
             onChange={() => onRunningSendModeChange("steer")}
           />
-          <span>{t("appearance.steerNow", "Steer now: the agent reads it at its next step")}</span>
+          <span>Steer now: the agent reads it at its next step</span>
         </label>
         <label className="settings-checkbox">
           <input
@@ -179,24 +166,16 @@ export function AppearanceSettings({
             checked={runningSendMode === "queue"}
             onChange={() => onRunningSendModeChange("queue")}
           />
-          <span>
-            {t(
-              "appearance.sendAfterRun",
-              "Send after this run: it starts a new turn once the agent finishes",
-            )}
-          </span>
+          <span>Send after this run: it starts a new turn once the agent finishes</span>
         </label>
         <p className="settings-description">
-          {t(
-            "appearance.otherWayNote",
-            "{key} does the other one. Queued messages can be edited until they start.",
-            { key: isMac ? "⌘Enter" : "Ctrl+Enter" },
-          )}
+          {isMac ? "⌘Enter" : "Ctrl+Enter"} does the other one. Queued messages can be edited until
+          they start.
         </p>
       </div>
       {/* Visual Style */}
       <div className="appearance-section">
-        <h4>{t("appearance.visualStyle", "Visual style")}</h4>
+        <h4>Visual style</h4>
         <div className="theme-switcher">
           <button
             className={`theme-option ${visualTheme === "terminal" ? "selected" : ""}`}
@@ -207,7 +186,7 @@ export function AppearanceSettings({
               <div className="theme-option-preview-line code-line" />
               <div className="theme-option-preview-line code-line" />
             </div>
-            <span className="theme-option-label">{t("appearance.theme.terminal", "Terminal")}</span>
+            <span className="theme-option-label">Terminal</span>
           </button>
 
           <button
@@ -219,7 +198,7 @@ export function AppearanceSettings({
               <div className="theme-option-preview-line ui-line" />
               <div className="theme-option-preview-line ui-line" />
             </div>
-            <span className="theme-option-label">{t("appearance.theme.warm", "Modern")}</span>
+            <span className="theme-option-label">Modern</span>
           </button>
 
           <button
@@ -231,19 +210,17 @@ export function AppearanceSettings({
               <div className="theme-option-preview-line ui-line" />
               <div className="theme-option-preview-line ui-line" />
             </div>
-            <span className="theme-option-label">{t("appearance.theme.calm", "Calm")}</span>
+            <span className="theme-option-label">Calm</span>
           </button>
         </div>
       </div>
 
       {/* Interface Density */}
       <div className="appearance-section">
-        <h4>{t("appearance.uiDensity", "Interface density")}</h4>
+        <h4>Interface density</h4>
         <p className="settings-description">
-          {t(
-            "appearance.uiDensityDesc",
-            "Controls how much of the interface is visible. Focused hides advanced settings. Full shows standard controls. Power unlocks everything.",
-          )}
+          Controls how much of the interface is visible. Focused hides advanced settings. Full shows
+          standard controls. Power unlocks everything.
         </p>
         <div className="theme-switcher">
           <button
@@ -264,7 +241,7 @@ export function AppearanceSettings({
               <rect x="4" y="5" width="16" height="14" rx="2" />
               <line x1="4" y1="12" x2="20" y2="12" />
             </svg>
-            <span className="theme-option-label">{t("appearance.density.focused", "Focused")}</span>
+            <span className="theme-option-label">Focused</span>
           </button>
 
           <button
@@ -287,7 +264,7 @@ export function AppearanceSettings({
               <line x1="4" y1="14" x2="20" y2="14" />
               <line x1="12" y1="4" x2="12" y2="20" />
             </svg>
-            <span className="theme-option-label">{t("appearance.density.full", "Full")}</span>
+            <span className="theme-option-label">Full</span>
           </button>
 
           <button
@@ -312,19 +289,18 @@ export function AppearanceSettings({
               <line x1="9" y1="3" x2="9" y2="21" />
               <line x1="15" y1="3" x2="15" y2="21" />
             </svg>
-            <span className="theme-option-label">{t("appearance.density.power", "Power")}</span>
+            <span className="theme-option-label">Power</span>
           </button>
         </div>
       </div>
 
       {/* Command Output Style */}
       <div className="appearance-section">
-        <h4>{t("appearance.commandOutput", "Command output")}</h4>
+        <h4>Command output</h4>
         <p className="settings-description">
-          {t(
-            "appearance.commandOutputDesc",
-            "How shell commands are shown inside steps. Terminal shows a full window with scrollback. Minimal shows a compact shell card: the command stays pinned while the output scrolls, and both can be copied.",
-          )}
+          What opens when you click a shell command in a task. Terminal shows a full window with
+          scrollback. Minimal shows a compact shell card: the command stays pinned while the output
+          scrolls, and both can be copied.
         </p>
         <div className="theme-switcher">
           <button
@@ -347,9 +323,7 @@ export function AppearanceSettings({
               <polyline points="7 12 9.5 14 7 16" />
               <line x1="12" y1="16" x2="16" y2="16" />
             </svg>
-            <span className="theme-option-label">
-              {t("appearance.cmdout.terminal", "Terminal")}
-            </span>
+            <span className="theme-option-label">Terminal</span>
           </button>
 
           <button
@@ -372,14 +346,14 @@ export function AppearanceSettings({
               <line x1="9" y1="12" x2="18" y2="12" />
               <line x1="9" y1="17" x2="14" y2="17" />
             </svg>
-            <span className="theme-option-label">{t("appearance.cmdout.minimal", "Minimal")}</span>
+            <span className="theme-option-label">Minimal</span>
           </button>
         </div>
       </div>
 
       {/* Theme Mode */}
       <div className="appearance-section">
-        <h4>{t("appearance.colorMode", "Color mode")}</h4>
+        <h4>Color mode</h4>
         <div className="theme-switcher">
           <button
             className={`theme-option ${themeMode === "light" ? "selected" : ""}`}
@@ -411,7 +385,7 @@ export function AppearanceSettings({
               <div className="theme-option-preview-line" />
               <div className="theme-option-preview-line" />
             </div>
-            <span className="theme-option-label">{t("appearance.color.light", "Light")}</span>
+            <span className="theme-option-label">Light</span>
           </button>
 
           <button
@@ -436,7 +410,7 @@ export function AppearanceSettings({
               <div className="theme-option-preview-line" />
               <div className="theme-option-preview-line" />
             </div>
-            <span className="theme-option-label">{t("appearance.color.dark", "Dark")}</span>
+            <span className="theme-option-label">Dark</span>
           </button>
 
           <button
@@ -460,10 +434,7 @@ export function AppearanceSettings({
             </svg>
             <div className="theme-option-preview system" />
             <span className="theme-option-label">
-              {t("appearance.color.system", "System")}{" "}
-              <span className="theme-option-sublabel">
-                {t("appearance.color.systemAuto", "(Auto)")}
-              </span>
+              System <span className="theme-option-sublabel">(Auto)</span>
             </span>
           </button>
         </div>
@@ -471,7 +442,7 @@ export function AppearanceSettings({
 
       {/* Accent Color */}
       <div className="appearance-section">
-        <h4>{t("appearance.accentColor", "Accent color")}</h4>
+        <h4>Accent color</h4>
         <div className="color-swatch-strip">
           {ACCENT_COLORS.map((color) => (
             <button
@@ -507,12 +478,9 @@ export function AppearanceSettings({
       </div>
 
       <div className="appearance-section">
-        <h4>{t("appearance.homeWidgets", "Home widgets")}</h4>
+        <h4>Home widgets</h4>
         <p className="settings-description">
-          {t(
-            "appearance.homeWidgetsDesc",
-            "Optional workspace widgets shown near the composer. Both are off by default.",
-          )}
+          Optional workspace widgets shown near the composer. Both are off by default.
         </p>
         <label className="settings-checkbox">
           <input
@@ -520,7 +488,7 @@ export function AppearanceSettings({
             checked={homeResearchVaultEnabled}
             onChange={(event) => onHomeResearchVaultEnabledChange(event.target.checked)}
           />
-          <span>{t("appearance.showResearchVault", "Show research vault")}</span>
+          <span>Show research vault</span>
         </label>
         <label className="settings-checkbox">
           <input
@@ -528,17 +496,14 @@ export function AppearanceSettings({
             checked={homeNextActionsEnabled}
             onChange={(event) => onHomeNextActionsEnabledChange(event.target.checked)}
           />
-          <span>{t("appearance.showNextActions", "Show next actions")}</span>
+          <span>Show next actions</span>
         </label>
       </div>
 
       <div className="appearance-section">
-        <h4>{t("appearance.todayPreview", "Today (preview)")}</h4>
+        <h4>Today (preview)</h4>
         <p className="settings-description">
-          {t(
-            "appearance.todayPreviewDesc",
-            "Changes to the Calm home's Today list. Off by default.",
-          )}
+          Changes to the Calm home's Today list. Off by default.
         </p>
         <label className="settings-checkbox">
           <input
@@ -547,22 +512,17 @@ export function AppearanceSettings({
             onChange={(event) => onTodayFeedEnabledChange(event.target.checked)}
           />
           <span>
-            {t(
-              "appearance.todayFeedDesc",
-              "Say what was checked, list everything waiting, start work without leaving Today, and rate suggestions",
-            )}
+            Say what was checked, list everything waiting, start work without leaving Today, and
+            rate suggestions
           </span>
         </label>
         <TodayPrepSetting disabled={!todayFeedEnabled} />
       </div>
 
       <div className="appearance-section">
-        <h4>{t("appearance.taskPanel", "Task panel")}</h4>
+        <h4>Task panel</h4>
         <p className="settings-description">
-          {t(
-            "appearance.taskPanelDesc",
-            "Optional right-panel sections and behavior. All off by default.",
-          )}
+          Optional right-panel sections and behavior. All off by default.
         </p>
         <label className="settings-checkbox">
           <input
@@ -570,7 +530,7 @@ export function AppearanceSettings({
             checked={costReceiptEnabled}
             onChange={(event) => onCostReceiptEnabledChange(event.target.checked)}
           />
-          <span>{t("appearance.showCostReceipt", "Show cost receipt")}</span>
+          <span>Show cost receipt</span>
         </label>
         <label className="settings-checkbox">
           <input
@@ -578,7 +538,7 @@ export function AppearanceSettings({
             checked={subAgentStatsEnabled}
             onChange={(event) => onSubAgentStatsEnabledChange(event.target.checked)}
           />
-          <span>{t("appearance.showSubAgentStats", "Show sub-agent stats")}</span>
+          <span>Show sub-agent stats</span>
         </label>
         <label className="settings-checkbox">
           <input
@@ -586,22 +546,15 @@ export function AppearanceSettings({
             checked={autoOpenTurnOutput}
             onChange={(event) => onAutoOpenTurnOutputChange(event.target.checked)}
           />
-          <span>
-            {t(
-              "appearance.autoOpenTurnOutput",
-              "Open a new document, sheet, deck or page when a turn finishes",
-            )}
-          </span>
+          <span>Open a new document, sheet, deck or page when a turn finishes</span>
         </label>
       </div>
 
       <div className="appearance-section">
-        <h4>{t("appearance.transparency", "Transparency effects")}</h4>
+        <h4>Transparency effects</h4>
         <p className="settings-description">
-          {t(
-            "appearance.transparencyDesc",
-            "Use translucent macOS materials and blur effects. Turn this off on virtual machines or systems where dark mode looks washed out.",
-          )}
+          Use translucent macOS materials and blur effects. Turn this off on virtual machines or
+          systems where dark mode looks washed out.
         </p>
         <label className="settings-checkbox">
           <input
@@ -609,16 +562,14 @@ export function AppearanceSettings({
             checked={transparencyEffectsEnabled}
             onChange={(event) => onTransparencyEffectsEnabledChange(event.target.checked)}
           />
-          <span>{t("appearance.transparencyCheckbox", "Enable translucent window materials")}</span>
+          <span>Enable translucent window materials</span>
         </label>
       </div>
 
       {/* Language */}
       <div className="appearance-section">
-        <h4>{t("appearance.language", "Language")}</h4>
-        <p className="settings-description">
-          {t("appearance.languageDescription", "Choose the interface language.")}
-        </p>
+        <h4>Language</h4>
+        <p className="settings-description">Choose the interface language.</p>
         <div className="theme-switcher">
           {SUPPORTED_LANGUAGES.map((lang) => (
             <button
@@ -636,19 +587,14 @@ export function AppearanceSettings({
       </div>
 
       <div className="appearance-section">
-        <h4>{t("appearance.devLogging", "Developer logging")}</h4>
+        <h4>Developer logging</h4>
         <p className="settings-description">
           {window.coworkBrowserHost === true ? (
-            t(
-              "appearance.devLoggingHostNote",
-              "Configure host development logging in the desktop app. Browser appearance preferences do not change host logging.",
-            )
+            "Configure host development logging in the desktop app. Browser appearance preferences do not change host logging."
           ) : (
             <>
-              {t(
-                "appearance.devLoggingDesc",
-                "When enabled, `npm run dev` writes redacted text and structured JSONL logs to `logs/` with automatic cleanup.",
-              )}
+              When enabled, <code>npm run dev</code> writes redacted text and structured JSONL logs
+              to <code>logs/</code> with automatic cleanup.
             </>
           )}
         </p>
@@ -659,20 +605,12 @@ export function AppearanceSettings({
             disabled={window.coworkBrowserHost === true}
             title={
               window.coworkBrowserHost === true
-                ? t(
-                    "appearance.devLoggingHostNoteShort",
-                    "Configure host development logging in the desktop app.",
-                  )
+                ? "Configure host development logging in the desktop app."
                 : undefined
             }
             onChange={(event) => onDevRunLoggingEnabledChange(event.target.checked)}
           />
-          <span>
-            {t(
-              "appearance.devLoggingCheckbox",
-              "Capture `npm run dev` logs locally (default: off)",
-            )}
-          </span>
+          <span>Capture `npm run dev` logs locally (default: off)</span>
         </label>
       </div>
     </div>

@@ -15,6 +15,8 @@
  * targets it runs. A command that cannot be tokenized is matched as a whole.
  */
 
+import { endsOutsideQuotesAndComments, maskWrittenFileContents } from "./written-file-heredocs";
+
 // A command name starts the text or follows whitespace, a shell operator, a
 // quote (`sh -c "curl …"`), a backtick or a backslash, and ends the same way.
 const NETWORK_COMMAND_PATTERNS: readonly RegExp[] = [
@@ -509,6 +511,7 @@ function maskDataArguments(
   segments: ShellSegment[],
   includeLiteralOutput = false,
   extraSpans: ReadonlyArray<[number, number]> = [],
+  keepLength = false,
 ): string {
   if (mayRedefineCommands(tokens, segments)) return text;
   const spans: Array<[number, number]> = [...extraSpans];
@@ -541,7 +544,8 @@ function maskDataArguments(
     if (heredocBodies.some(([bodyStart, bodyEnd]) => start >= bodyStart && start < bodyEnd)) {
       continue;
     }
-    masked = `${masked.slice(0, start)}${DATA_ARGUMENT_PLACEHOLDER}${masked.slice(end)}`;
+    const placeholder = keepLength ? "x".repeat(end - start) : DATA_ARGUMENT_PLACEHOLDER;
+    masked = `${masked.slice(0, start)}${placeholder}${masked.slice(end)}`;
   }
   return masked;
 }
@@ -653,55 +657,212 @@ function onlyChecksNames(simple: SimpleCommand): boolean {
   return NAME_CHECK_COMMANDS.has(name) && !(name === "printf" && /^["']?-/.test(words[1]?.text));
 }
 
+// The names that a consent or guardrail check looks for. Only these need to be read as data.
+const GUARDED_NAME = /\b(?:sudo|su|doas|rm|dd|mkfs|diskutil|shutdown|reboot|killall)\b/gi;
+
+function guardedNames(words: ShellToken[]): string[] {
+  return words.flatMap((word) =>
+    [...unquote(word.text).matchAll(GUARDED_NAME)].map(([name]) => name.toLowerCase()),
+  );
+}
+
+// `$(command -v "$tool")` or `$(which sudo || true)`: prints where a command is, runs nothing.
+const LOOKUP_SUBSTITUTION =
+  /(?<!\\)\$\((?:command[ \t]+-[vV]|which|type(?:[ \t]+-[pPt])?)[ \t]+("?)(\$\w+|\$\{\w+\}|[\w./+-]+)\1(?:[ \t]+2>[ \t]*\/dev\/null)?(?:[ \t]*\|\|[ \t]*(?:true|echo[ \t]+[\w-]+))?[ \t]*\)/g;
+
+/** Whether a command at the end of a pipe only prints what it reads, and writes no file. */
+function onlyFiltersText({ words }: SimpleCommand): boolean {
+  const name = words[0]?.text ?? "";
+  const args = words.slice(1).map((word) => unquote(word.text));
+  // `sort -o file` and `uniq - file` write one.
+  if (name === "sort") return !args.some((arg) => /^-\w*o|^--o|^[$`]/.test(arg));
+  if (name === "uniq") return args.every((arg) => arg.startsWith("-") && arg !== "-");
+  return /^(?:cat|[ef]?grep|rg|head|tail|wc)$/.test(name);
+}
+
 /**
- * The words of `for tool in ls dd od; do command -v "$tool"; done`, where the list is only names
- * to look up. They count as data only when every use of the variable looks it up or prints it,
- * and nothing in the command could run that output: no substitution or subshell, no output file,
- * and no pipe into anything but a text filter.
+ * The words that only name a guarded command, to look it up, compare it or print it, as in
+ * `command -v sudo && echo "sudo found"` or `for tool in dd sudo; do command -v "$tool"; done`.
+ * They count as data only when every other use of the name, or of the loop variable that holds
+ * it, does the same, and nothing in the command could run that output: no substitution or
+ * subshell other than a lookup, no output file, and no pipe into anything but a text filter.
  */
-function checkedNameListSpans(command: string, tokens: ShellToken[]): Array<[number, number]> {
-  if (!/\bfor\s/.test(command) || command.includes("<<")) return [];
+function checkedNameSpans(command: string): Array<[number, number]> {
+  // `$_` holds the last word of the command before it, `BASH_REMATCH` what `[[ … ]]` matched.
+  if (/<<|\$(?:_\b|\{_\W)|BASH_REMATCH/.test(command)) return [];
+  // A lookup reads as the name it looks up, so `s=$(command -v sudo)` still counts as a use of
+  // that name. Same length, so offsets still fit.
+  const text = command.replace(LOOKUP_SUBSTITUTION, (match, _quote, name: string) =>
+    name.padEnd(match.length, ":"),
+  );
+  const tokens = tokenizeShell(text);
+  if (!tokens) return [];
   const commands = simpleCommands(tokens);
   const outputCannotRun = commands.every(
     (simple) =>
       simple.after !== "(" &&
       simple.after !== "`" &&
       redirectsWriteNothing(simple) &&
-      (!/^\|&?$/.test(simple.before ?? "") || DATA_ONLY_COMMANDS.has(simple.words[0]?.text ?? "")),
+      (!/^\|&?$/.test(simple.before ?? "") || onlyFiltersText(simple)),
   );
   if (!outputCannotRun) return [];
-  const spans: Array<[number, number]> = [];
-  for (const loop of commands) {
-    const [keyword, variable, separator, ...names] = withoutReservedWords(loop.words);
-    if (keyword?.text !== "for" || separator?.text !== "in") continue;
-    if (!/^[A-Za-z_]\w*$/.test(variable.text)) continue;
-    const mention = new RegExp(`\\b${variable.text}\\b`);
-    const onlyChecked = commands.every(
-      (simple) =>
-        simple === loop ||
-        !simple.words.some((word) => mention.test(word.text)) ||
-        onlyChecksNames(simple),
-    );
-    if (!onlyChecked) continue;
-    for (const name of names) {
-      if (/^[\w./+-]+$/.test(name.text)) spans.push([name.start, name.end]);
+
+  const candidates: ShellToken[] = [];
+  const usedNames = new Set<string>();
+  for (const simple of commands) {
+    const words = withoutReservedWords(simple.words);
+    if (onlyChecksNames(simple)) {
+      candidates.push(...words.slice(1));
+      continue;
     }
+    const [keyword, variable, separator, ...names] = words;
+    const isLoop =
+      keyword?.text === "for" && separator?.text === "in" && /^[A-Za-z_]\w*$/.test(variable.text);
+    const mention = isLoop ? new RegExp(`\\b${variable.text}\\b`) : null;
+    const onlyChecked =
+      mention !== null &&
+      commands.every(
+        (other) =>
+          other === simple ||
+          !other.words.some((word) => mention.test(word.text)) ||
+          onlyChecksNames(other),
+      );
+    if (onlyChecked) candidates.push(...names.filter((name) => /^[\w./+-]+$/.test(name.text)));
+    else for (const name of guardedNames(simple.words)) usedNames.add(name);
   }
-  return spans;
+  return candidates
+    .filter((word) => {
+      const names = guardedNames([word]);
+      return names.length > 0 && names.every((name) => !usedNames.has(name));
+    })
+    .map((word) => [word.start, word.end]);
 }
 
 /** Mask only arguments the shell parser recognizes as data. Keep ambiguous input intact. */
-export function maskShellDataArguments(command: string): string {
+export function maskShellDataArguments(rawCommand: string): string {
+  return maskDataIn(maskWrittenFileContents(rawCommand), false);
+}
+
+/**
+ * The same, for quoting a part of the command: what stands at a place in `masked` stands at the
+ * same place in `text`, which is the command without the contents of files it only writes.
+ */
+export function maskShellDataInPlace(rawCommand: string): { text: string; masked: string } {
+  const text = maskWrittenFileContents(rawCommand);
+  return { text, masked: maskDataIn(text, true) };
+}
+
+function maskDataIn(command: string, keepLength: boolean): string {
   // Single quotes and shell metacharacter escapes differ between cmd and PowerShell.
   if ((typeof process === "undefined" || process.platform === "win32") && /['`^%!]/.test(command))
     return command;
   const tokens = tokenizeShell(command);
   return tokens
-    ? maskDataArguments(command, tokens, splitSegments(tokens, command.length), true, [
-        ...readOnlyDdSpans(command),
-        ...checkedNameListSpans(command, tokens),
-      ])
+    ? maskDataArguments(
+        command,
+        tokens,
+        splitSegments(tokens, command.length),
+        true,
+        [...readOnlyDdSpans(command), ...checkedNameSpans(command)],
+        keepLength,
+      )
     : command;
+}
+
+/**
+ * What may run beside such an `rm`. An unknown name could be a function of the person's shell that
+ * changes the folder, as `z` does.
+ */
+const KEEPS_THE_FOLDER =
+  /^(?:rm|cd|mkdir|rmdir|ls|cat|echo|printf|pwd|sleep|wait|test|\[|\[\[|\]\]|true|false|done|fi|seq|date|du|df|stat|file|wc|head|tail|grep|egrep|fgrep|sort|uniq|cut|tr|sed|awk|tee|touch|chmod|cp|cmp|diff|find|jobs|kill|pkill|pgrep|ps|nohup|caffeinate|python(?:3(?:\.\d+)?)?|node|ffmpeg|ffprobe|blender|magick|sips|clang|clang\+\+|gcc|g\+\+|cc|c\+\+|swiftc|rustc|cargo|go|xcrun|make|cmake)$/;
+
+/** A plain relative path: no hidden part, no `..`, nothing the shell expands but `*`. */
+const DELETE_TARGET = /^(?:[\w@%+=,][\w@%+=,.-]*\/)*[\w@%+=,*][\w@%+=,.*-]*\/?$/;
+
+/**
+ * The commands of a text with what stands in quoted heredocs blanked out, at the same places.
+ * Null when it can't be told where a heredoc ends.
+ */
+function withoutHeredocBodies(command: string): string | null {
+  const lines = command.split("\n");
+  for (let index = 0; index < lines.length; index += 1) {
+    if (!lines[index].includes("<<")) continue;
+    const operator = /<<(-?)[ \t]*(['"])([A-Za-z_]\w*)\2/.exec(lines[index]);
+    if (!operator || /<<<|\(\(/.test(lines[index]) || lines[index].split("<<").length !== 2) {
+      return null;
+    }
+    const before = [...lines.slice(0, index), lines[index].slice(0, operator.index)].join("\n");
+    if (!endsOutsideQuotesAndComments(before)) return null;
+    const end = lines.findIndex(
+      (line, at) => at > index && (operator[1] ? line.replace(/^\t+/, "") : line) === operator[3],
+    );
+    if (end < 0) return null;
+    for (let at = index + 1; at <= end; at += 1) lines[at] = " ".repeat(lines[at].length);
+    index = end;
+  }
+  return lines.join("\n");
+}
+
+/**
+ * Each `rm` in a command that only deletes files named by plain relative paths, with those paths,
+ * and the folders the command changes to. Null when it does anything that could make such a path
+ * lead out of the folder it starts in, such as an absolute `cd`, or that brings files in (`mv`).
+ */
+export function plainRelativeDeletes(command: string): {
+  deletes: Array<{ start: number; end: number; targets: string[] }>;
+  folders: string[];
+} | null {
+  if (!/\brm\b/.test(command) || /CDPATH/i.test(command)) return null;
+  const text = withoutHeredocBodies(command)
+    // `F=(75 98)` is a list of values, not commands in brackets.
+    ?.replace(/(?<=^|[\s;&])\w+=\([\w \t.,-]*\)/g, (list) => " ".repeat(list.length));
+  const tokens = text === undefined ? null : tokenizeShell(text);
+  if (text === undefined || !tokens) return null;
+  if (mayRedefineCommands(tokens, splitSegments(tokens, text.length))) return null;
+  const all = simpleCommands(tokens);
+  // What comes after the last `rm` can't change where it deletes, unless it runs again or beside it.
+  const last = all
+    .map(({ words }) => withoutReservedWords(words)[0]?.text === "rm")
+    .lastIndexOf(true);
+  const runsInOrder =
+    !/\b(?:for|while|until|select|trap|function|coproc)\b|(?<![&>])&(?![&>])|\(\s*\)/.test(text);
+  const commands = runsInOrder && last >= 0 ? all.slice(0, last + 1) : all;
+  const folders: string[] = [];
+  const staysInside = commands.every((simple) => {
+    if (simple.words[0]?.text === "for") return true;
+    const words = withoutReservedWords(simple.words);
+    const written = words.find((word) => !/^(?:time$|\w+=)/.test(word.text))?.text;
+    if (written === undefined) return true;
+    // `B=/path/to/blender; $B …`, when the command sets it once.
+    const variable = /^\$(\w+)$/.exec(written)?.[1];
+    const value =
+      variable && text.match(new RegExp(String.raw`(?<![$\w])${variable}\b`, "g"))?.length === 1
+        ? new RegExp(String.raw`(?:^|[\s;&])${variable}=([^\s;&]*)`).exec(text)?.[1]
+        : undefined;
+    const name = variable ? (value ?? "") : written;
+    // A program run by its path can't change the folder of the shell.
+    if (!KEEPS_THE_FOLDER.test(name) && !/^[\w.-]*\/[\w./-]*\w$/.test(name)) return false;
+    if (name !== "cd") return true;
+    const target = words[1]?.text ?? "";
+    folders.push(target);
+    return words.length === 2 && !target.includes("*") && DELETE_TARGET.test(target);
+  });
+  if (!staysInside) return null;
+  const deletes = commands.flatMap((simple) => {
+    const words = withoutReservedWords(simple.words);
+    if (words[0]?.text !== "rm" || simple.after === "(" || simple.after === "`") return [];
+    const targets: string[] = [];
+    for (const { text: word } of words.slice(1)) {
+      if (/^-[rRfvd]+$/.test(word)) continue;
+      const target = word.replace(/^(["'])(.*)\1$/, "$2");
+      // A pattern needs a folder in front of it, so it can't mean everything there is.
+      if (word.startsWith("-") || !DELETE_TARGET.test(target)) return [];
+      if (target.includes("*") && !/^[^*]+\/[^/]+$/.test(target)) return [];
+      targets.push(target);
+    }
+    return targets.length > 0 ? [{ start: words[0].start, end: words[0].end, targets }] : [];
+  });
+  return deletes.length > 0 ? { deletes, folders } : null;
 }
 
 /** Sensitive command names, matched where a command runs rather than anywhere in the text. */
@@ -791,7 +952,8 @@ export function runsAutoApprovalBarredCommand(command: string): boolean {
 
 /** Shared walk: does `command` run one of `names`, rather than only mentioning one? */
 function runsListedCommand(command: string, names: Set<string>, fallback: RegExp): boolean {
-  const text = String(command || "");
+  // A file the command only writes is text, whatever words it holds.
+  const text = maskWrittenFileContents(String(command || ""));
   if (!text) return false;
   const tokens = tokenizeShell(text);
   if (!tokens) return fallback.test(text);

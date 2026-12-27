@@ -19,6 +19,7 @@ import {
   Zap,
   Mail,
 } from "lucide-react";
+import { markdownTableComponents } from "./MarkdownTable";
 import { BotGlyph } from "./BotGlyph";
 import type { FileViewerResult } from "../../electron/preload";
 import type { LLMProviderInfo, LLMProviderType, Task, Workspace } from "../../shared/types";
@@ -31,6 +32,7 @@ import {
 } from "../utils/task-outputs";
 import { buildCompletionOutputMessage } from "../utils/task-completion-ux";
 import { normalizeMarkdownForCollab } from "../utils/markdown-inline-lists";
+import { remarkOrdinalSentences } from "../utils/remark-ordinal-sentences";
 import {
   isActiveSessionStatus,
   isAutomatedSession,
@@ -231,7 +233,7 @@ export function hasHomeFileTarget(recentHubFileCount: number, recentOutputCount:
   return recentHubFileCount > 0 || recentOutputCount > 0;
 }
 
-const inboxMarkdownPlugins = [remarkGfm, remarkBreaks];
+const inboxMarkdownPlugins = [remarkGfm, remarkBreaks, remarkOrdinalSentences];
 
 function formatRelativeTime(timestamp?: number): string {
   if (!timestamp) return tr("views.home.justNow", "Just now");
@@ -1015,7 +1017,10 @@ export function HomeDashboard({
                       })}
                     </div>
                     <div className="home-automation-inbox-reader-body markdown-content">
-                      <ReactMarkdown remarkPlugins={inboxMarkdownPlugins}>
+                      <ReactMarkdown
+                        remarkPlugins={inboxMarkdownPlugins}
+                        components={markdownTableComponents}
+                      >
                         {normalizeMarkdownForCollab(selectedCompanionItem.description || "")}
                       </ReactMarkdown>
                     </div>

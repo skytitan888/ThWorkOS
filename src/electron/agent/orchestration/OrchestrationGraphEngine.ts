@@ -25,6 +25,7 @@ import {
   MISSION_BOARD_WORKER_KEY,
   type MissionBoardArtifactEvidence,
 } from "../../../shared/mission-board-workflow";
+import { delegatedNodeMessage } from "../runtime/delegated-outcome";
 import { parseVerificationVerdict } from "../runtime/worker-role-registry";
 import { getACPRegistry, type ACPAgentCard } from "../../acp";
 import { RemoteAgentInvoker } from "../../acp/remote-invoker";
@@ -36,6 +37,7 @@ import {
   type OrchestrationGraphSnapshot,
 } from "./OrchestrationGraphRepository";
 import { OrchestrationGraphRepository } from "./orchestration-graph-repository-facades";
+import { sleepUnlessAborted, stoppedWaitResult } from "./stopped-wait";
 
 const activeDispatchClaimIds = new Set<string>();
 /** How much of one earlier task's result a workspace project task is given. */
@@ -507,6 +509,10 @@ export class OrchestrationGraphEngine extends EventEmitter {
     rootTaskId: string,
     handle: string,
     timeoutSeconds: number,
+    /** Time so far that a person's answer held up the node's task; it does not count here. */
+    heldUpMs: (taskId: string) => number = () => 0,
+    /** Ends the wait, not the delegated work. */
+    signal?: AbortSignal,
   ): Promise<{
     success: boolean;
     status: string;
@@ -516,8 +522,14 @@ export class OrchestrationGraphEngine extends EventEmitter {
     node?: OrchestrationGraphNode;
   }> {
     const deadline = Date.now() + timeoutSeconds * 1000;
-    while (Date.now() < deadline) {
+    let taskId: string | undefined;
+    let heldUpBefore = 0;
+    while (Date.now() < deadline + (taskId ? heldUpMs(taskId) - heldUpBefore : 0)) {
       const node = await this.resolveHandle(rootTaskId, handle);
+      if (!taskId && node?.taskId) {
+        taskId = node.taskId;
+        heldUpBefore = heldUpMs(taskId);
+      }
       if (!node) {
         return {
           success: false,
@@ -527,7 +539,7 @@ export class OrchestrationGraphEngine extends EventEmitter {
         };
       }
       const snapshot = await this.repo.findSnapshotByRunId(node.runId);
-      if (snapshot?.run.status === "running") {
+      if (snapshot?.run.status === "running" && !signal?.aborted) {
         await this.tickRun(node.runId);
       }
       const refreshed = await this.resolveHandle(rootTaskId, handle);
@@ -544,15 +556,14 @@ export class OrchestrationGraphEngine extends EventEmitter {
         return {
           success,
           status: refreshed.status,
-          message: success
-            ? "Delegated work completed successfully"
-            : `Delegated work ${refreshed.status}`,
+          message: delegatedNodeMessage(refreshed),
           resultSummary: refreshed.summary || refreshed.output,
           error: refreshed.error,
           node: refreshed,
         };
       }
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      if (signal?.aborted) return stoppedWaitResult(handle);
+      await sleepUnlessAborted(1000, signal);
     }
     return {
       success: false,
@@ -1409,9 +1420,13 @@ export class OrchestrationGraphEngine extends EventEmitter {
     });
     const status = taskGraphStatus(task);
     if (status === "blocked") {
-      return blocked(
+      const result = blocked(
         `${classifyRunOutcome(task).label}. The result cannot advance dependent work.`,
       );
+      // The status keeps dependent nodes from starting. Whoever asked for the work still gets
+      // the report, which says what was done and what is missing.
+      const report = task.resultSummary?.trim();
+      return report ? { ...result, summary: report, output: report } : result;
     }
     if (status !== "completed" || run.kind !== "workspace_project") return undefined;
     try {

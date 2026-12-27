@@ -6,11 +6,14 @@ import {
   needsSalesforceVerdictReview,
 } from "./executor-salesforce-verification";
 import { belongsToTaskRun } from "../../shared/run-recovery";
-import { classifyRunOutcome } from "../../shared/run-outcome";
+import { classifyRunOutcome, isSubAgentStillRunning } from "../../shared/run-outcome";
 import { mergeConnectorsOff } from "../../shared/connectors-off";
+import { isVisualAnalysisTool } from "../../shared/visual-consent";
+import { SUB_AGENT_STILL_RUNNING_LABEL } from "../../shared/run-outcome-presentation";
 import { taskModelOptionsFor } from "../../shared/task-model-options";
 import { verifiedPhoneScreenshotPath } from "../phone/phone-screenshot-evidence";
 import {
+  agentCompletionHandle,
   isFreshAgentHandoff,
   isRuntimeNotice,
   runningTurnUpdateText,
@@ -48,7 +51,32 @@ import {
   requestsCliAnythingApp,
 } from "../applications/application-task-intent";
 import { enforceResponsibilityTaskStart } from "../automation/responsibility-task-policy";
-import { collectCrossStepEvidence, formatCrossStepEvidence } from "./cross-step-evidence";
+import {
+  collectCrossStepEvidence,
+  formatCrossStepEvidence,
+  hasSubAgentEvidence,
+  subAgentEventEvidence,
+} from "./cross-step-evidence";
+import {
+  bringsSubAgentResult,
+  SUB_AGENT_CHECK_TOOLS,
+  isSubAgentNotDone,
+  readSubAgentReports,
+  settlesSubAgentCheck,
+  subAgentLeftNothing,
+} from "./sub-agent-reports";
+import {
+  describeSubAgentWaitLimit,
+  STEP_SUB_AGENT_WAIT_LIMIT_MS,
+  type StepSubAgentWaitEnd,
+  subAgentsNeededByStep,
+} from "./step-sub-agent-wait";
+import {
+  attachCrossStepPictures,
+  isPictureRefusal,
+  keepCrossStepPictures,
+  withholdPicturesFromOtherProviders,
+} from "./cross-step-pictures";
 import {
   buildModelHandoffNote,
   summarizeContractForHandoff,
@@ -73,6 +101,12 @@ import {
   toToolEnvelopeStatus,
 } from "./runtime/tool-outcome";
 import { NotCheckedLedger } from "./not-checked-ledger";
+import {
+  isWarnedPass,
+  listCheckWarnings,
+  PICTURE_LOOK_EVENT_TYPES,
+  PICTURE_LOOK_REFUSED,
+} from "./verifier-warned-pass";
 import { effectiveTaskModelConfig } from "./task-model-config";
 import { buildBotTeamContextPrompt, hasBotTeamDelegationRequest } from "../agents/bot-team";
 import { ensureWorkspaceDirectory } from "../utils/workspace-directory";
@@ -477,6 +511,11 @@ import {
   previewRanGameKeyAction,
   resolveTaskGameActivation,
 } from "./executor-game-guidance";
+import {
+  canvasHintIsAboutCanvas,
+  descriptionHintsCanvasCheck,
+  isCanvasToolName,
+} from "./step-canvas-verification";
 import { formatFlushBullets, parseFlushSectionBullets } from "./executor-memory-flush-utils";
 import { MemoryFeaturesManager } from "../settings/memory-features-manager";
 import { InputSanitizer, OutputFilter } from "./security";
@@ -493,7 +532,13 @@ import {
   matchesExplicitSkillInvocationPhrase,
   normalizeSkillInvocationText,
 } from "./skill-invocation-utils";
+import { COMPILE_LATEX_TOOL_TIMEOUT_MS } from "../utils/document-generators/latex-compiler";
 import { createLogger } from "../utils/logger";
+import {
+  recreateMissingTempWorkspaceDirectorySync,
+  TEMP_FOLDER_LOST_MESSAGE,
+  TEMP_FOLDER_LOST_NOTE,
+} from "../utils/temp-workspace";
 import { relativePathEscapes } from "../utils/path-containment";
 import {
   initialUntrustedSourcesForTask,
@@ -516,6 +561,14 @@ import {
   getAcpxAgentDisplayName,
   type AcpxPromptResult,
 } from "./AcpxRuntimeRunner";
+import { resolveClaudeCodeAccess } from "./claude-code/access";
+import { admitClaudeCodeTurn, type ClaudeCodeTurn } from "./claude-code/admission";
+import { canAddToClaudeCodeTurn, claudeCodeTurnPermits } from "./claude-code/provenance";
+import { CONTINUE_AFTER_RESTART_PROMPT, continueAfterRestart } from "./claude-code/resume";
+import type { ClaudeCodeRunner } from "./claude-code/runner";
+import { createClaudeCodeTaskRunner, loadClaudeImages } from "./claude-code/task-runner";
+import { createNoProvider } from "./claude-code/no-provider";
+import { isClaudeCodeRuntime } from "../../shared/claude-code-runtime";
 import {
   classifyAcpPromptResult,
   safeAcpStopReason,
@@ -583,6 +636,7 @@ import { LifecycleMutex } from "./executor-lifecycle-mutex";
 import {
   keepsSubAgentTools,
   requestsSubAgents,
+  stepStartsSubAgents,
   SUB_AGENT_TOOLS,
   withSubAgentTools,
 } from "./executor-sub-agent-tools";
@@ -603,6 +657,7 @@ import {
   evaluateToolAvailability,
   evaluateToolPolicy,
   getToolExposureMetadata,
+  hasExplicitToolNameReference,
   hasPdfVisualIntent,
   hasNativeDesktopGuiIntent,
   isMcpComputerUseRuntime,
@@ -619,6 +674,8 @@ import {
   STEP_WAIT_EVENT_TYPES,
   type StepWorkBeforeWait,
 } from "./step-event-wait";
+import { NO_PICTURE_CONSENT_MESSAGE, startTimerWithoutWaits } from "./picture-consent-cards";
+import { PictureConsentRefusedError } from "./sub-agent-picture-question";
 import { GPU_CHANGE_TOOLS, isGpuToolName } from "../../shared/gpu-machines";
 import { requestsGpuMachine } from "../gpu-machines/request";
 import { mentionsSession, sessionIdsInText } from "./tools/session-read";
@@ -766,10 +823,17 @@ import {
   parseFinalAnswerReview,
 } from "./final-answer-review";
 import {
+  buildOutcomeReviewPrompt,
+  OUTCOME_REVIEW_MAX_TOKENS,
+  OUTCOME_REVIEW_SYSTEM_PROMPT,
+  parseOutcomeReview,
+  type OutcomeReviewCommand,
+} from "./outcome-review";
+import { RunToolOutcomes } from "./run-tool-outcomes";
+import {
   GENERATED_HANDOFF_STEP_DESCRIPTION,
   FINISH_HOOK_STEP_DESCRIPTION,
   isGeneratedHandoffStep,
-  MAX_VERIFICATION_REPAIR_PASSES,
   MIN_TURNS_FOR_VERIFICATION_REPAIR,
   SOURCED_ANSWER_VERIFICATION_STEP_DESCRIPTION,
   MATCHING_OUTPUTS_VERIFICATION_STEP_DESCRIPTION,
@@ -780,6 +844,8 @@ import {
   answerLinksOutput,
   buildOfficeArtifactVerificationGuidance,
   buildUnlinkedSourceCellsFinding,
+  REPAIR_PROGRESS_SYSTEM_PROMPT,
+  buildRepairProgressPrompt,
   buildVerificationRecheckStepContext,
   buildVerificationRepairStepContext,
   buildVerificationSeverityGuidance,
@@ -787,8 +853,11 @@ import {
   extractVerificationFindings,
   findUnlinkedSourcedTableCells,
   isBlockingVerificationVerdict,
+  findConfirmedRepairIndex,
   isVerificationRecheckStepDescription,
   isVerificationRepairStepDescription,
+  parseRepairProgressReply,
+  type VerificationRepairAttempt,
   mentionsOfficeArtifact,
   requestsFileLinks,
   requestsSourceLinks,
@@ -823,6 +892,12 @@ import {
   type StepContractEnforcementLevel,
   type StepContractMode,
 } from "./step-contract";
+import {
+  isRemoteMachineActionStep,
+  REMOTE_ACTION_CONTRACT_NOTE,
+  REMOTE_ACTION_CONTRACT_REASON,
+  REMOTE_ACTION_MODE_LABEL,
+} from "./remote-step-contract";
 import { stepReadsOnlyImages } from "./step-image-inputs";
 import {
   describeRequiredToolsForNudge,
@@ -1461,6 +1536,14 @@ export class TaskExecutor {
    * an empty string when it found nothing. Undefined until then.
    */
   private deliveredAnswerShortfall?: string;
+  /** The completion check the outcome review overruled, by its message. */
+  private overruledCompletionGuard?: string;
+  /** The latest commands of the run with their results, for the outcome review. */
+  private commandOutcomes: Array<OutcomeReviewCommand & { runId: string }> = [];
+  /** What the tools and sub-agents returned, for the checks that decide how the run ended. */
+  private runToolOutcomes?: RunToolOutcomes;
+  /** The agent's closing text of each step, for the outcome review. */
+  private stepClosingReports: Map<string, string> = new Map();
   private failedFinishHookStepIds: string[] = [];
   private modelId!: string;
   private modelKey!: string;
@@ -1519,6 +1602,8 @@ export class TaskExecutor {
   // Skill ids named in the planning hint; null until planning (or a resumed step) computes them.
   private planningHintedSkillIds: string[] | null = null;
   private taskContextNotes: string[] = [];
+  /** For the next message to the model: its temporary folder was gone and is empty now. */
+  private lostFolderNote: string | null = null;
   private recoveryRequestActive: boolean = false;
   private capabilityUpgradeRequested: boolean = false;
   private redirectRequested: boolean = false;
@@ -1552,6 +1637,11 @@ export class TaskExecutor {
   private emittingSessionKickoffSummary = false;
   private readonly toolResultMemoryLimit = 8;
   private crossStepEvidence = new Map<string, string>();
+  /** Sub-agents this task knows of that have not reported a final result yet. */
+  private unfinishedSubAgents = new Set<string>();
+  private crossStepPictures: LLMImageContent[] = [];
+  /** Models that answered they take no pictures, as "provider:model". */
+  private modelsRefusingPictures = new Set<string>();
   private readonly webEvidenceMemoryLimit = 200;
   /**
    * Tracks all files read across the entire task (not limited like toolResultMemory).
@@ -1716,6 +1806,11 @@ export class TaskExecutor {
 
   /** Follow-up messages queued while the executor is busy (mutex held). */
   private pendingFollowUps: TaskFollowUpInput[] = [];
+  /** Waiting messages that were added to the running Claude Code turn and not read yet. */
+  private readonly sendingNow = new Set<string>();
+  /** Messages for the running Claude Code turn that it could not take yet. */
+  private readonly steeringNext = new Set<string>();
+  private steeringChain: Promise<void> = Promise.resolve();
   private transientQueuedConfigActive = false;
   /** When true, sendMessageUnified skips emitting user_message (already emitted by daemon). */
   private _suppressNextUserMessageEvent = false;
@@ -1842,16 +1937,24 @@ export class TaskExecutor {
       if (reconciledPosthoc) return true;
 
       return (
-        this.hasCompletedRecoveryStepAfter(failedStepIndex) ||
+        this.isRecoverySettledAfter(failedStepIndex) ||
         this.isFailedLookupStepSupersededByVerification(steps[failedStepIndex])
       );
     });
   }
 
-  private hasCompletedRecoveryStepAfter(failedStepIndex: number): boolean {
+  /**
+   * A completed recovery step makes up for the failure before it. So does a finished re-check,
+   * whatever it found: it looked at the work as it is now, so its own result decides.
+   */
+  private isRecoverySettledAfter(failedStepIndex: number): boolean {
     return (this.plan?.steps || [])
       .slice(failedStepIndex + 1)
-      .some((candidate) => candidate.status === "completed" && this.isRecoveryPlanStep(candidate));
+      .some((candidate) =>
+        isVerificationRecheckStepDescription(candidate.description)
+          ? candidate.status === "completed" || candidate.status === "failed"
+          : candidate.status === "completed" && this.isRecoveryPlanStep(candidate),
+      );
   }
 
   /**
@@ -1975,7 +2078,7 @@ export class TaskExecutor {
     }
   }
 
-  private ensureSessionKickoffBeforeTechnicalActivity(firstToolName = ""): void {
+  private ensureSessionKickoffBeforeTechnicalActivity(): void {
     if (this.sessionKickoffSummarySettled || this.emittingSessionKickoffSummary) return;
 
     const currentStep =
@@ -1985,10 +2088,10 @@ export class TaskExecutor {
     const message = buildTaskKickoffSummary({
       currentStepDescription: currentStep?.description,
       planSteps: this.plan?.steps,
-      firstToolName,
     });
 
     this.sessionKickoffSummarySettled = true;
+    if (!message) return;
     this.emittingSessionKickoffSummary = true;
     try {
       this.emitEvent("assistant_message", {
@@ -2032,6 +2135,9 @@ export class TaskExecutor {
     return groupId;
   }
 
+  /** Calls of `wait_for_agent` in the current batch that were told that the sub-agent still runs. */
+  private unfinishedAgentWaits?: Set<string>;
+
   private finishToolBatchGroup(
     groupId: string | null,
     toolResults: LLMToolResult[],
@@ -2059,11 +2165,19 @@ export class TaskExecutor {
         : phase === "follow_up"
           ? "Follow-up tool batch"
           : "Tool batch";
+    // A wait that ended before the sub-agent did is not counted as work that succeeded.
+    const waitingCount = toolResults.filter((result) =>
+      // Each entry counts once: a provider can use an ID again in a later batch.
+      this.unfinishedAgentWaits?.delete(result.tool_use_id),
+    ).length;
+    const doneCount = successCount - waitingCount;
     const outcomeSummary = cancelledByUser
       ? `${successCount} completed before cancellation, ${failCount} stopped`
-      : failCount > 0
-        ? `${successCount} succeeded, ${failCount} failed`
-        : `${successCount} succeeded`;
+      : [
+          ...(doneCount > 0 || waitingCount === 0 ? [`${doneCount} succeeded`] : []),
+          ...(waitingCount > 0 ? [`${waitingCount} still running`] : []),
+          ...(failCount > 0 ? [`${failCount} failed`] : []),
+        ].join(", ");
     timeline.finishGroupLane(groupId, {
       label,
       semanticSummary,
@@ -2312,6 +2426,7 @@ export class TaskExecutor {
     const persistedTask = this.daemon.getTask?.(this.task.id);
     if (
       persistedTask?.agentConfig?.executionEnvironmentBinding ||
+      persistedTask?.agentConfig?.executionEnvironment ||
       this.task.agentConfig?.executionEnvironmentBinding
     ) {
       const ready = await this.daemon.prepareTaskComputerCompletion(this.task.id);
@@ -2702,14 +2817,25 @@ export class TaskExecutor {
       compactForLocalModel: this.shouldCompactToolResultsForLocalModel(),
       spill: this.getToolResultSpillSink(),
     });
+    this.crossStepPictures = keepCrossStepPictures(
+      this.crossStepPictures ?? [],
+      normalizedToolResult.toolResult.companion_user_content,
+      this.provider?.type,
+    );
 
+    const agentStillRunning = isSubAgentStillRunning(params.toolName, params.result);
+    if (agentStillRunning && params.correlation.groupId) {
+      (this.unfinishedAgentWaits ??= new Set()).add(params.toolUseId);
+    }
     this.emitToolLaneFinished(
       params.toolName,
       params.correlation,
       normalizedToolResult.toolResult.is_error ? "failed" : "completed",
       isPendingVideoJob(params.toolName, params.result)
         ? `Video job ${params.result.status}. Waiting for the final receipt.`
-        : undefined,
+        : agentStillRunning
+          ? SUB_AGENT_STILL_RUNNING_LABEL
+          : undefined,
     );
 
     return this.keepToolResultAsAnswerData(params, normalizedToolResult.toolResult);
@@ -3680,6 +3806,8 @@ export class TaskExecutor {
       if (policyDecision.decision !== "allow") return null;
       if (this.toolFailureTracker.isDisabled(content.name, content.input)) return null;
       if (!params.availableToolNames.has(content.name)) return null;
+      // Its call may wait for a person first; prepareCall does that.
+      if (this.toolRegistry?.isPictureToolHeld?.(content.name)) return null;
 
       const duplicateCheck = this.toolCallDeduplicator.checkDuplicate(content.name, content.input);
       if (duplicateCheck.isDuplicate) {
@@ -3943,6 +4071,7 @@ export class TaskExecutor {
               this.recordFileOperation(toolName, input, result);
 
               const toolSucceeded = !(result && result.success === false);
+              this.recordRunToolOutcome(toolName, input, result, toolSucceeded);
               if (toolSucceeded) {
                 this.toolFailureTracker.recordSuccess(toolName, input);
                 hadAnyToolSuccess = true;
@@ -4084,9 +4213,7 @@ export class TaskExecutor {
         : {};
 
     if (type === "tool_call") {
-      this.ensureSessionKickoffBeforeTechnicalActivity(
-        typeof payloadObj.tool === "string" ? payloadObj.tool : "",
-      );
+      this.ensureSessionKickoffBeforeTechnicalActivity();
     } else if (
       type === "assistant_message" &&
       payloadObj.internal !== true &&
@@ -4360,12 +4487,40 @@ export class TaskExecutor {
     return runtime ? getAcpxAgentDisplayName(runtime.agent) : "External agent";
   }
 
-  private getAcpxRuntimeRunner(): AcpxRuntimeRunner {
+  /** How the selected runtime is reached, for labels: "Codex CLI via ACP", "Claude Code". */
+  private getExternalRuntimeLabel(): string {
+    const name = this.getAcpxRuntimeAgentDisplayName();
+    return isClaudeCodeRuntime(this.task.agentConfig) ? name : `${name} via ACP`;
+  }
+
+  /** Claude Code runs only turns a person started here; every other runtime needs no permit. */
+  private admitExternalRuntimeTurn(turn: ClaudeCodeTurn): void {
+    if (!isClaudeCodeRuntime(this.task.agentConfig)) return;
+    admitClaudeCodeTurn(this.task, turn);
+    const runner = this.getAcpxRuntimeRunner();
+    if ("admitTurn" in runner) runner.admitTurn();
+  }
+
+  private async promptExternalRuntime(
+    prompt: string,
+    images: ImageAttachment[] | undefined,
+  ): Promise<AcpxPromptResult> {
+    const runner = this.getAcpxRuntimeRunner(); // Rechecks scope after the asynchronous setup.
+    return "admitTurn" in runner
+      ? runner.prompt(prompt, await loadClaudeImages(images))
+      : runner.prompt(prompt);
+  }
+
+  private getAcpxRuntimeRunner(): AcpxRuntimeRunner | ClaudeCodeRunner {
     // Recheck on every follow-up, including when an adapter session already
     // exists, so a narrowed task cannot reuse broader delegated authority.
-    assertAcpxExecutionAuthority(this.workspace.permissions, loadPolicies().runtime);
     const runtime = this.getAcpxExternalRuntimeConfig();
     if (!runtime) throw new Error("Missing ACP runtime configuration.");
+    if (runtime.agent === "claude") {
+      resolveClaudeCodeAccess(this.workspace.permissions, loadPolicies().runtime);
+    } else {
+      assertAcpxExecutionAuthority(this.workspace.permissions, loadPolicies().runtime);
+    }
     const scope = JSON.stringify([
       this.workspace.id,
       this.workspace.path,
@@ -4382,12 +4537,22 @@ export class TaskExecutor {
     }
     if (!this.acpxRuntimeRunner) {
       this.acpxRuntimeScope = scope;
-      this.acpxRuntimeRunner = new AcpxRuntimeRunner({
-        taskId: this.task.id,
-        cwd: this.workspace.path,
-        runtimeConfig: { ...runtime },
-        emitEvent: (type, payload) => this.emitEvent(type, payload),
-      });
+      this.acpxRuntimeRunner =
+        runtime.agent === "claude"
+          ? createClaudeCodeTaskRunner({
+              daemon: this.daemon,
+              getTask: () => this.task,
+              getWorkspace: () => this.workspace,
+              emitEvent: (type, payload) => this.emitEvent(type, payload),
+              originalPrompt: () => this.getContractPrompt(),
+              onReady: () => this.sendSteeringMessages(),
+            })
+          : new AcpxRuntimeRunner({
+              taskId: this.task.id,
+              cwd: this.workspace.path,
+              runtimeConfig: { ...runtime },
+              emitEvent: (type, payload) => this.emitEvent(type, payload),
+            });
     }
     return this.acpxRuntimeRunner;
   }
@@ -4421,10 +4586,12 @@ export class TaskExecutor {
   private async executeWithAcpxRuntime(initialPrompt: string): Promise<void> {
     const expectedRunId = this.task.runId ?? this.task.id;
     if (!this.isCurrentProviderRun(expectedRunId)) return;
+    this.admitExternalRuntimeTurn({ kind: "initial" });
     const runner = this.getAcpxRuntimeRunner();
-    const runtimeAgentName = this.getAcpxRuntimeAgentDisplayName();
     this.daemon.updateTaskStatus(this.task.id, "executing");
-    this.emitEvent("executing", { message: `Delegating task to ${runtimeAgentName} via ACP` });
+    this.emitEvent("executing", {
+      message: `Delegating task to ${this.getExternalRuntimeLabel()}`,
+    });
 
     try {
       await runner.createSession();
@@ -4439,12 +4606,43 @@ export class TaskExecutor {
     }
 
     if (!this.isCurrentProviderRun(expectedRunId)) return;
-    this.getAcpxRuntimeRunner(); // Recheck the bound runtime and permissions after session setup.
     const prompt = initialPrompt || this.getContractPrompt() || "";
     const startedAt = Date.now();
-    const result = await runner.prompt(prompt);
+    const result = await this.promptExternalRuntime(prompt, this.initialImages);
     if (!this.isCurrentProviderRun(expectedRunId)) return;
     this.applyAcpPromptResult(result, "initial", { prompt, startedAt });
+  }
+
+  /** Goes on with the conversation that the app's closing cut off, after the person's Resume. */
+  private async continueClaudeCodeTurn(): Promise<void> {
+    const expectedRunId = this.task.runId ?? this.task.id;
+    if (!this.isCurrentProviderRun(expectedRunId)) return;
+    this.admitExternalRuntimeTurn({ kind: "resume" });
+    this.emitEvent("executing", {
+      message: `Continuing with ${this.getExternalRuntimeLabel()}`,
+    });
+    // This turn carries the interrupted message. Those that were still waiting follow as their
+    // own turns, under the same Resume.
+    const { interrupted, waiting } = await this.daemon.takeMessagesAtRestart(this.task.id);
+    const last = interrupted?.message;
+    for (const message of waiting) {
+      claudeCodeTurnPermits.permitMessage(this.task.id, message.message, message.messageId);
+    }
+    if (!this.isCurrentProviderRun(expectedRunId)) return;
+    const runner = this.getAcpxRuntimeRunner();
+    const started = "hasConversation" in runner && runner.hasConversation();
+    const prompt = started ? continueAfterRestart(last) : last || this.getContractPrompt() || "";
+    const startedAt = Date.now();
+    const result = await this.promptExternalRuntime(
+      prompt,
+      started ? undefined : this.initialImages,
+    );
+    if (!this.isCurrentProviderRun(expectedRunId)) return;
+    // Files made before the restart don't count as missing from this turn.
+    this.applyAcpPromptResult(result, "follow_up", {
+      prompt: started ? CONTINUE_AFTER_RESTART_PROMPT : prompt,
+      startedAt,
+    });
   }
 
   private getTaskEventCount(taskId: string): number {
@@ -4471,7 +4669,7 @@ export class TaskExecutor {
 
   private async sendMessageWithAcpxRuntime(
     message: string,
-    _images?: ImageAttachment[],
+    images?: ImageAttachment[],
     quotedAssistantMessage?: QuotedAssistantMessage,
     options?: TaskExecutorFollowUpOptions,
   ): Promise<void> {
@@ -4490,32 +4688,46 @@ export class TaskExecutor {
     const expectedRunId = this.task.runId ?? this.task.id;
     if (!this.isCurrentProviderRun(expectedRunId)) return;
     try {
+      this.admitExternalRuntimeTurn({
+        kind: "follow_up",
+        message: options?.typedText ?? message,
+        messageId: options?.messageId,
+        fromPerson: options?.messageSource !== "agent" && !options?.surfaceOrigin,
+      });
       const runner = this.getAcpxRuntimeRunner();
-      const runtimeAgentName = this.getAcpxRuntimeAgentDisplayName();
       const followUpConversationMessage = this.buildQuotedAssistantContextMessage(
         message,
         quotedAssistantMessage,
       );
       this.emitEvent("executing", {
-        message: `Processing follow-up via ${runtimeAgentName} ACP runtime`,
+        message: `Processing follow-up with ${this.getExternalRuntimeLabel()}`,
       });
       if (!options?.suppressUserMessageEvent) {
         this.emitEvent("user_message", {
           message,
           ...this.buildMessageProvenanceEventPayload(options),
           ...this.buildIntegrationMentionEventPayload(),
-          ...this.buildUserMessageAttachmentEventPayload(_images),
+          ...this.buildUserMessageAttachmentEventPayload(images),
           ...(quotedAssistantMessage ? { quotedAssistantMessage } : {}),
           ...this.buildAttachmentReceiptEventPayload(options?.attachmentReceipt),
         });
       }
+      // Accepted before it is sent: after a crash the message is shown as delivered and is
+      // never sent a second time without the person.
+      await options?.onAccepted?.();
       await options?.onExecutionAccepted?.();
       if (!this.isCurrentProviderRun(expectedRunId)) return;
       await runner.ensureSession();
       if (!this.isCurrentProviderRun(expectedRunId)) return;
-      this.getAcpxRuntimeRunner(); // Recheck scope after the asynchronous setup.
       const startedAt = Date.now();
-      const result = await runner.prompt(followUpConversationMessage);
+      await options?.onProviderDispatchStarted?.();
+      let result: AcpxPromptResult;
+      try {
+        result = await this.promptExternalRuntime(followUpConversationMessage, images);
+      } finally {
+        // Also after a failure: recovery must not send the message again on its own.
+        await options?.onProviderDispatchCompleted?.();
+      }
       if (!this.isCurrentProviderRun(expectedRunId)) return;
       this.applyAcpPromptResult(result, "follow_up", { prompt: message, startedAt });
     } catch (error) {
@@ -4541,7 +4753,7 @@ export class TaskExecutor {
     // replace it. The daemon's cancel path persists the cancelled state.
     if (this.cancelled) return;
 
-    const runtimeAgentName = this.getAcpxRuntimeAgentDisplayName();
+    const runtimeLabel = this.getExternalRuntimeLabel();
     const assistantText = result.assistantText.trim();
     if (assistantText) {
       this.lastAssistantOutput = assistantText;
@@ -4574,7 +4786,7 @@ export class TaskExecutor {
       });
     }
     this.emitEvent("log", {
-      message: `${runtimeAgentName} via ACP ${phase === "initial" ? "turn" : "follow-up"} ended: ${outcome.kind}.`,
+      message: `${runtimeLabel} ${phase === "initial" ? "turn" : "follow-up"} ended: ${outcome.kind}.`,
       acpStopReason: safeAcpStopReason(result.stopReason) ?? null,
       acpOutcome: outcome.kind,
       acpPhase: phase,
@@ -4582,13 +4794,16 @@ export class TaskExecutor {
       ...(outcome.kind !== "completed" ? { reason: outcome.reason } : {}),
     });
 
+    const completionName = isClaudeCodeRuntime(this.task.agentConfig) ? "Claude Code" : "acpx";
     const completionLabel =
-      phase === "initial" ? "acpx runtime completed" : "acpx follow-up completed";
+      phase === "initial"
+        ? `${completionName} runtime completed`
+        : `${completionName} follow-up completed`;
     switch (outcome.kind) {
       case "completed": {
         const summary =
           assistantText ||
-          `${runtimeAgentName} via ACP finished without a final message. Changed files: ${verifiedArtifactPaths.join(", ")}`;
+          `${runtimeLabel} finished without a final message. Changed files: ${verifiedArtifactPaths.join(", ")}`;
         this.finalizeTaskBestEffort(summary, completionLabel);
         return;
       }
@@ -4698,7 +4913,9 @@ export class TaskExecutor {
   private async closeAcpxRuntimeSession(reason: string): Promise<void> {
     if (!this.isAcpxExternalRuntimeTask() || !this.acpxRuntimeRunner) return;
     this.emitEvent("log", {
-      message: `Closing acpx session after ${reason}.`,
+      message: isClaudeCodeRuntime(this.task.agentConfig)
+        ? `Claude Code turn closed after ${reason}.`
+        : `Closing acpx session after ${reason}.`,
     });
     await this.acpxRuntimeRunner.closeSession();
   }
@@ -6077,6 +6294,8 @@ export class TaskExecutor {
     this.stepOutcomeSummaries = [];
     this.stepDeliverableOutputs = new Map();
     this.crossStepEvidence = new Map();
+    this.unfinishedSubAgents = new Set();
+    this.crossStepPictures = [];
     this.getSessionRuntime().saveSnapshot();
   }
 
@@ -7487,9 +7706,11 @@ ${transcript}
   private planRevisionLimitLogged = false;
   private readonly maxPlanRevisions: number = 5;
   private planScaffoldRoot: string | null = null;
-  // Verification repair pass (one per task): findings by repair/re-check step id.
+  // Verification repair passes: findings by repair/re-check step id.
   private verificationRepairPassesUsed = 0;
   private verificationRepairFindingsByStepId: Map<string, string> = new Map();
+  /** The closing message of each finished repair step, for the pass after it. */
+  private verificationRepairReportsByStepId: Map<string, string> = new Map();
 
   // Failed approach tracking to prevent retrying the same failed strategies
   private failedApproaches: Set<string> = new Set();
@@ -7656,7 +7877,7 @@ ${transcript}
   private readonly logTag: string;
   private agentPolicyConfig: AgentPolicyConfig | null = null;
   private agentPolicyFilePath: string | null = null;
-  private acpxRuntimeRunner: AcpxRuntimeRunner | null = null;
+  private acpxRuntimeRunner: AcpxRuntimeRunner | ClaudeCodeRunner | null = null;
   private acpxRuntimeScope?: string;
   private lastRoutingState: LLMRoutingRuntimeState | null = null;
   private cachedLlmSettings: ReturnType<typeof LLMProviderFactory.loadSettings> | null = null;
@@ -8211,6 +8432,8 @@ ${transcript}
       getEmergencyFuseMaxTurns: () => this.getEmergencyFuseMaxTurns(),
       isWindowTurnLimitExceededError: (error: unknown) =>
         this.isWindowTurnLimitExceededError(error),
+      finalizeAfterError: (error: unknown) =>
+        this.maybeFinalizeAsNeedsUserAction(error) || this.maybeFinalizeAsPartialSuccess(error),
       assessContinuationWindow: () => this.assessContinuationWindow(),
       evaluateJevLoopDecision: (input: {
         progressScore: number;
@@ -9600,7 +9823,7 @@ ${transcript}
 
     if (requestsSubAgents(this.task, this.currentDelegationRequest())) {
       lines.push(
-        "The user explicitly requested delegation. Use actual spawn_agent or orchestrate_agents calls and collect the child results before reconciling them. Serial research passes are not separate agents. Assign public official-source research to web_researcher, local inspection to researcher, and scoped writing to implementer. If delegation is unavailable, report the concrete blocker instead of silently substituting a solo run.",
+        "The user explicitly requested delegation. Use actual spawn_agent or orchestrate_agents calls and collect the child results before reconciling them. Start each agent in the step where what it works on already exists, and give it real work: never one that only confirms its role or waits. Serial research passes are not separate agents. Assign public official-source research to web_researcher, local inspection to researcher, and scoped writing to implementer. If delegation is unavailable, report the concrete blocker instead of silently substituting a solo run.",
       );
     }
     if (roleId) {
@@ -10996,7 +11219,11 @@ ${transcript}
           ...request,
           maxTokens: Math.min(request.maxTokens, outputTokenCap ?? Infinity),
           outputTokenCap,
-          messages: normalizedMessages,
+          messages: withholdPicturesFromOtherProviders(
+            normalizedMessages,
+            effectiveProvider.type,
+            this.modelsRefusingPictures?.has(`${effectiveProvider.type}:${effectiveModelId}`),
+          ),
           model: effectiveModelId,
           signal: requestAbort.signal,
           ...(onStreamProgress ? { onStreamProgress } : {}),
@@ -11029,6 +11256,9 @@ ${transcript}
       return response;
     } catch (error) {
       if (!this.isCurrentProviderRun(expectedRunId)) throw new Error("Request cancelled");
+      if (isPictureRefusal(error)) {
+        this.modelsRefusingPictures?.add(`${effectiveProvider.type}:${effectiveModelId}`);
+      }
       if (error instanceof LLMRefusalError && this.task?.providerStop === "refusal") throw error;
       const classification = classifyProviderError(error);
       if (classification.reason === "refusal") {
@@ -11107,7 +11337,86 @@ ${transcript}
     operation: string;
     forceNoTools?: boolean;
   }): Promise<{ response: Any; availableTools: Any[] }> {
+    // A picture card may have opened or closed since this sub-agent's step began.
+    if (this.task.parentTaskId) await this.toolRegistry?.refreshForPictureCards?.();
     return this.getSessionRuntime().requestLLMResponseWithAdaptiveBudget(opts);
+  }
+
+  /**
+   * A sub-agent's picture tool whose consent question is open on another task's card: wait for
+   * the answer. With no card open the call itself asks (ToolRegistry). Returns what to tell the
+   * model when no consent came, or undefined to go on with the usual checks. It is not counted
+   * as a tool failure, because without the question the tool would not have been offered at all.
+   */
+  private async waitForPictureConsent(
+    call: { id: string; name: string; input?: unknown },
+    availableToolNames: Set<string>,
+  ): Promise<LLMToolResult | undefined> {
+    if (!this.task.parentTaskId || !isVisualAnalysisTool(call.name)) return;
+    // The card can open, or be answered, while the model is still writing its call.
+    await this.toolRegistry.refreshForPictureCards?.();
+    if (
+      !availableToolNames.has(call.name) &&
+      this.buildAvailableToolNameSet(this.getAvailableTools()).has(call.name)
+    )
+      availableToolNames.add(call.name);
+    if (!availableToolNames.has(call.name)) return;
+    // Withheld: the card closed since this turn's tools were offered, maybe on an earlier call.
+    if (
+      !this.toolRegistry.isPictureToolHeld?.(call.name) &&
+      !this.toolRegistry.isPictureToolWithheld?.(call.name)
+    )
+      return;
+    let announced = false;
+    const allowed = await this.toolRegistry.waitForPictureConsent(
+      call.name,
+      call.input,
+      this.abortController.signal,
+      () => {
+        if (announced) return;
+        announced = true;
+        this.emitEvent("log", {
+          message: "Waiting for your answer about sending pictures to your model provider.",
+          tool: call.name,
+        });
+      },
+    );
+    if (allowed) return;
+    // The call ends here, before anything else records it.
+    this.emitEvent("tool_blocked", {
+      tool: call.name,
+      reason: PICTURE_LOOK_REFUSED,
+      message: NO_PICTURE_CONSENT_MESSAGE,
+      input: call.input,
+    });
+    return this.pictureRefusalResult(call.id);
+  }
+
+  private pictureRefusalResult(toolUseId: string): LLMToolResult {
+    return {
+      type: "tool_result",
+      tool_use_id: toolUseId,
+      content: JSON.stringify({ error: NO_PICTURE_CONSENT_MESSAGE }),
+      is_error: true,
+    };
+  }
+
+  /** The same refusal for a call that asked by itself, so it is no tool failure either. */
+  private finalizeRefusedPicture(
+    error: unknown,
+    call: { id: string; name: string },
+    correlation: ToolBatchCorrelationMeta,
+  ): LLMToolResult | undefined {
+    if (!(error instanceof PictureConsentRefusedError)) return;
+    this.emitEvent(
+      "tool_error",
+      this.attachToolCorrelationMetadata(
+        { tool: call.name, error: error.message, blocked: true },
+        correlation,
+      ),
+    );
+    this.emitToolLaneFinished(call.name, correlation, "cancelled", error.message);
+    return this.pictureRefusalResult(call.id);
   }
 
   private async maybeApplyQualityPasses(opts: {
@@ -12701,6 +13010,10 @@ ${transcript}
       );
     }
 
+    if (toolName === "compile_latex") {
+      return normalizedSettingsTimeout ?? clampToStepTimeout(COMPILE_LATEX_TOOL_TIMEOUT_MS);
+    }
+
     return normalizedSettingsTimeout ?? TOOL_TIMEOUT_MS;
   }
 
@@ -12960,7 +13273,11 @@ ${transcript}
           // not predict (the permission engine asks for canvas tools, for example).
           // Time a person spends on that prompt does not count against the tool,
           // for as long as the request stays answerable.
-          isPaused: () => this.hasPendingUserDecisionForTask(),
+          isPaused: () =>
+            this.hasPendingUserDecisionForTask() ||
+            // Or on another sub-agent's picture card, before this one's can be shown, or it waits
+            // for a sub-agent whose picture question is open.
+            this.daemon.pictureConsentCards?.isWaiting(this.task.id) === true,
           maxPauseMs: APPROVAL_WAIT_MAX_PAUSE_MS,
         },
       );
@@ -13675,7 +13992,8 @@ ${transcript}
    * Required tools of the step that no successful call covered. The plan's tool list is a guess
    * at how the step will be done, so a look-up beside the real work is waived once the step has
    * made the change it was for: a finished task must not be reported as failed for taking another
-   * route, such as editing a file where the plan also named a command.
+   * route, such as editing a file where the plan also named a command. A check on a sub-agent is
+   * waived when every result is already in.
    */
   private getMissingRequiredTools(
     stepContract: StepExecutionContract,
@@ -13684,8 +14002,7 @@ ${transcript}
     mutationSatisfiedForFinal: boolean,
     requiredToolsAttempted: Set<string> = new Set<string>(),
   ): string[] {
-    return Array.from(stepContract.requiredTools.values()).filter((toolName) => {
-      if (requiredToolsSucceeded.has(toolName)) return false;
+    return this.getPendingRequiredTools(stepContract, requiredToolsSucceeded).filter((toolName) => {
       if (
         mutationSatisfiedForFinal &&
         this.isWaivableLookupTool(toolName, requiredToolsAttempted)
@@ -13707,6 +14024,25 @@ ${transcript}
         toolName === "canvas_push"
       );
     });
+  }
+
+  /** Required tools the step still has to use, for the nudges on the way and the final check. */
+  private getPendingRequiredTools(
+    stepContract: StepExecutionContract,
+    requiredToolsSucceeded: Set<string>,
+  ): string[] {
+    return Array.from(stepContract.requiredTools.values()).filter(
+      (toolName) =>
+        !requiredToolsSucceeded.has(toolName) &&
+        // Required while a picture card was open, but no consent came: as if never offered.
+        !this.toolRegistry?.isPictureToolWithheld?.(toolName) &&
+        !(SUB_AGENT_CHECK_TOOLS.has(toolName) && this.hasEverySubAgentResult()),
+    );
+  }
+
+  /** The step was given a sub-agent's result, and no sub-agent is left to wait for. */
+  private hasEverySubAgentResult(): boolean {
+    return hasSubAgentEvidence(this.crossStepEvidence) && !this.unfinishedSubAgents?.size;
   }
 
   /**
@@ -14490,7 +14826,12 @@ ${transcript}
    * Record command execution metadata (used for test-run enforcement). The
    * latest test run decides the outcome: a failing re-run clears an earlier pass.
    */
-  private recordCommandExecution(toolName: string, input: Any, result: Any): boolean | undefined {
+  private recordCommandExecution(
+    toolName: string,
+    input: Any,
+    result: Any,
+    stepId?: string,
+  ): boolean | undefined {
     if (toolName !== "run_command") return;
     const command = typeof input?.command === "string" ? input.command : "";
     if (!command) return;
@@ -14501,6 +14842,19 @@ ${transcript}
       : result?.success !== false &&
         !result?.isError &&
         (exitCode === undefined ? result?.success === true : exitCode === 0);
+    this.commandOutcomes = [
+      ...(this.commandOutcomes || []).slice(-29),
+      {
+        runId: this.task?.runId ?? this.task?.id,
+        stepId,
+        command: command.slice(0, 400),
+        passed,
+        output: [result?.stdout, result?.stderr, result?.error]
+          .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
+          .join("\n")
+          .slice(-400),
+      },
+    ];
     if ((!input.cwd || input.cwd === ".") && !input.env) {
       this.recordShellCriterion(command, passed);
     }
@@ -14589,7 +14943,8 @@ ${transcript}
     succeeded: boolean,
     stepId: string,
   ): void {
-    const commandPassed = this.recordCommandExecution(tool, input, result);
+    this.recordRunToolOutcome(tool, input, result, succeeded, stepId);
+    const commandPassed = this.recordCommandExecution(tool, input, result, stepId);
     this.recordQAExecution(tool, result);
     if (canonicalizeToolNameUtil(tool) === "run_command") {
       if (commandPassed !== undefined)
@@ -14603,6 +14958,18 @@ ${transcript}
         String(input?.path || input?.file_path || input?.destPath || input?.newPath || ""),
       );
     }
+  }
+
+  private recordRunToolOutcome(
+    tool: string,
+    input: Any,
+    result: Any,
+    succeeded: boolean,
+    stepId = this.currentStepId ?? "",
+  ): void {
+    this.runToolOutcomes ??= new RunToolOutcomes();
+    const runId = this.task?.runId ?? this.task?.id;
+    this.runToolOutcomes.record({ runId, stepId, tool, input, result, succeeded });
   }
 
   private recordQAExecution(toolName: string, result: Any): void {
@@ -14921,12 +15288,13 @@ ${transcript}
       });
     }
 
+    // The planner left out the sub-agents the person asked for. Their step goes first: after the
+    // planned steps there would be nothing left to hand out. Work that has to wait for a planned
+    // step is started in that step, which keeps the sub-agent tools.
     if (
       this.task &&
       requestsSubAgents(this.task, this.currentDelegationRequest()) &&
-      !nextPlan.steps.some((step) =>
-        /\b(spawn_agent|orchestrate_agents)\b/.test(step.description),
-      ) &&
+      !nextPlan.steps.some(stepStartsSubAgents) &&
       !(
         this.successfulToolUsageCounts?.get("spawn_agent") ||
         this.successfulToolUsageCounts?.get("orchestrate_agents")
@@ -15002,13 +15370,34 @@ ${transcript}
     );
   }
 
-  private stepIndicatesCanvasSessionVerification(description: string): boolean {
-    const desc = String(description || "").toLowerCase();
-    if (!desc.trim()) return false;
+  /** Whether the task has a canvas by the time this step runs, from what ran and what the plan states. */
+  private taskHasCanvasForStep(step: PlanStep): boolean {
+    if (this.canvasEvidenceObserved || this.toolRegistry?.getLatestCanvasSessionId?.()) return true;
+    if (this.hasUsedCanvasTool(isCanvasToolName)) return true;
+    const steps = this.plan?.steps ?? [];
+    const index = steps.findIndex((candidate) => candidate.id === step.id);
+    return steps
+      .slice(0, Math.max(index, 0))
+      .some((earlier) => this.stepDeclaresCanvasTool(earlier));
+  }
+
+  private stepDeclaresCanvasTool(step: PlanStep): boolean {
+    return Array.from(this.getDeclaredRequiredTools(step)).some(isCanvasToolName);
+  }
+
+  private hasUsedCanvasTool(matches: (toolName: string) => boolean): boolean {
+    if (!(this.successfulToolUsageCounts instanceof Map)) return false;
+    return Array.from(this.successfulToolUsageCounts).some(
+      ([toolName, count]) => count > 0 && matches(toolName),
+    );
+  }
+
+  /** The plan says this step and every other one leave no file, and the step names none. */
+  private planStatesNoFileToVerify(step: PlanStep): boolean {
     return (
-      /\b(canvas|canvas_create|canvas_push|in-app canvas|app canvas)\b/.test(desc) ||
-      /\b(timer behavior|scoring|results rendering|restart\/reset|gameplay)\b/.test(desc) ||
-      desc.includes("rendering")
+      step.outputs?.length === 0 &&
+      !(this.plan?.steps ?? []).some((candidate) => candidate.outputs?.length) &&
+      extractArtifactPathCandidates(String(step.description || "")).length === 0
     );
   }
 
@@ -15101,17 +15490,28 @@ ${transcript}
       return "image_file";
     }
 
-    if (
-      this.stepIndicatesCanvasSessionVerification(description) &&
-      !this.stepIndicatesBrowserSessionVerification(description)
-    ) {
-      // A native game is played in its engine, not in the in-app canvas.
-      if (gameStepSkipsCanvasSession(this.getGameActivation(), description)) return "none";
-      return "canvas_session";
-    }
-
     if (this.stepIndicatesBrowserSessionVerification(description)) {
       return "browser_session";
+    }
+
+    if (this.stepDeclaresCanvasTool(step)) return "canvas_session";
+
+    if (descriptionHintsCanvasCheck(description)) {
+      const game = this.getGameActivation();
+      // A native game is played in its engine, not in the in-app canvas.
+      if (gameStepSkipsCanvasSession(game, description)) return "none";
+      if (
+        canvasHintIsAboutCanvas({
+          step,
+          taskHasCanvas: this.taskHasCanvasForStep(step),
+          playsWebGame: game.tier === "full" && game.surface !== "native",
+        })
+      ) {
+        return "canvas_session";
+      }
+      // Judging pictures and answering in text: "rendering artifact" or "report on the
+      // generated frames" does not ask for a saved file.
+      if (this.planStatesNoFileToVerify(step)) return "none";
     }
 
     if (this.stepIndicatesInlineDiagramIntent(description)) {
@@ -15398,6 +15798,14 @@ ${transcript}
     const descriptionRaw = String(step.description || "");
     const description = descriptionRaw.toLowerCase();
     const requiredTools = this.getDeclaredRequiredTools(step);
+    const remoteMachineAction =
+      !this.isVerificationStep(step) &&
+      !this.areWorkspaceMutationToolsRestricted() &&
+      isRemoteMachineActionStep(step, requiredTools);
+    // The files it names are on the machine, so without declared outputs it has no local ones.
+    if (remoteMachineAction && step.outputs === undefined) {
+      return this.resolveStepExecutionContract({ ...step, outputs: [] });
+    }
     // A plan that lists the step's outputs has said whether it changes files. The wording is
     // only read for plans that did not (plain-text plans, or a model that skipped the field).
     const outputsDeclared = step.outputs !== undefined;
@@ -15602,7 +16010,10 @@ ${transcript}
       // Not a read-only step: its action is native UI input whose effect a later
       // readback proves. "analysis_or_readonly_step" made the model refuse to act.
       modeDetails.contractReason = "native_ui_action_required";
+    } else if (remoteMachineAction && modeDetails.contractReason === "analysis_or_readonly_step") {
+      modeDetails.contractReason = REMOTE_ACTION_CONTRACT_REASON;
     }
+    const filesStayRemote = modeDetails.contractReason === REMOTE_ACTION_CONTRACT_REASON;
     if (
       mutationToolsRestricted &&
       modeDetails.mode === "analysis_only" &&
@@ -15619,8 +16030,10 @@ ${transcript}
     for (const policyRequiredTool of policyRequiredTools) {
       requiredTools.add(canonicalizeToolNameUtil(policyRequiredTool));
     }
-    const targetPaths = this.extractStepPathCandidates(step);
-    const requiredExtensions = new Set<string>(extractArtifactExtensionsFromText(description));
+    const targetPaths = filesStayRemote ? [] : this.extractStepPathCandidates(step);
+    const requiredExtensions = new Set<string>(
+      filesStayRemote ? [] : extractArtifactExtensionsFromText(description),
+    );
     if (presentationArtifactIntent || taskPresentationArtifactIntent) {
       requiredExtensions.add(".pptx");
     }
@@ -18018,6 +18431,91 @@ ${transcript}
     return undefined;
   }
 
+  /** The repair passes of this task that have finished, oldest first. */
+  private getFinishedVerificationRepairs(): VerificationRepairAttempt[] {
+    return (this.plan?.steps || [])
+      .filter(
+        (step) =>
+          isVerificationRepairStepDescription(step.description) &&
+          (step.status === "completed" || step.status === "failed"),
+      )
+      .map((step) => ({
+        findings: this.getVerificationRepairFindingsForStep(step) || "(not recorded)",
+        report: this.verificationRepairReportsByStepId?.get(step.id),
+      }));
+  }
+
+  /**
+   * The re-check still found blocking issues, so the repair before it did not do its job:
+   * show it as failed. The re-check carries the open issues, so the repair itself no longer
+   * decides the outcome.
+   */
+  private markRepairRefutedByRecheck(recheckStep: PlanStep, findings: string): void {
+    const steps = this.plan?.steps || [];
+    const repair = steps
+      .slice(
+        0,
+        steps.findIndex((candidate) => candidate.id === recheckStep.id),
+      )
+      .findLast((candidate) => isVerificationRepairStepDescription(candidate.description));
+    if (!repair) return;
+    this.getSessionRuntime().markRecoveredFailureStep(repair.id);
+    if (repair.status !== "completed") return;
+    repair.status = "failed";
+    repair.error = `The re-check still found: ${findings || "blocking issues"}`;
+    this.emitEvent("step_failed", { step: repair, reason: repair.error });
+  }
+
+  /**
+   * After a failed re-check, asks the model whether one more repair is worth it. A judgement
+   * that could not run ends the repairs: the next repair would need the same model.
+   */
+  private async isAnotherVerificationRepairWorthIt(
+    attempts: VerificationRepairAttempt[],
+    findings: string,
+  ): Promise<boolean> {
+    const operation = "Review the repair progress";
+    try {
+      const response: LLMResponse = await this.callLLMWithRetry(
+        () =>
+          this.createMessageWithTimeout(
+            {
+              model: this.modelId,
+              maxTokens: 512,
+              system: REPAIR_PROGRESS_SYSTEM_PROMPT,
+              messages: [
+                {
+                  role: "user",
+                  content: buildRepairProgressPrompt({
+                    request: String(this.getContractPrompt() || ""),
+                    attempts,
+                    findings,
+                  }),
+                },
+              ],
+            },
+            LLM_TIMEOUT_MS,
+            operation,
+          ),
+        operation,
+        0,
+      );
+      if (response.usage) {
+        this.updateTracking(
+          response.usage.inputTokens,
+          response.usage.outputTokens,
+          response.usage.cachedTokens,
+        );
+      }
+      return parseRepairProgressReply(
+        String(this.extractTextFromLLMContent(response.content) || ""),
+      );
+    } catch (error: unknown) {
+      logger.warn(`${this.logTag} Repair progress review did not run:`, error);
+      return false;
+    }
+  }
+
   /** Whether the task can still afford a repair step plus a re-check. */
   private hasBudgetForVerificationRepair(stepLoopBudgetStopped: boolean): boolean {
     if (stepLoopBudgetStopped) return false;
@@ -18043,9 +18541,7 @@ ${transcript}
   private findDeterministicVerificationGap(step: PlanStep, stepLoopBudgetStopped: boolean): string {
     if (!this.isVerificationStep(step)) return "";
     if (isVerificationRecheckStepDescription(step.description)) return "";
-    if ((Number(this.verificationRepairPassesUsed) || 0) >= MAX_VERIFICATION_REPAIR_PASSES) {
-      return "";
-    }
+    if ((Number(this.verificationRepairPassesUsed) || 0) > 0) return "";
     if (!requestsSourceLinks(`${this.task?.title || ""}\n${this.getContractPrompt() || ""}`)) {
       return "";
     }
@@ -18060,30 +18556,44 @@ ${transcript}
    * When the final verification step answers FAIL_BLOCKING with fixable
    * findings, append one repair step and one re-check step through the plan
    * revision path. The failed verification counts as recovered only once the
-   * repair step completes; the re-check then decides the outcome. At most one
-   * repair pass runs per task, and none runs for failures that need the user
-   * or outside access, or when the task is out of budget.
+   * repair step completes; the re-check then decides the outcome. A failed
+   * re-check gets another pass while the model judges that worthwhile. None runs
+   * for failures that need the user or outside access, or when the task is out
+   * of budget.
    */
-  private maybeScheduleVerificationRepair(opts: {
+  private async maybeScheduleVerificationRepair(opts: {
     step: PlanStep;
     verdictText: string;
     failureReason: string;
     isFinalVerification: boolean;
     stepLoopBudgetStopped: boolean;
     inPlaceRetryCouldEdit: boolean;
-  }): boolean {
+  }): Promise<boolean> {
     if (!this.plan) return false;
     const { step } = opts;
     const isFinalVerification = opts.isFinalVerification && this.isVerificationStep(step);
-    const decision = decideVerificationRepair({
+    let decision = decideVerificationRepair({
       verdictText: opts.verdictText,
       failureReason: opts.failureReason,
       isFinalVerification,
-      isRecheckStep: isVerificationRecheckStepDescription(step.description),
-      repairPassesUsed: Number(this.verificationRepairPassesUsed) || 0,
       priorRepairAttemptInStep: opts.inPlaceRetryCouldEdit,
-      budgetAvailable: this.hasBudgetForVerificationRepair(opts.stepLoopBudgetStopped),
+      // A repair without room in the plan for its re-check would go unchecked.
+      budgetAvailable:
+        this.hasBudgetForVerificationRepair(opts.stepLoopBudgetStopped) &&
+        this.plan.steps.length + 2 <= MAX_TOTAL_STEPS,
     });
+    if (decision.repair) {
+      const attempts = this.getFinishedVerificationRepairs();
+      if (
+        attempts.length > 0 &&
+        !(await this.isAnotherVerificationRepairWorthIt(attempts, decision.findings))
+      ) {
+        decision = { repair: false, reason: "no_progress" };
+      } else if (this.cancelled || this.wrapUpRequested) {
+        // Asked to stop while the model was judging.
+        decision = { repair: false, reason: "budget_exhausted" };
+      }
+    }
     if (!decision.repair) {
       if (
         decision.reason !== "not_final_verification" &&
@@ -18265,8 +18775,7 @@ ${transcript}
       if (candidate.status !== "failed") return false;
       return (
         Boolean(this.stepContractReconciliationLedger?.[candidate.id]) ||
-        (recovered.has(candidate.id) &&
-          this.hasCompletedRecoveryStepAfter(failedStepIndex + 1 + index)) ||
+        (recovered.has(candidate.id) && this.isRecoverySettledAfter(failedStepIndex + 1 + index)) ||
         this.isFailedLookupStepSupersededByVerification(candidate)
       );
     });
@@ -18301,7 +18810,19 @@ ${transcript}
     const recoverySteps = steps
       .slice(failedStepIndex + 1)
       .filter((candidate) => this.isRecoveryPlanStep(candidate));
-    if (recoverySteps.some((candidate) => candidate.status !== "completed")) return false;
+    // A verification repair is judged by its re-check, not by its own status.
+    if (
+      recoverySteps.some(
+        (candidate) =>
+          candidate.status !== "completed" &&
+          !(
+            isVerificationRepairStepDescription(candidate.description) &&
+            this.getResolvedRecoveredFailureStepIds().includes(candidate.id)
+          ),
+      )
+    ) {
+      return false;
+    }
 
     const stepContract = this.resolveStepExecutionContract(step);
     if (stepContract.targetPaths.length > 0) {
@@ -18556,7 +19077,11 @@ ${transcript}
         ? ""
         : `Left for you to do: ${String(verification.verificationMessage || "").trim()}`;
     }
-    if (params.terminalStatus !== "partial_success") return "";
+    const warnedPass =
+      params.terminalStatus === "ok" &&
+      this.task.workerRole === "verifier" &&
+      verification?.verificationOutcome === "warn_non_blocking";
+    if (params.terminalStatus !== "partial_success" && !warnedPass) return "";
     const maxListedSteps = 4;
     const compact = (value: unknown, maxLength: number): string => {
       const text = String(value || "")
@@ -18564,6 +19089,15 @@ ${transcript}
         .trim();
       return text.length > maxLength ? `${text.slice(0, maxLength - 1).trimEnd()}…` : text;
     };
+    if (warnedPass) {
+      const warnings = listCheckWarnings(this.plan?.steps || []);
+      return [
+        "Completion notes:",
+        ...(warnings.length ? warnings : [verification.verificationMessage]).map(
+          (warning) => `- Verification warning: ${compact(warning, 240)}`,
+        ),
+      ].join("\n");
+    }
     const lines: string[] = [];
     // What the review of the answer found, in its words: the user is told what the delivered
     // work does not do, not only that the task finished with warnings.
@@ -18822,6 +19356,7 @@ ${transcript}
     if (!check || check.runId !== (this.task.runId ?? this.task.id)) {
       return { summary, terminalStatus, failureClass, reviewMetadata };
     }
+    this.observeCommandWrittenOutputs(check.outputs, this.getRunStartedAtForOutputs());
     const missing = check.outputs.missing();
     if (!missing.length && !reviewWarning)
       return { summary, terminalStatus, failureClass, reviewMetadata };
@@ -18845,7 +19380,7 @@ ${transcript}
     this.endDebugRuntimeSessionIfNeeded();
     this.stopProgressJournal();
     const finalResponseGuardError = this.getFinalResponseGuardError();
-    if (finalResponseGuardError) {
+    if (finalResponseGuardError && finalResponseGuardError !== this.overruledCompletionGuard) {
       throw new Error(finalResponseGuardError);
     }
 
@@ -18864,10 +19399,10 @@ ${transcript}
       baseTerminalStatus === "ok"
         ? undefined
         : this.resolveWaiverFailureClass(waivableFailedStepIds) || "contract_error";
-    const statusWithVerification = this.applyVerificationOutcomeToTerminalStatus(
-      baseTerminalStatus,
-      baseFailureClass,
-    );
+    const statusWithVerification =
+      baseTerminalStatus === "ok" && this.isVerifierPassWithWarnings(resultSummary)
+        ? { terminalStatus: baseTerminalStatus, failureClass: baseFailureClass }
+        : this.applyVerificationOutcomeToTerminalStatus(baseTerminalStatus, baseFailureClass);
     let terminalStatus: Task["terminalStatus"] = statusWithVerification.terminalStatus;
     let failureClass: Task["failureClass"] = statusWithVerification.failureClass;
     const unresolvedTestCommands = this.getUnresolvedTestCommandFailures();
@@ -22412,7 +22947,11 @@ ${transcript}
       base.add("get_video_generation_job");
       base.add("cancel_video_generation_job");
     }
-    if (hasPdfVisualIntent(String(stepText || "").toLowerCase())) {
+    const lowerStepText = String(stepText || "").toLowerCase();
+    if (
+      hasPdfVisualIntent(lowerStepText) ||
+      hasExplicitToolNameReference("read_pdf_visual", lowerStepText)
+    ) {
       base.add("read_pdf_visual");
     }
     if (this.descriptionHasScreenContextIntent(String(stepText || "").toLowerCase())) {
@@ -22667,10 +23206,13 @@ ${transcript}
 
   /** The person asked for sub-agents, so step and wording filters must not hide those tools. */
   private keepsSubAgentTools(): boolean {
-    const step = this.currentStepId
-      ? this.plan?.steps?.find((candidate) => candidate.id === this.currentStepId)
-      : undefined;
-    return keepsSubAgentTools(this.task, this.currentDelegationRequest(), step?.description);
+    const steps = this.plan?.steps ?? [];
+    const running = steps.some((step) => step.id === this.currentStepId);
+    return keepsSubAgentTools(
+      this.task,
+      this.currentDelegationRequest(),
+      running ? steps : undefined,
+    );
   }
 
   private currentDelegationRequest(): string {
@@ -23833,7 +24375,7 @@ You are continuing a previous conversation. The context from the previous conver
         parentTask: this.task,
         parentSummary: this.buildResultSummary() || "(no result summary available)",
         outputSummary: this.buildTaskOutputSummary(),
-        timeoutMs: 120_000,
+        workspacePath: this.workspace.path,
         explicit: true,
       });
       if (this.cancelled) {
@@ -23872,7 +24414,7 @@ You are continuing a previous conversation. The context from the previous conver
         message: "Verification agent timed out",
         childTaskId: result.childTaskId,
       });
-      logger.info(`${this.logTag} Verification agent timed out after 120000ms`);
+      logger.info(`${this.logTag} Verification agent timed out`);
     } catch (error: Any) {
       logger.error(
         `${this.logTag} Verification agent error (non-blocking):`,
@@ -25302,7 +25844,7 @@ You are continuing a previous conversation. The context from the previous conver
 
     // Create new PlanStep objects for each new step
     const newPlanSteps: PlanStep[] = newSteps.map((step, index) => ({
-      id: `revised-${Date.now()}-${index}`,
+      id: `revised-${Date.now()}-${this.planRevisionCount}-${index}`,
       ...step,
       status: "pending" as const,
     }));
@@ -26161,7 +26703,8 @@ You are continuing a previous conversation. The context from the previous conver
    * signature is the file — different patterns on the same file IS a loop.
    * For read-like tools (sed/cat/head/tail), the signature includes the
    * line-range arguments so that reading *different* sections of the same
-   * file is NOT treated as a loop.
+   * file is NOT treated as a loop.  For shell commands it includes the whole
+   * command.
    */
   private extractToolSignature(toolName: string, input: Any): string {
     const file = this.extractToolTarget(toolName, input);
@@ -26177,17 +26720,14 @@ You are continuing a previous conversation. The context from the previous conver
       return `${file}#${payloadHash}`;
     }
 
-    const category = this.normalizeToolCategory(toolName, input);
+    // A shell command can do anything with the file it names: write a test program to it, run
+    // it, read another part of it. Only the same command again is a repeat.
+    if (toolName === "run_command" || toolName === "execute_command") {
+      return `${file}#${createHash("sha1").update(String(input.command)).digest("hex").slice(0, 12)}`;
+    }
 
     // For read-like ops, include the line-range so different sections don't match
-    if (category === "read") {
-      if ((toolName === "run_command" || toolName === "execute_command") && input?.command) {
-        // Extract sed line range like "360,580" or head/tail -n count
-        const rangeMatch = input.command.match(/-n\s+'?(\d+[,p]\d*p?)'?/);
-        const headTailMatch = input.command.match(/(?:head|tail)\s+-(?:n\s*)?(\d+)/);
-        const qualifier = rangeMatch?.[1] || headTailMatch?.[1] || "";
-        return qualifier ? `${file}:${qualifier}` : file;
-      }
+    if (this.normalizeToolCategory(toolName, input) === "read") {
       // Built-in read_file with offset/limit
       const offset = input?.offset ?? input?.start_line ?? "";
       const limit = input?.limit ?? input?.end_line ?? "";
@@ -26201,12 +26741,17 @@ You are continuing a previous conversation. The context from the previous conver
 
   /**
    * Extract a coarse-grained target key for progress checks.
-   * Unlike `extractToolSignature`, this intentionally drops read-range qualifiers
-   * so repeated probing of different ranges on the same file can still be detected.
+   * Unlike `extractToolSignature`, this intentionally drops read-range and command
+   * qualifiers so repeated probing of different ranges on the same file can still be detected.
    */
   private extractToolBaseTarget(toolName: string, input: Any): string {
     const category = this.normalizeToolCategory(toolName, input);
-    if (category === "read" || isFileMutationToolNameUtil(canonicalizeToolNameUtil(toolName))) {
+    if (
+      category === "read" ||
+      toolName === "run_command" ||
+      toolName === "execute_command" ||
+      isFileMutationToolNameUtil(canonicalizeToolNameUtil(toolName))
+    ) {
       const file = this.extractToolTarget(toolName, input);
       if (file) return file;
     }
@@ -26219,9 +26764,11 @@ You are continuing a previous conversation. The context from the previous conver
    * same target repeatedly without making meaningful progress.
    * Returns true if a loop is detected and a break message should be injected.
    *
-   * - search/grep: 3+ calls on the same file (regardless of pattern) = loop
-   * - read/sed/cat: 3+ calls on the same file AND same line range = loop
+   * `threshold` calls in a row count as a loop when they are:
+   * - search tools on the same file (regardless of pattern)
+   * - read tools on the same file AND same line range
    *   (different line ranges = progressive exploration, not a loop)
+   * - the same shell command, or the same edit, again
    */
   private detectToolLoop(
     recentCalls: ToolLoopCall[],
@@ -26649,18 +27196,102 @@ You are continuing a previous conversation. The context from the previous conver
     return this.notCheckedLedgerState;
   }
 
+  private addCrossStepEvidence(evidence: Array<[string, string]>): void {
+    if (!evidence.length) return;
+    if (!(this.crossStepEvidence instanceof Map)) this.crossStepEvidence = new Map();
+    for (const [key, value] of evidence) {
+      this.crossStepEvidence.delete(key);
+      this.crossStepEvidence.set(key, value);
+    }
+    while (this.crossStepEvidence.size > 24) {
+      this.crossStepEvidence.delete(this.crossStepEvidence.keys().next().value!);
+    }
+  }
+
+  /**
+   * Keep what a call told about the task's sub-agents. Also for a call that counts as
+   * unsuccessful: a sub-agent that failed or did only part of its work has to stay known to the
+   * steps after this one, and so to the answer.
+   */
+  private recordSubAgentReports(toolName: string, input: Any, result: Any): void {
+    // The result of a batch with tasks still waiting names this tool, which is deferred. Such a
+    // batch is always unsuccessful, so recordToolResult never sees it.
+    if (toolName === "orchestrate_agents" && result?.queued > 0) {
+      this.getSessionRuntime().offerTool("get_orchestration_status");
+    }
+    const reports = readSubAgentReports(toolName, input, result);
+    if (!reports.length) return;
+    if (!(this.unfinishedSubAgents instanceof Set)) this.unfinishedSubAgents = new Set();
+    for (const { taskId, finished } of reports) {
+      if (finished) this.unfinishedSubAgents.delete(taskId);
+      else this.unfinishedSubAgents.add(taskId);
+    }
+    this.addCrossStepEvidence(collectCrossStepEvidence(toolName, result, input));
+  }
+
+  /** The same for a result that arrives as an event. Returns whether the message was one. */
+  private recordSubAgentEvent(
+    followUp: Pick<TaskFollowUpInput, "notificationKind" | "messageId"> | undefined,
+    message: string,
+  ): boolean {
+    const handle = agentCompletionHandle(followUp);
+    if (!handle) return false;
+    this.unfinishedSubAgents?.delete(handle);
+    this.addCrossStepEvidence([subAgentEventEvidence(handle, message)]);
+    this.runToolOutcomes ??= new RunToolOutcomes();
+    this.runToolOutcomes.recordSubAgentMessage(
+      this.task.runId ?? this.task.id,
+      this.currentStepId ?? "",
+      handle,
+      message,
+    );
+    return true;
+  }
+
+  /**
+   * Holds a plan step until a sub-agent it needs has a result, which then reaches the step like
+   * any message to a running turn. A message, a stop or step feedback ends the wait at once.
+   */
+  private async waitForSubAgentsInStep(
+    step: PlanStep,
+    handles: string[],
+    limitMs: number,
+    messages: LLMMessage[],
+  ): Promise<StepSubAgentWaitEnd> {
+    // The wait can be long: keep the turn, so that a restart does not lose what the step did.
+    this.updateConversationHistory(messages);
+    this.saveConversationSnapshot();
+    const stopHeartbeat = this.beginToolExecutionHeartbeat("wait_for_agent", limitMs, {});
+    try {
+      return await this.toolRegistry.waitForStepAgents(handles, {
+        signal: this.abortController.signal,
+        limitMs,
+        hasNews: () =>
+          this.cancelled ||
+          this.taskCompleted ||
+          this.wrapUpRequested ||
+          this.stepFeedbackSignal?.stepId === step.id ||
+          this.getSessionRuntime().hasDrainableFollowUp,
+        deliver: (notice) =>
+          this.pendingFollowUps.unshift({
+            message: notice.message,
+            messageId: notice.id,
+            messageSource: "agent",
+            notificationKind: "agent_output",
+            senderLabel: notice.senderLabel,
+          }),
+      });
+    } finally {
+      stopHeartbeat?.();
+    }
+  }
+
   private recordToolResult(toolName: string, result: Any, input?: Any): void {
     this.notCheckedLedger.recordCoverage(toolName, input, deriveToolCoverage(toolName, result));
-    const evidence = collectCrossStepEvidence(toolName, result);
-    if (evidence.length) {
-      if (!(this.crossStepEvidence instanceof Map)) this.crossStepEvidence = new Map();
-      for (const [key, value] of evidence) {
-        this.crossStepEvidence.delete(key);
-        this.crossStepEvidence.set(key, value);
-      }
-      while (this.crossStepEvidence.size > 24) {
-        this.crossStepEvidence.delete(this.crossStepEvidence.keys().next().value!);
-      }
+    if (readSubAgentReports(toolName, input, result).length) {
+      this.recordSubAgentReports(toolName, input, result);
+    } else {
+      this.addCrossStepEvidence(collectCrossStepEvidence(toolName, result, input));
     }
     this.recordWebEvidence(toolName, result, input);
     if (
@@ -27940,6 +28571,32 @@ You are continuing a previous conversation. The context from the previous conver
     );
   }
 
+  /** A verifier's PASS stands when its steps noted only non-blocking issues. */
+  private isVerifierPassWithWarnings(resultSummary?: string): boolean {
+    if (
+      this.task.workerRole !== "verifier" ||
+      this.verificationOutcomeV2Enabled ||
+      this.completionVerificationMetadata?.verificationOutcome !== "warn_non_blocking"
+    ) {
+      return false;
+    }
+    try {
+      return isWarnedPass({
+        workerRole: this.task.workerRole,
+        answer: this.selectFinalTaskSummary(resultSummary),
+        steps: this.plan?.steps || [],
+        hasRefusedCheck: this.notCheckedLedger.hasBlocked(),
+        events: this.daemon
+          .getTaskEvents(this.task.id, { types: PICTURE_LOOK_EVENT_TYPES })
+          .filter((event) => belongsToTaskRun(this.task, event)),
+      });
+    } catch (error) {
+      // Without the record of what the verifier looked at, its pass is not confirmed.
+      logger.warn(`${this.logTag} Could not read the verifier's tool events:`, error);
+      return false;
+    }
+  }
+
   private applyVerificationOutcomeToTerminalStatus(
     baseTerminalStatus: NonNullable<Task["terminalStatus"]>,
     baseFailureClass: Task["failureClass"] | undefined,
@@ -29176,6 +29833,22 @@ You are continuing a previous conversation. The context from the previous conver
     return outputs.some((output) => normalize(String(output)) === target);
   }
 
+  /**
+   * Whether the plan says that this step leaves its files on a remote machine. Such a file is named
+   * in the description and is not an output (PLAN_STEP_FIELDS_GUIDANCE). A downloaded one is local.
+   */
+  private stepLeavesFilesRemote(step: PlanStep): boolean {
+    const description = String(step.description || "");
+    return (
+      step.outputs?.length === 0 &&
+      !/\b(?:download(?:ed|s)?|local(?:ly)?|workspace)\b/i.test(description) &&
+      (/\b(?:gpu|remote|uzak) (?:machine|computer|server|host|box|makine|sunucu|bilgisayar)/i.test(
+        description,
+      ) ||
+        (step.requiredTools ?? []).some((toolName) => toolName.startsWith("gpu_")))
+    );
+  }
+
   private classifyVerificationArtifactPathDecision(
     step: PlanStep,
     candidate: string,
@@ -29228,6 +29901,8 @@ You are continuing a previous conversation. The context from the previous conver
     // A path the step itself lists as an output is made by that step ("compile main.rs" produces
     // /app/polyglot/main), so it is not something the step needs to find already there.
     if (!exists && this.stepDeclaresOutputPath(step, value)) return null;
+
+    if (!exists && this.stepLeavesFilesRemote(step)) return null;
 
     if (hasExplicitWriteCue) {
       if (exists) {
@@ -29794,6 +30469,16 @@ You are continuing a previous conversation. The context from the previous conver
     }
 
     return Array.from(bridgedTools);
+  }
+
+  /**
+   * A command can write the requested file without any tool registering it, or rewrite one that a
+   * tool registered. In a turn that ran a command, look for the named files on disk.
+   */
+  private observeCommandWrittenOutputs(outputs: TurnOutputEvidence, since: number): void {
+    const runId = this.task.runId ?? this.task.id;
+    if (!outputs.required || !this.commandOutcomes?.some((entry) => entry.runId === runId)) return;
+    outputs.observeOnDisk(this.getCommandWrittenPaths(), since);
   }
 
   private observeTurnOutputs(
@@ -30581,6 +31266,8 @@ You are continuing a previous conversation. The context from the previous conver
       .join("\n")
       .trim();
     if (!draft) return;
+    this.stepClosingReports ??= new Map();
+    this.stepClosingReports.set(step.id, draft.slice(0, 1000));
     // Keep verification verdicts and failure details intact. Only successful
     // deliverables can feed factual Salesforce reviews in subsequent steps.
     const text =
@@ -30959,7 +31646,234 @@ You are continuing a previous conversation. The context from the previous conver
   private async passCompletionGates(): Promise<boolean> {
     if (!(await this.passFinishHooks())) return false;
     await this.reviewDeliveredAnswer();
+    await this.reviewCompletionGuard();
     return !this.cancelled;
+  }
+
+  /**
+   * Whether the requested work was delivered although automatic checks reported these problems.
+   * The checks read records (a tool's success flag, a registered file), so finished work can fail
+   * them; see outcome-review.ts. False whenever the review can't run: the checks then decide.
+   */
+  private async isWorkDeliveredDespite(problems: string[]): Promise<boolean> {
+    if (this.cancelled || this.softDeadlineTriggered || this.wrapUpRequested) return false;
+    if (this.getEffectiveExecutionMode() === "chat") return false;
+    // An external record has its own read-back, which nothing else may overrule.
+    if (this.getSalesforceUpdateAudit()) return false;
+    const answer = String(this.buildResultSummary() || "").trim();
+    const request = String(this.getContractPrompt() || "").trim();
+    if (!answer || !request) return false;
+
+    const operation = "Review the outcome";
+    try {
+      const runId = this.task.runId ?? this.task.id;
+      const response: LLMResponse = await this.callLLMWithRetry(
+        () =>
+          this.createMessageWithTimeout(
+            {
+              model: this.modelId,
+              maxTokens: OUTCOME_REVIEW_MAX_TOKENS,
+              system: OUTCOME_REVIEW_SYSTEM_PROMPT,
+              messages: [
+                {
+                  role: "user",
+                  content: buildOutcomeReviewPrompt({
+                    request,
+                    answer,
+                    problems,
+                    steps: (this.plan?.steps || []).map((step) => ({
+                      id: step.id,
+                      isCheck: this.isVerificationStep(step),
+                      description: step.description,
+                      status: step.status,
+                      error: step.error,
+                      report: this.stepClosingReports?.get(step.id),
+                    })),
+                    files: this.describeRunFiles(),
+                    commands: (this.commandOutcomes || []).filter((entry) => entry.runId === runId),
+                    toolResults: this.runToolOutcomes?.forReview(runId),
+                    toolFailures: this.collectRunToolFailures(),
+                  }),
+                },
+              ],
+            },
+            LLM_TIMEOUT_MS,
+            operation,
+          ),
+        operation,
+        0,
+      );
+      if (response.usage) {
+        this.updateTracking(
+          response.usage.inputTokens,
+          response.usage.outputTokens,
+          response.usage.cachedTokens,
+        );
+      }
+      const review = parseOutcomeReview(
+        String(this.extractTextFromLLMContent(response.content) || ""),
+      );
+      this.emitEvent("log", {
+        metric: "outcome_review",
+        verdict: review.delivered ? "delivered" : "not_delivered",
+        reason: review.reason,
+        problems,
+      });
+      // A partial result then opens with what is missing, in plain words.
+      if (!review.delivered && review.reason) this.deliveredAnswerShortfall = review.reason;
+      return review.delivered;
+    } catch (error: unknown) {
+      logger.warn(`${this.logTag} Outcome review did not run:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * A failure that is itself a finding about the work (a checker's FAIL_BLOCKING) or a limit the
+   * user or a policy set. It stands whatever the rest of the run did.
+   */
+  private isStandingFailure(step: PlanStep): boolean {
+    const error = String(step.error || "");
+    return (
+      this.getVerificationState().blockingVerificationFailedStepIds.has(step.id) ||
+      (this.isVerificationStep(step) && isBlockingVerificationVerdict(error)) ||
+      error.startsWith("Plan contract conflict:") ||
+      /\buser denied\b|\bnot approved\b/i.test(error) ||
+      this.hasBoundaryOrSecurityFailureReason(error) ||
+      this.resolveStepExecutionContract(step).contractReason === "mutation_tools_restricted_by_role"
+    );
+  }
+
+  /**
+   * A step that failed early is made good when the repair after the final check did what the step
+   * had to do, and the re-check passed. Only records count: the repair wrote every file the step
+   * names, they are still on disk, and every tool the step requires succeeded in the repair.
+   * When the records don't show all of that, the outcome review weighs the evidence.
+   */
+  private reconcileFailureRedoneByRepair(step: PlanStep): StepContractReconciliationEntry | null {
+    const steps = this.plan?.steps || [];
+    const repairIndex = findConfirmedRepairIndex(steps);
+    if (repairIndex <= steps.findIndex((candidate) => candidate.id === step.id)) return null;
+    // A warning or an open item from a check is not a pass.
+    if (this.completionVerificationMetadata) return null;
+    if (this.isVerificationStep(step) || this.isStandingFailure(step)) return null;
+
+    const repair = steps[repairIndex];
+    const stepContract = this.resolveStepExecutionContract(step);
+    const written = this.hasEquivalentArtifactEvidenceForStepTargets({
+      stepContract,
+      failedStepIndex: repairIndex,
+      stepIndexById: new Map(steps.map((candidate, index) => [candidate.id, index])),
+    });
+    if (!written.satisfied) return null;
+    const writes = written.matchedTargets.map(
+      (target) => this.findArtifactMutationLedgerEntryForTargetPath(target)?.entry,
+    );
+    const onDisk = writes.every((write) => {
+      const file = write?.evidence.reported_path;
+      return Boolean(file) && fs.existsSync(path.resolve(this.workspace.path, file!));
+    });
+    if (!onDisk) return null;
+
+    const runId = this.task.runId ?? this.task.id;
+    // Files that came back from the machine show the work, whether or not it ran in the background.
+    const ranOnMachine =
+      writes.every((write) => write?.evidence.canonical_tool === "gpu_download") &&
+      this.runToolOutcomes?.succeededIn(runId, repair.id, "gpu_run_command");
+    const redone = Array.from(stepContract.requiredTools).every(
+      (tool) =>
+        // The files themselves show that they were written, whichever tool did it.
+        tool === "write_file" ||
+        tool === "edit_file" ||
+        (ranOnMachine && (tool === "gpu_job_start" || tool === "gpu_job_wait")) ||
+        this.isWaivableLookupTool(tool, new Set()) ||
+        this.runToolOutcomes?.succeededIn(runId, repair.id, tool),
+    );
+    if (!redone) return null;
+    return {
+      originalFailure: String(step.error || ""),
+      reconciledBy: "redone_by_confirmed_repair",
+      ts: Date.now(),
+      details: { repairStepId: repair.id, matchedTargets: written.matchedTargets },
+    };
+  }
+
+  /**
+   * Clears failed steps when the work they were for was delivered, except for failures that stand.
+   */
+  private async overruleFailedStepChecks(failedSteps: PlanStep[]): Promise<boolean> {
+    if (failedSteps.some((step) => this.isStandingFailure(step))) return false;
+    const problems = failedSteps.map(
+      (step) => `Step "${step.description}": ${step.error || "no reason was recorded"}`,
+    );
+    if (!(await this.isWorkDeliveredDespite(problems)) || this.cancelled) return false;
+
+    for (const step of failedSteps) {
+      this.stepContractReconciliationLedger[step.id] = {
+        originalFailure: String(step.error || ""),
+        reconciledBy: "outcome_review",
+        ts: Date.now(),
+      };
+      this.getRecoveredFailureStepIdSet().add(step.id);
+      this.emitEvent("step_contract_reconciled_posthoc", {
+        taskId: this.task.id,
+        stepId: step.id,
+        originalFailure: String(step.error || ""),
+        reconciledBy: "outcome_review",
+        details: {},
+      });
+    }
+    return true;
+  }
+
+  /**
+   * The completion checks look for an answer, a file or a tool call by pattern. When one would
+   * fail a finished run, the outcome review decides. Checks of dated sources and of sums stand.
+   */
+  private async reviewCompletionGuard(): Promise<void> {
+    this.overruledCompletionGuard = undefined;
+    if (this.cancelled || this.deliveredAnswerShortfall) return;
+    if (this.getEffectiveExecutionMode() === "chat") return;
+    const guardError = this.getFinalResponseGuardError();
+    if (
+      !guardError ||
+      !/^Task missing (?:direct answer|(?:artifact|execution|required tool|verification) evidence)\b/.test(
+        guardError,
+      )
+    ) {
+      return;
+    }
+    if (await this.isWorkDeliveredDespite([guardError])) this.overruledCompletionGuard = guardError;
+  }
+
+  /**
+   * The run's files with what is on disk now: those the file tools registered, those its commands
+   * wrote, and those the request names that were written during the run.
+   */
+  private describeRunFiles(): string[] {
+    const since = this.getRunStartedAtForOutputs();
+    const outputs = this.buildTaskOutputSummary();
+    const candidates = [
+      ...this.getRequestedFilePaths().filter((file) => this.isFileWrittenDuringRun(file, since)),
+      ...(outputs?.created || []),
+      ...(outputs?.modifiedFallback || []),
+      ...this.getCommandWrittenPaths(),
+    ];
+    const described = new Map<string, string>();
+    for (const file of candidates) {
+      const absolute = path.resolve(this.workspace.path, file);
+      if (described.has(absolute) || !this.canReadWorkspacePath(absolute)) continue;
+      const label = this.isPathInsideWorkspace(absolute)
+        ? path.relative(this.workspace.path, absolute)
+        : absolute;
+      try {
+        const stats = fs.statSync(absolute);
+        if (stats.isFile()) described.set(absolute, `${label} (${stats.size} bytes)`);
+      } catch {
+        described.set(absolute, `${label} (not on disk now)`);
+      }
+    }
+    return [...described.values()];
   }
 
   /**
@@ -30989,7 +31903,8 @@ You are continuing a previous conversation. The context from the previous conver
           this.createMessageWithTimeout(
             {
               model: this.modelId,
-              maxTokens: 512,
+              // A model that thinks first spends part of this on its thinking.
+              maxTokens: 4000,
               system: FINAL_ANSWER_REVIEW_SYSTEM_PROMPT,
               messages: [
                 {
@@ -30998,10 +31913,7 @@ You are continuing a previous conversation. The context from the previous conver
                     request,
                     answer,
                     toolFailures: this.collectRunToolFailures(),
-                    files: (() => {
-                      const outputs = this.buildTaskOutputSummary();
-                      return [...(outputs?.created || []), ...(outputs?.modifiedFallback || [])];
-                    })(),
+                    files: this.describeRunFiles(),
                   }),
                 },
               ],
@@ -33669,9 +34581,26 @@ ${this.formatGoalStatusMessage()}`;
     }
   }
 
+  /**
+   * A command cannot start in a folder that is gone, so a session without a folder of its own
+   * gets an empty one again. The Claude Code runner does this itself.
+   */
+  private restoreLostTemporaryFolder(): void {
+    if (!this.workspace?.isTemp || isClaudeCodeRuntime(this.task.agentConfig)) return;
+    if (!recreateMissingTempWorkspaceDirectorySync(this.workspace.path)) return;
+    this.emitEvent("progress_update", {
+      phase: "workspace",
+      message: TEMP_FOLDER_LOST_MESSAGE,
+      state: "active",
+    });
+    this.lostFolderNote = TEMP_FOLDER_LOST_NOTE;
+    this.appendTaskContextNote("LOST FILES:", TEMP_FOLDER_LOST_NOTE);
+  }
+
   async execute(): Promise<void> {
     await this.getLifecycleMutex().runExclusive(async () => {
       if (this.shutdownRequested) return;
+      this.restoreLostTemporaryFolder();
       await this.toolRegistry?.refreshUnreachableTools?.();
       await this.executeUnlocked();
     });
@@ -34234,7 +35163,13 @@ ${this.formatGoalStatusMessage()}`;
       if (this.cancelled) return;
 
       const unmetTestRunRequirement = this.getUnmetTestRunRequirement();
-      if (unmetTestRunRequirement) {
+      // A test command is recognized by its wording, so one that ran can go unseen. A recognized
+      // run that failed or went stale is a fact, and stands.
+      if (
+        unmetTestRunRequirement &&
+        (this.testRunObserved || !(await this.isWorkDeliveredDespite([unmetTestRunRequirement])))
+      ) {
+        if (this.cancelled) return;
         throw new Error(unmetTestRunRequirement);
       }
       if (this.shouldEnforceVisualQARequirement() && !this.visualQARunObserved) {
@@ -35998,8 +36933,16 @@ Return ONLY a JSON object:
       this.stepSoftDeadlineReached = false;
       this.stepSoftDeadlineWrapUpUsed = false;
       const startStepTimer = (onElapsed: () => void, delayMs: number) =>
-        stepHasTimeLimit ? setTimeout(onElapsed, delayMs) : undefined;
-      const stepSoftTimeoutId = startStepTimer(() => {
+        stepHasTimeLimit
+          ? startTimerWithoutWaits(
+              onElapsed,
+              delayMs,
+              () =>
+                (this.toolRegistry?.pictureConsentWaitMs?.() ?? 0) +
+                (this.toolRegistry?.stepAgentWaitMs?.() ?? 0),
+            )
+          : undefined;
+      const stopStepSoftTimer = startStepTimer(() => {
         stepSoftTimedOut = true;
         logger.info(
           `${this.logTag} Step "${step.description}" reached soft deadline after ${Math.round(softStepTimeoutMs / 1000)}s - finishing the current turn, then summarizing`,
@@ -36012,7 +36955,7 @@ Return ONLY a JSON object:
         // timeout below still aborts a turn that runs past the step limit.
         this.stepSoftDeadlineReached = true;
       }, softStepTimeoutMs);
-      const stepTimeoutId = startStepTimer(() => {
+      const stopStepTimer = startStepTimer(() => {
         logger.info(
           `${this.logTag} Step "${step.description}" timed out after ${stepTimeout / 1000}s - aborting`,
         );
@@ -36025,13 +36968,13 @@ Return ONLY a JSON object:
       try {
         const decomposed = await this.maybeDecomposeComplexStep(index, step);
         if (decomposed) {
-          clearTimeout(stepSoftTimeoutId);
-          clearTimeout(stepTimeoutId);
+          stopStepSoftTimer?.();
+          stopStepTimer?.();
           continue;
         }
         await this.executeStep(step);
-        clearTimeout(stepSoftTimeoutId);
-        clearTimeout(stepTimeoutId);
+        stopStepSoftTimer?.();
+        stopStepTimer?.();
         this.stepSoftDeadlineReached = false;
         // A user cancellation can arrive while a tool is unwinding. Do not
         // run post-step verification, recovery, or contract reconciliation
@@ -36078,8 +37021,8 @@ Return ONLY a JSON object:
           index = this.plan.steps.length;
         }
       } catch (error: Any) {
-        clearTimeout(stepSoftTimeoutId);
-        clearTimeout(stepTimeoutId);
+        stopStepSoftTimer?.();
+        stopStepTimer?.();
         this.stepSoftDeadlineReached = false;
 
         if (error instanceof AwaitingUserInputError) {
@@ -36421,10 +37364,7 @@ Return ONLY a JSON object:
       if (failedStepIndex < 0) {
         return true;
       }
-      const hasCompletedRecoveryStep = this.plan!.steps.slice(failedStepIndex + 1).some(
-        (candidate) => candidate.status === "completed" && this.isRecoveryPlanStep(candidate),
-      );
-      return !hasCompletedRecoveryStep;
+      return !this.isRecoverySettledAfter(failedStepIndex);
     });
     const successfulSteps = this.plan.steps.filter((s) => s.status === "completed");
     if (this.reliabilityContractReconciliationV3Enabled && unrecoveredFailedSteps.length > 0) {
@@ -36439,7 +37379,9 @@ Return ONLY a JSON object:
             step: failedStep,
             stepContract,
             stepIndexById,
-          }) ?? this.reconcileVerificationCommandFailurePosthoc(failedStep);
+          }) ??
+          this.reconcileVerificationCommandFailurePosthoc(failedStep) ??
+          this.reconcileFailureRedoneByRepair(failedStep);
         if (!reconciliation) continue;
 
         this.stepContractReconciliationLedger[failedStep.id] = reconciliation;
@@ -36487,6 +37429,15 @@ Return ONLY a JSON object:
         );
       }
     }
+
+    if (
+      unrecoveredFailedSteps.length > 0 &&
+      (await this.overruleFailedStepChecks(unrecoveredFailedSteps))
+    ) {
+      unrecoveredFailedSteps = [];
+    }
+    // Asked to stop while the model was judging.
+    if (this.cancelled && this.cancelReason !== "timeout") return;
 
     const unrecoveredMutationFailedSteps = unrecoveredFailedSteps.filter((failedStep) => {
       const contract = this.resolveStepExecutionContract(failedStep);
@@ -36680,9 +37631,11 @@ Return ONLY a JSON object:
   private async executeStep(step: PlanStep): Promise<void> {
     this.currentStepId = step.id;
     this.ensureVerificationOutcomeSets();
+    this.toolRegistry?.setStepWaitsForAgents?.(true);
     try {
       await this.executeStepUnified(step);
     } finally {
+      this.toolRegistry?.setStepWaitsForAgents?.(false);
       this.currentStepId = null;
     }
   }
@@ -37218,7 +38171,11 @@ Return ONLY a JSON object:
         stepContext +=
           `\n\nSTEP EXECUTION CONTRACT:\n` +
           `- Required tools for this step: ${requiredTools || "(none)"}\n` +
-          `- Contract mode: ${stepContract.mode}\n` +
+          `- Contract mode: ${
+            stepContract.contractReason === REMOTE_ACTION_CONTRACT_REASON
+              ? REMOTE_ACTION_MODE_LABEL
+              : stepContract.mode
+          }\n` +
           `- Contract reason: ${stepContract.contractReason}\n` +
           `- Requires mutation evidence: ${stepContract.requiresMutation ? "yes" : "no"}\n` +
           `- Target paths: ${
@@ -37233,7 +38190,9 @@ Return ONLY a JSON object:
           (stepContract.contractReason === "native_ui_action_required"
             ? `\n- This step performs its requested native_app actions (set_value, press, keypress, ...). ` +
               `No file write is expected here; the app saves, and a later readback proves the saved result.`
-            : "");
+            : stepContract.contractReason === REMOTE_ACTION_CONTRACT_REASON
+              ? REMOTE_ACTION_CONTRACT_NOTE
+              : "");
       }
 
       if (workBeforeWait) stepContext += describeStepWorkBeforeWait(workBeforeWait);
@@ -37281,7 +38240,10 @@ Return ONLY a JSON object:
       const verificationRepairFindings = this.getVerificationRepairFindingsForStep(step);
       if (verificationRepairFindings) {
         stepContext += isVerificationRepairStepDescription(step.description)
-          ? buildVerificationRepairStepContext(verificationRepairFindings)
+          ? buildVerificationRepairStepContext(
+              verificationRepairFindings,
+              this.getFinishedVerificationRepairs(),
+            )
           : buildVerificationRecheckStepContext(verificationRepairFindings);
       }
       if (this.finishHookFix?.stepId === step.id) {
@@ -37316,7 +38278,16 @@ Return ONLY a JSON object:
       let messages: LLMMessage[] = [
         {
           role: "user",
-          content: stepUserContent,
+          content: this.crossStepPictures?.length
+            ? attachCrossStepPictures(stepUserContent, this.crossStepPictures, {
+                providerType: this.provider.type,
+                model: this.modelId,
+                availableTokens: this.contextManager.getAvailableTokens(),
+                refusesPictures: this.modelsRefusingPictures?.has(
+                  `${this.provider.type}:${this.modelId}`,
+                ),
+              })
+            : stepUserContent,
         },
       ];
 
@@ -37403,6 +38374,24 @@ Return ONLY a JSON object:
           requiredToolsSucceeded.add(toolName);
         }
       }
+      // `wait_for_agent` reports on the sub-agent, not on itself, so it seldom counts as a
+      // successful call. Once the step was told how a sub-agent is doing, it has asked.
+      let sawSubAgentResult = hasSubAgentEvidence(this.crossStepEvidence);
+      const settleSubAgentChecks = (via: string): void => {
+        for (const toolName of stepContract.requiredTools) {
+          if (!SUB_AGENT_CHECK_TOOLS.has(toolName) || requiredToolsSucceeded.has(toolName)) {
+            continue;
+          }
+          requiredToolsSucceeded.add(toolName);
+          this.emitEvent("log", {
+            metric: "required_tool_satisfied_by_sub_agent_report",
+            stepId: step.id,
+            tool: toolName,
+            via_tool: via,
+          });
+        }
+      };
+      if (workBeforeWait?.subAgentAnswered) settleSubAgentChecks("before_event_wait");
       let pendingVideoJob: { provider: string; jobId: string } | undefined;
       let videoProgressIteration = -1;
       let hadToolError = false;
@@ -37453,7 +38442,10 @@ Return ONLY a JSON object:
           ? this.task.createdAt
           : (step.startedAt ?? Date.now());
       let foundNewImage = false;
-      let foundCanvasEvidence = this.canvasEvidenceObserved;
+      // The usage counts also cover canvas work done before a restart.
+      let foundCanvasEvidence =
+        this.canvasEvidenceObserved ||
+        this.hasUsedCanvasTool((toolName) => CANVAS_MUTATION_TOOL_NAMES.has(toolName));
       let foundBrowserNavigationEvidence = false;
       let foundBrowserInspectionEvidence = false;
       let browserInspectionEvidenceText = "";
@@ -37604,6 +38596,13 @@ Return ONLY a JSON object:
       let stepTurnLimitWarningInjected = false;
       // Iteration that asked for a summary after the soft deadline (0 = none).
       let stepSoftDeadlineWrapUpIteration = 0;
+      // Sub-agents (step-sub-agent-wait.ts): the ones this step asked about and started, the ones
+      // the turn that just ended has to wait for, and how long the step may still wait.
+      const askedSubAgents = new Set<string>();
+      const startedSubAgents = new Set<string>();
+      let awaitedSubAgents: string[] = [];
+      let subAgentWaitLeftMs = STEP_SUB_AGENT_WAIT_LIMIT_MS;
+      let subAgentWaitedMs = 0;
 
       logger.info(
         `${this.logTag} ▶ Step "${step.description}" started | stepId=${step.id} | maxIter=${maxIterations} | ` +
@@ -37840,6 +38839,10 @@ Return ONLY a JSON object:
                 messages.pop();
                 throw error;
               }
+              if (this.recordSubAgentEvent(pendingMsg, pendingMsg.message)) {
+                sawSubAgentResult = true;
+                settleSubAgentChecks("result_event");
+              }
               if (
                 !isPendingBotHandoff &&
                 !isRuntimeNotice(pendingMsg.notificationKind) &&
@@ -37865,6 +38868,37 @@ Return ONLY a JSON object:
             pendingMsg = this.drainPendingFollowUp();
           }
         },
+        // The step is not judged, and no later step starts, before a sub-agent it needs is done.
+        afterIteration: async (state: TurnKernelIterationState) => {
+          const handles = awaitedSubAgents;
+          awaitedSubAgents = [];
+          if (!handles.length || state.continueLoop || stepFailed || awaitingUserInput) return;
+          const startedAt = Date.now();
+          const wait = await this.waitForSubAgentsInStep(
+            step,
+            handles,
+            subAgentWaitLeftMs,
+            messages,
+          );
+          subAgentWaitedMs += Date.now() - startedAt;
+          subAgentWaitLeftMs -= wait.countedMs;
+          this.emitEvent("log", {
+            metric: "step_sub_agent_wait",
+            stepId: step.id,
+            subAgents: handles,
+            waitedMs: Date.now() - startedAt,
+            ended: wait.reason,
+          });
+          if (wait.reason === "limit") {
+            // These are not waited for again; another sub-agent gets its own time.
+            subAgentWaitLeftMs = STEP_SUB_AGENT_WAIT_LIMIT_MS;
+            messages.push({
+              role: "user",
+              content: [{ type: "text", text: describeSubAgentWaitLimit() }],
+            });
+          }
+          state.continueLoop = wait.reason !== "gone";
+        },
         beforeIteration: async (state: TurnKernelIterationState) => {
           iterationCount = state.iterationCount;
           iterStartTime = Date.now();
@@ -37878,7 +38912,7 @@ Return ONLY a JSON object:
             !localModelStepFinalizationForced &&
             this.shouldForceLocalModelStepFinalization({
               iterationCount,
-              stepStartedAt: stepStartTime,
+              stepStartedAt: stepStartTime + subAgentWaitedMs,
               stepToolCallCount,
               messages,
               stepDescription: step.description,
@@ -38183,8 +39217,9 @@ Return ONLY a JSON object:
           // The model produced this assistant turn before it saw any stop guidance.
           const pendingLoopGuidance: LLMMessage[] = [];
           if (this.guardrailPhaseAEnabled) {
-            const pendingRequiredTools = Array.from(stepContract.requiredTools.values()).filter(
-              (toolName) => !requiredToolsSucceeded.has(toolName),
+            const pendingRequiredTools = this.getPendingRequiredTools(
+              stepContract,
+              requiredToolsSucceeded,
             );
             const mutationSatisfied =
               stepSucceededWithFileMutation || stepSucceededWithCanvasMutation;
@@ -38348,12 +39383,44 @@ Return ONLY a JSON object:
                 foundBrowserNavigationEvidence &&
                 foundBrowserInspectionEvidence,
             });
-          // The turn ends because the task waits for an event (a GPU job, say): what the step still
-          // owes comes after that, so it is not pushed to do it now.
+          const waitsForEvent = this.daemon.isWaitingForEvent?.(this.task.id) === true;
+          if (
+            response.stopReason === "end_turn" &&
+            !responseHasToolUse &&
+            !waitsForEvent &&
+            this.unfinishedSubAgents?.size > 0 &&
+            iterationCount < maxIterations &&
+            !this.stepSoftDeadlineReached &&
+            !localModelStepFinalizationForced
+          ) {
+            const priorMutationCounts =
+              !mutationSatisfiedForAssistantText && priorMutationReuseAfterAssistantText.satisfied;
+            const needed = subAgentsNeededByStep({
+              unfinished: this.unfinishedSubAgents,
+              asked: askedSubAgents,
+              started: startedSubAgents,
+              requiredTools: stepContract.requiredTools,
+              missingTools: this.getMissingRequiredTools(
+                stepContract,
+                requiredToolsSucceeded,
+                priorMutationCounts,
+                mutationSatisfiedForAssistantText,
+                requiredToolsAttempted,
+              ),
+              owesMutation:
+                stepContract.requiresMutation &&
+                !mutationSatisfiedForAssistantText &&
+                !priorMutationCounts,
+              remindersUsedUp: textOnlyMutationNudgeCount >= 3,
+            });
+            awaitedSubAgents = (await this.toolRegistry?.findPushedAgents?.(needed)) ?? [];
+          }
+          // The turn ends because the task waits for an event (a GPU job, say) or for a sub-agent:
+          // what the step still owes comes after that, so it is not pushed to do it now.
           const endsTurnToWait =
             response.stopReason === "end_turn" &&
             !responseHasToolUse &&
-            this.daemon.isWaitingForEvent?.(this.task.id) === true;
+            (waitsForEvent || awaitedSubAgents.length > 0);
           if (
             response.stopReason === "end_turn" &&
             stepContract.requiresMutation &&
@@ -38989,6 +40056,21 @@ Return ONLY a JSON object:
                         },
                       };
                     }
+                  }
+
+                  const pictureRefusal = await this.waitForPictureConsent(
+                    content,
+                    availableToolNames,
+                  );
+                  if (pictureRefusal) {
+                    // Told not to call it again, so another card must not make it required again.
+                    stepContract.requiredTools.delete(canonicalContentName);
+                    return {
+                      status: "immediate" as const,
+                      call: scheduledCall,
+                      effectiveToolName: content.name,
+                      outcome: { toolResult: pictureRefusal },
+                    };
                   }
 
                   if (!availableToolNames.has(content.name)) {
@@ -39656,6 +40738,16 @@ Return ONLY a JSON object:
                           });
                         }
 
+                        const pictureRefusal = this.finalizeRefusedPicture(
+                          rawOutcome.error,
+                          content,
+                          effectiveCorrelation,
+                        );
+                        if (pictureRefusal) {
+                          stepContract.requiredTools.delete(canonicalContentName);
+                          return { toolResult: pictureRefusal };
+                        }
+
                         if (rawOutcome.error) {
                           const failureMessage =
                             (rawOutcome.error as Any)?.message || "Tool execution failed";
@@ -39917,6 +41009,23 @@ Return ONLY a JSON object:
                         );
 
                         const toolSucceeded = !(result && result.success === false);
+                        if (settlesSubAgentCheck(canonicalContentName, content.input, result)) {
+                          settleSubAgentChecks(canonicalContentName);
+                        }
+                        const reportedSubAgent = String(
+                          result?.task_id ?? content.input?.task_id ?? "",
+                        );
+                        if (canonicalContentName === "wait_for_agent") {
+                          askedSubAgents.add(reportedSubAgent);
+                        } else if (canonicalContentName === "spawn_agent") {
+                          startedSubAgents.add(reportedSubAgent);
+                        }
+                        if (bringsSubAgentResult(canonicalContentName, content.input, result)) {
+                          sawSubAgentResult = true;
+                        }
+                        if (!toolSucceeded) {
+                          this.recordSubAgentReports(canonicalContentName, content.input, result);
+                        }
                         if (toolSucceeded) {
                           this.toolFailureTracker.recordSuccess(content.name, content.input);
                           this.recordToolUsage(content.name);
@@ -40435,6 +41544,24 @@ Return ONLY a JSON object:
                               stepId: step.id,
                               exitCode: result?.exitCode,
                             });
+                          } else if (
+                            isSubAgentNotDone(canonicalContentName, content.input, result)
+                          ) {
+                            this.emitEvent("log", {
+                              metric: "sub_agent_report_recorded_as_evidence",
+                              stepId: step.id,
+                              tool: canonicalContentName,
+                              status: result?.status,
+                            });
+                            if (subAgentLeftNothing(canonicalContentName, content.input, result)) {
+                              // Fails the step only if collecting this result was all it did.
+                              hadToolError = true;
+                              toolErrors.add(content.name);
+                              recordToolFailureReason(
+                                `Tool ${content.name} failed: ${reason}`,
+                                result,
+                              );
+                            }
                           } else {
                             hadToolError = true;
                             toolErrors.add(content.name);
@@ -41056,13 +42183,18 @@ Return ONLY a JSON object:
           if (toolLoopProgress.turnInvestigated && !mutationSatisfiedForCheckpoint) {
             firstWriteInvestigationTurns += 1;
           } else if (
-            toolUseNamesThisIteration.some(
-              (toolName) => toolName === "run_command" || isGpuToolName(toolName),
-            ) &&
+            (awaitedSubAgents.length > 0 ||
+              toolUseNamesThisIteration.some(
+                (toolName) =>
+                  toolName === "run_command" ||
+                  isGpuToolName(toolName) ||
+                  SUB_AGENT_TOOLS.has(toolName),
+              )) &&
             !mutationSatisfiedForCheckpoint
           ) {
             // Installing, building or configuring is work toward the file, not a read loop. So is
-            // work on a GPU machine: its files come to the workspace at the end.
+            // work on a GPU machine: its files come to the workspace at the end. So is having a
+            // sub-agent do it.
             firstWriteCommandTurns += 1;
           }
           const investigationAllowance =
@@ -41083,8 +42215,9 @@ Return ONLY a JSON object:
             !firstWriteCheckpointEscalated
           ) {
             firstWriteCheckpointEscalated = true;
-            const pendingRequiredTools = Array.from(stepContract.requiredTools.values()).filter(
-              (toolName) => !requiredToolsSucceeded.has(toolName),
+            const pendingRequiredTools = this.getPendingRequiredTools(
+              stepContract,
+              requiredToolsSucceeded,
             );
             const suggestedPathCandidate = this.getPreferredMutationTargetPath(step, stepContract);
             const requiredToolHint =
@@ -41407,7 +42540,11 @@ Return ONLY a JSON object:
       }
 
       if (hadToolError && !hadToolSuccessAfterError) {
-        const nonCriticalErrorTools = new Set(["web_search", "web_fetch"]);
+        const nonCriticalErrorTools = new Set([
+          "web_search",
+          "web_fetch",
+          ...SUB_AGENT_CHECK_TOOLS,
+        ]);
         const onlyNonCriticalErrors =
           toolErrors.size > 0 && Array.from(toolErrors).every((t) => nonCriticalErrorTools.has(t));
         const visionFallbackRecovered =
@@ -41441,6 +42578,23 @@ Return ONLY a JSON object:
             lastFailureReason = lastToolErrorReason || "One or more tools failed without recovery.";
           }
         }
+      }
+
+      // A step that only had to collect a result has nothing to show when none will come. While a
+      // sub-agent still runs, its result reaches a later step as an event.
+      if (
+        !stepFailed &&
+        !sawSubAgentResult &&
+        !this.unfinishedSubAgents?.size &&
+        stepContract.requiredTools.has("wait_for_agent") &&
+        [...stepContract.requiredTools].every((toolName) => requiredToolsSucceeded.has(toolName)) &&
+        [...stepContract.requiredTools, ...toolsBeforeWait, ...successfulToolNames].every(
+          (toolName) => SUB_AGENT_CHECK_TOOLS.has(toolName),
+        )
+      ) {
+        stepFailed = true;
+        lastFailureReason ||=
+          lastToolErrorReason || "The sub-agent left no result for this step to collect.";
       }
 
       if (hadRunCommandFailure && !hadToolSuccessAfterRunCommandFailure) {
@@ -41588,7 +42742,14 @@ Return ONLY a JSON object:
       }
       if (
         stepContract.verificationMode === "artifact_file" &&
-        (verificationPathDecisions.length === 0 || requiresArtifactFileVerification) &&
+        (verificationPathDecisions.length === 0
+          ? !(
+              this.stepLeavesFilesRemote(step) &&
+              [...toolsBeforeWait, ...successfulToolNames].some((toolName) =>
+                toolName.startsWith("gpu_"),
+              )
+            )
+          : requiresArtifactFileVerification) &&
         ((!artifactPresenceSatisfied && !mutationSatisfied) || !requiredArtifactExtensionsSatisfied)
       ) {
         stepFailed = true;
@@ -41654,6 +42815,8 @@ Return ONLY a JSON object:
         : mutationSatisfied;
       const satisfiedByPriorMutation = !mutationSatisfiedForFinal && priorMutationReuse.satisfied;
 
+      // The card may have closed since the last model request.
+      if (this.task.parentTaskId) await this.toolRegistry?.refreshForPictureCards?.();
       const missingRequiredTools = this.getMissingRequiredTools(
         stepContract,
         requiredToolsSucceeded,
@@ -42112,9 +43275,15 @@ Return ONLY a JSON object:
         }
         const isNonBlockingVerificationFailure =
           this.getVerificationState().nonBlockingVerificationFailedStepIds.has(step.id);
+        if (
+          isVerificationRecheckStepDescription(step.description) &&
+          isBlockingVerificationVerdict(finalAssistantText)
+        ) {
+          this.markRepairRefutedByRecheck(step, extractVerificationFindings(finalAssistantText));
+        }
         const verificationRepairScheduled =
           !isNonBlockingVerificationFailure &&
-          this.maybeScheduleVerificationRepair({
+          (await this.maybeScheduleVerificationRepair({
             step,
             verdictText: finalAssistantText,
             failureReason: String(lastFailureReason || ""),
@@ -42122,7 +43291,7 @@ Return ONLY a JSON object:
             stepLoopBudgetStopped: Boolean(stepLoopBudgetStopReason),
             inPlaceRetryCouldEdit:
               verificationRewindAlreadyAttempted && this.getEffectiveTaskDomain() === "code",
-          });
+          }));
 
         const isRecoveryStep = this.isRecoveryPlanStep(step);
         const capabilityRecoveryRequested =
@@ -42456,6 +43625,10 @@ Return ONLY a JSON object:
         step.status = "completed";
         step.error = undefined;
         step.completedAt = Date.now();
+        if (isVerificationRepairStepDescription(step.description)) {
+          this.verificationRepairReportsByStepId ??= new Map();
+          this.verificationRepairReportsByStepId.set(step.id, finalAssistantText);
+        }
         this.pruneSatisfiedGenericRecoverySteps(step);
         this.persistBestKnownOutcome();
         delete (step as Any).__verificationRewindAttempted;
@@ -42652,6 +43825,7 @@ Return ONLY a JSON object:
   ): Promise<void> {
     await this.getLifecycleMutex().runExclusive(async () => {
       if (this.shutdownRequested) return;
+      this.restoreLostTemporaryFolder();
       await this.resumeAfterInterruptionUnlocked(recoveredBotHandoff);
     });
   }
@@ -42669,6 +43843,10 @@ Return ONLY a JSON object:
     >,
   ): Promise<void> {
     try {
+      if (isClaudeCodeRuntime(this.task.agentConfig)) {
+        await this.runSelectedAcpx("follow_up", () => this.continueClaudeCodeTurn());
+        return;
+      }
       if (!this.plan || recoveredBotHandoff?.messageSource === "user") {
         if (recoveredBotHandoff?.message) {
           // A bot handoff may already be durably delivered when the process
@@ -42833,6 +44011,10 @@ Return ONLY a JSON object:
         return;
       }
 
+      // It ends like a first run: finished work with a failed check is not lost to the restart.
+      if (this.maybeFinalizeAsNeedsUserAction(error)) return;
+      if (this.maybeFinalizeAsPartialSuccess(error)) return;
+
       logger.error(`${this.logTag} Resumed task execution failed:`, error);
       this.saveConversationSnapshot();
       if (
@@ -42862,6 +44044,8 @@ Return ONLY a JSON object:
     this.getSessionRuntime().resetTurnBudgetWindow(opts);
     this.budgetSoftLandingInjected = false;
     this.taskCompleted = false;
+    // What an earlier turn fell short of says nothing about this one.
+    this.deliveredAnswerShortfall = undefined;
     this.cancelled = false;
     this.cancelReason = null;
   }
@@ -44107,16 +45291,22 @@ Return ONLY a JSON object:
     selection: ReturnType<typeof LLMProviderFactory.resolveTaskModelSelection>,
   ): void {
     const modelOptions = taskModelOptionsFor(this.modelSelectionConfig(), selection);
-    this.provider = LLMProviderFactory.createProvider({
-      type: selection.providerType,
-      model: selection.modelId,
-      ...(modelOptions ? { modelOptions } : {}),
-    });
+    const inClaudeCode = isClaudeCodeRuntime(this.task.agentConfig);
+    this.provider = inClaudeCode
+      ? createNoProvider(selection.providerType)
+      : LLMProviderFactory.createProvider({
+          type: selection.providerType,
+          model: selection.modelId,
+          ...(modelOptions ? { modelOptions } : {}),
+        });
     this.providerConnection = {
       type: selection.providerType,
       model: selection.modelId,
       ...(modelOptions ? { modelOptions } : {}),
-      key: readProviderConnectionKey(selection.providerType, selection.modelId),
+      // Without a key the client is never rebuilt from settings.
+      key: inClaudeCode
+        ? undefined
+        : readProviderConnectionKey(selection.providerType, selection.modelId),
     };
     this.modelId = selection.modelId;
     this.modelKey = selection.modelKey;
@@ -44498,6 +45688,7 @@ Return ONLY a JSON object:
           this.task.workspaceId,
         );
       options?.assertRunCurrent?.();
+      this.restoreLostTemporaryFolder();
       const persistedAgentConfig =
         this.daemon.getTask(this.task.id)?.agentConfig ?? this.task.agentConfig;
       try {
@@ -44547,7 +45738,9 @@ Return ONLY a JSON object:
     }
     if (this.isAcpxExternalRuntimeTask()) {
       this.nativeOutputCheck = undefined;
-      if (options?.onAccepted) {
+      const acceptsQueued =
+        isClaudeCodeRuntime(this.task.agentConfig) && options?.messageSource !== "agent";
+      if (options?.onAccepted && !acceptsQueued) {
         throw new Error(
           "Queued agent message delivery is unavailable for external ACP runtimes because they do not expose a durable prompt-acceptance boundary.",
         );
@@ -44897,14 +46090,18 @@ Return ONLY a JSON object:
       );
       this.lastUserMessage = message;
     }
+    this.recordSubAgentEvent(opts?.messageContext, message);
     // Both the chat path and the task path below add this to the message the model sees.
     const answerSurfaceNote = await this.takeAnswerSurfaceChanges();
     const modelHandoffNote =
       recoveredFromTurnLimit || opts?.transcriptAlreadyContainsMessage
         ? null
         : this.takeModelHandoffNote();
+    const lostFolderNote = this.lostFolderNote;
+    this.lostFolderNote = null;
     const withAnswerState = (text: string) => {
-      const noted = withSurfaceOriginNote(text, opts?.messageContext?.surfaceOrigin);
+      const sent = withSurfaceOriginNote(text, opts?.messageContext?.surfaceOrigin);
+      const noted = lostFolderNote ? `${lostFolderNote}\n\n${sent}` : sent;
       const withHandoff = modelHandoffNote ? `${modelHandoffNote}\n\n${noted}` : noted;
       return answerSurfaceNote ? `${withHandoff}\n\n${answerSurfaceNote}` : withHandoff;
     };
@@ -45389,6 +46586,7 @@ Return ONLY a JSON object:
       if (this.taskCompleted) {
         logger.info(`${this.logTag} Processing follow-up message after task completion`);
         this.taskCompleted = false; // Allow this follow-up to be processed
+        this.deliveredAnswerShortfall = undefined;
       }
 
       const followUpStartTime = Date.now();
@@ -45513,6 +46711,7 @@ Return ONLY a JSON object:
               );
               // messages === this.conversationHistory here, so push persists automatically
               messages.push({ role: "user" as const, content });
+              this.recordSubAgentEvent(pendingMsg, pendingMsg.message);
               if (
                 !isPendingBotHandoff &&
                 !isRuntimeNotice(pendingMsg.notificationKind) &&
@@ -46214,6 +47413,19 @@ Return ONLY a JSON object:
                     };
                   }
 
+                  const pictureRefusal = await this.waitForPictureConsent(
+                    content,
+                    availableToolNames,
+                  );
+                  if (pictureRefusal) {
+                    return {
+                      status: "immediate" as const,
+                      call: scheduledCall,
+                      effectiveToolName: content.name,
+                      outcome: { toolResult: pictureRefusal },
+                    };
+                  }
+
                   if (!availableToolNames.has(content.name)) {
                     logger.info(
                       `${this.logTag} Tool not available in this context: ${content.name}`,
@@ -46594,6 +47806,15 @@ Return ONLY a JSON object:
                           });
                         }
 
+                        const pictureRefusal = this.finalizeRefusedPicture(
+                          rawOutcome.error,
+                          content,
+                          effectiveCorrelation,
+                        );
+                        if (pictureRefusal) {
+                          return { toolResult: pictureRefusal };
+                        }
+
                         if (rawOutcome.error) {
                           const failureMessage =
                             (rawOutcome.error as Any)?.message || "Tool execution failed";
@@ -46829,7 +48050,14 @@ Return ONLY a JSON object:
                           }
                         }
 
-                        if (result && result.success === false) {
+                        if (!toolSucceeded) {
+                          this.recordSubAgentReports(canonicalContentName, content.input, result);
+                        }
+                        if (
+                          result &&
+                          result.success === false &&
+                          !isSubAgentNotDone(canonicalContentName, content.input, result)
+                        ) {
                           const reason = this.getToolFailureReason(result, "unknown error");
                           const approvalBlockMessage = this.getApprovalBlockMessage(
                             content.name,
@@ -47764,6 +48992,7 @@ Return ONLY a JSON object:
         return;
       }
 
+      this.observeCommandWrittenOutputs(outputEvidence, followUpStartTime);
       const missingOutputs = outputEvidence.missing();
       if (missingOutputs.length > 0) {
         const warning = `I could not verify a saved output from this turn for ${missingOutputs.join(", ")}.`;
@@ -47991,6 +49220,113 @@ Return ONLY a JSON object:
   }
 
   /**
+   * Where a waiting message stands: "can_send" and "sending" are about adding it to the running
+   * Claude Code turn, "steering" means CoWork's own agent reads it at its next step.
+   */
+  queuedMessageState(messageId: string): "can_send" | "sending" | "steering" | "waiting" {
+    if (this.sendingNow.has(messageId)) return "sending";
+    if (this.steeringNext.has(messageId) && this.isRunning) return "sending";
+    const runner = this.acpxRuntimeRunner;
+    const runtime = this.getSessionRuntime();
+    const pending = runtime.state.queues.pendingFollowUps.find(
+      (followUp) => followUp.messageId === messageId,
+    );
+    if (pending && this.isRunning && !this.task.agentConfig?.externalRuntime) {
+      return pending.waitForTurn || runtime.changesInteractionMode(pending)
+        ? "waiting"
+        : "steering";
+    }
+    return pending &&
+      this.isRunning &&
+      runner &&
+      "addMessage" in runner &&
+      isClaudeCodeRuntime(this.task.agentConfig) &&
+      canAddToClaudeCodeTurn(this.task.id, pending) &&
+      !runtime.changesInteractionMode(pending)
+      ? "can_send"
+      : "waiting";
+  }
+
+  /**
+   * Gives a message sent to steer to the running Claude Code turn, in the order they were sent.
+   * One that comes before the turn takes messages is added as soon as it does.
+   */
+  steerClaudeCodeTurn(messageId: string): void {
+    if (this.queuedMessageState(messageId) !== "can_send") return;
+    this.steeringNext.add(messageId);
+    this.sendSteeringMessages();
+  }
+
+  private sendSteeringMessages(): void {
+    this.steeringChain = this.steeringChain.then(async () => {
+      // One that is refused goes back into the set, so this round works from a copy.
+      const waiting = [...this.steeringNext];
+      for (const messageId of waiting) {
+        this.steeringNext.delete(messageId);
+        // It may have started a turn of its own, or been changed so that it has to.
+        if (this.queuedMessageState(messageId) !== "can_send") continue;
+        try {
+          await this.sendQueuedMessageNow(messageId);
+        } catch {
+          // Not taken yet, or no more: it goes in when a turn is ready, or starts the next one.
+          this.steeringNext.add(messageId);
+        }
+      }
+    });
+  }
+
+  /**
+   * Adds a waiting message to the running Claude Code turn. It leaves the queue only once Claude
+   * Code has read it. If the turn ends before that, it starts as the next turn as usual.
+   */
+  async sendQueuedMessageNow(messageId: string): Promise<void> {
+    const state = this.queuedMessageState(messageId);
+    if (state === "sending") return;
+    const runner = this.acpxRuntimeRunner;
+    const runtime = this.getSessionRuntime();
+    const find = () =>
+      runtime.state.queues.pendingFollowUps.find((followUp) => followUp.messageId === messageId);
+    const unavailable = () =>
+      new Error("Claude Code can't take this message right now. It stays in the queue.");
+    if (state !== "can_send" || !runner || !("addMessage" in runner)) throw unavailable();
+    this.sendingNow.add(messageId);
+    let added = false;
+    try {
+      const images = await loadClaudeImages(find()?.images);
+      // Read after the wait: the turn may have ended and taken the message meanwhile.
+      const pending = find();
+      if (!pending || !this.isRunning) throw unavailable();
+      const text = this.buildQuotedAssistantContextMessage(
+        pending.message,
+        pending.quotedAssistantMessage,
+      );
+      added = runner.addMessage(text, images, (read) => {
+        this.sendingNow.delete(messageId);
+        if (!read) return;
+        // At once, so that the end of the turn doesn't find the message still waiting.
+        runtime.markFollowUpMessageConsumed(messageId);
+        runtime.removeFollowUpAtTurnBoundary(messageId);
+        runtime.saveSnapshot();
+        claudeCodeTurnPermits.takeMessage(this.task.id, pending.message, messageId);
+        void this.daemon
+          .markQueuedUserFollowUpRead(this.task.id, messageId)
+          .catch((error: unknown) =>
+            logger.warn(`${this.logTag} Could not record that a message was read:`, error),
+          );
+      });
+      if (!added) throw unavailable();
+    } finally {
+      if (!added) this.sendingNow.delete(messageId);
+    }
+  }
+
+  /** Stop one command that Claude Code runs in this task. */
+  async stopRuntimeCommand(commandId: string, force?: boolean): Promise<boolean> {
+    const runner = this.acpxRuntimeRunner;
+    return runner && "stopCommand" in runner ? runner.stopCommand(commandId, force) : false;
+  }
+
+  /**
    * Cancel execution
    */
   async cancel(
@@ -48045,7 +49381,7 @@ Return ONLY a JSON object:
         await this.acpxRuntimeRunner?.cancel();
       } catch (error) {
         this.emitEvent("log", {
-          message: "Failed to cancel acpx runtime cleanly.",
+          message: `Failed to cancel ${this.getExternalRuntimeLabel()} cleanly.`,
           error: String((error as Any)?.message || error),
         });
       }
@@ -48098,7 +49434,7 @@ Return ONLY a JSON object:
         await this.acpxRuntimeRunner?.cancel();
       } catch (error) {
         this.emitEvent("log", {
-          message: "Failed to request acpx wrap-up cleanly.",
+          message: `Failed to wrap up ${this.getExternalRuntimeLabel()} cleanly.`,
           error: String((error as Any)?.message || error),
         });
       }
@@ -48125,6 +49461,7 @@ Return ONLY a JSON object:
     await this.getLifecycleMutex().runExclusive(async () => {
       if (this.shutdownRequested) return;
       this.paused = false;
+      this.restoreLostTemporaryFolder();
       if (this.waitingForUserInput) {
         // Resume implies the user acknowledged any workspace preflight warning.
         if (this.lastPauseReason?.startsWith("workspace_")) {

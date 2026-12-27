@@ -26,7 +26,9 @@ import {
 } from "../../shared/synthesis-agent-detection";
 import { getEffectiveTaskEventType } from "../utils/task-event-compat";
 import { normalizeMarkdownForCollab, fixUnclosedBold } from "../utils/markdown-inline-lists";
+import { remarkOrdinalSentences } from "../utils/remark-ordinal-sentences";
 import { replaceEmojisInChildren } from "../utils/emoji-replacer";
+import { MarkdownTable } from "./MarkdownTable";
 import { AgentGlyph } from "./AgentGlyph";
 import { AgentLifecycleRow } from "./timeline/AgentLifecycleRow";
 import { getAgentGlyphForSeed, type AgentGlyphSpec } from "../utils/agent-glyphs";
@@ -355,10 +357,11 @@ export function CollaborativeSummaryPanel({
               </div>
               <div className="collab-timeline-thought-content markdown-content">
                 <ReactMarkdown
-                  remarkPlugins={[remarkGfm, remarkBreaks]}
+                  remarkPlugins={[remarkGfm, remarkBreaks, remarkOrdinalSentences]}
                   components={{
                     p: ({ children }) => <p>{replaceEmojisInChildren(children, 14)}</p>,
                     li: ({ children }) => <li>{replaceEmojisInChildren(children, 14)}</li>,
+                    table: MarkdownTable,
                   }}
                 >
                   {content}
@@ -382,10 +385,11 @@ export function CollaborativeSummaryPanel({
           )}
           <div className="collab-summary-synthesis-content markdown-content">
             <ReactMarkdown
-              remarkPlugins={[remarkGfm, remarkBreaks]}
+              remarkPlugins={[remarkGfm, remarkBreaks, remarkOrdinalSentences]}
               components={{
                 p: ({ children }) => <p>{replaceEmojisInChildren(children, 14)}</p>,
                 li: ({ children }) => <li>{replaceEmojisInChildren(children, 14)}</li>,
+                table: MarkdownTable,
               }}
             >
               {normalizeMarkdownForCollab(synthesisOutput ?? "")}

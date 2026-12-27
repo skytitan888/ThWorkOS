@@ -1278,6 +1278,8 @@ export interface RecurringApprovalRuleSummary {
   policyVersion: string;
   effect: Extract<PermissionEffect, "allow" | "deny">;
   scopePreview: string;
+  /** The exact request as readable JSON with secrets redacted; only in lists of rules. */
+  requestPreview?: string;
   createdAt: number;
   expiresAt: number;
   revokedAt?: number;
@@ -1378,6 +1380,10 @@ export interface PermissionPromptActionOption {
   label: string;
   destination?: PermissionPersistenceDestination;
   effect: PermissionEffect;
+  /** What this answer saves instead of one rule for the prompt's own scope. */
+  scopes?: PermissionRuleScope[];
+  /** What this answer covers, to follow "covers" on a card, when it is not just the scope. */
+  coverage?: string;
 }
 
 export type FileProvenanceSourceKind =
@@ -1790,12 +1796,6 @@ export type ToolType =
   | "dropbox_action"
   // SharePoint
   | "sharepoint_action"
-  // Scraping tools (Scrapling integration)
-  | "scrape_page"
-  | "scrape_multiple"
-  | "scrape_extract"
-  | "scrape_session"
-  | "scraping_status"
   // Memory tools
   | "memory_recall"
   | "memory_remember"
@@ -2084,12 +2084,6 @@ export const TOOL_GROUPS = {
     // Vision (image understanding via external provider)
     "analyze_image",
     "read_pdf_visual",
-    // Scraping (Scrapling integration)
-    "scrape_page",
-    "scrape_multiple",
-    "scrape_extract",
-    "scrape_session",
-    "scraping_status",
     // QA (Playwright visual QA)
     "qa_run",
     "qa_navigate",
@@ -2319,12 +2313,6 @@ export const TOOL_RISK_LEVELS: Record<ToolType, ToolRiskLevel> = {
   apple_calendar_action: "network",
   dropbox_action: "network",
   sharepoint_action: "network",
-  // Scraping (Scrapling)
-  scrape_page: "network",
-  scrape_multiple: "network",
-  scrape_extract: "network",
-  scrape_session: "network",
-  scraping_status: "read",
   // QA (Playwright visual QA)
   qa_run: "network",
   qa_navigate: "network",
@@ -2453,12 +2441,15 @@ export type ExecutionModeSource = "user" | "strategy" | "auto_promote";
 
 export type ExternalRuntimePermissionMode = "approve-reads" | "approve-all" | "deny-all";
 /**
- * Coding agents CoWork can drive through acpx (Agent Client Protocol). Each runs its
- * vendor's official, unmodified CLI with the user's own sign-in. Names match acpx's
- * built-in agent profiles (https://github.com/openclaw/acpx/blob/main/docs/agents.md).
+ * Coding agents CoWork can run as an external runtime. All but "claude" go through acpx (Agent
+ * Client Protocol) and may use an adapter around the vendor's CLI; names match acpx's built-in
+ * agent profiles (https://github.com/openclaw/acpx/blob/main/docs/agents.md). "claude" never
+ * does: CoWork starts the user's own installed, unmodified Claude Code directly
+ * (src/electron/agent/claude-code/, docs/claude-code-runtime.md).
  */
 export const EXTERNAL_RUNTIME_AGENTS = [
   "codex",
+  // Runs directly, never through acpx (see above).
   "claude",
   "gemini",
   "opencode",
@@ -2496,13 +2487,22 @@ export function normalizeExternalRuntimeAgent(value: unknown): ExternalRuntimeAg
     : undefined;
 }
 
+/** The families a person can choose; CLAUDE_CODE_MODEL_IDS says which version each one is. */
+export const CLAUDE_CODE_MODELS = ["fable", "opus", "sonnet", "haiku"] as const;
+export type ClaudeCodeModel = (typeof CLAUDE_CODE_MODELS)[number];
+export const CLAUDE_CODE_EFFORTS = ["low", "medium", "high", "xhigh", "max"] as const;
+export type ClaudeCodeEffort = (typeof CLAUDE_CODE_EFFORTS)[number];
 export interface ExternalRuntimeConfig {
+  /** Kept for every agent, so saved tasks stay readable. The agent decides how it is run. */
   kind: "acpx";
   agent: ExternalRuntimeAgent;
   sessionMode: "persistent";
   outputMode: "json";
   permissionMode: ExternalRuntimePermissionMode;
   ttlSeconds?: number;
+  /** Claude Code only: the person's choice. Unset means its own default. */
+  model?: ClaudeCodeModel;
+  effort?: ClaudeCodeEffort;
 }
 export type TurnBudgetPolicy = "hard_window" | "adaptive_unbounded";
 export type VerificationArtifactPathPolicy =
@@ -2813,6 +2813,17 @@ export interface AgentConfig {
   shellAccess?: boolean;
   /** Internal daemon-only contract for child helpers that must remain read-only. */
   readOnlyExecution?: boolean;
+  /**
+   * Set only by the daemon on a read-only helper (final check, entropy sweep) whose report it
+   * waits for in memory. A restart ends that wait, so the helper is cancelled, not run again.
+   */
+  awaitedHelper?: boolean;
+  /**
+   * Set only by the daemon on a verifier it starts: the session that started it could itself
+   * reach the network, so the verifier's picture tools may reach the model provider. It gives
+   * no consent and no other network access. Never honored from follow-up overrides.
+   */
+  visualAnalysisAllowed?: boolean;
   /** Internal read-only verifier scope. Only an answer may be checked from the supplied text alone. */
   verificationInput?: "answer" | "work";
   /** Internal control-plane record. The graph is the sole executor for these board cards. */
@@ -5395,6 +5406,11 @@ export interface WorkspacePermissions {
   accessFilesystemScoped?: boolean;
   /** The selected named profile could not be resolved; fail closed. */
   accessProfileUnavailable?: boolean;
+  /**
+   * A verifier's view, whose network is off: `analyze_image` and `read_pdf_visual` may still
+   * reach the model provider. Set by the access-profile resolver on every view, never stored.
+   */
+  accessVisualAnalysis?: boolean;
 }
 
 /**
@@ -5575,6 +5591,20 @@ export interface RequestUserInputPreview {
   text: string;
   /** Characters left out when the content was longer than the card shows. */
   omittedChars?: number;
+  /** For a command: what in it needs the person's yes. */
+  risks?: CommandRisk[];
+  /** Places beyond the listed ones. Each reason is listed at least once. */
+  moreRisks?: number;
+  /** For a command without such a risk: why the person is asked anyway. */
+  why?: string;
+  /** What the command is for, in the words of the agent that asks. Not checked by CoWork. */
+  purpose?: string;
+}
+
+/** One reason a command needs consent, and the part of the command it is about. */
+export interface CommandRisk {
+  reason: string;
+  text: string;
 }
 
 export interface RequestUserInputArgs {
@@ -8386,6 +8416,7 @@ export const IPC_CHANNELS = {
   COMPOSER_DRAFT_ATTACHMENT_RELEASE: "composerDraftAttachment:release",
   TASK_TIMELINE_PAGE: "task:timelinePage",
   TASK_EVENT_DETAIL: "task:eventDetail",
+  TASK_EARLIER_TOOL_USAGE: "task:earlierToolUsage",
   SESSION_PROGRESS_GET: "session:progressGet",
   WORK_SESSION_ROLLOUT_GET: "workSession:rolloutGet",
   WORK_SESSION_ROLLOUT_UPDATE: "workSession:rolloutUpdate",
@@ -8782,6 +8813,7 @@ export const IPC_CHANNELS = {
   TASK_SEND_MESSAGE: "task:sendMessage",
   TASK_QUEUED_INPUTS: "task:queuedInputs",
   TASK_EDIT_QUEUED_INPUT: "task:editQueuedInput",
+  TASK_DELETE_QUEUED_INPUT: "task:deleteQueuedInput",
   TASK_STEP_FEEDBACK: "task:stepFeedback", // Send feedback on an in-progress step
   TASK_SEND_STDIN: "task:sendStdin", // Send stdin input to running command
   TASK_KILL_COMMAND: "task:killCommand", // Kill running command (Ctrl+C)
@@ -9980,8 +10012,8 @@ export interface LLMSettingsData {
   jev?: JevSettingsData;
   anthropic?: {
     apiKey?: string;
-    subscriptionToken?: string;
-    authMethod?: "api_key" | "subscription";
+    /** A saved subscription token was deleted and no API key has been added since. */
+    legacySignInRemoved?: boolean;
   } & ProviderRoutingSettings;
   bedrock?: {
     region?: string;

@@ -30,7 +30,7 @@ CoWork OS is a free, open-source alternative to Claude Cowork: an AI agent deskt
   <img src="resources/branding/images/readme-demo.gif" alt="A task in CoWork OS: the plan fills in, the agent asks before running a command, and the finished spreadsheet opens beside the chat" width="820">
 </p>
 
-<p align="center"><sub>MIT licensed · runs on your machine · 25,000+ automated tests · <a href="ZeroLeaks-Report-jn70f56art03m4rj7fp4b5k9p180aqfd.pdf">independent security assessment</a> · <a href="docs/security-guide.md#post-quantum-readiness">post-quantum ready</a> · contributions welcome</sub></p>
+<p align="center"><sub>MIT licensed · runs on your machine · 29,000+ automated tests · <a href="ZeroLeaks-Report-jn70f56art03m4rj7fp4b5k9p180aqfd.pdf">independent security assessment</a> · <a href="docs/security-guide.md#post-quantum-readiness">post-quantum ready</a> · contributions welcome</sub></p>
 
 ## What you can do with it
 
@@ -169,15 +169,15 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 
 | Signal | Current | All time |
 |---|---:|---:|
-| GitHub stars | 589 | n/a |
+| GitHub stars | 591 | n/a |
 | GitHub forks | 132 | n/a |
-| Installer/server downloads | 12,641 | 12,641 |
-| Download delta | +148 | n/a |
-| npm downloads | 816 (last week) | 13,747 |
+| Installer/server downloads | 12,692 | 12,692 |
+| Download delta | +51 | n/a |
+| npm downloads | 942 (last week) | 13,881 |
 | GitHub views, last 14-ish days | unavailable | n/a |
 | GitHub clones, last 14-ish days | unavailable | n/a |
 
-Generated 2026-12-27T10:16:09.310Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2026-12-28T11:28:47.272Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
 ## License

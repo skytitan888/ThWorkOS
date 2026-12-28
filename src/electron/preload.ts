@@ -70,6 +70,7 @@ import type {
 } from "../shared/storage-usage";
 import { GPU_MACHINE_IPC_CHANNELS } from "../shared/gpu-machines";
 import { CLAUDE_CODE_IPC_CHANNELS } from "../shared/claude-code-runtime";
+import { CONNECTED_AGENT_IPC_CHANNELS } from "../shared/connected-agents";
 import { ONBOARDING_IPC_CHANNELS } from "../shared/onboarding";
 import { SECOND_OPINION_IPC_CHANNELS } from "../shared/second-opinion";
 import type { AndroidPhoneSettings, AndroidPhoneStatus } from "../shared/android-phone";
@@ -1565,6 +1566,7 @@ interface ReadFileForViewerOptions {
   enableImageOcr?: boolean;
   imageOcrMaxChars?: number;
   includeImageContent?: boolean;
+  textOnly?: boolean;
   includePdfBase64?: boolean;
   presentationRenderMode?: "fast" | "full";
 }
@@ -4603,9 +4605,31 @@ contextBridge.exposeInMainWorld("electronAPI", {
   stopGpuJob: (data: { taskId: string; jobId: string }) =>
     ipcRenderer.invoke(GPU_MACHINE_IPC_CHANNELS.JOB_STOP, data),
   checkCodexSignIn: () => ipcRenderer.invoke(ONBOARDING_IPC_CHANNELS.CHECK_CODEX_SIGN_IN),
+  listInstalledAgents: () => ipcRenderer.invoke(ONBOARDING_IPC_CHANNELS.LIST_INSTALLED_AGENTS),
+  findProjects: (data: { includeUsage: boolean }) =>
+    ipcRenderer.invoke(ONBOARDING_IPC_CHANNELS.FIND_PROJECTS, data),
+  addFoundProjects: (data: { paths: string[] }) =>
+    ipcRenderer.invoke(ONBOARDING_IPC_CHANNELS.ADD_PROJECTS, data),
   // The person's own Claude Code as a runtime (Settings > AI & Models > Claude Code)
   getClaudeCodeState: () => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.GET_STATE),
   checkClaudeCode: () => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.CHECK_STATUS),
+  getConnectedAgents: () => ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.GET_STATE),
+  addConnectedAgent: (data: {
+    program: import("../shared/connected-agents").ConnectedAgentProgram;
+  }) => ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.ADD, data),
+  updateConnectedAgent: (data: import("../shared/connected-agents").ConnectedAgentUpdate) =>
+    ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.UPDATE, data),
+  removeConnectedAgent: (data: { id: string }) =>
+    ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.REMOVE, data),
+  checkConnectedAgent: (data: { id: string; model?: string }) =>
+    ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.CHECK, data),
+  signInConnectedAgent: (data: { id: string; methodId: string }) =>
+    ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.SIGN_IN, data),
+  setConnectedAgentNewSession: (
+    data: import("../shared/connected-agents").ConnectedAgentNewSession,
+  ) => ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.SET_NEW_SESSION, data),
+  setTaskConnectedAgent: (data: import("../shared/connected-agents").ConnectedAgentForTask) =>
+    ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.SET_TASK_AGENT, data),
   setClaudeCodeEnabled: (
     data: { enabled: true; acceptedDisclosureVersion: number } | { enabled: false },
   ) => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.SET_ENABLED, data),
@@ -7822,6 +7846,7 @@ export interface ElectronAPI {
       | "coral";
     uiDensity?: "focused" | "full" | "power";
     timelineVerbosity?: "summary" | "verbose";
+    typography?: import("../shared/typography").Typography;
     commandOutputStyle?: "terminal" | "minimal";
     language?: string;
     devRunLoggingEnabled?: boolean;
@@ -7859,6 +7884,7 @@ export interface ElectronAPI {
       | "coral";
     uiDensity?: "focused" | "full" | "power";
     timelineVerbosity?: "summary" | "verbose";
+    typography?: import("../shared/typography").Typography;
     commandOutputStyle?: "terminal" | "minimal";
     language?: string;
     devRunLoggingEnabled?: boolean;
@@ -8809,6 +8835,39 @@ export interface ElectronAPI {
   ) => Promise<void>;
   /** Desktop only: whether the person's own Codex is signed in. No account details. */
   checkCodexSignIn?: () => Promise<import("../shared/onboarding").CodexSignIn>;
+  /** Desktop only: which coding agents are installed on this computer. */
+  listInstalledAgents?: () => Promise<import("../shared/types").ExternalRuntimeAgent[]>;
+  /** Desktop only: folders from the session history of Claude Code and Codex. */
+  findProjects?: (data: {
+    includeUsage: boolean;
+  }) => Promise<import("../shared/onboarding").FoundProjects>;
+  /** Desktop only: adds folders from the last search as projects and returns their ids. */
+  addFoundProjects?: (data: { paths: string[] }) => Promise<string[]>;
+  /** Desktop only: agents the person added. The values of their variables never come back. */
+  getConnectedAgents?: () => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
+  addConnectedAgent?: (data: {
+    program: import("../shared/connected-agents").ConnectedAgentProgram;
+  }) => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
+  updateConnectedAgent?: (
+    data: import("../shared/connected-agents").ConnectedAgentUpdate,
+  ) => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
+  removeConnectedAgent?: (data: {
+    id: string;
+  }) => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
+  checkConnectedAgent?: (data: {
+    id: string;
+    model?: string;
+  }) => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
+  signInConnectedAgent?: (data: {
+    id: string;
+    methodId: string;
+  }) => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
+  setConnectedAgentNewSession?: (
+    data: import("../shared/connected-agents").ConnectedAgentNewSession,
+  ) => Promise<void>;
+  setTaskConnectedAgent?: (
+    data: import("../shared/connected-agents").ConnectedAgentForTask,
+  ) => Promise<import("../shared/types").Task>;
   /** Desktop only: the person's own Claude Code as a runtime. Status fields only, no account. */
   getClaudeCodeState?: () => Promise<import("../shared/claude-code-runtime").ClaudeCodeState>;
   checkClaudeCode?: () => Promise<import("../shared/claude-code-runtime").ClaudeCodeState>;

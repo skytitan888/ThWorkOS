@@ -1,12 +1,11 @@
 import { memo, useEffect, useMemo, useRef } from "react";
-import { ArrowUp, ExternalLink, Loader2, MessageSquarePlus, X } from "lucide-react";
+import { ArrowUp, Maximize2, Loader2, MessagesSquare, X } from "lucide-react";
 import type { ComposerDraft } from "../../shared/composer-drafts";
 import type { Task, TaskEvent } from "../../shared/types";
 import { isIdleFork } from "../../shared/task-status";
 import { getEffectiveTaskEventType } from "../utils/task-event-compat";
 import { MarkdownRenderer } from "./MarkdownRenderer";
 import "./side-chat-panel.css";
-import { tr, useI18n } from "../i18n";
 
 type SideChatPanelProps = {
   parentTask?: Task | null;
@@ -15,6 +14,7 @@ type SideChatPanelProps = {
   loading?: boolean;
   sending?: boolean;
   onSendMessage: (message: string) => void | boolean | Promise<void | boolean>;
+  focusRequest?: number;
   draftValue?: string;
   draftRevision?: number;
   draftSnapshot?: ComposerDraft | null;
@@ -24,6 +24,7 @@ type SideChatPanelProps = {
     submittedDraft?: ComposerDraft | null,
   ) => void | boolean | Promise<void | boolean>;
   onClose: () => void;
+  onAddToChat?: (reply: string) => void;
   onOpenSideTask?: (taskId: string) => void;
 };
 
@@ -69,28 +70,28 @@ function deriveMessages(events: TaskEvent[]): SideChatMessage[] {
 }
 
 function getTaskStatusLabel(task?: Task | null): string {
-  if (!task) return tr("zl6.sideChatPanel.unavailable", "Unavailable");
+  if (!task) return "Unavailable";
   // A side chat is a branch of its parent, created pending and handed back to pending after
   // each answer: it waits for the user, not in a queue.
-  if (isIdleFork(task)) return tr("zl6.sideChatPanel.ready", "Ready");
+  if (isIdleFork(task)) return "Ready";
   switch (task.status) {
     case "executing":
     case "planning":
-      return tr("zl6.sideChatPanel.running", "Running");
+      return "Running";
     case "paused":
-      return tr("zl6.sideChatPanel.paused", "Paused");
+      return "Paused";
     case "blocked":
     case "interrupted":
-      return tr("zl6.sideChatPanel.needsInput", "Needs input");
+      return "Needs input";
     case "completed":
-      return tr("zl6.sideChatPanel.completed", "Completed");
+      return "Completed";
     case "failed":
-      return tr("zl6.sideChatPanel.failed", "Failed");
+      return "Failed";
     case "cancelled":
-      return tr("zl6.sideChatPanel.cancelled", "Cancelled");
+      return "Cancelled";
     case "pending":
     case "queued":
-      return tr("zl6.sideChatPanel.queued", "Queued");
+      return "Queued";
     default:
       return task.status;
   }
@@ -108,15 +109,24 @@ export const SideChatPanel = memo(function SideChatPanel({
   loading = false,
   sending = false,
   onSendMessage,
+  focusRequest,
   draftValue = "",
   draftRevision = 0,
   draftSnapshot = null,
   onDraftValueChange,
   onDraftAccepted,
   onClose,
+  onAddToChat,
   onOpenSideTask,
 }: SideChatPanelProps) {
-  const { t } = useI18n();
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!focusRequest || !input) return;
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }, [focusRequest]);
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const draftRevisionRef = useRef(draftRevision);
   const draftSnapshotRef = useRef<ComposerDraft | null>(draftSnapshot);
@@ -130,7 +140,8 @@ export const SideChatPanel = memo(function SideChatPanel({
     }
   }
   const messages = useMemo(() => deriveMessages(events), [events]);
-  const parentStatus = getTaskStatusLabel(parentTask);
+  const latest = messages.at(-1);
+  const lastReply = latest?.role === "assistant" ? latest : undefined;
   const sideStatus = getTaskStatusLabel(sideTask);
   const canSend = draftValue.trim().length > 0 && !sending && !!sideTask;
   const headerStatus = sideTask ? sideStatus : loading ? "Opening" : "Unavailable";
@@ -162,110 +173,93 @@ export const SideChatPanel = memo(function SideChatPanel({
   };
 
   return (
-    <aside
-      className="side-chat-panel"
-      aria-label={t("zl6.sideChatPanel.sideConversation", "Side conversation")}
-    >
+    <aside className="side-chat-panel" aria-label="Side conversation">
       <header className="side-chat-header">
-        <div className="side-chat-title-row">
-          <div className="side-chat-title">
-            <MessageSquarePlus size={17} aria-hidden="true" />
-            <div className="side-chat-title-copy">
-              <span>{t("zl6.sideChatPanel.sideChat", "Side chat")}</span>
-              {parentTask?.title ? (
-                <span className="side-chat-parent-title" title={parentTask.title}>
-                  {parentTask.title}
-                </span>
-              ) : null}
-            </div>
-          </div>
-          <div className="side-chat-header-actions">
-            {sideTask?.id && onOpenSideTask ? (
-              <button
-                type="button"
-                className="side-chat-icon-btn"
-                onClick={() => onOpenSideTask(sideTask.id)}
-                title={t(
-                  "zl6.sideChatPanel.openFullThread",
-                  "Open side conversation as a full thread",
-                )}
-                aria-label={t(
-                  "zl6.sideChatPanel.openFullThreadAria",
-                  "Open side conversation as a full thread",
-                )}
-              >
-                <ExternalLink size={15} aria-hidden="true" />
-              </button>
-            ) : null}
+        <span className="side-chat-title">
+          <MessagesSquare size={14} aria-hidden="true" />
+          Side chat
+        </span>
+        <div className="side-chat-header-actions">
+          {onAddToChat && (
+            <button
+              type="button"
+              className="side-chat-add"
+              title="Append the latest side reply to the main chat draft"
+              disabled={loading || sending || !lastReply}
+              onClick={() => lastReply && onAddToChat(lastReply.text)}
+            >
+              Add to chat
+            </button>
+          )}
+          {sideTask?.id && onOpenSideTask ? (
             <button
               type="button"
               className="side-chat-icon-btn"
-              onClick={onClose}
-              title={t("zl6.sideChatPanel.closeSide", "Close side conversation")}
-              aria-label={t("zl6.sideChatPanel.closeSideAria", "Close side conversation")}
+              onClick={() => onOpenSideTask(sideTask.id)}
+              title="Open side conversation as a full thread"
+              aria-label="Open side conversation as a full thread"
             >
-              <X size={16} aria-hidden="true" />
+              <Maximize2 size={15} aria-hidden="true" />
             </button>
-          </div>
-        </div>
-        <div className="side-chat-meta-row">
-          <span
-            className={`side-chat-status side-chat-status-${
-              sideTask && isIdleFork(sideTask) ? "ready" : sideTask?.status || "unknown"
-            }`}
+          ) : null}
+          <button
+            type="button"
+            className="side-chat-icon-btn"
+            onClick={onClose}
+            title="Close side conversation"
+            aria-label="Close side conversation"
           >
-            {headerStatus}
-          </span>
-          <span className="side-chat-meta-separator" aria-hidden="true" />
-          <span
-            className={`side-chat-parent-status side-chat-status-${parentTask?.status || "unknown"}`}
-          >
-            Parent {parentStatus}
-          </span>
+            <X size={16} aria-hidden="true" />
+          </button>
         </div>
       </header>
 
       <div className="side-chat-messages" ref={scrollRef}>
+        {parentTask?.title && (
+          <div
+            className="side-chat-context"
+            title={`${parentTask.title} · ${getTaskStatusLabel(parentTask)}`}
+          >
+            <MessagesSquare size={16} aria-hidden="true" />
+            Context from <span>{parentTask.title}</span>
+          </div>
+        )}
         {loading ? (
           <div className="side-chat-empty">
             <Loader2 size={18} className="side-chat-spin" aria-hidden="true" />
-            <span>{t("zl6.sideChatPanel.openingSide", "Opening side conversation...")}</span>
+            <span>Opening side conversation...</span>
           </div>
-        ) : messages.length === 0 ? (
+        ) : messages.length === 0 && !parentTask?.title ? (
           <div className="side-chat-empty">
-            <MessageSquarePlus size={20} aria-hidden="true" />
-            <span>
-              {t(
-                "zl6.sideChatPanel.askSideQuestion",
-                "Ask about this session without changing the active task.",
-              )}
-            </span>
+            <MessagesSquare size={20} aria-hidden="true" />
+            <span>Ask about this session without changing the active task.</span>
           </div>
         ) : (
           messages.map((message) => (
-            <div key={message.id} className={`side-chat-message side-chat-message-${message.role}`}>
-              <div className="side-chat-message-role">
-                {message.role === "user"
-                  ? t("zl6.sideChatPanel.you", "You")
-                  : t("zl6.sideChatPanel.side", "Side")}
-              </div>
+            <div
+              key={message.id}
+              className={`side-chat-message side-chat-message-${message.role}`}
+              role="group"
+              aria-label={`${message.role === "user" ? "You" : "Assistant"} · ${formatSideChatTime(message.timestamp)}`}
+              title={formatSideChatTime(message.timestamp)}
+            >
               <div className="side-chat-message-text markdown-content">
                 <MarkdownRenderer>{message.text}</MarkdownRenderer>
               </div>
-              <div className="side-chat-message-time">{formatSideChatTime(message.timestamp)}</div>
             </div>
           ))
         )}
         {sending ? (
           <div className="side-chat-thinking">
             <Loader2 size={15} className="side-chat-spin" aria-hidden="true" />
-            <span>{t("zl6.sideChatPanel.thinking", "Thinking")}</span>
+            <span>Thinking</span>
           </div>
         ) : null}
       </div>
 
       <footer className="side-chat-composer">
         <textarea
+          ref={inputRef}
           value={draftValue}
           onChange={(event) => {
             const draft = onDraftValueChange?.(event.target.value);
@@ -280,18 +274,26 @@ export const SideChatPanel = memo(function SideChatPanel({
               submit();
             }
           }}
-          placeholder={t("zl6.sideChatPanel.askPlaceholder", "Ask a side question")}
-          aria-label={t("zl6.sideChatPanel.askAria", "Ask a side question")}
+          placeholder="Ask anything about this session"
+          aria-label="Ask a side question"
           rows={2}
           disabled={!sideTask}
         />
+        <span
+          role="status"
+          className={`side-chat-status side-chat-status-${
+            sideTask && isIdleFork(sideTask) ? "ready" : sideTask?.status || "unknown"
+          }`}
+        >
+          {headerStatus}
+        </span>
         <button
           type="button"
           className="side-chat-send"
           onClick={submit}
           disabled={!canSend}
-          title={t("zl6.sideChatPanel.sendSide", "Send side question")}
-          aria-label={t("zl6.sideChatPanel.sendSideAria", "Send side question")}
+          title="Send side question"
+          aria-label="Send side question"
         >
           {sending ? (
             <Loader2 size={16} className="side-chat-spin" aria-hidden="true" />

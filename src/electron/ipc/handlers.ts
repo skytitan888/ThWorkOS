@@ -561,11 +561,10 @@ import { registerTaskToolUsageHandlers } from "./task-tool-usage-handlers";
 import { setGuestEventAuthorizer } from "../security/guest-event-gate";
 import { setGuestClientLookup } from "../security/guest-ipc-gate";
 import { PrincipalCapabilityMiddleware } from "../security/PrincipalCapabilityMiddleware";
-import {
-  buildVideoPreviewProbeArgs,
-  buildVideoPreviewTranscodeArgs,
-  canPlayVideoAsIs,
-} from "./video-preview-transcode";
+import { prepareVideoPreviewCopy } from "./video-preview-transcode";
+import { CONVERTED_IMAGE_EXTENSIONS, prepareImagePreviewCopy } from "./image-preview-convert";
+import { PREVIEW_CACHE_DIR } from "./preview-copy";
+import { decodeText, looksLikeText, TEXT_CHECK_BYTES } from "./text-preview";
 import { YouTubeQuestionService } from "../youtube";
 import { assertYouTubeIngestionAccess, createYouTubeIngestionOptions } from "../youtube/access";
 
@@ -716,7 +715,13 @@ import { setupOnboardingHandlers } from "./onboarding-handlers";
 import { setupSecondOpinionHandlers } from "./second-opinion-handlers";
 import { setWorkspaceRootsSource } from "../agent/claude-code/locate";
 import { claudeCodeTurnPermits } from "../agent/claude-code/provenance";
-import { isClaudeCodeRuntime } from "../../shared/claude-code-runtime";
+import {
+  getConnectedAgentRuntime,
+  isPersonalRuntime,
+  personalRuntimeName,
+} from "../../shared/connected-agents";
+import { connectedAgentRuntime } from "../agent/connected-agents/settings";
+import { setupConnectedAgentHandlers } from "./connected-agent-handlers";
 import { setupMeshyHandlers } from "./meshy-handlers";
 import { AnswerDataError, readAnswerDataTable } from "../answer-surfaces/answer-data";
 import { AnswerToolDataStore } from "../answer-surfaces/AnswerToolDataStore";
@@ -784,6 +789,8 @@ type FileViewerRequestOptions = {
   enableImageOcr?: boolean;
   imageOcrMaxChars?: number;
   includeImageContent?: boolean;
+  /** Only the text of a known document type is wanted: convert nothing, guess nothing. */
+  textOnly?: boolean;
   includePdfBase64?: boolean;
   presentationRenderMode?: PptxPreviewRenderMode;
 };
@@ -945,104 +952,6 @@ function warnLargeTaskEventPayloads(
   );
 }
 const ProfileNameSchema = z.string().trim().min(1).max(80);
-const VIDEO_PREVIEW_CACHE_DIR = path.join(os.tmpdir(), "cowork-video-preview-cache");
-const VIDEO_PREVIEW_FFMPEG_TIMEOUT_MS = 60_000;
-const MAX_TRANSCODED_VIDEO_PREVIEW_SIZE = 64 * 1024 * 1024;
-
-let ffmpegCheckedAt = 0;
-let ffmpegAvailable: boolean | null = null;
-
-const isFfmpegInstalled = async (): Promise<boolean> => {
-  const now = Date.now();
-  if (ffmpegAvailable !== null && now - ffmpegCheckedAt < 5 * 60 * 1000) {
-    return ffmpegAvailable;
-  }
-
-  ffmpegCheckedAt = now;
-  try {
-    await execFileAsync("ffmpeg", ["-version"], { timeout: 5_000 });
-    ffmpegAvailable = true;
-    return true;
-  } catch {
-    ffmpegAvailable = false;
-    return false;
-  }
-};
-
-const sanitizeVideoPreviewBaseName = (resolvedPath: string): string => {
-  const baseName = path.basename(resolvedPath, path.extname(resolvedPath));
-  const normalized = baseName.replace(/[^a-zA-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
-  return normalized.length > 0 ? normalized.slice(0, 80) : "video-preview";
-};
-
-const getCachedVideoPreviewPath = (resolvedPath: string, stats: fsSync.Stats): string => {
-  const safeBase = sanitizeVideoPreviewBaseName(resolvedPath);
-  return path.join(
-    VIDEO_PREVIEW_CACHE_DIR,
-    `${safeBase}-${stats.size}-${Math.floor(stats.mtimeMs)}.webm`,
-  );
-};
-
-const generateTranscodedVideoPreviewDataUrl = async (
-  resolvedPath: string,
-  stats: fsSync.Stats,
-): Promise<string | null> => {
-  if (stats.size > MAX_TRANSCODED_VIDEO_PREVIEW_SIZE) {
-    return null;
-  }
-
-  const hasFfmpeg = await isFfmpegInstalled();
-  if (!hasFfmpeg) {
-    return null;
-  }
-
-  try {
-    const { stdout } = await execFileAsync("ffprobe", buildVideoPreviewProbeArgs(resolvedPath), {
-      timeout: VIDEO_PREVIEW_FFMPEG_TIMEOUT_MS,
-    });
-    if (canPlayVideoAsIs(String(stdout))) return null;
-  } catch {
-    // Without an answer from ffprobe, make the copy that is sure to play.
-  }
-
-  try {
-    await fs.mkdir(VIDEO_PREVIEW_CACHE_DIR, { recursive: true });
-    const previewPath = getCachedVideoPreviewPath(resolvedPath, stats);
-
-    try {
-      await fs.access(previewPath);
-    } catch {
-      const tempOutputPath = `${previewPath}.${process.pid}.tmp.webm`;
-      try {
-        await execFileAsync(
-          "ffmpeg",
-          buildVideoPreviewTranscodeArgs(resolvedPath, tempOutputPath),
-          {
-            timeout: VIDEO_PREVIEW_FFMPEG_TIMEOUT_MS,
-            maxBuffer: 8 * 1024 * 1024,
-          },
-        );
-        await fs.rename(tempOutputPath, previewPath);
-      } catch (ffmpegError) {
-        // Clean up partial output before re-throwing so the outer catch can log and return null.
-        try {
-          await fs.unlink(tempOutputPath);
-        } catch {
-          /* ignore if never created */
-        }
-        throw ffmpegError;
-      }
-    }
-
-    const previewBuffer = await fs.readFile(previewPath);
-    return `data:video/webm;base64,${previewBuffer.toString("base64")}`;
-  } catch (error) {
-    logger.warn(
-      `Video preview transcode failed for ${resolvedPath}: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return null;
-  }
-};
 
 const isMacSystemSettingsTarget = (value: unknown): value is MacSystemSettingsTarget =>
   value === "microphone" || value === "dictation" || value === "accessibility";
@@ -1808,8 +1717,8 @@ export async function setupIpcHandlers(
       if (typeof request?.revision !== "string" || request.revision.length > 200) return null;
       const task = await taskRepo.findById(taskId);
       if (!task || !classifyRunOutcome(task).canAdvance) return null;
-      // A Claude Code session is never sent to another provider.
-      if (isClaudeCodeRuntime(task.agentConfig)) return null;
+      // A session in Claude Code or another agent is never sent to another provider.
+      if (isPersonalRuntime(task.agentConfig)) return null;
       const events = await taskEventRepo.findByTaskIdAndTypes(
         taskId,
         ["user_message", "assistant_message", "task_completed"],
@@ -2879,6 +2788,7 @@ export async function setupIpcHandlers(
         enableImageOcr,
         imageOcrMaxChars,
         includeImageContent = true,
+        textOnly = false,
         includePdfBase64 = false,
         presentationRenderMode = "full",
       } = data;
@@ -2971,8 +2881,18 @@ export async function setupIpcHandlers(
           ".prettierrc",
           ".eslintrc",
         ];
-        const imageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".bmp", ".ico"];
-        const videoExtensions = [".mp4", ".webm"];
+        const imageExtensions = [
+          ".png",
+          ".jpg",
+          ".jpeg",
+          ".gif",
+          ".webp",
+          ".avif",
+          ".svg",
+          ".bmp",
+          ".ico",
+        ];
+        const videoExtensions = [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi", ".mpg", ".mpeg"];
         const audioExtensions = [".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac"];
 
         if (ext === ".md" || ext === ".markdown") return "markdown";
@@ -3004,7 +2924,7 @@ export async function setupIpcHandlers(
         if (ext === ".xlsx" || ext === ".xls" || ext === ".xlsm") return "xlsx";
         if (ext === ".json" || ext === ".jsonl" || ext === ".geojson") return "json";
         if (ext === ".csv" || ext === ".tsv") return "csv";
-        if (imageExtensions.includes(ext)) return "image";
+        if (imageExtensions.includes(ext) || CONVERTED_IMAGE_EXTENSIONS.has(ext)) return "image";
         if (videoExtensions.includes(ext)) return "video";
         if (audioExtensions.includes(ext)) return "audio";
         if (codeExtensions.includes(ext)) return "code";
@@ -3034,6 +2954,22 @@ export async function setupIpcHandlers(
           fileType = "json";
         }
       }
+      // Files without a known extension, such as Dockerfile, LICENSE or .gitignore, are shown
+      // when what they hold is text.
+      const isGuessedText =
+        fileType === "unsupported" && !textOnly && stats.isFile()
+          ? await (async () => {
+              const handle = await fs.open(fileReadPath, "r");
+              try {
+                const head = Buffer.alloc(Math.min(TEXT_CHECK_BYTES, stats.size));
+                const { bytesRead } = await handle.read(head, 0, head.length, 0);
+                return looksLikeText(head.subarray(0, bytesRead));
+              } finally {
+                await handle.close();
+              }
+            })()
+          : false;
+      if (isGuessedText) fileType = "code";
       const shouldAttemptImageOcr = shouldRunImageOcr({
         enableImageOcr,
         extension,
@@ -3044,8 +2980,8 @@ export async function setupIpcHandlers(
       const MAX_TEXT_SIZE = 5 * 1024 * 1024; // 5MB
       const MAX_PDF_SIZE = 75 * 1024 * 1024; // 75MB
       const MAX_PDF_BASE64_SIZE = 25 * 1024 * 1024; // 25MB for inline review surfaces
-      const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB
-      const MAX_VIDEO_SIZE = 500 * 1024 * 1024; // 500MB
+      const MAX_IMAGE_SIZE = 50 * 1024 * 1024; // 50MB
+      const MAX_CONVERTED_IMAGE_SIZE = 500 * 1024 * 1024; // The copy that is shown is far smaller
       const MAX_AUDIO_SIZE = 200 * 1024 * 1024; // 200MB
       const MAX_PPTX_VIEWER_SIZE = 50 * 1024 * 1024; // 50MB before hard-stop
       const MAX_XLSX_SIZE = 20 * 1024 * 1024; // 20MB for spreadsheets
@@ -3053,16 +2989,12 @@ export async function setupIpcHandlers(
       const MAX_INLINE_VIDEO_DATA_URL_SIZE = 25 * 1024 * 1024; // 25MB for reliable in-app playback
       const MAX_INLINE_AUDIO_DATA_URL_SIZE = 25 * 1024 * 1024;
 
-      if (fileType === "image" && stats.size > MAX_IMAGE_SIZE) {
+      const convertsImage = CONVERTED_IMAGE_EXTENSIONS.has(extension);
+      const maxImageSize = convertsImage ? MAX_CONVERTED_IMAGE_SIZE : MAX_IMAGE_SIZE;
+      if (fileType === "image" && stats.size > maxImageSize) {
         return {
           success: false,
-          error: "File too large for preview (max 10MB for images)",
-        };
-      }
-      if (fileType === "video" && stats.size > MAX_VIDEO_SIZE) {
-        return {
-          success: false,
-          error: "File too large for preview (max 500MB for videos)",
+          error: `File too large for preview (max ${maxImageSize / (1024 * 1024)}MB for this kind of image)`,
         };
       }
       if (fileType === "audio" && stats.size > MAX_AUDIO_SIZE) {
@@ -3139,12 +3071,13 @@ export async function setupIpcHandlers(
           case "code":
           case "text":
           case "json": {
-            content = await fs.readFile(fileReadPath, "utf-8");
+            // The extension determines presentation, not the file's character encoding.
+            content = decodeText(await fs.readFile(fileReadPath));
             break;
           }
 
           case "csv": {
-            content = await fs.readFile(fileReadPath, "utf-8");
+            content = decodeText(await fs.readFile(fileReadPath));
             spreadsheetPreview = buildDelimitedSpreadsheetPreview(content, {
               delimiter: extension === ".tsv" ? "\t" : ",",
               sheetName: path.basename(fileReadPath, extension),
@@ -3190,12 +3123,30 @@ export async function setupIpcHandlers(
               ".jpeg": "image/jpeg",
               ".gif": "image/gif",
               ".webp": "image/webp",
+              ".avif": "image/avif",
               ".svg": "image/svg+xml",
               ".bmp": "image/bmp",
               ".ico": "image/x-icon",
             };
 
-            if (includeImageContent) {
+            if (includeImageContent && convertsImage && !textOnly) {
+              try {
+                const copy = await prepareImagePreviewCopy(fileReadPath, stats);
+                const buffer = await fs.readFile(copy.path);
+                content = `data:${copy.mimeType};base64,${buffer.toString("base64")}`;
+              } catch (error) {
+                logger.warn(
+                  `Image preview copy failed for ${fileReadPath}: ${error instanceof Error ? error.message : String(error)}`,
+                );
+                return {
+                  success: false,
+                  error:
+                    process.platform !== "darwin" && extension.startsWith(".hei")
+                      ? "This photo can't be previewed here. HEIC photos need heif-convert on this computer."
+                      : "This picture can't be previewed here.",
+                };
+              }
+            } else if (includeImageContent && !convertsImage) {
               const buffer = await fs.readFile(fileReadPath);
               const mimeType = mimeTypes[extension] || "image/png";
               content = `data:${mimeType};base64,${buffer.toString("base64")}`;
@@ -3209,6 +3160,7 @@ export async function setupIpcHandlers(
           }
 
           case "audio": {
+            if (textOnly) break;
             mimeType =
               ((mime.lookup(fileReadPath) || undefined) as string | undefined) || undefined;
             if (!mimeType || !mimeType.startsWith("audio/")) {
@@ -3247,18 +3199,33 @@ export async function setupIpcHandlers(
           }
 
           case "video": {
-            mimeType =
-              ((mime.lookup(fileReadPath) || undefined) as string | undefined) || undefined;
-            if (!mimeType || (mimeType !== "video/mp4" && mimeType !== "video/webm")) {
-              return { success: false, error: "Unsupported video type" };
-            }
-            if (mimeType === "video/mp4") {
-              const transcodedPreviewUrl = await generateTranscodedVideoPreviewDataUrl(
-                fileReadPath,
-                stats,
-              );
-              if (transcodedPreviewUrl) {
-                playbackUrl = transcodedPreviewUrl;
+            // A message with a video attached must not wait for a conversion.
+            if (textOnly) break;
+            // A MOV that plays as it is holds the same streams as an MP4, and is served as one.
+            mimeType = extension === ".webm" ? "video/webm" : "video/mp4";
+            if (extension !== ".webm") {
+              let copyPath: string | null = null;
+              try {
+                copyPath = await prepareVideoPreviewCopy(fileReadPath, stats);
+              } catch (error) {
+                logger.warn(
+                  `Video preview copy failed for ${fileReadPath}: ${error instanceof Error ? error.message : String(error)}`,
+                );
+                if (![".mp4", ".mov", ".m4v"].includes(extension)) {
+                  return {
+                    success: false,
+                    error:
+                      "This video couldn't be converted for a preview. Check that ffmpeg is installed, or open it in another app.",
+                  };
+                }
+                // The player then tries the file itself, and says so if it can't play it.
+              }
+              if (copyPath) {
+                playbackUrl = createLocalPreviewFileUrl({
+                  resolvedPath: copyPath,
+                  rootPath: PREVIEW_CACHE_DIR,
+                  mimeType,
+                });
                 content = null;
                 break;
               }
@@ -4911,6 +4878,14 @@ export async function setupIpcHandlers(
             : {}),
         }
       : undefined;
+    const connectedAgent = getConnectedAgentRuntime(normalizedAgentConfig);
+    if (normalizedAgentConfig && connectedAgent) {
+      // The name and the offered choices come from the saved agent, not from the window.
+      normalizedAgentConfig.externalRuntime = connectedAgentRuntime(
+        connectedAgent.agentId,
+        connectedAgent.options,
+      );
+    }
 
     const mentionedAgentRoleIds = validated.agentMentions?.length
       ? resolveSelectedAgentRoleIds(
@@ -4948,7 +4923,7 @@ export async function setupIpcHandlers(
     // A reply may be lost after the durable insert. The original owner alone starts side effects.
     if (!submission.created) return submission.task;
     const task = submission.task;
-    // The Claude Code runtime starts only for a person at this app's own window.
+    // Claude Code and other added agents start only for a person at this app's own window.
     if (isMainWindowSender(event, computerUseMainWindow()))
       claudeCodeTurnPermits.permitTask(task.id);
 
@@ -4956,7 +4931,7 @@ export async function setupIpcHandlers(
       generateTitle &&
       !normalizedAgentConfig?.botConversation &&
       // Writing a title would send the prompt to another provider.
-      !isClaudeCodeRuntime(normalizedAgentConfig)
+      !isPersonalRuntime(normalizedAgentConfig)
     ) {
       scheduleTaskTitleGeneration(task, prompt, normalizedAgentConfig);
     }
@@ -6433,12 +6408,14 @@ export async function setupIpcHandlers(
     checkRateLimit,
     authorize: async (event, taskId) => {
       await authorizeTaskForEvent(event, taskId, "contribute");
-      // A waiting Claude Code message carries its owner's permission to start a turn.
-      if (
-        !isLocalOwner(event) &&
-        isClaudeCodeRuntime((await taskRepo.findById(taskId))?.agentConfig)
-      ) {
-        throw new Error("Only the owner can change a message that is waiting for Claude Code.");
+      // A message waiting for the owner's own agent carries their permission to start a turn.
+      const config = isLocalOwner(event)
+        ? undefined
+        : (await taskRepo.findById(taskId))?.agentConfig;
+      if (isPersonalRuntime(config)) {
+        throw new Error(
+          `Only the owner can change a message that is waiting for ${personalRuntimeName(config)}.`,
+        );
       }
     },
     edit: (input) => agentDaemon.editQueuedTaskInput(input),
@@ -11687,7 +11664,15 @@ export async function setupIpcHandlers(
     sendQueuedNow: (input) => agentDaemon.sendQueuedInputNow(input),
   });
 
-  setupOnboardingHandlers({ getMainWindow: computerUseMainWindow });
+  // Settings > AI & Models > Agents: other agents the person installed, as runtimes.
+  setupConnectedAgentHandlers({
+    getMainWindow: computerUseMainWindow,
+    authorizeTask: (event, taskId) => authorizeTaskForEvent(event, taskId, "manage"),
+    setTaskAgent: (taskId, agentId, choices) =>
+      agentDaemon.setConnectedAgent(taskId, agentId, choices),
+  });
+
+  setupOnboardingHandlers({ getMainWindow: computerUseMainWindow, workspaces: workspaceRepo });
 
   setupSecondOpinionHandlers({
     getMainWindow: computerUseMainWindow,

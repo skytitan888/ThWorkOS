@@ -1,3 +1,5 @@
+import { DEFAULT_TYPOGRAPHY, normalizeTypography } from "../shared/typography";
+import { applyTypography } from "./utils/typography";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { PrivateBrowserPrompts } from "./components/BrowserWorkbench/PrivateBrowserPrompt";
 import {
@@ -21,6 +23,7 @@ import {
 } from "./host/browser-host-folders";
 import { BrowserFolderPickerHost } from "./components/BrowserFolderPicker/BrowserFolderPicker";
 import { isClaudeCodeRuntime } from "../shared/claude-code-runtime";
+import { isPersonalRuntime } from "../shared/connected-agents";
 import { matchBrowserShortcut } from "../shared/browser-shortcuts";
 import {
   memo,
@@ -54,7 +57,6 @@ import { useInFlight } from "./hooks/useInFlight";
 import type { InFlightModel } from "./utils/in-flight";
 import { useBrowserTabAttention } from "./hooks/useBrowserTabAttention";
 import { useBrowserNotifications } from "./hooks/useBrowserNotifications";
-import { applyStoredLanguageIfCurrent, getLanguageSelectionRevision, tr, useI18n } from "./i18n";
 import { attentionWaitingByTask, type AttentionItem } from "../shared/attention";
 import { ArrowLeft, ArrowRight, Globe, Moon, PanelTop, SquareTerminal, Sun } from "lucide-react";
 import { TitleBarMoreMenu } from "./components/TitleBarMoreMenu";
@@ -217,6 +219,7 @@ import {
   clampResizableSidebarWidth,
   getResizableSidebarWidthConstraints,
   getWorkbenchSidebarWidth,
+  toPreferredSidebarWidth,
   RESIZABLE_SIDEBAR_MIN_WIDTH,
 } from "./utils/resizable-sidebar-layout";
 import {
@@ -380,9 +383,6 @@ const PersonalAppsPanel = preloadableLazy(() =>
 );
 const BuildPanel = preloadableLazy(() =>
   import("./components/calm/BuildPanel").then((module) => module.BuildPanel),
-);
-const PublicApisPanel = preloadableLazy(() =>
-  import("./components/PublicApisPanel").then((module) => module.PublicApisPanel),
 );
 const ProjectPanel = preloadableLazy(() =>
   import("./components/calm/ProjectPanel").then((module) => module.ProjectPanel),
@@ -808,8 +808,8 @@ function SnowLeopardLoadingLogo({ decorative = false }: { decorative?: boolean }
       aria-label={decorative ? undefined : "Loading main area"}
       aria-hidden={decorative ? true : undefined}
     >
-      <img src="./thwork-os-logo-main.svg" alt="" aria-hidden="true" className="logo-for-dark" />
-      <img src="./thwork-os-logo-light.svg" alt="" aria-hidden="true" className="logo-for-light" />
+      <img src="./cowork-os-mark-paper.svg" alt="" aria-hidden="true" className="logo-for-dark" />
+      <img src="./cowork-os-mark-ink.svg" alt="" aria-hidden="true" className="logo-for-light" />
     </div>
   );
 }
@@ -950,8 +950,7 @@ type AppView =
   | "git"
   | "build"
   | "project"
-  | "personalApps"
-  | "publicApis";
+  | "personalApps";
 /** Views rendered inside the rail and sidebar panel shell. */
 const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
   "main",
@@ -968,7 +967,6 @@ const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
   "build",
   "project",
   "personalApps",
-  "publicApis",
 ]);
 /** Views that show the rail: the shell views, plus Settings without the panel. */
 const RAIL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([...SIDEBAR_SHELL_VIEWS, "settings"]);
@@ -989,6 +987,7 @@ type RemoteTaskView = {
   hasMoreHistory: boolean;
 };
 type SideChatState = {
+  focusRequest?: number;
   parentTaskId: string;
   parentTask: Task | null;
   task: Task | null;
@@ -1126,6 +1125,7 @@ type SelectedTaskWorkspaceViewProps = {
     taskId: string;
     fromEventId?: string;
     initialMessage?: string;
+    draftQuote?: string;
   }) => Promise<void>;
   onSendInBackground?: (request: { taskId: string; message: string }) => Promise<boolean>;
   onSendSideChatMessage: (message: string) => Promise<void>;
@@ -1377,6 +1377,7 @@ const SelectedTaskWorkspaceView = memo(
     const [spreadsheetOptimisticWorkingStartedAt, setSpreadsheetOptimisticWorkingStartedAt] =
       useState<number | null>(null);
     const splitLayoutRef = useRef<HTMLDivElement | null>(null);
+    const [rightPanelDockPreview, setRightPanelDockPreview] = useState(false);
     // Width a docked task panel takes beside the workbench sidebar (0 when it isn't there).
     const reservedRightWidthRef = useRef(0);
     const calmLayout = useIsCalmTheme();
@@ -1423,7 +1424,7 @@ const SelectedTaskWorkspaceView = memo(
     }, [onCloseSideChat]);
     const secondOpinions = useSecondOpinions(
       task,
-      task?.agentConfig?.externalRuntime?.agent === "claude"
+      isClaudeCodeRuntime(task?.agentConfig)
         ? { provider: "anthropic", model: "" }
         : { provider: selectedProvider, model: selectedModel },
       {
@@ -1764,8 +1765,11 @@ const SelectedTaskWorkspaceView = memo(
       };
     }, [canReplaceArtifact, dockedPanelCrowdedOut, showArtifact, workbenchNavigation]);
     const showRightPanel = !effectiveRightCollapsed && !remoteTaskView && !botRailActive;
+    // Also while a drag holds the dock column open, so the columns do not move again on release.
     const rightPanelBesideWorkbench =
-      showRightPanel && workbenchOpen && rightPanelPlacement === "docked";
+      showRightPanel &&
+      workbenchOpen &&
+      (rightPanelPlacement === "docked" || rightPanelDockPreview);
     const canDockRightPanel =
       !workbenchOpen ||
       canDockBesideWorkbench(splitLayoutWidth || window.innerWidth, RIGHT_PANEL_WIDTH);
@@ -1809,7 +1813,13 @@ const SelectedTaskWorkspaceView = memo(
       layoutWidth,
       reservedRightWidth,
       preferredSidebarWidth,
-      visibleBrowserWorkbench ? "browser" : calmLayout && spreadsheetArtifact ? "calm" : "balanced",
+      sideChat
+        ? "side-chat"
+        : visibleBrowserWorkbench
+          ? "browser"
+          : calmLayout && spreadsheetArtifact
+            ? "calm"
+            : "balanced",
     );
     useEffect(() => {
       if (!isSpreadsheetResizing) return;
@@ -1837,7 +1847,11 @@ const SelectedTaskWorkspaceView = memo(
           rect.right;
         const reserved = reservedRightWidthRef.current;
         const clampWidth = (width: number) =>
-          clampResizableSidebarWidth(width, rect.width, reserved);
+          toPreferredSidebarWidth(
+            clampResizableSidebarWidth(width, rect.width, reserved),
+            rect.width,
+            reserved,
+          );
         setIsSpreadsheetResizing(true);
         setPreferredSidebarWidth(clampWidth(sidebarRight - event.clientX));
 
@@ -1870,8 +1884,12 @@ const SelectedTaskWorkspaceView = memo(
         if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
         event.preventDefault();
         setPreferredSidebarWidth(
-          clampResizableSidebarWidth(
-            spreadsheetSidebarWidth + (event.key === "ArrowLeft" ? 32 : -32),
+          toPreferredSidebarWidth(
+            clampResizableSidebarWidth(
+              spreadsheetSidebarWidth + (event.key === "ArrowLeft" ? 32 : -32),
+              layoutWidth,
+              reservedRightWidth,
+            ),
             layoutWidth,
             reservedRightWidth,
           ),
@@ -2298,7 +2316,7 @@ const SelectedTaskWorkspaceView = memo(
                   className="spreadsheet-sidebar-resize-handle"
                   role="separator"
                   orientation="vertical"
-                  aria-label={sideChat ? tr("zl9.app.resizeSideConversation", "Resize side conversation") : "Resize second opinion"}
+                  aria-label={sideChat ? "Resize side conversation" : "Resize second opinion"}
                   aria-valuemin={sidebarWidthConstraints.minWidth}
                   aria-valuemax={sidebarWidthConstraints.maxWidth}
                   aria-valuenow={Math.round(spreadsheetSidebarWidth)}
@@ -2315,6 +2333,7 @@ const SelectedTaskWorkspaceView = memo(
                       <SideChatPanel
                         parentTask={sideChat.parentTask}
                         sideTask={sideChat.task}
+                        focusRequest={sideChat.focusRequest}
                         events={sideChat.events}
                         loading={sideChat.loading}
                         sending={sideChat.sending}
@@ -2325,6 +2344,12 @@ const SelectedTaskWorkspaceView = memo(
                         onDraftValueChange={onSideChatDraftValueChange}
                         onDraftAccepted={onSideChatDraftAccepted}
                         onClose={onCloseSideChat}
+                        onAddToChat={
+                          task?.id === sideChat.parentTaskId
+                            ? (reply) =>
+                                onDraftValueChange(draftValue ? `${draftValue}\n\n${reply}` : reply)
+                            : undefined
+                        }
                         onOpenSideTask={onOpenSideChatFullThread}
                       />
                     ) : secondOpinionPanel ? (
@@ -2348,7 +2373,7 @@ const SelectedTaskWorkspaceView = memo(
                   className="spreadsheet-sidebar-resize-handle"
                   role="separator"
                   orientation="vertical"
-                  aria-label={tr("zl9.app.resizeWorkbenchSidebar", "Resize workbench sidebar")}
+                  aria-label="Resize workbench sidebar"
                   aria-valuemin={sidebarWidthConstraints.minWidth}
                   aria-valuemax={sidebarWidthConstraints.maxWidth}
                   aria-valuenow={Math.round(spreadsheetSidebarWidth)}
@@ -2427,7 +2452,9 @@ const SelectedTaskWorkspaceView = memo(
                 canDock={canDockRightPanel}
                 anchorRef={rightPanelAnchorRef}
                 containerRef={splitLayoutRef}
+                browserSlot={visibleBrowserWorkbench ? browserWorkbenchSlot : null}
                 onModeChange={onRightPanelModeChange}
+                onDockPreviewChange={setRightPanelDockPreview}
                 onClose={onCloseRightPanel}
               >
                 {(rightPanelHeader) => (
@@ -2696,17 +2723,11 @@ function describeApprovalPersistence(
 
   if (!persistence && !action) return null;
 
-  const actionLabel = action
-    ? action.replace(/_/g, " ")
-    : approved
-      ? tr("toast.approval.allowOnce", "allow once")
-      : tr("toast.approval.denyOnce", "deny once");
+  const actionLabel = action ? action.replace(/_/g, " ") : approved ? "allow once" : "deny once";
   if (!persistence?.destination) {
     return {
       type: approved ? "info" : "warning",
-      message: tr("toast.approval.handled", "Approval handled with {action}.", {
-        action: actionLabel,
-      }),
+      message: `Approval handled with ${actionLabel}.`,
     };
   }
 
@@ -2714,29 +2735,19 @@ function describeApprovalPersistence(
     if (persistence.manifestPersisted === false && persistence.manifestError) {
       return {
         type: "warning",
-        message: tr(
-          "toast.approval.workspaceManifestFailed",
-          "Workspace rule saved to the local database, but manifest write failed: {error}",
-          { error: persistence.manifestError },
-        ),
+        message: `Workspace rule saved to the local database, but manifest write failed: ${persistence.manifestError}`,
       };
     }
     if (persistence.dbPersisted && persistence.manifestPersisted) {
       return {
         type: "info",
-        message: tr(
-          "toast.approval.workspaceSavedBoth",
-          "Workspace rule saved to both the local database and the workspace manifest.",
-        ),
+        message: "Workspace rule saved to both the local database and the workspace manifest.",
       };
     }
     if (persistence.dbPersisted) {
       return {
         type: "warning",
-        message: tr(
-          "toast.approval.workspaceSavedDb",
-          "Workspace rule saved to the local database.",
-        ),
+        message: "Workspace rule saved to the local database.",
       };
     }
   }
@@ -2744,28 +2755,20 @@ function describeApprovalPersistence(
   if (persistence.destination === "profile") {
     return {
       type: "info",
-      message: tr(
-        "toast.approval.profileSaved",
-        "Profile rule saved for future approvals via {action}.",
-        { action: actionLabel },
-      ),
+      message: `Profile rule saved for future approvals via ${actionLabel}.`,
     };
   }
 
   if (persistence.destination === "session") {
     return {
       type: "info",
-      message: tr("toast.approval.sessionSaved", "Session-only rule saved via {action}.", {
-        action: actionLabel,
-      }),
+      message: `Session-only rule saved via ${actionLabel}.`,
     };
   }
 
   return {
     type: approved ? "info" : "warning",
-    message: tr("toast.approval.handled", "Approval handled with {action}.", {
-      action: actionLabel,
-    }),
+    message: `Approval handled with ${actionLabel}.`,
   };
 }
 
@@ -3057,6 +3060,8 @@ export function App() {
   const [accentColor, setAccentColor] = useState<AccentColor>("cyan");
   const [transparencyEffectsEnabled, setTransparencyEffectsEnabled] = useState(true);
   const [uiDensity, setUiDensity] = useState<UiDensity>("focused");
+  const [typography, setTypography] = useState(DEFAULT_TYPOGRAPHY);
+  useLayoutEffect(() => applyTypography(typography), [typography]);
   const [commandOutputStyle, setCommandOutputStyle] =
     useState<CommandOutputStyle>(readCommandOutputStyle);
   const [devRunLoggingEnabled, setDevRunLoggingEnabled] = useState(false);
@@ -4208,11 +4213,9 @@ export function App() {
     if (!hasHostCapability("browser.interactive")) {
       addToast({
         type: "info",
-        title: tr("toast.interactiveBrowserUnavailable", "Interactive browser unavailable"),
-        message: tr(
-          "toast.interactiveBrowserUnavailableMsg",
-          "This browser session does not provide an interactive browser yet. Use the ThWork desktop app for browser work.",
-        ),
+        title: "Interactive browser unavailable",
+        message:
+          "This browser session does not provide an interactive browser yet. Use the CoWork desktop app for browser work.",
       });
       return;
     }
@@ -4304,13 +4307,11 @@ export function App() {
 
   // Load appearance settings on mount
   useEffect(() => {
-    const selectionRevision = getLanguageSelectionRevision();
     const loadAppearanceSettings = async () => {
       if (!window.electronAPI?.getAppearanceSettings) {
         setDisclaimerAccepted(true);
         setOnboardingCompleted(true);
         setOnboardingCompletedAt(undefined);
-        applyStoredLanguageIfCurrent(undefined, selectionRevision);
         return;
       }
       try {
@@ -4319,13 +4320,13 @@ export function App() {
           setDisclaimerAccepted(true);
           setOnboardingCompleted(true);
           setOnboardingCompletedAt(undefined);
-          applyStoredLanguageIfCurrent(undefined, selectionRevision);
           return;
         }
         setThemeMode(settings.themeMode);
         setVisualTheme(settings.visualTheme || "warm");
         setAccentColor(settings.accentColor);
         setTransparencyEffectsEnabled(settings.transparencyEffectsEnabled !== false);
+        setTypography(normalizeTypography(settings.typography));
         setUiDensity(settings.uiDensity || "focused");
         if (isCommandOutputStyle(settings.commandOutputStyle)) {
           setCommandOutputStyle(settings.commandOutputStyle);
@@ -4347,10 +4348,8 @@ export function App() {
         setDisclaimerAccepted(settings.disclaimerAccepted ?? false);
         setOnboardingCompleted(firstTask.draft ? false : (settings.onboardingCompleted ?? false));
         setOnboardingCompletedAt(settings.onboardingCompletedAt);
-        applyStoredLanguageIfCurrent(settings.language, selectionRevision);
       } catch (error) {
         console.error("Failed to load appearance settings:", error);
-        applyStoredLanguageIfCurrent(undefined, selectionRevision);
         setDisclaimerAccepted(false);
         setOnboardingCompleted(false);
         setOnboardingCompletedAt(undefined);
@@ -4380,13 +4379,11 @@ export function App() {
           const toast: ToastNotification = {
             id,
             type: "info",
-            title: tr("toast.migration.title", "Welcome to ThWork OS"),
-            message: tr(
-              "toast.migration.migrated",
+            title: "Welcome to CoWork OS",
+            message:
               "Your data was migrated successfully. Due to macOS security, API keys need to be re-entered.",
-            ),
             action: {
-              label: tr("toast.migration.openSettings", "Open Settings"),
+              label: "Open Settings",
               callback: () => {
                 setCurrentView("settings");
                 setSettingsTab("llm");
@@ -4695,11 +4692,9 @@ export function App() {
       addToast({
         id: "browser-host-unsupported-action",
         type: "info",
-        title: tr("toast.browserActionUnavailable", "Action unavailable in this browser"),
-        message: tr(
-          "toast.browserActionUnavailableMsg",
-          "This action is not connected to the browser session. Use ThWork OS on the host to complete it.",
-        ),
+        title: "Action unavailable in this browser",
+        message:
+          "This action is not connected to the browser session. Use CoWork OS on the host to complete it.",
       });
     };
     window.addEventListener(BROWSER_HOST_UNSUPPORTED_ACTION_EVENT, onUnsupportedBrowserAction);
@@ -4747,30 +4742,18 @@ export function App() {
         restoreApprovalForReview();
         addToast({
           type: disposition === "stale" ? "warning" : "error",
-          title: tr(
-            disposition === "stale"
-              ? "toast.approvalNeedsFreshReview"
-              : disposition === "in_progress"
-                ? "toast.approvalStillProcessing"
-                : "toast.approvalNotConfirmed",
+          title:
             disposition === "stale"
               ? "Approval needs a fresh review"
               : disposition === "in_progress"
                 ? "Approval is still processing"
                 : "Approval action was not confirmed",
-          ),
-          message: tr(
-            disposition === "stale"
-              ? "toast.approvalStaleMsg"
-              : disposition === "in_progress"
-                ? "toast.approvalInProgressMsg"
-                : "toast.approvalNotConfirmedMsg",
+          message:
             disposition === "stale"
               ? "This approval changed or expired. It remains visible; refresh the task to review the current request before deciding."
               : disposition === "in_progress"
                 ? "The approval is still being processed. Keep it open and check again shortly."
                 : "The approval response was not confirmed. The request remains open so you can review it again.",
-          ),
         });
         return;
       }
@@ -4780,27 +4763,18 @@ export function App() {
         restoreApprovalForReview(error.currentApproval);
         addToast({
           type: "warning",
-          title: tr("toast.approvalNeedsFreshReview", "Approval needs a fresh review"),
+          title: "Approval needs a fresh review",
           message: error.currentApproval
-            ? tr(
-                "toast.approvalChangedWhileDecidingMsg",
-                "The request changed while you were deciding. The updated request is open for review; decide again only after reviewing it.",
-              )
-            : tr(
-                "toast.approvalExpiredMsg",
-                "The request changed or expired. It remains visible so you can refresh and review its current state.",
-              ),
+            ? "The request changed while you were deciding. The updated request is open for review; decide again only after reviewing it."
+            : "The request changed or expired. It remains visible so you can refresh and review its current state.",
         });
         return;
       }
       restoreApprovalForReview();
       addToast({
         type: "error",
-        title: tr("toast.approvalActionFailed", "Approval action failed"),
-        message: tr(
-          "toast.approvalActionFailedMsg",
-          "Could not send your approval decision. Please try again.",
-        ),
+        title: "Approval action failed",
+        message: "Could not send your approval decision. Please try again.",
       });
       return;
     }
@@ -4858,11 +4832,8 @@ export function App() {
         console.error("Failed to respond to input request:", error);
         addToast({
           type: "error",
-          title: tr("toast.inputResponseFailed", "Input response failed"),
-          message: tr(
-            "toast.inputResponseFailedMsg",
-            "Could not submit your response. Please try again.",
-          ),
+          title: "Input response failed",
+          message: "Could not submit your response. Please try again.",
         });
       }
     },
@@ -4905,11 +4876,8 @@ export function App() {
 
     addToast({
       type: "info",
-      title: tr("toast.sessionAutoApprove", "Session auto-approve enabled"),
-      message: tr(
-        "toast.sessionAutoApproveMsg",
-        "Approvals will be accepted automatically for the rest of this app session.",
-      ),
+      title: "Session auto-approve enabled",
+      message: "Approvals will be accepted automatically for the rest of this app session.",
       durationMs: 7000,
     });
   };
@@ -5720,18 +5688,17 @@ export function App() {
         const task = tasksRef.current.find((t) => t.id === event.taskId);
         addToast({
           type: "error",
-          title: tr("toast.taskFailed", "Task Failed"),
-          message: task?.title || tr("toast.taskErrorFallback", "Task encountered an error"),
+          title: "Task Failed",
+          message: task?.title || "Task encountered an error",
           taskId: event.taskId,
         });
       } else if (event.type === "follow_up_failed") {
         const task = tasksRef.current.find((t) => t.id === event.taskId);
-        const fallbackMessage =
-          task?.title || tr("toast.followUpFailedFallback", "A follow-up message failed");
+        const fallbackMessage = task?.title || "A follow-up message failed";
         const reason = String(event.payload?.userMessage || event.payload?.error || "").trim();
         addToast({
           type: "error",
-          title: tr("toast.followUpFailed", "Follow-up Failed"),
+          title: "Follow-up Failed",
           message: reason ? `${fallbackMessage}: ${reason}` : fallbackMessage,
           taskId: event.taskId,
         });
@@ -6993,11 +6960,11 @@ export function App() {
           console.error("Failed to update task workspace:", error);
           addToast({
             type: "error",
-            title: tr("toast.workspaceError", "Workspace Error"),
+            title: "Workspace Error",
             message:
               error instanceof Error
                 ? error.message
-                : tr("toast.workspaceErrorMsg", "Could not apply the workspace to this chat."),
+                : "Could not apply the workspace to this chat.",
           });
           return;
         }
@@ -7182,10 +7149,8 @@ export function App() {
     if (multitaskCommand?.isMultitask && !multitaskCommand.valid) {
       addToast({
         type: "error",
-        title: tr("toast.multitaskRequestNeeded", "Multitask request needed"),
-        message:
-          multitaskCommand.error ||
-          tr("toast.multitaskRequestNeededMsg", "Add a request after /multitask."),
+        title: "Multitask request needed",
+        message: multitaskCommand.error || "Add a request after /multitask.",
       });
       return false;
     }
@@ -7206,11 +7171,8 @@ export function App() {
     if (requestedAutonomous && requestedCollaborative) {
       addToast({
         type: "info",
-        title: tr("toast.collaborativeSelected", "Collaborative mode selected"),
-        message: tr(
-          "toast.collaborativeSelectedMsg",
-          "Autonomous mode is disabled when collaborative mode is enabled.",
-        ),
+        title: "Collaborative mode selected",
+        message: "Autonomous mode is disabled when collaborative mode is enabled.",
       });
     }
 
@@ -7236,8 +7198,8 @@ export function App() {
       options?.integrationMentions && options.integrationMentions.length > 0
         ? options.integrationMentions
         : undefined;
-    // The person's own Claude Code picks its model itself and needs no CoWork provider.
-    const runsClaudeCode = isClaudeCodeRuntime(explicitAgentConfig);
+    // The person's own Claude Code or other agent picks its model itself and needs no provider.
+    const runsClaudeCode = isPersonalRuntime(explicitAgentConfig);
     const trimmedSessionModelOverride =
       options?.submissionId || runsClaudeCode ? "" : sessionModelOverride.trim();
     const hasSelectedModelInCurrentProvider = availableModels.some(
@@ -7310,13 +7272,10 @@ export function App() {
         if (!readiness.modelReady) {
           addToast({
             type: "error",
-            title: tr("toast.setupAiFirst", "Set up AI first"),
+            title: "Set up AI first",
             message:
               readiness.blockingReason ||
-              tr(
-                "toast.setupAiFirstMsg",
-                "Connect ChatGPT, local Ollama, or an API key before running AI tasks.",
-              ),
+              "Connect ChatGPT, local Ollama, or an API key before running AI tasks.",
             action: {
               label: getFirstRunReadinessActionLabel(readiness),
               callback: () => {
@@ -7394,7 +7353,7 @@ export function App() {
       if (errorMessage.includes("API key") || errorMessage.includes("credentials")) {
         addToast({
           type: "error",
-          title: tr("toast.configurationRequired", "Configuration Required"),
+          title: "Configuration Required",
           message: errorMessage,
           action: {
             label: "Open Settings",
@@ -7405,11 +7364,7 @@ export function App() {
           },
         });
       } else {
-        addToast({
-          type: "error",
-          title: tr("toast.taskError", "Task Error"),
-          message: errorMessage,
-        });
+        addToast({ type: "error", title: "Task Error", message: errorMessage });
       }
       return false;
     }
@@ -7441,6 +7396,7 @@ export function App() {
       },
       onSuccess: (workspace) => {
         if (!currentWorkspaceRef.current) setCurrentWorkspace(workspace);
+        setPendingFirstTask(undefined);
         setFirstTaskDraft(undefined);
       },
       onFailure: (draft) => {
@@ -7450,6 +7406,7 @@ export function App() {
       },
     });
   }, [pendingFirstTask, firstTask, onboardingCompleted, disclaimerAccepted]);
+
   const handleOpenManagedAgentTask = useCallback(
     async (taskId: string) => {
       setCurrentView("main");
@@ -7508,11 +7465,7 @@ export function App() {
     } catch (error) {
       console.error("Failed to send sidechat message:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to send side message";
-      addToast({
-        type: "error",
-        title: tr("toast.sideChatError", "Side Chat Error"),
-        message: errorMessage,
-      });
+      addToast({ type: "error", title: "Side Chat Error", message: errorMessage });
       setSideChat((prev) => (prev?.task?.id === sideTaskId ? { ...prev, sending: false } : prev));
       throw error;
     }
@@ -7538,7 +7491,12 @@ export function App() {
   );
 
   const handleOpenSideChat = useCallback(
-    async (request: { taskId: string; fromEventId?: string; initialMessage?: string }) => {
+    async (request: {
+      taskId: string;
+      fromEventId?: string;
+      initialMessage?: string;
+      draftQuote?: string;
+    }) => {
       if (!hasHostMethod("forkTaskSession")) return;
       const cleanupStaleSideChat = (taskId: string) => {
         const cleanup = hasHostMethod("deleteTask")
@@ -7559,14 +7517,28 @@ export function App() {
         tasksRef.current.find((candidate) => candidate.id === parentTaskId) ||
         ((await window.electronAPI.getTask(parentTaskId).catch(() => null)) as Task | null);
       if (sideChatRequestSeqRef.current !== requestSeq) return;
+      // A selection seeds an editable draft. Only an explicit initialMessage starts a turn.
+      const seedDraft = (task: Task) => {
+        if (!request.draftQuote) return {};
+        const owner = {
+          scope: "local",
+          workspaceId: task.workspaceId,
+          taskId: task.id,
+          surface: "side-chat",
+        } as const;
+        const current = composerDraftStore.ensure(owner);
+        const quote = request.draftQuote.replace(/^/gm, "> ");
+        composerDraftStore.update(owner, { text: quote + "\n\n" + current.text });
+        return { focusRequest: requestSeq };
+      };
       const existing = sideChatRef.current;
       if (existing?.parentTaskId === parentTaskId && existing.task?.id && !request.fromEventId) {
-        setRightSidebarCollapsed(false);
-        if (parentTask) {
-          setSideChat((prev) =>
-            prev?.parentTaskId === parentTaskId ? { ...prev, parentTask } : prev,
-          );
-        }
+        const focus = seedDraft(existing.task);
+        setSideChat((prev) =>
+          prev?.parentTaskId === parentTaskId
+            ? { ...prev, parentTask: parentTask ?? prev.parentTask, ...focus }
+            : prev,
+        );
         if (initialMessage) {
           try {
             await handleSendSideChatMessage(initialMessage);
@@ -7578,7 +7550,6 @@ export function App() {
       }
 
       setCurrentView("main");
-      setRightSidebarCollapsed(false);
       setSideChat({
         parentTaskId,
         parentTask,
@@ -7614,15 +7585,8 @@ export function App() {
           !cappedForkedEvents.some(
             (event) => getEffectiveTaskEventType(event) === "assistant_message",
           );
-        setSideChat({
-          parentTaskId,
-          parentTask,
-          task: forkedTask,
-          events: cappedForkedEvents,
-          loading: false,
-          sending: initialMessageStillSending,
-        });
-        sideChatRef.current = {
+        const opened = {
+          ...seedDraft(forkedTask),
           parentTaskId,
           parentTask,
           task: forkedTask,
@@ -7630,15 +7594,13 @@ export function App() {
           loading: false,
           sending: initialMessageStillSending,
         };
+        setSideChat(opened);
+        sideChatRef.current = opened;
       } catch (error) {
         if (sideChatRequestSeqRef.current !== requestSeq) return;
         console.error("Failed to open sidechat:", error);
         const errorMessage = error instanceof Error ? error.message : "Failed to open side chat";
-        addToast({
-          type: "error",
-          title: tr("toast.sideChatError", "Side Chat Error"),
-          message: errorMessage,
-        });
+        addToast({ type: "error", title: "Side Chat Error", message: errorMessage });
         setSideChat(null);
       }
     },
@@ -7884,11 +7846,9 @@ export function App() {
             addToast({
               id: `remote-history-limited:${remote.deviceId}:${taskId}`,
               type: "warning",
-              title: tr("toast.remoteHistoryUnavailable", "Earlier remote history unavailable"),
-              message: tr(
-                "toast.remoteHistoryUnavailableMsg",
+              title: "Earlier remote history unavailable",
+              message:
                 "This device uses an older history API. The newest 600 events are shown; earlier events require updating that device.",
-              ),
             });
           }
         }
@@ -7919,11 +7879,8 @@ export function App() {
         console.error("Failed to open remote task view:", error);
         addToast({
           type: "error",
-          title: tr("toast.remoteTaskUnavailable", "Remote task unavailable"),
-          message: tr(
-            "toast.remoteTaskUnavailableMsg",
-            "Could not load the remote task history for this device.",
-          ),
+          title: "Remote task unavailable",
+          message: "Could not load the remote task history for this device.",
         });
       }
     },
@@ -8031,7 +7988,7 @@ export function App() {
     } catch (error: unknown) {
       console.error("Failed to send message:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to send message";
-      addToast({ type: "error", title: tr("toast.error", "Error"), message: errorMessage });
+      addToast({ type: "error", title: "Error", message: errorMessage });
       return false;
     }
   };
@@ -8071,7 +8028,7 @@ export function App() {
     } catch (error: unknown) {
       console.error("Failed to cancel task:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to cancel task";
-      addToast({ type: "error", title: tr("toast.error", "Error"), message: errorMessage });
+      addToast({ type: "error", title: "Error", message: errorMessage });
     }
   };
 
@@ -8080,11 +8037,8 @@ export function App() {
     if (remoteTaskView) {
       addToast({
         type: "info",
-        title: tr("toast.remoteSessionView", "Remote session view"),
-        message: tr(
-          "toast.remoteWrapUpUnavailable",
-          "Wrap up from the remote device directly is not available yet.",
-        ),
+        title: "Remote session view",
+        message: "Wrap up from the remote device directly is not available yet.",
       });
       return;
     }
@@ -8099,7 +8053,7 @@ export function App() {
     } catch (error: unknown) {
       console.error("Failed to wrap up task:", error);
       const errorMessage = error instanceof Error ? error.message : "Failed to wrap up task";
-      addToast({ type: "error", title: tr("toast.error", "Error"), message: errorMessage });
+      addToast({ type: "error", title: "Error", message: errorMessage });
     }
   };
 
@@ -8132,11 +8086,7 @@ export function App() {
         setCurrentWorkspace(workspace);
       } catch (error) {
         console.error("Failed to get workspace for idea:", error);
-        addToast({
-          type: "error",
-          title: tr("toast.error", "Error"),
-          message: tr("toast.cannotCreateSession", "Could not create session"),
-        });
+        addToast({ type: "error", title: "Error", message: "Could not create session" });
         return false;
       }
     }
@@ -8151,21 +8101,13 @@ export function App() {
         if (prepared.extractionWarnings.length > 0) {
           addToast({
             type: "warning",
-            title: tr("toast.attachmentsUnreadable", "Some attachments could not be read"),
-            message: tr(
-              "toast.attachmentsUnreadableMsg",
-              "{warnings} were attached, but their content may be incomplete.",
-              { warnings: prepared.extractionWarnings.join(", ") },
-            ),
+            title: "Some attachments could not be read",
+            message: `${prepared.extractionWarnings.join(", ")} were attached, but their content may be incomplete.`,
           });
         }
       } catch (error) {
         console.error("Failed to attach files:", error);
-        addToast({
-          type: "error",
-          title: tr("toast.error", "Error"),
-          message: tr("toast.cannotAttachFiles", "Could not attach files"),
-        });
+        addToast({ type: "error", title: "Error", message: "Could not attach files" });
         return false;
       }
     }
@@ -8252,7 +8194,7 @@ export function App() {
         if (!result.ok) {
           addToastRef.current({
             type: result.reason === "self" ? "info" : "warning",
-            title: tr("toast.windowNotCaptured", "Window not captured"),
+            title: "Window not captured",
             message: result.message,
           });
           return;
@@ -8335,11 +8277,9 @@ export function App() {
         console.error("Failed to set the conversation model:", error);
         addToast({
           type: "error",
-          title: tr("toast.modelNotChanged", "Model not changed"),
+          title: "Model not changed",
           message:
-            error instanceof Error
-              ? error.message
-              : tr("toast.modelNotChangedMsg", "Could not change this conversation's model."),
+            error instanceof Error ? error.message : "Could not change this conversation's model.",
         });
       }
       return;
@@ -8360,11 +8300,8 @@ export function App() {
       console.error("Failed to save LLM model selection:", error);
       addToast({
         type: "error",
-        title: tr("toast.modelNotSaved", "Model not saved"),
-        message:
-          error instanceof Error
-            ? error.message
-            : tr("toast.modelNotSavedMsg", "Could not update the default model."),
+        title: "Model not saved",
+        message: error instanceof Error ? error.message : "Could not update the default model.",
       });
     }
     // When model changes during a task, clear the current task to start fresh
@@ -8599,11 +8536,8 @@ export function App() {
         console.error("Failed to create bot conversation:", error);
         addToast({
           type: "error",
-          title: tr("toast.conversationStartFailed", "Could not start conversation"),
-          message:
-            error instanceof Error
-              ? error.message
-              : tr("toast.pleaseTryAgain", "Please try again."),
+          title: "Could not start conversation",
+          message: error instanceof Error ? error.message : "Please try again.",
         });
       }
     },
@@ -8640,11 +8574,8 @@ export function App() {
       if (!workspaceId) {
         addToast({
           type: "error",
-          title: tr("toast.botOpenFailed", "Could not open bot"),
-          message: tr(
-            "toast.botOpenFailedMsg",
-            "Select a workspace first, then open the bot again.",
-          ),
+          title: "Could not open bot",
+          message: "Select a workspace first, then open the bot again.",
         });
         return;
       }
@@ -8685,7 +8616,7 @@ export function App() {
           selectedTaskHasRecoveryBranch || !selectedBotTask ? latestBotTask : selectedBotTask;
         if (botTask) botTask = await continueBotConversationInWorkspace(botTask, workspaceId);
         if (botTask && !matchesBotConversation(botTask, workspaceId, bot.id)) {
-          throw new Error("Restart ThWork OS to load the updated bot transcript service.");
+          throw new Error("Restart CoWork OS to load the updated bot transcript service.");
         }
         clearRemoteTaskView();
         if (botTask) {
@@ -8715,14 +8646,11 @@ export function App() {
         console.error("Failed to open bot transcript:", error);
         addToast({
           type: "error",
-          title: tr("toast.botOpenFailed", "Could not open bot"),
+          title: "Could not open bot",
           message:
             error instanceof Error
               ? error.message
-              : tr(
-                  "toast.botTranscriptUnchanged",
-                  "Please try again. Your bot transcript has not been changed.",
-                ),
+              : "Please try again. Your bot transcript has not been changed.",
         });
       } finally {
         openingBotRef.current = false;
@@ -8745,22 +8673,16 @@ export function App() {
       if (!workspaceId) {
         addToast({
           type: "error",
-          title: tr("toast.selectWorkspaceFirst", "Select a workspace first"),
-          message: tr(
-            "toast.selectWorkspaceFirstMsg",
-            "Bot recovery needs an active workspace so the replacement stays local.",
-          ),
+          title: "Select a workspace first",
+          message: "Bot recovery needs an active workspace so the replacement stays local.",
         });
         return;
       }
       if (!window.electronAPI?.reopenBotConversation) {
         addToast({
           type: "error",
-          title: tr("toast.botRecoveryRestart", "Restart ThWork OS to recover this bot"),
-          message: tr(
-            "toast.botRecoveryRestartMsg",
-            "The recovery control is not available in this running app instance yet.",
-          ),
+          title: "Restart CoWork OS to recover this bot",
+          message: "The recovery control is not available in this running app instance yet.",
         });
         return;
       }
@@ -8787,23 +8709,18 @@ export function App() {
         await loadBotConversations();
         addToast({
           type: "success",
-          title: tr("toast.botConversationReopened", "Bot conversation reopened"),
-          message: tr(
-            "toast.botConversationReopenedMsg",
+          title: "Bot conversation reopened",
+          message:
             "The old transcript was preserved and a fresh workspace-local conversation is ready.",
-          ),
         });
       } catch (error) {
         addToast({
           type: "error",
-          title: tr("toast.botRecoveryFailed", "Could not recover bot conversation"),
+          title: "Could not recover bot conversation",
           message:
             error instanceof Error
               ? error.message.replace(/^BOT_[A-Z_]+:\s*/, "")
-              : tr(
-                  "toast.botRecoveryFailedMsg",
-                  "The old transcript was preserved. Try again or repair the bot team.",
-                ),
+              : "The old transcript was preserved. Try again or repair the bot team.",
         });
       }
     },
@@ -8860,7 +8777,7 @@ export function App() {
         void refreshTaskLists();
         addToastRef.current({
           type: "success",
-          title: tr("toast.backgroundRunning", "Running in the background"),
+          title: "Running in the background",
           message: forked.title,
           taskId: forked.id,
           action: {
@@ -8881,12 +8798,8 @@ export function App() {
     addToastRef.current({
       id: "sidebar-destination-unavailable",
       type: "info",
-      title: tr("toast.destinationUnavailable", "{label} is unavailable", { label }),
-      message: tr(
-        "toast.destinationUnavailableMsg",
-        "{label} requires a host service that is unavailable in this session.",
-        { label },
-      ),
+      title: `${label} is unavailable`,
+      message: `${label} requires a host service that is unavailable in this session.`,
     });
   }, []);
 
@@ -8896,7 +8809,7 @@ export function App() {
       const available = isSidebarDestinationAvailable(destination);
       // Agents still shows the bot roster when the host cannot open the hub.
       if (!available && destination.panel !== "bots") {
-        notifySidebarDestinationUnavailable(tr(destination.i18nKey, destination.label));
+        notifySidebarDestinationUnavailable(destination.label);
         return;
       }
       setSidebarPanelTab(destination.panel === "bots" ? "bots" : "sessions");
@@ -9248,20 +9161,19 @@ export function App() {
   const meetingRecorderState = meetingRecorder.available
     ? (meetingRecorder.status?.state ?? "idle")
     : null;
-  const { language, t: titleBarT } = useI18n();
   const commandMenuActions = useMemo<CommandMenuActionSpec[]>(() => {
     const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
     return [
       {
         id: "new-session",
-        title: tr("cmd.newSession", "New session"),
+        title: "New session",
         keywords: ["new task", "create", "start", "chat"],
         shortcut: isMac ? "⌘N" : undefined,
         action: { type: "new-session" },
       },
       {
         id: "open-settings",
-        title: tr("cmd.openSettings", "Open Settings"),
+        title: "Open Settings",
         keywords: ["preferences", "options", "configure"],
         shortcut: isMac ? "⌘," : undefined,
         action: { type: "open-settings" },
@@ -9278,22 +9190,20 @@ export function App() {
           isSidebarDestinationAvailable(destination),
       ).map((destination) => ({
         id: `go-${destination.id}`,
-        title: tr("cmd.goTo", "Go to {label}", {
-          label: tr(destination.i18nKey, destination.label),
-        }),
+        title: `Go to ${destination.label}`,
         keywords: ["open", "show", "navigate"],
         action: { type: "navigate" as const, destination: destination.id },
       })),
       {
         id: "next-attention-session",
-        title: tr("cmd.nextAttention", "Next session that needs you"),
+        title: "Next session that needs you",
         keywords: ["unread", "attention", "waiting", "approval", "question", "finished"],
         shortcut: isMac ? "⌘⇧U" : "Ctrl+Shift+U",
         action: { type: "next-attention-session" },
       },
       {
         id: "mark-all-read",
-        title: tr("cmd.markAllRead", "Mark all sessions as read"),
+        title: "Mark all sessions as read",
         keywords: ["clear", "unread", "dots", "seen"],
         action: { type: "mark-all-read" },
       },
@@ -9301,7 +9211,7 @@ export function App() {
         ? [
             {
               id: "meeting-recorder-start",
-              title: tr("cmd.recordMeeting", "Record a meeting"),
+              title: "Record a meeting",
               keywords: ["meeting", "record", "transcript", "notes", "call", "audio"],
               action: { type: "meeting-recorder" as const, command: "start" as const },
             },
@@ -9310,7 +9220,7 @@ export function App() {
           ? [
               {
                 id: "meeting-recorder-stop",
-                title: tr("cmd.stopMeeting", "Stop recording the meeting and save it"),
+                title: "Stop recording the meeting and save it",
                 keywords: ["meeting", "record", "stop", "save"],
                 action: { type: "meeting-recorder" as const, command: "stop" as const },
               },
@@ -9318,7 +9228,7 @@ export function App() {
           : []),
       {
         id: "show-shortcuts",
-        title: tr("cmd.showShortcuts", "Keyboard shortcuts"),
+        title: "Keyboard shortcuts",
         keywords: ["keys", "hotkeys", "help"],
         shortcut: isMac ? "⌘/" : "Ctrl+/",
         action: { type: "show-shortcuts" },
@@ -9336,7 +9246,6 @@ export function App() {
     ];
   }, [
     currentView,
-    language,
     meetingRecorderState,
     currentWorkspaceApps,
     selectedTaskId,
@@ -9346,7 +9255,7 @@ export function App() {
   const keyboardShortcuts = useMemo(
     () =>
       buildKeyboardShortcuts(typeof navigator !== "undefined" && /Mac/i.test(navigator.platform)),
-    [language],
+    [],
   );
   const commandMenuTasks = useMemo(
     () => tasks.filter((task) => !task.parentTaskId && shouldShowTaskInSidebarSessions(task)),
@@ -9375,8 +9284,8 @@ export function App() {
       type: "info",
       title:
         attentionWaitingIdsRef.current.length > 0
-          ? tr("toast.noOtherSessionNeedsYou", "No other session needs you")
-          : tr("toast.noSessionsNeedYou", "No sessions need you"),
+          ? "No other session needs you"
+          : "No sessions need you",
       durationMs: 2500,
     });
   }, [openTaskById]);
@@ -9401,10 +9310,7 @@ export function App() {
           .catch((error: unknown) =>
             addToastRef.current({
               type: "error",
-              title:
-                error instanceof Error
-                  ? error.message
-                  : tr("toast.meetingRecorderFailed", "The meeting recorder failed."),
+              title: error instanceof Error ? error.message : "The meeting recorder failed.",
               durationMs: 5000,
             }),
           );
@@ -9500,14 +9406,11 @@ export function App() {
       } catch (error) {
         addToast({
           type: "error",
-          title: tr("toast.botConversationOpenFailed", "Could not open bot conversation"),
+          title: "Could not open bot conversation",
           message:
             error instanceof Error
               ? error.message.replace(/^BOT_[A-Z_]+:\s*/, "")
-              : tr(
-                  "toast.botConversationOpenMsg",
-                  "The old transcript was preserved. Try again or reopen the bot team.",
-                ),
+              : "The old transcript was preserved. Try again or reopen the bot team.",
         });
         return;
       }
@@ -9592,11 +9495,8 @@ export function App() {
         console.error("Failed to open bot deeplink:", error);
         addToast({
           type: "error",
-          title: tr("toast.botConversationOpenFailed", "Could not open bot conversation"),
-          message:
-            error instanceof Error
-              ? error.message
-              : tr("toast.pleaseTryAgain", "Please try again."),
+          title: "Could not open bot conversation",
+          message: error instanceof Error ? error.message : "Please try again.",
         });
       }
     },
@@ -9878,9 +9778,9 @@ export function App() {
       <div className="app">
         <div className="title-bar" />
         <div className="empty-state">
-          <h2>{tr("zl9.app.desktopBridgeUnavailable", "Desktop bridge unavailable")}</h2>
+          <h2>Desktop bridge unavailable</h2>
           <p>
-            ThWork OS is running without Electron preload APIs. Start it with `npm run dev` (not
+            CoWork OS is running without Electron preload APIs. Start it with `npm run dev` (not
             only `npm run dev:react`) or relaunch the desktop app.
           </p>
         </div>
@@ -9960,8 +9860,8 @@ export function App() {
             className="title-bar-btn title-bar-history-btn"
             onClick={handleNavigateBack}
             disabled={!canNavigateBack}
-            title={titleBarT("app.titlebar.back", "Back")}
-            aria-label={titleBarT("app.titlebar.back", "Back")}
+            title="Back"
+            aria-label="Back"
           >
             <ArrowLeft size={16} strokeWidth={1.9} aria-hidden="true" />
           </button>
@@ -9970,8 +9870,8 @@ export function App() {
             className="title-bar-btn title-bar-history-btn"
             onClick={() => handleNavigateHistory(1)}
             disabled={!navigationAvailability.canGoForward}
-            title={titleBarT("app.titlebar.forward", "Forward")}
-            aria-label={titleBarT("app.titlebar.forward", "Forward")}
+            title="Forward"
+            aria-label="Forward"
           >
             <ArrowRight size={16} strokeWidth={1.9} aria-hidden="true" />
           </button>
@@ -9984,14 +9884,8 @@ export function App() {
               setLeftSidebarCollapsed(!leftSidebarCollapsed);
             }}
             hidden={!SIDEBAR_SHELL_VIEWS.has(currentView)}
-            title={titleBarT(
-              leftSidebarCollapsed ? "app.titlebar.showSidebar" : "app.titlebar.hideSidebar",
-              leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar",
-            )}
-            aria-label={titleBarT(
-              leftSidebarCollapsed ? "app.titlebar.showSidebar" : "app.titlebar.hideSidebar",
-              leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar",
-            )}
+            title={leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+            aria-label={leftSidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
           >
             <svg
               aria-hidden="true"
@@ -10035,11 +9929,8 @@ export function App() {
             <button
               type="button"
               className="title-bar-btn title-bar-search"
-              title={titleBarT(
-                "app.titlebar.searchTitle",
-                "Search sessions, messages, files and commands",
-              )}
-              aria-label={titleBarT("app.titlebar.searchAndCommands", "Search and commands")}
+              title="Search sessions, messages, files and commands"
+              aria-label="Search and commands"
               aria-haspopup="dialog"
               aria-keyshortcuts={macShortcuts ? "Meta+k" : "Control+k"}
               onClick={() => {
@@ -10049,7 +9940,7 @@ export function App() {
               }}
             >
               <MagnifyingGlassIcon size={16} aria-hidden="true" />
-              <span>{titleBarT("app.titlebar.searchLabel", "Search CoWork")}</span>
+              <span>Search CoWork</span>
               <kbd>{macShortcuts ? "⌘K" : "Ctrl K"}</kbd>
             </button>
           )}
@@ -10069,7 +9960,7 @@ export function App() {
               title="Sign out of this browser"
               aria-label="Sign out of this browser"
             >
-              {tr("zl9.app.signOut", "Sign out")}
+              Sign out
             </button>
           )}
           {/* Browser, terminal, theme and density sit behind one "More" button;
@@ -10080,7 +9971,7 @@ export function App() {
                 ? [
                     {
                       id: "browser",
-                      label: tr("titlebar.openBrowser", "Open browser"),
+                      label: "Open browser",
                       icon: <Globe />,
                       onSelect: () =>
                         setBrowserWorkbenchRequest({
@@ -10096,7 +9987,7 @@ export function App() {
                 ? [
                     {
                       id: "terminal",
-                      label: tr("titlebar.terminal", "Terminal"),
+                      label: "Terminal",
                       icon: <SquareTerminal />,
                       active: terminalTabsOpen,
                       onSelect: () => setTerminalTabsOpen((open) => !open),
@@ -10107,8 +9998,8 @@ export function App() {
                 id: "theme",
                 label:
                   getEffectiveTheme(themeMode) === "dark"
-                    ? tr("titlebar.switchToLight", "Switch to light mode")
-                    : tr("titlebar.switchToDark", "Switch to dark mode"),
+                    ? "Switch to light mode"
+                    : "Switch to dark mode",
                 icon: getEffectiveTheme(themeMode) === "dark" ? <Sun /> : <Moon />,
                 onSelect: () =>
                   handleThemeChange(getEffectiveTheme(themeMode) === "dark" ? "light" : "dark"),
@@ -10119,7 +10010,7 @@ export function App() {
                 ? [
                     {
                       id: "density",
-                      label: tr("titlebar.switchToFocused", "Switch to Focused mode"),
+                      label: "Switch to Focused mode",
                       icon: <PanelTop />,
                       onSelect: () => handleUiDensityChange("focused"),
                     },
@@ -10206,18 +10097,8 @@ export function App() {
           {isBrowserHost && !browserProviderReady && currentView !== "git" && (
             <section className="browser-provider-notice" role="status">
               <div>
-                <strong>
-                  {tr(
-                    "zl9.app.noProviderConfigured",
-                    "No model provider is configured on this host.",
-                  )}
-                </strong>
-                <span>
-                  {tr(
-                    "zl9.app.connectProviderFirst",
-                    "Connect a provider before starting tasks from this browser.",
-                  )}
-                </span>
+                <strong>No model provider is configured on this host.</strong>
+                <span>Connect a provider before starting tasks from this browser.</span>
               </div>
               <button
                 type="button"
@@ -10420,11 +10301,8 @@ export function App() {
                       if (res?.ok) {
                         addToast({
                           type: "success",
-                          title: tr("toast.remoteTaskStarted", "Task Started Remotely"),
-                          message: tr(
-                            "toast.remoteTaskStartedMsg",
-                            "The task is now running on the remote device.",
-                          ),
+                          title: "Task Started Remotely",
+                          message: "The task is now running on the remote device.",
                         });
                         // Refresh task list to show the new task in the sidebar/dashboard
                         loadTasks();
@@ -10435,14 +10313,11 @@ export function App() {
                       console.error("[Devices] deviceAssignTask record failed:", err);
                       addToast({
                         type: "error",
-                        title: tr("toast.remoteTaskFailed", "Remote Task Failed"),
+                        title: "Remote Task Failed",
                         message:
                           err instanceof Error
                             ? err.message
-                            : tr(
-                                "toast.remoteTaskFailedMsg",
-                                "Failed to start task on remote device",
-                              ),
+                            : "Failed to start task on remote device",
                       });
                     }
                   }}
@@ -10569,8 +10444,6 @@ export function App() {
                   onPickWorkspace={handlePickBuildFolder}
                   onPinsChanged={refreshPersonalApps}
                 />
-              ) : currentView === "publicApis" ? (
-                <PublicApisPanel />
               ) : currentView === "build" ? (
                 <BuildPanel
                   onOpenPersonalApps={isBrowserHost ? undefined : openPersonalAppBuilder}
@@ -10840,6 +10713,8 @@ export function App() {
               onTransparencyEffectsEnabledChange={handleTransparencyEffectsEnabledChange}
               uiDensity={uiDensity}
               onUiDensityChange={handleUiDensityChange}
+              typography={typography}
+              onTypographyChange={setTypography}
               commandOutputStyle={commandOutputStyle}
               onCommandOutputStyleChange={handleCommandOutputStyleChange}
               devRunLoggingEnabled={devRunLoggingEnabled}

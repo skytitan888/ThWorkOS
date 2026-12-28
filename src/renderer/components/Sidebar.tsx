@@ -1,3 +1,4 @@
+import { SIDEBAR_WORKSPACE_SETTINGS_KEY } from "../utils/sidebar-shown-projects";
 import { hasHostMethod, hasHostMethods } from "../host/browser-capabilities";
 import { SessionSectionMenuItems, SidebarSectionHeader } from "./sidebar/SidebarSectionHeader";
 import {
@@ -63,6 +64,10 @@ import {
   Workflow,
   ListFilter,
   EllipsisVertical,
+  Ellipsis,
+  SlidersHorizontal,
+  MessageSquare,
+  SquarePen,
   Plus,
   Repeat2,
   Users,
@@ -414,7 +419,9 @@ function normalizeSidebarTitleCandidate(value?: string | null): string {
   const candidate = stripSidebarTitleEllipsis(
     (userRequestMatch?.[1] || trimmed).replace(/\s+/g, " ").trim(),
   );
-  return stripSidebarTitleEllipsis(deriveSlashCommandTaskTitle(candidate) || candidate);
+  // Generated titles can end partway through a Markdown link destination.
+  const label = candidate.replace(/\[([^[\]]+)\]\(https?:\/\/[^)\s]*(?:\)|$)/gi, "$1");
+  return stripSidebarTitleEllipsis(deriveSlashCommandTaskTitle(label) || label);
 }
 
 function isGenericSidebarTitle(value: string): boolean {
@@ -826,8 +833,6 @@ export interface SidebarWorkspaceSettings {
   taskSections?: SidebarSectionsState["taskSections"];
   collapsedSectionIds?: string[];
 }
-
-const SIDEBAR_WORKSPACE_SETTINGS_KEY = "cowork.sidebar.workspace-settings.v1";
 
 const EMPTY_SIDEBAR_WORKSPACE_SETTINGS: SidebarWorkspaceSettings = {
   visibleWorkspaceIds: [],
@@ -2528,6 +2533,16 @@ function SidebarComponent({
 
     switch (status) {
       case "completed":
+        if (isCalm && !showCompletionAttention) {
+          return (
+            <MessageSquare
+              className="calm-session-icon"
+              size={14}
+              strokeWidth={1.65}
+              aria-hidden="true"
+            />
+          );
+        }
         if (!showCompletionAttention) {
           return (
             <>
@@ -2701,6 +2716,11 @@ function SidebarComponent({
     const showCompletionAttention = isCompletionUnread(task);
     const activity = activityOf(task);
     const activityBesideTitle = showsActivityBesideTitle(activity, groupByActivity);
+    const compactRunning =
+      isCalm &&
+      activityBesideTitle &&
+      activity?.category === "running" &&
+      activity.label === "Running";
     const resultSnippet =
       groupByActivity && !activity && !isSubAgent ? sidebarResultSnippet(task) : null;
     const rowStatus =
@@ -2869,11 +2889,23 @@ function SidebarComponent({
         <span
           className={`cli-task-status ${getStatusClass(rowStatus, showCompletionAttention)}`}
           title={
-            rowStatus === "failed" ? "Failed" : rowStatus === "cancelled" ? "Cancelled" : undefined
+            compactRunning
+              ? "Running"
+              : rowStatus === "failed"
+                ? "Failed"
+                : rowStatus === "cancelled"
+                  ? "Cancelled"
+                  : undefined
           }
-          aria-hidden="true"
+          aria-hidden={compactRunning ? undefined : true}
+          role={compactRunning ? "img" : undefined}
+          aria-label={compactRunning ? "Running" : undefined}
         >
-          {getStatusIndicator(rowStatus, false)}
+          {compactRunning ? (
+            <span className="cli-session-indicator calm-running-ring" />
+          ) : (
+            getStatusIndicator(rowStatus, false)
+          )}
         </span>
 
         {task.pinned && (
@@ -2961,6 +2993,10 @@ function SidebarComponent({
                       return <span className="cli-task-agent-name">{label}</span>;
                     })()}
                   </span>
+                ) : isCalm ? (
+                  <span className="cli-task-title" title={sessionTitle}>
+                    {sessionTitle}
+                  </span>
                 ) : (
                   <SidebarWordBoundaryTitle
                     text={sessionTitle}
@@ -2969,7 +3005,7 @@ function SidebarComponent({
                   />
                 )}
               </TaskTitleSelect>
-              {activity && activityBesideTitle && (
+              {activity && activityBesideTitle && !compactRunning && (
                 <span className={`cli-task-activity beside-title ${activity.category ?? "queued"}`}>
                   {activity.label}
                 </span>
@@ -3055,6 +3091,24 @@ function SidebarComponent({
         onClick={(event) => event.stopPropagation()}
         onMouseDown={(event) => event.stopPropagation()}
       >
+        {isCalm && onNewProjectSession && (
+          <>
+            <button
+              type="button"
+              className="sidebar-workspace-menu-option"
+              role="menuitem"
+              data-menu-option="new-session"
+              onClick={() => {
+                setWorkspaceMenuOpenId(null);
+                onNewProjectSession(candidate);
+              }}
+            >
+              <SquarePen size={16} aria-hidden="true" />
+              <span>New session</span>
+            </button>
+            <div className="sidebar-workspace-menu-separator" role="separator" />
+          </>
+        )}
         <button
           type="button"
           className="sidebar-workspace-menu-option"
@@ -3245,7 +3299,11 @@ function SidebarComponent({
                 aria-haspopup="menu"
                 aria-expanded={workspaceSectionMenuOpen}
               >
-                <EllipsisVertical size={16} strokeWidth={2.2} aria-hidden="true" />
+                {isCalm ? (
+                  <SlidersHorizontal size={14} aria-hidden="true" />
+                ) : (
+                  <EllipsisVertical size={16} strokeWidth={2.2} aria-hidden="true" />
+                )}
               </button>
               {workspaceSectionMenuOpen && (
                 <div
@@ -3363,7 +3421,7 @@ function SidebarComponent({
               className="sidebar-workspace-actions"
               ref={workspaceMenuOpen ? workspaceMenuRef : undefined}
             >
-              {project && onNewProjectSession && (
+              {!isCalm && project && onNewProjectSession && (
                 <button
                   type="button"
                   className="sidebar-project-new"
@@ -3391,7 +3449,11 @@ function SidebarComponent({
                   );
                 }}
               >
-                <EllipsisVertical size={16} strokeWidth={2.2} />
+                {isCalm ? (
+                  <Ellipsis size={16} aria-hidden="true" />
+                ) : (
+                  <EllipsisVertical size={16} strokeWidth={2.2} />
+                )}
               </button>
               {renderWorkspaceMenu(row.workspaceId)}
             </div>
@@ -3400,7 +3462,7 @@ function SidebarComponent({
       );
     }
     if (row.kind === "work-link") {
-      const more = `${row.hidden} more ${row.hidden === 1 ? "session" : "sessions"}`;
+      const more = `${row.hidden.toLocaleString("en-US")} more ${row.hidden === 1 ? "session" : "sessions"}`;
       return (
         <button
           type="button"
@@ -3412,9 +3474,7 @@ function SidebarComponent({
           <Layers size={15} aria-hidden="true" />
           <span className="sidebar-work-link-copy">
             <span className="sidebar-work-link-label">All work</span>
-            <span className="sidebar-work-link-summary">
-              {row.hidden > 0 ? more : "Every session, by project"}
-            </span>
+            {row.hidden > 0 && <span className="sidebar-work-link-summary">{more}</span>}
           </span>
           {row.needsYou && (
             <span
@@ -3607,7 +3667,11 @@ function SidebarComponent({
           aria-label={primaryAction.kind === "session" ? "New session" : primaryAction.label}
         >
           <span className="sidebar-panel-new-badge" aria-hidden="true">
-            <Plus className="sidebar-panel-new-icon" size={14} strokeWidth={2.4} />
+            {isCalm && primaryAction.kind === "session" ? (
+              <SquarePen size={16} strokeWidth={1.85} />
+            ) : (
+              <Plus className="sidebar-panel-new-icon" size={14} strokeWidth={2.4} />
+            )}
           </span>
           <span className="sidebar-panel-new-label">{primaryAction.label}</span>
         </button>
@@ -3826,7 +3890,13 @@ function SidebarComponent({
                       ref={sessionSearchInputRef}
                       type="search"
                       aria-label="Search sessions"
-                      placeholder={showArchivedSessions ? "Search archived" : "Filter sessions"}
+                      placeholder={
+                        showArchivedSessions
+                          ? "Search archived"
+                          : isCalm
+                            ? "Search sessions"
+                            : "Filter sessions"
+                      }
                       title={
                         hasMoreTasks
                           ? "Search loaded sessions by title, prompt, or ID. Load older sessions to search more history."

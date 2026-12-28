@@ -715,8 +715,10 @@ html.visual-calm .calm-main .input-textarea {
   color: var(--calm-text);
 }
 
-/* A 36px line: 24px of text at the feed's 15px, 6px above and below. */
+/* Keep a 36px line while matching the conversation text. */
 html.visual-calm .calm-main .input-container .input-textarea {
+  font-family: var(--cw-transcript-font);
+  font-size: var(--cw-transcript-body-size);
   padding: 6px 0;
   line-height: 24px;
 }
@@ -1006,10 +1008,11 @@ html.visual-calm .calm-sidebar .cli-task-item.selected {
   background: var(--calm-surface-muted);
 }
 
-/* Icon column: every session keeps the 16px slot on the same column as the
-   New "+" and the search glyph, so titles start on one line whether or not a
-   session has a status. Idle sessions leave the slot empty; only sessions
-   with a state (running, waiting on you, failed) carry a mark. */
+/* Live states replace the session glyph without moving the label. */
+html.visual-calm .calm-sidebar .calm-session-icon {
+  color: color-mix(in srgb, var(--calm-text-muted) 78%, transparent);
+}
+
 html.visual-calm .calm-sidebar .cli-task-status {
   justify-content: center;
 }
@@ -1051,19 +1054,56 @@ html.visual-calm .calm-sidebar .cli-task-activity.needs-you {
   color: var(--calm-text-secondary);
 }
 
-/* Titles use the full row. The session menu overlays the row's end on hover
-   (the title fades out before it) instead of reserving a blank 22px
-   slot on every row. Parent rows end with their sub-agent count, on the same
-   edge as the other rows' trailing buttons, and the menu opens just left of it. */
-html.visual-calm .calm-sidebar .cli-task-title-row {
-  position: relative;
+/* Keep the title readable while working. More specific activity labels
+   (Planning, Verifying, etc.) still appear beside it. */
+html.visual-calm .calm-sidebar .cli-task-item.task-item-running .cli-task-title {
+  animation: none;
+  background: none;
+  -webkit-text-fill-color: currentColor;
 }
 
-html.visual-calm .calm-sidebar .cli-task-title-row .cli-task-actions {
-  position: absolute;
-  top: 50%;
-  right: 0;
-  transform: translateY(-50%);
+html.visual-calm .calm-sidebar .calm-running-ring {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--sidebar-live-text);
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.visual-calm .calm-sidebar .calm-running-ring {
+    animation: spin 1.2s linear infinite;
+  }
+}
+
+/* Let flex layout account for the menu, badges and agent count before
+   truncating. The complete title stays available to assistive technology. */
+html.visual-calm .calm-sidebar .cli-task-title-row .cli-task-title {
+  text-overflow: ellipsis;
+}
+
+@media (hover: hover) {
+  html.visual-calm
+    .calm-sidebar
+    .cli-task-item:not(:hover, :focus-within)
+    .cli-task-actions:not(:has([aria-expanded="true"])) {
+    width: 0;
+    min-width: 0;
+  }
+
+  html.visual-calm
+    .calm-sidebar
+    .cli-task-item:is(:hover, :focus-within)
+    .cli-task-activity.beside-title {
+    display: none;
+  }
+}
+
+html.visual-calm .calm-sidebar .task-item-selected .cli-task-title,
+html.visual-calm .sidebar.calm-sidebar.cli-sidebar .sidebar-date-group,
+html.visual-calm .sidebar.calm-sidebar.cli-sidebar .sidebar-navigation-section-header {
+  font-weight: 600;
 }
 
 html.visual-calm .calm-sidebar .cli-task-title-row:has(.cli-task-subagent-count) {
@@ -1078,22 +1118,6 @@ html.visual-calm .calm-sidebar .cli-task-subagent-count {
 /* The 11px chevron centres on the axis: the row ends 11px right of it. */
 html.visual-calm .calm-sidebar .cli-subagent-toggle {
   padding-right: 5.5px;
-}
-
-html.visual-calm
-  .calm-sidebar
-  .cli-task-title-row:has(.cli-task-subagent-count)
-  .cli-task-time-wrap {
-  position: relative;
-}
-
-html.visual-calm .calm-sidebar .cli-task-item:is(:hover, :focus-within) .cli-task-title {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 calc(100% - 44px),
-    transparent calc(100% - 22px)
-  );
-  mask-image: linear-gradient(to right, #000 calc(100% - 44px), transparent calc(100% - 22px));
 }
 
 /* Day and section labels are quiet; their collapse chevron appears on hover,
@@ -2743,16 +2767,81 @@ html.visual-calm .calm-sidebar .calm-segmented > button.active {
   background: var(--calm-sidebar-active);
 }
 
-/* Search in the sessions list is a borderless row like "New"; it only gains a
-   surface on hover or while typing. */
-html.visual-calm .calm-sidebar .sidebar-sessions-search,
-html.visual-calm .calm-sidebar .sidebar-sessions-search input {
-  background: transparent;
+/* Keep the primary action and search on the same grid as the list. */
+html.visual-calm .calm-sidebar .sidebar-panel-new[data-action="session"] {
+  min-height: 36px;
+  margin-bottom: 4px;
+  background: var(--calm-sidebar-active);
+  box-shadow: var(--calm-sidebar-active-shadow);
+  border-radius: 10px;
 }
 
-html.visual-calm .calm-sidebar .sidebar-sessions-search:hover,
-html.visual-calm .calm-sidebar .sidebar-sessions-search:focus-within {
-  background: var(--sidebar-panel-row-hover);
+html.visual-calm .calm-sidebar .sidebar-panel-new[data-action="session"]:hover {
+  background: var(--calm-surface-muted);
+}
+
+html.visual-calm .calm-sidebar .sidebar-panel-new[data-action="session"] .sidebar-panel-new-badge {
+  width: var(--sb-icon);
+  margin: 0;
+  background: transparent;
+  color: currentColor;
+}
+
+html.visual-calm .sidebar.calm-sidebar.cli-sidebar .sidebar-panel-search .sidebar-sessions-search {
+  background: var(--calm-surface-muted);
+  border-radius: 10px;
+}
+
+html.visual-calm
+  .sidebar.calm-sidebar.cli-sidebar
+  .sidebar-panel-search
+  .sidebar-sessions-search:focus-within {
+  background: var(--calm-sidebar-active);
+  box-shadow: inset 0 0 0 1px var(--calm-text-muted);
+}
+
+html.visual-calm
+  .sidebar.calm-sidebar.cli-sidebar
+  .sidebar-panel-search
+  .sidebar-sessions-search
+  input[type="search"]::placeholder,
+html.visual-calm .calm-sidebar .sidebar-search-icon-slot {
+  color: var(--calm-text-muted);
+}
+
+html.visual-calm .calm-sidebar .sidebar-workspace-more {
+  opacity: 1;
+}
+
+html.visual-calm .calm-sidebar .sidebar-workspace-icon svg {
+  fill: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+html.visual-calm .calm-sidebar .sidebar-work-link {
+  position: relative;
+  min-height: var(--sb-row);
+  margin-top: 12px;
+  font-weight: 500;
+}
+
+html.visual-calm .calm-sidebar .sidebar-work-link::before {
+  content: "";
+  position: absolute;
+  inset: -6px var(--sb-pad) auto;
+  height: 1px;
+  background: var(--calm-border);
+}
+
+html.visual-calm .calm-sidebar .sidebar-work-link-copy {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sb-gap);
+}
+
+html.visual-calm .calm-sidebar .sidebar-work-link-summary {
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
 }
 
 /* ---------- Icon buttons vs. the global button rule ----------

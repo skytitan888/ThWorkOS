@@ -1,4 +1,4 @@
-import { RunRecoveryPanel } from "../RunRecoveryPanel";
+﻿import { RunRecoveryPanel } from "../RunRecoveryPanel";
 import { canRetryVerification } from "../../../shared/run-recovery";
 import {
   AWAITING_EVENT_REASON,
@@ -5185,7 +5185,7 @@ function MainContentComponent({
         onOpenSettings={onOpenSettings}
         variant={uiDensity === "focused" ? "label" : "button"}
         align={uiDensity === "focused" ? "right" : "left"}
-        options={task.agentConfig?.externalRuntime ?? {}}
+        options={(task.agentConfig?.externalRuntime as any) ?? {}}
         onOptionsChange={saveSessionClaudeCodeOptions}
       />
     ) : null;

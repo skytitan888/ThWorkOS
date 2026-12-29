@@ -1,9 +1,10 @@
 import { memo, useEffect, useMemo, useRef, useSyncExternalStore, type ComponentType } from "react";
 import { Globe, MessageSquare, Plus, Settings, X } from "lucide-react";
-import { useI18n } from "../../i18n";
+import { sessionTitle } from "../../../shared/session-title";
 import type { Task } from "../../../shared/types";
 import type { SessionTabsStore } from "../../hooks/useSessionTabs";
 import { withAttentionOverlay } from "../../utils/sidebar-session-state";
+import { sessionSourceLabels } from "../../utils/session-source-labels";
 import { getTabDestination } from "../../utils/session-tabs";
 import { getSidebarDestination, type SidebarDestinationId } from "../sidebar/sidebar-destinations";
 import "./session-tabs.css";
@@ -27,38 +28,22 @@ const VIEW_DESTINATIONS: Readonly<Record<string, SidebarDestinationId>> = {
 };
 
 const OTHER_PAGES: Readonly<
-  Record<string, { labelKey: string; fallback: string; icon: ComponentType<{ size?: number }> }>
+  Record<string, { label: string; icon: ComponentType<{ size?: number }> }>
 > = {
-  settings: {
-    labelKey: "zl8.sessiontabstrip.settings",
-    fallback: "zl8.sessiontabstrip.settings",
-    icon: Settings,
-  },
-  browser: {
-    labelKey: "zl8.sessiontabstrip.browser",
-    fallback: "zl8.sessiontabstrip.browser",
-    icon: Globe,
-  },
+  settings: { label: "Settings", icon: Settings },
+  browser: { label: "Browser", icon: Globe },
 };
 
 function describePage(view: string): {
-  labelKey: string;
-  fallback: string;
+  label: string;
   icon: ComponentType<{ size?: number; strokeWidth?: number }>;
 } {
   const destinationId = VIEW_DESTINATIONS[view];
   if (destinationId) {
-    const { i18nKey, label, icon } = getSidebarDestination(destinationId);
-    return { labelKey: i18nKey, fallback: label, icon };
+    const { label, icon } = getSidebarDestination(destinationId);
+    return { label, icon };
   }
-  const other = OTHER_PAGES[view];
-  return (
-    other ?? {
-      labelKey: "zl8.sessiontabstrip.page",
-      fallback: "zl8.sessiontabstrip.page",
-      icon: MessageSquare,
-    }
-  );
+  return OTHER_PAGES[view] ?? { label: "Page", icon: MessageSquare };
 }
 
 export interface SessionTabStripProps {
@@ -86,7 +71,6 @@ function SessionTabStripImpl({
   onCloseTab,
   onNewTab,
 }: SessionTabStripProps) {
-  const { t } = useI18n();
   const state = useSyncExternalStore(store.subscribe, store.getState);
   const listRef = useRef<HTMLDivElement>(null);
   const tasksById = useMemo(() => {
@@ -121,6 +105,15 @@ function SessionTabStripImpl({
   };
 
   const canClose = state.tabs.length > 1;
+  const labels = sessionSourceLabels(
+    state.tabs.flatMap((tab) => {
+      const { taskId } = getTabDestination(tab);
+      if (!taskId) return [];
+      const task = tasksById.get(taskId);
+      return [{ id: taskId, title: (task && sessionTitle(task)) || tab.title || "Session", task }];
+    }),
+    true,
+  );
 
   return (
     <div className="session-tab-strip">
@@ -128,7 +121,7 @@ function SessionTabStripImpl({
         ref={listRef}
         className="session-tab-list"
         role="tablist"
-        aria-label={t("zl8.sessiontabstrip.openTabs", "Open tabs")}
+        aria-label="Open tabs"
         onWheel={(event) => {
           // A mouse wheel scrolls the row sideways.
           if (event.deltaX === 0 && event.deltaY !== 0)
@@ -141,14 +134,16 @@ function SessionTabStripImpl({
           const task = taskId ? tasksById.get(taskId) : undefined;
           const activity = task ? activityOf(task) : null;
           const page = taskId ? null : describePage(view);
-          const title = taskId
-            ? task?.title?.trim() || tab.title || t("zl8.sessiontabstrip.session", "Session")
-            : t(page!.labelKey, page!.fallback);
+          const name = taskId
+            ? (task && sessionTitle(task)) || tab.title || "Session"
+            : page!.label;
+          const source = taskId && labels.get(taskId);
+          const title = source ? `${source} · ${name}` : name;
           const PageIcon = page?.icon;
           const stateLabel = activity
             ? activity.category === "needs-you"
-              ? t("zl8.sessiontabstrip.needsYou", "Needs you")
-              : t("zl8.sessiontabstrip.running", "Running")
+              ? "Needs you"
+              : "Running"
             : null;
           return (
             <div
@@ -206,8 +201,8 @@ function SessionTabStripImpl({
                   type="button"
                   className="session-tab-close"
                   tabIndex={-1}
-                  aria-label={t("zl8.sessiontabstrip.close", "Close {title}", { title })}
-                  title={t("zl8.sessiontabstrip.closeTab", "Close tab")}
+                  aria-label={`Close ${title}`}
+                  title="Close tab"
                   onClick={() => onCloseTab(tab.id)}
                 >
                   <X size={13} strokeWidth={2} aria-hidden="true" />
@@ -220,8 +215,8 @@ function SessionTabStripImpl({
       <button
         type="button"
         className="session-tab-new"
-        aria-label={t("zl8.sessiontabstrip.newTab", "New tab")}
-        title={t("zl8.sessiontabstrip.newTabTitle", "New tab")}
+        aria-label="New tab"
+        title="New tab"
         onClick={onNewTab}
       >
         <Plus size={15} strokeWidth={2} aria-hidden="true" />

@@ -23,8 +23,8 @@ const render = (props: Partial<React.ComponentProps<typeof WorkspaceDropdownMenu
 describe("WorkspaceDropdownMenu", () => {
   it("offers removal for every folder except the current one", () => {
     const html = render({ onRemove: async () => {} });
-    expect(html).toContain('aria-label="Remove LaTeX PDFs from ThWork"');
-    expect(html).not.toContain('aria-label="Remove cowork from ThWork"');
+    expect(html).toContain('aria-label="Remove LaTeX PDFs from CoWork"');
+    expect(html).not.toContain('aria-label="Remove cowork from CoWork"');
   });
 
   it("shows no remove buttons when removal is not offered", () => {

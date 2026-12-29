@@ -1724,6 +1724,54 @@ describe("TaskExecutor executeStep failure handling", () => {
     expect((executor as Any).resolveVerificationModeForStep(step)).toBe("artifact_file");
   });
 
+  it.each([
+    [
+      "the PATH variable",
+      "Verify: a new shell resolves sqlite3 on its PATH, sqlite3 executes a SQL query successfully, and running it produces gcov coverage data for the instrumented build.",
+    ],
+    [
+      "JSON in a response",
+      "Verify: confirm the saved model files exist and send objective valid and invalid POST requests to `http://127.0.0.1:5000/sentiment`, checking for the required JSON keys, numeric confidence values, and a 400 error response for invalid input.",
+    ],
+  ])("does not ask for a file when a check only mentions %s", async (_what, description) => {
+    const runner = createExecutorWithStubs(
+      [toolUseResponse("run_command", { command: "./check.sh" }), textResponse("OK")],
+      { run_command: { success: true, stdout: "passed\n", stderr: "", exitCode: 0 } },
+    ) as Any;
+    const step: Any = { id: "verify", kind: "verification", description, status: "pending" };
+    runner.plan = { description: "Check the result", steps: [step] };
+
+    await runner.executeStep(step);
+
+    expect(step.status, String(step.error || "")).toBe("completed");
+  });
+
+  it.each([
+    "Verify: confirm the file path printed by the script is correct.",
+    "Verify: confirm the results JSON was saved and has the required JSON keys.",
+    "Verify: confirm the report file exists and the tool is on PATH.",
+    "Verify: the JSON fields are present.",
+    "Verify: confirm results.json fields match the API response.",
+    "Verify: the exported JSON payload from the API exists.",
+  ])("still asks for the file in: %s", (description) => {
+    const runner = createExecutorWithStubs([], {}) as Any;
+    const step = { id: "verify", kind: "verification", description, status: "pending" };
+    expect(runner.resolveVerificationModeForStep(step)).toBe("artifact_file");
+  });
+
+  it("asks for the file when the plan saves the JSON that a response returned", () => {
+    const runner = createExecutorWithStubs([], {}) as Any;
+    const step = {
+      id: "verify",
+      kind: "verification",
+      description: "Verify: the saved API response has the required JSON fields.",
+      status: "pending",
+    };
+    const save = { id: "save", description: "Save it", outputs: ["out.json"], status: "completed" };
+    runner.plan = { description: "Save the response", steps: [save, step] };
+    expect(runner.resolveVerificationModeForStep(step)).toBe("artifact_file");
+  });
+
   it("verifies inline CRM sections without interpreting the verb report as a file", async () => {
     const runner = createExecutorWithStubs([textResponse("OK")], {}) as Any;
     runner.task.prompt = runner.task.rawPrompt =
@@ -2773,6 +2821,49 @@ describe("TaskExecutor executeStep failure handling", () => {
 
     it("fails a check of a program that was never built", async () => {
       const step = await verifyProgram(["build/README"]);
+
+      expect(step.status).toBe("failed");
+      expect(String(step.error || "")).toContain("expected artifact file evidence");
+    });
+
+    const verifyCalendar = (files: string[]) =>
+      runVerification({
+        createdFiles: [],
+        files,
+        description: `Verify: ${workspaceDir}/meeting.ics starts with BEGIN:VCALENDAR and does not change any input calendar file.`,
+        calls: [["run_command", { command: "head -1 meeting.ics" }]],
+        results: () => ({ success: true, stdout: "BEGIN:VCALENDAR\n", stderr: "", exitCode: 0 }),
+      });
+
+    it("accepts a check of a file whose type is not a listed document type", async () => {
+      const step = await verifyCalendar(["meeting.ics"]);
+
+      expect(String(step.error || "")).toBe("");
+      expect(step.status).toBe("completed");
+    });
+
+    it("does not take an existing input as proof of another file", () => {
+      fs.writeFileSync(path.join(workspaceDir, "meeting.ics"), "BEGIN:VCALENDAR");
+      executor = createExecutorWithStubs([], {});
+      (executor as Any).workspace.path = workspaceDir;
+      const provesFile = (description: string) =>
+        (executor as Any).stepReferencesExistingUnlistedFile({ description });
+
+      expect(provesFile(`Verify: ${workspaceDir}/meeting.ics is valid.`)).toBe(true);
+      expect(provesFile(`Verify: agenda.pdf matches ${workspaceDir}/meeting.ics.`)).toBe(false);
+      expect(provesFile(`Verify: the report file covers ${workspaceDir}/meeting.ics.`)).toBe(false);
+    });
+
+    it("accepts a program when the check also says that another file is gone", () => {
+      fs.writeFileSync(path.join(workspaceDir, "server"), "program");
+      executor = createExecutorWithStubs([], {});
+      (executor as Any).workspace.path = workspaceDir;
+      const description = `Verify: ${workspaceDir}/server exists and ${workspaceDir}/server.lock is gone.`;
+      expect((executor as Any).stepReferencesExistingUnlistedFile({ description })).toBe(true);
+    });
+
+    it("fails that check when the file was never written", async () => {
+      const step = await verifyCalendar(["other.ics"]);
 
       expect(step.status).toBe("failed");
       expect(String(step.error || "")).toContain("expected artifact file evidence");
@@ -10586,6 +10677,124 @@ describe("TaskExecutor step loop control", () => {
       expect(executor.resumeAfterPause).not.toHaveBeenCalled();
       expect(executor.finalizeSuccessfulFollowUp).not.toHaveBeenCalled();
       expect(executor.waitingForUserInput).toBe(true);
+    });
+
+    describe("the answer a follow-up is stored with", () => {
+      const EARLIER = "Three tickets are open. The oldest is the badge printer.";
+
+      /** A session whose first turn answered EARLIER. Its follow-ups end as in the app. */
+      function createAnsweredExecutor(
+        responses: LLMResponse[],
+        handlers: Record<string, (input: Any) => Any> = {},
+      ) {
+        const executor = createFollowUpExecutor(responses, handlers);
+        delete executor.finalizeSuccessfulFollowUp;
+        executor.conversationHistory = [
+          { role: "user", content: [{ type: "text", text: "Which tickets are open?" }] },
+          { role: "assistant", content: [{ type: "text", text: EARLIER }] },
+        ];
+        executor.lastAssistantText = EARLIER;
+        executor.lastAssistantOutput = EARLIER;
+        executor.lastNonVerificationOutput = EARLIER;
+        executor.task.runId = "run-1";
+        let runs = 1;
+        executor.daemon.beginFollowUpRun = vi.fn(() => ({
+          ...executor.task,
+          status: "executing",
+          resultSummary: undefined,
+          runId: `run-${++runs}`,
+        }));
+        executor.daemon.completeTask = vi.fn(async (_id: string, resultSummary?: string) => ({
+          ...executor.task,
+          status: "completed",
+          resultSummary,
+        }));
+        return executor;
+      }
+      const storedAnswers = (executor: Any) =>
+        executor.daemon.completeTask.mock.calls.map(([, summary]: Any[]) => summary);
+
+      it.each(["Close T-2 first.", "Paris.", "42", "Done.", "OK"])(
+        "is its own, however short: %s",
+        async (answer) => {
+          const executor = createAnsweredExecutor([textResponse(answer)]);
+          await sendFollowUp(executor, "Which one first? Answer briefly.");
+          expect(storedAnswers(executor)).toEqual([answer]);
+        },
+      );
+
+      it("changes with every follow-up", async () => {
+        const executor = createAnsweredExecutor([
+          textResponse("Berlin is the capital of Germany."),
+          textResponse("Paris."),
+          textResponse("Rome."),
+        ]);
+        for (const country of ["Germany", "France", "Italy"])
+          await sendFollowUp(executor, `And the capital of ${country}?`);
+        expect(storedAnswers(executor)).toEqual([
+          "Berlin is the capital of Germany.",
+          "Paris.",
+          "Rome.",
+        ]);
+      });
+
+      it.each([
+        ["a stray OK does not replace it", "login() reads user.name without a null check.", "OK"],
+        ["a closing Done does not replace it", "It reads user.name.", "Done."],
+        ["words about the next action are not it", "Let me check the file first.", "Yes."],
+      ])("in one turn, %s", async (_rule, first, last) => {
+        const executor = createAnsweredExecutor([
+          multiToolUseResponse([{ name: "read_file", input: { path: "src/auth/login.ts" } }]),
+          textResponse(last),
+        ]);
+        const withTool = executor.callLLMWithRetry;
+        let calls = 0;
+        executor.callLLMWithRetry = vi.fn(async (...args: Any[]) => {
+          const response = await withTool(...args);
+          return calls++ === 0
+            ? { ...response, content: [{ type: "text", text: first }, ...response.content] }
+            : response;
+        });
+        await sendFollowUp(executor, "Is there a null check problem in login?");
+        expect(storedAnswers(executor)).toEqual([last === "Yes." ? last : first]);
+      });
+
+      it("is not one from before a finish check had the work changed", async () => {
+        const executor = createAnsweredExecutor([
+          textResponse("sum.ts now returns 3 for every input."),
+          textResponse("Done."),
+        ]);
+        executor.checkFinishHooks = vi
+          .fn()
+          .mockResolvedValueOnce("`npm test` failed: expected 2, received 3.")
+          .mockResolvedValue(undefined);
+        await sendFollowUp(executor, "Fix the sum in sum.ts.");
+        expect(executor.checkFinishHooks).toHaveBeenCalledTimes(2);
+        expect(storedAnswers(executor)).toEqual(["Done."]);
+      });
+
+      it("is never the earlier one when the turn itself says nothing", async () => {
+        const executor = createAnsweredExecutor([]);
+        executor.turnReplies = [];
+        await executor.finalizeFollowUpCompletion("Follow-up completed (status safety net)");
+        expect(storedAnswers(executor)).toEqual([undefined]);
+      });
+
+      it("does not bring back an earlier turn's picture", async () => {
+        const executor = createAnsweredExecutor([textResponse("Paris.")]);
+        executor.simpleImageGenerationCompleted = true;
+        executor.createdImageAnswer = "Here is the poster: ![poster](poster.png)";
+        await sendFollowUp(executor, "And the capital of France?");
+        expect(executor.buildResultSummary()).toBeUndefined();
+      });
+
+      it("forgets the earlier run's answer when a new run starts", () => {
+        const executor = createAnsweredExecutor([]);
+        executor.acceptFollowUpRun({ ...executor.task, runId: "run-2" });
+        expect(executor.buildResultSummary()).toBeUndefined();
+        expect(executor.getContentFallback()).toBeUndefined();
+        expect(executor.getBestFinalResponseCandidate()).toBe("");
+      });
     });
 
     it.each(["User denied command execution", "Approval request timed out"])(

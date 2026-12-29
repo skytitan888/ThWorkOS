@@ -95,6 +95,7 @@ import {
 import { showDesktopNotification } from "../notifications/desktop-delivery";
 import { PermissionSettingsManager } from "../security/permission-settings-manager";
 import { taskAgentConfigForCreation } from "../../shared/security/task-entrypoint";
+import { titleFromRequest } from "../../shared/session-title";
 import { USER_SPOKEN_TASK_PROMPT, USER_TYPED_TASK_PROMPT } from "../agent/task-prompt-provenance";
 import { getTrayIconImage } from "../branding";
 
@@ -272,6 +273,8 @@ export class TrayManager {
   private liveSessionHostReady: LiveSessionHost | null = null;
   private connectedChannels: number = 0;
   private contextMenuSequence = 0;
+  /** The menu the tray holds now, as text, or null for none. */
+  private shownContextMenu: string | null = null;
   private activeTaskCount: number = 0;
   private quickInputWindow: QuickInputWindow | null = null;
   private currentQuickTaskId: string | null = null;
@@ -639,7 +642,7 @@ export class TrayManager {
 
       // Create task
       const task = await this.taskRepo.create({
-        title: prompt.slice(0, 50) + (prompt.length > 50 ? "..." : ""),
+        title: titleFromRequest(prompt),
         prompt,
         workspaceId: wsId,
         status: "queued",
@@ -943,7 +946,7 @@ export class TrayManager {
 
   /**
    * A new session that writes notes from a recorded meeting, in the most recent workspace.
-   * The prompt is CoWork's, not typed (no provenance): it names the meeting, and the agent
+   * The prompt is ThWork's, not typed (no provenance): it names the meeting, and the agent
    * reads the transcript itself, as information.
    */
   private async startMeetingNotes(artifact: MeetingArtifactSummary): Promise<{ taskId: string }> {
@@ -1028,14 +1031,16 @@ export class TrayManager {
 
     try {
       this.tray = new Tray(getTrayIconImage());
+      this.shownContextMenu = null;
       this.tray.setToolTip("ThWork OS");
 
       // Build and set context menu
       this.updateContextMenu();
 
-      // Handle click events - always show context menu on click
+      // Linux desktops open the menu themselves and leave the click to the app.
       this.tray.on("click", () => {
-        this.tray?.popUpContextMenu();
+        if (process.platform === "linux") this.showMainWindow();
+        else this.tray?.popUpContextMenu();
       });
     } catch (error) {
       console.error("[TrayManager] Failed to create tray:", error);
@@ -1153,6 +1158,10 @@ export class TrayManager {
       },
     ];
 
+    // Linux desktops close an open menu when it is replaced, and this runs every few seconds.
+    const shown = JSON.stringify([menuTemplate, workspaces.map((workspace) => workspace.id)]);
+    if (process.platform === "linux" && shown === this.shownContextMenu) return;
+    this.shownContextMenu = shown;
     const contextMenu = Menu.buildFromTemplate(menuTemplate);
     this.tray.setContextMenu(contextMenu);
   }

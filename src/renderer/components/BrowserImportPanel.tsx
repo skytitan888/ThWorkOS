@@ -1,7 +1,6 @@
 import type { BrowserCookieJarListing, BrowserVaultItem } from "../../shared/browser-vault";
 import { useCallback, useEffect, useState } from "react";
 import { Cookie, KeyRound, Trash2 } from "lucide-react";
-import { useI18n } from "../i18n";
 import type { BrowserImportableBrowser, BrowserImportPrepareResult } from "../../electron/preload";
 
 type Staged = Extract<BrowserImportPrepareResult, { success: true }>;
@@ -17,7 +16,6 @@ export function BrowserImportPanel({
   workspaceId: string;
   onNotice: (message: string) => void;
 }) {
-  const { t } = useI18n();
   const [browsers, setBrowsers] = useState<BrowserImportableBrowser[]>([]);
   const [canStore, setCanStore] = useState(true);
   const [browserId, setBrowserId] = useState("");
@@ -118,42 +116,20 @@ export function BrowserImportPanel({
       if (cookiesFile) {
         onNotice(
           [
-            result.cookiesSaved > 0
-              ? t("zl8.browserimport.savedForCamofox", "Saved {count} cookies for Camofox", {
-                  count: result.cookiesSaved,
-                })
-              : "",
-            result.cookies > 0
-              ? t(
-                  "zl8.browserimport.addedToBrowser",
-                  "Added {count} cookies to the in-app browser",
-                  {
-                    count: result.cookies,
-                  },
-                )
-              : "",
+            result.cookiesSaved > 0 ? `Saved ${result.cookiesSaved} cookies for Camofox` : "",
+            result.cookies > 0 ? `Added ${result.cookies} cookies to the in-app browser` : "",
           ]
             .filter(Boolean)
-            .join(". ") || t("zl8.browserimport.noCookies", "No cookies were imported"),
+            .join(". ") || "No cookies were imported",
         );
       } else {
         const parts = [
           result.logins + result.loginsUpdated > 0
-            ? t("zl8.browserimport.savedLogins", "{count} saved logins", {
-                count: result.logins + result.loginsUpdated,
-              })
+            ? `${result.logins + result.loginsUpdated} saved logins`
             : "",
-          result.cookies > 0
-            ? t("zl8.browserimport.cookcount", "{count} cookies", { count: result.cookies })
-            : "",
+          result.cookies > 0 ? `${result.cookies} cookies` : "",
         ].filter(Boolean);
-        onNotice(
-          t("zl8.browserimport.imported", "Imported {parts}", {
-            parts:
-              parts.join(t("zl8.browserimport.joinAnd", " and ")) ||
-              t("zl8.browserimport.nothing", "nothing"),
-          }),
-        );
+        onNotice(`Imported ${parts.join(" and ") || "nothing"}`);
       }
       void loadLogins();
       if (result.canDeleteFile) {
@@ -172,12 +148,11 @@ export function BrowserImportPanel({
 
   return (
     <div className="settings-field">
-      <label>{t("zl8.browserimport.title", "Import from another browser")}</label>
+      <label>Import from another browser</label>
       <p className="settings-description">
-        {t(
-          "zl8.browserimport.description",
-          "Bring in cookies (to stay signed in) and saved logins. Passwords are encrypted with this Mac's secure storage, can't be viewed or exported from here, and are only filled into the exact site they belong to when you choose.",
-        )}
+        Bring in cookies (to stay signed in) and saved logins. Passwords are encrypted with this
+        Mac&apos;s secure storage, can&apos;t be viewed or exported from here, and are only filled
+        into the exact site they belong to when you choose.
       </p>
 
       {!staged && (
@@ -185,7 +160,7 @@ export function BrowserImportPanel({
           {browsers.length > 0 && (
             <div className="browser-settings-row">
               <select
-                aria-label={t("zl8.browserimport.browserAria", "Browser")}
+                aria-label="Browser"
                 value={browserId}
                 onChange={(event) => {
                   const next = browsers.find((browser) => browser.id === event.target.value);
@@ -201,7 +176,7 @@ export function BrowserImportPanel({
               </select>
               {selected && selected.profiles.length > 1 && (
                 <select
-                  aria-label={t("zl8.browserimport.profileAria", "Profile")}
+                  aria-label="Profile"
                   value={profileId}
                   onChange={(event) => setProfileId(event.target.value)}
                 >
@@ -222,7 +197,7 @@ export function BrowserImportPanel({
                   checked={cookies}
                   onChange={(event) => setCookies(event.target.checked)}
                 />{" "}
-                {t("zl8.browserimport.cookiesLabel", "Cookies")}
+                Cookies
               </label>
               <label>
                 <input
@@ -231,7 +206,7 @@ export function BrowserImportPanel({
                   disabled={!canStore || selected?.kind === "firefox"}
                   onChange={(event) => setPasswords(event.target.checked)}
                 />{" "}
-                {t("zl8.browserimport.savedLoginsLabel", "Saved logins")}
+                Saved logins
               </label>
               <button
                 type="button"
@@ -248,16 +223,12 @@ export function BrowserImportPanel({
                   })
                 }
               >
-                {busy
-                  ? t("zl8.browserimport.reading", "Reading…")
-                  : t("zl8.browserimport.review", "Review import")}
+                {busy ? "Reading…" : "Review import"}
               </button>
             </div>
           )}
           {browsers.length === 0 && (
-            <p className="settings-description">
-              {t("zl8.browserimport.noBrowsers", "No other supported browsers were found.")}
-            </p>
+            <p className="settings-description">No other supported browsers were found.</p>
           )}
           <div className="browser-settings-row">
             <button
@@ -266,7 +237,7 @@ export function BrowserImportPanel({
               disabled={busy || !workspaceId || !canStore}
               onClick={() => void prepare({ workspaceId, kind: "csv" })}
             >
-              {t("zl8.browserimport.importCsv", "Import passwords from a CSV file…")}
+              Import passwords from a CSV file…
             </button>
             <button
               type="button"
@@ -278,23 +249,19 @@ export function BrowserImportPanel({
                 void prepare({ workspaceId, kind: "cookies_txt" });
               }}
             >
-              {t("zl8.browserimport.importCookiesTxt", "Import cookies.txt…")}
+              Import cookies.txt…
             </button>
           </div>
           {!canStore && (
             <p className="settings-description">
-              {t(
-                "zl8.browserimport.loginsUnavailable",
-                "Saved logins are unavailable because this Mac's secure storage can't be used.",
-              )}
+              Saved logins are unavailable because this computer&apos;s secure storage can&apos;t be
+              used.
             </p>
           )}
           {selected?.kind === "firefox" && (
             <p className="settings-description">
-              {t(
-                "zl8.browserimport.firefoxNote",
-                "Firefox passwords can't be read directly: export them to a CSV file in Firefox and import that.",
-              )}
+              Firefox passwords can&apos;t be read directly: export them to a CSV file in Firefox
+              and import that.
             </p>
           )}
         </>
@@ -303,27 +270,15 @@ export function BrowserImportPanel({
       {staged && (
         <div className="browser-import-review">
           <p>
-            {t("zl8.browserimport.ready", "Ready to import from {source}:", {
-              source: staged.source,
-            })}{" "}
-            {staged.logins > 0 &&
-              t("zl8.browserimport.reviewLogins", "{count} saved logins", {
-                count: staged.logins,
-              })}
-            {staged.logins > 0 && staged.cookies > 0 && t("zl8.browserimport.and", " and ")}
-            {staged.cookies > 0 &&
-              t("zl8.browserimport.reviewCookies", "{count} cookies", { count: staged.cookies })}
-            .
+            Ready to import from <strong>{staged.source}</strong>:{" "}
+            {staged.logins > 0 && `${staged.logins} saved logins`}
+            {staged.logins > 0 && staged.cookies > 0 && " and "}
+            {staged.cookies > 0 && `${staged.cookies} cookies`}.
           </p>
           {staged.sampleSites.length > 0 && (
             <p className="settings-description">
-              {t("zl8.browserimport.including", "Including {sites}", {
-                sites: staged.sampleSites.join(", "),
-              })}
-              {staged.logins + staged.cookies > staged.sampleSites.length
-                ? t("zl8.browserimport.andMore", " and more")
-                : ""}
-              .
+              Including {staged.sampleSites.join(", ")}
+              {staged.logins + staged.cookies > staged.sampleSites.length ? " and more" : ""}.
             </p>
           )}
           {staged.kind === "cookies_txt" && (
@@ -335,7 +290,7 @@ export function BrowserImportPanel({
                   disabled={!canStore}
                   onChange={(event) => setSaveJar(event.target.checked)}
                 />{" "}
-                {t("zl8.browserimport.saveEncrypted", "Save encrypted for Camofox")}
+                Save encrypted for Camofox
               </label>
               <label>
                 <input
@@ -343,7 +298,7 @@ export function BrowserImportPanel({
                   checked={applyJar}
                   onChange={(event) => setApplyJar(event.target.checked)}
                 />{" "}
-                {t("zl8.browserimport.signInBrowser", "Also sign in the in-app browser")}
+                Also sign in the in-app browser
               </label>
             </div>
           )}
@@ -356,10 +311,10 @@ export function BrowserImportPanel({
               }
               onClick={() => void commit()}
             >
-              {t("zl8.browserimport.import", "Import")}
+              Import
             </button>
             <button type="button" className="settings-button small" onClick={cancel}>
-              {t("zl8.browserimport.cancel", "Cancel")}
+              Cancel
             </button>
           </div>
         </div>
@@ -368,15 +323,8 @@ export function BrowserImportPanel({
       {fileToken && (
         <div className="browser-import-review">
           <p>
-            {t(
-              "zl8.browserimport.fileStill",
-              "The {kind} file is still on your Mac in plain text.",
-              {
-                kind: fileHoldsCookies
-                  ? t("zl8.browserimport.cookiesWord", "cookies")
-                  : t("zl8.browserimport.passwordWord", "password"),
-              },
-            )}
+            The {fileHoldsCookies ? "cookies" : "password"} file is still on this computer in plain
+            text.
           </p>
           <div className="browser-settings-row">
             <button
@@ -386,22 +334,18 @@ export function BrowserImportPanel({
                 void api.browserImportDeleteFile?.({ token: fileToken }).then((result) => {
                   setFileToken("");
                   if (result?.deleted)
-                    onNotice(
-                      fileHoldsCookies
-                        ? t("zl8.browserimport.cookiesDeleted", "Cookies file deleted")
-                        : t("zl8.browserimport.passwordDeleted", "Password file deleted"),
-                    );
+                    onNotice(fileHoldsCookies ? "Cookies file deleted" : "Password file deleted");
                 })
               }
             >
-              {t("zl8.browserimport.deleteFile", "Delete the file…")}
+              Delete the file…
             </button>
             <button
               type="button"
               className="settings-button small"
               onClick={() => setFileToken("")}
             >
-              {t("zl8.browserimport.keep", "Keep it")}
+              Keep it
             </button>
           </div>
         </div>
@@ -415,11 +359,7 @@ export function BrowserImportPanel({
 
       {logins.length > 0 && (
         <div className="browser-saved-logins">
-          <label>
-            {t("zl8.browserimport.savedPasswords", "Saved passwords & autofill ({count})", {
-              count: logins.length,
-            })}
-          </label>
+          <label>Saved passwords & autofill ({logins.length})</label>
           <ul className="browser-settings-list">
             {logins.slice(0, 200).map((login) => (
               <li key={login.id}>
@@ -427,25 +367,14 @@ export function BrowserImportPanel({
                 <span>
                   {new URL(login.origin).host}
                   {login.kind !== "login"
-                    ? ` · ${
-                        login.kind === "payment"
-                          ? t("zl8.browserimport.paymentCard", "Payment card")
-                          : t("zl8.browserimport.address", "Address")
-                      }`
+                    ? ` · ${login.kind === "payment" ? "Payment card" : "Address"}`
                     : login.username
                       ? ` · ${login.username}`
                       : ""}
                 </span>
                 <button
                   type="button"
-                  aria-label={t(
-                    "zl8.browserimport.removeLoginAria",
-                    "Remove saved {kind} for {origin}",
-                    {
-                      kind: login.kind,
-                      origin: login.origin,
-                    },
-                  )}
+                  aria-label={`Remove saved ${login.kind} for ${login.origin}`}
                   onClick={() =>
                     void api.removeBrowserLogin?.({ workspaceId, id: login.id }).then(loadLogins)
                   }
@@ -460,11 +389,7 @@ export function BrowserImportPanel({
 
       {jars.length > 0 && (
         <div className="browser-saved-logins">
-          <label>
-            {t("zl8.browserimport.savedCookies", "Saved cookies for Camofox ({count})", {
-              count: jars.length,
-            })}
-          </label>
+          <label>Saved cookies for Camofox ({jars.length})</label>
           <ul className="browser-settings-list">
             {jars.map((jar) => (
               <li key={jar.id}>
@@ -472,23 +397,15 @@ export function BrowserImportPanel({
                 <span className="browser-settings-list-main">
                   <strong>{jar.label}</strong>
                   <span>
-                    {t("zl8.browserimport.jarCookies", " · {count} cookies", {
-                      count: jar.cookies,
-                    })}{" "}
+                    {jar.cookies} cookie{jar.cookies === 1 ? "" : "s"} ·{" "}
                     {jar.sites.slice(0, 3).join(", ")}
-                    {jar.sites.length > 3 ? t("zl8.browserimport.jarMore", " and more") : ""} ·{" "}
+                    {jar.sites.length > 3 ? " and more" : ""} ·{" "}
                     {new Date(jar.createdAt).toLocaleDateString()}
                   </span>
                 </span>
                 <button
                   type="button"
-                  aria-label={t(
-                    "zl8.browserimport.removeJarAria",
-                    "Remove saved cookies from {label}",
-                    {
-                      label: jar.label,
-                    },
-                  )}
+                  aria-label={`Remove saved cookies from ${jar.label}`}
                   onClick={() =>
                     void api.removeBrowserCookieJar?.({ workspaceId, id: jar.id }).then(loadLogins)
                   }
@@ -508,7 +425,7 @@ export function BrowserImportPanel({
             className="settings-button small"
             onClick={() => void api.clearBrowserLogins?.({ workspaceId }).then(loadLogins)}
           >
-            {t("zl8.browserimport.removeItems", "Remove all saved items…")}
+            Remove all saved items…
           </button>
         </div>
       )}

@@ -28,7 +28,9 @@ Anthropic's sales team answers questions about a specific setup; the legal page 
 2. In your own terminal, run `claude auth login`. CoWork has no sign-in screen for it.
 3. Open **Settings > AI & Models > Claude Code**, read the notice, accept it and choose **Turn on**. On the first start, the opening screen offers the same when Claude Code is already signed in; see [Accounts found on this computer](first-result-onboarding.md#accounts-found-on-this-computer).
 4. In a new session, open the model menu and pick **Claude Code**. The access menu (the shield) decides how much Claude Code may do without asking; see [Permissions](#permissions). CoWork never switches it for you.
-5. In the same menu, choose the model (Fable 5.2, Opus 5.6, Sonnet 5.6 or Haiku 5.5) and how much it reasons. **Default** follows your own Claude Code settings. With a cloud provider set in the environment, CoWork passes only the family name and your provider setup decides the version. You can change both during a session under the message box; the change applies from your next message. A new session starts with what you picked last, also after a restart, until you pick another model.
+5. In the same menu, choose the model (Fable 5.2, Opus 5.6, Sonnet 5.6 or Haiku 5.5) and how much it reasons. **Default** follows your own Claude Code settings. With a cloud provider set in the environment, CoWork passes only the family name and your provider setup decides the version. Your draft keeps these choices across restarts. During a session you can change both under the message box for your next message.
+
+You can [compare two approaches](worktrees.md#start-from-a-session-or-build) in a Git repository. Pick Claude Code on one branch and another installed program or configured model on the other. Both use the same access profile. Run the shared check on the Claude Code branch yourself in Branch review.
 
 No other model provider is needed. CoWork never moves a session out of Claude Code by itself. You can: open the model menu under the message box, choose **Use another provider** and pick a model. Your next message then sends the conversation to that provider and runs in CoWork's own agent, with the access profile the session already has. Claude Code's own tool results stay behind. To move a session to Claude Code, or back to it, open the same list, choose **Claude Code** beside the other providers and pick a model. Your next message then starts a new conversation in Claude Code with the text of the earlier messages, shortened from the start when it is very long, but not what the tools returned. While the session is working, either switch is refused. Bots, team and sub-agent sessions can't move to Claude Code. To stop, choose **Turn off** in the same place: new turns are refused at once, also in existing sessions. When a later version of CoWork changes the notice, Claude Code is off until you accept it again; the model menu says so and opens the page.
 
@@ -153,6 +155,7 @@ Settings shows how much of your 5-hour, weekly and per-model weekly limits is us
 - **Cost.** `/usage` makes no model call. CoWork checks that on every read and stops asking if a version ever makes one.
 - **What is kept.** Percentages, the name of each limit, reset times and the state of extra usage, in memory only.
 - **What it means.** The figures are Claude Code's own, include your use outside CoWork, and don't include your use since they were read. A limit that has reset since then shows no percentage until the next read, and the figures of one account are removed when CoWork sees another one. CoWork only shows them. It never uses them to change your account, model or runtime.
+- **When a turn stops at a limit.** The session shows the reset time and **Remind me when it resets**, which sends you a notification once the limit has reset. CoWork never continues a Claude Code session by itself: it runs only on messages you send.
 
 With an API key or a cloud provider there are no plan limits, and Settings says so. What can't be read is left out instead of guessed, and the panel says so.
 
@@ -167,7 +170,7 @@ With an API key or a cloud provider there are no plan limits, and Settings says 
 | Your plan is not used | An API key takes priority. Look for `ANTHROPIC_API_KEY` or a key helper in your setup |
 | Claude Code can't keep to this access profile's limits | Choose **Ask for approval**, **Approve for me** or **Full access** in the access menu |
 | Approve for me refuses with "Auto mode is unavailable" | Its safety check runs on Anthropic's servers and does not work through every proxy or gateway. Choose another access |
-| A limit was reached | Wait for the reset, or start a new session with another model |
+| A limit was reached | Choose **Remind me when it resets** and send your message after the reset, or continue with another model from the model menu |
 
 ## What was tested, and what was not
 

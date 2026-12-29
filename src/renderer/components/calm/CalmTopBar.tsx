@@ -162,9 +162,11 @@ export type CalmAccessMenuProps = NonNullable<CalmTopBarProps["access"]>;
 export function CalmAccessMenu({
   access,
   placement = "down",
+  disabled,
 }: {
   access: CalmAccessMenuProps;
   placement?: "down" | "up";
+  disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -185,6 +187,7 @@ export function CalmAccessMenu({
           open ? "open" : ""
         }`}
         onClick={() => setOpen((value) => !value)}
+        disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t("zl7.calmtopbar.accessAria", "Access: {label}", { label: access.label })}

@@ -17,17 +17,90 @@ export const CONNECTED_AGENT_IPC_CHANNELS = {
   SIGN_IN: "connectedAgents:signIn",
   SET_NEW_SESSION: "connectedAgents:setNewSession",
   SET_TASK_AGENT: "connectedAgents:setTaskAgent",
+  SEARCH_REGISTRY: "connectedAgents:searchRegistry",
 } as const;
 
 /** The programs CoWork knows how to start. The main process alone knows their commands. */
-export const CONNECTED_AGENT_PROGRAMS = ["opencode", "hermes", "droid"] as const;
+export const CONNECTED_AGENT_PROGRAMS = [
+  "codex-acp",
+  "agy",
+  "muse",
+  "opencode",
+  "hermes",
+  "droid",
+  "copilot",
+  "cursor",
+  "grok",
+  "kiro",
+  "pi",
+] as const;
 export type ConnectedAgentProgram = (typeof CONNECTED_AGENT_PROGRAMS)[number];
+/** "registry": found in the public agent registry, started as it was listed when it was added. */
+export type ConnectedAgentKind = ConnectedAgentProgram | "registry";
 
 export const CONNECTED_AGENT_PROGRAM_LABELS: Record<ConnectedAgentProgram, string> = {
+  "codex-acp": "Codex ACP",
+  agy: "Antigravity",
+  muse: "Muse Code",
   opencode: "OpenCode",
   hermes: "Hermes Agent",
   droid: "Factory Droid",
+  copilot: "GitHub Copilot",
+  cursor: "Cursor",
+  grok: "Grok Build",
+  kiro: "Kiro",
+  pi: "Pi",
 };
+
+/** Where each program's maker says how to install it. */
+export const CONNECTED_AGENT_LINKS: Record<ConnectedAgentProgram, string> = {
+  "codex-acp": "https://github.com/agentclientprotocol/codex-acp",
+  agy: "https://antigravity.google/docs/ide/extensions/acp/",
+  muse: "https://meta-models.github.io/muse-code-sdk/next/guides/editors-acp/",
+  opencode: "https://opencode.ai/docs/",
+  hermes: "https://github.com/NousResearch/hermes-agent",
+  droid: "https://docs.factory.ai/",
+  copilot: "https://github.com/github/copilot-cli",
+  cursor: "https://cursor.com/cli",
+  grok: "https://x.ai/cli",
+  kiro: "https://kiro.dev/docs/cli/",
+  pi: "https://github.com/svkozak/pi-acp",
+};
+
+/** These programs use their own installed sign-in. CoWork does not offer a
+ * custom environment or an alternate executable for them. */
+export const INSTALLED_AGENT_SETUP: Partial<
+  Record<
+    ConnectedAgentKind,
+    {
+      description: string;
+      signIn: string;
+    }
+  >
+> = {
+  "codex-acp": {
+    description:
+      "Requires the separate codex-acp adapter. The Codex CLI alone supports delegation.",
+    signIn: "Sign in with Codex in your terminal, then check the adapter again.",
+  },
+  agy: {
+    description: "Requires an Antigravity CLI release with agy acp.",
+    signIn: "Sign in with the Antigravity CLI in your terminal, then check again.",
+  },
+  muse: {
+    description: "Experimental. Requires a Muse Code release with muse acp enabled.",
+    signIn: "Sign in with Muse Code in your terminal, then check again.",
+  },
+};
+
+/** What else a program needs, said beside its name. */
+export const CONNECTED_AGENT_NEEDS: Partial<Record<ConnectedAgentKind, string>> = {
+  pi: "Requires Pi 0.99 or later and the separate pi-acp adapter, which is not made by Pi's authors.",
+};
+
+export function allowsAgentVariables(program: ConnectedAgentKind): boolean {
+  return INSTALLED_AGENT_SETUP[program] === undefined;
+}
 
 export const MAX_CONNECTED_AGENTS = 20;
 export const MAX_CONNECTED_AGENT_NAME = 40;
@@ -91,7 +164,9 @@ export interface ConnectedAgentStatus {
 /** One added agent, as the window sees it: never the value of a variable. */
 export interface ConnectedAgentView {
   id: string;
-  program: ConnectedAgentProgram;
+  program: ConnectedAgentKind;
+  /** For an agent from the registry: what CoWork starts, for example "goose acp". */
+  command?: string;
   name: string;
   enabled: boolean;
   variables: string[];
@@ -108,6 +183,29 @@ export interface ConnectedAgentsState {
   programs: Array<{ program: ConnectedAgentProgram; installed: boolean }>;
   /** The agent the next new session starts in; null for one of the models. */
   chosen: string | null;
+}
+
+/**
+ * What to add: a program CoWork knows, or a registry entry. `starts` is what its row showed; the
+ * entry is refused when it would start differently now. It is never run.
+ */
+export type ConnectedAgentAddition =
+  | { program: ConnectedAgentProgram }
+  | { registryId: string; starts: string };
+
+/** One agent of the public registry, as the window sees it. */
+export interface RegistryAgentView {
+  id: string;
+  name: string;
+  description: string;
+  authors: string;
+  license: string;
+  /** An https address, when the entry has one. */
+  website?: string;
+  /** The variables, installed program and arguments; undefined when it wasn't found. */
+  starts?: string;
+  /** When it wasn't found: for the person's own terminal, if it comes from a package manager. */
+  install?: string;
 }
 
 export interface ConnectedAgentUpdate {
@@ -133,7 +231,7 @@ export interface ConnectedAgentForTask {
 const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,99}$/;
 /** They change which program or library is loaded, or belong to CoWork itself. */
 const REFUSED_VARIABLE =
-  /^(?:PATH|HOME|USERPROFILE|SHELL|IFS|ENV|BASH_ENV|PERL5.*|RUBYOPT|RUBYLIB|PYTHON.*|NODE_.*|NPM_CONFIG_.*|BUN_.*|DENO_.*|JAVA_TOOL_OPTIONS|LD_.*|DYLD_.*|COWORK_.*|ELECTRON_.*|VITE_.*)$/i;
+  /^(?:PATH|HOME|USERPROFILE|SHELL|IFS|ENV|BASH_ENV|PERL5.*|RUBYOPT|RUBYLIB|PYTHON.*|PI_ACP_PI_COMMAND|NODE_.*|NPM_CONFIG_.*|BUN_.*|DENO_.*|JAVA_TOOL_OPTIONS|LD_.*|DYLD_.*|COWORK_.*|ELECTRON_.*|VITE_.*)$/i;
 
 /** Why a variable can't be set for an agent, or null when it can. */
 export function agentVariableProblem(name: string): string | null {

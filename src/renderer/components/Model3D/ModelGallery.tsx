@@ -11,8 +11,8 @@ import {
   X,
 } from "lucide-react";
 import type { MeshyGallery, MeshyGalleryItem, MeshyLocalModel } from "../../../shared/meshy";
+import { showInFileManagerLabel } from "../../utils/file-manager-label";
 import { MeshyFormatMenu, MeshyNextMenu } from "./MeshyMenus";
-import { useI18n } from "../../i18n";
 import { closeModelGallery, type ModelGalleryRequest } from "./model-gallery-store";
 import { ModelViewer } from "./ModelViewer";
 
@@ -78,7 +78,6 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
   const [resolving, setResolving] = useState(false);
   const [selectionError, setSelectionError] = useState<string | null>(null);
   const [image, setImage] = useState<string | null>(null);
-  const { t } = useI18n();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -175,7 +174,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
     <dialog
       ref={dialogRef}
       className="model-gallery"
-      aria-label={t("art.model.title", "3D models")}
+      aria-label="3D models"
       onClose={closeModelGallery}
       onCancel={closeModelGallery}
       onClick={(event) => {
@@ -185,12 +184,9 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
     >
       <aside className="model-gallery-side">
         <div className="model-gallery-brand">
-          <span className="model-gallery-title">{t("art.model.title", "3D models")}</span>
+          <span className="model-gallery-title">3D models</span>
           {status?.configured && typeof status.balance === "number" && (
-            <span
-              className="model-gallery-credits"
-              title={t("art.model.creditsLeft", "Meshy credits left")}
-            >
+            <span className="model-gallery-credits" title="Meshy credits left">
               <Coins size={12} />
               {status.balance.toLocaleString()}
             </span>
@@ -200,7 +196,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
           <Search size={14} />
           <input
             type="search"
-            placeholder={t("art.model.searchPlaceholder", "Search by prompt")}
+            placeholder="Search by prompt"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
@@ -209,27 +205,25 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
           {loadError && <p className="model-gallery-note is-error">{loadError}</p>}
           {!gallery && !loadError && (
             <p className="model-gallery-note">
-              <span className="model-spinner" /> {t("art.model.galleryLoading", "Loading")}
+              <span className="model-spinner" /> Loading
             </p>
           )}
           {status && !status.installed && (
             <p className="model-gallery-note">
-              {t(
-                "art.model.addConnector",
-                "Add the Meshy connector in Settings → Connectors to generate models.",
-              )}
+              Add the Meshy connector in Settings → Tools & Integrations → Connectors to generate
+              models.
             </p>
           )}
           {status?.installed && !status.configured && (
             <p className="model-gallery-note">
-              <KeyRound size={13} />{" "}
-              {t("art.model.addApiKey", "Add your Meshy API key in Settings → Connectors → Meshy.")}
+              <KeyRound size={13} /> Add your Meshy API key in Settings → Tools & Integrations →
+              Connectors → Meshy.
             </p>
           )}
           {status?.error && <p className="model-gallery-note is-error">{status.error}</p>}
           {recentCount > 0 && (
             <div className="model-gallery-section">
-              {t("art.model.recentFromMeshy", "Recent from Meshy")} <span>{recentCount}</span>
+              Recent from Meshy <span>{recentCount}</span>
             </div>
           )}
           {recent.map((item) => (
@@ -244,17 +238,15 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
                 <span className="model-gallery-row-title">{item.prompt || item.taskType}</span>
                 <span className="model-gallery-row-sub">
                   {item.taskType.replace(/-/g, " ")}
-                  {typeof item.credits === "number"
-                    ? ` · ${t("art.meshy.credits", "{count} cr", { count: item.credits })}`
-                    : ""}
-                  {item.localPath ? ` · ${t("art.model.savedTag", "saved")}` : ""}
+                  {typeof item.credits === "number" ? ` · ${item.credits} cr` : ""}
+                  {item.localPath ? " · saved" : ""}
                 </span>
               </span>
             </button>
           ))}
           {localCount > 0 && (
             <div className="model-gallery-section">
-              {t("art.model.onThisMachine", "On this machine")} <span>{localCount}</span>
+              On this machine <span>{localCount}</span>
             </div>
           )}
           {local.map((model) => (
@@ -276,9 +268,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
             </button>
           ))}
           {gallery && recentCount === 0 && localCount === 0 && status?.configured && (
-            <p className="model-gallery-note">
-              {t("art.model.noModelsYet", "No models yet. Ask ThWork to make one.")}
-            </p>
+            <p className="model-gallery-note">No models yet. Ask CoWork to make one.</p>
           )}
         </div>
         {gallery && (
@@ -294,7 +284,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
             <span className="model-card-badge">
               <Box size={18} />
             </span>
-            <span>{t("art.model.pickModel", "Pick a model to view it")}</span>
+            <span>Pick a model to view it</span>
           </div>
         )}
         {selection?.kind === "file" && (
@@ -310,7 +300,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
             {resolving && (
               <>
                 <span className="model-spinner" />
-                <span>{t("art.model.downloading", "Downloading the model")}</span>
+                <span>Downloading the model</span>
               </>
             )}
             {image && <img alt={selectedLabel} src={image} className="model-gallery-image" />}
@@ -324,9 +314,7 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
                 {selectedLabel}
               </span>
               {selectedTask && (
-                <span className="model-card-subtitle">
-                  {t("art.model.meshyTask", "Meshy task {id}", { id: selectedTask.slice(0, 8) })}
-                </span>
+                <span className="model-card-subtitle">Meshy task {selectedTask.slice(0, 8)}</span>
               )}
             </span>
           ) : (
@@ -337,8 +325,8 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
               <button
                 type="button"
                 className="model-glass-btn is-icon"
-                title={t("art.model.copyPrompt", "Copy prompt")}
-                aria-label={t("art.model.copyPrompt", "Copy prompt")}
+                title="Copy prompt"
+                aria-label="Copy prompt"
                 onClick={() => copyText(selectedLabel)}
               >
                 <Copy size={14} />
@@ -348,8 +336,8 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
               <button
                 type="button"
                 className="model-glass-btn is-icon"
-                title={t("art.model.copyTaskId", "Copy task ID")}
-                aria-label={t("art.model.copyTaskId", "Copy task ID")}
+                title="Copy task ID"
+                aria-label="Copy task ID"
                 onClick={() => copyText(selectedTask)}
               >
                 <Hash size={14} />
@@ -359,8 +347,8 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
               <button
                 type="button"
                 className="model-glass-btn is-icon"
-                title={t("art.model.showInFinder", "Show in Finder")}
-                aria-label={t("art.model.showInFinder", "Show in Finder")}
+                title={showInFileManagerLabel()}
+                aria-label={showInFileManagerLabel()}
                 onClick={() =>
                   void window.electronAPI.revealMeshyModel?.({ filePath: selection.path })
                 }
@@ -381,8 +369,8 @@ export function ModelGallery({ request }: { request: ModelGalleryRequest }) {
             <button
               type="button"
               className="model-glass-btn is-icon"
-              title={t("art.model.close", "Close")}
-              aria-label={t("art.model.close", "Close")}
+              title="Close"
+              aria-label="Close"
               onClick={closeModelGallery}
             >
               <X size={15} />

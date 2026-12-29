@@ -65,10 +65,10 @@ import { RemoteFilePicker } from "./RemoteFilePicker";
 import { RemoteDeviceControlVisual } from "./RemoteDeviceControlVisual";
 import { AlwaysOnDeviceBrowser } from "./AlwaysOnDeviceBrowser";
 import { hasHostMethod, isBrowserHost } from "../host/browser-capabilities";
+import { SessionHandoffReceive } from "./session-handoff/SessionHandoffReceive";
 import { scrollBehavior } from "../utils/motion";
 import { deviceMetricLabel } from "../utils/device-metrics";
 import { remoteGatewayUrlProblem } from "../utils/remote-gateway-url";
-import { tr, useI18n } from "../i18n";
 
 type DeviceChannel = Pick<ChannelData, "id" | "name" | "type" | "enabled" | "status">;
 interface DeviceAccount {
@@ -122,20 +122,19 @@ type TestResult = {
 };
 
 function formatRelativeTime(timestamp?: number): string {
-  if (!timestamp) return tr("devices.rel.justNow", "Just now");
+  if (!timestamp) return "Just now";
   const diff = Date.now() - timestamp;
   const minutes = Math.max(1, Math.round(diff / 60000));
-  if (minutes < 60) return tr("devices.rel.minutesAgo", `${minutes}m ago`, { count: minutes });
+  if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return tr("devices.rel.hoursAgo", `${hours}h ago`, { count: hours });
+  if (hours < 24) return `${hours}h ago`;
   const days = Math.round(hours / 24);
-  if (days < 7) return tr("devices.rel.daysAgo", `${days}d ago`, { count: days });
+  if (days < 7) return `${days}d ago`;
   return new Date(timestamp).toLocaleDateString();
 }
 
 function formatBytes(value?: number): string {
-  if (!value || !Number.isFinite(value) || value <= 0)
-    return tr("devices.storage.unknown", "Unknown");
+  if (!value || !Number.isFinite(value) || value <= 0) return "Unknown";
   const units = ["B", "KB", "MB", "GB", "TB"];
   let next = value;
   let index = 0;
@@ -149,47 +148,47 @@ function formatBytes(value?: number): string {
 function purposeLabel(purpose?: ManagedDevice["purpose"]): string {
   switch (purpose) {
     case "primary":
-      return tr("devices.purpose.primary", "Primary");
+      return "Primary";
     case "work":
-      return tr("devices.purpose.work", "Work");
+      return "Work";
     case "personal":
-      return tr("devices.purpose.personal", "Personal");
+      return "Personal";
     case "automation":
-      return tr("devices.purpose.automation", "Automation");
+      return "Automation";
     case "archive":
-      return tr("devices.purpose.archive", "Archive");
+      return "Archive";
     case "general":
     default:
-      return tr("devices.purpose.general", "General");
+      return "General";
   }
 }
 
 function deviceConnectionLabel(device: ManagedDevice): string {
-  if (device.role === "local") return tr("devices.conn.local", "Local");
+  if (device.role === "local") return "Local";
   switch (device.status) {
     case "connected":
-      return tr("devices.conn.connected", "Connected");
+      return "Connected";
     case "connecting":
-      return tr("devices.conn.connecting", "Connecting");
+      return "Connecting";
     case "authenticating":
-      return tr("devices.conn.authenticating", "Authenticating");
+      return "Authenticating";
     case "reconnecting":
-      return tr("devices.conn.reconnecting", "Reconnecting");
+      return "Reconnecting";
     case "error":
-      return tr("devices.conn.error", "Needs attention");
+      return "Needs attention";
     default:
-      return tr("devices.conn.saved", "Saved");
+      return "Saved";
   }
 }
 
 function deviceAttentionLabel(level?: ManagedDevice["attentionState"]): string | null {
   switch (level) {
     case "critical":
-      return tr("devices.attention.critical", "Critical");
+      return "Critical";
     case "warning":
-      return tr("devices.attention.warning", "Attention");
+      return "Attention";
     case "info":
-      return tr("devices.attention.info", "Info");
+      return "Info";
     default:
       return null;
   }
@@ -284,31 +283,13 @@ function upsertManagedRemoteDevice(
 export function getTaskBadge(task: Task) {
   const outcome = classifyRunOutcome(task);
   const label = outcome.label;
-  if (outcome.successful)
-    return {
-      className: "done",
-      label: tr("devices.badge.completed", "Completed"),
-      icon: <CheckCircle2 size={12} />,
-    };
+  if (outcome.successful) return { className: "done", label, icon: <CheckCircle2 size={12} /> };
   if (
     outcome.kind === "failed" ||
     outcome.kind === "verification_failed" ||
     outcome.kind === "cancelled"
   )
-    return {
-      className: "failed",
-      label:
-        label === "Failed"
-          ? tr("devices.badge.failed", "Failed")
-          : label === "Cancelled"
-            ? tr("devices.badge.cancelled", "Cancelled")
-            : label === "Verification failed"
-              ? tr("devices.badge.verificationFailed", "Verification failed")
-              : label === "Verification unavailable"
-                ? tr("devices.badge.verificationUnavailable", "Verification unavailable")
-                : label,
-      icon: <XCircle size={12} />,
-    };
+    return { className: "failed", label, icon: <XCircle size={12} /> };
   if (outcome.exitCode !== null || isTaskAttention(task))
     return {
       className: "attention",
@@ -316,10 +297,8 @@ export function getTaskBadge(task: Task) {
         outcome.exitCode !== null
           ? label
           : task.terminalStatus === "awaiting_approval"
-            ? tr("devices.badge.approvalNeeded", "Approval needed")
-            : task.terminalStatus === "awaiting_verification"
-              ? tr("devices.badge.verifying", "Verifying")
-              : tr("devices.badge.needsInput", "Needs input"),
+            ? "Approval needed"
+            : "Needs input",
       icon: <AlertCircle size={12} />,
     };
   if (
@@ -328,21 +307,13 @@ export function getTaskBadge(task: Task) {
   )
     return { className: "running", label, icon: <Clock3 size={12} /> };
   if (task.status === "paused" || isAwaitingSessionStatus(task.status)) {
-    return {
-      className: "paused",
-      label: tr("devices.badge.paused", "Paused"),
-      icon: <PauseCircle size={12} />,
-    };
+    return { className: "paused", label: "Paused", icon: <PauseCircle size={12} /> };
   }
   if (task.status === "queued" || task.status === "pending" || task.status === "planning") {
     return {
       className: "pending",
       label:
-        task.status === "planning"
-          ? tr("devices.badge.planning", "Planning")
-          : task.status === "queued"
-            ? tr("devices.badge.queued", "Queued")
-            : tr("devices.badge.pending", "Pending"),
+        task.status === "planning" ? "Planning" : task.status === "queued" ? "Queued" : "Pending",
       icon: <Clock3 size={12} />,
     };
   }
@@ -369,13 +340,13 @@ const TASK_DOMAIN_ORDER: TaskDomain[] = [
   "general",
 ];
 const TASK_DOMAIN_LABEL: Record<TaskDomain, string> = {
-  auto: tr("devices.domain.auto", "Auto"),
-  code: tr("devices.domain.code", "Code"),
-  research: tr("devices.domain.research", "Research"),
-  operations: tr("devices.domain.operations", "Operations"),
-  writing: tr("devices.domain.writing", "Writing"),
-  general: tr("devices.domain.general", "General"),
-  media: tr("devices.domain.media", "Video"),
+  auto: "Auto",
+  code: "Code",
+  research: "Research",
+  operations: "Operations",
+  writing: "Writing",
+  general: "General",
+  media: "Video",
 };
 
 const APP_NAME = "ThWork";
@@ -395,7 +366,6 @@ export function DevicesPanel({
   initialDeviceId,
   openPairing = false,
 }: DevicesPanelProps) {
-  const { t } = useI18n();
   const overviewRef = useRef<HTMLDivElement | null>(null);
   const tasksRef = useRef<HTMLDivElement | null>(null);
   const devicesRef = useRef<HTMLDivElement | null>(null);
@@ -971,7 +941,7 @@ export function DevicesPanel({
   if (loading) {
     return (
       <div className="devices-panel">
-        <div className="devices-loading">{t("devices.loading", "Loading devices...")}</div>
+        <div className="devices-loading loading-note">Loading devices...</div>
       </div>
     );
   }
@@ -979,7 +949,8 @@ export function DevicesPanel({
   return (
     <div className="devices-panel">
       <div className="dp-header">
-        <h1 className="dp-title">{t("devices.title", "Devices")}</h1>
+        <h1 className="dp-title">Devices</h1>
+        <SessionHandoffReceive onOpenTask={onOpenTask} />
       </div>
 
       <div
@@ -990,13 +961,11 @@ export function DevicesPanel({
           <div className="dp-toolbar-primary">
             <span className="dp-device-pill">
               {activeDevice?.role === "local" ? <Laptop size={14} /> : <Server size={14} />}
-              {activeDevice?.name || t("devices.noDeviceSelected", "No device selected")}
+              {activeDevice?.name || "No device selected"}
             </span>
             <span className="dp-purpose-chip">{purposeLabel(activeDevice?.purpose)}</span>
             <span className="dp-run-chip">
-              {activeDevice?.role === "local"
-                ? t("devices.runHere", "Run here")
-                : t("devices.runRemote", "Run on selected remote")}
+              {activeDevice?.role === "local" ? "Run here" : "Run on selected remote"}
             </span>
           </div>
           <select
@@ -1005,7 +974,7 @@ export function DevicesPanel({
             onChange={(event) => setSelectedDeviceId(event.target.value)}
           >
             <option value="" disabled>
-              {t("devices.selectDevice", "Select managed device")}
+              Select managed device
             </option>
             {remoteDevices.map((device) => (
               <option key={device.id} value={device.id}>
@@ -1026,9 +995,7 @@ export function DevicesPanel({
                   onClick={() =>
                     setPendingAttachments((prev) => prev.filter((a) => a.path !== att.path))
                   }
-                  aria-label={t("devices.removeAttachment", `Remove ${att.name}`, {
-                    name: att.name,
-                  })}
+                  aria-label={`Remove ${att.name}`}
                 >
                   ×
                 </button>
@@ -1042,12 +1009,10 @@ export function DevicesPanel({
             className="dp-input"
             placeholder={
               !activeDevice
-                ? t("devices.placeholder.select", "Select a device to start a task...")
+                ? "Select a device to start a task..."
                 : submittingTask
-                  ? t("devices.placeholder.starting", "Starting task...")
-                  : t("devices.placeholder.startOn", `Start a task on ${activeDevice.name}...`, {
-                      name: activeDevice.name,
-                    })
+                  ? "Starting task..."
+                  : `Start a task on ${activeDevice.name}...`
             }
             value={taskPrompt}
             disabled={submittingTask || !activeDevice}
@@ -1066,8 +1031,8 @@ export function DevicesPanel({
             className="dp-input-action-btn"
             onClick={() => void handleAttachFiles()}
             disabled={!activeDevice || submittingTask}
-            aria-label={t("devices.attach", "Attach files")}
-            title={t("devices.attachTitle", "Attach files from this device")}
+            aria-label="Attach files"
+            title="Attach files from this device"
           >
             <Plus size={20} />
           </button>
@@ -1079,7 +1044,7 @@ export function DevicesPanel({
               disabled={!activeDevice}
               aria-haspopup="menu"
               aria-expanded={showOverflowMenu}
-              aria-label={t("devices.taskOptions", "Task options")}
+              aria-label="Task options"
             >
               <SlidersHorizontal size={20} />
             </button>
@@ -1087,7 +1052,7 @@ export function DevicesPanel({
               <div
                 className="overflow-menu-dropdown dp-overflow-dropdown dp-overflow-dropdown-solid"
                 role="menu"
-                aria-label={t("devices.taskOptions", "Task options")}
+                aria-label="Task options"
               >
                 <div className="overflow-menu-item" role="none">
                   <button
@@ -1111,8 +1076,8 @@ export function DevicesPanel({
                     </svg>
                     <span>
                       {workspace?.isTemp || isTempWorkspaceId(workspace?.id)
-                        ? t("devices.workFolder", "Work in a folder")
-                        : workspace?.name || t("devices.workFolder", "Work in a folder")}
+                        ? "Work in a folder"
+                        : workspace?.name || "Work in a folder"}
                     </span>
                   </button>
                 </div>
@@ -1129,10 +1094,8 @@ export function DevicesPanel({
                     <span className="overflow-submenu-trigger-content">
                       <span className="goal-mode-toggle-text">
                         <span className="goal-mode-label">
-                          {t("devices.access", "Access: ")}
-                          {accessProfileId
-                            ? getAccessProfileLabel(accessProfileId)
-                            : t("devices.accessDefault", "Default")}
+                          Access:{" "}
+                          {accessProfileId ? getAccessProfileLabel(accessProfileId) : "Default"}
                         </span>
                       </span>
                       <svg
@@ -1160,7 +1123,7 @@ export function DevicesPanel({
                     role="menuitem"
                   >
                     <span>/</span>
-                    <span>{t("devices.skills", "Skills")}</span>
+                    <span>Skills</span>
                     <Zap size={14} className="dp-overflow-zap" />
                   </button>
                 </div>
@@ -1173,9 +1136,7 @@ export function DevicesPanel({
                   >
                     <span className="goal-mode-toggle-switch-content">
                       <span className="goal-mode-toggle-text">
-                        <span className="goal-mode-label">
-                          {t("devices.autonomous", "Autonomous")}
-                        </span>
+                        <span className="goal-mode-label">Autonomous</span>
                       </span>
                       <span
                         className={`goal-mode-switch-track ${autonomousModeEnabled ? "on" : ""}`}
@@ -1195,7 +1156,7 @@ export function DevicesPanel({
                   >
                     <span className="goal-mode-toggle-switch-content">
                       <span className="goal-mode-toggle-text">
-                        <span className="goal-mode-label">{t("devices.collab", "Collab")}</span>
+                        <span className="goal-mode-label">Collab</span>
                       </span>
                       <span
                         className={`goal-mode-switch-track ${collaborativeModeEnabled ? "on" : ""}`}
@@ -1215,9 +1176,7 @@ export function DevicesPanel({
                   >
                     <span className="goal-mode-toggle-switch-content">
                       <span className="goal-mode-toggle-text">
-                        <span className="goal-mode-label">
-                          {t("devices.chronicle", "Chronicle")}
-                        </span>
+                        <span className="goal-mode-label">Chronicle</span>
                       </span>
                       <span
                         className={`goal-mode-switch-track ${chronicleEnabledForTask ? "on" : ""}`}
@@ -1253,9 +1212,7 @@ export function DevicesPanel({
                     <span className="overflow-submenu-trigger-content">
                       <span className="goal-mode-toggle-text">
                         <span className="goal-mode-label">
-                          {t("devices.domain.label", `Domain: ${TASK_DOMAIN_LABEL[taskDomain]}`, {
-                            label: TASK_DOMAIN_LABEL[taskDomain],
-                          })}
+                          Domain: {TASK_DOMAIN_LABEL[taskDomain]}
                         </span>
                       </span>
                       <svg
@@ -1279,9 +1236,7 @@ export function DevicesPanel({
                   >
                     <div className="overflow-submenu-header">
                       <span className="overflow-submenu-title">
-                        {overflowSubmenu === "domain"
-                          ? t("devices.submenu.domain", "Domain")
-                          : t("devices.submenu.profile", "Access profile")}
+                        {overflowSubmenu === "domain" ? "Domain" : "Access profile"}
                       </span>
                     </div>
                     {overflowSubmenu === "profile" ? (
@@ -1296,9 +1251,7 @@ export function DevicesPanel({
                           role="menuitemradio"
                           aria-checked={!accessProfileId}
                         >
-                          <span>
-                            {t("devices.submenu.configuredDefault", "Configured default")}
-                          </span>
+                          <span>Configured default</span>
                           {!accessProfileId && (
                             <svg
                               width="14"
@@ -1390,8 +1343,8 @@ export function DevicesPanel({
             type="button"
             className="dp-input-action-btn"
             disabled
-            aria-label={t("devices.voiceInput", "Voice input")}
-            title={t("devices.voiceInputTitle", "Voice input isn't available for device tasks")}
+            aria-label="Voice input"
+            title="Voice input isn't available for device tasks"
           >
             <Mic size={20} />
           </button>
@@ -1402,14 +1355,11 @@ export function DevicesPanel({
             disabled={
               !activeDevice || submittingTask || !taskPrompt.trim() || remoteDispatchUnavailable
             }
-            aria-label={t("devices.sendTask", "Send task")}
+            aria-label="Send task"
             title={
               remoteDispatchUnavailable
-                ? t(
-                    "devices.browserDispatchUnavailable",
-                    "Remote task dispatch is not available in this browser session.",
-                  )
-                : t("devices.sendTask", "Send task")
+                ? "Remote task dispatch is not available in this browser session."
+                : "Send task"
             }
           >
             <Send size={20} />
@@ -1417,10 +1367,7 @@ export function DevicesPanel({
         </div>
         {remoteDispatchUnavailable && (
           <div role="status" className="dp-browser-capability-note">
-            {t(
-              "devices.browserDispatchUnavailable",
-              "Remote task dispatch is not available in this browser session.",
-            )}
+            Remote task dispatch is not available in this browser session.
           </div>
         )}
       </div>
@@ -1443,34 +1390,32 @@ export function DevicesPanel({
 
       <div ref={tasksRef} className="dp-section">
         <div className="dp-section-header">
-          <span className="dp-section-label">{t("devices.tasks.running", "Running Tasks")}</span>
+          <span className="dp-section-label">Running Tasks</span>
           <div className="dp-filter-row">
             <button
               className={`dp-filter-chip${taskFilter === "selected" ? " active" : ""}`}
               onClick={() => setTaskFilter("selected")}
             >
-              {t("devices.tasks.filter.selected", "Selected")}
+              Selected
             </button>
             <button
               className={`dp-filter-chip${taskFilter === "all" ? " active" : ""}`}
               onClick={() => setTaskFilter("all")}
             >
-              {t("devices.tasks.filter.all", "All devices")}
+              All devices
             </button>
             <button
               className={`dp-filter-chip${taskFilter === "attention" ? " active" : ""}`}
               onClick={() => setTaskFilter("attention")}
             >
-              {t("devices.tasks.filter.attention", "Needs attention")}
+              Needs attention
             </button>
           </div>
         </div>
 
         {deviceTasks.length > 0 ? (
           <div className="dp-tasks-container expanded">
-            <div className="dp-task-feed-meta">
-              {t("devices.tasks.showing", `Showing ${taskCountLabel}`, { label: taskCountLabel })}
-            </div>
+            <div className="dp-task-feed-meta">Showing {taskCountLabel}</div>
             <div className="dp-tasks-grid">
               {deviceTasks.map((task) => {
                 const badge = getTaskBadge(task);
@@ -1491,12 +1436,12 @@ export function DevicesPanel({
                     <span className="dp-task-title">{task.title || task.prompt}</span>
                     <div className="dp-task-detail-row">
                       <span className="dp-task-device-badge">
-                        {taskDevice?.name || t("devices.tasks.thisDevice", "This device")}
+                        {taskDevice?.name || "This device"}
                       </span>
                       {isTaskAttention(task) ? (
                         <span className="dp-task-inline-alert">
                           {describeOutcomeFollowUp(task, classifyRunOutcome(task)) ||
-                            t("devices.tasks.waitingInput", "Waiting for input")}
+                            "Waiting for input"}
                         </span>
                       ) : null}
                     </div>
@@ -1515,19 +1460,19 @@ export function DevicesPanel({
         ) : (
           <div className="dp-placeholder">
             {taskFilter === "attention"
-              ? t("devices.empty.attention", "No tasks need attention right now.")
+              ? "No tasks need attention right now."
               : activeDevice
-                ? t("devices.empty.selection", "No tasks have been run for this selection yet.")
-                : t("devices.empty.selectDevice", "Select a device to view its tasks.")}
+                ? "No tasks have been run for this selection yet."
+                : "Select a device to view its tasks."}
           </div>
         )}
       </div>
 
       <div ref={devicesRef} className="dp-section">
         <div className="dp-section-header">
-          <span className="dp-section-label">{t("devices.section.devices", "Devices")}</span>
+          <span className="dp-section-label">Devices</span>
           <button className="dp-section-link" onClick={() => setOverlay({ type: "pairing" })}>
-            {t("devices.addNew", "Add new device > ")}
+            Add new device &gt;
           </button>
         </div>
         {remoteDevices.length > 0 ? (
@@ -1582,32 +1527,28 @@ export function DevicesPanel({
                         <span
                           className={`dp-device-status ${device.status === "connected" || device.role === "local" ? "online" : "off"}`}
                         >
-                          {device.role === "local"
-                            ? t("devices.tasks.thisDevice", "This device")
-                            : deviceConnectionLabel(device)}
+                          {device.role === "local" ? "This device" : deviceConnectionLabel(device)}
                         </span>
                       </div>
                     </div>
                     <div className="dp-device-stats">
                       <div className="dp-device-stat">
                         <strong>{device.activeRunCount || 0}</strong>
-                        <span>{t("devices.stat.activeRuns", "Active runs")}</span>
+                        <span>Active runs</span>
                       </div>
                       <div className="dp-device-stat">
                         <strong>{device.storageSummary?.workspaceCount || 0}</strong>
-                        <span>{t("devices.stat.workspaces", "Workspaces")}</span>
+                        <span>Workspaces</span>
                       </div>
                       <div className="dp-device-stat">
                         <strong>{device.appsSummary?.channelsEnabled || 0}</strong>
-                        <span>{t("devices.stat.appsOn", "Apps on")}</span>
+                        <span>Apps on</span>
                       </div>
                       <div className="dp-device-stat">
                         <strong>
-                          {device.lastSeenAt
-                            ? formatRelativeTime(device.lastSeenAt)
-                            : t("devices.stat.noSync", "No sync")}
+                          {device.lastSeenAt ? formatRelativeTime(device.lastSeenAt) : "No sync"}
                         </strong>
-                        <span>{t("devices.stat.lastSeen", "Last seen")}</span>
+                        <span>Last seen</span>
                       </div>
                     </div>
                     <div className="dp-device-footer">
@@ -1615,10 +1556,7 @@ export function DevicesPanel({
                         <div className="dp-device-alert-strip">{summary.alerts[0].title}</div>
                       ) : (
                         <div className="dp-device-hint">
-                          {t(
-                            "devices.hint.select",
-                            "Select this device to run tasks or inspect activity.",
-                          )}
+                          Select this device to run tasks or inspect activity.
                         </div>
                       )}
                       <div className="dp-device-actions">
@@ -1634,7 +1572,7 @@ export function DevicesPanel({
                               disabled={actionBusy}
                             >
                               <Unplug size={14} />
-                              {t("devices.btn.disconnect", "Disconnect")}
+                              Disconnect
                             </button>
                           ) : (
                             <button
@@ -1647,7 +1585,7 @@ export function DevicesPanel({
                               disabled={actionBusy}
                             >
                               <Plug2 size={14} />
-                              {t("devices.btn.connect", "Connect")}
+                              Connect
                             </button>
                           )
                         ) : null}
@@ -1660,7 +1598,7 @@ export function DevicesPanel({
                           }}
                         >
                           <AppWindow size={14} />
-                          {t("devices.btn.openApps", "Open Apps")}
+                          Open Apps
                         </button>
                         <button
                           type="button"
@@ -1671,7 +1609,7 @@ export function DevicesPanel({
                           }}
                         >
                           <HardDrive size={14} />
-                          {t("devices.btn.storage", "Storage")}
+                          Storage
                         </button>
                         <button
                           type="button"
@@ -1682,7 +1620,7 @@ export function DevicesPanel({
                           }}
                         >
                           <Activity size={14} />
-                          {t("devices.btn.details", "Details")}
+                          Details
                         </button>
                       </div>
                     </div>
@@ -1693,10 +1631,7 @@ export function DevicesPanel({
           </div>
         ) : (
           <div className="dp-placeholder">
-            {t(
-              "devices.empty.noDevices",
-              'No managed devices added yet. Use "Add new device >" to save or connect one.',
-            )}
+            No managed devices added yet. Use "Add new device &gt;" to save or connect one.
           </div>
         )}
       </div>
@@ -1711,10 +1646,8 @@ export function DevicesPanel({
         <section ref={appsRef} className="dp-support-card">
           <div className="dp-support-header">
             <div>
-              <span className="dp-support-eyebrow">
-                {t("devices.apps.eyebrow", "Apps & Accounts")}
-              </span>
-              <h3>{activeDevice?.name || t("devices.selectDeviceTitle", "Select a device")}</h3>
+              <span className="dp-support-eyebrow">Apps &amp; Accounts</span>
+              <h3>{activeDevice?.name || "Select a device"}</h3>
             </div>
             <button
               className="dp-section-link"
@@ -1723,7 +1656,7 @@ export function DevicesPanel({
                 activeDevice && setOverlay({ type: "apps", deviceId: activeDevice.id })
               }
             >
-              {t("devices.btn.manage", "Manage > ")}
+              Manage &gt;
             </button>
           </div>
           {activeSummary ? (
@@ -1731,15 +1664,15 @@ export function DevicesPanel({
               <div className="dp-support-stats">
                 <div>
                   <strong>{activeSummary.apps.channelsEnabled}</strong>
-                  <span>{t("devices.apps.enabled", "Enabled apps")}</span>
+                  <span>Enabled apps</span>
                 </div>
                 <div>
                   <strong>{activeSummary.apps.channelsTotal}</strong>
-                  <span>{t("devices.apps.total", "Total apps")}</span>
+                  <span>Total apps</span>
                 </div>
                 <div>
                   <strong>{activeSummary.apps.accounts?.length || 0}</strong>
-                  <span>{t("devices.apps.accounts", "Accounts")}</span>
+                  <span>Accounts</span>
                 </div>
               </div>
               <div className="dp-support-list">
@@ -1750,34 +1683,27 @@ export function DevicesPanel({
                       <span>{channel.type}</span>
                     </div>
                     <span className={`dp-inline-status ${channel.enabled ? "ok" : "muted"}`}>
-                      {channel.status ||
-                        (channel.enabled
-                          ? t("devices.apps.enabledState", "enabled")
-                          : t("devices.apps.disabledState", "disabled"))}
+                      {channel.status || (channel.enabled ? "enabled" : "disabled")}
                     </span>
                   </div>
                 ))}
                 {(activeSummary.apps.channels || []).length === 0 ? (
                   <div className="dp-placeholder compact">
-                    {t("devices.apps.none", "No apps configured for this device yet.")}
+                    No apps configured for this device yet.
                   </div>
                 ) : null}
               </div>
             </>
           ) : (
-            <div className="dp-placeholder compact">
-              {t("devices.apps.loadSummary", "Load a device summary to inspect its apps.")}
-            </div>
+            <div className="dp-placeholder compact">Load a device summary to inspect its apps.</div>
           )}
         </section>
 
         <section ref={storageRef} className="dp-support-card">
           <div className="dp-support-header">
             <div>
-              <span className="dp-support-eyebrow">
-                {t("devices.alerts.eyebrow", "Alerts & Updates")}
-              </span>
-              <h3>{activeDevice?.name || t("devices.selectDeviceTitle", "Select a device")}</h3>
+              <span className="dp-support-eyebrow">Alerts &amp; Updates</span>
+              <h3>{activeDevice?.name || "Select a device"}</h3>
             </div>
             <button
               className="dp-section-link"
@@ -1786,7 +1712,7 @@ export function DevicesPanel({
                 activeDevice && setOverlay({ type: "observer", deviceId: activeDevice.id })
               }
             >
-              {t("devices.btn.monitor", "Monitor > ")}
+              Monitor &gt;
             </button>
           </div>
           {activeSummary ? (
@@ -1801,25 +1727,19 @@ export function DevicesPanel({
                 </div>
               ))}
               {activeSummary.alerts.length === 0 ? (
-                <div className="dp-placeholder compact">
-                  {t("devices.alerts.none", "No diagnostic issues reported.")}
-                </div>
+                <div className="dp-placeholder compact">No diagnostic issues reported.</div>
               ) : null}
             </div>
           ) : (
-            <div className="dp-placeholder compact">
-              {t("devices.alerts.loadSummary", "Load a device summary to inspect alerts.")}
-            </div>
+            <div className="dp-placeholder compact">Load a device summary to inspect alerts.</div>
           )}
         </section>
 
         <section ref={alertsRef} className="dp-support-card">
           <div className="dp-support-header">
             <div>
-              <span className="dp-support-eyebrow">
-                {t("devices.storage.eyebrow", "Storage & Files")}
-              </span>
-              <h3>{activeDevice?.name || t("devices.selectDeviceTitle", "Select a device")}</h3>
+              <span className="dp-support-eyebrow">Storage &amp; Files</span>
+              <h3>{activeDevice?.name || "Select a device"}</h3>
             </div>
             <button
               className="dp-section-link"
@@ -1828,7 +1748,7 @@ export function DevicesPanel({
                 activeDevice && setOverlay({ type: "storage", deviceId: activeDevice.id })
               }
             >
-              {t("devices.btn.inspect", "Inspect > ")}
+              Inspect &gt;
             </button>
           </div>
           {activeSummary ? (
@@ -1836,15 +1756,15 @@ export function DevicesPanel({
               <div className="dp-support-stats">
                 <div>
                   <strong>{activeSummary.storage.workspaceCount}</strong>
-                  <span>{t("devices.storage.workspaces", "Workspaces")}</span>
+                  <span>Workspaces</span>
                 </div>
                 <div>
                   <strong>{activeSummary.storage.artifactCount}</strong>
-                  <span>{t("devices.storage.artifacts", "Artifacts")}</span>
+                  <span>Artifacts</span>
                 </div>
                 <div>
                   <strong>{formatBytes(activeSummary.storage.freeBytes)}</strong>
-                  <span>{t("devices.storage.free", "Free space")}</span>
+                  <span>Free space</span>
                 </div>
               </div>
               <div className="dp-support-list">
@@ -1857,26 +1777,20 @@ export function DevicesPanel({
                   </div>
                 ))}
                 {activeSummary.storage.workspaceRoots.length === 0 ? (
-                  <div className="dp-placeholder compact">
-                    {t("devices.storage.noRoots", "No workspace roots reported yet.")}
-                  </div>
+                  <div className="dp-placeholder compact">No workspace roots reported yet.</div>
                 ) : null}
               </div>
             </>
           ) : (
-            <div className="dp-placeholder compact">
-              {t("devices.storage.loadSummary", "Load a device summary to inspect storage.")}
-            </div>
+            <div className="dp-placeholder compact">Load a device summary to inspect storage.</div>
           )}
         </section>
 
         <section className="dp-support-card">
           <div className="dp-support-header">
             <div>
-              <span className="dp-support-eyebrow">
-                {t("devices.health.eyebrow", "Resource Health")}
-              </span>
-              <h3>{activeDevice?.name || t("devices.selectDeviceTitle", "Select a device")}</h3>
+              <span className="dp-support-eyebrow">Resource Health</span>
+              <h3>{activeDevice?.name || "Select a device"}</h3>
             </div>
             <button
               className="dp-section-link"
@@ -1885,27 +1799,27 @@ export function DevicesPanel({
                 activeDevice && setOverlay({ type: "details", deviceId: activeDevice.id })
               }
             >
-              {t("devices.btn.hardware", "Hardware > ")}
+              Hardware &gt;
             </button>
           </div>
           {activeSummary ? (
             <div className="dp-support-stats">
               <div>
                 <strong>{deviceMetricLabel(activeSummary.device, "cpuUsage")}</strong>
-                <span>{t("devices.health.cpu", "CPU Load")}</span>
+                <span>CPU Load</span>
               </div>
               <div>
                 <strong>{deviceMetricLabel(activeSummary.device, "memoryUsage")}</strong>
-                <span>{t("devices.health.memory", "Memory")}</span>
+                <span>Memory</span>
               </div>
               <div>
                 <strong>{deviceMetricLabel(activeSummary.device, "loadAverage")}</strong>
-                <span>{t("devices.health.loadAvg", "Load Avg")}</span>
+                <span>Load Avg</span>
               </div>
             </div>
           ) : (
             <div className="dp-placeholder compact">
-              {t("devices.health.loadSummary", "Load a device summary to inspect resources.")}
+              Load a device summary to inspect resources.
             </div>
           )}
         </section>
@@ -1913,10 +1827,10 @@ export function DevicesPanel({
 
       <div className="dp-section">
         <div className="dp-section-header">
-          <span className="dp-section-label">{t("devices.dispatch", "Dispatch")}</span>
+          <span className="dp-section-label">Dispatch</span>
         </div>
         {dispatchLoading ? (
-          <div className="dispatch-loading">{t("devices.dispatchLoading", "Loading…")}</div>
+          <div className="dispatch-loading loading-note">Loading…</div>
         ) : (
           (() => {
             const connectedChannels = dispatchChannels.filter((c) => c.status === "connected");
@@ -1946,72 +1860,46 @@ export function DevicesPanel({
                       />
                     </svg>
                   </div>
-                  <h2 className="dispatch-onboarding-title">
-                    {t("devices.dispatch.onGo", `${APP_NAME} on the go`, { app: APP_NAME })}
-                  </h2>
+                  <h2 className="dispatch-onboarding-title">{APP_NAME} on the go</h2>
                   <p className="dispatch-onboarding-subtitle">
-                    {t(
-                      "devices.dispatch.sub",
-                      `Dispatch tasks to ${APP_NAME} from WhatsApp, Telegram, Slack, and other messaging apps—in one continuous conversation.`,
-                      { app: APP_NAME },
-                    )}
+                    Dispatch tasks to {APP_NAME} from WhatsApp, Telegram, Slack, and other messaging
+                    apps—in one continuous conversation.
                   </p>
                   <div className="dispatch-feature-cards">
                     <div className="dispatch-feature-card">
                       <MessageCircle size={20} strokeWidth={2} className="dispatch-feature-icon" />
                       <p>
-                        {t(
-                          "devices.dispatch.feature1",
-                          `Your messaging apps act like a walkie-talkie that can communicate with ${APP_NAME} on your computer.`,
-                          { app: APP_NAME },
-                        )}
+                        Your messaging apps act like a walkie-talkie that can communicate with{" "}
+                        {APP_NAME} on your computer.
                       </p>
                     </div>
                     <div className="dispatch-feature-card">
                       <Send size={20} strokeWidth={2} className="dispatch-feature-icon" />
                       <p>
-                        {t(
-                          "devices.dispatch.feature2",
-                          `Just send ${APP_NAME} a message from WhatsApp, Telegram, or Slack, and it will work on tasks using your computer.`,
-                          { app: APP_NAME },
-                        )}
+                        Just send {APP_NAME} a message from WhatsApp, Telegram, or Slack, and it
+                        will work on tasks using your computer.
                       </p>
                     </div>
                     <div className="dispatch-feature-card">
                       <Clock size={20} strokeWidth={2} className="dispatch-feature-icon" />
-                      <p>
-                        {t(
-                          "devices.dispatch.feature3",
-                          `${APP_NAME} can also run tasks on a schedule or whenever you need them.`,
-                          {
-                            app: APP_NAME,
-                          },
-                        )}
-                      </p>
+                      <p>{APP_NAME} can also run tasks on a schedule or whenever you need them.</p>
                     </div>
                     <div className="dispatch-feature-card">
                       <Monitor size={20} strokeWidth={2} className="dispatch-feature-icon" />
                       <p>
-                        {t(
-                          "devices.dispatch.feature4",
-                          `Remember to keep your computer awake so ${APP_NAME} can keep working. `,
-                          { app: APP_NAME },
-                        )}
+                        Remember to keep your computer awake so {APP_NAME} can keep working.{" "}
                         <button
                           type="button"
                           className="dispatch-link"
-                          onClick={() => onOpenSettings?.("system")}
+                          onClick={() => onOpenSettings?.("general")}
                         >
-                          {t("devices.dispatch.learnMore", "Learn more")}
+                          Learn more
                         </button>
                       </p>
                     </div>
                   </div>
                   <span className="dispatch-section-label">
-                    {t(
-                      "devices.dispatch.connectLabel",
-                      "Connect at least one channel to get started",
-                    )}
+                    Connect at least one channel to get started
                   </span>
                   <div className="dispatch-setup-cards">
                     {DISPATCH_CHANNELS.map(({ type, label, icon: Icon, settingsTab }) => {
@@ -2027,28 +1915,12 @@ export function DevicesPanel({
                           <Icon size={20} strokeWidth={2} className="dispatch-setup-icon" />
                           <div className="dispatch-setup-card-content">
                             <strong>
-                              {isConnected
-                                ? t("devices.dispatch.connectedTo", `Connected to ${label}`, {
-                                    label,
-                                  })
-                                : t("devices.dispatch.connectTo", `Connect to ${label}`, { label })}
+                              {isConnected ? `Connected to ${label}` : `Connect to ${label}`}
                             </strong>
                             <span>
                               {isConnected
-                                ? t(
-                                    "devices.dispatch.sendFrom",
-                                    "Send tasks from " + label + " anytime",
-                                    {
-                                      label,
-                                    },
-                                  )
-                                : t(
-                                    "devices.dispatch.linkAccount",
-                                    `Link your ${label} account to dispatch tasks`,
-                                    {
-                                      label,
-                                    },
-                                  )}
+                                ? "Send tasks from " + label + " anytime"
+                                : `Link your ${label} account to dispatch tasks`}
                             </span>
                           </div>
                           {isConnected ? (
@@ -2065,20 +1937,18 @@ export function DevicesPanel({
                     className="dispatch-get-started-btn"
                     onClick={() => onOpenSettings?.("telegram")}
                   >
-                    {t("devices.dispatch.getStarted", "Get started")}
+                    Get started
                   </button>
                   <p className="dispatch-disclaimer">
-                    {t(
-                      "devices.dispatch.disclaimer",
-                      `${APP_NAME} will access your desktop (files, apps, and browser) to complete tasks you send from messaging apps. This may have security risks. Only connect devices and accounts that you own and trust. `,
-                      { app: APP_NAME },
-                    )}
+                    {APP_NAME} will access your desktop (files, apps, and browser) to complete tasks
+                    you send from messaging apps. This may have security risks. Only connect devices
+                    and accounts that you own and trust.{" "}
                     <button
                       type="button"
                       className="dispatch-link"
                       onClick={() => onOpenSettings?.("system")}
                     >
-                      {t("devices.dispatch.safely", "Learn how to use this safely")}
+                      Learn how to use this safely
                     </button>
                   </p>
                 </div>
@@ -2088,24 +1958,16 @@ export function DevicesPanel({
               <div className="dispatch-connected">
                 <div className="dispatch-info-card">
                   <p>
-                    <strong>{t("devices.dispatch", "Dispatch")}</strong>{" "}
-                    {t(
-                      "devices.dispatch.connectedInfo",
-                      "from your connected apps—seamless task handoff from WhatsApp, Telegram, Slack, and more.",
-                    )}
+                    <strong>Dispatch</strong> from your connected apps—seamless task handoff from
+                    WhatsApp, Telegram, Slack, and more.
                   </p>
                 </div>
                 <div className="dispatch-settings-list">
                   <div className="dispatch-settings-item">
                     <Monitor size={18} strokeWidth={2} />
                     <div>
-                      <strong>{t("devices.dispatch.keepAwake", "Keep this computer awake")}</strong>
-                      <span>
-                        {t(
-                          "devices.dispatch.keepAwakeSub",
-                          "Prevents sleep while Dispatch is running.",
-                        )}
-                      </span>
+                      <strong>Keep this computer awake</strong>
+                      <span>Prevents sleep while Dispatch is running.</span>
                     </div>
                     <label className="dispatch-toggle">
                       <input type="checkbox" defaultChecked={false} />
@@ -2114,12 +1976,8 @@ export function DevicesPanel({
                   </div>
                 </div>
                 <div className="dp-section">
-                  <span className="dp-section-label">{t("devices.outputs", "Outputs")}</span>
-                  <div className="dp-placeholder">
-                    {t("devices.outputs.empty", `Files ${APP_NAME} shares will appear here.`, {
-                      app: APP_NAME,
-                    })}
-                  </div>
+                  <span className="dp-section-label">Outputs</span>
+                  <div className="dp-placeholder">Files {APP_NAME} shares will appear here.</div>
                 </div>
               </div>
             );
@@ -2170,7 +2028,6 @@ function ModalShell({
   onClose: () => void;
   children: ReactNode;
 }) {
-  const { t } = useI18n();
   return (
     <div className="devices-onboarding-overlay" onClick={onClose}>
       <ModalDialog
@@ -2184,11 +2041,7 @@ function ModalShell({
             <h2>{title}</h2>
             {subtitle ? <p>{subtitle}</p> : null}
           </div>
-          <button
-            className="devices-remote-close"
-            onClick={onClose}
-            aria-label={t("devices.modal.closePopup", "Close popup")}
-          >
+          <button className="devices-remote-close" onClick={onClose} aria-label="Close popup">
             <X size={18} />
           </button>
         </div>
@@ -2205,7 +2058,6 @@ function DeviceConnectionOverlay({
   onClose: () => void;
   onRefresh: () => Promise<void>;
 }) {
-  const { t } = useI18n();
   const [remoteDevices, setRemoteDevices] = useState<ManagedDevice[]>([]);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
   const [isCreatingNewDevice, setIsCreatingNewDevice] = useState(false);
@@ -2215,7 +2067,7 @@ function DeviceConnectionOverlay({
   const [showToken, setShowToken] = useState(false);
   const [remoteUrl, setRemoteUrl] = useState("ws://127.0.0.1:18789");
   const [remoteToken, setRemoteToken] = useState("");
-  const [remoteDeviceName, setRemoteDeviceName] = useState("ThWork Remote Client");
+  const [remoteDeviceName, setRemoteDeviceName] = useState("CoWork Remote Client");
   const [purpose, setPurpose] = useState<ManagedDevice["purpose"]>("general");
   const [deviceStatus, setDeviceStatus] = useState<Record<string, RemoteGatewayStatus>>({});
   const [testResult, setTestResult] = useState<TestResult | null>(null);
@@ -2225,7 +2077,7 @@ function DeviceConnectionOverlay({
     setSelectedDeviceId(device.id);
     setRemoteUrl(device.config?.url || "ws://127.0.0.1:18789");
     setRemoteToken(device.config?.token || "");
-    setRemoteDeviceName(device.name || device.config?.deviceName || "ThWork Remote Client");
+    setRemoteDeviceName(device.name || device.config?.deviceName || "CoWork Remote Client");
     setPurpose(device.purpose || "general");
     setTestResult(null);
   }, []);
@@ -2272,7 +2124,7 @@ function DeviceConnectionOverlay({
     (): RemoteGatewayConfig => ({
       url: remoteUrl.trim(),
       token: remoteToken.trim(),
-      deviceName: remoteDeviceName.trim() || "ThWork Remote Client",
+      deviceName: remoteDeviceName.trim() || "CoWork Remote Client",
       autoReconnect: true,
       reconnectIntervalMs: 5000,
       maxReconnectAttempts: 10,
@@ -2283,7 +2135,7 @@ function DeviceConnectionOverlay({
   const buildManagedDevice = useCallback(
     (id: string): ManagedDevice => ({
       id,
-      name: remoteDeviceName.trim() || "ThWork Remote Client",
+      name: remoteDeviceName.trim() || "CoWork Remote Client",
       role: "remote",
       purpose,
       transport: inferTransport(buildConfig()),
@@ -2342,9 +2194,7 @@ function DeviceConnectionOverlay({
         if (connectAfterSave) {
           const result = await window.electronAPI?.connectDevice?.(nextId);
           if (!result?.ok) {
-            throw new Error(
-              result?.error || tr("devices.unableConnect", "Unable to connect device"),
-            );
+            throw new Error(result?.error || "Unable to connect device");
           }
           await onRefresh();
           onClose();
@@ -2359,10 +2209,7 @@ function DeviceConnectionOverlay({
         console.error("Failed to save remote device:", error);
         setTestResult({
           success: false,
-          message:
-            error instanceof Error
-              ? error.message
-              : tr("devices.unableSave", "Unable to save device"),
+          message: error instanceof Error ? error.message : "Unable to save device",
         });
       } finally {
         setSaving(false);
@@ -2380,20 +2227,17 @@ function DeviceConnectionOverlay({
         result?.ok
           ? {
               success: true,
-              message: t("devices.connectionSuccess", "Connection successful"),
+              message: "Connection successful",
               latencyMs: result.latencyMs,
             }
           : {
               success: false,
-              message: result?.error || t("devices.unableConnect", "Unable to connect"),
+              message: result?.error || "Unable to connect",
             },
       );
     } catch (error) {
       console.error("Failed to test remote gateway connection:", error);
-      setTestResult({
-        success: false,
-        message: t("devices.unableTest", "Unable to test connection"),
-      });
+      setTestResult({ success: false, message: "Unable to test connection" });
     } finally {
       setTesting(false);
     }
@@ -2401,17 +2245,14 @@ function DeviceConnectionOverlay({
 
   return (
     <ModalShell
-      title={t("devices.pairing.title", "Add new device")}
-      subtitle={t(
-        "devices.pairing.subtitle",
-        "Pair a remote ThWork OS once, then manage it from here.",
-      )}
+      title="Add new device"
+      subtitle="Pair a remote ThWork OS once, then manage it from here."
       onClose={onClose}
     >
       {loadingConfig ? (
         <div className="devices-remote-loading">
           <RefreshCw size={18} className="dp-spin" />
-          <span>{t("devices.pairing.loading", "Loading saved devices...")}</span>
+          <span>Loading saved devices...</span>
         </div>
       ) : (
         <>
@@ -2420,7 +2261,7 @@ function DeviceConnectionOverlay({
           {remoteDevices.length > 0 ? (
             <div className="devices-remote-saved">
               <div className="devices-remote-saved-header">
-                <h3>{t("devices.savedDevices", "Saved devices")}</h3>
+                <h3>Saved devices</h3>
                 <button
                   type="button"
                   className="devices-remote-link-btn"
@@ -2434,7 +2275,7 @@ function DeviceConnectionOverlay({
                     setTestResult(null);
                   }}
                 >
-                  {t("devices.newDevice", "New device")}
+                  New device
                 </button>
               </div>
               <div className="devices-remote-card-list">
@@ -2464,44 +2305,38 @@ function DeviceConnectionOverlay({
 
           <div className="devices-remote-form-card">
             <div className="devices-remote-saved-header">
-              <h3>
-                {selectedDeviceId && !isCreatingNewDevice
-                  ? t("devices.details", "Device details")
-                  : t("devices.newDevice", "New device")}
-              </h3>
+              <h3>{selectedDeviceId && !isCreatingNewDevice ? "Device details" : "New device"}</h3>
             </div>
 
             <div className="devices-remote-field">
-              <label htmlFor="devices-remote-name">{t("devices.deviceName", "Device name")}</label>
+              <label htmlFor="devices-remote-name">Device name</label>
               <input
                 id="devices-remote-name"
                 type="text"
                 value={remoteDeviceName}
                 onChange={(event) => setRemoteDeviceName(event.target.value)}
-                placeholder={t("views.devices.ph.deviceName", "Work Mac Mini")}
+                placeholder="Work Mac Mini"
               />
             </div>
 
             <div className="devices-remote-field">
-              <label htmlFor="devices-purpose">{t("devices.purposeLabel", "Purpose")}</label>
+              <label htmlFor="devices-purpose">Purpose</label>
               <select
                 id="devices-purpose"
                 value={purpose}
                 onChange={(event) => setPurpose(event.target.value as ManagedDevice["purpose"])}
               >
-                <option value="general">{t("devices.purposeOpt.general", "General")}</option>
-                <option value="work">{t("devices.purposeOpt.work", "Work")}</option>
-                <option value="personal">{t("devices.purposeOpt.personal", "Personal")}</option>
-                <option value="automation">
-                  {t("devices.purposeOpt.automation", "Automation")}
-                </option>
-                <option value="archive">{t("devices.purposeOpt.archive", "Archive")}</option>
-                <option value="primary">{t("devices.purposeOpt.primary", "Primary")}</option>
+                <option value="general">General</option>
+                <option value="work">Work</option>
+                <option value="personal">Personal</option>
+                <option value="automation">Automation</option>
+                <option value="archive">Archive</option>
+                <option value="primary">Primary</option>
               </select>
             </div>
 
             <div className="devices-remote-field">
-              <label htmlFor="devices-remote-url">{t("devices.gatewayUrl", "Gateway URL")}</label>
+              <label htmlFor="devices-remote-url">Gateway URL</label>
               <input
                 id="devices-remote-url"
                 type="text"
@@ -2512,21 +2347,21 @@ function DeviceConnectionOverlay({
             </div>
 
             <div className="devices-remote-field">
-              <label htmlFor="devices-remote-token">{t("devices.tokenLabel", "Token")}</label>
+              <label htmlFor="devices-remote-token">Token</label>
               <div className="devices-remote-token-row">
                 <input
                   id="devices-remote-token"
                   type={showToken ? "text" : "password"}
                   value={remoteToken}
                   onChange={(event) => setRemoteToken(event.target.value)}
-                  placeholder={t("devices.tokenPlaceholder", "Remote auth token")}
+                  placeholder="Remote auth token"
                 />
                 <button
                   type="button"
                   className="devices-remote-inline-btn"
                   onClick={() => setShowToken((value) => !value)}
                 >
-                  {showToken ? t("devices.token.hide", "Hide") : t("devices.token.show", "Show")}
+                  {showToken ? "Hide" : "Show"}
                 </button>
               </div>
             </div>
@@ -2536,8 +2371,7 @@ function DeviceConnectionOverlay({
                 className={`devices-remote-feedback ${testResult.success ? "success" : "error"}`}
               >
                 {testResult.success
-                  ? t("devices.connectionSuccess", "Connection successful") +
-                    (testResult.latencyMs ? ` (${testResult.latencyMs}ms)` : "")
+                  ? `Connection successful${testResult.latencyMs ? ` (${testResult.latencyMs}ms)` : ""}`
                   : testResult.message}
               </div>
             ) : null}
@@ -2548,29 +2382,21 @@ function DeviceConnectionOverlay({
                 onClick={handleTestConnection}
                 disabled={testing || !remoteUrl.trim() || !remoteToken.trim()}
               >
-                {testing
-                  ? t("devices.testing", "Testing...")
-                  : t("devices.testConnection", "Test Connection")}
+                {testing ? "Testing..." : "Test Connection"}
               </button>
               <button
                 className="dp-secondary-btn"
                 onClick={() => void saveDevice(false)}
                 disabled={saving || !remoteUrl.trim() || !remoteToken.trim()}
               >
-                {saving
-                  ? t("devices.saving", "Saving...")
-                  : selectedDeviceId
-                    ? t("devices.updateDevice", "Update Device")
-                    : t("devices.addDevice", "Add Device")}
+                {saving ? "Saving..." : selectedDeviceId ? "Update Device" : "Add Device"}
               </button>
               <button
                 className="dp-primary-btn"
                 onClick={() => void saveDevice(true)}
                 disabled={saving || !remoteUrl.trim() || !remoteToken.trim()}
               >
-                {saving
-                  ? t("devices.working", "Working...")
-                  : t("devices.connectDevice", "Connect Device")}
+                {saving ? "Working..." : "Connect Device"}
               </button>
             </div>
           </div>
@@ -2593,7 +2419,6 @@ function DeviceDetailsDrawer({
   onDisconnect: (deviceId: string) => Promise<void>;
   onRemove: (deviceId: string) => Promise<void>;
 }) {
-  const { t } = useI18n();
   const { device } = summary;
   return (
     <div className="dp-drawer-overlay" onClick={onClose}>
@@ -2605,16 +2430,10 @@ function DeviceDetailsDrawer({
       >
         <div className="dp-drawer-header">
           <div>
-            <span className="dp-support-eyebrow">
-              {t("devices.drawer.eyebrow", "Device details")}
-            </span>
+            <span className="dp-support-eyebrow">Device details</span>
             <h2>{device.name}</h2>
           </div>
-          <button
-            className="devices-remote-close"
-            onClick={onClose}
-            aria-label={t("devices.drawer.close", "Close drawer")}
-          >
+          <button className="devices-remote-close" onClick={onClose} aria-label="Close drawer">
             <X size={18} />
           </button>
         </div>
@@ -2624,19 +2443,19 @@ function DeviceDetailsDrawer({
             device.status === "connected" ? (
               <button className="dp-secondary-btn" onClick={() => void onDisconnect(device.id)}>
                 <Unplug size={14} />
-                {t("devices.btn.disconnect", "Disconnect")}
+                Disconnect
               </button>
             ) : (
               <button className="dp-primary-btn" onClick={() => void onConnect(device.id)}>
                 <Plug2 size={14} />
-                {t("devices.btn.connect", "Connect")}
+                Connect
               </button>
             )
           ) : null}
           {device.role === "remote" ? (
             <button className="dp-secondary-btn danger" onClick={() => void onRemove(device.id)}>
               <Trash2 size={14} />
-              {t("devices.details.remove", "Remove device")}
+              Remove device
             </button>
           ) : null}
         </div>
@@ -2644,74 +2463,57 @@ function DeviceDetailsDrawer({
         <div className="dp-detail-grid">
           <DetailBlock
             icon={<Wifi size={14} />}
-            label={t("devices.dl.status", "Status")}
+            label="Status"
             value={deviceConnectionLabel(device)}
           />
           <DetailBlock
             icon={<ShieldCheck size={14} />}
-            label={t("devices.dl.purpose", "Purpose")}
+            label="Purpose"
             value={purposeLabel(device.purpose)}
           />
-          <DetailBlock
-            icon={<Server size={14} />}
-            label={t("devices.dl.transport", "Transport")}
-            value={device.transport}
-          />
+          <DetailBlock icon={<Server size={14} />} label="Transport" value={device.transport} />
           <DetailBlock
             icon={<Activity size={14} />}
-            label={t("devices.dl.version", "Version")}
-            value={device.version || t("devices.dl.unknown", "Unknown")}
+            label="Version"
+            value={device.version || "Unknown"}
           />
-          <DetailBlock
-            icon={<Cpu size={14} />}
-            label={t("devices.dl.platform", "Platform")}
-            value={device.platform}
-          />
+          <DetailBlock icon={<Cpu size={14} />} label="Platform" value={device.platform} />
           <DetailBlock
             icon={<Bell size={14} />}
-            label={t("devices.dl.lastSeen", "Last seen")}
-            value={
-              device.lastSeenAt
-                ? formatRelativeTime(device.lastSeenAt)
-                : t("devices.dl.notYet", "Not yet")
-            }
+            label="Last seen"
+            value={device.lastSeenAt ? formatRelativeTime(device.lastSeenAt) : "Not yet"}
           />
         </div>
 
         <div className="dp-drawer-section">
-          <h3>{t("devices.runtime", "Runtime")}</h3>
+          <h3>Runtime</h3>
           <div className="dp-code-list">
-            <code>
-              {summary.runtime?.cwd || t("devices.runtime.noSnapshot", "No runtime snapshot yet")}
-            </code>
-            <code>
-              {summary.runtime?.userDataDir ||
-                t("devices.runtime.noUserData", "No user data path reported")}
-            </code>
+            <code>{summary.runtime?.cwd || "No runtime snapshot yet"}</code>
+            <code>{summary.runtime?.userDataDir || "No user data path reported"}</code>
             <code>{`profile:${summary.runtime?.activeProfileId || "default"}`}</code>
-            <code>{device.config?.url || t("devices.runtime.local", "Local device")}</code>
+            <code>{device.config?.url || "Local device"}</code>
           </div>
         </div>
 
         <div className="dp-drawer-section">
-          <h3>{t("devices.diagnostics", "Diagnostics")}</h3>
+          <h3>Diagnostics</h3>
           <div className="dp-support-list">
             <div className="dp-support-row">
               <div>
                 <strong>{summary.tasks.active}</strong>
-                <span>{t("devices.diag.activeRuns", "Active runs")}</span>
+                <span>Active runs</span>
               </div>
             </div>
             <div className="dp-support-row">
               <div>
                 <strong>{summary.apps.approvalsPending}</strong>
-                <span>{t("devices.diag.approvals", "Approvals pending")}</span>
+                <span>Approvals pending</span>
               </div>
             </div>
             <div className="dp-support-row">
               <div>
                 <strong>{summary.apps.inputRequestsPending}</strong>
-                <span>{t("devices.diag.inputRequests", "Input requests pending")}</span>
+                <span>Input requests pending</span>
               </div>
             </div>
           </div>
@@ -2832,70 +2634,43 @@ function toOptionalNumber(value: string): number | undefined {
 function getChannelSetupHint(type: AppsChannelType, draft: ChannelDraftState): string {
   switch (type) {
     case "whatsapp":
-      return tr(
-        "devices.hint.whatsapp",
-        "Create the WhatsApp connection here, then finish pairing from the remote device QR flow.",
-      );
+      return "Create the WhatsApp connection here, then finish pairing from the remote device QR flow.";
     case "telegram":
-      return tr(
-        "devices.hint.telegram",
-        "Paste the Telegram bot token from BotFather. The remote device will host the bot.",
-      );
+      return "Paste the Telegram bot token from BotFather. The remote device will host the bot.";
     case "slack":
-      return tr(
-        "devices.hint.slack",
-        "Use the Slack bot token and app-level token from your Slack app. Socket Mode is required.",
-      );
+      return "Use the Slack bot token and app-level token from your Slack app. Socket Mode is required.";
     case "teams":
-      return tr(
-        "devices.hint.teams",
-        "Use your Azure Bot registration credentials. The remote device will run the Teams endpoint.",
-      );
+      return "Use your Azure Bot registration credentials. The remote device will run the Teams endpoint.";
     case "email":
       return draft.emailProtocol === "loom"
-        ? tr("devices.hint.email.loom", "Connect a Loom mailbox endpoint on the remote device.")
-        : tr(
-            "devices.hint.email.imap",
-            "Connect IMAP/SMTP credentials so the remote device can isolate your email session.",
-          );
+        ? "Connect a Loom mailbox endpoint on the remote device."
+        : "Connect IMAP/SMTP credentials so the remote device can isolate your email session.";
   }
 }
 
 function validateChannelDraft(type: AppsChannelType, draft: ChannelDraftState): string | null {
-  if (!draft.name.trim()) return tr("devices.validate.name", "Connection name is required.");
+  if (!draft.name.trim()) return "Connection name is required.";
   switch (type) {
     case "telegram":
-      return draft.telegramBotToken.trim()
-        ? null
-        : tr("devices.validate.telegram", "Telegram bot token is required.");
+      return draft.telegramBotToken.trim() ? null : "Telegram bot token is required.";
     case "slack":
-      if (!draft.slackBotToken.trim())
-        return tr("devices.validate.slackBot", "Slack bot token is required.");
-      if (!draft.slackAppToken.trim())
-        return tr("devices.validate.slackApp", "Slack app token is required.");
+      if (!draft.slackBotToken.trim()) return "Slack bot token is required.";
+      if (!draft.slackAppToken.trim()) return "Slack app token is required.";
       return null;
     case "teams":
-      if (!draft.teamsAppId.trim())
-        return tr("devices.validate.teamsId", "Teams app ID is required.");
-      if (!draft.teamsAppPassword.trim())
-        return tr("devices.validate.teamsPassword", "Teams app password is required.");
+      if (!draft.teamsAppId.trim()) return "Teams app ID is required.";
+      if (!draft.teamsAppPassword.trim()) return "Teams app password is required.";
       return null;
     case "email":
       if (draft.emailProtocol === "loom") {
-        if (!draft.emailLoomBaseUrl.trim())
-          return tr("devices.validate.loomUrl", "Loom base URL is required.");
-        if (!draft.emailLoomAccessToken.trim())
-          return tr("devices.validate.loomToken", "Loom access token is required.");
+        if (!draft.emailLoomBaseUrl.trim()) return "Loom base URL is required.";
+        if (!draft.emailLoomAccessToken.trim()) return "Loom access token is required.";
         return null;
       }
-      if (!draft.emailAddress.trim())
-        return tr("devices.validate.emailAddress", "Email address is required.");
-      if (!draft.emailPassword.trim())
-        return tr("devices.validate.emailPassword", "Email password is required.");
-      if (!draft.emailImapHost.trim())
-        return tr("devices.validate.imapHost", "IMAP host is required.");
-      if (!draft.emailSmtpHost.trim())
-        return tr("devices.validate.smtpHost", "SMTP host is required.");
+      if (!draft.emailAddress.trim()) return "Email address is required.";
+      if (!draft.emailPassword.trim()) return "Email password is required.";
+      if (!draft.emailImapHost.trim()) return "IMAP host is required.";
+      if (!draft.emailSmtpHost.trim()) return "SMTP host is required.";
       return null;
     case "whatsapp":
     default:
@@ -3012,7 +2787,6 @@ function AppsManagerModal({
   onRefresh: () => Promise<void>;
 }) {
   const { device } = summary;
-  const { t } = useI18n();
   const [channels, setChannels] = useState<DeviceChannel[]>(summary.apps.channels || []);
   const [accounts, setAccounts] = useState<DeviceAccount[]>(summary.apps.accounts || []);
   const [loading, setLoading] = useState(false);
@@ -3101,18 +2875,15 @@ function AppsManagerModal({
 
   return (
     <ModalShell
-      title={t("devices.apps.title", `${device.name} apps`, { name: device.name })}
-      subtitle={t(
-        "devices.apps.subtitle",
-        "Manage channels, connectors, and linked accounts without leaving Devices.",
-      )}
+      title={`${device.name} apps`}
+      subtitle="Manage channels, connectors, and linked accounts without leaving Devices."
       onClose={onClose}
     >
       <div className="dp-modal-section">
         <div className="devices-remote-saved-header">
-          <h3>{t("devices.connections", "Connections")}</h3>
+          <h3>Connections</h3>
           <button className="devices-remote-link-btn" onClick={() => void loadApps()}>
-            {loading ? t("devices.refreshing", "Refreshing...") : t("devices.refresh", "Refresh")}
+            {loading ? "Refreshing..." : "Refresh"}
           </button>
         </div>
 
@@ -3127,11 +2898,11 @@ function AppsManagerModal({
                 setFormError(null);
               }}
             >
-              <option value="whatsapp">{t("devices.channel.whatsapp", "WhatsApp")}</option>
-              <option value="telegram">{t("devices.channel.telegram", "Telegram")}</option>
-              <option value="slack">{t("devices.channel.slack", "Slack")}</option>
-              <option value="teams">{t("devices.channel.teams", "Teams")}</option>
-              <option value="email">{t("devices.channel.email", "Email")}</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="telegram">Telegram</option>
+              <option value="slack">Slack</option>
+              <option value="teams">Teams</option>
+              <option value="email">Email</option>
             </select>
             <input
               type="text"
@@ -3139,7 +2910,7 @@ function AppsManagerModal({
               onChange={(event) =>
                 setDraft((current) => ({ ...current, name: event.target.value }))
               }
-              placeholder={t("devices.connName", "Connection name")}
+              placeholder="Connection name"
             />
             <select
               value={draft.securityMode}
@@ -3150,9 +2921,9 @@ function AppsManagerModal({
                 }))
               }
             >
-              <option value="pairing">{t("devices.security.pairing", "Pairing mode")}</option>
-              <option value="allowlist">{t("devices.security.allowlist", "Allowlist")}</option>
-              <option value="open">{t("devices.security.open", "Open")}</option>
+              <option value="pairing">Pairing mode</option>
+              <option value="allowlist">Allowlist</option>
+              <option value="open">Open</option>
             </select>
           </div>
 
@@ -3161,7 +2932,7 @@ function AppsManagerModal({
           {newChannelType === "whatsapp" ? (
             <div className="dp-channel-fields">
               <label className="devices-remote-field">
-                <span>{t("devices.field.allowedNumbers", "Allowed numbers")}</span>
+                <span>Allowed numbers</span>
                 <textarea
                   value={draft.whatsappAllowedNumbers}
                   onChange={(event) =>
@@ -3175,7 +2946,7 @@ function AppsManagerModal({
                 />
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.responsePrefix", "Response prefix")}</span>
+                <span>Response prefix</span>
                 <input
                   type="text"
                   value={draft.whatsappResponsePrefix}
@@ -3199,7 +2970,7 @@ function AppsManagerModal({
                     }))
                   }
                 />
-                <span>{t("devices.field.selfChat", "Enable self-chat mode")}</span>
+                <span>Enable self-chat mode</span>
               </label>
             </div>
           ) : null}
@@ -3207,7 +2978,7 @@ function AppsManagerModal({
           {newChannelType === "telegram" ? (
             <div className="dp-channel-fields">
               <label className="devices-remote-field">
-                <span>{t("devices.field.botToken", "Bot token")}</span>
+                <span>Bot token</span>
                 <input
                   type="password"
                   value={draft.telegramBotToken}
@@ -3226,7 +2997,7 @@ function AppsManagerModal({
           {newChannelType === "slack" ? (
             <div className="dp-channel-fields">
               <label className="devices-remote-field">
-                <span>{t("devices.field.botToken", "Bot token")}</span>
+                <span>Bot token</span>
                 <input
                   type="password"
                   value={draft.slackBotToken}
@@ -3237,7 +3008,7 @@ function AppsManagerModal({
                 />
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.appToken", "App token")}</span>
+                <span>App token</span>
                 <input
                   type="password"
                   value={draft.slackAppToken}
@@ -3248,7 +3019,7 @@ function AppsManagerModal({
                 />
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.signingSecret", "Signing secret")}</span>
+                <span>Signing secret</span>
                 <input
                   type="password"
                   value={draft.slackSigningSecret}
@@ -3258,7 +3029,7 @@ function AppsManagerModal({
                       slackSigningSecret: event.target.value,
                     }))
                   }
-                  placeholder={t("devices.field.optional", "Optional")}
+                  placeholder="Optional"
                 />
               </label>
             </div>
@@ -3267,18 +3038,18 @@ function AppsManagerModal({
           {newChannelType === "teams" ? (
             <div className="dp-channel-fields">
               <label className="devices-remote-field">
-                <span>{t("devices.field.appId", "App ID")}</span>
+                <span>App ID</span>
                 <input
                   type="text"
                   value={draft.teamsAppId}
                   onChange={(event) =>
                     setDraft((current) => ({ ...current, teamsAppId: event.target.value }))
                   }
-                  placeholder={t("views.devices.ph.msAppId", "Microsoft app ID")}
+                  placeholder="Microsoft app ID"
                 />
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.appPassword", "App password")}</span>
+                <span>App password</span>
                 <input
                   type="password"
                   value={draft.teamsAppPassword}
@@ -3288,22 +3059,22 @@ function AppsManagerModal({
                       teamsAppPassword: event.target.value,
                     }))
                   }
-                  placeholder={t("views.devices.ph.msAppPassword", "Microsoft app password")}
+                  placeholder="Microsoft app password"
                 />
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.tenantId", "Tenant ID")}</span>
+                <span>Tenant ID</span>
                 <input
                   type="text"
                   value={draft.teamsTenantId}
                   onChange={(event) =>
                     setDraft((current) => ({ ...current, teamsTenantId: event.target.value }))
                   }
-                  placeholder={t("devices.field.optional", "Optional")}
+                  placeholder="Optional"
                 />
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.webhookPort", "Webhook port")}</span>
+                <span>Webhook port</span>
                 <input
                   type="text"
                   value={draft.teamsWebhookPort}
@@ -3319,7 +3090,7 @@ function AppsManagerModal({
           {newChannelType === "email" ? (
             <div className="dp-channel-fields">
               <label className="devices-remote-field">
-                <span>{t("devices.field.protocol", "Protocol")}</span>
+                <span>Protocol</span>
                 <select
                   value={draft.emailProtocol}
                   onChange={(event) =>
@@ -3329,28 +3100,26 @@ function AppsManagerModal({
                     }))
                   }
                 >
-                  <option value="imap-smtp">
-                    {t("devices.field.protocol.imapSmtp", "IMAP / SMTP")}
-                  </option>
-                  <option value="loom">{t("devices.field.protocol.loom", "Loom")}</option>
+                  <option value="imap-smtp">IMAP / SMTP</option>
+                  <option value="loom">Loom</option>
                 </select>
               </label>
               <label className="devices-remote-field">
-                <span>{t("devices.field.displayName", "Display name")}</span>
+                <span>Display name</span>
                 <input
                   type="text"
                   value={draft.emailDisplayName}
                   onChange={(event) =>
                     setDraft((current) => ({ ...current, emailDisplayName: event.target.value }))
                   }
-                  placeholder={t("devices.field.optional", "Optional")}
+                  placeholder="Optional"
                 />
               </label>
 
               {draft.emailProtocol === "imap-smtp" ? (
                 <>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.emailAddress", "Email address")}</span>
+                    <span>Email address</span>
                     <input
                       type="text"
                       value={draft.emailAddress}
@@ -3361,18 +3130,18 @@ function AppsManagerModal({
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.password", "Password")}</span>
+                    <span>Password</span>
                     <input
                       type="password"
                       value={draft.emailPassword}
                       onChange={(event) =>
                         setDraft((current) => ({ ...current, emailPassword: event.target.value }))
                       }
-                      placeholder={t("devices.field.password.ph", "App password")}
+                      placeholder="App password"
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.imapHost", "IMAP host")}</span>
+                    <span>IMAP host</span>
                     <input
                       type="text"
                       value={draft.emailImapHost}
@@ -3383,7 +3152,7 @@ function AppsManagerModal({
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.imapPort", "IMAP port")}</span>
+                    <span>IMAP port</span>
                     <input
                       type="text"
                       value={draft.emailImapPort}
@@ -3394,7 +3163,7 @@ function AppsManagerModal({
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.smtpHost", "SMTP host")}</span>
+                    <span>SMTP host</span>
                     <input
                       type="text"
                       value={draft.emailSmtpHost}
@@ -3405,7 +3174,7 @@ function AppsManagerModal({
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.smtpPort", "SMTP port")}</span>
+                    <span>SMTP port</span>
                     <input
                       type="text"
                       value={draft.emailSmtpPort}
@@ -3419,7 +3188,7 @@ function AppsManagerModal({
               ) : (
                 <>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.loomBaseUrl", "Loom base URL")}</span>
+                    <span>Loom base URL</span>
                     <input
                       type="text"
                       value={draft.emailLoomBaseUrl}
@@ -3433,7 +3202,7 @@ function AppsManagerModal({
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.loomToken", "Loom access token")}</span>
+                    <span>Loom access token</span>
                     <input
                       type="password"
                       value={draft.emailLoomAccessToken}
@@ -3443,11 +3212,11 @@ function AppsManagerModal({
                           emailLoomAccessToken: event.target.value,
                         }))
                       }
-                      placeholder={t("views.devices.ph.accessToken", "Access token")}
+                      placeholder="Access token"
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.loomIdentity", "Loom identity")}</span>
+                    <span>Loom identity</span>
                     <input
                       type="text"
                       value={draft.emailLoomIdentity}
@@ -3457,11 +3226,11 @@ function AppsManagerModal({
                           emailLoomIdentity: event.target.value,
                         }))
                       }
-                      placeholder={t("devices.field.optional", "Optional")}
+                      placeholder="Optional"
                     />
                   </label>
                   <label className="devices-remote-field">
-                    <span>{t("devices.field.mailboxFolder", "Mailbox folder")}</span>
+                    <span>Mailbox folder</span>
                     <input
                       type="text"
                       value={draft.emailLoomMailboxFolder}
@@ -3487,9 +3256,7 @@ function AppsManagerModal({
               onClick={() => void handleAddChannel()}
               disabled={workingKey === "channel:create"}
             >
-              {workingKey === "channel:create"
-                ? t("devices.adding", "Adding...")
-                : t("devices.addConnection", "Add connection")}
+              {workingKey === "channel:create" ? "Adding..." : "Add connection"}
             </button>
           </div>
         </div>
@@ -3500,7 +3267,7 @@ function AppsManagerModal({
               <div>
                 <strong>{channel.name}</strong>
                 <span>
-                  {channel.type} • {channel.status || t("devices.status.unknown", "unknown")}
+                  {channel.type} • {channel.status || "unknown"}
                 </span>
               </div>
               <div className="dp-channel-actions">
@@ -3517,37 +3284,33 @@ function AppsManagerModal({
                     workingKey === `channel.disable:${channel.id}`
                   }
                 >
-                  {channel.enabled
-                    ? t("devices.channel.disable", "Disable")
-                    : t("devices.channel.enable", "Enable")}
+                  {channel.enabled ? "Disable" : "Enable"}
                 </button>
                 <button
                   className="dp-ghost-btn"
                   onClick={() => void runChannelAction(channel.id, "channel.test")}
                   disabled={workingKey === `channel.test:${channel.id}`}
                 >
-                  {t("devices.channel.test", "Test")}
+                  Test
                 </button>
                 <button
                   className="dp-ghost-btn danger"
                   onClick={() => void runChannelAction(channel.id, "channel.remove")}
                   disabled={workingKey === `channel.remove:${channel.id}`}
                 >
-                  {t("devices.channel.remove", "Remove")}
+                  Remove
                 </button>
               </div>
             </div>
           ))}
           {channels.length === 0 ? (
-            <div className="dp-placeholder compact">
-              {t("devices.channels.none", "No connections configured yet.")}
-            </div>
+            <div className="dp-placeholder compact">No connections configured yet.</div>
           ) : null}
         </div>
       </div>
 
       <div className="dp-modal-section">
-        <h3>{t("devices.accounts", "Accounts")}</h3>
+        <h3>Accounts</h3>
         <div className="dp-support-list">
           {accounts.map((account) => (
             <div key={account.id} className="dp-support-row">
@@ -3561,9 +3324,7 @@ function AppsManagerModal({
             </div>
           ))}
           {accounts.length === 0 ? (
-            <div className="dp-placeholder compact">
-              {t("devices.accounts.none", "No managed accounts linked to this device.")}
-            </div>
+            <div className="dp-placeholder compact">No managed accounts linked to this device.</div>
           ) : null}
         </div>
       </div>
@@ -3578,30 +3339,24 @@ function StorageModal({
   summary: ManagedDeviceSummary;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
   return (
     <ModalShell
-      title={t("devices.storage.title", `${summary.device.name} storage`, {
-        name: summary.device.name,
-      })}
-      subtitle={t(
-        "devices.storage.subtitle",
-        "Workspace roots, saved artifacts, and free disk space.",
-      )}
+      title={`${summary.device.name} storage`}
+      subtitle="Workspace roots, saved artifacts, and free disk space."
       onClose={onClose}
     >
       <div className="dp-support-stats">
         <div>
           <strong>{summary.storage.workspaceCount}</strong>
-          <span>{t("devices.storage.workspaceRoots", "Workspace roots")}</span>
+          <span>Workspace roots</span>
         </div>
         <div>
           <strong>{summary.storage.artifactCount}</strong>
-          <span>{t("devices.storage.artifacts", "Artifacts")}</span>
+          <span>Artifacts</span>
         </div>
         <div>
           <strong>{formatBytes(summary.storage.freeBytes)}</strong>
-          <span>{t("devices.storage.freeDisk", "Free disk")}</span>
+          <span>Free disk</span>
         </div>
       </div>
       <div className="dp-support-list">
@@ -3614,9 +3369,7 @@ function StorageModal({
           </div>
         ))}
         {summary.storage.workspaceRoots.length === 0 ? (
-          <div className="dp-placeholder compact">
-            {t("devices.storage.noRoots", "No workspace roots reported yet.")}
-          </div>
+          <div className="dp-placeholder compact">No workspace roots reported yet.</div>
         ) : null}
       </div>
     </ModalShell>
@@ -3630,20 +3383,14 @@ function ObserverModal({
   summary: ManagedDeviceSummary;
   onClose: () => void;
 }) {
-  const { t } = useI18n();
   return (
     <ModalShell
-      title={t("devices.observer.title", `${summary.device.name} observer`, {
-        name: summary.device.name,
-      })}
-      subtitle={t(
-        "devices.observer.subtitle",
-        "Alerts, approvals, and connection events for the selected device.",
-      )}
+      title={`${summary.device.name} observer`}
+      subtitle="Alerts, approvals, and connection events for the selected device."
       onClose={onClose}
     >
       <div className="dp-modal-section">
-        <h3>{t("devices.observer.alerts", "Alerts")}</h3>
+        <h3>Alerts</h3>
         <div className="dp-support-list">
           {summary.alerts.map((alert) => (
             <div key={alert.id} className="dp-support-row">
@@ -3655,14 +3402,12 @@ function ObserverModal({
             </div>
           ))}
           {summary.alerts.length === 0 ? (
-            <div className="dp-placeholder compact">
-              {t("devices.observer.none", "No active alerts.")}
-            </div>
+            <div className="dp-placeholder compact">No active alerts.</div>
           ) : null}
         </div>
       </div>
       <div className="dp-modal-section">
-        <h3>{t("devices.observer.feed", "Observer feed")}</h3>
+        <h3>Observer feed</h3>
         <div className="dp-observer-list">
           {summary.observer.map((entry) => (
             <div key={entry.id} className="dp-observer-row">
@@ -3670,16 +3415,13 @@ function ObserverModal({
               <div>
                 <strong>{entry.title}</strong>
                 <span>
-                  {entry.detail || t("devices.observer.noDetail", "No additional detail")} •{" "}
-                  {formatRelativeTime(entry.timestamp)}
+                  {entry.detail || "No additional detail"} • {formatRelativeTime(entry.timestamp)}
                 </span>
               </div>
             </div>
           ))}
           {summary.observer.length === 0 ? (
-            <div className="dp-placeholder compact">
-              {t("devices.observer.empty", "No observer events recorded yet.")}
-            </div>
+            <div className="dp-placeholder compact">No observer events recorded yet.</div>
           ) : null}
         </div>
       </div>

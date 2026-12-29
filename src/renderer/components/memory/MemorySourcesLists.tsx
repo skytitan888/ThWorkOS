@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { hasHostMethod, hasHostMethods } from "../../host/browser-capabilities";
 import { SettingsBadge } from "./SettingsRow";
-import { tr, useI18n } from "../../i18n";
 import "../memory-hub-settings.css";
 
 /**
@@ -56,16 +55,14 @@ export function parseImportTag(content: string): {
   const fallback = normalizedContent.match(/^\[Imported from\s+([^\]]+)\]\n?([\s\S]*)/);
   if (fallback) {
     return {
-      title: tr("mem.sources.parseImportedFrom", "Imported from {source}", {
-        source: fallback[1],
-      }),
+      title: `Imported from ${fallback[1]}`,
       preview: (fallback[2] || "").slice(0, 200),
       ignoredForPromptRecall,
       isImported: true,
     };
   }
   return {
-    title: tr("mem.sources.parseMemoryTitle", "Memory"),
+    title: "Memory",
     preview: normalizedContent.slice(0, 200),
     ignoredForPromptRecall,
     isImported: false,
@@ -96,14 +93,12 @@ export interface ImportedMemoriesViewProps {
 
 /** "Imported memories": counts, then the list with its actions once opened. */
 export function ImportedMemoriesView(props: ImportedMemoriesViewProps) {
-  const { t } = useI18n();
   const count = props.stats?.count ?? 0;
   return (
     <section className="memory-knowledge-group" data-group="imported-memories">
       <div className="memory-sources-list-head">
         <h4>
-          {t("mem.sources.importedTitle", "Imported memories")}{" "}
-          <span className="memory-knowledge-count">{count.toLocaleString()}</span>
+          Imported memories <span className="memory-knowledge-count">{count.toLocaleString()}</span>
         </h4>
         {count > 0 && (
           <button
@@ -112,24 +107,14 @@ export function ImportedMemoriesView(props: ImportedMemoriesViewProps) {
             aria-expanded={props.expanded}
             onClick={props.onToggleExpanded}
           >
-            {props.expanded ? t("mem.sources.hide", "Hide") : t("mem.sources.view", "View")}
+            {props.expanded ? "Hide" : "View"}
           </button>
         )}
       </div>
       <p className="settings-form-hint">
         {count > 0
-          ? t(
-              "mem.sources.countHint",
-              "From other assistants and ChatGPT exports: {count} conversations, {tokens} tokens.",
-              {
-                count: count.toLocaleString(),
-                tokens: (props.stats?.totalTokens ?? 0).toLocaleString(),
-              },
-            )
-          : t(
-              "mem.sources.nothingImported",
-              "Nothing imported yet. Import from Settings → Import.",
-            )}
+          ? `From other assistants and ChatGPT exports: ${count.toLocaleString()} conversations, ${(props.stats?.totalTokens ?? 0).toLocaleString()} tokens.`
+          : "Nothing imported yet. Import from Settings → Storage & Data → Import."}
       </p>
       {props.expanded && (
         <>
@@ -143,15 +128,12 @@ export function ImportedMemoriesView(props: ImportedMemoriesViewProps) {
                     <div className="memory-sources-item-title">
                       {title}{" "}
                       {ignoredForPromptRecall && (
-                        <SettingsBadge tone="warning">
-                          {t("mem.sources.ignoredBadge", "ignored in prompts")}
-                        </SettingsBadge>
+                        <SettingsBadge tone="warning">ignored in prompts</SettingsBadge>
                       )}
                     </div>
                     <div className="memory-sources-item-preview">{preview}</div>
                     <div className="memory-sources-item-meta">
-                      {new Date(item.createdAt).toLocaleDateString()} · {item.tokens}{" "}
-                      {t("mem.sources.tokens", "tokens")}
+                      {new Date(item.createdAt).toLocaleDateString()} · {item.tokens} tokens
                     </div>
                   </div>
                   <div className="memory-sources-item-actions">
@@ -162,51 +144,43 @@ export function ImportedMemoriesView(props: ImportedMemoriesViewProps) {
                       onClick={() => props.onToggleIgnored(item, ignoredForPromptRecall)}
                     >
                       {props.updatingId === item.id
-                        ? t("mem.sources.saving", "Saving...")
+                        ? "Saving..."
                         : ignoredForPromptRecall
-                          ? t("mem.sources.useInPrompts", "Use in prompts")
-                          : t("mem.sources.ignoreInPrompts", "Ignore in prompts")}
+                          ? "Use in prompts"
+                          : "Ignore in prompts"}
                     </button>
                     <button
                       type="button"
                       className="settings-button small settings-button-danger"
                       disabled={busy || !props.canDelete}
-                      title={!props.canDelete ? t("mem.sources.noDelete", NO_DELETE) : undefined}
+                      title={!props.canDelete ? NO_DELETE : undefined}
                       onClick={() => props.onDelete(item)}
                     >
-                      {props.busyId === item.id
-                        ? t("mem.sources.deleting", "Deleting...")
-                        : t("mem.sources.delete", "Delete")}
+                      {props.busyId === item.id ? "Deleting..." : "Delete"}
                     </button>
                   </div>
                 </li>
               );
             })}
             {props.items.length === 0 && !props.loading && (
-              <li className="settings-empty">
-                {t("mem.sources.noImported", "No imported memories found.")}
-              </li>
+              <li className="settings-empty">No imported memories found.</li>
             )}
-            {props.loading && (
-              <li className="settings-empty">{t("mem.sources.loading", "Loading...")}</li>
-            )}
+            {props.loading && <li className="settings-empty">Loading...</li>}
           </ul>
           <div className="memory-sources-list-actions">
             {props.hasMore && !props.loading && (
               <button type="button" className="settings-button small" onClick={props.onLoadMore}>
-                {t("mem.sources.loadMore", "Load more")}
+                Load more
               </button>
             )}
             <button
               type="button"
               className="settings-button small settings-button-danger"
               disabled={props.deletingAll || !props.canDelete}
-              title={!props.canDelete ? t("mem.sources.noDelete", NO_DELETE) : undefined}
+              title={!props.canDelete ? NO_DELETE : undefined}
               onClick={props.onDeleteAll}
             >
-              {props.deletingAll
-                ? t("mem.sources.deleting", "Deleting...")
-                : t("mem.sources.deleteAll", "Delete all imported memories")}
+              {props.deletingAll ? "Deleting..." : "Delete all imported memories"}
             </button>
           </div>
         </>
@@ -225,7 +199,6 @@ export function ImportedMemoriesList({
   canDelete: boolean;
   onError: (message: string) => void;
 }) {
-  const { t } = useI18n();
   const [stats, setStats] = useState<{ count: number; totalTokens: number } | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [items, setItems] = useState<ImportedMemoryItem[]>([]);
@@ -246,10 +219,7 @@ export function ImportedMemoriesList({
   }, []);
 
   const report = (error: unknown) => {
-    if (alive.current)
-      onError(
-        errorText(error, t("mem.sources.actionFailed", "The imported memory action failed.")),
-      );
+    if (alive.current) onError(errorText(error, "The imported memory action failed."));
   };
 
   const loadStats = useCallback(async () => {
@@ -257,10 +227,9 @@ export function ImportedMemoriesList({
       const next = await window.electronAPI.getImportedMemoryStats(workspaceId);
       if (alive.current) setStats(next);
     } catch (error) {
-      if (alive.current)
-        onError(errorText(error, t("mem.sources.loadError", "Failed to load imported memories.")));
+      if (alive.current) onError(errorText(error, "Failed to load imported memories."));
     }
-  }, [workspaceId, onError, t]);
+  }, [workspaceId, onError]);
 
   useEffect(() => {
     void loadStats();
@@ -322,12 +291,7 @@ export function ImportedMemoriesList({
   };
 
   const deleteItem = async (item: ImportedMemoryItem) => {
-    if (
-      !window.confirm(
-        t("mem.sources.confirmDelete", "Delete this imported memory entry? This cannot be undone."),
-      )
-    )
-      return;
+    if (!window.confirm("Delete this imported memory entry? This cannot be undone.")) return;
     try {
       setBusyId(item.id);
       await window.electronAPI.deleteImportedMemoryEntry({ workspaceId, memoryId: item.id });
@@ -343,10 +307,7 @@ export function ImportedMemoriesList({
   const deleteAll = async () => {
     if (
       !window.confirm(
-        t(
-          "mem.sources.confirmDeleteAll",
-          "Are you sure you want to delete all imported memories? Native memories will not be affected. This cannot be undone.",
-        ),
+        "Are you sure you want to delete all imported memories? Native memories will not be affected. This cannot be undone.",
       )
     )
       return;
@@ -401,53 +362,42 @@ export interface ChronicleObservationsViewProps {
 
 /** "Chronicle observations": screen context that tasks used, with Delete and Clear. */
 export function ChronicleObservationsView(props: ChronicleObservationsViewProps) {
-  const { t } = useI18n();
   return (
     <section className="memory-knowledge-group" data-group="chronicle-observations">
       <div className="memory-sources-list-head">
         <h4>
-          {t("mem.sources.chronicleTitle", "Chronicle observations")}{" "}
+          Chronicle observations{" "}
           <span className="memory-knowledge-count">{props.items.length}</span>
         </h4>
         <button
           type="button"
           className="settings-button small settings-button-danger"
           disabled={props.clearing || props.items.length === 0 || !props.canDelete}
-          title={
-            !props.canDelete
-              ? t("mem.sources.chronicleDeleteUnavailable", CHRONICLE_DELETE_UNAVAILABLE)
-              : undefined
-          }
+          title={!props.canDelete ? CHRONICLE_DELETE_UNAVAILABLE : undefined}
           onClick={props.onClear}
         >
-          {props.clearing
-            ? t("mem.sources.clearing", "Clearing...")
-            : t("mem.sources.clearAll", "Clear all")}
+          {props.clearing ? "Clearing..." : "Clear all"}
         </button>
       </div>
       <p className="settings-form-hint">
-        {t(
-          "mem.sources.chronicleHint",
-          "Screen context from Chronicle that tasks actually used. Chronicle itself is set up in Settings → Tools.",
-        )}
+        Screen context from Chronicle that tasks actually used. Chronicle itself is set up in
+        Settings → Tools & Integrations → Built-in Tools.
       </p>
       <ul className="memory-sources-list">
         {props.items.map((item) => (
           <li key={item.id} className="memory-sources-item" data-item-id={item.id}>
             <div className="memory-sources-item-text">
               <div className="memory-sources-item-title">
-                {item.windowTitle ||
-                  item.appName ||
-                  t("mem.sources.screenContext", "Screen context")}
+                {item.windowTitle || item.appName || "Screen context"}
               </div>
               <div className="memory-sources-item-preview">
                 {[item.appName, item.localTextSnippet].filter(Boolean).join(" • ").slice(0, 220) ||
-                  t("mem.sources.noOcr", "No OCR text cached yet.")}
+                  "No OCR text cached yet."}
               </div>
               <div className="memory-sources-item-meta">
                 {new Date(item.capturedAt).toLocaleString()}
                 {item.destinationHints?.length ? ` • ${item.destinationHints.join(", ")}` : ""}
-                {item.memoryId ? " • " + t("mem.sources.memoryLinked", "memory linked") : ""}
+                {item.memoryId ? " • memory linked" : ""}
               </div>
             </div>
             <div className="memory-sources-item-actions">
@@ -455,25 +405,17 @@ export function ChronicleObservationsView(props: ChronicleObservationsViewProps)
                 type="button"
                 className="settings-button small settings-button-danger"
                 disabled={props.deletingId === item.id || !props.canDelete}
-                title={
-                  !props.canDelete
-                    ? t("mem.sources.chronicleDeleteUnavailable", CHRONICLE_DELETE_UNAVAILABLE)
-                    : undefined
-                }
+                title={!props.canDelete ? CHRONICLE_DELETE_UNAVAILABLE : undefined}
                 onClick={() => props.onDelete(item)}
               >
-                {props.deletingId === item.id
-                  ? t("mem.sources.deleting", "Deleting...")
-                  : t("mem.sources.delete", "Delete")}
+                {props.deletingId === item.id ? "Deleting..." : "Delete"}
               </button>
             </div>
           </li>
         ))}
         {props.items.length === 0 && (
           <li className="settings-empty">
-            {props.loaded
-              ? t("mem.sources.noChronicle", "No Chronicle observations stored yet.")
-              : t("mem.sources.loading", "Loading...")}
+            {props.loaded ? "No Chronicle observations stored yet." : "Loading..."}
           </li>
         )}
       </ul>
@@ -489,7 +431,6 @@ export function ChronicleObservationsList({
   workspaceId: string;
   onError: (message: string) => void;
 }) {
-  const { t } = useI18n();
   const [items, setItems] = useState<ChronicleObservationItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [clearing, setClearing] = useState(false);
@@ -511,15 +452,9 @@ export function ChronicleObservationsList({
       setItems(Array.isArray(next) ? next : []);
       setLoaded(true);
     } catch (error) {
-      if (alive.current)
-        onError(
-          errorText(
-            error,
-            t("mem.sources.chronicleLoadError", "Failed to load Chronicle observations."),
-          ),
-        );
+      if (alive.current) onError(errorText(error, "Failed to load Chronicle observations."));
     }
-  }, [workspaceId, onError, t]);
+  }, [workspaceId, onError]);
 
   useEffect(() => {
     void load();
@@ -531,34 +466,20 @@ export function ChronicleObservationsList({
       await window.electronAPI.deleteChronicleObservation({ workspaceId, observationId: item.id });
       await load();
     } catch (error) {
-      if (alive.current)
-        onError(
-          errorText(error, t("mem.sources.deleteError", "Failed to delete the observation.")),
-        );
+      if (alive.current) onError(errorText(error, "Failed to delete the observation."));
     } finally {
       if (alive.current) setDeletingId(null);
     }
   };
 
   const clear = async () => {
-    if (
-      !window.confirm(
-        t(
-          "mem.sources.confirmClearChronicle",
-          "Delete all Chronicle observations of this workspace?",
-        ),
-      )
-    )
-      return;
+    if (!window.confirm("Delete all Chronicle observations of this workspace?")) return;
     try {
       setClearing(true);
       await window.electronAPI.clearChronicleObservations({ workspaceId });
       await load();
     } catch (error) {
-      if (alive.current)
-        onError(
-          errorText(error, t("mem.sources.clearError", "Failed to clear Chronicle observations.")),
-        );
+      if (alive.current) onError(errorText(error, "Failed to clear Chronicle observations."));
     } finally {
       if (alive.current) setClearing(false);
     }

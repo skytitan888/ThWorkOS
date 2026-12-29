@@ -1,6 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { DictationSetupChecklist } from "./DictationSetupChecklist";
-import { useI18n } from "../i18n";
+import { SettingsRow, SettingsSwitch } from "./memory/SettingsRow";
+import { hasHostMethod } from "../host/browser-capabilities";
+import "./memory-hub-settings.css";
 import {
   NOTIFICATION_SOUND_NAMES,
   type CompletionNotificationMode,
@@ -8,14 +10,23 @@ import {
   TraySettings as TraySettingsType,
 } from "../../shared/types";
 
-const COMPLETION_MODE_LABELS: Array<[CompletionNotificationMode, string, string]> = [
-  ["never", "tray.completionNever", "Never"],
-  ["unfocused", "tray.completionUnfocused", "When CoWork is in the background"],
-  ["always", "tray.completionAlways", "Always"],
+const COMPLETION_MODE_LABELS: Array<[CompletionNotificationMode, string]> = [
+  ["never", "Never"],
+  ["unfocused", "When ThWork is in the background"],
+  ["always", "Always"],
 ];
 
+type SwitchKey = {
+  [K in keyof TraySettingsType]-?: NonNullable<TraySettingsType[K]> extends boolean ? K : never;
+}[keyof TraySettingsType];
+
 interface TraySettingsProps {
-  onStatusChange?: (enabled: boolean) => void;
+  /**
+   * Which rows to show. They are saved together but belong to different settings pages: the app
+   * window (General), alerts (Notifications) and the keys that work in any app (Keyboard
+   * shortcuts).
+   */
+  section: "app" | "notifications" | "shortcuts";
 }
 
 function detectPlatform(): string {
@@ -31,581 +42,243 @@ function detectPlatform(): string {
   return "linux";
 }
 
-export function TraySettings({ onStatusChange }: TraySettingsProps) {
-  const [settings, setSettings] = useState<TraySettingsType | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const { t } = useI18n();
-
-  const [platform, setPlatform] = useState<string>(() => detectPlatform());
+export function TraySettings({ section }: TraySettingsProps) {
+  const [platform] = useState(detectPlatform);
   const isMacOS = platform === "darwin";
-  const supportsTraySettings = platform === "darwin" || platform === "win32";
+  const isLinux = platform === "linux";
+  // In a browser these belong to the computer ThWork runs on, which may have no desktop.
+  const supported =
+    (isMacOS || isLinux || platform === "win32") && hasHostMethod("getTraySettings");
+  const [settings, setSettings] = useState<TraySettingsType | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const detectedPlatform = detectPlatform();
-    setPlatform(detectedPlatform);
-    if (detectedPlatform === "darwin" || detectedPlatform === "win32") {
-      void loadSettings();
-    } else {
-      setLoading(false);
-    }
-  }, []);
-
-  const loadSettings = async () => {
+  const load = async () => {
     try {
-      setLoading(true);
-      const traySettings = await window.electronAPI.getTraySettings();
-      setSettings(traySettings);
-      onStatusChange?.(traySettings.enabled);
+      setSettings(await window.electronAPI.getTraySettings());
+      setError(null);
     } catch {
       setSettings(null);
-    } finally {
-      setLoading(false);
+      setError("These settings couldn't be read. Close and reopen Settings to try again.");
     }
   };
 
-  const handleSave = async (patch: Partial<TraySettingsType>) => {
+  useEffect(() => {
+    if (supported) void load();
+  }, [supported]);
+
+  const save = async (patch: Partial<TraySettingsType>) => {
+    setSaving(true);
     try {
-      setSaving(true);
       const result = await window.electronAPI.saveTraySettings(patch);
-      if (result.settings) {
-        setSettings(result.settings);
-        onStatusChange?.(result.settings.enabled);
-      }
+      if (result.settings) setSettings(result.settings);
+      setError(null);
     } catch {
-      await loadSettings();
+      await load();
+      setError("That didn't save. Try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  const trayHeading = isMacOS
-    ? t("tray.headingMenu", "Menu Bar")
-    : t("tray.headingTray", "System Tray");
-  const trayLabel = isMacOS ? t("tray.labelMenu", "menu bar") : t("tray.labelTray", "system tray");
+  if (!supported) {
+    if (section === "shortcuts") return null;
+    return (
+      <p className="settings-description">These settings aren't available on this system yet.</p>
+    );
+  }
+
+  // Rows show at once, with their controls off until the saved values arrive.
+  const locked = saving || !settings;
   const trayIconOn = settings?.enabled ?? false;
   const alertsOn = settings?.showNotifications ?? true;
+  const trayLabel = isMacOS ? "menu bar" : "system tray";
 
-  if (!supportsTraySettings) {
-    return (
-      <div className="tray-settings">
-        <div className="settings-section">
-          <h3>{t("tray.heading", "Tray")}</h3>
-          <div className="settings-warning">
-            {t("tray.unavailable", "Tray settings are not available on this platform yet.")}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="settings-loading">
-        {t("tray.loadingSettings", "Loading {label} settings…", { label: trayLabel })}
-      </div>
-    );
-  }
+  const switchRow = (row: {
+    setting: SwitchKey;
+    label: string;
+    hint: ReactNode;
+    /** The value before anything is saved. */
+    fallback: boolean;
+    /** Shown instead of the saved value while the row does not apply. */
+    forced?: boolean;
+    disabled?: boolean;
+    below?: ReactNode;
+  }) => (
+    <SettingsRow label={row.label} hint={row.hint} below={row.below}>
+      <SettingsSwitch
+        label={row.label}
+        checked={row.forced ?? settings?.[row.setting] ?? row.fallback}
+        disabled={locked || row.disabled}
+        onChange={(checked) => void save({ [row.setting]: checked } as Partial<TraySettingsType>)}
+      />
+    </SettingsRow>
+  );
 
   return (
-    <div className="tray-settings">
-      <div className="settings-section">
-        <h3>{trayHeading}</h3>
-        <p className="settings-description">
-          {isMacOS
-            ? t(
-                "tray.descMac",
-                "Control where CoWork appears when it runs: the menu bar icon, the Dock, and banner alerts. Changes apply immediately.",
-              )
-            : t(
-                "tray.descWin",
-                "Control the system tray icon and banner notifications for task updates. Changes apply immediately.",
-              )}
-        </p>
+    <div className="tray-settings" aria-busy={!settings && !error}>
+      {section === "app" && (
+        <>
+          {switchRow({
+            setting: "enabled",
+            label: isMacOS ? "Show menu bar icon" : "Show system tray icon",
+            hint: `Adds the ThWork leopard to the ${trayLabel}, with your channels, workspaces and a quick task. Quick Task works without it.${isLinux ? " GNOME shows it only with the AppIndicator extension, which Ubuntu includes." : ""}`,
+            fallback: false,
+          })}
+          {isMacOS &&
+            switchRow({
+              setting: "showDockIcon",
+              label: "Show Dock icon",
+              hint: trayIconOn
+                ? "Turn off to work from the menu bar only. The icon can still appear briefly when you open the app."
+                : "Stays on while the menu bar icon is off, so you can always reopen ThWork.",
+              fallback: true,
+              forced: trayIconOn ? undefined : true,
+              disabled: !trayIconOn,
+            })}
+          {switchRow({
+            setting: "startMinimized",
+            label: "Start with window closed",
+            hint: `ThWork starts in the background. Open its window from the ${trayLabel}${isMacOS ? " or the Dock" : isLinux ? ", or by opening ThWork again" : ""}.`,
+            fallback: false,
+          })}
+          {switchRow({
+            setting: "closeToTray",
+            label: "Close button hides, does not quit",
+            hint:
+              isMacOS || trayIconOn
+                ? "Closing the window keeps ThWork running in the background."
+                : "Needs the system tray icon, which is how you reopen a hidden window.",
+            fallback: true,
+            forced: isMacOS || trayIconOn ? undefined : false,
+            disabled: !isMacOS && !trayIconOn,
+          })}
+          {switchRow({
+            setting: "confirmQuitWhileRunning",
+            label: "Ask before quitting while tasks run",
+            hint: "Quitting stops any task that is still running.",
+            fallback: true,
+          })}
+          {switchRow({
+            setting: "preventSleepWhileRunning",
+            label: "Keep the computer awake while tasks run",
+            hint: "The display can still sleep, and closing the lid still puts the computer to sleep.",
+            fallback: true,
+          })}
+        </>
+      )}
 
-        <div className="tray-settings-options">
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {isMacOS
-                    ? t("tray.showIconMenu", "Show menu bar icon")
-                    : t("tray.showIconTray", "Show system tray icon")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {isMacOS
-                    ? t(
-                        "tray.showIconDescMac",
-                        "Adds the CoWork leopard to the menu bar for quick access. Off by default; the app still runs from the Dock, and Quick Task stays on ⇧⌘Space.",
-                      )
-                    : t(
-                        "tray.showIconDescWin",
-                        "Adds the CoWork leopard to the notification area for quick access. Off by default; Quick Task stays on Ctrl+Shift+Space.",
-                      )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={trayIconOn}
-                  onChange={(e) => void handleSave({ enabled: e.target.checked })}
-                  disabled={saving}
-                  aria-label={
-                    isMacOS
-                      ? t("tray.showIconMenu", "Show menu bar icon")
-                      : t("tray.showIconTray", "Show system tray icon")
-                  }
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          {isMacOS && (
-            <div className="settings-form-group tray-settings-option">
-              <div className="tray-settings-option-inner">
-                <div className="tray-settings-option-text">
-                  <span className="tray-settings-option-title">
-                    {t("tray.showDockIcon", "Show Dock icon")}
-                  </span>
-                  <p className="tray-settings-option-desc">
-                    {trayIconOn
-                      ? t(
-                          "tray.dockDescOn",
-                          "While CoWork is open, show its icon in the Dock. Turn off if you prefer to work from the menu bar only (the Dock icon can still appear briefly when you focus the app).",
-                        )
-                      : t(
-                          "tray.dockDescOff",
-                          "The Dock icon stays while the menu bar icon is off, so CoWork can always be reopened.",
-                        )}
-                  </p>
-                </div>
-                <label className="settings-toggle tray-settings-toggle">
-                  <input
-                    type="checkbox"
-                    checked={trayIconOn ? (settings?.showDockIcon ?? true) : true}
-                    onChange={(e) => void handleSave({ showDockIcon: e.target.checked })}
-                    disabled={saving || !trayIconOn}
-                    aria-label={t("tray.showDockIcon", "Show Dock icon")}
-                  />
-                  <span className="toggle-slider" />
-                </label>
-              </div>
-            </div>
-          )}
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.startMinimized", "Start with window closed")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.startMinimizedDesc",
-                    "On launch, keep the main window hidden until you open it from the {label} menu or elsewhere.",
-                    { label: trayLabel },
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings?.startMinimized ?? false}
-                  onChange={(e) => void handleSave({ startMinimized: e.target.checked })}
-                  disabled={saving}
-                  aria-label={t("tray.startMinimizedAria", "Start with main window hidden")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.closeHides", "Close button hides, does not quit")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {isMacOS || trayIconOn
-                    ? t(
-                        "tray.closeHidesDescOn",
-                        "When you close the main window, CoWork keeps running in the background. Turn off to make the close button quit the app.",
-                      )
-                    : t(
-                        "tray.closeHidesDescOff",
-                        "Needs the system tray icon, which is how you reopen a hidden window. Without it, the close button quits CoWork.",
-                      )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={isMacOS || trayIconOn ? (settings?.closeToTray ?? true) : false}
-                  onChange={(e) => void handleSave({ closeToTray: e.target.checked })}
-                  disabled={saving || (!isMacOS && !trayIconOn)}
-                  aria-label={t(
-                    "tray.closeHidesAria",
-                    "Close window hides app instead of quitting",
-                  )}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          {isMacOS && (
-            <div className="settings-form-group tray-settings-option">
-              <div className="tray-settings-option-inner">
-                <div className="tray-settings-option-text">
-                  <span className="tray-settings-option-title">
-                    {t("tray.captureShortcut", "Capture the window in front with ⌘⇧2")}
-                  </span>
-                  <p className="tray-settings-option-desc">
-                    {t(
-                      "tray.captureDesc",
-                      "From any app, ⌘⇧2 attaches a picture of the window in front, its title and page address to your message, and brings CoWork forward. Nothing is sent until you send the message. Needs Screen Recording permission.",
-                    )}
-                  </p>
-                </div>
-                <label className="settings-toggle tray-settings-toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings?.windowCaptureShortcut ?? true}
-                    onChange={(e) => void handleSave({ windowCaptureShortcut: e.target.checked })}
-                    disabled={saving}
-                    aria-label={t(
-                      "tray.captureAria",
-                      "Capture the window in front with Shift Command 2",
-                    )}
-                  />
-                  <span className="toggle-slider" />
-                </label>
-              </div>
-            </div>
-          )}
-
-          {isMacOS && (
-            <div className="settings-form-group tray-settings-option">
-              <div className="tray-settings-option-inner">
-                <div className="tray-settings-option-text">
-                  <span className="tray-settings-option-title">
-                    {t("tray.dictationTitle", "Dictate into any app with ⌃⇧Space")}
-                  </span>
-                  <p className="tray-settings-option-desc">
-                    {t(
-                      "tray.dictationDesc",
-                      "In any text field, press ⌃⇧Space, speak, and press it again. CoWork writes down what you said and pastes it where your cursor is; Esc cancels. Your speech goes to the speech-to-text provider from Settings > Voice, even when voice mode is off. Needs Microphone and Accessibility permission; without Accessibility the text is copied for you to paste.",
-                    )}
-                  </p>
-                </div>
-                <label className="settings-toggle tray-settings-toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings?.dictationShortcut ?? false}
-                    onChange={(e) => void handleSave({ dictationShortcut: e.target.checked })}
-                    disabled={saving}
-                    aria-label={t(
-                      "tray.dictationAria",
-                      "Dictate into any app with Control Shift Space",
-                    )}
-                  />
-                  <span className="toggle-slider" />
-                </label>
-              </div>
-              {settings?.dictationShortcut && <DictationSetupChecklist enabled />}
-            </div>
-          )}
-
-          {isMacOS && (
-            <div className="settings-form-group tray-settings-option">
-              <div className="tray-settings-option-inner">
-                <div className="tray-settings-option-text">
-                  <span className="tray-settings-option-title">
-                    {t("tray.voiceTaskTitle", "Start or steer a session by voice with ⌃⇧Return")}
-                  </span>
-                  <p className="tray-settings-option-desc">
-                    {t(
-                      "tray.voiceTaskDesc",
-                      "From any app, press ⌃⇧Return, say what you want done, and press it again. The pill shows what it heard for 3 seconds (Esc cancels), then CoWork starts a new session in the background, in your most recent workspace. While a session of yours is working, click the pill's “To:” chip to send your words to it instead. Spoken requests can't change CoWork's own settings or personality; type those. Speech goes to the speech-to-text provider from Settings > Voice. Needs Microphone permission.",
-                    )}
-                  </p>
-                </div>
-                <label className="settings-toggle tray-settings-toggle">
-                  <input
-                    type="checkbox"
-                    checked={settings?.voiceTaskShortcut ?? false}
-                    onChange={(e) => void handleSave({ voiceTaskShortcut: e.target.checked })}
-                    disabled={saving}
-                    aria-label={t(
-                      "tray.voiceTaskAria",
-                      "Start or steer a session by voice with Control Shift Return",
-                    )}
-                  />
-                  <span className="toggle-slider" />
-                </label>
-              </div>
-              {settings?.voiceTaskShortcut && <DictationSetupChecklist enabled kind="voice_task" />}
-            </div>
-          )}
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.confirmQuit", "Ask before quitting while tasks run")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.confirmQuitDesc",
-                    "Quitting stops any task that is still running. With this on, CoWork asks first.",
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings?.confirmQuitWhileRunning ?? true}
-                  onChange={(e) => void handleSave({ confirmQuitWhileRunning: e.target.checked })}
-                  disabled={saving}
-                  aria-label={t("tray.confirmQuit", "Ask before quitting while tasks run")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.keepAwake", "Keep the computer awake while tasks run")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.keepAwakeDesc",
-                    "Stops the computer from going to sleep on its own while a task is running. The display can still sleep, and closing the lid still puts it to sleep.",
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings?.preventSleepWhileRunning ?? true}
-                  onChange={(e) => void handleSave({ preventSleepWhileRunning: e.target.checked })}
-                  disabled={saving}
-                  aria-label={t("tray.keepAwake", "Keep the computer awake while tasks run")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.bannerNotifications", "Banner notifications")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.bannerDesc",
-                    "Show short alerts for task updates, completions, and items that need your attention.",
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings?.showNotifications ?? true}
-                  onChange={(e) => void handleSave({ showNotifications: e.target.checked })}
-                  disabled={saving}
-                  aria-label={t("tray.bannerAria", "Show banner notifications")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.whenTaskFinishes", "When a task finishes")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.whenTaskFinishesDesc",
-                    "Alert you when a task you started finishes or fails. Scheduled tasks and bots follow their own notification settings.",
-                  )}
-                </p>
-              </div>
-              <select
-                className="settings-select tray-settings-select"
-                value={settings?.completionNotifications ?? "unfocused"}
-                onChange={(e) =>
-                  void handleSave({
-                    completionNotifications: e.target.value as CompletionNotificationMode,
-                  })
-                }
-                disabled={saving || !alertsOn}
-                aria-label={t("tray.whenTaskFinishes", "When a task finishes")}
-              >
-                {COMPLETION_MODE_LABELS.map(([value, key, fallback]) => (
-                  <option key={value} value={value}>
-                    {t(key, fallback)}
+      {section === "notifications" && (
+        <>
+          {switchRow({
+            setting: "showNotifications",
+            label: "Banner notifications",
+            hint: "Short alerts for task updates, finished work and things that need you.",
+            fallback: true,
+          })}
+          <SettingsRow
+            label="When a task finishes"
+            hint="For tasks you start. Scheduled tasks and bots have their own notification settings."
+          >
+            <select
+              className="settings-select"
+              value={settings?.completionNotifications ?? "unfocused"}
+              onChange={(e) =>
+                void save({ completionNotifications: e.target.value as CompletionNotificationMode })
+              }
+              disabled={locked || !alertsOn}
+              aria-label="When a task finishes"
+            >
+              {COMPLETION_MODE_LABELS.map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </SettingsRow>
+          {switchRow({
+            setting: "showApprovalNotifications",
+            label: "Approval alerts",
+            hint: "When a task waits for your approval. The request stays in your inbox either way.",
+            fallback: true,
+            forced: alertsOn ? undefined : false,
+            disabled: !alertsOn,
+          })}
+          {switchRow({
+            setting: "showQuestionNotifications",
+            label: "Question alerts",
+            hint: "When a task asks you something. The question stays in your inbox either way.",
+            fallback: true,
+            forced: alertsOn ? undefined : false,
+            disabled: !alertsOn,
+          })}
+          {switchRow({
+            setting: "showApprovalSavedNotifications",
+            label: "Approval saved notifications",
+            hint: "When an approval is saved for reuse, for example after “Always allow”.",
+            fallback: false,
+          })}
+          <SettingsRow
+            label="Alert sound"
+            hint={
+              isMacOS
+                ? "System default follows your macOS notification settings."
+                : "Whether an alert plays the system notification sound."
+            }
+          >
+            <select
+              className="settings-select"
+              value={settings?.notificationSound ?? "default"}
+              onChange={(e) =>
+                void save({ notificationSound: e.target.value as NotificationSound })
+              }
+              disabled={locked || !alertsOn}
+              aria-label="Alert sound"
+            >
+              <option value="default">System default</option>
+              <option value="none">None</option>
+              {isMacOS &&
+                NOTIFICATION_SOUND_NAMES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
                   </option>
                 ))}
-              </select>
-            </div>
-          </div>
+            </select>
+          </SettingsRow>
+        </>
+      )}
 
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.approvalAlerts", "Approval alerts")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.approvalAlertsDesc",
-                    "Alert you when a task is waiting for your approval. The request stays in your inbox either way.",
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={alertsOn && (settings?.showApprovalNotifications ?? true)}
-                  onChange={(e) => void handleSave({ showApprovalNotifications: e.target.checked })}
-                  disabled={saving || !alertsOn}
-                  aria-label={t("tray.approvalAlertsAria", "Show approval alerts")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.questionAlerts", "Question alerts")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.questionAlertsDesc",
-                    "Alert you when a task asks a question or pauses for your input. The question stays in your inbox either way.",
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={alertsOn && (settings?.showQuestionNotifications ?? true)}
-                  onChange={(e) => void handleSave({ showQuestionNotifications: e.target.checked })}
-                  disabled={saving || !alertsOn}
-                  aria-label={t("tray.questionAlertsAria", "Show question alerts")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.alertSound", "Alert sound")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {isMacOS
-                    ? t(
-                        "tray.alertSoundDescMac",
-                        "The sound an alert plays. System default follows your macOS notification settings.",
-                      )
-                    : t(
-                        "tray.alertSoundDescWin",
-                        "Whether an alert plays the system notification sound.",
-                      )}
-                </p>
-              </div>
-              <select
-                className="settings-select tray-settings-select"
-                value={settings?.notificationSound ?? "default"}
-                onChange={(e) =>
-                  void handleSave({ notificationSound: e.target.value as NotificationSound })
-                }
-                disabled={saving || !alertsOn}
-                aria-label={t("tray.alertSound", "Alert sound")}
-              >
-                <option value="default">{t("tray.soundDefault", "System default")}</option>
-                <option value="none">{t("tray.soundNone", "None")}</option>
-                {isMacOS &&
-                  NOTIFICATION_SOUND_NAMES.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="settings-form-group tray-settings-option">
-            <div className="tray-settings-option-inner">
-              <div className="tray-settings-option-text">
-                <span className="tray-settings-option-title">
-                  {t("tray.approvalSaved", "Approval saved notifications")}
-                </span>
-                <p className="tray-settings-option-desc">
-                  {t(
-                    "tray.approvalSavedDesc",
-                    "Show a banner when an approval decision is saved for reuse, such as after using allow once or approve all. Off by default.",
-                  )}
-                </p>
-              </div>
-              <label className="settings-toggle tray-settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={settings?.showApprovalSavedNotifications ?? false}
-                  onChange={(e) =>
-                    void handleSave({ showApprovalSavedNotifications: e.target.checked })
-                  }
-                  disabled={saving}
-                  aria-label={t("tray.approvalSavedAria", "Show approval saved notifications")}
-                />
-                <span className="toggle-slider" />
-              </label>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="settings-section tray-settings-features">
-        <h4>
-          {t("tray.featuresTitle", "What you get from the {label} icon", { label: trayHeading })}
-        </h4>
-        <div className="settings-callout info">
-          <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px" }}>
-            <li>
-              <strong>{t("tray.featureOpenMenu", "Open the menu:")}</strong>{" "}
-              {t(
-                "tray.featureOpenMenuDesc",
-                "click the CoWork icon in the {label} to open the menu (channels, workspaces, quick task, window show/hide, settings, quit).",
-                { label: trayLabel },
-              )}
-            </li>
-            <li>
-              <strong>{t("tray.featureShowHide", "Show or hide the window:")}</strong>{" "}
-              {t(
-                "tray.featureShowHideDesc",
-                "choose “Show Window” or “Hide Window” from that menu.",
-              )}
-            </li>
-          </ul>
-        </div>
-      </div>
+      {section === "shortcuts" && isMacOS && (
+        <>
+          {switchRow({
+            setting: "windowCaptureShortcut",
+            label: "Capture the window in front with ⌘⇧2",
+            hint: "Attaches a picture of the window, its title and page address to your message. Nothing is sent until you send the message. Needs Screen Recording permission.",
+            fallback: true,
+          })}
+          {switchRow({
+            setting: "dictationShortcut",
+            label: "Dictate into any app with ⌃⇧Space",
+            hint: "Press it, speak, and press it again: ThWork pastes what you said where your cursor is. Esc cancels. Your speech goes to the speech-to-text provider in Settings > Voice Mode, even when voice mode is off. Needs Microphone and Accessibility permission; without Accessibility the text is copied for you to paste.",
+            fallback: false,
+            below: settings?.dictationShortcut ? <DictationSetupChecklist enabled /> : undefined,
+          })}
+          {switchRow({
+            setting: "voiceTaskShortcut",
+            label: "Start or steer a session by voice with ⌃⇧Return",
+            hint: "Say what you want done. After 3 seconds (Esc cancels) ThWork starts a session in the background, in your most recent workspace; click the pill's “To:” chip to send your words to a running session instead. Spoken requests can't change ThWork's own settings or personality. Speech goes to the provider in Settings > Voice Mode. Needs Microphone permission.",
+            fallback: false,
+            below: settings?.voiceTaskShortcut ? (
+              <DictationSetupChecklist enabled kind="voice_task" />
+            ) : undefined,
+          })}
+        </>
+      )}
+      {error && (
+        <p className="settings-description" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
-﻿import { RunRecoveryPanel } from "../RunRecoveryPanel";
+import { messageMenuRef } from "./message-menu-source";
+import { RunRecoveryPanel } from "../RunRecoveryPanel";
 import { canRetryVerification } from "../../../shared/run-recovery";
 import {
   AWAITING_EVENT_REASON,
@@ -7,7 +8,6 @@ import {
 } from "../../../shared/run-outcome";
 import { isEventWaitMessage } from "../../../shared/event-wait-message";
 import { failureReasonForDisplay } from "../../../shared/error-diagnosis";
-import { useI18n } from "../../i18n";
 import { describeOutcomeFollowUp } from "../../../shared/run-outcome-presentation";
 import { groupCommandsByInsertIndex } from "./command-placement";
 import { SaveTaskAsSkillDialog } from "./SaveTaskAsSkillDialog";
@@ -33,6 +33,7 @@ import {
   Copy,
   Ellipsis,
   FileText,
+  CodeXml,
   Folder,
   GitFork,
   Globe,
@@ -94,13 +95,29 @@ import {
 } from "../../../shared/composer-drafts";
 import { withConnectorOff } from "../../../shared/connectors-off";
 import { NewTaskConnectors } from "./NewTaskConnectors";
+import { useShortcutKeys } from "../CommandMenu/keyboard-shortcuts";
+import { LaunchLine } from "./LaunchLine";
+import type { LaunchMenuHandle } from "./LaunchMenu";
+import { LaunchOptions } from "./RepositoryLaunchControls";
+import { comparisonProgramAccess, comparisonProgramProblem } from "./comparison-programs";
+import { taskCapacity } from "./ProviderCapacity";
+import {
+  comparisonCheckout,
+  comparisonProblem,
+  launchRepositoryTask,
+  modelFromPicker,
+  previewProblem,
+  repositoryShortcut,
+} from "./repository-launch";
+import { useRepositoryPreview } from "./useRepositoryPreview";
+import { sameDraftCheckout, type DraftCheckout } from "../../../shared/draft-checkout";
 import {
   readTaskConnectorSelection,
   type SubmittedConnectorDraftMessage,
   withTaskConnectorSelection,
 } from "./task-connector-submission";
 import { createComposerSubmissionAcceptance } from "../../utils/composer-submission-acceptance";
-import { predictionRevision } from "../../../shared/composer-predictions";
+import { canPredictForTask, predictionRevision } from "../../../shared/composer-predictions";
 import {
   buildPersistentGoalAgentConfig,
   buildPersistentGoalPrompt,
@@ -216,6 +233,7 @@ import {
 } from "../../utils/renderer-perf";
 import { shouldShowPersistentNeedsUserActionBanner } from "../../utils/task-completion-ux";
 import { getEffectiveTaskEventType } from "../../utils/task-event-compat";
+import { checkoutMergedOnGitHub } from "../../utils/task-run-update";
 import { buildTaskTranscriptMarkdown } from "./task-transcript-markdown";
 import { announceSessionArchived } from "../../utils/session-archive-events";
 import {
@@ -224,7 +242,11 @@ import {
   type TranscriptSearchJump,
 } from "./transcript-search-jump";
 import { SESSION_FIND_PROMPT_KEY, requestSessionFind } from "../../utils/session-find";
-import { publishSessionCommands, type SessionCommand } from "../../utils/session-commands";
+import {
+  OPEN_IN_EDITOR_COMMAND,
+  publishSessionCommands,
+  type SessionCommand,
+} from "../../utils/session-commands";
 import {
   TASK_DIAGNOSTICS_EVENT,
   hasTaskDiagnostics,
@@ -238,6 +260,14 @@ import {
 } from "../KeepFileCurrent/keep-file-current-context";
 import { useKeptCurrentFiles } from "../../hooks/useKeptCurrentFiles";
 import { ErrorDiagnosisStrip } from "../ErrorDiagnosis/ErrorDiagnosisStrip";
+import { UsageLimitCard } from "../UsageLimit/UsageLimitCard";
+import { takesUnattendedTurns } from "../../../shared/automated-task-detection";
+import { choseAnotherModel } from "../../../shared/usage-limit-wait";
+import { SnoozeMenuItems } from "../sidebar/SnoozeMenuItems";
+import { withAttentionOverlay } from "../../utils/sidebar-session-state";
+import { usePromptHistory } from "../../hooks/usePromptHistory";
+import { useUsageLimitWait } from "../../state/usage-limit-store";
+import { openInCodeEditor, useCodeEditors } from "../../state/code-editor-store";
 import { TemporarySessionBadge } from "./TemporarySessionBadge";
 import {
   browserTabAddress,
@@ -250,6 +280,11 @@ import { INITIAL_PROMPT_TURN_ID, requestJumpToTurn } from "../../utils/turn-book
 import { TurnBookmarkButton } from "./TurnBookmarkButton";
 import { useTaskPullRequests } from "../../hooks/useTaskPullRequests";
 import { PullRequestChips } from "../PullRequestFollowUp/PullRequestChips";
+import { TaskBranchReviewButton, ReviewResultButton } from "../BranchReview/BranchReviewDialog";
+import { SessionWindowMenuItem } from "../SessionWindowMenuItem";
+import { ownSessionId } from "../../state/session-windows-store";
+import { DiffDockButton } from "../BranchReview/dock-controls";
+import { requestAgentHandoff } from "../AgentHandoff/open-handoff";
 import { workspaceFilePath } from "../../../shared/keep-file-current";
 import { ContextMeter } from "./ContextMeter";
 import {
@@ -300,7 +335,7 @@ import {
 import { useFullAccessConfirmation } from "../FullAccessConfirmationDialog";
 
 import { TaskPauseBanner } from "../TaskPauseBanner";
-import { QueuedMessagesPanel } from "../QueuedMessagesPanel";
+import { QueuedMessagesPanel, type QueuedMessagesControl } from "../QueuedMessagesPanel";
 import { SessionProgressCard } from "../SessionProgressCard";
 
 import { Suspense } from "react";
@@ -409,23 +444,38 @@ import { fitComposerMenuHeight, fitComposerMenuWidth } from "./composer-menu-fit
 import { BrowserProfileNotice } from "./BrowserProfileNotice";
 import { InteractionModePicker } from "./InteractionModePicker";
 import { ModelDropdown } from "./ModelDropdown";
+import {
+  draftModelConfig,
+  draftModelProblem,
+  needsDraftConnection,
+  sameDraftProgram,
+  type DraftModel,
+  type DraftProgram,
+} from "../../../shared/draft-model";
+import {
+  allowsConnectedAgent,
+  connectedAgentAccessMessage,
+  isPersonalRuntime,
+} from "../../../shared/connected-agents";
+import { describeAgentAccess, useAgentSessions } from "../../connected-agents/use-connected-agents";
 import { ClaudeCodeSessionDropdown } from "../ClaudeCodeSessionDropdown";
 import { ClaudeCodeLimitRing } from "../ClaudeCodeLimits";
 import {
   describeClaudeCodeAccess,
   describeClaudeCodeDraftProblem,
   describeClaudeCodeOffer,
+  describeUnsupportedDraft,
 } from "../../claude-code/composer";
-import { saveClaudeCodeNewSession, useClaudeCodeState } from "../../claude-code/use-claude-code";
+import { useClaudeCodeState } from "../../claude-code/use-claude-code";
 import {
   CLAUDE_CODE_NOTICE_CHANGED_MESSAGE,
   CLAUDE_CODE_RUNTIME_CONFIG,
   isClaudeCodeRuntime,
   withClaudeCodeOptions,
-  type ClaudeCodeNewSession,
   type ClaudeCodeOptions,
 } from "../../../shared/claude-code-runtime";
 
+import { LinkActionMenu } from "./LinkActionMenu";
 import { SelectionReplyPopover } from "./SelectionReplyPopover";
 
 import { WorkspaceDropdownMenu } from "./WorkspaceDropdownMenu";
@@ -466,8 +516,10 @@ import {
   readTaskAnswerCitations,
   type TaskCitation,
 } from "./task-citations";
+import { HandoffOpening } from "../session-handoff/HandoffOpening";
 import {
   CollapsibleUserBubble,
+  createQuotedAssistantMessage,
   MessageCopyButton,
   UserMessageImageGallery,
   UserMessageText,
@@ -585,12 +637,22 @@ const SkillParameterModal = preloadableLazy(() =>
 
 import { useTaskProposals } from "../../hooks/useTaskProposals";
 import { SuggestedTasksContext, type SuggestedTasksContextValue } from "./suggested-tasks-context";
+import { FIRST_TURN_KEY } from "../../../shared/turn-changes";
+import { openingRerunBlock, rerunVersion } from "../../../shared/message-rerun";
+import {
+  EditableMessage,
+  MessageEditButton,
+  MessageEditingContext,
+  useMessageEditing,
+} from "./MessageEdit";
 import type { WindowCaptureRequest } from "../../utils/window-capture";
 import {
   DEFAULT_RUNNING_SEND_MODE,
   isAlternateSendChord,
   isBackgroundSendChord,
+  isSteeringJump,
   runningSendPlaceholder,
+  runningSendHint,
   shouldWaitForTurn,
 } from "../../utils/running-send";
 import type { SuggestedTaskOptionsContext } from "./SuggestedTaskOptionsPopover";
@@ -715,6 +777,7 @@ interface MainContentProps {
     taskId: string;
     fromEventId?: string;
     initialMessage?: string;
+    draftQuote?: string;
   }) => void | Promise<void>;
   /**
    * Cmd/Ctrl+Shift+Enter while the agent works: start a new session from this conversation
@@ -780,6 +843,7 @@ interface MainContentProps {
   autoOpenTurnOutput?: boolean;
   /** What Enter does while the agent works; Cmd/Ctrl+Enter does the other. */
   runningSendMode?: RunningSendMode;
+  paneNavigation?: import("../../hooks/usePaneNavigation").PaneNavigation;
   /** A window captured with the global shortcut, to attach to this composer. */
   windowCaptureRequest?: WindowCaptureRequest | null;
   onWindowCaptureConsumed?: (id: number) => void;
@@ -810,7 +874,8 @@ export function TaskSessionLineageFooter({
   isBotConversation?: boolean;
 }) {
   const sourceTaskId = task?.branchFromTaskId?.trim();
-  if (!sourceTaskId) return null;
+  // An edited message leads to its other versions itself.
+  if (!sourceTaskId || rerunVersion(task!) !== null) return null;
 
   const lineageLabel = isBotConversation ? "Previous bot conversation" : "Forked from conversation";
   const sourceTitle = isBotConversation
@@ -993,6 +1058,7 @@ function renderFocusedCardIcon(iconName: string, size: number): React.ReactEleme
  * and the keyboard focus would be lost with it, so the new message box takes it over.
  */
 let focusNewSessionComposer = false;
+let focusForkedSessionId: string | undefined;
 
 function MainContentComponent({
   task,
@@ -1066,6 +1132,7 @@ function MainContentComponent({
   todayFeedEnabled = false,
   autoOpenTurnOutput = false,
   runningSendMode = DEFAULT_RUNNING_SEND_MODE,
+  paneNavigation,
   windowCaptureRequest = null,
   onWindowCaptureConsumed,
   rendererPerfLoggingEnabled = false,
@@ -1084,7 +1151,6 @@ function MainContentComponent({
   headerPlacement = "inline",
   rightPanelOpen = false,
 }: MainContentProps) {
-  const { t } = useI18n();
   const titleBarSlot = useTitleBarContextSlot(headerPlacement === "title-bar");
   recordRendererRender(
     "MainContent",
@@ -1167,6 +1233,10 @@ function MainContentComponent({
     [isReplayMode, rawEvents, sharedTaskEventUi, task, workspace],
   );
   const [newActivityCount, setNewActivityCount] = useState(0);
+  const [visibleFollowUps, setVisibleFollowUps] = useState<{
+    taskId: string;
+    ids: ReadonlySet<string>;
+  }>();
   useEffect(() => {
     setNewActivityCount(0);
   }, [task?.id]);
@@ -1532,38 +1602,158 @@ function MainContentComponent({
     },
     [newLocalWorkspaceId, onReadDraftForSubmission, supportsTaskConnectors],
   );
-  // The person's own Claude Code. The last choice stays for the next new session.
+  // Explicit choices stay with this draft. Settings supply defaults only until a choice is made.
+  const draftModel = !task && !selectedTaskId && !remoteSession ? draftSnapshot?.model : undefined;
+  const draftProgram = newLocalWorkspaceId ? draftSnapshot?.program : undefined;
+  // Keep the checkout control reachable if an isolated draft moves to a temporary folder.
+  const carriedIsolation = draftSnapshot?.checkout && draftSnapshot.checkout.mode !== "local";
+  const { preview: repository, refresh: refreshRepository } = useRepositoryPreview(
+    workspace &&
+      newLocalWorkspaceId &&
+      (carriedIsolation || (!workspace.isTemp && !isTempWorkspaceId(workspace.id)))
+      ? newLocalWorkspaceId
+      : undefined,
+    newLocalWorkspaceId ? draftSnapshot?.checkout : undefined,
+  );
+  const firstModel = useMemo(
+    () =>
+      draftModel ??
+      modelFromPicker(
+        {
+          providerType: selectedProvider,
+          modelKey: selectedModel,
+          reasoningEffort: selectedReasoningEffort,
+        },
+        availableModels,
+      ),
+    [draftModel, selectedModel, selectedProvider, selectedReasoningEffort, availableModels],
+  );
+  const comparing = repository?.checkout.mode === "compare";
+  const searchDraftModels = useRef<() => void>(null);
+  const searchSessionModels = useRef<() => void>(null);
+  const usageLimitWait = useUsageLimitWait(task?.id);
+  const placeMenu = useRef<LaunchMenuHandle>(null);
+  const [partialComparison, setPartialComparison] = useState<{
+    workspaceId: string;
+    firstTaskId?: string;
+    reason?: string;
+  }>();
+  const chooseDraftModel = (
+    selection: Omit<DraftModel, "providerType"> & {
+      providerType?: LLMProviderType;
+    },
+  ) => {
+    const model = { ...selection, providerType: selection.providerType ?? selectedProvider };
+    recordDraftMutation(onDraftPatch?.({ model, program: undefined }));
+  };
+  const chooseDraftProgram = (program?: DraftProgram) => {
+    if (program) recordDraftMutation(onDraftPatch?.({ program }));
+    else chooseDraftModel({ modelKey: selectedModel, reasoningEffort: selectedReasoningEffort });
+  };
   const claudeCodeState = useClaudeCodeState();
   const secondOpinionActions = useSecondOpinionActions();
   const openClaudeCodeSettings = onOpenSettings ? () => onOpenSettings("claudecode") : undefined;
   const claudeCodeProblem = newLocalWorkspaceId
     ? describeClaudeCodeOffer(claudeCodeState)
     : undefined;
-  const claudeCodeOptions: ClaudeCodeOptions = claudeCodeState?.newSession ?? {};
+  const claudeCodeOptions: ClaudeCodeOptions =
+    draftProgram?.kind === "claude-code" ? draftProgram : (claudeCodeState?.newSession ?? {});
   const claudeCodeChosen =
-    claudeCodeState?.newSession.chosen === true && claudeCodeProblem !== undefined;
-  // Picking a model there changes two things in one click; the second must see the first.
-  const claudeCodeStateRef = useRef(claudeCodeState);
-  claudeCodeStateRef.current = claudeCodeState;
-  const changeClaudeCodeNewSession = (change: Partial<ClaudeCodeNewSession>) => {
-    if (!claudeCodeStateRef.current) return;
-    claudeCodeStateRef.current = saveClaudeCodeNewSession(claudeCodeStateRef.current, change);
+    draftProgram?.kind === "claude-code" ||
+    (!draftModel &&
+      !draftProgram &&
+      claudeCodeState?.newSession.chosen === true &&
+      claudeCodeProblem !== undefined);
+  // Other agents the person added. Of all these, one choice holds for the next new session.
+  const agentSessions = useAgentSessions({
+    task,
+    offerNew: Boolean(newLocalWorkspaceId),
+    offerSession: Boolean(
+      task &&
+      !isBrowserHost &&
+      !remoteSession &&
+      !task.parentTaskId &&
+      !task.agentConfig?.botConversation &&
+      task.agentConfig?.externalRuntime?.kind !== "acpx",
+    ),
+    selection:
+      draftProgram?.kind === "agent"
+        ? draftProgram
+        : draftModel || draftProgram || claudeCodeChosen
+          ? null
+          : undefined,
+    onChoose: async (agent, choices) =>
+      chooseDraftProgram(agent ? { kind: "agent", agentId: agent.id, choices } : undefined),
+    onTaskUpdated,
+    onOpenSettings: onOpenSettings ? () => onOpenSettings("agents") : undefined,
+  });
+  const agentChosen = claudeCodeChosen ? null : agentSessions.chosen;
+  const firstProgram: DraftProgram | undefined =
+    draftProgram ??
+    (claudeCodeChosen
+      ? { kind: "claude-code", model: claudeCodeOptions.model, effort: claudeCodeOptions.effort }
+      : agentChosen
+        ? {
+            kind: "agent",
+            agentId: agentChosen.id,
+            choices: agentSessions.chosenRuntime?.options ?? {},
+          }
+        : undefined);
+  const programOffers = {
+    claude: claudeCodeState,
+    agents: agentSessions.forNewSession?.agents,
+    installed: agentSessions.installed,
   };
+  const connectBeforeSending =
+    Boolean(newLocalWorkspaceId) &&
+    needsDraftConnection(
+      availableProviders,
+      draftModel,
+      Boolean(agentChosen || claudeCodeChosen || draftProgram),
+    );
+  const sendLabel = connectBeforeSending
+    ? "Connect AI to send"
+    : comparing
+      ? "Start comparison"
+      : "Send message";
+  const runningAgentName =
+    agentSessions.running && !remoteSession ? agentSessions.running.name || "The agent" : null;
+  const agentName = task ? runningAgentName : agentChosen?.name;
   const claudeCodeChoice =
     claudeCodeProblem === undefined
       ? undefined
       : {
           chosen: claudeCodeChosen,
           problem: claudeCodeProblem,
-          onChoose: (chosen: boolean) => changeClaudeCodeNewSession({ chosen }),
+          onChoose: (chosen: boolean) =>
+            chooseDraftProgram(
+              chosen
+                ? {
+                    kind: "claude-code",
+                    model: claudeCodeOptions.model,
+                    effort: claudeCodeOptions.effort,
+                  }
+                : undefined,
+            ),
           onOpenSettings: openClaudeCodeSettings,
           options: claudeCodeOptions,
           onOptionsChange: ({ model, effort }: ClaudeCodeOptions) =>
-            changeClaudeCodeNewSession({ model, effort }),
+            chooseDraftProgram({ kind: "claude-code", model, effort }),
         };
   const runsClaudeCode = isClaudeCodeRuntime(task?.agentConfig) && !remoteSession;
-  const saveSessionClaudeCodeOptions = async ({ model, effort }: ClaudeCodeOptions) => {
+  const saveSessionClaudeCodeOptions = async (
+    { model, effort }: ClaudeCodeOptions,
+    confirmed = false,
+  ) => {
     if (!task) return;
+    if (!runsClaudeCode && !confirmed) {
+      requestAgentHandoff({
+        taskId: task.id,
+        destination: { kind: "claude-code", model, effort },
+        keepConversation: () => saveSessionClaudeCodeOptions({ model, effort }, true),
+      });
+      return;
+    }
     const updated = await window.electronAPI.setClaudeCodeTaskOptions?.({
       taskId: task.id,
       model,
@@ -1572,7 +1762,7 @@ function MainContentComponent({
     if (!updated) throw new Error("The choice was not saved. Try again.");
     onTaskUpdated?.(updated);
   };
-  // A session on one of CoWork's own models can move to Claude Code, and back.
+  // A session on one of ThWork's own models can move to Claude Code, and back.
   const sessionClaudeCodeProblem =
     task &&
     !isBrowserHost &&
@@ -1601,6 +1791,7 @@ function MainContentComponent({
       options?: CreateTaskOptions,
       images?: ImageAttachment[],
       selection?: Awaited<ReturnType<typeof readTaskConnectorSelection>>,
+      comparisonAccess?: AccessProfileDefinition,
     ) => {
       if (!createTask) return false;
       // Commands, skills and voice start tasks of their own. They never run on a model the
@@ -1608,6 +1799,12 @@ function MainContentComponent({
       if (claudeCodeChosen && !isClaudeCodeRuntime(options?.agentConfig)) {
         setAttachmentError(
           "Claude Code can't run this kind of session. Pick another model for it first.",
+        );
+        return false;
+      }
+      if (agentChosen && !isPersonalRuntime(options?.agentConfig)) {
+        setAttachmentError(
+          `${agentChosen.name} can't run this kind of session. Pick another model for it first.`,
         );
         return false;
       }
@@ -1622,14 +1819,71 @@ function MainContentComponent({
       }
       if (!snapshot?.isCurrentOwner()) return false;
       const scopedOptions = withTaskConnectorSelection(options, snapshot.connectorsOff);
-      const result = await createTask(title, prompt, scopedOptions, images);
+      const model = snapshot.draft?.model;
+      const taskOptions =
+        model && !scopedOptions?.agentConfig?.externalRuntime
+          ? {
+              ...scopedOptions,
+              agentConfig: { ...scopedOptions?.agentConfig, ...draftModelConfig(model) },
+            }
+          : scopedOptions;
+      if (snapshot.draft?.program && !isPersonalRuntime(taskOptions?.agentConfig)) {
+        setAttachmentError("This draft’s program is unavailable. Choose a model before sending.");
+        return false;
+      }
+      if (
+        !sameDraftProgram(snapshot.draft?.program, draftProgram) ||
+        !sameDraftCheckout(snapshot.draft?.checkout, draftSnapshot?.checkout) ||
+        (snapshot.draft?.checkout && snapshot.draft.checkout.mode !== "local" && !repository)
+      ) {
+        setAttachmentError("Review the selected checkout in this folder before sending.");
+        return false;
+      }
+      let result: boolean | void;
+      // The visible default in a Git composer is still the user's destination.
+      // Persist it even if the person never had to open the checkout selector.
+      if (
+        repository &&
+        (selection || snapshot.draft?.checkout || repository.checkout.mode !== "local")
+      ) {
+        if (repository.checkout.mode === "compare" && !selection) {
+          setAttachmentError("Send your request from the composer to start both approaches.");
+          return false;
+        }
+        try {
+          setPartialComparison(undefined);
+          result = await launchRepositoryTask({
+            preview: repository,
+            title,
+            options: taskOptions,
+            firstModel: model ?? firstModel,
+            firstProgram,
+            access: comparisonAccess,
+            catalog: window.electronAPI,
+            isCurrent: snapshot.isCurrentOwner,
+            resolveBase: (input) => window.electronAPI.resolveWorktreeBaseCommit(input),
+            create: async (name, launchOptions) => createTask(name, prompt, launchOptions, images),
+            groupId: () => crypto.randomUUID(),
+            onPartial: (firstTaskId, reason) =>
+              setPartialComparison({ workspaceId: repository.workspaceId, firstTaskId, reason }),
+          });
+        } catch (error) {
+          refreshRepository();
+          setAttachmentError(
+            error instanceof Error ? error.message : "Could not start in this checkout.",
+          );
+          return false;
+        }
+      } else {
+        result = await createTask(title, prompt, taskOptions, images);
+      }
       // Voice and skill shortcuts submit their own prompt. Retire a connector-only draft
       // after acceptance; a separately composed message still owns its choices.
       const draft = snapshot.draft;
       if (
         !selection &&
         isTaskCreationAccepted(result) &&
-        snapshot.connectorsOff.length &&
+        (snapshot.connectorsOff.length || draft?.model || draft?.program || draft?.checkout) &&
         draft &&
         !draft.text.trim() &&
         !draft.attachments.length &&
@@ -1640,9 +1894,40 @@ function MainContentComponent({
       }
       return result;
     },
-    [createTask, captureTaskConnectorSelection, claudeCodeChosen, onDraftAccepted],
+    [
+      createTask,
+      captureTaskConnectorSelection,
+      claudeCodeChosen,
+      agentChosen,
+      onDraftAccepted,
+      draftSnapshot?.checkout,
+      repository,
+      firstModel,
+      firstProgram,
+      draftProgram,
+      refreshRepository,
+    ],
   );
-  const onCreateTask = newLocalWorkspaceId && createTask ? startComposerTask : createTask;
+  const onCreateTask =
+    newLocalWorkspaceId && createTask
+      ? startComposerTask
+      : isBrowserHost && draftModel && createTask
+        ? (
+            title: string,
+            prompt: string,
+            options?: CreateTaskOptions,
+            images?: ImageAttachment[],
+          ) =>
+            createTask(
+              title,
+              prompt,
+              {
+                ...options,
+                agentConfig: { ...options?.agentConfig, ...draftModelConfig(draftModel) },
+              },
+              images,
+            )
+        : createTask;
   // The Calm home's Today stack: the shared "needs you" queue (approvals, questions, waiting
   // sessions, flow steps, due commitments, suggestions), each as one prepared decision, then
   // what was handled without the user.
@@ -1976,7 +2261,9 @@ function MainContentComponent({
   const describeAccess = (profile: AccessProfileDefinition): string =>
     claudeCodeChosen || runsClaudeCode
       ? describeClaudeCodeAccess(profile)
-      : getAccessProfilePresentation(profile, approvalPromptsEnabled).description;
+      : agentName
+        ? describeAgentAccess(agentName, profile)
+        : getAccessProfilePresentation(profile, approvalPromptsEnabled).description;
   const profileConstraintNotice = useMemo(() => {
     const notices: string[] = [];
     if (selectedProfileId && selectedAccessProfile.label === "Unavailable access profile") {
@@ -2062,7 +2349,7 @@ function MainContentComponent({
     taskStatusStripModel.state,
   );
   const actionLabels = getConversationActionLabels(isBotConversation);
-  const menuLabel = isBotConversation ? t("flow.menu.botOptions", "Bot options") : actionLabels.menu;
+  const menuLabel = isBotConversation ? "Bot options" : actionLabels.menu;
   useEffect(() => {
     const openHistory = () => {
       if (isBotConversation) setShowBotHistory(true);
@@ -2255,7 +2542,7 @@ function MainContentComponent({
     },
     [onOpenWebArtifact],
   );
-  // File references in the transcript open in CoWork: documents, sheets, decks and pages in
+  // File references in the transcript open in ThWork: documents, sheets, decks and pages in
   // the right-panel viewer, anything else in the preview modal.
   const openFileInPanel = useCallback(
     (path: string) =>
@@ -2798,6 +3085,8 @@ function MainContentComponent({
     !isBrowserHost &&
     !isBotConversation;
   const isMacPlatform = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
+  const modelKeys = useShortcutKeys("repository-model", isMacPlatform);
+  const placeKeys = useShortcutKeys("repository-checkout", isMacPlatform);
   // The app served in a browser always steers, so there is no other way to name there.
   const showsRunningSendHint = isTaskWorking && task?.status !== "paused" && !isBrowserHost;
 
@@ -2806,6 +3095,7 @@ function MainContentComponent({
     task?.id,
     composerPredictionRevision,
     !!task &&
+      canPredictForTask(task) &&
       classifyRunOutcome(task).canAdvance &&
       !isTaskWorking &&
       !isReplayMode &&
@@ -3041,6 +3331,14 @@ function MainContentComponent({
       ? formatDuration(initialTurnTiming.durationMs)
       : null;
   const workDuration = persistedWorkDuration ?? liveWorkDuration;
+  const showLiveProgress = shouldShowLiveProgress({
+    isTaskWorking,
+    isReplayMode,
+    isChatTask,
+    transcriptMode,
+    followsLatest: !activeSearchJump && !onReturnToLatestMessages,
+    verboseSteps,
+  });
   const workDurationLabel = initialTurnTiming.isWorking
     ? `Working for ${liveWorkDuration}`
     : initialTurnTiming.isFinished
@@ -3674,6 +3972,7 @@ function MainContentComponent({
         <CommandOutput
           key={session.id}
           command={session.command}
+          description={session.description}
           output={session.output}
           isRunning={session.isRunning}
           exitCode={session.exitCode}
@@ -4061,7 +4360,7 @@ function MainContentComponent({
     onSelectWorkspace?.(selectedWorkspace);
   };
 
-  // Remove a folder from CoWork (its sessions and memory; files stay), then refresh.
+  // Remove a folder from ThWork (its sessions and memory; files stay), then refresh.
   const handleWorkspaceRemove = async (removed: Workspace) => {
     const result = await window.electronAPI.removeWorkspace(removed.id);
     await loadRecentWorkspaces();
@@ -4383,8 +4682,13 @@ function MainContentComponent({
   const lastAutoScrollTargetRef = useRef<number | null>(null);
   const activeScrollbarTimeoutRef = useRef<number | null>(null);
   const promptInputRef = useRef<PromptComposerInputHandle>(null);
+  const queueControl = useRef<QueuedMessagesControl>(null);
+  const focusComposer = useCallback(() => promptInputRef.current?.focus(), []);
   useEffect(() => {
-    if (!task?.id || !focusNewSessionComposer || !promptInputRef.current) return;
+    if (!task?.id || !promptInputRef.current) return;
+    const forked = task.id === focusForkedSessionId;
+    if (!focusNewSessionComposer && !forked) return;
+    if (forked) focusForkedSessionId = undefined;
     focusNewSessionComposer = false;
     // Not when the person has gone on to something else meanwhile.
     if (!document.activeElement || document.activeElement === document.body) {
@@ -4418,10 +4722,42 @@ function MainContentComponent({
     };
   }, []);
 
+  const attachReplyQuote = useCallback(
+    (quote: QuotedAssistantMessage) => {
+      setQuotedAssistantMessage(quote);
+      recordDraftMutation(onDraftPatch?.({ quotedAssistantMessage: quote }));
+      promptInputRef.current?.focus();
+    },
+    [onDraftPatch, recordDraftMutation],
+  );
+  const openingAside = useRef(false);
+  const askAside = useCallback(
+    async (quote: QuotedAssistantMessage) => {
+      if (!task || !onOpenSideChat || openingAside.current) return;
+      openingAside.current = true;
+      try {
+        await onOpenSideChat({ taskId: task.id, draftQuote: quote.message });
+      } finally {
+        openingAside.current = false;
+      }
+    },
+    [task?.id, onOpenSideChat],
+  );
+  const quoteActionsAvailable = !isBotConversation && !followUpHold && !isReplayMode;
+  const askAsideFromQuote =
+    quoteActionsAvailable &&
+    task &&
+    !remoteSession &&
+    onOpenSideChat &&
+    hasHostMethod("forkTaskSession") &&
+    (window.coworkBrowserHost !== true || workspace?.permissions.write === true)
+      ? askAside
+      : undefined;
+
   // Select text in an assistant message to reply to it (SelectionReplyPopover). The reply goes
   // out as a follow-up carrying the quote, through the same options the composer sends with.
   const handleReplyToSelection = useCallback(
-    async (reply: string, quote: QuotedAssistantMessage): Promise<boolean> => {
+    async (reply: string, quote: QuotedAssistantMessage, alternate: boolean): Promise<boolean> => {
       if (!task?.id || !permissionSettingsLoaded) return false;
       const messageId =
         globalThis.crypto?.randomUUID?.() ||
@@ -4429,6 +4765,14 @@ function MainContentComponent({
       const result = await onSendMessage(reply, undefined, quote, {
         interactionMode: selectedInteractionMode,
         returnOnAccepted: true,
+        deliveryMode: "follow_up",
+        ...(shouldWaitForTurn({
+          working: showsRunningSendHint,
+          mode: runningSendMode,
+          alternate,
+        })
+          ? { waitForTurn: true }
+          : {}),
         messageId,
         ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
       });
@@ -4437,6 +4781,8 @@ function MainContentComponent({
     [
       onSendMessage,
       permissionSettingsLoaded,
+      showsRunningSendHint,
+      runningSendMode,
       selectedInteractionMode,
       task?.id,
       taskAccessProfileId,
@@ -5150,32 +5496,70 @@ function MainContentComponent({
     </TaskNotice>
   );
   // Said before sending, so the draft stays put. The main process refuses the same cases.
-  const claudeCodeDraftProblem =
-    claudeCodeChosen || runsClaudeCode
+  const agentDraft = {
+    mode: selectedInteractionMode,
+    collaborative: !task && collaborativeModeEnabled,
+    autonomous: !task && autonomousModeEnabled,
+    temporary: !task && temporarySession,
+    mentions: integrationMentionSpans.length > 0,
+    command:
+      parseLeadingGoalSlashCommand(inputValue.trim()).matched ||
+      parseLeadingMessageAppShortcut(inputValue.trim()).matched,
+  };
+  const repositoryProblem =
+    repository &&
+    ((comparing &&
+      (draftModelProblem(repository.checkout.alternative, availableProviders) ||
+        comparisonProgramProblem(
+          repository.checkout,
+          firstProgram,
+          programOffers,
+          selectedAccessProfile,
+          agentDraft,
+        ) ||
+        comparisonProblem(
+          {
+            executionMode,
+            collaborativeMode: collaborativeModeEnabled,
+            autonomousMode: autonomousModeEnabled,
+            verificationAgent: verificationAgentEnabled,
+          },
+          Boolean(firstProgram || repository.checkout.alternativeProgram),
+        ) ||
+        (agentDraft.command || /^\/multitask(?:\s|$)/i.test(inputValue.trim())
+          ? "Use a regular request to compare two approaches."
+          : undefined))) ||
+      previewProblem(repository, selectedAccessProfile, executionMode));
+  const unavailableProgram =
+    (draftProgram?.kind === "agent" && !agentChosen) ||
+    (draftProgram?.kind === "claude-code" && claudeCodeProblem === undefined) ||
+    (isBrowserHost && !!draftSnapshot?.program);
+  const claudeCodeDraftProblem = unavailableProgram
+    ? "This draft’s program is unavailable here. Choose another model or enable it in Settings."
+    : claudeCodeChosen || runsClaudeCode
       ? // While the first check runs, sending is fine: the main process checks again.
         (claudeCodeChosen && claudeCodeState?.status && claudeCodeProblem) ||
         (claudeCodeState?.noticeChanged && CLAUDE_CODE_NOTICE_CHANGED_MESSAGE) ||
-        describeClaudeCodeDraftProblem({
-          access: selectedAccessProfile,
-          mode: selectedInteractionMode,
-          collaborative: !task && collaborativeModeEnabled,
-          autonomous: !task && autonomousModeEnabled,
-          temporary: !task && temporarySession,
-          mentions: integrationMentionSpans.length > 0,
-          command:
-            parseLeadingGoalSlashCommand(inputValue.trim()).matched ||
-            parseLeadingMessageAppShortcut(inputValue.trim()).matched,
-        })
-      : null;
-  const claudeCodeNotice = claudeCodeDraftProblem ? (
+        describeClaudeCodeDraftProblem({ access: selectedAccessProfile, ...agentDraft })
+      : agentName
+        ? allowsConnectedAgent(selectedAccessProfile)
+          ? describeUnsupportedDraft(agentName, agentDraft)
+          : connectedAgentAccessMessage(agentName)
+        : null;
+  const launchProblem =
+    claudeCodeDraftProblem ??
+    (draftProgram ? undefined : draftModelProblem(draftModel, availableProviders, availableModels));
+  const claudeCodeNotice = launchProblem ? (
     <TaskNotice tone="warning">
-      <NoticeMessage title={claudeCodeDraftProblem} role="alert" />
+      <NoticeMessage title={launchProblem} role="alert" />
     </TaskNotice>
   ) : null;
   const claudeCodeDropdown =
     runsClaudeCode && task ? (
       <ClaudeCodeSessionDropdown
         key={task.id}
+        sessionAccessLabel={selectedAccessProfileLabel}
+        planLimits={claudeCodeState?.limits}
         models={availableModels}
         selectedModel={selectedModel}
         selectedProvider={selectedProvider}
@@ -5185,7 +5569,7 @@ function MainContentComponent({
         onOpenSettings={onOpenSettings}
         variant={uiDensity === "focused" ? "label" : "button"}
         align={uiDensity === "focused" ? "right" : "left"}
-        options={(task.agentConfig?.externalRuntime as any) ?? {}}
+        options={(task.agentConfig?.externalRuntime as ClaudeCodeOptions | undefined) ?? {}}
         onOptionsChange={saveSessionClaudeCodeOptions}
       />
     ) : null;
@@ -5499,9 +5883,9 @@ function MainContentComponent({
       !goalSlashCommand.matched &&
       !onboardingSlashCommand.matched
     ) {
-      if (hasAttachments) {
+      if (hasAttachments || quotedAssistantMessage) {
         setAttachmentError(
-          "A background session takes text only. Send attachments here, or remove them first.",
+          "A background session takes text only. Send your quote or attachments here, or remove them first.",
         );
         return;
       }
@@ -5557,7 +5941,12 @@ function MainContentComponent({
 
     // Keep the draft and attachments intact on both Enter and button activation.
     if (composerHold) return;
-    if (claudeCodeDraftProblem) return; // The notice above the composer says why.
+    if (connectBeforeSending) {
+      if (onOpenSettings) onOpenSettings("llm");
+      else setAttachmentError("Connect an AI source before sending. Your draft is saved here.");
+      return;
+    }
+    if (launchProblem || repositoryProblem) return; // The composer says why.
     let importedAttachments: ImportedAttachment[] = [];
     setIsPreparingMessage(true);
     setAttachmentError(null);
@@ -5940,7 +6329,9 @@ function MainContentComponent({
                     claudeCodeOptions,
                   ),
                 }
-              : {}),
+              : agentChosen && agentSessions.chosenRuntime
+                ? { externalRuntime: agentSessions.chosenRuntime }
+                : {}),
           },
           ...createMentionOptions,
           ...(taskAccessProfileId ? { accessProfileId: taskAccessProfileId } : {}),
@@ -5961,6 +6352,7 @@ function MainContentComponent({
           options,
           imagePayload,
           taskConnectorSelection,
+          selectedAccessProfile,
         );
         // Each temporary session is chosen on purpose: the next new one starts normal again.
         if (temporarySession) setTemporarySession(false);
@@ -6569,6 +6961,8 @@ function MainContentComponent({
   };
 
   const handleInputCursorChange = (cursor: number) => {
+    // The key that brought an earlier command back must not open its menu when it is released.
+    if (promptHistory.isShown(inputValue)) return;
     updateMentionState(inputValue, cursor);
     updateSlashState(inputValue, cursor);
   };
@@ -6830,6 +7224,25 @@ function MainContentComponent({
     );
   };
 
+  const promptHistory = usePromptHistory({
+    events,
+    task,
+    workspaceId: task?.workspaceId ?? workspace?.id,
+    includeOthers: !remoteSession && !isBotConversation,
+    value: inputValue,
+    extra: integrationMentionSpans,
+    cursor: () => promptInputRef.current?.getSelectionStart() ?? 0,
+    show: (text, mentions) => {
+      handleInputChange(text, text.length, mentions ?? [], true);
+      // An earlier command must not open its menu, whose keys are ↑ and ↓ too.
+      startTransition(() => {
+        setMentionOpen(false);
+        setSlashOpen(false);
+      });
+      promptInputRef.current?.setSelectionRange(text.length, text.length);
+    },
+  });
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (mentionOpen && mentionOptions.length > 0) {
       switch (e.key) {
@@ -6879,6 +7292,25 @@ function MainContentComponent({
           return;
       }
     }
+
+    if (task && !isReplayMode && isSteeringJump(e, inputValue)) {
+      if (queueControl.current?.editLatest()) {
+        e.preventDefault();
+        return;
+      }
+      const answers = mainBodyRef.current?.querySelectorAll(
+        ".assistant-message:has(.message-steering-action:not(:disabled))",
+      );
+      const action = answers?.[answers.length - 1]?.querySelector<HTMLButtonElement>(
+        ".message-steering-action:not(:disabled)",
+      );
+      if (action) {
+        e.preventDefault();
+        action.focus();
+        return;
+      }
+    }
+    if (!isReplayMode && promptHistory.step(e)) return;
 
     if (canSendInBackground && isBackgroundSendChord(e, isMacPlatform)) {
       e.preventDefault();
@@ -7565,6 +7997,8 @@ function MainContentComponent({
     closeTaskHeaderMenu();
     try {
       await window.electronAPI.archiveTask(task.id);
+      // A session's own window is closed by the main process.
+      if (ownSessionId) return;
       onSelectTask?.(null);
       await onTasksChanged?.();
       announceSessionArchived({ taskId: task.id, wasSelected: true });
@@ -7585,15 +8019,18 @@ function MainContentComponent({
     workspace?.permissions.write,
   ]);
 
+  const creatingFork = useRef(false);
   const handleTaskHeaderFork = useCallback(async () => {
     if (
       !task ||
+      creatingFork.current ||
       remoteSession ||
       !hasHostMethod("forkTaskSession") ||
       (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
     )
       return;
     closeTaskHeaderMenu();
+    creatingFork.current = true;
     try {
       const forkedTask = await window.electronAPI.forkTaskSession({
         taskId: task.id,
@@ -7601,11 +8038,14 @@ function MainContentComponent({
       });
       await onTasksChanged?.();
       if (forkedTask?.id) {
+        focusForkedSessionId = forkedTask.id;
         onSelectTask?.(forkedTask.id);
       }
     } catch (error) {
       console.error("Failed to fork task session from header:", error);
       setHeaderActionError(ipcErrorMessage(error) || "Could not fork this task. Please try again.");
+    } finally {
+      creatingFork.current = false;
     }
   }, [
     closeTaskHeaderMenu,
@@ -7622,23 +8062,32 @@ function MainContentComponent({
       remoteSession ||
       !hasHostMethod("forkTaskSession") ||
       (window.coworkBrowserHost === true && workspace?.permissions.write !== true) ||
-      !onOpenSideChat
+      !onOpenSideChat ||
+      openingAside.current
     )
       return;
     closeTaskHeaderMenu();
-    await onOpenSideChat({ taskId: task.id });
+    openingAside.current = true;
+    try {
+      await onOpenSideChat({ taskId: task.id });
+    } finally {
+      openingAside.current = false;
+    }
   }, [closeTaskHeaderMenu, onOpenSideChat, remoteSession, task, workspace?.permissions.write]);
 
+  const forkingMessage = useRef(false);
   const handleForkTaskSessionFromEvent = useCallback(
     async (event: TaskEvent) => {
       if (
         !task ||
         remoteSession ||
         !event.id ||
+        forkingMessage.current ||
         !hasHostMethod("forkTaskSession") ||
         (window.coworkBrowserHost === true && workspace?.permissions.write !== true)
       )
         return;
+      forkingMessage.current = true;
       try {
         const forkedTask = await window.electronAPI.forkTaskSession({
           taskId: event.taskId || task.id,
@@ -7646,13 +8095,16 @@ function MainContentComponent({
           fromEventId: event.id,
         });
         await onTasksChanged?.();
-        if (forkedTask?.id) {
-          onSelectTask?.(forkedTask.id);
+        if (forkedTask?.id && onSelectTask) {
+          focusForkedSessionId = forkedTask.id;
+          onSelectTask(forkedTask.id);
         }
       } catch (error) {
         setHeaderActionError(
           ipcErrorMessage(error) || "Could not fork this task. Please try again.",
         );
+      } finally {
+        forkingMessage.current = false;
       }
     },
     [onSelectTask, onTasksChanged, remoteSession, task, workspace?.permissions.write],
@@ -7706,6 +8158,26 @@ function MainContentComponent({
 
   // The same actions as the "…" menu, offered in the command menu (Cmd/Ctrl+K) while this
   // session is on screen. Only actions available now are listed.
+  const modelUsage = useMemo(
+    () =>
+      task && !remoteSession && !runsClaudeCode && !runningAgentName
+        ? taskCapacity(events, task.id, {
+            selected: selectedProvider,
+            providers: availableProviders,
+            models: availableModels,
+          })
+        : undefined,
+    [
+      task?.id,
+      remoteSession,
+      runsClaudeCode,
+      runningAgentName,
+      events,
+      selectedProvider,
+      availableProviders,
+      availableModels,
+    ],
+  );
   // How full the context was on the latest turn, for the composer's context meter.
   const contextUsage = useMemo(
     () => (task && !remoteSession ? getLatestContextUsage(events) : null),
@@ -7746,6 +8218,7 @@ function MainContentComponent({
 
   // Pull requests this session opened, shown as chips beside the title.
   const sessionPullRequests = useTaskPullRequests(isBotConversation ? undefined : task?.id, events);
+  const mergedOnGitHub = useMemo(() => checkoutMergedOnGitHub(events), [events]);
   const [keepCurrentPath, setKeepCurrentPath] = useState<string | null>(null);
   useEffect(() => {
     setKeepCurrentPath(null);
@@ -7778,7 +8251,16 @@ function MainContentComponent({
   }, [diagnosticsTaskId]);
   const sessionHasDiagnostics = hasTaskDiagnostics(task);
 
+  const { current: codeEditor } = useCodeEditors();
+  const canOpenInEditor = Boolean(codeEditor && task && !remoteSession && !isBotConversation);
+  const openSessionInEditor = () => {
+    if (task) void openInCodeEditor({ taskId: task.id });
+  };
+  const editorCommandTitle = canOpenInEditor ? `Open in ${codeEditor?.name}` : "";
+  const openInEditorKeys = useShortcutKeys("open-in-editor", isMacPlatform).keys;
+
   const sessionCommandRunners = {
+    openInEditor: openSessionInEditor,
     rename: handleTaskHeaderRename,
     pin: handleTaskHeaderPin,
     archive: handleTaskHeaderArchive,
@@ -7865,6 +8347,15 @@ function MainContentComponent({
         run: run("copyLink"),
       },
     );
+    if (editorCommandTitle) {
+      commands.push({
+        id: OPEN_IN_EDITOR_COMMAND,
+        title: editorCommandTitle,
+        keywords: ["code editor", "ide", "folder", "project", "source"],
+        shortcut: openInEditorKeys,
+        run: run("openInEditor"),
+      });
+    }
     if (!isBotConversation && taskWorkingDirectory) {
       commands.push({
         id: "session-copy-directory",
@@ -7896,8 +8387,10 @@ function MainContentComponent({
     return commands;
   }, [
     canMutateSessionFromMenu,
+    editorCommandTitle,
     isBotConversation,
     onOpenSideChat,
+    openInEditorKeys,
     sessionCommandPinned,
     sessionCommandTaskId,
     sessionHasDiagnostics,
@@ -8053,6 +8546,23 @@ function MainContentComponent({
       rawEvents.some((event) => isTranscriptOpeningPrompt(event, trimmedPrompt)),
     [onReturnToLatestMessages, rawEvents, trimmedPrompt],
   );
+  const messageEditing = useMessageEditing(task, {
+    enabled:
+      !remoteSession &&
+      !isReplayMode &&
+      (window.coworkBrowserHost !== true || workspace?.permissions.write === true),
+    revision: useMemo(
+      () => rawEvents.filter((event) => event.type === "user_message").length,
+      [rawEvents],
+    ),
+    onOpen: onSelectTask,
+    onChanged: onTasksChanged,
+    onHoldView: useCallback(() => {
+      setPinnedToLatest(false);
+      setAutoScroll(false);
+    }, [setPinnedToLatest]),
+  });
+  const openingEditable = Boolean(task && openingRerunBlock(task) === null);
   const initialPromptBubble = useMemo(() => {
     if (!trimmedPrompt || isBotConversation || !openingPromptInView) return null;
     const initialIntegrationMentions = task?.agentConfig?.integrationMentions;
@@ -8061,55 +8571,70 @@ function MainContentComponent({
       initialPromptAttachmentMetadata,
     );
     return (
-      <div className="chat-message user-message" data-session-find-root={SESSION_FIND_PROMPT_KEY}>
+      <div
+        className="chat-message user-message"
+        data-session-find-root={SESSION_FIND_PROMPT_KEY}
+        ref={messageMenuRef({
+          markdown: cleanedDisplayPrompt,
+          bookmarkId: INITIAL_PROMPT_TURN_ID,
+          assistant: false,
+        })}
+      >
         <UserMessageImageGallery
           attachments={initialPromptAttachmentMetadata}
           workspacePath={workspace?.path}
           onOpenViewer={setViewerFilePath}
         />
-        <CollapsibleUserBubble
-          actions={
-            <div className="message-actions">
-              {task?.id && (
-                <TurnBookmarkButton
-                  active={sessionTurnBookmarks.isBookmarked(INITIAL_PROMPT_TURN_ID)}
-                  onToggle={() =>
-                    sessionTurnBookmarks.toggle(INITIAL_PROMPT_TURN_ID, cleanedDisplayPrompt)
-                  }
-                />
-              )}
-              <MessageCopyButton text={cleanedDisplayPrompt} />
-            </div>
-          }
-        >
-          <UserMessageText
-            text={cleanedDisplayPrompt}
-            integrationMentions={initialIntegrationMentions}
-            markdownComponents={markdownComponents}
-          />
-          {nonImageAttachmentNames.length > 0 && (
-            <div className="bubble-attachments">
-              {nonImageAttachmentNames.map((name, i) => (
-                <span className="bubble-attachment-chip" key={i}>
-                  <svg
-                    width="12"
-                    height="12"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <path d="M14 2v6h6" />
-                  </svg>
-                  <span className="bubble-attachment-name" title={name}>
-                    {name}
+        <EditableMessage messageId={FIRST_TURN_KEY} text={cleanedDisplayPrompt}>
+          <CollapsibleUserBubble
+            actions={
+              <div className="message-actions">
+                {task?.id && (
+                  <TurnBookmarkButton
+                    active={sessionTurnBookmarks.isBookmarked(INITIAL_PROMPT_TURN_ID)}
+                    onToggle={() =>
+                      sessionTurnBookmarks.toggle(INITIAL_PROMPT_TURN_ID, cleanedDisplayPrompt)
+                    }
+                  />
+                )}
+                {openingEditable && (
+                  <MessageEditButton messageId={FIRST_TURN_KEY} text={cleanedDisplayPrompt} />
+                )}
+                <MessageCopyButton text={cleanedDisplayPrompt} />
+              </div>
+            }
+          >
+            <HandoffOpening key={task?.id} taskId={task?.id} message={cleanedDisplayPrompt}>
+              <UserMessageText
+                text={cleanedDisplayPrompt}
+                integrationMentions={initialIntegrationMentions}
+                markdownComponents={markdownComponents}
+              />
+            </HandoffOpening>
+            {nonImageAttachmentNames.length > 0 && (
+              <div className="bubble-attachments">
+                {nonImageAttachmentNames.map((name, i) => (
+                  <span className="bubble-attachment-chip" key={i}>
+                    <svg
+                      width="12"
+                      height="12"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    <span className="bubble-attachment-name" title={name}>
+                      {name}
+                    </span>
                   </span>
-                </span>
-              ))}
-            </div>
-          )}
-        </CollapsibleUserBubble>
+                ))}
+              </div>
+            )}
+          </CollapsibleUserBubble>
+        </EditableMessage>
       </div>
     );
   }, [
@@ -8118,6 +8643,7 @@ function MainContentComponent({
     sessionTurnBookmarks.isBookmarked,
     sessionTurnBookmarks.toggle,
     task?.id,
+    openingEditable,
     cleanedDisplayPrompt,
     initialPromptAttachmentMetadata,
     markdownComponents,
@@ -8408,16 +8934,78 @@ function MainContentComponent({
   if (!task) {
     const hasToday = isCalm && homeToday !== EMPTY_HOME_TODAY;
     const modelOnLeft = isTerminal && uiDensity !== "focused";
+    const showRepository = Boolean(repository && onDraftPatch && createTask);
+    const folderPicker = (
+      <div className="workspace-dropdown-container launch-folder" ref={workspaceDropdownRef}>
+        <button
+          type="button"
+          className="launch-menu-button"
+          onClick={handleWorkspaceDropdownToggle}
+          aria-haspopup="dialog"
+          aria-expanded={showWorkspaceDropdown}
+          title={
+            isBrowserHost
+              ? workspace?.name || "Select project"
+              : getWorkspaceStatusFolderLabel(workspace)
+          }
+        >
+          <FolderIcon size={14} aria-hidden="true" />
+          <span className="launch-menu-label">
+            {isBrowserHost
+              ? workspace?.name || "Select project"
+              : getWorkspaceStatusFolderLabel(workspace)}
+          </span>
+          <ChevronDown size={12} aria-hidden="true" />
+        </button>
+        {showWorkspaceDropdown && (
+          <WorkspaceDropdownMenu
+            workspaces={workspacesList}
+            currentWorkspaceId={workspace?.id}
+            onSelect={handleWorkspaceSelect}
+            onSelectNewFolder={handleSelectNewFolder}
+            onUseTempWorkspace={
+              canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
+            }
+            onRemove={handleWorkspaceRemove}
+            onClose={() => setShowWorkspaceDropdown(false)}
+          />
+        )}
+      </div>
+    );
+    const changeCheckout = (checkout: DraftCheckout) => {
+      if (!onDraftPatch) return;
+      recordDraftMutation(
+        onDraftPatch({
+          checkout,
+          ...(checkout.mode === "compare" && firstProgram ? { program: firstProgram } : {}),
+          ...(checkout.mode === "compare" &&
+          !draftModel &&
+          !agentChosen &&
+          !claudeCodeChosen &&
+          !draftProgram
+            ? { model: firstModel }
+            : {}),
+        }),
+      );
+    };
     const welcomeModel = (
       <ModelDropdown
+        repositoryDraft={showRepository}
+        searchRef={showRepository ? searchDraftModels : undefined}
+        searchKeys={showRepository ? modelKeys : undefined}
+        scopeLabel={comparing ? "Approach A" : "This draft"}
+        planLimits={claudeCodeState?.limits}
         models={availableModels}
         selectedModel={selectedModel}
         selectedProvider={selectedProvider}
         selectedReasoningEffort={selectedReasoningEffort}
         providers={availableProviders}
-        onModelChange={onModelChange}
+        onModelChange={chooseDraftModel}
         onOpenSettings={onOpenSettings}
         claudeCode={claudeCodeChoice}
+        agents={
+          agentSessions.forNewSession && { ...agentSessions.forNewSession, chosen: agentChosen }
+        }
         variant={modelOnLeft ? "button" : "label"}
         align={modelOnLeft ? "left" : "right"}
       />
@@ -8439,7 +9027,7 @@ function MainContentComponent({
         {fullAccessConfirmation.dialog}
         <div className="main-body welcome-view">
           <div
-            className={`welcome-content cli-style${uiDensity === "focused" ? " welcome-content-focused" : ""}`}
+            className={`welcome-content cli-style${uiDensity === "focused" ? " welcome-content-focused" : ""}${showRepository ? " repository-start" : ""}`}
           >
             {!isTerminal && (
               <HomeHeading
@@ -8450,58 +9038,65 @@ function MainContentComponent({
               />
             )}
 
-            <div className="terminal-only">
-              <div className="welcome-logo">
-                <img
-                  src="./thwork-os-wordmark-dark.svg"
-                  alt="ThWork OS"
-                  className="welcome-logo-img welcome-brand-wordmark logo-for-dark"
-                />
-                <img
-                  src="./thwork-os-wordmark-light.svg"
-                  alt="ThWork OS"
-                  className="welcome-logo-img welcome-brand-wordmark logo-for-light"
-                />
+            {isTerminal && showRepository ? (
+              <div className="repository-terminal-heading">
+                <h1>New session</h1>
+                <p>{agentContext.getMessage("disclaimer")}</p>
               </div>
+            ) : (
+              <div className="terminal-only">
+                <div className="welcome-logo">
+                  <img
+                    src="./cowork-os-sl-dark-logo.png"
+                    alt="ThWork OS"
+                    className="welcome-logo-img welcome-brand-wordmark logo-for-dark"
+                  />
+                  <img
+                    src="./cowork-os-sl-color-logo.png"
+                    alt="ThWork OS"
+                    className="welcome-logo-img welcome-brand-wordmark logo-for-light"
+                  />
+                </div>
 
-              {/* ASCII Terminal Header */}
-              <div className="cli-header">
-                <pre className="ascii-art">{`
+                {/* ASCII Terminal Header */}
+                <div className="cli-header">
+                  <pre className="ascii-art">{`
   ██████╗ ██████╗ ██╗    ██╗ ██████╗ ██████╗ ██╗  ██╗      ██████╗ ███████╗
  ██╔════╝██╔═══██╗██║    ██║██╔═══██╗██╔══██╗██║ ██╔╝     ██╔═══██╗██╔════╝
  ██║     ██║   ██║██║ █╗ ██║██║   ██║██████╔╝█████╔╝      ██║   ██║███████╗
  ██║     ██║   ██║██║███╗██║██║   ██║██╔══██╗██╔═██╗      ██║   ██║╚════██║
  ╚██████╗╚██████╔╝╚███╔███╔╝╚██████╔╝██║  ██║██║  ██╗     ╚██████╔╝███████║
   ╚═════╝ ╚═════╝  ╚══╝╚══╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝      ╚═════╝ ╚══════╝`}</pre>
-                <div className="cli-version">{appVersion ? `v${appVersion}` : ""}</div>
-              </div>
+                  <div className="cli-version">{appVersion ? `v${appVersion}` : ""}</div>
+                </div>
 
-              {/* Terminal Info */}
-              <div className="cli-info">
-                <div className="cli-line">
-                  <span className="cli-prompt">$</span>
-                  <span className="cli-text" title={agentContext.getMessage("welcome")}>
-                    {agentContext.getMessage("welcome")}
-                  </span>
-                </div>
-                <div className="cli-line cli-line-secondary">
-                  <span className="cli-prompt">&gt;</span>
-                  <span className="cli-text">{agentContext.getMessage("welcomeSubtitle")}</span>
-                </div>
-                <div className="cli-line cli-line-disclosure">
-                  <span className="cli-prompt">#</span>
-                  <span
-                    className="cli-text cli-text-muted"
-                    title={agentContext.getMessage("disclaimer")}
-                  >
-                    {agentContext.getMessage("disclaimer")}
-                  </span>
+                {/* Terminal Info */}
+                <div className="cli-info">
+                  <div className="cli-line">
+                    <span className="cli-prompt">$</span>
+                    <span className="cli-text" title={agentContext.getMessage("welcome")}>
+                      {agentContext.getMessage("welcome")}
+                    </span>
+                  </div>
+                  <div className="cli-line cli-line-secondary">
+                    <span className="cli-prompt">&gt;</span>
+                    <span className="cli-text">{agentContext.getMessage("welcomeSubtitle")}</span>
+                  </div>
+                  <div className="cli-line cli-line-disclosure">
+                    <span className="cli-prompt">#</span>
+                    <span
+                      className="cli-text cli-text-muted"
+                      title={agentContext.getMessage("disclaimer")}
+                    >
+                      {agentContext.getMessage("disclaimer")}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Quick Start */}
-            {isTerminal && (
+            {isTerminal && !showRepository && (
               <div className="cli-commands">
                 {uiDensity !== "focused" && (
                   <div className="cli-commands-header">
@@ -8690,7 +9285,13 @@ function MainContentComponent({
                 <div className="mention-autocomplete-wrapper" ref={mentionContainerRef}>
                   {showCliPlaceholder &&
                     (isTerminal ? (
-                      <TypewriterPlaceholder phrases={placeholderPlaylist} />
+                      showRepository ? (
+                        <span className="repository-placeholder" aria-hidden="true">
+                          Describe the task or type / for skills…
+                        </span>
+                      ) : (
+                        <TypewriterPlaceholder phrases={placeholderPlaylist} />
+                      )
                     ) : (
                       <span className="work-home-placeholder" aria-hidden="true">
                         {displayedInteractionMode.mode === "chat"
@@ -8711,7 +9312,15 @@ function MainContentComponent({
                     mentions={integrationMentionSpans}
                     ariaLabel="Message"
                     onChange={handleInputChange}
-                    onKeyDown={handleKeyDown}
+                    onKeyDown={(event) => {
+                      const shortcut =
+                        showRepository && repositoryShortcut(event.nativeEvent, isMacPlatform);
+                      if (!shortcut) return handleKeyDown(event);
+                      event.preventDefault();
+                      event.stopPropagation();
+                      if (shortcut === "models") searchDraftModels.current?.();
+                      else placeMenu.current?.open(() => promptInputRef.current?.focus());
+                    }}
                     onPaste={handlePaste}
                     onContentPresenceChange={setHasCliInputDomContent}
                     onFocus={() => setIsCliInputFocused(true)}
@@ -8903,64 +9512,23 @@ function MainContentComponent({
                       </div>
                     )}
                   </div>
-                  {uiDensity !== "focused" && (
+                  {!isCalm && (
                     <>
-                      {!isCalm && (
-                        <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
-                          <button
-                            className="folder-selector"
-                            onClick={handleWorkspaceDropdownToggle}
-                            aria-haspopup="dialog"
-                            aria-expanded={showWorkspaceDropdown}
-                          >
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
-                            </svg>
-                            <span>
-                              {workspace?.isTemp || isTempWorkspaceId(workspace?.id)
-                                ? "Work in a folder"
-                                : workspace?.name || "Work in a folder"}
-                            </span>
-                            <svg
-                              width="12"
-                              height="12"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              className={showWorkspaceDropdown ? "chevron-up" : ""}
-                            >
-                              <path d="M6 9l6 6 6-6" />
-                            </svg>
-                          </button>
-                          {showWorkspaceDropdown && (
-                            <WorkspaceDropdownMenu
-                              workspaces={workspacesList}
-                              currentWorkspaceId={workspace?.id}
-                              onSelect={handleWorkspaceSelect}
-                              onSelectNewFolder={handleSelectNewFolder}
-                              onUseTempWorkspace={
-                                canSwitchToTempWorkspace
-                                  ? () => void handleUseTempWorkspace()
-                                  : undefined
-                              }
-                              onRemove={handleWorkspaceRemove}
-                              onClose={() => setShowWorkspaceDropdown(false)}
-                            />
-                          )}
-                        </div>
-                      )}
-                      {!isCalm && renderWelcomeOverflowMenu()}
-                      {modelOnLeft && welcomeModel}
+                      <div className="composer-mode-wrap" ref={modeDropdownRef}>
+                        <InteractionModePicker
+                          selection={displayedInteractionMode}
+                          open={showModeDropdown}
+                          onToggle={() => setShowModeDropdown((value) => !value)}
+                          onChange={(selection) => {
+                            setInteractionMode(selection);
+                            setShowModeDropdown(false);
+                          }}
+                        />
+                      </div>
+                      {renderWelcomeOverflowMenu()}
                     </>
                   )}
+                  {modelOnLeft && welcomeModel}
                 </div>
                 <div className="input-right-actions">
                   {uiDensity === "focused" ? (
@@ -9040,10 +9608,11 @@ function MainContentComponent({
                         disabled={
                           (!inputValue.trim() && pendingAttachments.length === 0) ||
                           isUploadingAttachments ||
-                          isPreparingMessage
+                          isPreparingMessage ||
+                          Boolean(launchProblem || repositoryProblem)
                         }
-                        aria-label="Send message"
-                        title="Send message"
+                        aria-label={sendLabel}
+                        title={launchProblem || repositoryProblem || sendLabel}
                       >
                         <ArrowUp size={16} aria-hidden="true" />
                       </button>
@@ -9187,10 +9756,11 @@ function MainContentComponent({
                         disabled={
                           (!inputValue.trim() && pendingAttachments.length === 0) ||
                           isUploadingAttachments ||
-                          isPreparingMessage
+                          isPreparingMessage ||
+                          Boolean(launchProblem || repositoryProblem)
                         }
-                        aria-label="Send message"
-                        title="Send message"
+                        aria-label={sendLabel}
+                        title={launchProblem || repositoryProblem || sendLabel}
                       >
                         <ArrowUp size={16} aria-hidden="true" />
                       </button>
@@ -9199,246 +9769,101 @@ function MainContentComponent({
                 </div>
               </div>
             </div>
-            {/* Calm keeps the folder picker under the composer, where it sat before the
-                Calm home redesign. */}
-            {isCalm && (
-              <div className="calm-below-composer">
-                <div
-                  className="workspace-dropdown-container calm-below-folder"
-                  ref={workspaceDropdownRef}
+            <LaunchLine
+              folder={folderPicker}
+              workspaceId={repository?.workspaceId}
+              info={repository?.info}
+              checkout={showRepository ? repository?.checkout : undefined}
+              unavailable={repository?.error || repository?.info?.reason}
+              commit={repository?.commit}
+              busy={isPreparingMessage || isUploadingAttachments}
+              placeHandle={placeMenu}
+              placeKeys={placeKeys}
+              onMode={(mode) => {
+                if (!repository) return;
+                changeCheckout(
+                  mode === "compare"
+                    ? comparisonCheckout(
+                        repository.checkout,
+                        firstModel,
+                        firstProgram,
+                        availableProviders,
+                      )
+                    : { ...repository.checkout, mode },
+                );
+              }}
+              onBranch={(branch) => {
+                if (repository) changeCheckout({ ...repository.checkout, branch });
+              }}
+              onRefresh={refreshRepository}
+            >
+              {temporarySession && (
+                <button
+                  type="button"
+                  className="launch-reminder"
+                  onClick={() => setTemporarySession(false)}
+                  title="No memory or Chronicle, and the session is deleted once you leave it. Click to turn off."
+                  aria-label="Turn off Temporary"
                 >
-                  <button
-                    type="button"
-                    className="calm-folder-button"
-                    onClick={handleWorkspaceDropdownToggle}
-                    aria-haspopup="dialog"
-                    aria-expanded={showWorkspaceDropdown}
-                    title={
-                      isBrowserHost
-                        ? workspace?.name || "Select project"
-                        : getWorkspaceStatusFolderLabel(workspace)
-                    }
-                  >
-                    <FolderIcon size={15} />
-                    <span className="calm-folder-label">
-                      {isBrowserHost
-                        ? workspace?.name || "Select project"
-                        : getWorkspaceStatusFolderLabel(workspace)}
-                    </span>
-                    <ChevronDown size={12} aria-hidden="true" />
-                  </button>
-                  {showWorkspaceDropdown && (
-                    <WorkspaceDropdownMenu
-                      workspaces={workspacesList}
-                      currentWorkspaceId={workspace?.id}
-                      onSelect={handleWorkspaceSelect}
-                      onSelectNewFolder={handleSelectNewFolder}
-                      onUseTempWorkspace={
-                        canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
-                      }
-                      onRemove={handleWorkspaceRemove}
-                      onClose={() => setShowWorkspaceDropdown(false)}
-                    />
-                  )}
-                </div>
-              </div>
+                  <Hourglass size={13} aria-hidden="true" />
+                  <span>Temporary</span>
+                  <X size={12} aria-hidden="true" />
+                </button>
+              )}
+            </LaunchLine>
+            {showRepository && repository && (
+              <LaunchOptions
+                preview={repository}
+                manualCheck={Boolean(agentChosen || claudeCodeChosen || draftProgram)}
+                checkRequired
+                firstProgram={firstProgram}
+                offers={programOffers}
+                busy={isPreparingMessage || isUploadingAttachments}
+                problem={repositoryProblem}
+                access={
+                  comparing && (firstProgram || repository.checkout.alternativeProgram)
+                    ? comparisonProgramAccess(
+                        firstProgram,
+                        repository.checkout.alternativeProgram,
+                        selectedAccessProfile,
+                        programOffers,
+                      )
+                    : undefined
+                }
+                firstModel={firstModel}
+                models={availableModels}
+                providers={availableProviders}
+                onOpenSettings={onOpenSettings}
+                onCheckout={changeCheckout}
+                onRefresh={refreshRepository}
+                onSubmit={() => void handleSend()}
+              />
             )}
-            {uiDensity === "focused" && !isCalm && (
-              <div className="input-status-text welcome-input-status">
-                <div className="input-status-left">
-                  <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
-                    <button
-                      className="input-status-workspace"
-                      onClick={handleWorkspaceDropdownToggle}
-                      aria-haspopup="dialog"
-                      aria-expanded={showWorkspaceDropdown}
-                      title={
-                        isBrowserHost
-                          ? workspace?.name || "Select project"
-                          : getWorkspaceStatusFolderLabel(workspace)
-                      }
-                    >
-                      <FolderIcon size={14} aria-hidden="true" />
-                      <span className="input-status-workspace-path">
-                        {isBrowserHost
-                          ? workspace?.name || "Select project"
-                          : getWorkspaceStatusFolderLabel(workspace)}
-                      </span>
-                    </button>
-                    {showWorkspaceDropdown && (
-                      <WorkspaceDropdownMenu
-                        workspaces={workspacesList}
-                        currentWorkspaceId={workspace?.id}
-                        onSelect={handleWorkspaceSelect}
-                        onSelectNewFolder={handleSelectNewFolder}
-                        onUseTempWorkspace={
-                          canSwitchToTempWorkspace ? () => void handleUseTempWorkspace() : undefined
-                        }
-                        onRemove={handleWorkspaceRemove}
-                        onClose={() => setShowWorkspaceDropdown(false)}
-                      />
-                    )}
-                  </div>
-                </div>
-                <div className="input-status-right">
-                  <div className="input-status-mode-wrap" ref={modeDropdownRef}>
-                    <InteractionModePicker
-                      selection={displayedInteractionMode}
-                      open={showModeDropdown}
-                      onToggle={() => {
-                        setShowDomainDropdown(false);
-                        setShowModeDropdown((value) => !value);
-                      }}
-                      onChange={(selection) => {
-                        setInteractionMode(selection);
-                        setShowModeDropdown(false);
-                      }}
-                    />
-                  </div>
-                  <div className="input-status-domain-wrap" ref={domainDropdownRef}>
-                    <button
-                      type="button"
-                      className="input-status-domain"
-                      onClick={() => {
-                        setShowModeDropdown(false);
-                        setShowDomainDropdown((v) => !v);
-                      }}
-                      title={TASK_DOMAIN_HINT[taskDomain]}
-                      aria-haspopup="listbox"
-                      aria-expanded={showDomainDropdown}
-                    >
-                      {(() => {
-                        const Icon = TASK_DOMAIN_ICON[taskDomain];
-                        return <Icon size={14} aria-hidden />;
-                      })()}
-                      {TASK_DOMAIN_LABEL[taskDomain]}
-                    </button>
-                    {showDomainDropdown && (
-                      <div
-                        className="input-status-domain-dropdown"
-                        role="listbox"
-                        aria-label="Task domain"
+            {partialComparison && partialComparison.workspaceId === newLocalWorkspaceId && (
+              <TaskNotice tone="warning">
+                <NoticeMessage
+                  title="Approach A started. Approach B could not start."
+                  detail={[
+                    partialComparison.reason,
+                    "Your draft is here. Sending the comparison again starts a new pair.",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  role="alert"
+                >
+                  {partialComparison.firstTaskId && onSelectTask && (
+                    <NoticeActions>
+                      <button
+                        type="button"
+                        className="notice-btn"
+                        onClick={() => onSelectTask(partialComparison.firstTaskId!)}
                       >
-                        {TASK_DOMAIN_ORDER.map((value) => {
-                          const Icon = TASK_DOMAIN_ICON[value];
-                          return (
-                            <button
-                              key={value}
-                              type="button"
-                              className={`input-status-domain-option ${taskDomain === value ? "active" : ""}`}
-                              onClick={() => {
-                                setTaskDomain(value);
-                                setShowDomainDropdown(false);
-                              }}
-                              role="option"
-                              aria-selected={taskDomain === value}
-                            >
-                              <Icon size={14} aria-hidden />
-                              {TASK_DOMAIN_LABEL[value]}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    className={`input-status-temporary${temporarySession ? " active" : ""}`}
-                    aria-pressed={temporarySession}
-                    onClick={() => setTemporarySession(!temporarySession)}
-                    title="Temporary: no memory or Chronicle, and the session is deleted once you leave it"
-                  >
-                    <Hourglass size={13} aria-hidden="true" />
-                    <span>Temporary</span>
-                  </button>
-                  <div className="skills-menu-container" ref={skillsMenuRef}>
-                    <button
-                      className={`input-status-skills ${showSkillsMenu ? "active" : ""}`}
-                      onClick={() => setShowSkillsMenu(!showSkillsMenu)}
-                      title="Skills"
-                    >
-                      <span>/</span>
-                      <span>Skills</span>
-                    </button>
-                    {showSkillsMenu && (
-                      <div className="skills-dropdown">
-                        <div className="skills-dropdown-header">Custom Skills</div>
-                        <div className="skills-dropdown-search">
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <circle cx="11" cy="11" r="8" />
-                            <path d="M21 21l-4.35-4.35" />
-                          </svg>
-                          <input
-                            type="text"
-                            placeholder="Search skills..."
-                            value={skillsSearchQuery}
-                            onChange={(e) => setSkillsSearchQuery(e.target.value)}
-                            autoFocus
-                          />
-                        </div>
-                        {customSkills.length > 0 ? (
-                          filteredSkills.length > 0 ? (
-                            <div className="skills-dropdown-list">
-                              {filteredSkills.map((skill) => (
-                                <div
-                                  key={skill.id}
-                                  className="skills-dropdown-item"
-                                  style={{ cursor: "pointer" }}
-                                  onClick={() => handleSkillSelect(skill)}
-                                >
-                                  <span className="skills-dropdown-icon">{skill.icon}</span>
-                                  <div className="skills-dropdown-info">
-                                    <span className="skills-dropdown-name">{skill.name}</span>
-                                    <span className="skills-dropdown-desc">
-                                      {skill.description}
-                                    </span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <div className="skills-dropdown-empty">
-                              No skills match "{skillsSearchQuery}"
-                            </div>
-                          )
-                        ) : (
-                          <div className="skills-dropdown-empty">No custom skills yet.</div>
-                        )}
-                        <div className="skills-dropdown-footer">
-                          <button
-                            className="skills-dropdown-create"
-                            onClick={() => {
-                              setShowSkillsMenu(false);
-                              setSkillsSearchQuery("");
-                              onOpenSettings?.("skills");
-                            }}
-                          >
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <line x1="12" y1="5" x2="12" y2="19" />
-                              <line x1="5" y1="12" x2="19" y2="12" />
-                            </svg>
-                            Create New Skill
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
+                        Open approach A
+                      </button>
+                    </NoticeActions>
+                  )}
+                </NoticeMessage>
+              </TaskNotice>
             )}
             {hasToday && (
               <CalmHomeToday
@@ -9520,7 +9945,7 @@ function MainContentComponent({
         </div>
 
         {/* Suggestion hint in focused mode */}
-        {uiDensity === "focused" && isTerminal && (
+        {uiDensity === "focused" && isTerminal && !showRepository && (
           <p className="welcome-hint">
             Try: &quot;Help me organize my project files&quot; or &quot;Write a summary report
             about...&quot;
@@ -9565,6 +9990,7 @@ function MainContentComponent({
         codeBlockRunTarget={codeBlockRunTarget}
         onOpenSettings={onOpenSettings}
         activityGroupsById={statusActivityGroupsById}
+        nowLabel={taskStatusStripModel.nowLabel}
         childEvents={childEvents}
         childTasks={childTasks}
         collaborativeRun={collaborativeRun}
@@ -9582,19 +10008,17 @@ function MainContentComponent({
         handleStepFeedback={handleStepFeedback}
         isChatTask={isChatTask}
         isTaskWorking={isTurnOpen}
+        queuedFollowUpIds={
+          !isReplayMode && !remoteSession && visibleFollowUps?.taskId === task.id
+            ? visibleFollowUps.ids
+            : undefined
+        }
         newActivityCount={newActivityCount}
         onNewActivityCountChange={setNewActivityCount}
         isReplayMode={isReplayMode}
         defaultTranscriptMode={defaultTranscriptMode}
         transcriptMode={transcriptMode}
-        showLiveProgress={shouldShowLiveProgress({
-          isTaskWorking,
-          isReplayMode,
-          isChatTask,
-          transcriptMode,
-          followsLatest: !activeSearchJump && !onReturnToLatestMessages,
-          verboseSteps,
-        })}
+        showLiveProgress={showLiveProgress}
         returnToDefaultTranscript={returnToDefaultTranscript}
         markdownComponents={markdownComponents}
         answerMarkdownComponents={answerMarkdownComponents}
@@ -9610,8 +10034,11 @@ function MainContentComponent({
         botName={botName}
         botIcon={botIcon}
         botMascotForSender={botMascotForSender}
+        onReplyWithQuote={quoteActionsAvailable ? attachReplyQuote : undefined}
+        onAskAside={askAsideFromQuote}
         onForkTaskSessionFromEvent={
           remoteSession ||
+          isReplayMode ||
           !hasHostMethod("forkTaskSession") ||
           (isBrowserHost && workspace?.permissions.write !== true)
             ? undefined
@@ -9675,7 +10102,31 @@ function MainContentComponent({
   const runOutcome = classifyRunOutcome(task);
   const needsReconcile = runOutcome.nextAction === "reconcile";
   // What the task's state asks of the person. One card says it, in place of the status strip.
+  const chooseSessionModel =
+    remoteSession || isReplayMode || runsClaudeCode || runningAgentName
+      ? undefined
+      : () => searchSessionModels.current?.();
   const statusNotice = ((): TaskStatusNotice | undefined => {
+    // A plan that is used up for now is a wait, not a failure.
+    if (usageLimitWait && !isTaskWorking && !remoteSession && !isReplayMode && !needsReconcile) {
+      return {
+        tone: usageLimitWait.next ? "neutral" : "warning",
+        icon: <Hourglass />,
+        message: (
+          <UsageLimitCard
+            wait={usageLimitWait}
+            askable={takesUnattendedTurns(task)}
+            switchedTo={
+              choseAnotherModel(task, usageLimitWait)
+                ? (availableModels.find((model) => model.key === selectedModel)?.displayName ??
+                  selectedModel)
+                : undefined
+            }
+            onChooseModel={chooseSessionModel}
+          />
+        ),
+      };
+    }
     if (task.status === "failed") {
       return {
         tone: "danger",
@@ -9692,6 +10143,7 @@ function MainContentComponent({
             reason={failureReasonForDisplay(taskStatusStripModel.failureLabel ?? "")}
             alert
             canRetry={!remoteSession && !canRetryVerification(task) && !needsReconcile}
+            onSwitchModel={chooseSessionModel}
           />
         ),
       };
@@ -9843,6 +10295,19 @@ function MainContentComponent({
     return undefined;
   })();
 
+  const canInspectBranch =
+    task?.worktreeBranch &&
+    ["active", "merged", "cleaned", "conflict"].includes(task.worktreeStatus || "") &&
+    !mergedOnGitHub &&
+    !remoteSession &&
+    !isBotConversation;
+  const reviewResult =
+    canInspectBranch &&
+    taskStatusStripModel.state === "completed" &&
+    !isReplayMode &&
+    !statusNotice &&
+    !hasActiveStructuredInputRequest;
+  const reviewRelease = task?.worktreeStatus === "merged" || task?.worktreeStatus === "cleaned";
   // Task view
   const taskView = (
     <div
@@ -9873,7 +10338,7 @@ function MainContentComponent({
                 className="bot-conversation-identity"
                 disabled={Boolean(remoteSession) || !task?.assignedAgentRoleId}
                 onClick={() => setShowBotProfile(true)}
-                title={t("flow.menu.editBot", "Edit bot")}
+                title="Edit bot"
                 aria-label={`Edit bot ${botName}`}
               >
                 <span
@@ -9913,8 +10378,24 @@ function MainContentComponent({
               status={sessionHeaderStatus}
               onViewSubAgents={remoteSession ? undefined : onViewSubAgents}
             />
+            {canInspectBranch && task?.worktreeBranch && (
+              <TaskBranchReviewButton
+                key={task.id}
+                workspaceId={task.workspaceId}
+                taskId={task.id}
+                branch={task.worktreeBranch}
+                release={reviewRelease}
+              />
+            )}
+            {task && !task.worktreeBranch && !remoteSession && !isBotConversation && (
+              <DiffDockButton taskId={task.id} />
+            )}
             {task && !isBotConversation && sessionPullRequests.length > 0 && (
-              <PullRequestChips taskId={task.id} pullRequests={sessionPullRequests} />
+              <PullRequestChips
+                taskId={task.id}
+                pullRequests={sessionPullRequests}
+                askable={takesUnattendedTurns(task)}
+              />
             )}
             {task && (
               <div className="main-header-task-menu-container" ref={taskHeaderMenuRef}>
@@ -9947,6 +10428,31 @@ function MainContentComponent({
                     aria-label={menuLabel}
                     onClick={(event) => event.stopPropagation()}
                   >
+                    {!remoteSession && !task.parentTaskId && !task.agentConfig?.temporary && (
+                      <SessionWindowMenuItem
+                        taskId={task.id}
+                        itemClassName="main-header-task-menu-item"
+                        iconSize={17}
+                        onDone={() => setShowTaskHeaderMenu(false)}
+                      />
+                    )}
+                    {!isBotConversation &&
+                      !remoteSession &&
+                      !isBrowserHost &&
+                      !task.parentTaskId &&
+                      !task.agentConfig?.temporary && (
+                        <button
+                          type="button"
+                          className="main-header-task-menu-item"
+                          role="menuitem"
+                          onClick={() => {
+                            setShowTaskHeaderMenu(false);
+                            requestAgentHandoff({ taskId: task.id });
+                          }}
+                        >
+                          <GitFork size={17} aria-hidden="true" /> Continue with another agent
+                        </button>
+                      )}
                     {isBotConversation ? (
                       <>
                         <button
@@ -9960,7 +10466,7 @@ function MainContentComponent({
                           }}
                         >
                           <BotGlyph size={17} weight="regular" />
-                          <span>{t("flow.menu.editBot", "Edit bot")}</span>
+                          <span>Edit bot</span>
                         </button>
                         <button
                           type="button"
@@ -9973,7 +10479,7 @@ function MainContentComponent({
                           }}
                         >
                           <Plus size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.newConversation", "New conversation")}</span>
+                          <span>New conversation</span>
                         </button>
                         <button
                           type="button"
@@ -9986,7 +10492,7 @@ function MainContentComponent({
                           aria-expanded={showBotHistory}
                         >
                           <History size={17} aria-hidden="true" />
-                          <span>{t("flow.menu.conversationHistory", "Conversation history")}</span>
+                          <span>Conversation history</span>
                         </button>
                         <button
                           type="button"
@@ -10102,6 +10608,21 @@ function MainContentComponent({
                           <Pencil size={17} aria-hidden="true" />
                           <span>{actionLabels.rename}</span>
                         </button>
+                        {!remoteSession &&
+                          !task.parentTaskId &&
+                          !taskHeaderTaskMutationUnavailableReason && (
+                            <SnoozeMenuItems
+                              taskId={task.id}
+                              itemClassName="main-header-task-menu-item"
+                              iconSize={17}
+                              waiting={
+                                withAttentionOverlay(
+                                  new Map(attentionLabel ? [[task.id, attentionLabel]] : []),
+                                )(task)?.category === "needs-you"
+                              }
+                              onDone={closeTaskHeaderMenu}
+                            />
+                          )}
                         <button
                           type="button"
                           className="main-header-task-menu-item"
@@ -10156,15 +10677,13 @@ function MainContentComponent({
                       title={taskHeaderOpenBrowserUnavailableReason}
                       aria-label={
                         taskHeaderOpenBrowserUnavailableReason
-                          ? t("flow.menu.openBrowserUnavailable", "Open browser unavailable. {reason}", {
-                              reason: taskHeaderOpenBrowserUnavailableReason,
-                            })
-                          : t("flow.menu.openBrowser", "Open browser")
+                          ? `Open browser unavailable. ${taskHeaderOpenBrowserUnavailableReason}`
+                          : "Open browser"
                       }
                       onClick={handleTaskHeaderOpenBrowser}
                     >
                       <Globe size={17} aria-hidden="true" />
-                      <span>{t("flow.menu.openBrowser", "Open browser")}</span>
+                      <span>Open browser</span>
                     </button>
                     {!remoteSession && workspace?.path && !onOpenBrowserWorkbenchSidebar && (
                       <div className="main-header-task-menu-note" role="note">
@@ -10173,6 +10692,20 @@ function MainContentComponent({
                     )}
                     {!isBotConversation && (
                       <>
+                        {canOpenInEditor && (
+                          <button
+                            type="button"
+                            className="main-header-task-menu-item"
+                            role="menuitem"
+                            onClick={() => {
+                              closeTaskHeaderMenu();
+                              openSessionInEditor();
+                            }}
+                          >
+                            <CodeXml size={17} aria-hidden="true" />
+                            <span>Open in {codeEditor?.name}</span>
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="main-header-task-menu-item"
@@ -10225,7 +10758,7 @@ function MainContentComponent({
                       }}
                     >
                       <ClipboardCopy size={17} aria-hidden="true" />
-                      <span>{t("flow.menu.copyMarkdown", "Copy as Markdown")}</span>
+                      <span>Copy as Markdown</span>
                     </button>
                     {sessionHasDiagnostics && (
                       <button
@@ -10286,15 +10819,13 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? t("flow.menu.openSideChatUnavailable", "Open side chat unavailable. {reason}", {
-                                    reason: taskHeaderForkUnavailableReason,
-                                  })
-                                : t("flow.menu.openSideChat", "Open side chat")
+                                ? `Open side chat unavailable. ${taskHeaderForkUnavailableReason}`
+                                : "Open side chat"
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
+                            <span>Open side chat</span>
                           </button>
                         )}
                       </>
@@ -10326,15 +10857,13 @@ function MainContentComponent({
                             title={taskHeaderForkUnavailableReason}
                             aria-label={
                               taskHeaderForkUnavailableReason
-                                ? t("flow.menu.openSideChatUnavailable", "Open side chat unavailable. {reason}", {
-                                    reason: taskHeaderForkUnavailableReason,
-                                  })
-                                : t("flow.menu.openSideChat", "Open side chat")
+                                ? `Open side chat unavailable. ${taskHeaderForkUnavailableReason}`
+                                : "Open side chat"
                             }
                             onClick={handleTaskHeaderSideChat}
                           >
                             <MessageCircle size={17} aria-hidden="true" />
-                            <span>{t("flow.menu.openSideChat", "Open side chat")}</span>
+                            <span>Open side chat</span>
                           </button>
                         )}
                       </>
@@ -10533,14 +11062,62 @@ function MainContentComponent({
             </button>
           </div>
         )}
-        <div className="main-body" ref={mainBodyRef} onScroll={handleScroll}>
+        <div
+          className="main-body"
+          ref={mainBodyRef}
+          onScroll={handleScroll}
+          onKeyDown={(event) => {
+            if (
+              event.defaultPrevented ||
+              (event.key !== "Escape" && event.key !== "ArrowDown") ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.altKey ||
+              event.shiftKey ||
+              !(event.target as Element).matches(".message-steering-action")
+            )
+              return;
+            event.preventDefault();
+            event.stopPropagation();
+            focusComposer();
+          }}
+        >
+          <LinkActionMenu
+            key={task?.id}
+            containerRef={mainBodyRef}
+            onOpenInPane={onOpenWebLinkInSidebar}
+            bookmarks={isBotConversation ? undefined : sessionTurnBookmarks}
+            onFork={
+              isBotConversation || taskHeaderForkUnavailableReason || isReplayMode
+                ? undefined
+                : handleForkTaskSessionFromEvent
+            }
+            onAttach={
+              isBotConversation || followUpHold || isReplayMode
+                ? undefined
+                : (message) => {
+                    const quote = createQuotedAssistantMessage(
+                      message.markdown,
+                      message.event?.id,
+                      message.event?.taskId || task?.id,
+                    );
+                    if (!quote) return;
+                    attachReplyQuote(quote);
+                  }
+            }
+            onError={setHeaderActionError}
+          />
           {/* Find in session (Cmd/Ctrl+F) renders its bar here, pinned to the top. */}
           <div className="session-find-host" data-session-find-host="" />
-          {!isBotConversation && !followUpHold && (
+          {!isBotConversation && !followUpHold && !isReplayMode && (
             <SelectionReplyPopover
+              key={task?.id}
               containerRef={mainBodyRef}
               agentName={agentContext.agentName || "ThWork"}
               onReply={handleReplyToSelection}
+              onAskInSideChat={askAsideFromQuote}
+              runningMode={showsRunningSendHint ? runningSendMode : undefined}
+              isMac={isMacPlatform}
             />
           )}
           <div
@@ -10565,7 +11142,9 @@ function MainContentComponent({
               />
             )}
             {/* Always anchor the initial user prompt above the timeline. */}
-            {initialPromptBubble}
+            <MessageEditingContext.Provider value={messageEditing}>
+              {initialPromptBubble}
+            </MessageEditingContext.Provider>
             {isBotConversation && task && (
               <BotCollaborationHeader
                 task={task}
@@ -10723,7 +11302,9 @@ function MainContentComponent({
                 </div>
               }
             >
-              {conversationFlow}
+              <MessageEditingContext.Provider value={messageEditing}>
+                {conversationFlow}
+              </MessageEditingContext.Provider>
             </Suspense>
             {task?.agentConfig?.goalMode && <GoalEvidencePanel goal={task.agentConfig.goalMode} />}
             {/* A bot's earlier conversations scroll in above instead. */}
@@ -10851,8 +11432,11 @@ function MainContentComponent({
             <QueuedMessagesPanel
               // Sibling keys must differ: the recovery card above is keyed by this task too.
               key={`queued-messages:${task.id}`}
+              ref={queueControl}
               taskId={task.id}
+              onFocusComposer={focusComposer}
               onChanged={onTasksChanged}
+              onVisibleFollowUps={setVisibleFollowUps}
             />
           )}
         </div>
@@ -10884,6 +11468,7 @@ function MainContentComponent({
           >
             <TaskStatusStrip
               asking={hasActiveStructuredInputRequest}
+              liveLineInView={showLiveProgress && autoScroll}
               notice={statusNotice}
               model={taskStatusStripModel}
               activityGroups={statusTaskEventUi.activityGroups}
@@ -10896,17 +11481,28 @@ function MainContentComponent({
                     Stop task
                   </button>
                 ) : (isBuildTaskView && (buildChangedPaths.size > 0 || buildPreviewPath)) ||
-                  showSubAgentsStripButton ? (
+                  showSubAgentsStripButton ||
+                  reviewResult ? (
                   <>
+                    {reviewResult && (
+                      <ReviewResultButton
+                        taskId={task.id}
+                        workspaceId={task.workspaceId}
+                        release={reviewRelease}
+                      />
+                    )}
                     {showSubAgentsStripButton && onViewSubAgents && (
                       <SubAgentsStripButton count={childTasks.length} onOpen={onViewSubAgents} />
                     )}
-                    {!remoteSession && isBuildTaskView && buildChangedPaths.size > 0 && (
-                      <BuildChangesButton
-                        count={buildChangedPaths.size}
-                        onOpen={() => setBuildChangesOpen(true)}
-                      />
-                    )}
+                    {!remoteSession &&
+                      !reviewResult &&
+                      isBuildTaskView &&
+                      buildChangedPaths.size > 0 && (
+                        <BuildChangesButton
+                          count={buildChangedPaths.size}
+                          onOpen={() => setBuildChangesOpen(true)}
+                        />
+                      )}
                     {!remoteSession && isBuildTaskView && buildPreviewPath && (
                       <BuildPreviewButton path={buildPreviewPath} onOpen={openWebArtifact} />
                     )}
@@ -11055,6 +11651,10 @@ function MainContentComponent({
               <PromptComposerInput
                 ref={promptInputRef}
                 className="input-field input-textarea"
+                key={paneNavigation?.id}
+                paneNavigation={paneNavigation}
+                taskId={task?.id}
+                draftRevision={draftRevision}
                 placeholder={
                   composerHold
                     ? "Draft a follow-up…"
@@ -11088,10 +11688,15 @@ function MainContentComponent({
               {renderSlashDropdown()}
             </div>
             <div className="input-actions">
-              {contextUsage && !runsClaudeCode && <ContextMeter usage={contextUsage} />}
+              {contextUsage && !runsClaudeCode && !runningAgentName && (
+                <ContextMeter usage={contextUsage} />
+              )}
               {uiDensity === "focused" && runsClaudeCode && claudeCodeDropdown}
               {uiDensity === "focused" && !runsClaudeCode && (
                 <ModelDropdown
+                  searchRef={searchSessionModels}
+                  scopeLabel="This conversation"
+                  sessionAccessLabel={remoteSession ? undefined : selectedAccessProfileLabel}
                   models={availableModels}
                   selectedModel={selectedModel}
                   selectedProvider={selectedProvider}
@@ -11099,7 +11704,9 @@ function MainContentComponent({
                   providers={availableProviders}
                   onModelChange={onModelChange}
                   onOpenSettings={onOpenSettings}
+                  usage={modelUsage}
                   claudeCode={sessionClaudeCodeChoice}
+                  agents={agentSessions.forSession}
                   variant="label"
                   align="right"
                 />
@@ -11175,9 +11782,36 @@ function MainContentComponent({
               )}
             </div>
           </div>
+          {showsRunningSendHint &&
+            !composerHold &&
+            inputValue.trim() &&
+            !inputValue.trimStart().startsWith("/") && (
+              <div className="running-send-hint">
+                {runningSendHint(
+                  runningSendMode,
+                  isMacPlatform,
+                  canSendInBackground && !pendingAttachments.length && !quotedAssistantMessage,
+                )}
+              </div>
+            )}
+          {!composerHold && task.worktreeStatus === "committing" && (
+            <div className="composer-follow-up-hold" role="status">
+              Saving changes. A follow-up will start when the branch is ready.
+            </div>
+          )}
           {composerHold && (
             <div className="composer-follow-up-hold" role="status">
               {composerHold}
+              {reviewRelease && !taskHeaderForkUnavailableReason && !isReplayMode && (
+                <button
+                  type="button"
+                  className="checkout-fork"
+                  onClick={() => void handleTaskHeaderFork()}
+                  title="Keep this conversation in a separate checkout. Local changes and approvals stay here. No agent runs until you send."
+                >
+                  Start a new branch
+                </button>
+              )}
             </div>
           )}
           <div className="input-below-actions">
@@ -11187,6 +11821,9 @@ function MainContentComponent({
                   claudeCodeDropdown
                 ) : (
                   <ModelDropdown
+                    searchRef={searchSessionModels}
+                    scopeLabel="This conversation"
+                    sessionAccessLabel={remoteSession ? undefined : selectedAccessProfileLabel}
                     models={availableModels}
                     selectedModel={selectedModel}
                     selectedProvider={selectedProvider}
@@ -11194,7 +11831,9 @@ function MainContentComponent({
                     providers={availableProviders}
                     onModelChange={onModelChange}
                     onOpenSettings={onOpenSettings}
+                    usage={modelUsage}
                     claudeCode={sessionClaudeCodeChoice}
+                    agents={agentSessions.forSession}
                   />
                 )}
                 <div className="workspace-dropdown-container" ref={workspaceDropdownRef}>
@@ -11454,6 +12093,8 @@ function getMainContentTaskSignature(task: Task | undefined): string {
     task.branchFromEventId ?? "",
     task.branchLabel ?? "",
     task.worktreePath ?? "",
+    task.worktreeBranch ?? "",
+    task.worktreeStatus ?? "",
     task.prompt,
     task.userPrompt ?? "",
     task.rawPrompt ?? "",
@@ -11539,6 +12180,7 @@ function areMainContentPropsEqual(prev: MainContentProps, next: MainContentProps
     prev.todayFeedEnabled === next.todayFeedEnabled &&
     prev.autoOpenTurnOutput === next.autoOpenTurnOutput &&
     prev.runningSendMode === next.runningSendMode &&
+    prev.paneNavigation === next.paneNavigation &&
     prev.windowCaptureRequest === next.windowCaptureRequest &&
     prev.onWindowCaptureConsumed === next.onWindowCaptureConsumed &&
     prev.rendererPerfLoggingEnabled === next.rendererPerfLoggingEnabled &&

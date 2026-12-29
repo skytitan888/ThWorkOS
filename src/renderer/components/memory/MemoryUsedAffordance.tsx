@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type {
   MemoryHubItemDetail,
   MemoryHubMutationResult,
@@ -6,11 +6,7 @@ import type {
   MemoryHubWhy,
 } from "../../../shared/memory-hub-types";
 import { GAME_BRIEF_FILE } from "../../../shared/game-brief";
-import {
-  parseMemoryUsedRef,
-  type MemoryUsedLane,
-  type MemoryUsedReply,
-} from "../../../shared/memory-used";
+import { parseMemoryUsedRef, type MemoryUsedLane } from "../../../shared/memory-used";
 import {
   MEMORY_REPO_READ_LINES_MAX,
   type MemoryRepoEntryActionResult,
@@ -20,7 +16,6 @@ import { isBrowserHost } from "../../host/browser-capabilities";
 import { SOURCE_LABELS, sourceTone, type SourceTone } from "./memory-knowledge-model";
 import { requestMemoryHubFocus } from "./memory-hub-focus";
 import { getMemoryUsedStore, type MemoryUsedStore } from "./memory-used-store";
-import { tr, useI18n } from "../../i18n";
 import "./memory-used.css";
 
 /** One remembered thing a reply used, resolved for display. */
@@ -124,7 +119,7 @@ const LANE_BADGES: Record<
 /** `repo:workspaces/x.md#L4` → `workspaces/x.md, line 4` (when the line text is unavailable). */
 function repoRefLabel(id: string): string {
   const match = /^(.*)#L(\d+)$/.exec(id);
-  return match ? `${match[1]}, ${tr("mem.used.line", "line")} ${match[2]}` : id;
+  return match ? `${match[1]}, line ${match[2]}` : id;
 }
 
 function snippet(text: string, max = 280): string {
@@ -179,9 +174,7 @@ export async function resolveMemoryUsedEntries(
             ref: ref.ref,
             lane: "memory",
             itemId: item.id,
-            text: unavailable
-              ? tr("mem.used.memoryDeleted", "This memory was deleted.")
-              : snippet(item.content),
+            text: unavailable ? "This memory was deleted." : snippet(item.content),
             badge: { label: SOURCE_LABELS[source] ?? source, tone: sourceTone(source) },
             ...(unavailable ? { unavailable } : {}),
           };
@@ -189,8 +182,8 @@ export async function resolveMemoryUsedEntries(
           return {
             ref: ref.ref,
             lane: "memory",
-            text: tr("mem.used.memoryUnavailable", "This memory is no longer available."),
-            badge: { label: tr("mem.used.badgeMemory", "Memory"), tone: "neutral" },
+            text: "This memory is no longer available.",
+            badge: { label: "Memory", tone: "neutral" },
             unavailable: true,
           };
         }
@@ -200,12 +193,7 @@ export async function resolveMemoryUsedEntries(
         return {
           ref: ref.ref,
           lane: "archive",
-          text: text
-            ? snippet(text)
-            : tr(
-                "mem.used.archiveUnavailable",
-                "An earlier task note that is no longer available.",
-              ),
+          text: text ? snippet(text) : "An earlier task note that is no longer available.",
           badge: LANE_BADGES.archive,
           ...(text ? {} : { unavailable: true }),
         };
@@ -228,10 +216,8 @@ export async function resolveMemoryUsedEntries(
         ref: ref.ref,
         lane: "repo",
         text: text
-          ? `${text}${line?.by === "agent" ? tr("mem.used.savedByAgent", " (saved by the agent)") : ""}`
-          : tr("mem.used.repoInFolder", "{label} in your memory folder.", {
-              label: repoRefLabel(ref.id),
-            }),
+          ? `${text}${line?.by === "agent" ? " (saved by the agent)" : ""}`
+          : `${repoRefLabel(ref.id)} in your memory folder.`,
         badge: LANE_BADGES.repo,
         ...(line?.text && line.hash
           ? {
@@ -401,26 +387,20 @@ function MemoryUsedEntryControls({
 
 /** "Memory used (N)" and, expanded, the list of what the reply used. */
 export function MemoryUsedView(props: MemoryUsedViewProps) {
-  const { t } = useI18n();
   return (
     <div className="memory-used">
       <button
         type="button"
         className="memory-used-toggle"
         aria-expanded={props.expanded}
-        title={t("mem.used.tooltip", "Memories ThWork used for this reply")}
+        title="Memories CoWork used for this reply"
         onClick={props.onToggle}
       >
-        {t("mem.used.label", "Memory used ({count})", { count: props.count })}
+        Memory used ({props.count})
       </button>
       {props.expanded && (
-        <div
-          className="memory-used-panel"
-          aria-label={t("mem.used.ariaLabel", "Memory used for this reply")}
-        >
-          {props.loading && (
-            <div className="memory-used-hint">{t("mem.used.loading", "Loading…")}</div>
-          )}
+        <div className="memory-used-panel" aria-label="Memory used for this reply">
+          {props.loading && <div className="memory-used-hint">Loading…</div>}
           {props.error && (
             <div className="memory-used-hint" role="alert">
               {props.error}
@@ -446,7 +426,7 @@ export function MemoryUsedView(props: MemoryUsedViewProps) {
                         className="memory-used-open"
                         onClick={() => props.onOpen(entry)}
                       >
-                        {t("mem.used.openHub", "Open in Memory Hub")}
+                        Open in Memory Hub
                       </button>
                     )}
                   {entry.lane === "kit" && entry.kitRelPath && props.onOpenKitFile && (
@@ -474,14 +454,25 @@ export function MemoryUsedView(props: MemoryUsedViewProps) {
   );
 }
 
-function useMemoryUsedReply(
+/** The refs of all given replies, each once, one per line (a stable store snapshot). */
+export function joinMemoryUsedRefs(
+  store: Pick<MemoryUsedStore, "getReply">,
+  taskId: string,
+  eventIds: readonly string[],
+): string {
+  return [...new Set(eventIds.flatMap((id) => store.getReply(taskId, id)?.refs ?? []))].join("\n");
+}
+
+function useMemoryUsedRefs(
   store: MemoryUsedStore | null,
   taskId: string | undefined,
   workspaceId: string | undefined,
   eventId: string | undefined,
-): MemoryUsedReply | null {
-  const snapshot = () => (store && taskId && eventId ? store.getReply(taskId, eventId) : null);
-  const reply = useSyncExternalStore(
+  turnEventIds: readonly string[] | undefined,
+): string {
+  const snapshot = () =>
+    store && taskId && eventId ? joinMemoryUsedRefs(store, taskId, turnEventIds ?? [eventId]) : "";
+  const refs = useSyncExternalStore(
     (listener) => (store ? store.subscribe(listener) : () => undefined),
     snapshot,
     snapshot,
@@ -489,7 +480,7 @@ function useMemoryUsedReply(
   useEffect(() => {
     if (store && taskId && workspaceId && eventId) store.request(taskId, workspaceId, eventId);
   }, [store, taskId, workspaceId, eventId]);
-  return reply;
+  return refs;
 }
 
 export interface MemoryUsedAffordanceProps {
@@ -497,6 +488,8 @@ export interface MemoryUsedAffordanceProps {
   workspaceId?: string;
   /** The reply's event id. */
   eventId?: string;
+  /** All replies of the turn this one ends: the line then covers the whole turn. */
+  turnEventIds?: readonly string[];
   /** Opens Settings > Memory; without it the list has no "Open in Memory Hub" links. */
   onOpenMemoryHub?: () => void;
   /** Injected in tests. */
@@ -514,36 +507,36 @@ export function MemoryUsedAffordance({
   taskId,
   workspaceId,
   eventId,
+  turnEventIds,
   onOpenMemoryHub,
   store = getMemoryUsedStore(),
   api,
   actionApi,
   kitApi,
 }: MemoryUsedAffordanceProps) {
-  const { t } = useI18n();
-  const reply = useMemoryUsedReply(store, taskId, workspaceId, eventId);
+  const refsKey = useMemoryUsedRefs(store, taskId, workspaceId, eventId, turnEventIds);
+  const refs = useMemo(() => (refsKey ? refsKey.split("\n") : []), [refsKey]);
   const [expanded, setExpanded] = useState(false);
   const [entries, setEntries] = useState<MemoryUsedEntry[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const refsKey = reply?.refs.join("\n") ?? "";
 
   useEffect(() => {
     setEntries(null);
   }, [refsKey]);
 
   useEffect(() => {
-    if (!expanded || entries || !reply || !workspaceId) return;
+    if (!expanded || entries || refs.length === 0 || !workspaceId) return;
     const resolvedApi = api ?? (window.electronAPI as unknown as MemoryUsedApi);
     let cancelled = false;
     setLoading(true);
     setError(null);
-    resolveMemoryUsedEntries(reply.refs, workspaceId, resolvedApi)
+    resolveMemoryUsedEntries(refs, workspaceId, resolvedApi)
       .then((resolved) => {
         if (!cancelled) setEntries(resolved);
       })
       .catch(() => {
-        if (!cancelled) setError(t("mem.used.loadError", "Could not load the memories used."));
+        if (!cancelled) setError("Could not load the memories used.");
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -551,9 +544,9 @@ export function MemoryUsedAffordance({
     return () => {
       cancelled = true;
     };
-  }, [expanded, entries, reply, workspaceId, api, t]);
+  }, [expanded, entries, refs, workspaceId, api]);
 
-  if (!reply || reply.refs.length === 0) return null;
+  if (refs.length === 0) return null;
   const actionsApi = (actionApi ?? (window.electronAPI as unknown)) as
     | Partial<MemoryUsedActionsApi>
     | undefined;
@@ -646,7 +639,7 @@ export function MemoryUsedAffordance({
   return (
     <MemoryUsedView
       actions={actions}
-      count={reply.refs.length}
+      count={refs.length}
       expanded={expanded}
       loading={loading}
       entries={entries}

@@ -4,7 +4,6 @@ import { hasHostMethods } from "../host/browser-capabilities";
 import { DesktopOnlyCard } from "./DesktopOnlyCard";
 import { AndroidPhoneSettings } from "./AndroidPhoneSettings";
 import { CuaSpaceSettings } from "./CuaSpaceSettings";
-import { useI18n } from "../i18n";
 
 type ScreenStatus = "granted" | "denied" | "not-determined" | "unknown";
 
@@ -60,7 +59,6 @@ export function ComputerUseSettings() {
 }
 
 function ComputerUseSettingsPanel() {
-  const { t } = useI18n();
   const [platform, setPlatform] = useState<string>("");
   const [status, setStatus] = useState<ComputerUseStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -70,6 +68,7 @@ function ComputerUseSettingsPanel() {
 
   const isMac = platform === "darwin";
   const isWindows = platform === "win32";
+  const hasLocalControl = isMac || isWindows;
 
   const refresh = useCallback(async () => {
     try {
@@ -128,11 +127,7 @@ function ComputerUseSettingsPanel() {
   };
 
   if (loading) {
-    return (
-      <div className="settings-loading">
-        {t("settingsx.computeruse.loading", "Loading computer use…")}
-      </div>
-    );
+    return <div className="settings-loading">Loading computer use…</div>;
   }
 
   return (
@@ -146,28 +141,28 @@ function ComputerUseSettingsPanel() {
           Computer use
         </h3>
         <p className="settings-description">
-          {t(
-            "settingsx.computeruse.desc",
-            "Native desktop control for the computer running CoWork OS. The agent targets one controlled window at a time through `screenshot()`, then uses screenshot-relative mouse, keyboard, scroll, and typing actions.",
-          )}
+          Native desktop control for the computer running ThWork OS. The agent targets one
+          controlled window at a time through `screenshot()`, then uses screenshot-relative mouse,
+          keyboard, scroll, and typing actions.
         </p>
       </div>
 
       <div className="computer-use-platform-note">
         {cuaSpaceEnabled
           ? "Computer use runs in the Cua Space below. The permissions on this computer are not used while it is on."
-          : "Computer use runs on this computer with its local permissions unless you turn on a Cua Space below."}
+          : hasLocalControl
+            ? "Computer use runs on this computer with its local permissions unless you turn on a Cua Space below."
+            : "Computer use is off on this computer unless you turn on a Cua Space below."}
       </div>
 
       <CuaSpaceSettings onEnabledChange={setCuaSpaceEnabled} />
 
       {error ? <div className="settings-error">{error}</div> : null}
 
-      {!isMac && !isWindows ? (
+      {!hasLocalControl ? (
         <div className="computer-use-platform-note">
-          Computer use is available on <strong>macOS</strong> and <strong>Windows</strong> desktop
-          builds only. On this platform the controls below reflect limited or unavailable permission
-          APIs.
+          CoWork can control apps on this computer only on macOS and Windows. Browser tasks work
+          here, and a Cua Space gives the agent a separate desktop to control.
         </div>
       ) : null}
 
@@ -178,55 +173,57 @@ function ComputerUseSettingsPanel() {
         </div>
       ) : null}
 
-      <div className="computer-use-status-grid">
-        <div className="computer-use-status-card">
-          <div className="computer-use-status-title">Helper</div>
-          <div className={`computer-use-status-value ${status?.installed ? "ok" : "bad"}`}>
-            {status?.installed ? "Installed" : "Not installed yet"}
+      {hasLocalControl ? (
+        <div className="computer-use-status-grid">
+          <div className="computer-use-status-card">
+            <div className="computer-use-status-title">Helper</div>
+            <div className={`computer-use-status-value ${status?.installed ? "ok" : "bad"}`}>
+              {status?.installed ? "Installed" : "Not installed yet"}
+            </div>
+            <div className="computer-use-session-id">
+              <code>{status?.helperPath}</code>
+            </div>
           </div>
-          <div className="computer-use-session-id">
-            <code>{status?.helperPath}</code>
-          </div>
-        </div>
 
-        <div className="computer-use-status-card">
-          <div className="computer-use-status-title">
-            {isWindows ? "Input control" : "Accessibility"}
-          </div>
-          <div
-            className={`computer-use-status-value ${status?.accessibilityTrusted ? "ok" : "bad"}`}
-          >
-            {statusLabel(Boolean(status?.accessibilityTrusted))}
-          </div>
-          {isMac ? (
-            <button
-              type="button"
-              className="button-secondary"
-              onClick={() => void openAccessibility()}
+          <div className="computer-use-status-card">
+            <div className="computer-use-status-title">
+              {isWindows ? "Input control" : "Accessibility"}
+            </div>
+            <div
+              className={`computer-use-status-value ${status?.accessibilityTrusted ? "ok" : "bad"}`}
             >
-              {t("settingsx.computeruse.openA11y", "Open Accessibility settings")}
-            </button>
-          ) : null}
-        </div>
+              {statusLabel(Boolean(status?.accessibilityTrusted))}
+            </div>
+            {isMac ? (
+              <button
+                type="button"
+                className="button-secondary"
+                onClick={() => void openAccessibility()}
+              >
+                Open Accessibility settings
+              </button>
+            ) : null}
+          </div>
 
-        <div className="computer-use-status-card">
-          <div className="computer-use-status-title">
-            {isWindows ? "Window capture" : "Screen Recording"}
+          <div className="computer-use-status-card">
+            <div className="computer-use-status-title">
+              {isWindows ? "Window capture" : "Screen Recording"}
+            </div>
+            <div
+              className={`computer-use-status-value ${
+                status?.screenCaptureStatus === "granted" ? "ok" : "bad"
+              }`}
+            >
+              {screenStatusLabel(status?.screenCaptureStatus ?? "unknown")}
+            </div>
+            {isMac ? (
+              <button type="button" className="button-secondary" onClick={() => void openScreen()}>
+                Open Screen Recording settings
+              </button>
+            ) : null}
           </div>
-          <div
-            className={`computer-use-status-value ${
-              status?.screenCaptureStatus === "granted" ? "ok" : "bad"
-            }`}
-          >
-            {screenStatusLabel(status?.screenCaptureStatus ?? "unknown")}
-          </div>
-          {isMac ? (
-            <button type="button" className="button-secondary" onClick={() => void openScreen()}>
-              {t("settingsx.computeruse.openScreen", "Open Screen Recording settings")}
-            </button>
-          ) : null}
         </div>
-      </div>
+      ) : null}
 
       {isMac ? (
         <p className="computer-use-restart-hint">
@@ -272,9 +269,7 @@ function ComputerUseSettingsPanel() {
             disabled={!status?.activeTaskId || ending}
             onClick={() => void endSession()}
           >
-            {ending
-              ? t("settingsx.computeruse.ending", "Ending…")
-              : t("settingsx.computeruse.endSession", "End session")}
+            {ending ? "Ending…" : "End session"}
           </button>
         </div>
       </div>

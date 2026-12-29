@@ -8,9 +8,15 @@ import type {
 } from "../../../shared/types";
 import { AGENT_IMPORT_SOURCE_NAMES, isTempWorkspaceId } from "../../../shared/types";
 import "./agent-import.css";
-import { useI18n } from "../../i18n";
 
 const SOURCE_NAMES = AGENT_IMPORT_SOURCE_NAMES;
+
+const STATUS_LABELS: Record<AgentImportItemResult["status"], string> = {
+  imported: "Imported",
+  ready: "",
+  skipped: "Skipped",
+  failed: "Failed",
+};
 
 export interface AgentImportPanelProps {
   /** Preselected workspace for scheduled tasks, instructions and agent notes. */
@@ -34,15 +40,8 @@ function ItemRow({
   checked?: boolean;
   onToggle?: () => void;
 }) {
-  const { t } = useI18n();
   const selectable = item.status === "ready" && onToggle;
   const note = item.reason || item.detail;
-  const statusLabels: Record<AgentImportItemResult["status"], string> = {
-    imported: t("settingsx.agentimport.status.imported", "Imported"),
-    ready: "",
-    skipped: t("settingsx.agentimport.status.skipped", "Skipped"),
-    failed: t("settingsx.agentimport.status.failed", "Failed"),
-  };
   return (
     <li className={`agent-import-item agent-import-item--${item.status}`}>
       {selectable ? (
@@ -51,12 +50,10 @@ function ItemRow({
           className="agent-import-check"
           checked={checked}
           onChange={onToggle}
-          aria-label={t("settingsx.agentimport.importItem", "Import {label}", {
-            label: item.label,
-          })}
+          aria-label={`Import ${item.label}`}
         />
       ) : (
-        <span className="agent-import-status">{statusLabels[item.status]}</span>
+        <span className="agent-import-status">{STATUS_LABELS[item.status]}</span>
       )}
       <span className="agent-import-label">{item.label}</span>
       {note && <span className="agent-import-note">{note}</span>}
@@ -65,7 +62,6 @@ function ItemRow({
 }
 
 export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImportPanelProps) {
-  const { t } = useI18n();
   const [detections, setDetections] = useState<AgentImportDetection[] | null>(null);
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [source, setSource] = useState<AgentImportSource | null>(null);
@@ -183,28 +179,20 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
     <div className={`agent-import${compact ? " agent-import--compact" : ""}`}>
       {!compact && (
         <div className="settings-section">
-          <h3>{t("settingsx.agentimport.title", "Import")}</h3>
+          <h3>Import</h3>
           <p className="settings-description">
-            {t(
-              "settingsx.agentimport.desc",
-              "Bring your instructions, memory, skills, MCP servers and settings over from Hermes Agent, OpenClaw, Claude Code or Cursor. You see everything first; nothing is written until you import.",
-            )}
+            Bring your instructions, memory, skills, MCP servers and settings over from Hermes
+            Agent, OpenClaw, Claude Code or Cursor. You see everything first; nothing is written
+            until you import.
           </p>
         </div>
       )}
 
-      {detections === null && !error && (
-        <div className="settings-loading">
-          {t("settingsx.agentimport.looking", "Looking for agents…")}
-        </div>
-      )}
+      {detections === null && !error && <div className="settings-loading">Looking for agents…</div>}
 
       {detections !== null && listed.length === 0 && (
         <p className="settings-description">
-          {t(
-            "settingsx.agentimport.noneFound",
-            "No Hermes Agent, OpenClaw, Claude Code or Cursor setup was found on this device.",
-          )}
+          No Hermes Agent, OpenClaw, Claude Code or Cursor setup was found on this computer.
         </p>
       )}
 
@@ -214,7 +202,7 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
             <li key={entry.source} className="agent-import-source">
               <span className="agent-import-source-name">{SOURCE_NAMES[entry.source]}</span>
               <span className="agent-import-source-home">
-                {entry.found ? shortHome(entry.home) : t("bots.imp.notFound", "Not found")}
+                {entry.found ? shortHome(entry.home) : "Not found"}
               </span>
               <button
                 type="button"
@@ -222,9 +210,7 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                 disabled={!entry.found || busy}
                 onClick={() => choose(entry.source)}
               >
-                {source === entry.source
-                  ? t("settingsx.agentimport.previewing", "Previewing")
-                  : t("settingsx.agentimport.preview", "Preview")}
+                {source === entry.source ? "Previewing" : "Preview"}
               </button>
             </li>
           ))}
@@ -241,21 +227,16 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                 disabled={busy}
                 onChange={(event) => changeOptions({ withSecrets: event.target.checked })}
               />
-              <span>
-                {t(
-                  "settingsx.agentimport.includeSecrets",
-                  "Include API keys, bot tokens and server credentials",
-                )}
-              </span>
+              <span>Include API keys, bot tokens and server credentials</span>
             </label>
             <label className="agent-import-option">
-              <span>{t("settingsx.agentimport.workspace", "Workspace")}</span>
+              <span>Workspace</span>
               <select
                 value={targetWorkspaceId}
                 disabled={busy}
                 onChange={(event) => changeOptions({ workspaceId: event.target.value })}
               >
-                <option value="">{t("settingsx.agentimport.workspaceNone", "None")}</option>
+                <option value="">None</option>
                 {workspaces.map((workspace) => (
                   <option key={workspace.id} value={workspace.id}>
                     {workspace.name}
@@ -265,10 +246,8 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
             </label>
           </div>
           <p className="agent-import-hint">
-            {t(
-              "settingsx.agentimport.hint",
-              "Keys are stored encrypted. Scheduled tasks, workspace instructions and project memory need a workspace; imported tasks start paused and MCP servers start switched off.",
-            )}
+            Keys are stored encrypted. Scheduled tasks, workspace instructions and project memory
+            need a workspace; imported tasks start paused and MCP servers start switched off.
           </p>
 
           {ready.length > 0 ? (
@@ -283,18 +262,12 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
               ))}
             </ul>
           ) : (
-            <p className="settings-description">
-              {t("settingsx.agentimport.nothing", "Nothing here can be imported yet.")}
-            </p>
+            <p className="settings-description">Nothing here can be imported yet.</p>
           )}
 
           {notReady.length > 0 && (
             <details className="agent-import-skipped">
-              <summary>
-                {t("settingsx.agentimport.notImported", "Not imported ({count})", {
-                  count: notReady.length,
-                })}
-              </summary>
+              <summary>Not imported ({notReady.length})</summary>
               <ul className="agent-import-list">
                 {notReady.map((item) => (
                   <ItemRow key={item.id} item={item} />
@@ -311,14 +284,8 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
               onClick={() => void runImport()}
             >
               {busy
-                ? t("settingsx.agentimport.working", "Working…")
-                : t("settingsx.agentimport.import", "Import {count} {items}", {
-                    count: selectedCount,
-                    items:
-                      selectedCount === 1
-                        ? t("settingsx.agentimport.itemOne", "item")
-                        : t("settingsx.agentimport.itemOther", "items"),
-                  })}
+                ? "Working…"
+                : `Import ${selectedCount} ${selectedCount === 1 ? "item" : "items"}`}
             </button>
             <button
               type="button"
@@ -329,7 +296,7 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                 setSource(null);
               }}
             >
-              {t("settingsx.agentimport.cancel", "Cancel")}
+              Cancel
             </button>
           </div>
         </div>
@@ -338,20 +305,8 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
       {result && (
         <div className="agent-import-result">
           <p className="settings-description">
-            {result.failed > 0
-              ? t(
-                  "settingsx.agentimport.resultFailed",
-                  "Imported {count} items from {source}; {failed} failed.",
-                  {
-                    count: result.imported,
-                    source: SOURCE_NAMES[result.source],
-                    failed: result.failed,
-                  },
-                )
-              : t("settingsx.agentimport.result", "Imported {count} items from {source}.", {
-                  count: result.imported,
-                  source: SOURCE_NAMES[result.source],
-                })}
+            {result.imported} imported from {SOURCE_NAMES[result.source]}
+            {result.failed > 0 ? `, ${result.failed} failed` : ""}.
           </p>
           <ul className="agent-import-list">
             {result.items
@@ -370,7 +325,7 @@ export function AgentImportPanel({ workspaceId, compact, onImported }: AgentImpo
                   setSource(null);
                 }}
               >
-                {t("settingsx.agentimport.done", "Done")}
+                Done
               </button>
             </div>
           )}

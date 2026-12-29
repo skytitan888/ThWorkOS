@@ -1,5 +1,8 @@
+import type { AgentDaemon } from "../agent/daemon";
+import { WorktreeReview } from "./worktree-review";
 import { WorktreeInfoRepository } from "../database/repository-facades";
 import { execFile } from "child_process";
+import { createHash } from "crypto";
 import { copyRecipeFiles, type RecipeCopyResult } from "./worktree-recipe-files";
 import { normalizeRecipe, type WorktreeSetupRecipe } from "../../shared/worktree-recipe";
 import * as path from "path";
@@ -12,9 +15,14 @@ import {
   WorktreeSettings,
   DEFAULT_WORKTREE_SETTINGS,
   WorktreeInfo,
+  WorktreeReviewAction,
+  WorktreeReviewResult,
+  MergedPullRequest,
   MergeResult,
   PullRequestResult,
 } from "../../shared/types";
+import type { MergedCheckout } from "../../shared/pull-request-follow-up";
+import { leftoversState, nameFiles } from "./checkout-leftovers";
 import { createLogger } from "../utils/logger";
 import { relativePathEscapes } from "../utils/path-containment";
 
@@ -33,7 +41,14 @@ export class WorktreeManager {
   /** Tracks workspaces where .gitignore has already been updated this session. */
   private gitignoreUpdated = new Set<string>();
 
-  constructor(private db: Database.Database) {
+  private readonly reviewing = new Set<string>();
+  /** Checkouts being removed right now. No run may start in one. */
+  private readonly closing = new Set<string>();
+
+  constructor(
+    private db: Database.Database,
+    private readonly host?: AgentDaemon,
+  ) {
     this.worktreeInfoRepo = new WorktreeInfoRepository(db);
     WorktreeManager.instance = this;
   }
@@ -151,9 +166,13 @@ export class WorktreeManager {
     startingBranch?: string,
     /** Exact commit to start from (Build Compare pins every variant to one commit). */
     pinnedBaseCommit?: string,
+    /** A transfer creates an isolated snapshot, never a copy of local settings or secrets. */
+    skipSetupFiles = false,
   ): Promise<WorktreeInfo & { recipeCopy?: RecipeCopyResult }> {
     const existing = await this.worktreeInfoRepo.findByTaskId(taskId);
-    if (existing && existing.status !== "cleaned") {
+    if (existing?.status === "merged" || existing?.status === "cleaned")
+      throw new Error("This checkout is closed. Start a new branch to continue.");
+    if (existing) {
       if (existing.workspaceId !== workspaceId) {
         throw new Error("The task's worktree belongs to another workspace.");
       }
@@ -226,7 +245,7 @@ export class WorktreeManager {
     // checkout. Only for a worktree made just now, never one a follow-up reuses.
     const recipe = this.getSetupRecipe(workspaceId);
     let recipeCopy: RecipeCopyResult | undefined;
-    if (recipe?.copyFiles?.length) {
+    if (!skipSetupFiles && recipe?.copyFiles?.length) {
       const ignored = await ignoredPaths(worktreePath, recipe.copyFiles);
       recipeCopy = copyRecipeFiles(repoPath, worktreePath, recipe.copyFiles, (relative) =>
         ignored.has(relative),
@@ -247,14 +266,14 @@ export class WorktreeManager {
   async commitTaskChanges(
     taskId: string,
     message?: string,
-  ): Promise<{ sha: string; filesChanged: number } | null> {
+  ): Promise<{ sha: string; filesChanged: number; paths: string[] } | null> {
     const info = await this.worktreeInfoRepo.findByTaskId(taskId);
     if (!info) throw new Error(`No worktree found for task ${taskId}`);
 
     const settings = this.getSettings();
     const commitMessage = message || `${settings.commitMessagePrefix}Task ${taskId.slice(0, 8)}`;
 
-    const result = await GitService.commitAll(info.worktreePath, commitMessage);
+    const result = await this.reviewer.commitRun(info, commitMessage);
     if (result) {
       await this.worktreeInfoRepo.update(taskId, {
         lastCommitSha: result.sha,
@@ -264,86 +283,226 @@ export class WorktreeManager {
     return result;
   }
 
-  /**
-   * Merge a task's branch back to its base branch.
-   */
-  async mergeToBase(taskId: string): Promise<MergeResult> {
-    const info = await this.worktreeInfoRepo.findByTaskId(taskId);
-    if (!info) {
-      return { success: false, error: `No worktree found for task ${taskId}` };
+  private get reviewer() {
+    if (!this.host) throw new Error("Open this checkout in CoWork to verify its revision.");
+    return new WorktreeReview(this.host);
+  }
+
+  inspectCandidate(info: WorktreeInfo, batch?: import("./worktree-review").ReviewListBatch) {
+    return this.reviewer.inspect(info, batch);
+  }
+
+  private async exclusive<T>(
+    taskId: string,
+    operation: (info: WorktreeInfo) => Promise<T>,
+  ): Promise<T> {
+    if (this.reviewing.has(taskId))
+      throw new Error("A review action is already running on this checkout.");
+    this.reviewing.add(taskId);
+    try {
+      const info = await this.getWorktreeInfo(taskId);
+      if (!info || !["active", "conflict"].includes(info.status))
+        throw new Error("The checkout is no longer available for review. Refresh the comparison.");
+      return await operation(info);
+    } finally {
+      this.reviewing.delete(taskId);
     }
+  }
 
-    // Commit any uncommitted changes first
-    const hasChanges = await GitService.hasUncommittedChanges(info.worktreePath);
-    if (hasChanges) {
-      const settings = this.getSettings();
-      await GitService.commitAll(
-        info.worktreePath,
-        `${settings.commitMessagePrefix}Final changes before merge`,
-      );
+  async reviewAction(input: WorktreeReviewAction): Promise<WorktreeReviewResult> {
+    // Inspection is read-only. It must not acquire the writer lock and cause a
+    // real user action to be rejected while the panel checks its own freshness.
+    if (input.action === "status" || input.action === "inspect" || input.action === "checkpoint") {
+      const info = await this.getWorktreeInfo(input.taskId);
+      if (!info || !["active", "conflict"].includes(info.status))
+        throw new Error("The checkout is no longer available for review. Refresh the comparison.");
+      return this.reviewer.act(info, input);
     }
-
-    // Resolve repo path from persisted metadata or git.
-    const repoPath = await this.resolveRepoPath(info);
-
-    await this.worktreeInfoRepo.update(taskId, { status: "merging" });
-
-    const result = await GitService.mergeToBase(
-      repoPath,
-      info.branchName,
-      info.baseBranch,
-      `Merge ${info.branchName} into ${info.baseBranch}`,
-    );
-
-    await this.worktreeInfoRepo.update(taskId, {
-      status: result.success ? "merged" : "conflict",
-      mergeResult: result,
-    });
-
-    // Auto-clean if enabled and merge was successful
-    if (result.success) {
-      const settings = this.getSettings();
-      if (settings.autoCleanOnMerge) {
-        await this.cleanup(taskId, true);
+    return this.exclusive(input.taskId, async (info) => {
+      const result = await this.reviewer.act(info, input);
+      if (result.success && input.action === "remove") {
+        await this.worktreeInfoRepo.update(info.taskId, { status: "cleaned" });
+        this.host?.markWorktreeClosed(info.taskId, "cleaned");
       }
-    }
+      return result;
+    });
+  }
 
-    return result;
+  /** Promotion only consumes the exact checked commit. The user can prepare dirty paths
+   * explicitly in review. Neither this path nor the PR path ever stages a file. */
+  async mergeToBase(taskId: string, revision: string): Promise<MergeResult> {
+    try {
+      if (!revision)
+        throw new Error("Open Branch review and verify the current revision before merging.");
+      return await this.exclusive(taskId, async (info) => {
+        const { candidate, repo } = await this.reviewer.requirePassed(info, revision);
+        if (candidate.targetBlock) throw new Error(candidate.targetBlock);
+        const result = await GitService.mergeToBase(
+          repo,
+          info.baseBranch,
+          candidate.target,
+          candidate.head,
+        );
+        if (!result.success) return result;
+        await this.worktreeInfoRepo.update(taskId, {
+          status: "merged",
+          mergeResult: { ...result, checkedRevision: candidate.history[0] },
+        });
+        this.host?.markWorktreeClosed(taskId, "merged", result.mergeSha);
+        // A post-click edit must survive. Git also checks the checkout at removal time.
+        if (this.getSettings().autoCleanOnMerge) {
+          try {
+            if (
+              (await GitService.getCurrentBranch(info.worktreePath)) === info.branchName &&
+              (await GitService.getHeadCommit(info.worktreePath)) === candidate.head &&
+              !(await GitService.hasUncommittedChanges(info.worktreePath))
+            ) {
+              await GitService.removeCleanCheckout(repo, info.worktreePath);
+              await this.worktreeInfoRepo.update(taskId, { status: "cleaned" });
+              this.host?.markWorktreeClosed(taskId, "cleaned");
+              await GitService.deleteMergedBranch(repo, info.branchName, candidate.head);
+            }
+          } catch (error) {
+            logger.warn("Left the merged branch or checkout in place.", error);
+          }
+        }
+        return result;
+      });
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : "Could not verify this revision.",
+      };
+    }
+  }
+
+  isClosing(taskId: string): boolean {
+    return this.closing.has(taskId);
   }
 
   /**
-   * Push a task branch and open or reuse a GitHub pull request.
+   * Removes a session's checkout and its local branch after its pull request was merged on
+   * GitHub. Only what the pull request has may go. Anything else keeps the checkout, with the
+   * reason, until the person removes exactly what `removal` stands for.
+   * Null when there is no open checkout to look at.
    */
+  async closeMergedCheckout(
+    taskId: string,
+    pullRequest: MergedPullRequest,
+    options: {
+      /** Whether a commit is in the merged pull request. */
+      merged(commit: string): Promise<boolean>;
+      /** Who needs the checkout now, such as "a terminal is open in it". */
+      usedBy(info: WorktreeInfo): Promise<string | undefined>;
+      removal?: string;
+    },
+  ): Promise<MergedCheckout | null> {
+    const kept = (reason: string, more: Partial<MergedCheckout> = {}): MergedCheckout => ({
+      state: "kept",
+      text: `Checkout kept: ${reason}.`,
+      ...more,
+    });
+    const found = await this.getWorktreeInfo(taskId);
+    if (!found || !["active", "conflict"].includes(found.status)) return null;
+    if (this.reviewing.has(taskId)) return kept("Branch review is using it", { busy: true });
+    this.closing.add(taskId);
+    try {
+      return await this.exclusive(taskId, async (info) => {
+        const repo = await this.resolveRepoPath(info);
+        // Inside a folder that is no longer a checkout, Git would answer for the project instead.
+        const root = await fs.promises.realpath(info.worktreePath).catch(() => null);
+        const linked = root
+          ? (await GitService.listWorktrees(repo)).find((item) => path.resolve(item.path) === root)
+          : undefined;
+        if (!root || !linked) return null;
+        const user = await options.usedBy(info);
+        if (user) return kept(user, { busy: true });
+        // Another branch here may mean that this one is checked out in the project folder.
+        if (linked.branch !== info.branchName)
+          return kept(`it isn't on its own branch ${info.branchName}`);
+        const { head } = linked;
+        if (!(await options.merged(head)))
+          return kept("its last commit isn't in the merged pull request");
+        const pending = await GitService.pendingPaths(root);
+        if (pending.length)
+          return kept(
+            `${nameFiles(pending)} ${pending.length === 1 ? "isn't" : "aren't"} committed`,
+          );
+        const left = await GitService.checkoutLeftovers(repo, root);
+        if (left.length || !this.getSettings().autoCleanOnMerge) {
+          const names = `${nameFiles(left)} ${left.length === 1 ? "exists" : "exist"} only there`;
+          const state = await leftoversState(root, left);
+          if (!state) return kept(`${names}, with too many files to check`);
+          const removal = createHash("sha256")
+            .update(JSON.stringify([root, head, left, state]))
+            .digest("hex");
+          if (options.removal !== removal)
+            return left.length
+              ? kept(names, { removal })
+              : { state: "kept", text: "The checkout is no longer needed.", removal };
+        }
+        // Asked again: the checks above take a moment, and the person may have come back to it.
+        const cameBack = await options.usedBy(info);
+        if (cameBack) return kept(cameBack, { busy: true });
+        await GitService.removeCleanCheckout(repo, info.worktreePath, left);
+        const mergeResult: MergeResult = { success: false, pullRequest };
+        await this.worktreeInfoRepo.update(taskId, { status: "cleaned", mergeResult });
+        this.host?.markWorktreeClosed(taskId, "cleaned", undefined, pullRequest.number);
+        try {
+          // Only the branch CoWork made, and only without commits the pull request lacks.
+          const tip = await GitService.getHeadCommit(repo, info.branchName);
+          if (tip === head || (await GitService.containsCommit(repo, head, tip)))
+            await GitService.deleteMergedBranch(repo, info.branchName, tip);
+        } catch (error) {
+          logger.warn(`Left the merged branch ${info.branchName} in place.`, error);
+        }
+        return this.closedCheckout({ ...info, status: "cleaned", mergeResult }, pullRequest.url);
+      });
+    } finally {
+      this.closing.delete(taskId);
+    }
+  }
+
+  /** What to say about a checkout removed after this pull request was merged on GitHub. */
+  async closedCheckout(info: WorktreeInfo, url: string): Promise<MergedCheckout | null> {
+    const merged = info.mergeResult?.pullRequest;
+    if (info.status !== "cleaned" || merged?.url.toLowerCase() !== url.toLowerCase()) return null;
+    const repo = await this.resolveRepoPath(info);
+    const pulled =
+      !!merged.mergeSha && (await GitService.containsCommit(repo, "HEAD", merged.mergeSha));
+    // From here on the session's files are the project's.
+    if (pulled && this.host?.getTask(info.taskId)?.worktreeStatus === "cleaned")
+      this.host.markWorktreeClosed(info.taskId, "merged", merged.mergeSha, merged.number);
+    return {
+      state: "removed",
+      text: pulled
+        ? "This session's checkout was removed. The merged files are in your project folder."
+        : `This session's checkout was removed. Pull ${merged.baseBranch} to get the merged files in your project folder.`,
+    };
+  }
+
   async openPullRequest(
     taskId: string,
-    options: { title: string; body: string },
+    options: { title: string; body: string; revision?: string },
   ): Promise<PullRequestResult> {
     try {
-      const info = await this.worktreeInfoRepo.findByTaskId(taskId);
-      if (!info) {
-        return { success: false, error: `No worktree found for task ${taskId}` };
-      }
-
-      const hasChanges = await GitService.hasUncommittedChanges(info.worktreePath);
-      if (hasChanges) {
-        const settings = this.getSettings();
-        await GitService.commitAll(
-          info.worktreePath,
-          `${settings.commitMessagePrefix}Final changes before PR`,
-        );
-      }
-
-      await GitService.pushBranch(info.worktreePath, info.branchName);
-      return await GitService.createPullRequest(info.worktreePath, {
-        branchName: info.branchName,
-        baseBranch: info.baseBranch,
-        title: options.title,
-        body: options.body,
+      return await this.exclusive(taskId, async (info) => {
+        if (!options.revision)
+          throw new Error("Recheck this candidate before opening the pull request.");
+        const { candidate } = await this.reviewer.requirePassed(info, options.revision);
+        await GitService.pushBranch(info.worktreePath, info.branchName, candidate.head);
+        await this.reviewer.requirePassed(info, options.revision);
+        return GitService.createPullRequest(info.worktreePath, {
+          branchName: info.branchName,
+          baseBranch: info.baseBranch,
+          title: options.title,
+          body: options.body,
+        });
       });
-    } catch (error: Any) {
+    } catch (error) {
       return {
         success: false,
-        error: error?.message || "Failed to open pull request",
+        error: error instanceof Error ? error.message : "Failed to open pull request",
       };
     }
   }
@@ -441,14 +600,17 @@ export class WorktreeManager {
   }
 
   /**
-   * Ensure .cowork-worktrees is in the .gitignore file.
+   * Exclude local worktrees without changing the project's files.
    * Uses a session-level cache to avoid redundant file I/O, and writes the
    * full file content atomically to prevent partial writes from concurrent calls.
    */
   private async ensureGitignore(repoPath: string, workspacePath: string): Promise<void> {
     if (this.gitignoreUpdated.has(repoPath)) return;
 
-    const relativeToWorkspace = path.relative(path.resolve(workspacePath), path.resolve(repoPath));
+    const relativeToWorkspace = path.relative(
+      fs.realpathSync.native(workspacePath),
+      fs.realpathSync.native(repoPath),
+    );
     if (relativePathEscapes(relativeToWorkspace)) {
       logger.warn(
         `Skipping .gitignore update outside workspace boundary: repo=${repoPath} workspace=${workspacePath}`,
@@ -456,21 +618,18 @@ export class WorktreeManager {
       return;
     }
 
-    const gitignorePath = path.join(repoPath, ".gitignore");
-    const entry = WORKTREES_DIR + "/";
-
+    // Keep CoWork infrastructure out of Git without editing a user's tracked .gitignore.
+    const storage = path.join(repoPath, WORKTREES_DIR);
+    if (fs.lstatSync(storage).isSymbolicLink())
+      throw new Error("The checkout storage folder must be a directory in this project.");
+    const gitignorePath = path.join(storage, ".gitignore");
     try {
-      let content = "";
-      if (fs.existsSync(gitignorePath)) {
-        content = fs.readFileSync(gitignorePath, "utf-8");
+      if (!fs.existsSync(gitignorePath)) {
+        fs.writeFileSync(gitignorePath, "# Local CoWork checkout storage\n*\n", {
+          encoding: "utf-8",
+          flag: "wx",
+        });
       }
-
-      if (!content.includes(entry)) {
-        const newline = content.length > 0 && !content.endsWith("\n") ? "\n" : "";
-        const updated = content + `${newline}# CoWork OS worktrees\n${entry}\n`;
-        fs.writeFileSync(gitignorePath, updated, "utf-8");
-      }
-
       this.gitignoreUpdated.add(repoPath);
     } catch (error) {
       logger.error("Failed to update .gitignore:", error);

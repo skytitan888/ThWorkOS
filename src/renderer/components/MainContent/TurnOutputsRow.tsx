@@ -1,7 +1,9 @@
-import { useId, useMemo, useState } from "react";
+import { useContext, useId, useMemo, useState } from "react";
 import { artifactTabLabels } from "../../utils/artifact-tabs";
+import { normalizeWorkspacePathKey } from "../../utils/artifact-revisions";
+import { TaskFilePrefixContext, taskFilePath } from "../../utils/task-file-path";
 import { TurnChangesReview } from "../TurnChangesReview/TurnChangesReview";
-import { ChevronDown, RefreshCw, RotateCcw } from "lucide-react";
+import { ChevronDown, Ellipsis, RefreshCw, RotateCcw } from "lucide-react";
 import {
   artifactChecks,
   artifactReviewLabel,
@@ -25,7 +27,6 @@ import { useFileActionMenu } from "../FileActionMenu";
 import { useKeepFileCurrent } from "../KeepFileCurrent/keep-file-current-context";
 import type { TurnOutputFile } from "./turn-outputs";
 import { TruncatedText } from "../TruncatedText";
-import { tr, useI18n } from "../../i18n";
 
 const MAX_VISIBLE_FILES = 3;
 
@@ -35,14 +36,11 @@ function getFileName(filePath: string): string {
 
 export function describeTurnOutputs(files: TurnOutputFile[]): string {
   const count = files.length;
-  const noun =
-    count === 1 ? tr("zl7.turnoutputs.nounFile", "file") : tr("zl7.turnoutputs.nounFiles", "files");
-  if (files.every((file) => file.action === "updated"))
-    return tr("zl7.turnoutputs.updated", "Updated {count} {noun}", { count, noun });
+  const noun = count === 1 ? "file" : "files";
+  if (files.every((file) => file.action === "updated")) return `Updated ${count} ${noun}`;
   // A turn that both made and edited files: "Created" would call the edited ones new.
-  if (files.some((file) => file.action === "updated"))
-    return tr("zl7.turnoutputs.changed", "Changed {count} {noun}", { count, noun });
-  return tr("zl7.turnoutputs.created", "Created {count} {noun}", { count, noun });
+  if (files.some((file) => file.action === "updated")) return `Changed ${count} ${noun}`;
+  return `Created ${count} ${noun}`;
 }
 
 /** Lines added and removed across a turn's files, or null when none had counts. */
@@ -63,31 +61,19 @@ export function summarizeLineChanges(
 
 /** Why a turn's changes cannot be undone, naming the first file in the way, or null. */
 export function describeUndoBlock(changeSet: TurnChangeSet): string | null {
-  if (changeSet.undoneAt) return tr("zl7.turnoutputs.alreadyUndone", "Already undone");
+  if (changeSet.undoneAt) return "Already undone";
   const blocked = changeSet.files.filter((file) => file.blocked);
   if (blocked.length === 0) return null;
   const first = blocked[0];
-  const more =
-    blocked.length > 1
-      ? tr("zl7.turnoutputs.andMore", " (and {count} more)", { count: blocked.length - 1 })
-      : "";
-  return tr("zl7.turnoutputs.cantUndo", "Can't undo: {file} {block}{more}", {
-    file: getFileName(first.displayPath),
-    block: TURN_FILE_UNDO_BLOCK_TEXT[first.blocked!],
-    more,
-  });
+  const more = blocked.length > 1 ? ` (and ${blocked.length - 1} more)` : "";
+  return `Can't undo: ${getFileName(first.displayPath)} ${TURN_FILE_UNDO_BLOCK_TEXT[first.blocked!]}${more}`;
 }
 
-function kindText(kind: TurnFileChange["kind"]): string {
-  switch (kind) {
-    case "created":
-      return tr("zl7.turnoutputs.kindNew", "new");
-    case "modified":
-      return tr("zl7.turnoutputs.kindChanged", "changed");
-    default:
-      return tr("zl7.turnoutputs.kindDeleted", "deleted");
-  }
-}
+const KIND_TEXT: Record<TurnFileChange["kind"], string> = {
+  created: "new",
+  modified: "changed",
+  deleted: "deleted",
+};
 
 /**
  * Confirm before putting a turn's files back: lists each file with what happens to it.
@@ -105,30 +91,19 @@ function TurnUndoConfirm({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const { t } = useI18n();
   return (
-    <div
-      className="turn-undo-confirm"
-      role="group"
-      aria-label={t("zl7.turnoutputs.confirmAria", "Undo this turn's file changes")}
-    >
+    <div className="turn-undo-confirm" role="group" aria-label="Undo this turn's file changes">
       <div className="turn-undo-confirm-title">
         {changeSet.files.length === 1
-          ? t("zl7.turnoutputs.undoOne", "Put this file back as it was before this turn?")
-          : t(
-              "zl7.turnoutputs.undoMany",
-              "Put these {count} files back as they were before this turn?",
-              { count: changeSet.files.length },
-            )}
+          ? "Put this file back as it was before this turn?"
+          : `Put these ${changeSet.files.length} files back as they were before this turn?`}
       </div>
       <ul className="turn-undo-files">
         {changeSet.files.map((file) => (
           <li key={file.path} className="turn-undo-file" title={file.path}>
             <TruncatedText className="turn-undo-file-name" mode="start" text={file.displayPath} />
             <span className="turn-undo-file-meta">
-              {file.kind === "created"
-                ? t("zl7.turnoutputs.moveToTrash", "moves to the Trash")
-                : kindText(file.kind)}
+              {file.kind === "created" ? "moves to the Trash" : KIND_TEXT[file.kind]}
               {typeof file.added === "number" && typeof file.removed === "number"
                 ? ` · +${file.added} −${file.removed}`
                 : ""}
@@ -138,10 +113,7 @@ function TurnUndoConfirm({
         ))}
       </ul>
       <div className="turn-undo-confirm-note">
-        {t(
-          "zl7.turnoutputs.notUndoneNote",
-          "Changes made by commands or other apps are not undone.",
-        )}
+        Changes made by commands or other apps are not undone.
       </div>
       {error && (
         <div className="turn-undo-confirm-error" role="alert">
@@ -155,9 +127,7 @@ function TurnUndoConfirm({
           onClick={onConfirm}
           disabled={busy || !changeSet.canUndo}
         >
-          {busy
-            ? t("zl7.turnoutputs.undoing", "Undoing\u2026")
-            : t("zl7.turnoutputs.undoChanges", "Undo changes")}
+          {busy ? "Undoing…" : "Undo changes"}
         </button>
         <button
           type="button"
@@ -165,7 +135,7 @@ function TurnUndoConfirm({
           onClick={onCancel}
           disabled={busy}
         >
-          {t("zl7.turnoutputs.cancel", "Cancel")}
+          Cancel
         </button>
       </div>
     </div>
@@ -247,8 +217,7 @@ export function TurnOutputsRow({
     hunk?: { index: number; key: string },
   ) => Promise<TurnFileRevertResult>;
 }) {
-  const { t } = useI18n();
-  const { openFileActionMenu, menu } = useFileActionMenu({
+  const { openFileActionMenu, openFileActionMenuAt, menu } = useFileActionMenu({
     workspacePath,
     onOpenInPanel: onOpenFile,
   });
@@ -259,14 +228,27 @@ export function TurnOutputsRow({
   const [reviewing, setReviewing] = useState(false);
   // The turn as it was when Review opened stays the frame if every change gets put back.
   const [reviewTurnKey, setReviewTurnKey] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [showChecks, setShowChecks] = useState(false);
+  const [showMore, setShowMore] = useState(false);
+  const filePrefix = useContext(TaskFilePrefixContext);
   const checksId = useId();
   const reviews = changeSet?.undoneAt
     ? []
     : files.flatMap((file) => (file.review ? [file.review] : []));
   const labels = useMemo(() => artifactTabLabels(files), [files]);
   if (files.length === 0) return null;
-  const lineChanges = changeSet ? summarizeLineChanges(changeSet.files) : null;
+  // A command can produce a file that has no before-image in the tool journal.
+  // Don't describe the journal's partial line count or Undo as the entire diff.
+  // In a worktree session the journal names the checkout and the event may not.
+  const fileKey = (name: string) =>
+    normalizeWorkspacePathKey(workspacePath, taskFilePath(filePrefix, workspacePath, name) ?? name);
+  const recorded = new Set(
+    changeSet?.files.flatMap((f) => [f.path, f.displayPath].map((name) => fileKey(name))),
+  );
+  const partial = !!changeSet && files.some((file) => !recorded.has(fileKey(file.path)));
+  const coverage = changeSet?.files.length === 1 ? "1 file" : changeSet?.files.length + " files";
+  const lineChanges = changeSet && !partial ? summarizeLineChanges(changeSet.files) : null;
   const undoBlock = changeSet ? describeUndoBlock(changeSet) : null;
   const confirmUndo = async () => {
     if (!onUndo) return;
@@ -275,29 +257,40 @@ export function TurnOutputsRow({
     try {
       const result = await onUndo();
       if (result.ok) setConfirming(false);
-      else
-        setError(
-          result.error || t("zl7.turnoutputs.undoFailed", "These changes could not be undone."),
-        );
+      else setError(result.error || "These changes could not be undone.");
     } finally {
       setBusy(false);
     }
   };
-  const visibleFiles = files.slice(0, MAX_VISIBLE_FILES);
-  const hiddenCount = Math.max(0, files.length - MAX_VISIBLE_FILES);
+  const visibleFiles = expanded ? files : files.slice(0, MAX_VISIBLE_FILES);
+  const hiddenCount = files.length - MAX_VISIBLE_FILES;
+  // Only a clean check waits under "…". Findings, corrections and partial checks stay in view.
+  const notable = reviews.some(
+    (review) => review.findings.length > 0 || Boolean(review.limit) || Boolean(review.resolved),
+  );
+  const checksToggle = reviews.length > 0 && (
+    <button
+      type="button"
+      className="turn-check-toggle"
+      data-attention={reviews.some(hasArtifactDefect)}
+      aria-expanded={showChecks}
+      aria-controls={showChecks ? checksId : undefined}
+      title="See which checks ran on the files at delivery"
+      onClick={() => setShowChecks(!showChecks)}
+    >
+      {artifactReviewLabel(reviews)}
+      <ChevronDown size={13} aria-hidden="true" />
+    </button>
+  );
 
   return (
-    <div
-      className="turn-outputs"
-      role="group"
-      aria-label={t("zl7.turnoutputs.regionAria", "Files from this turn")}
-    >
+    <div className="turn-outputs" role="group" aria-label="Files from this turn">
       <span className="turn-outputs-label">{describeTurnOutputs(files)}</span>
       <span className="turn-outputs-files">
         {visibleFiles.map((file) => {
           const kept = keepCurrent?.keptCurrent(file.path);
           const keptText = kept?.enabled
-            ? `${tr("zl7.turnoutputs.keptPrefix", "Kept current. ")}${describeKeepCurrentEvery(kept.settings)}`
+            ? `Kept current. ${describeKeepCurrentEvery(kept.settings)}`
             : "";
           return (
             <button
@@ -306,7 +299,14 @@ export function TurnOutputsRow({
               className="turn-outputs-file"
               onClick={() => onOpenFile(file.path)}
               onContextMenu={(event) => openFileActionMenu(event, file.path)}
-              title={`${file.path}${keptText ? `\n${keptText}` : ""}\n\n${t("zl7.turnoutputs.openHint", "Click to open - Right-click for more options")}`}
+              aria-keyshortcuts="Shift+F10"
+              onKeyDown={(event) => {
+                if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                openFileActionMenuAt(event.currentTarget, file.path);
+              }}
+              title={`${file.path}${keptText ? `\n${keptText}` : ""}\n\nClick to open · Right-click or Shift+F10 for actions`}
             >
               <FileChipIcon filePath={file.path} />
               <TruncatedText
@@ -322,57 +322,34 @@ export function TurnOutputsRow({
           );
         })}
         {hiddenCount > 0 && (
-          <span className="turn-outputs-more">
-            {t("zl7.turnoutputs.more", "+{count} more", { count: hiddenCount })}
-          </span>
+          <button
+            type="button"
+            className="turn-outputs-more"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {expanded ? "Show fewer" : `+${hiddenCount} more`}
+          </button>
         )}
       </span>
       {lineChanges && (
-        <span
-          className="turn-outputs-lines"
-          aria-label={t("zl7.turnoutputs.linesAria", "Lines added and removed")}
-        >
+        <span className="turn-outputs-lines" aria-label="Lines added and removed">
           <span className="turn-outputs-lines-added">+{lineChanges.added}</span>{" "}
           <span className="turn-outputs-lines-removed">−{lineChanges.removed}</span>
         </span>
       )}
-      {reviews.length > 0 && (
-        <button
-          type="button"
-          className="turn-check-toggle"
-          data-attention={reviews.some(hasArtifactDefect)}
-          aria-expanded={showChecks}
-          aria-controls={showChecks ? checksId : undefined}
-          title="See which checks ran on the files at delivery"
-          onClick={() => setShowChecks(!showChecks)}
-        >
-          {artifactReviewLabel(reviews)}
-          <ChevronDown size={13} aria-hidden="true" />
-        </button>
-      )}
-      {onViewAll && (
-        <button
-          type="button"
-          className="turn-outputs-view-all"
-          onClick={() => onViewAll(files[0].path)}
-        >
-          {t("zl7.turnoutputs.viewAll", "View all")}
-        </button>
-      )}
+      {notable && checksToggle}
       {changeSet && !changeSet.undoneAt && onLoadFileDiff && onRevertFile && (
         <button
           type="button"
           className="turn-outputs-review"
-          title={t(
-            "zl7.turnoutputs.reviewTitle",
-            "See each change and put back one file or one change",
-          )}
+          title="See each change and put back one file or one change"
           onClick={() => {
             setReviewTurnKey(changeSet.turnKey);
             setReviewing(true);
           }}
         >
-          {t("zl7.turnoutputs.review", "Review")}
+          {partial ? "Review " + coverage : "Review"}
         </button>
       )}
       {reviewing && reviewTurnKey && onLoadFileDiff && onRevertFile && (
@@ -384,7 +361,7 @@ export function TurnOutputsRow({
         />
       )}
       {changeSet?.undoneAt ? (
-        <span className="turn-outputs-undone">{t("zl7.turnoutputs.undone", "Undone")}</span>
+        <span className="turn-outputs-undone">{partial ? "Undone · " + coverage : "Undone"}</span>
       ) : changeSet && onUndo ? (
         <button
           type="button"
@@ -392,7 +369,9 @@ export function TurnOutputsRow({
           aria-expanded={confirming}
           title={
             undoBlock ??
-            t("zl7.turnoutputs.undoTitle", "Put the files this turn changed back as they were")
+            (partial
+              ? "Only changes recorded by file tools can be undone here. See the full branch for command output."
+              : "Put the files this turn changed back as they were")
           }
           onClick={() => {
             setError(null);
@@ -400,9 +379,35 @@ export function TurnOutputsRow({
           }}
         >
           <RotateCcw size={12} aria-hidden="true" />
-          {t("zl7.turnoutputs.undo", "Undo")}
+          {partial ? "Undo " + coverage : "Undo"}
         </button>
       ) : null}
+      {(onViewAll || (checksToggle && !notable)) && (
+        <button
+          type="button"
+          className="turn-outputs-options"
+          aria-label="More file actions"
+          title="More file actions"
+          aria-expanded={showMore}
+          onClick={() => {
+            setShowMore(!showMore);
+            if (showMore && !notable) setShowChecks(false);
+          }}
+        >
+          <Ellipsis size={15} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      )}
+      {showMore && !notable && checksToggle}
+      {showMore && onViewAll && (
+        <button
+          type="button"
+          className="turn-outputs-view-all"
+          title="Open the session file list. Press Esc to return here."
+          onClick={() => onViewAll(files[0].path)}
+        >
+          Session files
+        </button>
+      )}
       {showChecks && reviews.length > 0 && (
         <FileChecks reviews={reviews} id={checksId} fileCount={files.length} />
       )}

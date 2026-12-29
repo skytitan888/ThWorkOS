@@ -57,7 +57,7 @@ import {
 const _MAX_STRING_LENGTH = 10000;
 const MAX_PATH_LENGTH = 4096;
 const MAX_TITLE_LENGTH = 500;
-const MAX_PROMPT_LENGTH = 500000; // ~125K tokens; fits within 200K-token model context
+export const MAX_PROMPT_LENGTH = 500000; // ~125K tokens; fits within 200K-token model context
 const MAX_IMAGES_PER_MESSAGE = 5;
 const MAX_TOTAL_TASK_IMAGE_BYTES = 125 * 1024 * 1024;
 const MAX_IMAGE_ATTACHMENT_BYTES = 25 * 1024 * 1024;
@@ -390,7 +390,20 @@ export const AgentConfigSchema = z
       .regex(/^[A-Za-z0-9-]{8,64}$/)
       .optional(),
     compareVariant: z.number().int().min(1).max(8).optional(),
-    compareCheckCommand: z.string().trim().min(1).max(500).optional(),
+    compareCheckCommand: z
+      .string()
+      .trim()
+      .min(1)
+      .max(500)
+      .regex(/^[^\0\r\n]+$/)
+      .optional(),
+    worktreeCheckCommand: z
+      .string()
+      .trim()
+      .min(1)
+      .max(500)
+      .regex(/^[^\0\r\n]+$/)
+      .optional(),
     autoApproveTypes: z.array(z.string().min(1).max(200)).max(50).optional(),
     allowSharedContextMemory: z.boolean().optional(),
     conversationMode: z.enum(["task", "chat", "hybrid"]).optional(),
@@ -2381,6 +2394,8 @@ export const StringIdSchema = z.string().min(1).max(100);
 export const TargetKeySchema = z.string().trim().min(1).max(1024);
 export const ProviderApiKeySchema = z.string().max(4000).optional();
 export const ProviderBaseUrlSchema = z.string().url().max(500).optional();
+/** A ClawHub slug, `clawhub:<owner>/<slug>` or page address; the skill registry parses it. */
+export const ClawHubSkillIdentifierSchema = z.string().trim().min(1).max(2048);
 export const CoreFailureCategorySchema = z.enum([
   "wake_timing",
   "dispatch_overreach",
@@ -2758,6 +2773,7 @@ export const MCPServerConfigSchema = z.object({
     .optional(),
   disabledTools: z.array(z.string().min(1).max(200)).max(1000).optional(),
   rules: z.string().max(4000).optional(),
+  showScreens: z.boolean().optional(),
 
   // Metadata
   version: z.string().max(100).optional(),

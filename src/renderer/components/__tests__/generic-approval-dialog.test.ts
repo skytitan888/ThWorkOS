@@ -202,7 +202,7 @@ describe("GenericApprovalDialog", () => {
     );
 
     expect(html).toContain("Open application");
-    expect(html).toContain("Allow CoWork OS to open Safari?");
+    expect(html).toContain("Allow ThWork OS to open Safari?");
     expect(html).toContain("system action");
     expect(html).toContain("open_application");
     expect(html).toContain("Application");

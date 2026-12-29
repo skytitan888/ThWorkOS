@@ -23,7 +23,12 @@ export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId:
       if (!ref.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        ref.current?.querySelector<HTMLButtonElement>(".message-action-btn")?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -65,7 +70,7 @@ export function RetryReplyButton({ taskId, eventId }: { taskId: string; eventId:
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        <RotateCcw size={14} aria-hidden="true" />
+        <RotateCcw size={14} aria-hidden="true" /> Retry
       </button>
       {open && (
         <div className="reply-retry-menu" role="menu" aria-label="Retry">

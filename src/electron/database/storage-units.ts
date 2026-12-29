@@ -419,6 +419,9 @@ export const STORAGE_UNITS = {
     "findLatestByPath",
     { readonly: true },
   ),
+  artifact_move: storeUnit((db: Database.Database) => new ArtifactStore(db), "move", {
+    readonly: false,
+  }),
   annotation_create: storeUnit((db: Database.Database) => new AnnotationStore(db), "create", {
     readonly: false,
   }),
@@ -1389,6 +1392,16 @@ export const STORAGE_UNITS = {
     (db: Database.Database) => new TaskStore(db),
     "findSideSessions",
     { readonly: true },
+  ),
+  task_findHandoffs: storeUnit((db: Database.Database) => new TaskStore(db), "findHandoffs", {
+    readonly: true,
+  }),
+  task_findGitHubSessions: storeUnit(
+    (db: Database.Database) => new TaskStore(db),
+    "findGitHubSessions",
+    {
+      readonly: true,
+    },
   ),
   task_delete: storeUnit((db: Database.Database) => new TaskStore(db), "delete", {
     readonly: false,

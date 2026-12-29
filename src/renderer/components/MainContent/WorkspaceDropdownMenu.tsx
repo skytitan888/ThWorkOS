@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Check, Folder, FolderPlus, FolderX, Search, Trash2 } from "lucide-react";
 import type { Workspace } from "../../../shared/types";
-import { useI18n } from "../../i18n";
+import { folderLocation, shortenHomePath } from "../../utils/folder-location";
 import { TruncatedText } from "../TruncatedText";
-
-const FolderIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
-  </svg>
-);
+import "./workspace-dropdown.css";
 
 /** Above this many folders the menu offers a filter field. */
 const FILTER_THRESHOLD = 8;
@@ -44,12 +40,15 @@ function inBodyPortal(node: ReactNode): ReactNode {
   return typeof document === "undefined" ? node : createPortal(node, document.body);
 }
 
-/** Case-insensitive match on a folder's name or path. */
+/** Case-insensitive match on a folder's name or path, also as shown with "~" for home. */
 export function filterWorkspaces(workspaces: Workspace[], query: string): Workspace[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return workspaces;
   return workspaces.filter(
-    (w) => w.name.toLowerCase().includes(needle) || w.path.toLowerCase().includes(needle),
+    (w) =>
+      w.name.toLowerCase().includes(needle) ||
+      w.path.toLowerCase().includes(needle) ||
+      shortenHomePath(w.path).toLowerCase().includes(needle),
   );
 }
 
@@ -58,9 +57,10 @@ export function filterWorkspaces(workspaces: Workspace[], query: string): Worksp
  * without a folder". Each folder except the current one can be removed from CoWork after
  * an inline confirmation; removing deletes its sessions, memory and personal apps.
  *
- * It renders in a portal so no scrolling or clipped container can cut it off, opens above
- * its button (or below when that has more room), and caps its height to the space it has so
- * only the folder list scrolls. Every folder is listed; long lists get a filter field.
+ * It renders in a portal so no scrolling or clipped container can cut it off, opens below
+ * its button when it fits there (else on the side with more room), and caps its height to the
+ * space it has so only the folder list scrolls. Every folder is listed; long lists get a
+ * filter field. Arrow keys move through the rows, and typing goes back to the filter.
  */
 export function WorkspaceDropdownMenu({
   workspaces,
@@ -94,10 +94,11 @@ export function WorkspaceDropdownMenu({
   const filterRef = useRef<HTMLInputElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const returnToFolderId = useRef<string | null>(null);
+  const placementRef = useRef<MenuFit["placement"] | null>(null);
   const isPlaced = fit !== null;
   const showFilter = workspaces.length > FILTER_THRESHOLD;
   const shown = showFilter ? filterWorkspaces(workspaces, query) : workspaces;
-  const { t } = useI18n();
+  const isFiltering = showFilter && query.trim() !== "";
 
   const updateFade = useCallback(() => {
     const list = listRef.current;
@@ -109,8 +110,9 @@ export function WorkspaceDropdownMenu({
     );
   }, []);
 
-  // Fit the menu to the space around its button before it paints.
-  const measure = useCallback(() => {
+  // Fit the menu to the space around its button before it paints. `keepSide` leaves it above or
+  // below the button, so it doesn't jump across while filtering makes the list shorter.
+  const measure = useCallback((keepSide = false) => {
     const menu = menuRef.current;
     const trigger = anchorRef.current?.parentElement;
     if (!menu || !trigger) return;
@@ -124,7 +126,9 @@ export function WorkspaceDropdownMenu({
       : menu.offsetHeight;
     const above = anchor.top - TRIGGER_GAP - bounds.top;
     const below = bounds.bottom - anchor.bottom - TRIGGER_GAP;
-    const placement = natural <= above || above >= below ? "up" : "down";
+    const roomier = natural <= below || below >= above ? "down" : "up";
+    const placement = (keepSide && placementRef.current) || roomier;
+    placementRef.current = placement;
     const room = Math.floor(placement === "up" ? above : below);
     const maxWidth = Math.max(0, Math.floor(bounds.right - bounds.left));
     const width = Math.min(menu.offsetWidth, maxWidth);
@@ -154,7 +158,7 @@ export function WorkspaceDropdownMenu({
   }, []);
 
   useLayoutEffect(() => {
-    measure();
+    measure(true);
     updateFade();
   }, [measure, updateFade, shown.length, confirmingId]);
 
@@ -233,13 +237,45 @@ export function WorkspaceDropdownMenu({
     return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [cancelRemoval, confirmingId, removingId, onClose]);
 
+  const onMenuKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const menu = menuRef.current;
+    if (!menu || confirmingId || event.nativeEvent.isComposing) return;
+    const filter = filterRef.current;
+    const focused = document.activeElement;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const stops = Array.from(
+        menu.querySelectorAll<HTMLElement>(
+          ".workspace-dropdown-filter input, .workspace-dropdown-item",
+        ),
+      );
+      // A remove button counts as its row, and a filter with matches as the first match,
+      // which is already lit.
+      const row = focused?.closest(".workspace-dropdown-row")?.querySelector("button") ?? focused;
+      const from =
+        row === filter && isFiltering && shown.length > 0 ? 1 : stops.indexOf(row as HTMLElement);
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      stops[(from + step + stops.length) % stops.length]?.focus();
+    } else if (
+      filter &&
+      focused !== filter &&
+      (event.key === "Backspace" || (event.key.length === 1 && event.key !== " ")) &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey
+    ) {
+      // The key itself then lands in the filter.
+      filter.focus();
+    }
+  };
+
   // Until the first measurement (before paint) the menu sits hidden at the window origin.
   const menuStyle: CSSProperties = fit
     ? {
         left: fit.left,
         ...(fit.placement === "up" ? { bottom: fit.offset } : { top: fit.offset }),
         ...(fit.maxHeight !== undefined ? { maxHeight: fit.maxHeight } : {}),
-        ...(fit.maxWidth !== undefined ? { maxWidth: fit.maxWidth, minWidth: 0 } : {}),
+        ...(fit.maxWidth !== undefined ? { maxWidth: fit.maxWidth } : {}),
       }
     : { left: 0, top: 0, visibility: "hidden" };
 
@@ -252,11 +288,7 @@ export function WorkspaceDropdownMenu({
       returnToFolderId.current = workspace.id;
       setConfirmingId(null);
     } catch (removeError) {
-      setError(
-        removeError instanceof Error
-          ? removeError.message
-          : t("flow.workspace.removeFailed", "Could not remove the folder."),
-      );
+      setError(removeError instanceof Error ? removeError.message : "Could not remove the folder.");
     } finally {
       setRemovingId(null);
     }
@@ -268,36 +300,34 @@ export function WorkspaceDropdownMenu({
       {inBodyPortal(
         <div
           ref={menuRef}
-          className={`workspace-dropdown workspace-dropdown-floating workspace-dropdown-${fit?.placement ?? "up"}`}
+          className={`workspace-dropdown workspace-dropdown-${fit?.placement ?? "down"}`}
           style={menuStyle}
           role="dialog"
-          aria-label={t("flow.workspace.choose", "Choose a folder")}
+          aria-label="Choose a folder"
+          onKeyDown={onMenuKeyDown}
         >
           {workspaces.length > 0 && (
             <>
               {showFilter ? (
-                <div className="workspace-dropdown-header workspace-dropdown-filter">
+                <div className="workspace-dropdown-filter">
+                  <Search size={15} aria-hidden="true" />
                   <input
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter" && shown[0]) {
+                      if (event.key === "Enter" && shown[0] && !event.nativeEvent.isComposing) {
                         event.preventDefault();
                         onSelect(shown[0]);
                       }
                     }}
-                    placeholder={t("flow.workspace.filter", "Filter {count} folders", {
-                      count: workspaces.length,
-                    })}
-                    aria-label={t("flow.workspace.filterAria", "Filter folders")}
+                    placeholder={`Search ${workspaces.length} folders`}
+                    aria-label="Search folders"
                     ref={filterRef}
                   />
                 </div>
               ) : (
-                <div className="workspace-dropdown-header">
-                  {t("flow.workspace.recent", "Recent Folders")}
-                </div>
+                <div className="workspace-dropdown-header">Recent folders</div>
               )}
               <div
                 ref={listRef}
@@ -305,28 +335,18 @@ export function WorkspaceDropdownMenu({
                 onScroll={updateFade}
               >
                 {shown.length === 0 && (
-                  <div className="workspace-dropdown-empty">
-                    {t("flow.workspace.noMatch", "No folders match “{query}”", {
-                      query: query.trim(),
-                    })}
-                  </div>
+                  <div className="workspace-dropdown-empty">No folders match “{query.trim()}”</div>
                 )}
-                {shown.map((w) => {
+                {shown.map((w, index) => {
                   const active = currentWorkspaceId === w.id;
                   if (confirmingId === w.id) {
                     return (
                       <div key={w.id} className="workspace-dropdown-confirm" role="group">
                         <div className="workspace-dropdown-confirm-text">
-                          <strong>
-                            {t("flow.workspace.removeConfirm", "Remove “{name}” from ThWork?", {
-                              name: w.name,
-                            })}
-                          </strong>
+                          <strong>Remove “{w.name}” from CoWork?</strong>
                           <span>
-                            {t(
-                              "flow.workspace.removeConfirmNote",
-                              "Removing this workspace deletes its sessions, memory, personal apps and app records. Files in the folder stay.",
-                            )}
+                            Removing this workspace deletes its sessions, memory, personal apps and
+                            app records. Files in the folder stay.
                           </span>
                           {error && (
                             <span className="workspace-dropdown-confirm-error">{error}</span>
@@ -340,7 +360,7 @@ export function WorkspaceDropdownMenu({
                             onClick={cancelRemoval}
                             disabled={removingId === w.id}
                           >
-                            {t("art.cancel", "Cancel")}
+                            Cancel
                           </button>
                           <button
                             type="button"
@@ -348,43 +368,34 @@ export function WorkspaceDropdownMenu({
                             onClick={() => void remove(w)}
                             disabled={removingId === w.id}
                           >
-                            {removingId === w.id
-                              ? t("flow.workspace.removing", "Removing…")
-                              : t("flow.workspace.remove", "Remove")}
+                            {removingId === w.id ? "Removing…" : "Remove"}
                           </button>
                         </div>
                       </div>
                     );
                   }
                   return (
-                    <div key={w.id} className={`workspace-dropdown-row ${active ? "active" : ""}`}>
+                    <div key={w.id} className="workspace-dropdown-row">
                       <button
                         type="button"
-                        className={`workspace-dropdown-item ${active ? "active" : ""}`}
+                        className={`workspace-dropdown-item${active ? " active" : ""}${
+                          isFiltering && index === 0 ? " first-match" : ""
+                        }`}
+                        aria-current={active || undefined}
+                        title={w.path}
                         onClick={() => onSelect(w)}
                       >
-                        <FolderIcon />
-                        <div className="workspace-item-info">
-                          <span className="workspace-item-name">{w.name}</span>
-                          <TruncatedText
-                            className="workspace-item-path"
-                            mode="start"
-                            text={w.path}
-                          />
-                        </div>
-                        {active && (
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            className="check-icon"
-                          >
-                            <path d="M20 6L9 17l-5-5" />
-                          </svg>
-                        )}
+                        <Folder size={15} aria-hidden="true" />
+                        <span className="workspace-item-name">{w.name}</span>
+                        <TruncatedText
+                          className="workspace-item-path"
+                          mode="start"
+                          text={folderLocation(w.name, w.path)}
+                          title={null}
+                        />
+                        <span className="workspace-item-slot">
+                          {active && <Check size={15} aria-hidden="true" />}
+                        </span>
                       </button>
                       {onRemove && !active && (
                         <button
@@ -392,25 +403,14 @@ export function WorkspaceDropdownMenu({
                           className="workspace-dropdown-remove"
                           data-workspace-id={w.id}
                           disabled={removingId !== null}
-                          aria-label={t("flow.workspace.removeAria", "Remove {name} from ThWork", {
-                            name: w.name,
-                          })}
-                          title={t("flow.workspace.removeTitle", "Remove from ThWork")}
+                          aria-label={`Remove ${w.name} from CoWork`}
+                          title="Remove from CoWork"
                           onClick={() => {
                             setConfirmingId(w.id);
                             setError(null);
                           }}
                         >
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" />
-                          </svg>
+                          <Trash2 size={14} aria-hidden="true" />
                         </button>
                       )}
                     </div>
@@ -425,17 +425,8 @@ export function WorkspaceDropdownMenu({
             className="workspace-dropdown-item new-folder"
             onClick={onSelectNewFolder}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            <span>{t("flow.workspace.anotherFolder", "Work in another folder...")}</span>
+            <FolderPlus size={15} aria-hidden="true" />
+            <span>Work in another folder…</span>
           </button>
           {onUseTempWorkspace && (
             <button
@@ -443,17 +434,8 @@ export function WorkspaceDropdownMenu({
               className="workspace-dropdown-item new-folder"
               onClick={onUseTempWorkspace}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-              <span>{t("flow.workspace.noFolder", "Work without a folder")}</span>
+              <FolderX size={15} aria-hidden="true" />
+              <span>Work without a folder</span>
             </button>
           )}
         </div>,

@@ -561,15 +561,21 @@ try {
   if (extended) await page.emulateMedia({ reducedMotion: "reduce" });
   await resize(1400, 880);
   await page.locator(".welcome-view").waitFor();
-  if (ids.report && revisedHome)
-    await page.locator(".work-home-row").filter({ hasText: reportTitle }).waitFor();
+  const recentWork = page.locator(".work-home-toggle");
+  if (ids.report && revisedHome) await recentWork.waitFor();
   if (!ids.report && revisedHome) await page.locator(".work-home-starter").first().waitFor();
   await page.evaluate(() => document.fonts.ready.then(() => {}));
   await capture(page, "home");
+  // Recent work starts folded and stays open once asked for, also in the next window.
+  if (ids.report && revisedHome) {
+    assert.equal(await recentWork.getAttribute("aria-expanded"), "false");
+    await press(recentWork);
+    await page.locator(".work-home-row").filter({ hasText: reportTitle }).waitFor();
+  }
   if (scenario === "edges") await verifyTextPreviews();
   if (scenario === "edges" && visualTheme === "calm") {
     const folderMenu = page.locator(".workspace-dropdown");
-    const trigger = page.locator(".calm-folder-button");
+    const trigger = page.locator(".launch-folder .launch-menu-button");
     await trigger.click();
     await folderMenu.waitFor();
     await page.keyboard.press("ArrowDown");
@@ -636,11 +642,10 @@ try {
             };
           }),
         );
-      assert.equal(
-        actions.filter((action) => action.label?.startsWith("Change model source")).length,
-        1,
-      );
-      assert.equal(actions.filter((action) => action.label === "Send message").length, 1);
+      // This disposable profile has no provider. Neither control should imply
+      // that a model is connected or a draft can be sent yet.
+      assert.equal(actions.filter((action) => action.label === "Connect AI").length, 1);
+      assert.equal(actions.filter((action) => action.label === "Connect AI to send").length, 1);
       assert.deepEqual(
         actions.filter((action) => !action.reachable),
         [],
@@ -671,6 +676,9 @@ try {
     const outputs = page.locator(".turn-outputs-file");
     const disclosure = page.locator(".turn-outputs-more");
     await outputs.first().waitFor();
+    const filesHeading = page.locator(".right-panel .cli-section-header").filter({ hasText: /Files/i }).first();
+    await filesHeading.waitFor();
+    if ((await filesHeading.getAttribute("aria-expanded")) === "false") await press(filesHeading);
     await page.locator(".cli-file-name").first().waitFor();
     await delay(300);
     assert.deepEqual(await outputs.allTextContents(), [

@@ -51,12 +51,12 @@ npm run setup
 # Build and package the app
 npm run build          # compile TypeScript and bundle the UI
 npm run build:cli      # compile the standalone cowork CLI
-npm run package        # package desktop installers (.dmg on macOS, .exe on Windows)
+npm run package        # package desktop installers (.dmg on macOS, .exe on Windows, .deb and .rpm on Linux)
 ```
 
 If a globally installed `cowork-os` command is linked to this source checkout, its runtime dependency repair preserves the checkout's development dependencies. Packaged npm installs continue to omit development-only packages.
 
-CI does not package installers for pull requests. The Installers workflow (`.github/workflows/installers.yml`) builds them after each merge to `main`. For a change that could break packaging, such as a dependency or `electron-builder` update, start that workflow by hand on the branch before merging.
+CI does not package macOS or Windows installers for pull requests. The Linux desktop package workflow (`.github/workflows/linux-desktop-package.yml`) builds, installs, starts and removes the `.deb` on three Ubuntu versions and Debian 12 and the `.rpm` on Fedora when a pull request changes the packaging or the dependencies. The Installers workflow (`.github/workflows/installers.yml`) builds all of them after each merge to `main`. For a change that could break packaging, such as a dependency or `electron-builder` update, start that workflow by hand on the branch before merging.
 
 Once complete, the packaged app will be in the `release/` folder:
 
@@ -116,7 +116,7 @@ If a corporate root certificate still is not trusted by Node, export it as PEM a
 NODE_EXTRA_CA_CERTS=/path/to/company-root.pem npm run dev
 ```
 
-`npm run dev` checks **Settings → Appearance → Developer logging** (default: off).
+`npm run dev` checks **Settings → General → Developer logging** (default: off).
 When enabled, each captured run writes a readable text log and a structured JSONL log:
 
 - `logs/dev-YYYYMMDD-HHMMSS.log` — human-readable output with an ISO date/time prefix.
@@ -168,7 +168,8 @@ history in the database.
 | `npm run dev:start`                   | Internal raw dev start command (used by wrappers)                                         |
 | `npm run build`                       | Production build                                                                          |
 | `npm run build:cli`                   | Compile the `cowork` CLI TypeScript output                                                |
-| `npm run package`                     | Package desktop installers (`.dmg` on macOS, `.exe` on Windows)                           |
+| `npm run package`                     | Package desktop installers (`.dmg` on macOS, `.exe` on Windows, `.deb` and `.rpm` on Linux) |
+| `npm run package:linux:smoke`         | Install, start and remove the Linux package built by `npm run package`                    |
 | `npm run package:linux:server`        | Build the Linux x64 server tarball and checksum on Linux                                  |
 | `npm run package:linux:server:smoke`  | Extract and boot-smoke the Linux server tarball on Linux                                  |
 | `npm run package:linux:cli`           | Build the standalone Linux x64 CLI tarball and checksum on Linux                          |
@@ -593,9 +594,10 @@ The shared positioning and UX contract is documented in [Everything Workbench](.
 
 - task outputs appear in the transcript as file references: one `Created N files` line per finished turn (`TurnOutputsRow`, built by `collectTurnOutputSummaries` in `MainContent/turn-outputs.ts`) and chips for written files named in the answer; never as a stack of cards
 - the same line offers **Undo** for the turn. `TurnChangeJournal` (`src/electron/turn-changes/`) records each file's state before and after every file-tool write, edit, rename, copy and delete (`watchFileChanges`, `recordFileBytesChange`), one JSON line per change in `<userData>/turn-changes/<taskId>.jsonl`, with the bytes in the shared `artifact-revisions` snapshot store. Turns are cut at the task's `user_message` events (the first turn is `FIRST_TURN_KEY`). Undo is all or nothing: every file must be in the workspace, outside protected paths, kept, and unchanged since the turn. A new tool that writes workspace files should record through the journal too
+- a sent message can be edited and run again. `MessageRerunService` (`src/electron/agent/message-rerun.ts`, channels in `src/shared/message-rerun.ts`) stops a working session, puts files back when asked (`TurnChangeJournal.undoSince`), then forks the session just before that message, or starts a new one for the first message. The fork records which message it replaces, so every version is found from the first session. For a session with its own branch, `planForkCheckout` starts at the last commit made before the message
 - the side panel keeps the files a task opened as tabs (`artifactTabs` in `App.tsx`, helpers in `utils/artifact-tabs.ts`, `ArtifactTabsBar`). One viewer is mounted at a time; viewers with editing report unsaved changes through `onUnsavedChange`, and switching or closing a tab asks before discarding them
 - default **Open** should prefer the in-app sidebar for previewable/editable artifacts (`openPreviewableFileInSidebar` in `utils/open-file-in-panel.ts`); `FileActionMenu` offers the default app, Finder and copy path
-- the opt-in **Settings → Appearance → Task panel → Open a new document, sheet, deck or page when a turn finishes** (`autoOpenTurnOutput`) opens a watched turn's single new viewable file in the sidebar (`getFinishedTurnAutoOpen`); several such files, edits, and turns already finished on load open nothing
+- the opt-in **Settings → General → Open new files when a turn finishes** (`autoOpenTurnOutput`) opens a watched turn's single new viewable file in the sidebar (`getFinishedTurnAutoOpen`); several such files, edits, and turns already finished on load open nothing
 - fullscreen mode should keep the functional follow-up composer and latest-turn/working context
 - active follow-up work should keep the current preview visible and defer refresh until the relevant output is updated or the task completes
 - external app and folder actions should remain available for advanced native workflows
@@ -1021,5 +1023,5 @@ Publishing runs in CI, not from a workstation. Don't run `npm publish` locally.
 3. Push the version commit and its `v<version>` tag. The tag starts `.github/workflows/release.yml`, which fails if the tag and `package.json` disagree.
 4. The workflow runs the hardening gate and tests, builds, smoke-tests the npm tarball install, packages the desktop installers and the Linux server bundle, publishes to npm through trusted publishing (OIDC) and to GitHub Packages, and publishes the GitHub release once both registries verify.
 5. If a registry publication fails partway, rerun it with the `recover-registry-publication.yml` workflow (manual dispatch with the tag and source commit) rather than publishing by hand.
-6. Check that the GitHub release has the desktop assets (`.exe`, `.dmg`, `-mac.zip`, `latest.yml`, `latest-mac.yml`); the install scripts read the `latest*.yml` files.
+6. Check that the GitHub release has the desktop assets (`.exe`, `.dmg`, `-mac.zip`, `.deb`, `.rpm`, `latest.yml`, `latest-mac.yml`, `latest-linux.yml`); the install scripts and in-app updates read the `latest*.yml` files.
 7. On Windows, run the [npm smoke-test checklist](windows-npm-smoke-test.md) on a clean machine. Updates with new native dependencies need a full uninstall before reinstalling.

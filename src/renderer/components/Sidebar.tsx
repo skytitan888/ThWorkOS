@@ -1,5 +1,9 @@
 import { SIDEBAR_WORKSPACE_SETTINGS_KEY } from "../utils/sidebar-shown-projects";
 import { hasHostMethod, hasHostMethods } from "../host/browser-capabilities";
+import { SessionWindowMenuItem } from "./SessionWindowMenuItem";
+import { SnoozeMenuItems } from "./sidebar/SnoozeMenuItems";
+import { useSnoozedSessions } from "../state/session-snooze-store";
+import { withSnooze } from "../utils/session-snooze";
 import { SessionSectionMenuItems, SidebarSectionHeader } from "./sidebar/SidebarSectionHeader";
 import {
   addSidebarSection,
@@ -49,6 +53,7 @@ import {
   FlaskConical,
   Archive,
   Folder,
+  CodeXml,
   FolderOpen,
   GitBranch,
   HardDrive,
@@ -66,6 +71,7 @@ import {
   EllipsisVertical,
   Ellipsis,
   SlidersHorizontal,
+  Hourglass,
   MessageSquare,
   SquarePen,
   Plus,
@@ -73,6 +79,10 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { describeUsageLimit } from "../../shared/usage-limit-text";
+import { useUsageLimits } from "../state/usage-limit-store";
+import { openInCodeEditor, useCodeEditors } from "../state/code-editor-store";
+import { showInFileManagerLabel } from "../utils/file-manager-label";
 import { resolveTwinIcon } from "../utils/twin-icons";
 import { stripAllEmojis } from "../utils/emoji-replacer";
 import { Task, Workspace, UiDensity, isTempWorkspaceId } from "../../shared/types";
@@ -82,6 +92,7 @@ import { sessionOrderFromSidebarRows } from "../utils/session-navigation";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import { promptForText } from "./TextPromptDialog";
 import { titleBeforeAttachedFiles } from "../../shared/attachment-summary";
+import { plainTitle, sessionTitle } from "../../shared/session-title";
 import { isAutomatedTaskLike, isSpeculativeTask } from "../../shared/automated-task-detection";
 import { VirtualList } from "./VirtualList";
 import { capitalizeSidebarSessionTitle } from "../utils/sidebar-title";
@@ -89,6 +100,7 @@ import {
   countSidebarSessionStates,
   filterSidebarSessionsByState,
   getSidebarSessionRowHeight,
+  sidebarSessionIdentity,
   showsActivityBesideTitle,
   sidebarSessionNeedsYou,
   withAttentionOverlay,
@@ -101,6 +113,7 @@ import { BUILD_FOCUS_COMPOSER_EVENT } from "./calm/build-events";
 import { bindMenuKeyboard, useMenuKeyboard } from "./calm/useMenuKeyboard";
 import type { SidebarDestinationId, SidebarPanelTab } from "./sidebar/sidebar-destinations";
 import { getProjectTints } from "./sidebar/sidebar-tints";
+import { NextAttentionButton } from "./sidebar/NextAttentionButton";
 import "./sidebar/sidebar-panel.css";
 import { BOT_PROFILE_DELETED_EVENT, BOT_PROFILE_UPDATED_EVENT } from "./BotProfileDialog";
 import type { BotConversationRosterProjection } from "../../shared/bot-lifecycle";
@@ -178,6 +191,8 @@ interface SidebarProps {
    * Keeps the row labels, the Needs you filter and its count in line with Today and the bell.
    */
   attentionWaiting?: ReadonlyMap<string, string>;
+  deferredQuestions?: ReadonlyMap<string, number>;
+  onNextAttentionSession?: () => void;
   onSelectTask: (id: string | null) => void;
   /** Opens a session in a tab of its own: the row menu, Cmd/Ctrl-click and middle-click. */
   onOpenTaskInNewTab?: (id: string, options?: { activate?: boolean }) => void;
@@ -406,8 +421,9 @@ const GENERIC_SESSION_TITLES = new Set([
   "untitled task",
 ]);
 
-function stripSidebarTitleEllipsis(value: string): string {
-  return value.replace(/(?:\s*(?:\.{3}|…))+\s*$/, "").trim();
+/** Titles cut by earlier versions end in "...". The "…" of a title that ends on a word stays. */
+function stripCutMark(value: string): string {
+  return value.replace(/(?:\s*\.{3})+\s*$|^…$/, "").trim();
 }
 
 function normalizeSidebarTitleCandidate(value?: string | null): string {
@@ -416,12 +432,9 @@ function normalizeSidebarTitleCandidate(value?: string | null): string {
   const trimmed = titleBeforeAttachedFiles(value);
   if (!trimmed) return "";
   const userRequestMatch = trimmed.match(/(?:^|\n)User request:\s*([\s\S]+)/i);
-  const candidate = stripSidebarTitleEllipsis(
-    (userRequestMatch?.[1] || trimmed).replace(/\s+/g, " ").trim(),
-  );
   // Generated titles can end partway through a Markdown link destination.
-  const label = candidate.replace(/\[([^[\]]+)\]\(https?:\/\/[^)\s]*(?:\)|$)/gi, "$1");
-  return stripSidebarTitleEllipsis(deriveSlashCommandTaskTitle(label) || label);
+  const label = stripCutMark(plainTitle(userRequestMatch?.[1] || trimmed));
+  return stripCutMark(deriveSlashCommandTaskTitle(label) || label);
 }
 
 function isGenericSidebarTitle(value: string): boolean {
@@ -429,7 +442,7 @@ function isGenericSidebarTitle(value: string): boolean {
 }
 
 export function getSidebarSessionTitle(node: Pick<TaskTreeNode, "displayTitle" | "task">): string {
-  const primaryCandidates = [node.displayTitle, node.task.title];
+  const primaryCandidates = [node.displayTitle, sessionTitle(node.task)];
   for (const candidate of primaryCandidates) {
     const normalized = normalizeSidebarTitleCandidate(candidate);
     if (normalized && !isGenericSidebarTitle(normalized))
@@ -589,6 +602,7 @@ function getTaskTreeNodeSearchText(node: TaskTreeNode): string {
       node.task.semanticSummary,
       node.task.resultSummary,
       node.task.branchLabel,
+      sidebarSessionIdentity(node.task),
       node.task.id,
     ]
       .filter((value): value is string => typeof value === "string" && value.trim().length > 0)
@@ -653,6 +667,7 @@ export type SidebarVirtualRow =
       id: string;
       label: string;
       expanded?: boolean;
+      count?: number;
     }
   | {
       kind: "section-header";
@@ -813,7 +828,7 @@ function getSidebarTaskListSignature(tasks: Task[]): string {
   for (let i = 0; i < tasks.length; i++) {
     const t = tasks[i];
     parts.push(
-      `${t.id}:${t.status}:${t.terminalStatus ?? ""}:${t.awaitingUserInputReasonCode ?? ""}:${t.stopReasons?.join(";") ?? ""}:${t.updatedAt ?? 0}:${t.assignedAgentRoleId ?? ""}:${t.agentConfig?.botConversation ? "bot" : ""}`,
+      `${t.id}:${t.status}:${t.terminalStatus ?? ""}:${t.awaitingUserInputReasonCode ?? ""}:${t.stopReasons?.join(";") ?? ""}:${t.updatedAt ?? 0}:${t.assignedAgentRoleId ?? ""}:${t.agentConfig?.botConversation ? "bot" : ""}:${t.title}:${sidebarSessionIdentity(t)}`,
     );
   }
   return `${tasks.length}|${parts.join(",")}`;
@@ -996,16 +1011,11 @@ export function areSidebarPropsEqual(prev: SidebarProps, next: SidebarProps): bo
     prev.onOpenWorkspacePlan === next.onOpenWorkspacePlan &&
     prev.onSessionOrderChange === next.onSessionOrderChange &&
     prev.onOpenBotMemory === next.onOpenBotMemory &&
+    prev.deferredQuestions === next.deferredQuestions &&
+    prev.onNextAttentionSession === next.onNextAttentionSession &&
     prev.attentionWaiting === next.attentionWaiting
   );
 }
-
-/** Calm's top-level switch; each segment is a rail destination. */
-const CALM_PANEL_SEGMENTS: ReadonlyArray<{ id: SidebarDestinationId; label: string }> = [
-  { id: "home", label: "Home" },
-  { id: "build", label: "Build" },
-  { id: "agents", label: "Bots" },
-];
 
 function SidebarComponent({
   workspace,
@@ -1024,6 +1034,8 @@ function SidebarComponent({
   isLoadingSessions = false,
   completionAttentionTaskIds = [],
   attentionWaiting,
+  deferredQuestions,
+  onNextAttentionSession,
   onSelectTask,
   onOpenTaskInNewTab,
   onOpenAgents,
@@ -1068,6 +1080,11 @@ function SidebarComponent({
   // Keep the full session history visible by default. Users can still hide
   // failed/cancelled roots from the optional session filter panel.
   const [showFailedSessions, setShowFailedSessions] = useState(true);
+  const { waits: usageLimitWaits } = useUsageLimits();
+  const limitWaits = useMemo(
+    () => new Map(usageLimitWaits.map((wait) => [wait.taskId, wait])),
+    [usageLimitWaits],
+  );
   const [showSessionFilters, setShowSessionFilters] = useState(false);
   const [sessionStateFilter, setSessionStateFilter] = useState<SidebarSessionFilter>("all");
   const [pinActionError, setPinActionError] = useState<string | null>(null);
@@ -1111,7 +1128,11 @@ function SidebarComponent({
   const renameInputRef = useRef<HTMLInputElement>(null);
   const sessionSearchInputRef = useRef<HTMLInputElement>(null);
   const taskListRef = useRef<HTMLDivElement>(null);
-  const activityOf = useMemo(() => withAttentionOverlay(attentionWaiting), [attentionWaiting]);
+  const snoozed = useSnoozedSessions();
+  const activityOf = useMemo(
+    () => withSnooze(withAttentionOverlay(attentionWaiting, deferredQuestions), snoozed),
+    [attentionWaiting, deferredQuestions, snoozed],
+  );
   const completionAttentionSet = useMemo(
     () => new Set(completionAttentionTaskIds),
     [completionAttentionTaskIds],
@@ -1419,6 +1440,7 @@ function SidebarComponent({
     [getWorkspaceLabel, updateWorkspaceNavSettings],
   );
 
+  const { current: codeEditor } = useCodeEditors();
   const handleRevealWorkspace = useCallback(async (candidate: Workspace) => {
     setWorkspaceMenuOpenId(null);
     if (!window.electronAPI?.showInFinder) return;
@@ -1625,8 +1647,11 @@ function SidebarComponent({
     // Get root tasks (no parent) and sort by creation time (newest first)
     let rootTasks = tasks
       .filter((t) => !t.parentTaskId && shouldShowTaskInSidebarSessions(t))
-      .filter((t) =>
-        shouldShowRootTaskInSidebar(t, uiDensity, showFailedSessions, hasPinnedDescendant(t.id)),
+      .filter(
+        (t) =>
+          // Stopped at a usage limit, it still goes on, so it stays in view.
+          limitWaits.has(t.id) ||
+          shouldShowRootTaskInSidebar(t, uiDensity, showFailedSessions, hasPinnedDescendant(t.id)),
       )
       .sort(compareTasksByPinAndRecency);
 
@@ -1680,7 +1705,7 @@ function SidebarComponent({
 
     const remainingNodes = rootTasks.filter((task) => !consumed.has(task.id)).map(buildNode);
     return [...groupedNodes, ...remainingNodes].sort(compareTaskTreeNodes);
-  }, [tasks, uiDensity, showFailedSessions]);
+  }, [tasks, uiDensity, showFailedSessions, limitWaits]);
 
   // Split root tasks into user-created vs automated sessions.
   // Automated sessions (improvement, cron, hook, api, heartbeat) are rendered
@@ -1703,8 +1728,11 @@ function SidebarComponent({
 
   // Count hidden failed sessions for the toggle label
   const failedSessionCount = useMemo(() => {
-    return countHiddenFailedSessions(tasks, uiDensity);
-  }, [tasks, uiDensity]);
+    return countHiddenFailedSessions(
+      tasks.filter((task) => !limitWaits.has(task.id)),
+      uiDensity,
+    );
+  }, [tasks, uiDensity, limitWaits]);
 
   const searchedTaskTree = useMemo(
     () => searchUserTasks(normalizedSessionSearch),
@@ -1720,13 +1748,40 @@ function SidebarComponent({
       countSidebarSessionStates([...searchedTaskTree, ...searchedAutomatedTaskTree], activityOf),
     [searchedTaskTree, searchedAutomatedTaskTree, activityOf],
   );
+  // A snoozed session leaves every list for one group at the end, unless it needs you. A search
+  // or a filter still finds it in its usual place.
+  const isAsleep = useCallback(
+    (node: TaskTreeNode) =>
+      snoozed.asleep.has(node.task.id) &&
+      !hasSessionSearch &&
+      !hasSessionStateFilter &&
+      !sidebarSessionNeedsYou(node, activityOf),
+    [activityOf, hasSessionSearch, hasSessionStateFilter, snoozed],
+  );
   const filteredTaskTree = useMemo(
-    () => filterSidebarSessionsByState(searchedTaskTree, sessionStateFilter, activityOf),
-    [searchedTaskTree, sessionStateFilter, activityOf],
+    () =>
+      filterSidebarSessionsByState(searchedTaskTree, sessionStateFilter, activityOf).filter(
+        (node) => !isAsleep(node),
+      ),
+    [searchedTaskTree, sessionStateFilter, activityOf, isAsleep],
   );
   const filteredAutomatedTaskTree = useMemo(
-    () => filterSidebarSessionsByState(searchedAutomatedTaskTree, sessionStateFilter, activityOf),
-    [searchedAutomatedTaskTree, sessionStateFilter, activityOf],
+    () =>
+      filterSidebarSessionsByState(
+        searchedAutomatedTaskTree,
+        sessionStateFilter,
+        activityOf,
+      ).filter((node) => !isAsleep(node)),
+    [searchedAutomatedTaskTree, sessionStateFilter, activityOf, isAsleep],
+  );
+  const snoozedTaskTree = useMemo(
+    () =>
+      [...searchedTaskTree, ...searchedAutomatedTaskTree]
+        .filter(isAsleep)
+        .sort(
+          (a, b) => (snoozed.asleep.get(a.task.id) ?? 0) - (snoozed.asleep.get(b.task.id) ?? 0),
+        ),
+    [isAsleep, searchedAutomatedTaskTree, searchedTaskTree, snoozed],
   );
 
   // What lifts a session into the "Needs you" group: the rule behind the Needs you count.
@@ -2047,6 +2102,20 @@ function SidebarComponent({
       }
     };
 
+    // Closed until the person opens it: the names kept for the other groups are the closed ones.
+    const appendSnoozed = () => {
+      if (snoozedTaskTree.length === 0) return;
+      const expanded = workspaceNavSettings.collapsedRecentGroups?.includes("Snoozed") === true;
+      rows.push({
+        kind: "date-header",
+        id: "snoozed",
+        label: "Snoozed",
+        expanded,
+        count: snoozedTaskTree.length,
+      });
+      if (expanded) appendTaskRows(snoozedTaskTree, "user");
+    };
+
     // What needs you sits above everything else, with its count. No header when it's empty.
     if (needsYouSplit && needsYouSplit.group.length > 0) {
       rows.push({
@@ -2087,8 +2156,7 @@ function SidebarComponent({
     if (groupByActivity) {
       const now = new Date();
       const groups = groupSessionsByActivity([...unpinnedTaskTree].sort(compareTaskTreeNodes), {
-        needsYou: (node) =>
-          activityOf(node.task)?.category === "needs-you" || isCompletionUnread(node.task),
+        needsYou: needsYouForGroup,
         dayBucket: (task) => getSidebarRecencyBucket(task, now),
       });
       for (const group of groups) {
@@ -2104,6 +2172,7 @@ function SidebarComponent({
         });
         if (expanded) appendTaskRows(group.nodes, "user");
       }
+      appendSnoozed();
       if (hasMoreTasks) {
         rows.push({ kind: "load-more", id: "load-more", loading: isLoadingMoreTasks });
       }
@@ -2145,11 +2214,15 @@ function SidebarComponent({
         expanded: allWorkExpanded,
       });
       // Automated sessions keep their own drawer below the list.
-      if (!allWorkExpanded) return rows;
+      if (!allWorkExpanded) {
+        appendSnoozed();
+        return rows;
+      }
       appendRecentTimeline(olderNodes);
     } else {
       appendRecentTimeline(workspaceGroups.recentNodes);
     }
+    appendSnoozed();
 
     if (hasMoreTasks) {
       rows.push({ kind: "load-more", id: "load-more", loading: isLoadingMoreTasks });
@@ -2177,10 +2250,11 @@ function SidebarComponent({
     unpinnedAutomatedTaskTree,
     activityOf,
     groupByActivity,
-    isCompletionUnread,
+    needsYouForGroup,
     unpinnedTaskTree,
     sidebarSections,
     sectionSplit,
+    snoozedTaskTree,
   ]);
 
   const useVirtualizedTaskRows = sidebarVirtualRows.length > SIDEBAR_VIRTUALIZATION_MIN_ROWS;
@@ -2191,7 +2265,10 @@ function SidebarComponent({
   useEffect(() => {
     onSessionOrderChange?.(sessionOrderSignature ? sessionOrderSignature.split("\n") : []);
   }, [onSessionOrderChange, sessionOrderSignature]);
-  const hasSessionResults = filteredTaskTree.length > 0 || filteredAutomatedTaskTree.length > 0;
+  const hasSessionResults =
+    filteredTaskTree.length > 0 ||
+    filteredAutomatedTaskTree.length > 0 ||
+    snoozedTaskTree.length > 0;
 
   // Multi-agent sessions start collapsed: a parent is collapsed the first time it is
   // seen with sub-agents, and the user's expand/collapse choice is kept after that.
@@ -2315,20 +2392,39 @@ function SidebarComponent({
     const menu = menuRef.current;
     if (!button || !menu) return;
     const anchor = button.getBoundingClientRect();
-    const bounds = menu.getBoundingClientRect();
-    const fitsBelow = anchor.bottom + bounds.height + 8 <= window.innerHeight;
-    setTaskMenuPosition({
-      top: Math.max(8, fitsBelow ? anchor.bottom + 4 : anchor.top - bounds.height - 4),
-      left: Math.max(
-        8,
-        Math.min(anchor.right - bounds.width, window.innerWidth - bounds.width - 8),
-      ),
+    const place = () => {
+      const bounds = menu.getBoundingClientRect();
+      const fitsBelow = anchor.bottom + bounds.height + 8 <= window.innerHeight;
+      setTaskMenuPosition({
+        top: Math.max(8, fitsBelow ? anchor.bottom + 4 : anchor.top - bounds.height - 4),
+        left: Math.max(
+          8,
+          Math.min(anchor.right - bounds.width, window.innerWidth - bounds.width - 8),
+        ),
+      });
+    };
+    place();
+    // The snooze times open inside the menu and make it longer. It only moves up for them.
+    let height = menu.offsetHeight;
+    const grown = new ResizeObserver(() => {
+      if (menu.offsetHeight === height) return;
+      height = menu.offsetHeight;
+      setTaskMenuPosition((at) => ({
+        ...at,
+        top: Math.max(8, Math.min(at.top, window.innerHeight - height - 8)),
+      }));
     });
-    const closeOnMove = () => setMenuOpenTaskId(null);
+    grown.observe(menu);
+    const closeOnMove = (event?: Event) => {
+      // The menu itself scrolls in a low window.
+      if (event?.type === "scroll" && event.target === menu) return;
+      setMenuOpenTaskId(null);
+    };
     const unbindKeyboard = bindMenuKeyboard(menu, button, closeOnMove, true);
     window.addEventListener("scroll", closeOnMove, true);
     window.addEventListener("resize", closeOnMove);
     return () => {
+      grown.disconnect();
       unbindKeyboard();
       window.removeEventListener("scroll", closeOnMove, true);
       window.removeEventListener("resize", closeOnMove);
@@ -2723,12 +2819,17 @@ function SidebarComponent({
       activity.label === "Running";
     const resultSnippet =
       groupByActivity && !activity && !isSubAgent ? sidebarResultSnippet(task) : null;
+    const identity = sidebarSessionIdentity(task);
+    const detailLine = [activity && !activityBesideTitle && activity.label, identity, resultSnippet]
+      .filter(Boolean)
+      .join(" · ");
     const rowStatus =
       activity?.category === "needs-you"
         ? "paused"
         : activity?.category === "running"
           ? "executing"
           : task.status;
+    const limitWait = rowStatus === "failed" ? limitWaits.get(task.id) : undefined;
     // The main process refuses to archive a session with running work (it would keep going unseen).
     const archiveBlockedByRunningWork =
       (isActiveTaskStatus(task.status) && !isIdleFork(task)) || activity?.category === "running";
@@ -2789,6 +2890,14 @@ function SidebarComponent({
                   <span>Open in new tab</span>
                 </button>
               )}
+              {!task.parentTaskId && !task.agentConfig?.temporary && (
+                <SessionWindowMenuItem
+                  taskId={task.id}
+                  itemClassName="sidebar-workspace-menu-option"
+                  iconSize={16}
+                  onDone={() => setMenuOpenTaskId(null)}
+                />
+              )}
               <button
                 type="button"
                 className="sidebar-workspace-menu-option"
@@ -2811,6 +2920,15 @@ function SidebarComponent({
                 {task.pinned ? <PinOff size={16} /> : <Pin size={16} />}
                 <span>{task.pinned ? "Unpin" : "Pin"}</span>
               </button>
+              {!task.parentTaskId && (
+                <SnoozeMenuItems
+                  taskId={task.id}
+                  itemClassName="sidebar-workspace-menu-option"
+                  iconSize={16}
+                  waiting={!snoozed.back.has(task.id) && sidebarSessionNeedsYou(node, activityOf)}
+                  onDone={() => setMenuOpenTaskId(null)}
+                />
+              )}
               {!task.pinned && !task.parentTaskId && (
                 <SessionSectionMenuItems
                   sections={sidebarSections.sections}
@@ -2853,7 +2971,7 @@ function SidebarComponent({
 
     return (
       <div
-        className={`task-item cli-task-item ${(activity && !activityBesideTitle) || resultSnippet ? "cli-task-item-with-activity" : ""} ${highlightSelection && selectedTaskId === task.id ? "task-item-selected" : ""} ${isSubAgent ? "task-item-subagent" : ""} ${node.synthetic ? "task-item-group-root" : ""} ${modeClass} ${hasChildren ? "task-item-has-children" : ""} ${showCompletionAttention ? "task-completion-unread" : ""} ${isActiveSessionStatus(rowStatus) ? "task-item-running" : ""}`}
+        className={`task-item cli-task-item ${detailLine ? "cli-task-item-with-activity" : ""} ${highlightSelection && selectedTaskId === task.id ? "task-item-selected" : ""} ${isSubAgent ? "task-item-subagent" : ""} ${node.synthetic ? "task-item-group-root" : ""} ${modeClass} ${hasChildren ? "task-item-has-children" : ""} ${showCompletionAttention ? "task-completion-unread" : ""} ${isActiveSessionStatus(rowStatus) ? "task-item-running" : ""}`}
         data-task-id={node.synthetic ? undefined : task.id}
         onClick={(event) => {
           if (node.synthetic) return;
@@ -2887,22 +3005,28 @@ function SidebarComponent({
         </span>
 
         <span
-          className={`cli-task-status ${getStatusClass(rowStatus, showCompletionAttention)}`}
+          className={`cli-task-status ${limitWait ? "" : getStatusClass(rowStatus, showCompletionAttention)}`}
           title={
             compactRunning
               ? "Running"
-              : rowStatus === "failed"
-                ? "Failed"
-                : rowStatus === "cancelled"
-                  ? "Cancelled"
-                  : undefined
+              : limitWait
+                ? describeUsageLimit(limitWait)
+                : rowStatus === "failed"
+                  ? "Failed"
+                  : rowStatus === "cancelled"
+                    ? "Cancelled"
+                    : undefined
           }
-          aria-hidden={compactRunning ? undefined : true}
-          role={compactRunning ? "img" : undefined}
-          aria-label={compactRunning ? "Running" : undefined}
+          aria-hidden={compactRunning || limitWait ? undefined : true}
+          role={compactRunning || limitWait ? "img" : undefined}
+          aria-label={
+            compactRunning ? "Running" : limitWait ? describeUsageLimit(limitWait) : undefined
+          }
         >
           {compactRunning ? (
             <span className="cli-session-indicator calm-running-ring" />
+          ) : limitWait ? (
+            <Hourglass className="calm-session-icon" size={14} strokeWidth={1.65} />
           ) : (
             getStatusIndicator(rowStatus, false)
           )}
@@ -3063,14 +3187,12 @@ function SidebarComponent({
               </span>
             </div>
           )}
-          {activity && !activityBesideTitle && renameTaskId !== task.id && (
-            <div className={`cli-task-activity ${activity.category ?? "queued"}`}>
-              {activity.label}
-            </div>
-          )}
-          {resultSnippet && renameTaskId !== task.id && (
-            <div className="cli-task-activity result" title={resultSnippet}>
-              {resultSnippet}
+          {detailLine && renameTaskId !== task.id && (
+            <div
+              className={`cli-task-activity ${activity && !activityBesideTitle ? (activity.category ?? "queued") : "result"}`}
+              title={identity || resultSnippet ? detailLine : undefined}
+            >
+              {detailLine}
             </div>
           )}
         </div>
@@ -3168,8 +3290,23 @@ function SidebarComponent({
           onClick={() => void handleRevealWorkspace(candidate)}
         >
           <FolderOpen size={16} />
-          <span>Reveal in Finder</span>
+          <span>{showInFileManagerLabel()}</span>
         </button>
+        {codeEditor && (
+          <button
+            type="button"
+            className="sidebar-workspace-menu-option"
+            role="menuitem"
+            data-menu-option="editor"
+            onClick={() => {
+              setWorkspaceMenuOpenId(null);
+              void openInCodeEditor({ workspacePath: candidate.path });
+            }}
+          >
+            <CodeXml size={16} aria-hidden="true" />
+            <span>Open in {codeEditor.name}</span>
+          </button>
+        )}
         <button
           type="button"
           className="sidebar-workspace-menu-option sidebar-workspace-menu-option-disabled"
@@ -3225,7 +3362,7 @@ function SidebarComponent({
         return <div className="sidebar-date-group">{row.label}</div>;
       }
       const filtering = hasSessionSearch || hasSessionStateFilter;
-      return (
+      const toggle = (
         <button
           type="button"
           className="sidebar-date-group sidebar-date-group-toggle"
@@ -3239,7 +3376,10 @@ function SidebarComponent({
           }
           onClick={() => handleToggleRecentGroup(row.label)}
         >
-          <span>{row.label}</span>
+          <span>
+            {row.label}
+            {row.count !== undefined && ` ${row.count}`}
+          </span>
           {row.expanded ? (
             <ChevronDown size={12} aria-hidden="true" />
           ) : (
@@ -3247,6 +3387,15 @@ function SidebarComponent({
           )}
         </button>
       );
+      if (row.label === NEEDS_YOU_GROUP_LABEL && onNextAttentionSession) {
+        return (
+          <div className="sidebar-attention-group">
+            {toggle}
+            <NextAttentionButton compact onNext={onNextAttentionSession} />
+          </div>
+        );
+      }
+      return toggle;
     }
     if (row.kind === "section-header" && row.userSectionId) {
       const sectionId = row.userSectionId;
@@ -3283,6 +3432,9 @@ function SidebarComponent({
           <span>{row.label}</span>
           {row.count !== undefined && (
             <span className="sidebar-navigation-section-count">{row.count}</span>
+          )}
+          {row.id === "section:needs-you" && onNextAttentionSession && (
+            <NextAttentionButton compact onNext={onNextAttentionSession} />
           )}
           {row.action === "add-workspace" && (
             <>
@@ -3623,26 +3775,6 @@ function SidebarComponent({
         </div>
         <div className="sidebar-panel-header-actions">{headerAccessory}</div>
       </div>
-      {isCalm && onNavigate && (
-        <div
-          className="calm-segmented sidebar-panel-segments"
-          role="tablist"
-          aria-label="Workspace"
-        >
-          {CALM_PANEL_SEGMENTS.map((segment) => (
-            <button
-              key={segment.id}
-              type="button"
-              role="tab"
-              aria-selected={activeDestinationId === segment.id}
-              className={activeDestinationId === segment.id ? "active" : ""}
-              onClick={() => onNavigate(segment.id)}
-            >
-              {segment.label}
-            </button>
-          ))}
-        </div>
-      )}
       {Boolean(pinnedPersonalApps?.length) && (
         <nav className="sidebar-app-pins" aria-label="Pinned personal apps">
           {pinnedPersonalApps?.map((app) => (
@@ -3905,7 +4037,8 @@ function SidebarComponent({
                       value={sessionSearch}
                       onChange={(event) => setSessionSearch(event.target.value)}
                       onKeyDown={(event) => {
-                        if (event.key === "Escape") {
+                        // In an empty field Escape is free to close the sidebar drawer.
+                        if (event.key === "Escape" && sessionSearch) {
                           event.preventDefault();
                           setSessionSearch("");
                         }

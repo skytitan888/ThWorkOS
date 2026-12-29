@@ -228,12 +228,15 @@ function withSurfaceOriginNote(
 }
 import { hasAnswerSurfaceBlock } from "../../shared/answer-surfaces/blocks";
 import { AnswerSurfaceStateStore } from "../answer-surfaces/AnswerSurfaceStateStore";
+import { ConnectorScreenStore } from "../connector-screens/ConnectorScreenStore";
+import { formatConnectorScreenReports } from "../connector-screens/screen-reports";
 import { buildUserMessageAttachmentMetadata } from "../../shared/user-message-attachments";
 import * as fs from "fs";
 import * as fsPromises from "fs/promises";
 import * as path from "path";
 import * as os from "os";
 import { createHash, randomUUID } from "crypto";
+import { scopedReviewRequest } from "./second-opinion/review-request";
 import { execFile } from "child_process";
 import { promisify } from "util";
 import { AgentDaemon } from "./daemon";
@@ -371,6 +374,7 @@ import {
   LLMRefusalError,
   classifyProviderError,
   resolveProviderRetryDelayMs,
+  type ProviderErrorClassification,
 } from "./llm/provider-error-classifier";
 import {
   providerResponseStop,
@@ -564,6 +568,8 @@ import {
 } from "./AcpxRuntimeRunner";
 import { resolveClaudeCodeTaskAccess } from "./claude-code/access";
 import { admitClaudeCodeTurn, type ClaudeCodeTurn } from "./claude-code/admission";
+import { ClaudeCodeError } from "./claude-code/errors";
+import { CHATGPT_PLAN, CLAUDE_CODE_PLAN } from "../../shared/usage-limit-wait";
 import { canAddToClaudeCodeTurn, claudeCodeTurnPermits } from "./claude-code/provenance";
 import { CONTINUE_AFTER_RESTART_PROMPT, continueAfterRestart } from "./claude-code/resume";
 import type { ClaudeCodeRunner } from "./claude-code/runner";
@@ -653,6 +659,7 @@ import {
 import { maybeApplyQualityPasses as maybeApplyQualityPassesUtil } from "./executor-llm-turn-utils";
 import { ProgressScoreEngine } from "./progress-score-engine";
 import { processAssistantResponseText as processAssistantResponseTextUtil } from "./executor-assistant-output-utils";
+import { STATUS_ONLY_REPLIES, selectTurnAnswer } from "./executor-turn-answer";
 import {
   buildTaskKickoffSummary,
   responseHasAssistantText,
@@ -691,6 +698,7 @@ import { requestsGpuMachine } from "../gpu-machines/request";
 import { mentionsSession, sessionIdsInText } from "./tools/session-read";
 import { userTypedFollowUpText } from "./follow-up-provenance";
 import { userTypedWords } from "./user-typed-words";
+import { buildWorkspaceRequest } from "../../shared/build-task";
 import { listAttachedFilePaths } from "./runtime/composer-draft-sent-check";
 import { isTaskPromptFromUser } from "./task-prompt-provenance";
 
@@ -891,7 +899,7 @@ import {
   descriptionNamesCodeSourceFile,
   extractArtifactExtensionsFromText,
   extractArtifactPathCandidates,
-  extractExtensionlessAbsolutePaths,
+  extractUnlistedAbsolutePaths,
   extractArtifactPathAlternativeGroups,
   hasArtifactExtensionMention,
   isReadOnlyConstraintOnlyStep,
@@ -1580,6 +1588,8 @@ export class TaskExecutor {
   } | null = null;
   private readonly promptSectionCache = new Map<string, string | null>();
   private lastUserMessage: string;
+  /** The latest follow-up as the conversation shows it, without what the host added for the model. */
+  private lastFollowUpText?: string;
   /**
    * The words the user typed in the latest message to this task, or "" when that message was
    * injected: an automation, heartbeat, trigger or webhook follow-up, another agent's message,
@@ -1720,6 +1730,8 @@ export class TaskExecutor {
     | null = null;
   private lastToolDisabledScope: "provider" | "global" | null = null;
   private lastAssistantText: string | null = null;
+  /** What the current follow-up has said so far, oldest first. Its answer comes only from these. */
+  private turnReplies: string[] = [];
   private explicitChatSummaryBlock: string | null = null;
   private explicitChatSummaryCreatedAt: number = 0;
   private explicitChatSummarySourceMessageCount: number = 0;
@@ -1828,25 +1840,6 @@ export class TaskExecutor {
 
   private static readonly MIN_RESULT_SUMMARY_LENGTH = 20;
   private static readonly MAX_ASSISTANT_CONTEXT_CHARS = 4000;
-  private static readonly RESULT_SUMMARY_PLACEHOLDERS = new Set<string>([
-    "i understand. let me continue.",
-    "done.",
-    "done",
-    "task complete.",
-    "task complete",
-    "task completed.",
-    "task completed",
-    "task completed successfully.",
-    "task completed successfully",
-    "complete.",
-    "complete",
-    "completed.",
-    "completed",
-    "all set.",
-    "all set",
-    "finished.",
-    "finished",
-  ]);
 
   private promptRequestsConciseResultSummary(): boolean {
     const prompt = `${this.task.title || ""}\n${this.getContractPrompt()}`.toLowerCase();
@@ -1863,7 +1856,7 @@ export class TaskExecutor {
   private isUsefulResultSummaryCandidate(text: string): boolean {
     const trimmed = text.trim();
     if (!trimmed) return false;
-    if (TaskExecutor.RESULT_SUMMARY_PLACEHOLDERS.has(trimmed.toLowerCase())) return false;
+    if (STATUS_ONLY_REPLIES.has(trimmed.toLowerCase())) return false;
     if (
       trimmed.length < TaskExecutor.MIN_RESULT_SUMMARY_LENGTH &&
       !this.promptRequestsConciseResultSummary()
@@ -2471,7 +2464,7 @@ export class TaskExecutor {
     if (this.cancelled || this.task.runId !== expectedRunId) return;
     const committed = await this.daemon.completeTask(this.task.id, trimmedSummary || undefined, {
       expectedRunId,
-      followUp: { message, userMessage: this.lastUserMessage },
+      followUp: { message, userMessage: this.lastFollowUpText ?? this.lastUserMessage },
       ...reviewMetadata,
       terminalStatus: clearFailureAfterGoal
         ? "ok"
@@ -2511,11 +2504,31 @@ export class TaskExecutor {
     return true;
   }
 
-  private buildFollowUpResultSummary(): string {
-    return this.prepareFollowUpAnswer().text;
+  /**
+   * Records something this turn told the person as its answer. Each path that ends a follow-up
+   * with its own words calls this; warnings added beside an answer do not.
+   */
+  private recordTurnReply(text: string): void {
+    this.turnReplies ??= [];
+    this.turnReplies.push(text);
+  }
+
+  /** Ends a follow-up with words of the app itself: shown, kept in the conversation, the answer. */
+  private replyInTurn(messages: LLMMessage[], message: string): void {
+    this.emitEvent("assistant_message", { message });
+    messages.push({ role: "assistant", content: [{ type: "text", text: message }] });
+    this.recordTurnReply(message);
   }
 
   private prepareFollowUpAnswer(): { text: string; sources: AnswerCitationSource[] } {
+    // This value is persisted and rendered as the final answer. Keep it
+    // lossless; only prompt-context copies are bounded.
+    const answer = selectTurnAnswer(this.turnReplies ?? []);
+    return answer ? this.prepareAnswerCitations(answer) : { text: "", sources: [] };
+  }
+
+  /** The answer quoted in a plan run's written report. */
+  private buildReportAnswer(): string {
     const candidates = [
       this.getLatestAssistantConversationText(),
       this.lastAssistantText,
@@ -2529,12 +2542,10 @@ export class TaskExecutor {
       const trimmed = String(candidate).trim();
       if (readVerificationReply(trimmed)) continue;
       if (!this.isUsefulResultSummaryCandidate(trimmed)) continue;
-      // This value is persisted and rendered as the final answer. Keep it
-      // lossless; only prompt-context copies are bounded below.
-      return this.prepareAnswerCitations(trimmed);
+      return this.prepareAnswerCitations(trimmed).text;
     }
 
-    return { text: "", sources: [] };
+    return "";
   }
 
   /** A delayed response has no authority over a later run or a cancelled turn. */
@@ -4525,9 +4536,22 @@ export class TaskExecutor {
     images: ImageAttachment[] | undefined,
   ): Promise<AcpxPromptResult> {
     const runner = this.getAcpxRuntimeRunner(); // Rechecks scope after the asynchronous setup.
-    return "admitTurn" in runner
-      ? runner.prompt(prompt, await loadClaudeImages(images, this.getExternalRuntimeLabel()))
-      : runner.prompt(prompt);
+    if (!("admitTurn" in runner)) return runner.prompt(prompt);
+    try {
+      const result = await runner.prompt(
+        prompt,
+        await loadClaudeImages(images, this.getExternalRuntimeLabel()),
+      );
+      this.daemon.reportUsageLimit?.(this.task.id, null);
+      return result;
+    } catch (error) {
+      const reached = error instanceof ClaudeCodeError && error.reason === "limit_reached";
+      this.daemon.reportUsageLimit?.(
+        this.task.id,
+        reached ? { provider: CLAUDE_CODE_PLAN, resetsAt: error.limitResetsAt } : null,
+      );
+      throw error;
+    }
   }
 
   /** The runner of an agent the person added; it checks the access itself, on every turn. */
@@ -4701,6 +4725,7 @@ export class TaskExecutor {
       this.bestKnownOutcome = undefined;
       this.lastAssistantOutput = null;
       this.lastNonVerificationOutput = null;
+      this.lastAssistantText = null;
       this.nativeOutputCheck = undefined;
       this.windowStartEventCount = this.getTaskEventCount(current.id);
     }
@@ -7925,6 +7950,8 @@ ${transcript}
   private jevLoopDecisionService: DecisionService | null | undefined;
   private jevP2DecisionService: DecisionService | null | undefined;
   private jevOutputGuardrailAttempts = 0;
+  /** The run and route that a plan's usage limit refused last; see reportUsageLimit. */
+  private usageLimitHit?: { runId: string; route: string };
   private providerFailoverSelections: Array<
     ReturnType<typeof LLMProviderFactory.resolveTaskModelSelection>
   > = [];
@@ -9580,6 +9607,7 @@ ${transcript}
     this.guardrailPhaseBEnabled = isFeatureEnabled("COWORK_GUARDRAIL_PHASE_B", true);
     const canonicalPrompt = this.getContractPrompt();
     this.lastUserMessage = canonicalPrompt;
+    this.lastFollowUpText = undefined;
     this.captureUserAuthoredTaskText();
     this.getSessionRuntime().setRecoveryRequestActive(this.isRecoveryIntent(this.lastUserMessage));
     this.capabilityUpgradeRequested = this.isCapabilityUpgradeIntent(this.lastUserMessage);
@@ -10838,6 +10866,7 @@ ${transcript}
         if (!this.isCurrentProviderRun(expectedRunId)) throw new Error("Request cancelled");
         this.assertProviderTurnOpen();
         this.recordProviderStop(this.requireUsableProviderResponse(response));
+        this.reportUsageLimit();
         const elapsedMs = Date.now() - attemptStart;
         const stopReason = response?.stopReason;
         const contentBlocks = Array.isArray(response?.content) ? response.content.length : 0;
@@ -10947,6 +10976,7 @@ ${transcript}
         if (!isRetryable || attempt === maxAttempts - 1) {
           const stop = providerErrorStop(classification);
           if (stop) this.recordProviderStop(stop);
+          this.reportUsageLimit(classification, errorMessage);
           logger.info(
             `${this.logTag}[LLM ${llmCallId}] terminal failure: ${operation} ` +
               `(attempt ${attemptNumber}/${maxAttempts}, ${elapsedMs}ms, retryable=${isRetryable}) -> ${errorMessage}`,
@@ -10993,6 +11023,41 @@ ${transcript}
     }
 
     throw lastError || new Error(`${operation} failed after ${maxRetries + 1} attempts`);
+  }
+
+  /**
+   * Tells the daemon whether the model's last answer in this session was "your plan is used up",
+   * so the session can continue after the reset. Called without a failure after a good answer.
+   * Another failure in the refused run says nothing new; in a later run, it is what the person
+   * has to see now.
+   */
+  private reportUsageLimit(failure?: ProviderErrorClassification, message = ""): void {
+    const runId = this.task.runId ?? this.task.id;
+    const route = JSON.stringify([this.provider?.type, this.modelId]);
+    if (failure?.reason === "usage_limit") {
+      this.usageLimitHit = { runId, route };
+      this.daemon.reportUsageLimit?.(this.task.id, {
+        provider:
+          this.provider.type === "openai" && /chatgpt/i.test(message)
+            ? CHATGPT_PLAN
+            : this.provider.type,
+        modelKey: this.modelKey || this.modelId,
+        ...(failure.limitResetsAt !== undefined ? { resetsAt: failure.limitResetsAt } : {}),
+      });
+      return;
+    }
+    if (failure) {
+      if (failure.reason === "cancelled" || this.usageLimitHit?.runId === runId) return;
+      this.daemon.reportUsageLimit?.(this.task.id, {
+        failed: true,
+        modelKey: this.modelKey || this.modelId,
+      });
+      return;
+    }
+    // While a refused turn winds down, another model may still write its summary.
+    if (this.usageLimitHit?.runId === runId && this.usageLimitHit.route !== route) return;
+    this.usageLimitHit = undefined;
+    this.daemon.reportUsageLimit?.(this.task.id, null);
   }
 
   private normalizePositiveTokenLimit(value: unknown): number | null {
@@ -11223,6 +11288,14 @@ ${transcript}
       : undefined;
 
     try {
+      if (this.task?.agentConfig?.secondOpinion?.patch) {
+        request = scopedReviewRequest(
+          request,
+          this.task.agentConfig.secondOpinion,
+          effectiveProvider.type,
+          this.modelKey,
+        );
+      }
       const normalizedMessages = assertNormalizedTurnTranscript(request.messages, (message) =>
         this.emitEvent("log", { message }),
       );
@@ -11498,7 +11571,7 @@ ${transcript}
     eventPayload?: Record<string, unknown>;
     updateLastAssistantText?: boolean;
   }): { assistantText: string; assistantAskedQuestion: boolean; hasMeaningfulText: boolean } {
-    return processAssistantResponseTextUtil({
+    const processed = processAssistantResponseTextUtil({
       ...opts,
       sanitizeAssistantText: (text) => {
         const sanitized = sanitizeToolCallTextFromAssistant(text);
@@ -11526,6 +11599,8 @@ ${transcript}
         this.lastAssistantText = text;
       },
     });
+    if (processed.hasMeaningfulText) this.recordTurnReply(processed.assistantText);
+    return processed;
   }
 
   /**
@@ -12330,6 +12405,7 @@ ${transcript}
       stepFailureReason === "rate_limited" ||
       stepFailureReason === "quota_exhausted" ||
       providerReason === "rate_limited" ||
+      providerReason === "usage_limit" ||
       providerReason === "quota_exhausted"
     ) {
       return "provider_quota";
@@ -15560,8 +15636,28 @@ ${transcript}
       return "none";
     }
 
+    // "resolves sqlite3 on PATH" is about the environment variable, unless the step also gives
+    // the file's own path. "The response has the JSON keys" is about a response, unless the plan
+    // saves a JSON file.
+    const namesWorkspaceFile = extractUnlistedAbsolutePaths(step.description).some((candidate) =>
+      this.isPathInsideWorkspace(candidate),
+    );
+    let fileDescription = namesWorkspaceFile
+      ? description
+      : String(step.description || "")
+          .replace(/\bPATH\b/g, " ")
+          .toLowerCase();
+    const planSavesJson = this.plan?.steps?.some((candidate) =>
+      candidate.outputs?.some((output) => /\.jsonl?$/i.test(output)),
+    );
+    if (
+      !planSavesJson &&
+      /https?:\/\/|\b(?:endpoint|api|requests?|responses?)\b/.test(description)
+    ) {
+      fileDescription = fileDescription.replace(/(?<![.\w-])json\s+(?:keys?|fields?)\b/g, " ");
+    }
     // "...and no file-writing operations" forbids a file; it does not ask to verify one.
-    const positiveDescription = description.replace(
+    const positiveDescription = fileDescription.replace(
       /\b(?:no|without|never|do\s+not|don't|must\s+not|should\s+not)\b(?:[^,.;!?\n]|\.(?=[a-z0-9_/-]))*/g,
       " ",
     );
@@ -19835,6 +19931,16 @@ ${transcript}
    */
   private async autoGenerateReport(): Promise<void> {
     if (!this.task.agentConfig?.autoReportEnabled) return;
+    // A background summary writes into the very checkout being committed.
+    // Its timing and the project's ignore rules must never decide the patch.
+    // The run summary is already saved with the task. Reports the user asked
+    // the agent to produce still go through its regular file tools.
+    if (
+      this.task.worktreePath ||
+      this.task.agentConfig.requireWorktree ||
+      this.task.agentConfig.worktreeMode === "worktree"
+    )
+      return;
     const reportRunId = this.task.runId;
     // Child lanes (collab members, verifiers, synthesis) hand their output to
     // the parent; writing a report file for each surfaced internal notes as
@@ -19867,7 +19973,7 @@ ${transcript}
 
       const seenResultEvidence = new Set<string>();
       const resultEvidence = [
-        ["Final answer", this.buildFollowUpResultSummary()],
+        ["Final answer", this.buildReportAnswer()],
         ["Persisted task summary", this.task.resultSummary],
         ["Best-known outcome summary", this.bestKnownOutcome?.resultSummary],
         ["Last substantive assistant response", this.lastNonVerificationOutput],
@@ -22021,6 +22127,15 @@ ${transcript}
         changes.map((change) => change.key),
       );
       return formatAnswerSurfaceChanges(changes);
+    } catch {
+      return "";
+    }
+  }
+
+  /** What happened in connectors' screens since the last turn, as a note reported once. */
+  private async takeConnectorScreenReports(): Promise<string> {
+    try {
+      return formatConnectorScreenReports(await ConnectorScreenStore.takeReports(this.task.id));
     } catch {
       return "";
     }
@@ -26094,6 +26209,9 @@ You are continuing a previous conversation. The context from the previous conver
     // Attached file names and their text are not a request for a project: "config.json" in the
     // attachment list matched the file pattern and paused a new session to ask for a folder.
     raw = userTypedWords(raw);
+    // Build adds "Fix what you find" for preview verification. It says nothing about
+    // whether the person asked to change an existing repository.
+    if (this.task?.agentConfig?.taskOrigin === "build") raw = buildWorkspaceRequest(raw);
 
     const text = raw.toLowerCase().trim();
 
@@ -28996,15 +29114,25 @@ You are continuing a previous conversation. The context from the previous conver
   }
 
   /**
-   * "Confirm /app/sqlite/sqlite3 exists" names a program, which has no file extension, so the
-   * artifact path patterns never see it. The step is about that file when every path it names
-   * this way exists and at least one is a non-empty file in the workspace.
+   * "Confirm /app/sqlite/sqlite3 exists" names a program without a file extension, and
+   * "/app/meeting.ics" a type the artifact path patterns don't list, so they never see it. The
+   * step is about that program when every one it names exists and at least one is a non-empty
+   * file in the workspace. A file of an unlisted type counts only when the check opens with it:
+   * later in the sentence it may be an input, or a file that should be gone.
    */
-  private stepReferencesExistingExtensionlessFile(step: PlanStep): boolean {
+  private stepReferencesExistingUnlistedFile(step: PlanStep): boolean {
     let namesWorkspaceFile = false;
-    for (const candidate of extractExtensionlessAbsolutePaths(step.description)) {
+    const subject = String(step.description || "").replace(
+      /^\s*verify\b:?\s*(?:(?:confirm|check|ensure|that)\s+)*["'`]?/i,
+      "",
+    );
+    const namesListedFile = extractArtifactPathCandidates(step.description).length > 0;
+    for (const candidate of extractUnlistedAbsolutePaths(step.description)) {
+      const hasExtension = path.posix.extname(candidate) !== "";
+      if (hasExtension && (namesListedFile || !subject.startsWith(candidate))) continue;
       if (!this.isPathInsideWorkspace(candidate) || !this.canReadWorkspacePath(candidate)) continue;
       const stat = fs.statSync(candidate, { throwIfNoEntry: false });
+      if (!stat && hasExtension) continue;
       if (!stat) return false;
       if (stat.isFile() && stat.size > 0) namesWorkspaceFile = true;
     }
@@ -31472,6 +31600,7 @@ You are continuing a previous conversation. The context from the previous conver
     this.lastAssistantOutput = message;
     this.lastNonVerificationOutput = message;
     this.lastAssistantText = message;
+    this.recordTurnReply(message);
   }
 
   private updateGoalAgentConfig(agentConfig: AgentConfig): void {
@@ -34648,6 +34777,7 @@ ${this.formatGoalStatusMessage()}`;
     await this.getLifecycleMutex().runExclusive(async () => {
       if (this.shutdownRequested) return;
       this.restoreLostTemporaryFolder();
+      this.appendTaskContextNote("BEFORE YOU START:", this.task.agentConfig?.startNote ?? "");
       await this.toolRegistry?.refreshUnreachableTools?.();
       await this.executeUnlocked();
     });
@@ -34911,7 +35041,9 @@ ${this.formatGoalStatusMessage()}`;
       }
 
       if (this.isAcpxExternalRuntimeTask()) {
-        await this.runSelectedAcpx("initial", () => this.executeWithAcpxRuntime(initialPrompt));
+        const startNote = this.task.agentConfig?.startNote;
+        const firstMessage = startNote ? `${initialPrompt}\n\n${startNote}` : initialPrompt;
+        await this.runSelectedAcpx("initial", () => this.executeWithAcpxRuntime(firstMessage));
         return;
       }
 
@@ -35419,7 +35551,10 @@ ${this.formatGoalStatusMessage()}`;
       const goalAgentConfig = this.applyGoalTerminalState(rawError, "failed");
       const committed = this.daemon.failTask(
         this.task.id,
-        formatProviderErrorForDisplay(rawError, { task: this.task }),
+        formatProviderErrorForDisplay(rawError, {
+          task: this.task,
+          providerReason: classifyProviderError(error).reason,
+        }),
         {
           expectedRunId: this.task.runId ?? this.task.id,
           ...(goalAgentConfig ? { agentConfig: goalAgentConfig } : {}),
@@ -38382,7 +38517,7 @@ Return ONLY a JSON object:
           artifactVerificationTargets,
           requiredArtifactExtensions,
         );
-        if (this.stepReferencesExistingExtensionlessFile(step)) {
+        if (this.stepReferencesExistingUnlistedFile(step)) {
           foundArtifactVerificationEvidence = true;
         }
         if (priorReadExtensions.size > 0) {
@@ -44135,6 +44270,7 @@ Return ONLY a JSON object:
       String(guidanceMessage || "").trim() ||
       "The model exhausted its output budget before producing a usable answer.";
     this.emitEvent("assistant_message", { message });
+    this.recordTurnReply(message);
     return message;
   }
 
@@ -44919,8 +45055,12 @@ Return ONLY a JSON object:
         "Check the API key in Settings, then send your message again."
       );
     }
-    if (providerReason === "quota_exhausted" || providerReason === "rate_limited") {
-      return formatProviderErrorForDisplay(raw, { task: this.task });
+    if (
+      providerReason === "quota_exhausted" ||
+      providerReason === "usage_limit" ||
+      providerReason === "rate_limited"
+    ) {
+      return formatProviderErrorForDisplay(raw, { task: this.task, providerReason });
     }
 
     return (
@@ -45373,15 +45513,18 @@ Return ONLY a JSON object:
     opts?: { requiresImageInput?: boolean },
   ): void {
     this.providerFailoverRequiresImageInput = opts?.requiresImageInput === true;
-    this.providerFailoverSelections = LLMProviderFactory.resolveProviderFailoverChain(
-      primarySelection,
-      this.modelSelectionConfig(),
-      {
-        forceProfile,
-        isVerificationTask: this.isVerificationTaskRoute(),
-        requiresImageInput: this.providerFailoverRequiresImageInput,
-      },
-    );
+    this.providerFailoverSelections =
+      this.task?.agentConfig?.secondOpinion?.patch || this.task?.agentConfig?.agentHandoff
+        ? [primarySelection]
+        : LLMProviderFactory.resolveProviderFailoverChain(
+            primarySelection,
+            this.modelSelectionConfig(),
+            {
+              forceProfile,
+              isVerificationTask: this.isVerificationTaskRoute(),
+              requiresImageInput: this.providerFailoverRequiresImageInput,
+            },
+          );
     this.providerFailoverIndex = 0;
     this.providerFailoverPreserveUntil = 0;
   }
@@ -45410,7 +45553,12 @@ Return ONLY a JSON object:
     const message = String(error?.message || "").toLowerCase();
     const errorCode = String(error?.code || error?.cause?.code || "").toLowerCase();
     const classifiedReason = classifyProviderError(error).reason;
-    if (error?.status === 429 || message.includes("rate limit") || message.includes("quota")) {
+    if (
+      error?.status === 429 ||
+      classifiedReason === "usage_limit" ||
+      message.includes("rate limit") ||
+      message.includes("quota")
+    ) {
       return "quota";
     }
     if (
@@ -45507,7 +45655,10 @@ Return ONLY a JSON object:
     const cooldownMs = Number.isFinite(cooldownSeconds)
       ? Math.max(0, Math.min(3600, Math.floor(cooldownSeconds))) * 1000
       : DEFAULT_FAILOVER_PRIMARY_RETRY_COOLDOWN_MS;
-    this.providerFailoverPreserveUntil = Date.now() + cooldownMs;
+    // A primary route at its plan's limit refuses every request until the stated reset.
+    const limitResetsAt =
+      this.providerFailoverIndex === 1 ? classifyProviderError(error).limitResetsAt : undefined;
+    this.providerFailoverPreserveUntil = Math.max(Date.now() + cooldownMs, limitResetsAt ?? 0);
     this.applyResolvedProviderSelection(nextSelection);
     this.emitRoutingState({
       routeReason,
@@ -46031,6 +46182,7 @@ Return ONLY a JSON object:
       // A new user message is a new request (the user may have fixed the
       // environment), so failures from earlier turns no longer block tools.
       this.crossStepToolFailures = new Map();
+      this.turnReplies = [];
     }
     const persistedTask = this.daemon.getTask(this.task.id);
     if (persistedTask) {
@@ -46077,12 +46229,14 @@ Return ONLY a JSON object:
     if (shouldStartNewCanvasSession && !recoveredFromTurnLimit) {
       this.csvArithmeticVerifier = undefined;
       this.csvReportEvidenceVerifier = undefined;
+      this.createdImageAnswer = null;
     }
     let resumeAttempted = false;
     let pausedForUserInput = false;
     this.waitingForUserInput = false;
     this.paused = false;
     this.lastUserMessage = message;
+    this.lastFollowUpText = opts?.messageContext?.typedText ?? message;
     // Every follow-up arrives here looking like a user message: automation and heartbeat
     // prompts, another agent's handoff, answer buttons and page code included. Only a message
     // its send path marked "user_typed" counts as the user's words for the admin lane.
@@ -46139,7 +46293,12 @@ Return ONLY a JSON object:
     }
     this.recordSubAgentEvent(opts?.messageContext, message);
     // Both the chat path and the task path below add this to the message the model sees.
-    const answerSurfaceNote = await this.takeAnswerSurfaceChanges();
+    const answerSurfaceNote = [
+      await this.takeAnswerSurfaceChanges(),
+      await this.takeConnectorScreenReports(),
+    ]
+      .filter(Boolean)
+      .join("\n\n");
     const modelHandoffNote =
       recoveredFromTurnLimit || opts?.transcriptAlreadyContainsMessage
         ? null
@@ -46955,9 +47114,9 @@ Return ONLY a JSON object:
             return { continueLoop, emptyResponseCount };
           }
           if (maxTokensDecision.action === "exhausted") {
-            this.emitEvent("assistant_message", {
-              message: buildMaxTokensExhaustedNoticeUtil(response),
-            });
+            const notice = buildMaxTokensExhaustedNoticeUtil(response);
+            this.emitEvent("assistant_message", { message: notice });
+            this.recordTurnReply(notice);
             continueLoop = false;
             return { continueLoop, emptyResponseCount };
           }
@@ -48330,13 +48489,7 @@ Return ONLY a JSON object:
               // A denial is an explicit user decision, not a recoverable tool
               // failure. Stop this model turn before it can retry the same
               // command (or spend another turn asking for an equivalent one).
-              this.emitEvent("assistant_message", {
-                message: approvalBlockedForFollowUp.message,
-              });
-              messages.push({
-                role: "assistant",
-                content: [{ type: "text", text: approvalBlockedForFollowUp.message }],
-              });
+              this.replyInTurn(messages, approvalBlockedForFollowUp.message);
               hasProvidedTextResponse = true;
               continueLoop = false;
               wantsToEnd = true;
@@ -48419,13 +48572,7 @@ Return ONLY a JSON object:
                       "More tool retries were unlikely to help in this cycle."
                     : "I stopped this follow-up to prevent repeated tool-only looping. " +
                       "No additional reliable evidence could be gathered in this cycle.";
-                this.emitEvent("assistant_message", {
-                  message: forcedStopMessage,
-                });
-                messages.push({
-                  role: "assistant",
-                  content: [{ type: "text", text: forcedStopMessage }],
-                });
+                this.replyInTurn(messages, forcedStopMessage);
                 hasProvidedTextResponse = true;
                 continueLoop = false;
                 state.messages = messages;
@@ -48884,6 +49031,7 @@ Return ONLY a JSON object:
               });
               // The answer so far describes work that is about to change.
               hasProvidedTextResponse = false;
+              this.turnReplies = [];
               continueLoop = true;
               wantsToEnd = false;
             }
@@ -48963,13 +49111,7 @@ Return ONLY a JSON object:
             : "Execution did not complete because no command execution tool was used."
           : "Execution did not complete because the current access profile does not permit command tools. Switch to Ask for approval, Approve for me, or Full access and rerun to execute commands end-to-end.";
         unmetActions.push(blockerMessage);
-        this.emitEvent("assistant_message", {
-          message: blockerMessage,
-        });
-        messages.push({
-          role: "assistant",
-          content: [{ type: "text", text: blockerMessage }],
-        });
+        this.replyInTurn(messages, blockerMessage);
         if (shellDisabled) {
           this.waitingForUserInput = true;
           pausedForUserInput = true;
@@ -48981,13 +49123,7 @@ Return ONLY a JSON object:
           ? `Canvas action did not complete. The latest canvas blocker was: ${lastCanvasToolError}`
           : "Canvas action did not complete because no canvas tool was used.";
         unmetActions.push(blockerMessage);
-        this.emitEvent("assistant_message", {
-          message: blockerMessage,
-        });
-        messages.push({
-          role: "assistant",
-          content: [{ type: "text", text: blockerMessage }],
-        });
+        this.replyInTurn(messages, blockerMessage);
       }
 
       // Save updated conversation history
@@ -49270,7 +49406,9 @@ Return ONLY a JSON object:
    * Where a waiting message stands: "can_send" and "sending" are about adding it to the running
    * Claude Code turn, "steering" means CoWork's own agent reads it at its next step.
    */
-  queuedMessageState(messageId: string): "can_send" | "sending" | "steering" | "waiting" {
+  queuedMessageState(
+    messageId: string,
+  ): "can_send" | "can_steer" | "sending" | "steering" | "waiting" {
     if (this.sendingNow.has(messageId)) return "sending";
     if (this.steeringNext.has(messageId) && this.isRunning) return "sending";
     const runner = this.acpxRuntimeRunner;
@@ -49279,9 +49417,26 @@ Return ONLY a JSON object:
       (followUp) => followUp.messageId === messageId,
     );
     if (pending && this.isRunning && !this.task.agentConfig?.externalRuntime) {
-      return pending.waitForTurn || runtime.changesInteractionMode(pending)
-        ? "waiting"
-        : "steering";
+      if (runtime.changesInteractionMode(pending)) return "waiting";
+      if (!pending.waitForTurn) return "steering";
+      // Only a local human follow-up can be promoted. A change of interaction
+      // mode ahead of it prevents the native loop reaching it on this turn.
+      if (
+        pending.deliveryMode !== "follow_up" ||
+        pending.messageSource === "agent" ||
+        pending.surfaceOrigin ||
+        pending.senderTaskId ||
+        this.cancelled ||
+        this.shutdownRequested ||
+        this.wrapUpRequested ||
+        this.paused
+      )
+        return "waiting";
+      for (const queued of runtime.state.queues.pendingFollowUps) {
+        if (queued === pending) break;
+        if (!queued.waitForTurn && runtime.changesInteractionMode(queued)) return "waiting";
+      }
+      return "can_steer";
     }
     return pending &&
       this.isRunning &&
@@ -49326,7 +49481,7 @@ Return ONLY a JSON object:
    * Adds a waiting message to the running Claude Code turn. It leaves the queue only once Claude
    * Code has read it. If the turn ends before that, it starts as the next turn as usual.
    */
-  async sendQueuedMessageNow(messageId: string): Promise<void> {
+  async sendQueuedMessageNow(messageId: string, reviewedMessage?: string): Promise<void> {
     const state = this.queuedMessageState(messageId);
     if (state === "sending") return;
     const runner = this.acpxRuntimeRunner;
@@ -49342,7 +49497,11 @@ Return ONLY a JSON object:
       const images = await loadClaudeImages(find()?.images);
       // Read after the wait: the turn may have ended and taken the message meanwhile.
       const pending = find();
-      if (!pending || !this.isRunning) throw unavailable();
+      if (!pending || !this.isRunning || runner !== this.acpxRuntimeRunner) throw unavailable();
+      if (reviewedMessage !== undefined && pending.message !== reviewedMessage)
+        throw new Error("This queued message changed. Check the updated message and try again.");
+      if (!canAddToClaudeCodeTurn(this.task.id, pending) || runtime.changesInteractionMode(pending))
+        throw unavailable();
       const text = this.buildQuotedAssistantContextMessage(
         pending.message,
         pending.quotedAssistantMessage,

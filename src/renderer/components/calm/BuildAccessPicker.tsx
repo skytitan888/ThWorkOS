@@ -8,6 +8,8 @@ import {
   type AccessProfileDefinition,
   type AccessProfileId,
 } from "../../../shared/access-profiles";
+import { useIsCalmTheme } from "../../hooks/useIsCalmTheme";
+import { CalmAccessMenu } from "./CalmTopBar";
 import { useFullAccessConfirmation } from "../FullAccessConfirmationDialog";
 import { getAccessProfilePresentation } from "../MainContent/access-profile-presentation";
 import {
@@ -16,7 +18,6 @@ import {
   rememberAccessProfileId,
   resolveNewTaskAccessProfileId,
 } from "../../utils/new-task-access-profile";
-import { useI18n } from "../../i18n";
 
 /**
  * Access profile for the next build, chosen the same way as on Home: the last pick is remembered
@@ -114,7 +115,7 @@ export function BuildAccessPicker({
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const fullAccessConfirmation = useFullAccessConfirmation();
-  const { t } = useI18n();
+  const isCalm = useIsCalmTheme();
 
   useEffect(() => {
     if (!open) return;
@@ -133,7 +134,6 @@ export function BuildAccessPicker({
   }, [open]);
 
   const selected = resolveAccessProfileDefinition(profileId, customProfiles);
-  const selectedPresentation = getAccessProfilePresentation(selected, approvalPromptsEnabled, t);
   const isFull = profileId === BUILTIN_ACCESS_PROFILE_IDS.fullAccess;
 
   const choose = (id: AccessProfileId) => {
@@ -146,7 +146,7 @@ export function BuildAccessPicker({
   };
 
   const renderOption = (profile: AccessProfileDefinition, custom: boolean) => {
-    const presentation = getAccessProfilePresentation(profile, approvalPromptsEnabled, t);
+    const presentation = getAccessProfilePresentation(profile, approvalPromptsEnabled);
     const danger = profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess;
     return (
       <button
@@ -169,12 +169,39 @@ export function BuildAccessPicker({
         )}
         <span className="permission-access-option-copy">
           <span className="permission-access-option-title">
-            {presentation.label || getAccessProfileLabel(profile.id)}
+            {profile.label || getAccessProfileLabel(profile.id)}
           </span>
         </span>
       </button>
     );
   };
+
+  // The same picker as in Home's message box, which differs per theme.
+  if (isCalm) {
+    return (
+      <div className="calm-build-access">
+        <CalmAccessMenu
+          placement="up"
+          disabled={disabled}
+          access={{
+            label: selected.label,
+            selectedId: profileId,
+            isFullAccess: isFull,
+            options: [...BUILTIN_ACCESS_PROFILES, ...customProfiles].map((profile) => ({
+              id: profile.id,
+              label: profile.label || getAccessProfileLabel(profile.id),
+              description: getAccessProfilePresentation(profile, approvalPromptsEnabled)
+                .description,
+              danger: profile.id === BUILTIN_ACCESS_PROFILE_IDS.fullAccess,
+            })),
+            onSelect: (id) => choose(id as AccessProfileId),
+            onConfigure: () => onOpenSettings?.(),
+          }}
+        />
+        {fullAccessConfirmation.dialog}
+      </div>
+    );
+  }
 
   return (
     <div className="permission-dropdown-container calm-build-access" ref={containerRef}>
@@ -185,30 +212,26 @@ export function BuildAccessPicker({
         disabled={disabled}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t("build.access.ariaMode", "Permission access mode: {label}", {
-          label: selectedPresentation.label,
-        })}
-        title={selectedPresentation.label}
+        aria-label={`Permission access mode: ${selected.label}`}
+        title={selected.label}
       >
         {isFull ? (
           <ShieldAlert size={18} aria-hidden="true" />
         ) : (
           <ShieldCheck size={18} aria-hidden="true" />
         )}
-        <span>{selectedPresentation.label}</span>
+        <span>{selected.label}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (
         <div
           className="permission-access-dropdown"
           role="menu"
-          aria-label={t("build.access.ariaProfiles", "Permission access profiles")}
+          aria-label="Permission access profiles"
         >
           {BUILTIN_ACCESS_PROFILES.map((profile) => renderOption(profile, false))}
           {customProfiles.length > 0 && (
-            <div className="permission-access-custom-label">
-              {t("build.access.customLabel", "Custom profiles")}
-            </div>
+            <div className="permission-access-custom-label">Custom profiles</div>
           )}
           {customProfiles.map((profile) => renderOption(profile, true))}
           {onOpenSettings && (
@@ -223,9 +246,7 @@ export function BuildAccessPicker({
             >
               <SlidersHorizontal size={16} aria-hidden="true" />
               <span className="permission-access-option-copy">
-                <span className="permission-access-option-title">
-                  {t("build.access.settingsEntry", "Permission settings")}
-                </span>
+                <span className="permission-access-option-title">Permission settings</span>
               </span>
             </button>
           )}

@@ -5,7 +5,7 @@ import { useI18n } from "../../i18n";
 
 /**
  * Onboarding step shown before provider setup when a Hermes Agent, OpenClaw, Claude Code or
- * Cursor setup exists on this machine: the same preview-then-import list as Settings > Import.
+ * Cursor setup exists on this machine: the same preview-then-import list as Settings > Storage & Data > Import.
  */
 export function OnboardingImportStep({
   workspaceId,

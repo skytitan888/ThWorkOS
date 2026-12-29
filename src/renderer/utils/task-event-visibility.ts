@@ -1,3 +1,4 @@
+import { isConnectorScreenEventType } from "../../shared/connector-screens";
 import { isDeletedQueuedFollowUp } from "../../shared/queued-task-input";
 import type { EventType, TaskEvent, TaskStatus } from "../../shared/types";
 import {
@@ -372,6 +373,21 @@ function isPlanBookkeepingEvent(event: TaskEvent): boolean {
 }
 
 /**
+ * The executor's own notes on whether a step has done what it must. It logs one each time it asks
+ * the model to go on, so "Adjusting approach" would show where the model just thinks on.
+ */
+function isStepContractEvent(event: TaskEvent): boolean {
+  const type = getEffectiveTaskEventType(event);
+  if (type.startsWith("step_contract_") || type === "mutation_duplicate_bypass_applied") {
+    return true;
+  }
+  return (
+    isStageBoundaryTimelineGroupEvent(event) &&
+    getTimelineGroupLabel(event) === inferTimelineSubStageLabel("step_contract_escalated")
+  );
+}
+
+/**
  * The newest event a row can be named after. The markers around tool batches and phases are
  * skipped, and so is bookkeeping: they say nothing that the calls inside them don't.
  */
@@ -379,6 +395,7 @@ export function findLatestActivityEvent(events: readonly TaskEvent[]): TaskEvent
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index];
     if (isToolBatchTimelineGroupEvent(event) || isPlanBookkeepingEvent(event)) continue;
+    if (isStepContractEvent(event)) continue;
     if (isStageBoundaryTimelineGroupEvent(event) && !isSubStageTimelineGroupEvent(event)) continue;
     return event;
   }
@@ -986,6 +1003,11 @@ export function isTaskProposalEvent(event: TaskEvent): boolean {
   return effectiveType === "task_proposal_created" || effectiveType === "task_proposal_updated";
 }
 
+/** Connector screen events render as the screen itself, never as rows of their own. */
+function isConnectorScreenEvent(event: TaskEvent): boolean {
+  return isConnectorScreenEventType(getEffectiveTaskEventType(event));
+}
+
 export function filterVerboseTimelineNoise(events: TaskEvent[]): TaskEvent[] {
   const out: TaskEvent[] = [];
   const seenExactIds = new Set<string>();
@@ -1017,7 +1039,7 @@ export function filterVerboseTimelineNoise(events: TaskEvent[]): TaskEvent[] {
     }
     if (isLowValueVerboseLifecycleEvent(event)) continue;
     if (effectiveType === "progress_update") continue;
-    if (isTaskProposalEvent(event)) continue;
+    if (isTaskProposalEvent(event) || isConnectorScreenEvent(event)) continue;
     const exactId =
       typeof event.eventId === "string" && event.eventId.trim().length > 0
         ? event.eventId.trim()
@@ -1070,7 +1092,7 @@ export function shouldShowTaskEventInSummaryMode(
 
 export function shouldShowTaskEventInStepFeed(event: TaskEvent): boolean {
   if (isImplementationOnlyBrowserActionEvent(event)) return false;
-  if (isTaskProposalEvent(event)) return false;
+  if (isTaskProposalEvent(event) || isConnectorScreenEvent(event)) return false;
   if (isToolBatchTimelineGroupEvent(event)) return false;
   if (isToolBatchLaneEvent(event)) return false;
   if (isPlanBookkeepingEvent(event)) return false;

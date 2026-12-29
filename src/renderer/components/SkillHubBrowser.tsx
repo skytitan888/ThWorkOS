@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { hasHostMethod, hasHostMethods } from "../host/browser-capabilities";
+import {
+  formatClawHubSkillRef,
+  parseClawHubSkillRef,
+  skillEntryKey,
+} from "../../shared/clawhub-skill-ref";
 import type { AddToolsSelection } from "./AddToolsPanel";
 import {
   CapabilitySecurityReport,
@@ -10,7 +15,6 @@ import {
   SkillStatusReport,
   SkillStatusEntry,
 } from "../../shared/types";
-import { useI18n } from "../i18n";
 
 const compactNumberFormatter = new Intl.NumberFormat("en", {
   notation: "compact",
@@ -51,57 +55,10 @@ function formatCompactCount(value?: number): string | null {
 
 function isClawHubSkillSource(rawValue: string): boolean {
   const value = rawValue.trim();
-  if (!value) {
-    return false;
-  }
-
-  if (/^clawhub:/i.test(value)) {
-    return true;
-  }
-
-  if (!/^https?:\/\//i.test(value)) {
-    return false;
-  }
-
-  try {
-    const parsed = new URL(value);
-    const host = parsed.hostname.replace(/^www\./i, "").toLowerCase();
-    const pathParts = parsed.pathname.replace(/\/+$/g, "").split("/").filter(Boolean);
-    return host === "clawhub.ai" && pathParts.length >= 2 && pathParts[0] !== "skills";
-  } catch {
-    return false;
-  }
-}
-
-function getClawHubSlug(rawValue: string): string | null {
-  const value = rawValue.trim();
-  if (!value) {
-    return null;
-  }
-
-  if (/^clawhub:/i.test(value)) {
-    const slug = value.slice("clawhub:".length).trim().toLowerCase();
-    return slug || null;
-  }
-
-  if (!/^https?:\/\//i.test(value)) {
-    return null;
-  }
-
-  try {
-    const parsed = new URL(value);
-    const host = parsed.hostname.replace(/^www\./i, "").toLowerCase();
-    if (host !== "clawhub.ai") {
-      return null;
-    }
-    const pathParts = parsed.pathname.replace(/\/+$/g, "").split("/").filter(Boolean);
-    if (pathParts.length === 0 || pathParts[0] === "skills") {
-      return null;
-    }
-    return pathParts[pathParts.length - 1]?.toLowerCase() || null;
-  } catch {
-    return null;
-  }
+  return (
+    /^clawhub:/i.test(value) ||
+    (/^(?:@|https?:\/\/)/i.test(value) && parseClawHubSkillRef(value) !== null)
+  );
 }
 
 interface SkillHubBrowserProps {
@@ -132,7 +89,6 @@ export function SkillHubBrowser({
   onClose,
   initialSelection,
 }: SkillHubBrowserProps) {
-  const { t } = useI18n();
   const [searchQuery, setSearchQuery] = useState("");
   const [clawHubQuery, setClawHubQuery] = useState("");
   const [searches, setSearches] = useState<Partial<Record<SkillCatalog, CatalogSearch>>>({});
@@ -195,18 +151,17 @@ export function SkillHubBrowser({
       status.skills.forEach((skill) => {
         if (skill.source === "managed") {
           installed.add(skill.id);
-          const clawHubSlug =
-            getClawHubSlug(skill.metadata?.homepage || "") ||
-            getClawHubSlug(skill.metadata?.repository || "");
-          if (clawHubSlug) {
-            installed.add(clawHubSlug);
+          if (skill.clawHub) {
+            installed
+              .add(formatClawHubSkillRef({ slug: skill.clawHub.slug }))
+              .add(formatClawHubSkillRef(skill.clawHub));
           }
         }
       });
       setInstalledSkills(installed);
     } catch (err) {
       console.error("Failed to load skill status:", err);
-      setError(t("zl9.skillhub.loadFailed", "Failed to load skill status"));
+      setError("Failed to load skill status");
     } finally {
       setIsLoadingStatus(false);
       setIsRefreshing(false);
@@ -227,11 +182,9 @@ export function SkillHubBrowser({
 
     switch (outcome.state) {
       case "installed_with_warning":
-        return (
-          outcome.summary || t("zl9.skillhub.installedWarning", "Installed with security warning")
-        );
+        return outcome.summary || "Installed with security warning";
       case "quarantined":
-        return outcome.summary || t("zl9.skillhub.importQuarantined", "Import quarantined");
+        return outcome.summary || "Import quarantined";
       case "installed":
         return outcome.summary || fallback;
       default:
@@ -244,18 +197,10 @@ export function SkillHubBrowser({
       return null;
     }
     if (report.verdict === "quarantined") {
-      return (
-        <span className="settings-badge settings-badge--error">
-          {t("zl9.skillhub.quarantined", "Quarantined")}
-        </span>
-      );
+      return <span className="settings-badge settings-badge--error">Quarantined</span>;
     }
     if (report.verdict === "warning") {
-      return (
-        <span className="settings-badge settings-badge--warning">
-          {t("zl9.skillhub.securityWarning", "Security Warning")}
-        </span>
-      );
+      return <span className="settings-badge settings-badge--warning">Security Warning</span>;
     }
     return null;
   };
@@ -272,22 +217,25 @@ export function SkillHubBrowser({
 
       let search: CatalogSearch;
       try {
-        const { results } =
+        const { results, failed } =
           catalog === "browse"
             ? await window.electronAPI.searchSkillRegistry(query)
             : await window.electronAPI.searchClawHubSkills(
                 query,
                 query ? undefined : { pageSize: 10 },
               );
-        search = { query, status: "done", results };
+        search = failed
+          ? {
+              query,
+              status: "error",
+              message: `Could not reach ${catalog === "browse" ? "the ThWork registry" : "ClawHub"}. Try again later.`,
+            }
+          : { query, status: "done", results };
       } catch (error: unknown) {
         search = {
           query,
           status: "error",
-          message:
-            error instanceof Error
-              ? error.message
-              : t("zl9.skillhub.searchFailed", "Search failed"),
+          message: error instanceof Error ? error.message : "Search failed",
         };
       }
 
@@ -296,9 +244,9 @@ export function SkillHubBrowser({
       setSearches((current) => ({ ...current, [catalog]: search }));
       if (targetId && search.status === "done") {
         setSelectedSkill(
-          search.results.find(
-            (skill) => skill.id === targetId || skill.name.toLowerCase() === query.toLowerCase(),
-          ) || null,
+          search.results.find((skill) => skillEntryKey(skill) === targetId) ??
+            search.results.find((skill) => skill.name.toLowerCase() === query.toLowerCase()) ??
+            null,
         );
       }
     },
@@ -350,13 +298,9 @@ export function SkillHubBrowser({
     const installsAllTime = formatCompactCount(skill.installsAllTime);
     const parts = [
       stars ? `⭐ ${stars}` : null,
-      downloads ? t("zl9.skillhub.downloads", "{n} downloads", { n: downloads }) : null,
-      installsCurrent
-        ? t("zl9.skillhub.currentInstalls", "{n} current installs", { n: installsCurrent })
-        : null,
-      installsAllTime
-        ? t("zl9.skillhub.allTimeInstalls", "{n} all-time installs", { n: installsAllTime })
-        : null,
+      downloads ? `${downloads} downloads` : null,
+      installsCurrent ? `${installsCurrent} current installs` : null,
+      installsAllTime ? `${installsAllTime} all-time installs` : null,
     ].filter((value): value is string => Boolean(value));
 
     if (parts.length === 0) {
@@ -372,54 +316,44 @@ export function SkillHubBrowser({
     await loadSkillStatus();
   };
 
-  const handleInstall = async (skillId: string) => {
-    setInstalling(skillId);
+  const handleInstall = async (entry: SkillRegistryEntry) => {
+    setInstalling(skillEntryKey(entry));
     setError(null);
 
     try {
-      const result = await window.electronAPI.installSkillFromRegistry(skillId);
+      const result = await window.electronAPI.installSkillFromRegistry(entry.id);
 
       if (result.success && result.skill) {
         await installSucceeded(result.skill);
       } else {
-        setError(
-          installMessageForOutcome(
-            result.security,
-            result.error || t("zl9.skillhub.installFailed", "Installation failed"),
-          ),
-        );
+        setError(installMessageForOutcome(result.security, result.error || "Installation failed"));
         await loadSkillStatus();
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("zl9.skillhub.installFailed", "Installation failed");
+      const message = err instanceof Error ? err.message : "Installation failed";
       setError(message);
     } finally {
       setInstalling(null);
     }
   };
 
-  const handleClawHubInstall = async (skillId: string) => {
-    setInstalling(skillId);
+  const handleClawHubInstall = async (entry: SkillRegistryEntry) => {
+    const key = skillEntryKey(entry);
+    setInstalling(key);
     setError(null);
 
     try {
-      const result = await window.electronAPI.installSkillFromClawHub(skillId);
+      // The key names the author on the card, so nobody else's skill can be installed instead.
+      const result = await window.electronAPI.installSkillFromClawHub(key);
 
       if (result.success && result.skill) {
         await installSucceeded(result.skill);
       } else {
-        setError(
-          installMessageForOutcome(
-            result.security,
-            result.error || t("zl9.skillhub.installFailed", "Installation failed"),
-          ),
-        );
+        setError(installMessageForOutcome(result.security, result.error || "Installation failed"));
         await loadSkillStatus();
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("zl9.skillhub.installFailed", "Installation failed");
+      const message = err instanceof Error ? err.message : "Installation failed";
       setError(message);
     } finally {
       setInstalling(null);
@@ -428,17 +362,12 @@ export function SkillHubBrowser({
 
   const handleExternalInstall = async () => {
     if (!hasHostMethods("installSkillFromClawHub", "installSkillFromGit", "installSkillFromUrl")) {
-      setError(t("zl9.skillhub.importDesktopOnly", "Import skills in the desktop app."));
+      setError("Import skills in the desktop app.");
       return;
     }
     const source = externalSource.trim();
     if (!source) {
-      setError(
-        t(
-          "zl9.skillhub.pasteSourceFirst",
-          "Paste a Git repository, ClawHub URL, or raw skill URL first",
-        ),
-      );
+      setError("Paste a Git repository, ClawHub URL, or raw skill URL first");
       return;
     }
 
@@ -461,17 +390,11 @@ export function SkillHubBrowser({
           setError(result.error);
         }
       } else {
-        setError(
-          installMessageForOutcome(
-            result.security,
-            result.error || t("zl9.skillhub.importFailed", "Import failed"),
-          ),
-        );
+        setError(installMessageForOutcome(result.security, result.error || "Import failed"));
         await loadSkillStatus();
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("zl9.skillhub.importFailed", "Import failed");
+      const message = err instanceof Error ? err.message : "Import failed";
       setError(message);
     } finally {
       setInstalling(null);
@@ -479,13 +402,7 @@ export function SkillHubBrowser({
   };
 
   const handleUninstall = async (skillId: string) => {
-    if (
-      !confirm(
-        t("zl9.skillhub.uninstallConfirm", 'Are you sure you want to uninstall "{id}"?', {
-          id: skillId,
-        }),
-      )
-    ) {
+    if (!confirm(`Are you sure you want to uninstall "${skillId}"?`)) {
       return;
     }
 
@@ -503,11 +420,10 @@ export function SkillHubBrowser({
         });
         await loadSkillStatus();
       } else {
-        setError(result.error || t("zl9.skillhub.uninstallFailed", "Uninstall failed"));
+        setError(result.error || "Uninstall failed");
       }
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : t("zl9.skillhub.uninstallFailed", "Uninstall failed");
+      const message = err instanceof Error ? err.message : "Uninstall failed";
       setError(message);
     } finally {
       setInstalling(null);
@@ -524,17 +440,11 @@ export function SkillHubBrowser({
     try {
       const result = await window.electronAPI.retryQuarantinedImport(recordId);
       if (!result.success) {
-        setError(
-          result.outcome.summary ||
-            result.error ||
-            t("zl9.skillhub.retryFailed", "Retry scan failed"),
-        );
+        setError(result.outcome.summary || result.error || "Retry scan failed");
       }
       await loadSkillStatus();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error ? err.message : t("zl9.skillhub.retryFailed", "Retry scan failed"),
-      );
+      setError(err instanceof Error ? err.message : "Retry scan failed");
     } finally {
       setInstalling(null);
     }
@@ -546,18 +456,11 @@ export function SkillHubBrowser({
     try {
       const result = await window.electronAPI.removeQuarantinedImport(recordId);
       if (!result.success) {
-        setError(
-          result.error ||
-            t("zl9.skillhub.removeQuarantineFailed", "Failed to remove quarantined import"),
-        );
+        setError(result.error || "Failed to remove quarantined import");
       }
       await loadSkillStatus();
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("zl9.skillhub.removeQuarantineFailed", "Failed to remove quarantined import"),
-      );
+      setError(err instanceof Error ? err.message : "Failed to remove quarantined import");
     } finally {
       setInstalling(null);
     }
@@ -565,31 +468,15 @@ export function SkillHubBrowser({
 
   const getStatusBadge = (entry: SkillStatusEntry) => {
     if (entry.eligible) {
-      return (
-        <span className="settings-badge settings-badge--success">
-          {t("zl9.skillhub.ready", "Ready")}
-        </span>
-      );
+      return <span className="settings-badge settings-badge--success">Ready</span>;
     }
     if (entry.disabled) {
-      return (
-        <span className="settings-badge settings-badge--warning">
-          {t("zl9.skillhub.disabled", "Disabled")}
-        </span>
-      );
+      return <span className="settings-badge settings-badge--warning">Disabled</span>;
     }
     if (entry.blockedByAllowlist) {
-      return (
-        <span className="settings-badge settings-badge--error">
-          {t("zl9.skillhub.blocked", "Blocked")}
-        </span>
-      );
+      return <span className="settings-badge settings-badge--error">Blocked</span>;
     }
-    return (
-      <span className="settings-badge settings-badge--neutral">
-        {t("zl9.skillhub.missingRequirements", "Missing Requirements")}
-      </span>
-    );
+    return <span className="settings-badge settings-badge--neutral">Missing Requirements</span>;
   };
 
   // Managed skills that override a built-in skill of the same id (the user's own copies).
@@ -603,24 +490,21 @@ export function SkillHubBrowser({
     entry.source === "managed" && overridesBuiltInIds.has(entry.id) ? (
       <span
         className="settings-badge settings-badge--outline"
-        title={t(
-          "zl9.skillhub.overrideTitle",
-          "This installed skill replaces the built-in skill with the same id.",
-        )}
+        title="This installed skill replaces the built-in skill with the same id."
       >
-        {t("zl9.skillhub.overridesBuiltIn", "Overrides built-in")}
+        Overrides built-in
       </span>
     ) : null;
 
   const renderSearchResults = (
     results: SkillRegistryEntry[],
-    onInstall: (skillId: string) => void,
+    onInstall: (skill: SkillRegistryEntry) => void,
   ) => (
     <div className="skillhub-list">
       {results.map((skill) => (
         <div
-          key={`${skill.source || "cowork"}:${skill.id}`}
-          className={`settings-card skillhub-card ${selectedSkill?.id === skill.id ? "is-selected" : ""}`}
+          key={skillEntryKey(skill)}
+          className={`settings-card skillhub-card ${selectedSkill && skillEntryKey(selectedSkill) === skillEntryKey(skill) ? "is-selected" : ""}`}
           onClick={() => setSelectedSkill(skill)}
         >
           <div className="skillhub-card-header">
@@ -643,17 +527,17 @@ export function SkillHubBrowser({
               </div>
             </div>
             <div className="skillhub-card-actions">
-              {installedSkills.has(skill.id) ? (
+              {installedSkills.has(skillEntryKey(skill)) ? (
                 <span className="settings-badge settings-badge--success">Installed</span>
               ) : (
                 <button
                   className="button-primary button-small"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onInstall(skill.id);
+                    onInstall(skill);
                   }}
                   disabled={
-                    installing === skill.id ||
+                    installing === skillEntryKey(skill) ||
                     !hasHostMethod(
                       skill.source === "clawhub"
                         ? "installSkillFromClawHub"
@@ -666,13 +550,11 @@ export function SkillHubBrowser({
                         ? "installSkillFromClawHub"
                         : "installSkillFromRegistry",
                     )
-                      ? t("zl9.skillhub.installDesktopOnly", "Install skills in the desktop app")
+                      ? "Install skills in the desktop app"
                       : undefined
                   }
                 >
-                  {installing === skill.id
-                    ? t("zl9.skillhub.installing", "Installing...")
-                    : t("zl9.skillhub.install", "Install")}
+                  {installing === skillEntryKey(skill) ? "Installing..." : "Install"}
                 </button>
               )}
             </div>
@@ -695,14 +577,10 @@ export function SkillHubBrowser({
     <div className="settings-card">
       <div className="settings-section-header">
         <div>
-          <h4>{t("zl9.skillhub.importExternal", "Import External Skill")}</h4>
+          <h4>Import External Skill</h4>
           <p className="settings-description">
-            {t(
-              "zl9.skillhub.importDescA",
-              "Paste a Git repository, ClawHub skill page URL, raw skill JSON URL, or raw",
-            )}{" "}
-            <code>SKILL.md</code>{" "}
-            {t("zl9.skillhub.importDescB", "URL to bring third-party skills into CoWork OS.")}
+            Paste a Git repository, ClawHub skill page URL, raw skill JSON URL, or raw{" "}
+            <code>SKILL.md</code> URL to bring third-party skills into ThWork OS.
           </p>
         </div>
       </div>
@@ -727,13 +605,11 @@ export function SkillHubBrowser({
           }
           title={
             !hasHostMethods("installSkillFromClawHub", "installSkillFromGit", "installSkillFromUrl")
-              ? t("zl9.skillhub.importDesktopOnly", "Import skills in the desktop app")
+              ? "Import skills in the desktop app"
               : undefined
           }
         >
-          {installing === "__external__"
-            ? t("zl9.skillhub.installing", "Installing...")
-            : t("zl9.skillhub.import", "Import")}
+          {installing === "__external__" ? "Installing..." : "Import"}
         </button>
       </div>
     </div>
@@ -752,8 +628,8 @@ export function SkillHubBrowser({
       >
         <input
           type="text"
-          placeholder={t("zl9.skillhub.phRegistry", "Search CoWork registry...")}
-          aria-label={t("zl9.skillhub.a11yRegistry", "Search CoWork registry")}
+          placeholder="Search ThWork registry..."
+          aria-label="Search ThWork registry"
           className="settings-input"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -763,9 +639,7 @@ export function SkillHubBrowser({
           className="button-secondary button-small"
           disabled={!searchQuery.trim() || isSearching}
         >
-          {isSearching
-            ? t("zl9.skillhub.searching", "Searching...")
-            : t("zl9.skillhub.search", "Search")}
+          {isSearching ? "Searching..." : "Search"}
         </button>
       </form>
 
@@ -774,10 +648,7 @@ export function SkillHubBrowser({
           renderSearchResults(registrySearch.results, handleInstall)
         ) : (
           <div className="settings-empty">
-            {t(
-              "zl9.skillhub.noResultsRegistry",
-              "No results were returned. The registry may have no matches or its search may be unavailable; try another term or refresh.",
-            )}
+            Nothing found for “{registrySearch.query}”. Try another word.
           </div>
         )
       ) : registrySearch?.status === "error" ? (
@@ -785,15 +656,10 @@ export function SkillHubBrowser({
           {registrySearch.message}
         </div>
       ) : isSearching ? (
-        <div className="settings-empty">
-          {t("zl9.skillhub.searchingRegistry", "Searching registry...")}
-        </div>
+        <div className="settings-empty">Searching registry...</div>
       ) : (
         <div className="settings-empty">
-          {t(
-            "zl9.skillhub.registryEmpty",
-            "Search the CoWork registry to discover and install curated skills.",
-          )}
+          Search the ThWork registry to discover and install curated skills.
         </div>
       )}
     </div>
@@ -808,10 +674,7 @@ export function SkillHubBrowser({
           <div>
             <h4>Browse ClawHub</h4>
             <p className="settings-description">
-              {t(
-                "settingsx.skillhub.searchDesc",
-                "Search live ClawHub skills and install them directly.",
-              )}
+              Search live ClawHub skills and install them directly.
             </p>
           </div>
         </div>
@@ -826,8 +689,8 @@ export function SkillHubBrowser({
       >
         <input
           type="text"
-          placeholder={t("zl9.skillhub.phClawHub", "Search ClawHub skills...")}
-          aria-label={t("zl9.skillhub.a11yClawHub", "Search ClawHub skills")}
+          placeholder="Search ClawHub skills..."
+          aria-label="Search ClawHub skills"
           className="settings-input"
           value={clawHubQuery}
           onChange={(e) => setClawHubQuery(e.target.value)}
@@ -837,9 +700,7 @@ export function SkillHubBrowser({
           className="button-secondary button-small"
           disabled={isSearchingClawHub}
         >
-          {isSearchingClawHub
-            ? t("zl9.skillhub.searching", "Searching...")
-            : t("zl9.skillhub.search", "Search")}
+          {isSearchingClawHub ? "Searching..." : "Search"}
         </button>
       </form>
 
@@ -848,12 +709,9 @@ export function SkillHubBrowser({
         clawHubSearch.results.length > 0 && (
           <div className="settings-section-header">
             <div>
-              <h4>{t("zl9.skillhub.topDownloads", "Top Downloads")}</h4>
+              <h4>Top Downloads</h4>
               <p className="settings-description">
-                {t(
-                  "settingsx.skillhub.topDesc",
-                  "The 10 most-downloaded public ClawHub skills right now.",
-                )}
+                The 10 most-downloaded public ClawHub skills right now.
               </p>
             </div>
           </div>
@@ -867,23 +725,16 @@ export function SkillHubBrowser({
         </div>
       ) : clawHubSearch?.status === "done" && clawHubSearch.query ? (
         <div className="settings-empty">
-          {t(
-            "zl9.skillhub.noResultsClawHub",
-            "No results were returned. ClawHub may have no matches or its search may be unavailable; try the exact slug or paste a ClawHub page URL above.",
-          )}
+          Nothing found for “{clawHubSearch.query}”. Try the exact slug, or paste a ClawHub page URL
+          above.
         </div>
       ) : isSearchingClawHub ? (
         <div className="settings-empty">
-          {trimmedClawHubQuery
-            ? t("zl9.skillhub.searchingClawHub", "Searching ClawHub...")
-            : t("zl9.skillhub.loadingPopular", "Loading popular ClawHub skills...")}
+          {trimmedClawHubQuery ? "Searching ClawHub..." : "Loading popular ClawHub skills..."}
         </div>
       ) : (
         <div className="settings-empty">
-          {t(
-            "zl9.skillhub.clawHubEmpty",
-            "Search ClawHub by name or slug, or paste a ClawHub page URL above.",
-          )}
+          Search ClawHub by name or slug, or paste a ClawHub page URL above.
         </div>
       )}
     </div>
@@ -895,7 +746,7 @@ export function SkillHubBrowser({
     return (
       <div className="skillhub-tab">
         <div className="settings-section-header">
-          <h3>{t("settingsx.skillhub.installed", "Installed Skills")}</h3>
+          <h3>Installed Skills</h3>
           <div className="settings-section-actions">
             <button
               className="button-secondary button-small"
@@ -903,14 +754,11 @@ export function SkillHubBrowser({
               disabled={!hasHostMethod("openCustomSkillsFolder")}
               title={
                 !hasHostMethod("openCustomSkillsFolder")
-                  ? t(
-                      "zl9.skillhub.openFolderDesktopOnly",
-                      "Open the skills folder in the desktop app",
-                    )
+                  ? "Open the skills folder in the desktop app"
                   : undefined
               }
             >
-              {t("zl9.skillhub.openFolder", "Open Folder")}
+              Open Folder
             </button>
           </div>
         </div>
@@ -919,12 +767,9 @@ export function SkillHubBrowser({
           <div className="settings-card skillhub-quarantine-card">
             <div className="settings-section-header">
               <div>
-                <h4>{t("zl9.skillhub.quarantinedImports", "Quarantined Imports")}</h4>
+                <h4>Quarantined Imports</h4>
                 <p className="settings-description">
-                  {t(
-                    "settingsx.skillhub.quarantined",
-                    "These skill imports were stored safely and blocked from activation.",
-                  )}
+                  These skill imports were stored safely and blocked from activation.
                 </p>
               </div>
             </div>
@@ -934,9 +779,7 @@ export function SkillHubBrowser({
                   <div>
                     <div className="skillhub-title-row">
                       <strong>{record.displayName || record.bundleId}</strong>
-                      <span className="settings-badge settings-badge--error">
-                        {t("zl9.skillhub.quarantined", "Quarantined")}
-                      </span>
+                      <span className="settings-badge settings-badge--error">Quarantined</span>
                     </div>
                     <p className="settings-description skillhub-description">{record.summary}</p>
                   </div>
@@ -947,9 +790,7 @@ export function SkillHubBrowser({
                         setExpandedReportId((current) => (current === record.id ? null : record.id))
                       }
                     >
-                      {expandedReportId === record.id
-                        ? t("zl9.skillhub.hideReport", "Hide Report")
-                        : t("zl9.skillhub.viewReport", "View Report")}
+                      {expandedReportId === record.id ? "Hide Report" : "View Report"}
                     </button>
                     <button
                       className="button-secondary button-small"
@@ -959,16 +800,11 @@ export function SkillHubBrowser({
                       }
                       title={
                         !hasHostMethod("retryQuarantinedImport")
-                          ? t(
-                              "zl9.skillhub.retryDesktopOnly",
-                              "Retry skill scans in the desktop app",
-                            )
+                          ? "Retry skill scans in the desktop app"
                           : undefined
                       }
                     >
-                      {installing === record.id
-                        ? t("zl9.skillhub.scanning", "Scanning...")
-                        : t("zl9.skillhub.retryScan", "Retry Scan")}
+                      {installing === record.id ? "Scanning..." : "Retry Scan"}
                     </button>
                     <button
                       className="button-danger button-small"
@@ -978,14 +814,11 @@ export function SkillHubBrowser({
                       }
                       title={
                         !hasHostMethod("removeQuarantinedImport")
-                          ? t(
-                              "zl9.skillhub.removeDesktopOnly",
-                              "Remove quarantined imports in the desktop app",
-                            )
+                          ? "Remove quarantined imports in the desktop app"
                           : undefined
                       }
                     >
-                      {t("zl9.skillhub.remove", "Remove")}
+                      Remove
                     </button>
                   </div>
                   {expandedReportId === record.id && (
@@ -997,7 +830,7 @@ export function SkillHubBrowser({
                         </p>
                       ))}
                       {record.report.findings.length === 0 && (
-                        <p>{t("zl9.skillhub.noFindings", "No detailed findings available.")}</p>
+                        <p>No detailed findings available.</p>
                       )}
                     </div>
                   )}
@@ -1020,7 +853,7 @@ export function SkillHubBrowser({
                         {getStatusBadge(skill)}
                         {getSecurityBadge(skill.securityReport)}
                         {getOverrideBadge(skill)}
-                        {skill.category === "ClawHub" && (
+                        {skill.clawHub && (
                           <span className="settings-badge settings-badge--outline">ClawHub</span>
                         )}
                       </div>
@@ -1038,34 +871,21 @@ export function SkillHubBrowser({
                     disabled={installing === skill.id || !hasHostMethod("uninstallSkill")}
                     title={
                       !hasHostMethod("uninstallSkill")
-                        ? t(
-                            "zl9.skillhub.removeDesktopOnlySkills",
-                            "Remove skills in the desktop app",
-                          )
+                        ? "Remove skills in the desktop app"
                         : undefined
                     }
                   >
-                    {installing === skill.id
-                      ? t("zl9.skillhub.uninstalling", "Uninstalling...")
-                      : t("zl9.skillhub.uninstall", "Uninstall")}
+                    {installing === skill.id ? "Uninstalling..." : "Uninstall"}
                   </button>
                 </div>
 
                 {!skill.eligible && (
                   <div className="skillhub-warnings">
                     {skill.missing.bins.length > 0 && (
-                      <p>
-                        {t("zl9.skillhub.missingBins", "Missing binaries: {items}", {
-                          items: skill.missing.bins.join(", "),
-                        })}
-                      </p>
+                      <p>Missing binaries: {skill.missing.bins.join(", ")}</p>
                     )}
                     {skill.missing.env.length > 0 && (
-                      <p>
-                        {t("zl9.skillhub.missingEnv", "Missing env vars: {items}", {
-                          items: skill.missing.env.join(", "),
-                        })}
-                      </p>
+                      <p>Missing env vars: {skill.missing.env.join(", ")}</p>
                     )}
                   </div>
                 )}
@@ -1079,12 +899,9 @@ export function SkillHubBrowser({
           </div>
         ) : (
           <div className="settings-empty">
-            {t("zl9.skillhub.noManaged", "No managed skills installed yet.")}
+            No managed skills installed yet.
             <br />
-            {t(
-              "zl9.skillhub.browseToAdd",
-              "Browse the registry, ClawHub, or import a bundle to add one.",
-            )}
+            Browse the registry, ClawHub, or import a bundle to add one.
           </div>
         )}
       </div>
@@ -1093,11 +910,7 @@ export function SkillHubBrowser({
 
   const renderStatusTab = () => {
     if (!skillStatus) {
-      return (
-        <div className="settings-empty">
-          {t("settingsx.skillhub.loadingStatus", "Loading skill status...")}
-        </div>
-      );
+      return <div className="settings-empty">Loading skill status...</div>;
     }
     const staleCopies = (skillStatus.shadowedSkills || []).filter(
       (entry) => entry.reason === "stale_bundled_copy",
@@ -1107,19 +920,19 @@ export function SkillHubBrowser({
       <div className="skillhub-tab">
         <div className="stats-grid">
           <div className="stat-card">
-            <div className="stat-label">{t("zl9.skillhub.totalSkills", "Total Skills")}</div>
+            <div className="stat-label">Total Skills</div>
             <div className="stat-value">{skillStatus.summary.total}</div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">{t("zl9.skillhub.ready", "Ready")}</div>
+            <div className="stat-label">Ready</div>
             <div className="stat-value stat-value--success">{skillStatus.summary.eligible}</div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">{t("zl9.skillhub.disabled", "Disabled")}</div>
+            <div className="stat-label">Disabled</div>
             <div className="stat-value stat-value--warning">{skillStatus.summary.disabled}</div>
           </div>
           <div className="stat-card">
-            <div className="stat-label">{t("zl9.skillhub.missingDeps", "Missing Deps")}</div>
+            <div className="stat-label">Missing Deps</div>
             <div className="stat-value stat-value--error">
               {skillStatus.summary.missingRequirements}
             </div>
@@ -1130,26 +943,11 @@ export function SkillHubBrowser({
           <div className="settings-card skillhub-shadowed">
             <p className="settings-description">
               {staleCopies.length === 1
-                ? t(
-                    "zl9.skillhub.staleCopyOne",
-                    "1 saved copy of a built-in skill matches an older built-in version",
-                  )
-                : t(
-                    "zl9.skillhub.staleCopyMany",
-                    "{n} saved copies of built-in skills match an older built-in version",
-                    { n: staleCopies.length },
-                  )}
-              , {t("zl9.skillhub.staleSo", "so the current built-in")}{" "}
-              {staleCopies.length === 1
-                ? t("zl9.skillhub.skillIs", "skill is")
-                : t("zl9.skillhub.skillsAre", "skills are")}{" "}
-              {t("zl9.skillhub.staleUsedInstead", "used instead: {names}.", {
-                names: staleCopies.map((entry) => entry.name).join(", "),
-              })}{" "}
-              {t(
-                "zl9.skillhub.staleFiles",
-                "The old files stay in the skills folder and can be deleted there.",
-              )}
+                ? "1 saved copy of a built-in skill matches an older built-in version"
+                : `${staleCopies.length} saved copies of built-in skills match an older built-in version`}
+              , so the current built-in {staleCopies.length === 1 ? "skill is" : "skills are"} used
+              instead: {staleCopies.map((entry) => entry.name).join(", ")}. The old files stay in
+              the skills folder and can be deleted there.
             </p>
           </div>
         )}
@@ -1165,9 +963,7 @@ export function SkillHubBrowser({
               open={source !== "bundled" || initialSelection?.source.toLowerCase().includes(source)}
             >
               <summary>
-                <span className="skillhub-group-title">
-                  {t("zl9.skillhub.sourceSkills", "{source} Skills", { source })}
-                </span>
+                <span className="skillhub-group-title">{source} Skills</span>
                 <span className="settings-badge settings-badge--neutral">{skills.length}</span>
               </summary>
               <div className="skillhub-group-content">
@@ -1193,9 +989,7 @@ export function SkillHubBrowser({
   };
 
   if (isLoadingStatus) {
-    return (
-      <div className="settings-loading">{t("settingsx.skillhub.loading", "Loading skills...")}</div>
-    );
+    return <div className="settings-loading">Loading skills...</div>;
   }
 
   return (
@@ -1205,10 +999,7 @@ export function SkillHubBrowser({
           <div>
             <h3>SkillHub</h3>
             <p className="settings-description">
-              {t(
-                "settingsx.skillhub.desc",
-                "Manage curated skills, browse ClawHub, and import third-party skill bundles.",
-              )}
+              Manage curated skills, browse ClawHub, and import third-party skill bundles.
             </p>
           </div>
           <div className="settings-section-actions">
@@ -1217,13 +1008,11 @@ export function SkillHubBrowser({
               onClick={handleRefresh}
               disabled={isRefreshing}
             >
-              {isRefreshing
-                ? t("zl9.skillhub.refreshing", "Refreshing...")
-                : t("zl9.skillhub.refresh", "Refresh")}
+              {isRefreshing ? "Refreshing..." : "Refresh"}
             </button>
             {onClose && (
               <button className="button-secondary button-small" onClick={onClose}>
-                {t("zl9.skillhub.close", "Close")}
+                Close
               </button>
             )}
           </div>
@@ -1232,10 +1021,8 @@ export function SkillHubBrowser({
 
       {!hasHostMethods("installSkillFromRegistry", "uninstallSkill") && (
         <p className="settings-description" role="status">
-          {t(
-            "settingsx.skillhub.browseNote",
-            "Browse skills and check their status here. Install, import, remove, or rescan skills in the desktop app.",
-          )}
+          Browse skills and check their status here. Install, import, remove, or rescan skills in
+          the desktop app.
         </p>
       )}
 
@@ -1243,7 +1030,7 @@ export function SkillHubBrowser({
         <div className="settings-alert settings-alert-error">
           <span>{error}</span>
           <button className="button-secondary button-small" onClick={() => setError(null)}>
-            {t("zl9.skillhub.dismiss", "Dismiss")}
+            Dismiss
           </button>
         </div>
       )}
@@ -1263,13 +1050,13 @@ export function SkillHubBrowser({
           className={`settings-tab ${activeTab === "installed" ? "active" : ""}`}
           onClick={() => setActiveTab("installed")}
         >
-          {t("zl9.skillhub.installedTab", "Installed")}
+          Installed
         </button>
         <button
           className={`settings-tab ${activeTab === "browse" ? "active" : ""}`}
           onClick={() => setActiveTab("browse")}
         >
-          {t("zl9.skillhub.coWorkRegistry", "CoWork Registry")}
+          ThWork Registry
         </button>
         <button
           className={`settings-tab ${activeTab === "clawhub" ? "active" : ""}`}
@@ -1281,7 +1068,7 @@ export function SkillHubBrowser({
           className={`settings-tab ${activeTab === "status" ? "active" : ""}`}
           onClick={() => setActiveTab("status")}
         >
-          {t("zl9.skillhub.statusTab", "Status")}
+          Status
         </button>
       </div>
 

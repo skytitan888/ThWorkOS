@@ -1,8 +1,7 @@
-import { tr } from "../i18n";
-
 export type AddToolsRouteAvailability = {
   kind: "available" | "read_only" | "unavailable";
   message: string;
+  /** Replaces the entry's own action where this browser can't do that. */
   action: string;
 };
 
@@ -12,7 +11,7 @@ export function getAddToolsRouteAvailability(
   hasMethods: (...methods: string[]) => boolean,
 ): AddToolsRouteAvailability {
   if (!isBrowserHost) {
-    return { kind: "available", message: "", action: tr("zl14.addTools.openSetup", "Open setup") };
+    return { kind: "available", message: "", action: "" };
   }
 
   switch (tab) {
@@ -21,23 +20,14 @@ export function getAddToolsRouteAvailability(
         ? {
             kind: "read_only",
             message: hasMethods("togglePluginPack", "togglePluginPackSkill")
-              ? tr(
-                  "zl14.addTools.customizeReadOnlyToggle",
-                  "View and enable installed packs and skills here. Installing or importing packs requires the desktop app.",
-                )
-              : tr(
-                  "zl14.addTools.customizeReadOnlyBrowse",
-                  "View installed packs and browse the catalog here. Installing or changing packs requires the desktop app.",
-                ),
-            action: tr("zl14.addTools.viewPacks", "View packs"),
+              ? "View and enable installed packs and skills here. Installing or importing packs requires the desktop app."
+              : "View installed packs and browse the catalog here. Installing or changing packs requires the desktop app.",
+            action: "View packs",
           }
         : {
             kind: "unavailable",
-            message: tr(
-              "zl14.addTools.featurePackUnavailable",
-              "Feature Pack details are unavailable on this browser host.",
-            ),
-            action: tr("zl14.addTools.unavailableHere", "Unavailable here"),
+            message: "Feature Pack details are unavailable on this browser host.",
+            action: "Unavailable here",
           };
     case "skills":
       return hasMethods(
@@ -50,37 +40,26 @@ export function getAddToolsRouteAvailability(
       )
         ? {
             kind: "read_only",
-            message: tr(
-              "zl14.addTools.skillsReadOnly",
+            message:
               "Browse skills and check requirements here. Install, import, or remove skills in the desktop app.",
-            ),
-            action: tr("zl14.addTools.browseSkills", "Browse skills"),
+            action: "Browse skills",
           }
         : {
             kind: "unavailable",
-            message: tr(
-              "zl14.addTools.skillBrowsingUnavailable",
-              "Skill browsing is unavailable on this browser host.",
-            ),
-            action: tr("zl14.addTools.unavailableHere", "Unavailable here"),
+            message: "Skill browsing is unavailable on this browser host.",
+            action: "Unavailable here",
           };
     case "integrations":
       return hasMethods("getConnectorSettings")
         ? {
             kind: "read_only",
-            message: tr(
-              "zl14.addTools.connectorsReadOnly",
-              "Connector setup and account changes are available in the desktop app.",
-            ),
-            action: tr("zl14.addTools.viewConnectors", "View connectors"),
+            message: "Connector setup and account changes are available in the desktop app.",
+            action: "View connectors",
           }
         : {
             kind: "unavailable",
-            message: tr(
-              "zl14.addTools.connectorSetupUnavailable",
-              "Connector and native integration setup is unavailable on this browser host.",
-            ),
-            action: tr("zl14.addTools.unavailableHere", "Unavailable here"),
+            message: "Connector and native integration setup is unavailable on this browser host.",
+            action: "Unavailable here",
           };
     case "mcp":
       return hasMethods(
@@ -105,34 +84,25 @@ export function getAddToolsRouteAvailability(
         "previewMCPServerUpdate",
         "updateMCPServerFromRegistry",
       )
-        ? { kind: "available", message: "", action: tr("zl14.addTools.openSetup", "Open setup") }
+        ? { kind: "available", message: "", action: "" }
         : {
             kind: "unavailable",
-            message: tr(
-              "zl14.addTools.mcpUnavailable",
-              "MCP server management is unavailable on this browser host.",
-            ),
-            action: tr("zl14.addTools.unavailableHere", "Unavailable here"),
+            message: "MCP server management is unavailable on this browser host.",
+            action: "Unavailable here",
           };
     case "tools":
       return hasMethods("getBuiltinToolsSettings", "saveBuiltinToolsSettings")
-        ? { kind: "available", message: "", action: tr("zl14.addTools.openSetup", "Open setup") }
+        ? { kind: "available", message: "", action: "" }
         : {
             kind: "unavailable",
-            message: tr(
-              "zl14.addTools.builtinToolsUnavailable",
-              "Built-in tool settings are unavailable on this browser host.",
-            ),
-            action: tr("zl14.addTools.unavailableHere", "Unavailable here"),
+            message: "Built-in tool settings are unavailable on this browser host.",
+            action: "Unavailable here",
           };
     default:
       return {
         kind: "unavailable",
-        message: tr(
-          "zl14.addTools.channelSettingsDesktop",
-          "Channel and system settings are available in the desktop app.",
-        ),
-        action: tr("zl14.addTools.desktopSetupRequired", "Desktop setup required"),
+        message: "Channel and system settings are available in the desktop app.",
+        action: "In the desktop app",
       };
   }
 }

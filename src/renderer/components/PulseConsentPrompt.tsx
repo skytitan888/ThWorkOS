@@ -1,7 +1,6 @@
 import { classifyRunOutcome } from "../../shared/run-outcome";
 import { useEffect, useMemo, useState } from "react";
 import type { Task } from "../../shared/types";
-import { useI18n } from "../i18n";
 
 export function isPulseFirstSuccess(task: Task): boolean {
   return (
@@ -13,12 +12,11 @@ export function isPulseFirstSuccess(task: Task): boolean {
 }
 
 /**
- * Ask for CoWork Pulse consent once, right after the user's first successful real task,
- * instead of during onboarding before they have seen CoWork do anything. Shown only
+ * Ask for ThWork Pulse consent once, right after the user's first successful real task,
+ * instead of during onboarding before they have seen ThWork do anything. Shown only
  * while consent is still "unset"; either answer is recorded so it never appears again.
  */
 export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
-  const { t } = useI18n();
   const [consentUnset, setConsentUnset] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -57,7 +55,7 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
   return (
     <div
       role="dialog"
-      aria-label={t("zl8.pulseconsent.aria", "Help improve CoWork")}
+      aria-label="Help improve ThWork"
       // Top right, where app toasts appear: at the bottom it covered the composer's Send button.
       style={{
         position: "fixed",
@@ -74,13 +72,12 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
       }}
     >
       <strong style={{ display: "block", marginBottom: 6, fontSize: 13 }}>
-        {t("zl8.pulseconsent.title", "Nice, your first task is done. Help improve CoWork?")}
+        Nice, your first task is done. Help improve ThWork?
       </strong>
       <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--color-text-secondary)" }}>
-        {t(
-          "zl8.pulseconsent.desc",
-          "Share content-free daily counts (tasks started and completed, tool categories, errors). Never prompts, responses, files, commands, URLs or account data. You can change this any time in Settings → CoWork Pulse.",
-        )}
+        Share content-free daily counts (tasks started and completed, tool categories, errors).
+        Never prompts, responses, files, commands, URLs or account data. You can change this any
+        time in Settings → Usage & Diagnostics → ThWork Pulse.
       </p>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button
@@ -89,7 +86,7 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
           disabled={saving}
           onClick={() => void answer(false)}
         >
-          {t("zl8.pulseconsent.decline", "No thanks")}
+          No thanks
         </button>
         <button
           type="button"
@@ -97,7 +94,7 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
           disabled={saving}
           onClick={() => void answer(true)}
         >
-          {t("zl8.pulseconsent.share", "Share counts")}
+          Share counts
         </button>
       </div>
     </div>

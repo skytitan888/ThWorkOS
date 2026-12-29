@@ -18,7 +18,6 @@ import {
   MIN_FILE_QUERY_LENGTH,
   MIN_MESSAGE_QUERY_LENGTH,
   buildCommandMenuSections,
-  buildSettingsIndex,
   flattenCommandMenuSections,
   moveCommandMenuSelection,
   normalizeCommandMenuQuery,
@@ -27,11 +26,16 @@ import {
   type CommandMenuItem,
   type CommandMenuMessageTarget,
   type CommandMenuScope,
-  type CommandMenuSettingsEntry,
   type CommandMenuShortcutSpec,
 } from "./command-menu-model";
+import type { SettingsAnchor } from "../SettingsNav/reveal-setting";
+import type { SettingsTarget } from "../SettingsNav/settings-pages";
+import {
+  buildSettingsSearchItems,
+  searchSettings,
+  type SettingsSearchItem,
+} from "../SettingsNav/settings-search";
 import "./command-menu.css";
-import { useI18n } from "../../i18n";
 
 const MESSAGE_SEARCH_DELAY_MS = 250;
 const MESSAGE_SEARCH_LIMIT = 30;
@@ -51,14 +55,13 @@ export interface CommandMenuProps {
   shortcuts?: readonly CommandMenuShortcutSpec[];
   /** Scope to open on. "Keyboard shortcuts" opens the menu on the Shortcuts scope. */
   initialScope?: CommandMenuScope;
-  /** Settings sections, for hosts that already have them. Loaded on open otherwise. */
-  settingsIndex?: readonly CommandMenuSettingsEntry[];
   onClose: () => void;
   onRunAction: (action: CommandMenuAction) => void;
   onOpenSession: (taskId: string) => void;
   /** A message hit may be in a session that is not loaded yet. */
   onOpenMessageHit: (target: CommandMenuMessageTarget) => void;
-  onOpenSettingsTab: (tab: string) => void;
+  /** Opens a settings page; `anchor` is the setting to scroll to. */
+  onOpenSetting: (target: SettingsTarget, anchor?: SettingsAnchor) => void;
   /** Opens a workspace file. Without it the Files scope is hidden. */
   onOpenFile?: (file: { path: string; root: string }) => void;
 }
@@ -84,20 +87,16 @@ export function CommandMenu({
   actions,
   shortcuts,
   initialScope = "all",
-  settingsIndex: providedSettingsIndex,
   onClose,
   onRunAction,
   onOpenSession,
   onOpenMessageHit,
-  onOpenSettingsTab,
+  onOpenSetting,
   onOpenFile,
 }: CommandMenuProps) {
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<CommandMenuScope>(initialScope);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [loadedSettingsIndex, setLoadedSettingsIndex] = useState<
-    readonly CommandMenuSettingsEntry[]
-  >([]);
   const [messageResponse, setMessageResponse] = useState<{
     workspaceId: string;
     query: string;
@@ -109,30 +108,20 @@ export function CommandMenu({
   const [files, setFiles] = useState<WorkspaceFileSearchResult | null>(null);
   const [searchingFiles, setSearchingFiles] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const settingsIndex = providedSettingsIndex ?? loadedSettingsIndex;
-  const { t } = useI18n();
-
-  // The Settings section list lives in the lazily loaded Settings chunk.
-  useEffect(() => {
-    if (providedSettingsIndex) return;
-    let cancelled = false;
-    void import("../Settings")
-      .then((module) => {
-        if (cancelled) return;
-        const isMac = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform);
-        setLoadedSettingsIndex(
-          buildSettingsIndex(module.settingsSidebarItems, module.sidebarSearchEntries, isMac),
-        );
-      })
-      .catch(() => {
-        // The menu still works without the Settings rows.
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [providedSettingsIndex]);
+  const settingsItems = useMemo<SettingsSearchItem[]>(
+    () =>
+      buildSettingsSearchItems(typeof navigator !== "undefined" && /Mac/i.test(navigator.platform)),
+    [],
+  );
 
   const normalizedQuery = normalizeCommandMenuQuery(query);
+  const foundSettings = useMemo(
+    () =>
+      normalizedQuery
+        ? searchSettings(settingsItems, normalizedQuery)
+        : settingsItems.filter((item) => item.id.startsWith("page:")),
+    [settingsItems, normalizedQuery],
+  );
   const wantsMessages = scope === "all" || scope === "messages";
   const canSearchMessages =
     wantsMessages &&
@@ -226,7 +215,7 @@ export function CommandMenu({
         query,
         actions,
         tasks,
-        settings: settingsIndex,
+        settings: foundSettings,
         messages:
           messageResponse &&
           messageResponse.workspaceId === workspaceId &&
@@ -242,7 +231,7 @@ export function CommandMenu({
       query,
       actions,
       tasks,
-      settingsIndex,
+      foundSettings,
       messageResponse,
       expandedMessageGroups,
       workspaceId,
@@ -290,7 +279,7 @@ export function CommandMenu({
         query: query.trim(),
       });
     } else if (item.kind === "file") onOpenFile?.({ path: item.path, root: item.root });
-    else onOpenSettingsTab(item.tab);
+    else onOpenSetting(item.target, item.anchor);
     onClose();
   };
 
@@ -308,38 +297,28 @@ export function CommandMenu({
 
   const emptyText = (() => {
     if (scope === "files") {
-      if (!workspaceId)
-        return t("cmd.empty.openWorkspaceFiles", "Open a workspace to search its files.");
+      if (!workspaceId) return "Open a workspace to search its files.";
       if (normalizedQuery.length < MIN_FILE_QUERY_LENGTH) {
-        return t("cmd.empty.typeForFiles", "Type at least {min} characters to search files.", {
-          min: MIN_FILE_QUERY_LENGTH,
-        });
+        return `Type at least ${MIN_FILE_QUERY_LENGTH} characters to search files.`;
       }
-      if (searchingFiles) return t("cmd.empty.searchingFiles", "Searching files…");
+      if (searchingFiles) return "Searching files…";
       return files?.partial
-        ? t(
-            "cmd.empty.noMatchingFilesPartial",
-            "No matching files. This folder is very large, so only part of it was searched.",
-          )
-        : t("cmd.empty.noMatchingFiles", "No matching files");
+        ? "No matching files. This folder is very large, so only part of it was searched."
+        : "No matching files";
     }
-    if (searchingMessages && wantsMessages)
-      return t("cmd.empty.searchingMessages", "Searching messages…");
-    if (searchingFiles && wantsFiles) return t("cmd.empty.searchingFiles", "Searching files…");
-    if (scope === "messages" && !workspaceId)
-      return t("cmd.empty.openWorkspaceMessages", "Open a workspace to search its messages.");
+    if (searchingMessages && wantsMessages) return "Searching messages…";
+    if (searchingFiles && wantsFiles) return "Searching files…";
+    if (scope === "messages" && !workspaceId) return "Open a workspace to search its messages.";
     if (scope === "messages" && normalizedQuery.length < MIN_MESSAGE_QUERY_LENGTH) {
-      return t("cmd.empty.typeForMessages", "Type at least {min} characters to search messages.", {
-        min: MIN_MESSAGE_QUERY_LENGTH,
-      });
+      return `Type at least ${MIN_MESSAGE_QUERY_LENGTH} characters to search messages.`;
     }
-    return t("cmd.empty.noResults", "No results");
+    return "No results";
   })();
   // A very large folder is only partly searched; say so under the file results.
   const showPartialNote = scope === "files" && !!files?.partial && items.length > 0;
   const placeholder = filesAvailable
-    ? t("cmd.placeholderFiles", "Search sessions, files, actions, settings and messages")
-    : t("cmd.placeholder", "Search sessions, actions, settings and messages");
+    ? "Search sessions, files, actions, settings and messages"
+    : "Search sessions, actions, settings and messages";
 
   return (
     <div
@@ -348,11 +327,7 @@ export function CommandMenu({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <ModalDialog
-        className="command-menu"
-        aria-label={t("cmd.ariaCommandMenu", "Command menu")}
-        onClose={onClose}
-      >
+      <ModalDialog className="command-menu" aria-label="Command menu" onClose={onClose}>
         <div className="command-menu-input-row">
           <span className="command-menu-input-icon" aria-hidden="true">
             <Search size={16} strokeWidth={1.75} />
@@ -448,16 +423,12 @@ export function CommandMenu({
           {items.length === 0 && <div className="command-menu-empty">{emptyText}</div>}
           {showPartialNote && (
             <div className="command-menu-note">
-              {t("cmd.partialNote", "This folder is very large, so only part of it was searched.")}
+              This folder is very large, so only part of it was searched.
             </div>
           )}
         </div>
 
-        <div
-          className="command-menu-scopes"
-          role="tablist"
-          aria-label={t("cmd.ariaSearchScope", "Search scope")}
-        >
+        <div className="command-menu-scopes" role="tablist" aria-label="Search scope">
           {scopes.map((entry) => (
             <button
               key={entry.id}
@@ -470,7 +441,7 @@ export function CommandMenu({
                 inputRef.current?.focus();
               }}
             >
-              {t(`cmd.scope.${entry.id}`, entry.label)}
+              {entry.label}
             </button>
           ))}
         </div>

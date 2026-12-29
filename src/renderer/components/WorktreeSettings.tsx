@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { useI18n } from "../i18n";
 import type { WorktreeSetupRecipe } from "../../shared/worktree-recipe";
 import { WorktreeSetupRecipeEditor } from "./WorktreeSetupRecipe/WorktreeSetupRecipeEditor";
 
@@ -19,12 +18,11 @@ const DEFAULT_SETTINGS: WorktreeSettingsData = {
   enabled: false,
   autoCommitOnComplete: true,
   autoCleanOnMerge: true,
-  branchPrefix: "cowork/",
-  commitMessagePrefix: "[cowork] ",
+  branchPrefix: "ThWork/",
+  commitMessagePrefix: "[ThWork] ",
 };
 
 export function WorktreeSettings() {
-  const { t } = useI18n();
   const [settings, setSettings] = useState<WorktreeSettingsData>(DEFAULT_SETTINGS);
   const [saved, setSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -42,17 +40,14 @@ export function WorktreeSettings() {
     try {
       const result = await window.electronAPI.saveWorktreeSettings(updated);
       if (!result?.success) {
-        throw new Error(result?.error || t("zl9.worktree.saveFailed", "Failed to save settings"));
+        throw new Error(result?.error || "Failed to save settings");
       }
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
       setSettings(previous);
       setSaved(false);
-      const message =
-        error instanceof Error
-          ? error.message
-          : t("zl9.worktree.saveFailed", "Failed to save settings");
+      const message = error instanceof Error ? error.message : "Failed to save settings";
       setSaveError(message);
     }
   };
@@ -70,22 +65,17 @@ export function WorktreeSettings() {
   return (
     <div className="settings-panel">
       <div className="settings-section">
-        <h2>{t("settingsx.worktree.title", "Git Worktree Isolation")}</h2>
+        <h2>Git Worktree Isolation</h2>
         <p className="settings-description">
-          {t(
-            "settingsx.worktree.desc",
-            "When enabled, each task gets its own isolated git branch and working directory (worktree). Multiple agents can work on the same repository simultaneously without conflicts.",
-          )}
+          When enabled, each task gets its own isolated git branch and working directory (worktree).
+          Multiple agents can work on the same repository simultaneously without conflicts.
         </p>
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>{t("zl9.worktree.enable", "Enable Worktree Isolation")}</label>
+            <label>Enable Worktree Isolation</label>
             <p className="settings-field-description">
-              {t(
-                "zl9.worktree.enableDesc",
-                "Each new task in a git repository will automatically get its own branch and worktree.",
-              )}
+              Each new task in a git repository will automatically get its own branch and worktree.
             </p>
           </div>
           <label className="toggle-switch">
@@ -100,12 +90,9 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>{t("zl9.worktree.autoCommit", "Auto-Commit on Completion")}</label>
+            <label>Auto-Commit on Completion</label>
             <p className="settings-field-description">
-              {t(
-                "zl9.worktree.autoCommitDesc",
-                "Automatically commit all changes when a task completes successfully.",
-              )}
+              Automatically commit all changes when a task completes successfully.
             </p>
           </div>
           <label className="toggle-switch">
@@ -121,12 +108,10 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>{t("zl9.worktree.autoClean", "Auto-Cleanup After Merge")}</label>
+            <label>Auto-Cleanup After Merge</label>
             <p className="settings-field-description">
-              {t(
-                "zl9.worktree.autoCleanDesc",
-                "Remove the worktree directory and branch after a successful merge.",
-              )}
+              Remove a session's worktree and local branch once its branch is merged here or its
+              pull request is merged on GitHub. Anything that exists only there is kept.
             </p>
           </div>
           <label className="toggle-switch">
@@ -142,12 +127,10 @@ export function WorktreeSettings() {
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>{t("zl9.worktree.branchPrefix", "Branch Prefix")}</label>
+            <label>Branch Prefix</label>
             <p className="settings-field-description">
-              {t(
-                "zl9.worktree.branchPrefixDesc",
-                'Prefix for auto-generated branch names (e.g., "cowork/" creates branches like "cowork/fix-login-abc123").',
-              )}
+              Prefix for auto-generated branch names (e.g., "ThWork/" creates branches like
+              "ThWork/fix-login-abc123").
             </p>
           </div>
           <input
@@ -156,16 +139,14 @@ export function WorktreeSettings() {
             value={settings.branchPrefix}
             onChange={(e) => updateField("branchPrefix", e.target.value)}
             disabled={!settings.enabled}
-            placeholder="cowork/"
+            placeholder="ThWork/"
           />
         </div>
 
         <div className="settings-field">
           <div className="settings-field-header">
-            <label>{t("zl9.worktree.commitPrefix", "Commit Message Prefix")}</label>
-            <p className="settings-field-description">
-              {t("zl9.worktree.commitPrefixDesc", "Prefix for auto-generated commit messages.")}
-            </p>
+            <label>Commit Message Prefix</label>
+            <p className="settings-field-description">Prefix for auto-generated commit messages.</p>
           </div>
           <input
             type="text"
@@ -173,7 +154,7 @@ export function WorktreeSettings() {
             value={settings.commitMessagePrefix}
             onChange={(e) => updateField("commitMessagePrefix", e.target.value)}
             disabled={!settings.enabled}
-            placeholder="[cowork] "
+            placeholder="[ThWork] "
           />
         </div>
 
@@ -189,9 +170,7 @@ export function WorktreeSettings() {
         />
       </div>
 
-      {saved && (
-        <div className="settings-save-indicator">{t("zl9.worktree.saved", "Settings saved")}</div>
-      )}
+      {saved && <div className="settings-save-indicator">Settings saved</div>}
       {saveError && <div className="settings-save-indicator error">{saveError}</div>}
     </div>
   );

@@ -31,6 +31,7 @@ import {
   TaskAutomationModal,
   TaskSessionLineageFooter,
 } from "../MainContent";
+import { titleFromRequest } from "../../../shared/session-title";
 import { AgentReasoningPanel } from "../MainContent/MainContent";
 import {
   hasAgentReasoningPanelContent,
@@ -663,9 +664,7 @@ describe("sidechat session forking", () => {
 
     expect(mainContentSource).toContain("onOpenSideChat({ taskId: task.id })");
     expect(mainContentSource).toContain("<span>{actionLabels.fork}</span>");
-    expect(mainContentSource).toMatch(
-      /<span>\s*\{t\("flow\.menu\.openSideChat", "Open side chat"\)\}\s*<\/span>/,
-    );
+    expect(mainContentSource).toContain("<span>Open side chat</span>");
     expect(mainContentSource).toContain('branchLabel: "fork"');
     expect(mainContentSource).toContain("initialMessage: sideQuestion");
     expect(appSource).toContain("sideChat: true");
@@ -682,24 +681,16 @@ describe("bot transcript surface", () => {
     const mainContentSource = readFileSync(mainContentPath, "utf8");
     const appSource = readFileSync(appPath, "utf8");
 
-    expect(mainContentSource).toMatch(
-      /const menuLabel = isBotConversation\s*\?\s*t\("flow\.menu\.botOptions", "Bot options"\)\s*:\s*actionLabels\.menu;/,
-    );
-    expect(mainContentSource).toContain('<span>{t("flow.menu.editBot", "Edit bot")}</span>');
+    expect(mainContentSource).toContain('const menuLabel = isBotConversation ? "Bot options"');
+    expect(mainContentSource).toContain("<span>Edit bot</span>");
     // The bot header is just the identity chip; there is no breadcrumb tail.
     expect(mainContentSource).not.toContain("bot-conversation-header-context");
     const conversationFlowSource = readFileSync(conversationFlowPath, "utf8");
     expect(conversationFlowSource).toMatch(/onForkTaskSessionFromEvent &&\s*!isBotConversation/);
     expect(conversationFlowSource).toMatch(/onForkTaskSession:\s*isBotConversation/);
-    expect(mainContentSource).toMatch(
-      /<span>\s*\{t\(\s*"flow\.menu\.newConversation",\s*"New conversation"\s*\)\}\s*<\/span>/,
-    );
-    expect(mainContentSource).toMatch(
-      /<span>\s*\{t\(\s*"flow\.menu\.conversationHistory",\s*"Conversation history",?\s*\)\}\s*<\/span>/,
-    );
-    expect(mainContentSource).toMatch(
-      /<span>\s*\{t\(\s*"flow\.menu\.copyMarkdown",\s*"Copy as Markdown",?\s*\)\}\s*<\/span>/,
-    );
+    expect(mainContentSource).toContain("<span>New conversation</span>");
+    expect(mainContentSource).toContain("<span>Conversation history</span>");
+    expect(mainContentSource).toContain("<span>Copy as Markdown</span>");
     expect(mainContentSource).toContain("<BotConversationHistory");
     expect(mainContentSource).not.toContain("Bot chats keep one continuous transcript");
     expect(appSource).toContain("botConversationTasks");
@@ -728,7 +719,7 @@ describe("bot transcript surface", () => {
 
     expect(mainContentSource).toContain("parseAgentMessageProtocolResult(messageText)");
     expect(mainContentSource).toContain("agent-outbound-message-receipt");
-    expect(mainContentSource).toContain('t("flow.agentMessageReceipt", "Agent message {name}"');
+    expect(mainContentSource).toContain("Agent message ${agentMessageProtocolReceipt.label");
   });
 
   it("keeps collaboration context inside the transcript and attributes bot replies", () => {
@@ -776,9 +767,7 @@ describe("task header browser action", () => {
     const mainContentSource = readFileSync(mainContentPath, "utf8");
     const appSource = readFileSync(appPath, "utf8");
 
-    expect(mainContentSource).toContain(
-      '<span>{t("flow.menu.openBrowser", "Open browser")}</span>',
-    );
+    expect(mainContentSource).toContain("<span>Open browser</span>");
     expect(mainContentSource).toContain('getHostCapabilityReason("browser.interactive")');
     expect(mainContentSource).toContain("main-header-task-menu-note");
     expect(mainContentSource).toContain("onOpenBrowserWorkbenchSidebar()");
@@ -797,7 +786,7 @@ describe("artifact sidebar open behavior", () => {
 
     expect(appSource).toContain("function ArtifactSidebarFallback()");
     expect(appSource).toContain("<Suspense fallback={<ArtifactSidebarFallback />}>");
-    expect(appSource).toContain("onRevealRightSidebar?.();");
+    expect(appSource).toContain("onOpen: onRevealRightSidebar,");
   });
 });
 
@@ -908,6 +897,18 @@ describe("isTaskActivelyWorking", () => {
 
     expect(presentation.showHeaderTitle).toBe(false);
     expect(presentation.trimmedPrompt).toBe("run command 'echo hello world'");
+  });
+
+  it("hides the header title when it is the opening of a request with line breaks or a link", () => {
+    const prompt =
+      "Clean up the shared folder:\n- read [the rules](https://example.org/rules/2026)\n- remove duplicates and old scans";
+    for (const title of [titleFromRequest(prompt), `${prompt.slice(0, 50)}...`]) {
+      const presentation = deriveTaskHeaderPresentation({ title, prompt });
+      expect(presentation.showHeaderTitle).toBe(false);
+      expect(presentation.headerTitle).toBe(
+        "Clean up the shared folder: - read the rules - remove duplicates and…",
+      );
+    }
   });
 
   it("keeps the header title when it adds distinct context beyond the prompt", () => {

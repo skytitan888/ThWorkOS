@@ -1,12 +1,12 @@
 import { getTaskEventStatus } from "../../shared/task-event-status-map";
 import { isIdleFork } from "../../shared/task-status";
+import { checkoutHold } from "../../shared/checkout-continuation";
 import type { EventType, Task, TaskEvent } from "../../shared/types";
 import {
   deriveApprovalEventState,
   isApprovalRequestResolvedAtEmission,
 } from "./approval-event-state";
 import { getEffectiveTaskEventType } from "./task-event-compat";
-import { tr } from "../i18n";
 
 const ACTIVE_WORK_SIGNAL_WINDOW_MS = 30_000;
 
@@ -16,30 +16,31 @@ const ACTIVE_WORK_SIGNAL_WINDOW_MS = 30_000;
  * The host still checks the current run identity and revision at delivery time.
  */
 export function getFollowUpHold(
-  task: Pick<Task, "status" | "outcomeReason" | "terminalStatus"> | null | undefined,
+  task:
+    | Pick<Task, "status" | "outcomeReason" | "terminalStatus" | "worktreeStatus">
+    | null
+    | undefined,
 ): string | null {
   if (!task) return null;
-  if (task.outcomeReason === "cancelling")
-    return tr("zl12.workingstate.waitForStop", "Wait for the task to stop before sending.");
+  const checkout = checkoutHold(task);
+  // The host serializes an explicit follow-up behind its live auto-commit.
+  // Checks and all other holds still require a new action by the user.
+  if (
+    checkout &&
+    (task.worktreeStatus !== "committing" || task.outcomeReason === "worktree_check_pending")
+  )
+    return checkout;
+  if (task.outcomeReason === "cancelling") return "Wait for the task to stop before sending.";
   if (
     task.outcomeReason === "tool_outcome_unknown" ||
     task.outcomeReason === "ledger_unavailable"
   ) {
-    return tr(
-      "zl12.workingstate.reviewOutstanding",
-      "Review the outstanding changes before sending.",
-    );
+    return "Review the outstanding changes before sending.";
   }
   if (task.status === "interrupted")
-    return tr(
-      "zl12.workingstate.resumeOrDiscard",
-      "Resume or discard the interrupted turn before sending.",
-    );
+    return "Resume or discard the interrupted turn before sending.";
   if (task.terminalStatus === "awaiting_verification")
-    return tr(
-      "zl12.workingstate.waitForVerification",
-      "Wait for verification to finish before sending.",
-    );
+    return "Wait for verification to finish before sending.";
   return null;
 }
 

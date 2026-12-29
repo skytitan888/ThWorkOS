@@ -1,8 +1,8 @@
-import { tr } from "../../i18n";
 import { useEffect, useState } from "react";
 import {
   ArrowUpLeftIcon,
   ArrowUpRightIcon,
+  CaretRightIcon,
   ChartBarIcon,
   ChatCircleTextIcon,
   ClockCounterClockwiseIcon,
@@ -33,9 +33,7 @@ export function HomeHeading({ name, returning }: { name?: string; returning: boo
       <div>
         <p>{formatHomeDate(now)}</p>
         <h1>
-          {returning || name?.trim()
-            ? homeGreeting(now, name)
-            : tr("zl11.workhome.workOnQuestion", "What would you like to work on?")}
+          {returning || name?.trim() ? homeGreeting(now, name) : "What would you like to work on?"}
         </h1>
       </div>
     </header>
@@ -46,51 +44,24 @@ export function HomeHeading({ name, returning }: { name?: string; returning: boo
 const starters = [
   {
     icon: ChartBarIcon,
-    get title() {
-      return tr("zl11.workhome.analyzeSpreadsheet", "Analyze a spreadsheet");
-    },
-    get detail() {
-      return tr(
-        "zl11.workhome.analyzeSpreadsheetDetail",
-        "Find changes and explain what drove them",
-      );
-    },
-    get prompt() {
-      return tr(
-        "zl11.workhome.analyzeSpreadsheetPrompt",
-        "Compare the periods in the attached spreadsheet. Check the totals, explain the biggest changes and make a chart I can share.",
-      );
-    },
+    title: "Analyze a spreadsheet",
+    detail: "Find changes and explain what drove them",
+    prompt:
+      "Compare the periods in the attached spreadsheet. Check the totals, explain the biggest changes and make a chart I can share.",
   },
   {
     icon: FileTextIcon,
-    get title() {
-      return tr("zl11.workhome.writeBrief", "Write a brief");
-    },
-    get detail() {
-      return tr("zl11.workhome.writeBriefDetail", "Turn rough notes into a decision");
-    },
-    get prompt() {
-      return tr(
-        "zl11.workhome.writeBriefPrompt",
-        "Turn my notes into a one-page brief. Lead with the decision, compare the options and flag any missing evidence.\n\n",
-      );
-    },
+    title: "Write a brief",
+    detail: "Turn rough notes into a decision",
+    prompt:
+      "Turn my notes into a one-page brief. Lead with the decision, compare the options and flag any missing evidence.\n\n",
   },
   {
     icon: FolderOpenIcon,
-    get title() {
-      return tr("zl11.workhome.organizeFolder", "Organize a folder");
-    },
-    get detail() {
-      return tr("zl11.workhome.organizeFolderDetail", "Review a plan before anything moves");
-    },
-    get prompt() {
-      return tr(
-        "zl11.workhome.organizeFolderPrompt",
-        "Look through this folder and suggest a clearer structure. Show me which files you would move or rename and wait for my approval before making changes.",
-      );
-    },
+    title: "Organize a folder",
+    detail: "Review a plan before anything moves",
+    prompt:
+      "Look through this folder and suggest a clearer structure. Show me which files you would move or rename and wait for my approval before making changes.",
   },
 ];
 
@@ -128,8 +99,8 @@ function WorkRow({
       className="work-home-row"
       data-state={recent?.state ?? "waiting"}
       onClick={() => onOpen(row.id)}
-      title={tr("zl11.workhome.openSession", "Open session · {description}", { description })}
-      aria-label={tr("zl11.workhome.openSession", "Open session · {description}", { description })}
+      title={`Open session · ${description}`}
+      aria-label={`Open session · ${description}`}
     >
       <Icon aria-hidden="true" size={19} />
       <span className="work-home-title">{row.title}</span>
@@ -138,6 +109,16 @@ function WorkRow({
       <ArrowUpRightIcon aria-hidden="true" size={15} className="work-home-open" />
     </button>
   );
+}
+
+const RECENT_OPEN_KEY = "cowork.home.recentWorkOpen";
+
+function readRecentOpen(): boolean {
+  try {
+    return window.localStorage.getItem(RECENT_OPEN_KEY) === "true";
+  } catch {
+    return false;
+  }
 }
 
 export function HomeWork({
@@ -158,6 +139,16 @@ export function HomeWork({
 }) {
   const [now, setNow] = useState(Date.now);
   const [expanded, setExpanded] = useState(false);
+  // The sidebar lists the same sessions, so Home keeps them folded until asked for once.
+  const [recentOpen, setRecentOpen] = useState(readRecentOpen);
+  const toggleRecent = () => {
+    setRecentOpen(!recentOpen);
+    try {
+      window.localStorage.setItem(RECENT_OPEN_KEY, String(!recentOpen));
+    } catch {
+      // Without storage the choice lasts until Home closes.
+    }
+  };
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(timer);
@@ -167,15 +158,15 @@ export function HomeWork({
   const empty = !hasToday && !waiting.length && !recent.length;
   const examples = (
     <button type="button" className="work-home-link" onClick={onExamples}>
-      {tr("zl11.workhome.browseExamples", "Browse examples")}
+      Browse examples
     </button>
   );
   return (
     <div className="work-home-activity">
       {waiting.length > 0 && (
-        <section aria-label={tr("zl11.workhome.needsYou", "Needs you")}>
+        <section aria-label="Needs you">
           <div className="work-home-section">
-            <h2>{tr("zl11.workhome.needsYou", "Needs you")}</h2>
+            <h2>Needs you</h2>
             {waiting.length > 2 && (
               <button
                 type="button"
@@ -183,9 +174,7 @@ export function HomeWork({
                 aria-expanded={expanded}
                 onClick={() => setExpanded(!expanded)}
               >
-                {expanded
-                  ? tr("zl11.workhome.showFewer", "Show fewer")
-                  : tr("zl11.workhome.showMore", "Show more")}
+                {expanded ? "Show fewer" : "Show more"}
               </button>
             )}
             {!recent.length && waiting.length <= 2 && examples}
@@ -196,21 +185,30 @@ export function HomeWork({
         </section>
       )}
       {recent.length > 0 && (
-        <section aria-label={tr("zl11.workhome.recentWork", "Recent work")}>
+        <section aria-label="Recent work">
           <div className="work-home-section">
-            <h2>{tr("zl11.workhome.recentWork", "Recent work")}</h2>
+            <h2>
+              <button
+                type="button"
+                className="work-home-toggle"
+                aria-expanded={recentOpen}
+                onClick={toggleRecent}
+              >
+                Recent work
+                <CaretRightIcon aria-hidden="true" size={12} weight="bold" />
+              </button>
+            </h2>
             {examples}
           </div>
-          {recent.map((row) => (
-            <WorkRow key={row.id} row={row} onOpen={onOpen} now={now} />
-          ))}
+          {recentOpen &&
+            recent.map((row) => <WorkRow key={row.id} row={row} onOpen={onOpen} now={now} />)}
         </section>
       )}
       {!recent.length && (hasToday || waiting.length > 2 || (empty && hasDraft)) && examples}
       {empty && !hasDraft && (
-        <section aria-label={tr("zl11.workhome.startWithDraft", "Start with a draft")}>
+        <section aria-label="Start with a draft">
           <div className="work-home-section">
-            <h2>{tr("zl11.workhome.startWithDraft", "Start with a draft")}</h2>
+            <h2>Start with a draft</h2>
             {examples}
           </div>
           {starters.map(({ icon: Icon, title, detail, prompt }) => (

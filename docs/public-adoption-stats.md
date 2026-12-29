@@ -1,6 +1,6 @@
 # Public Adoption Stats
 
-Generated at: 2026-12-29T10:54:04.884Z
+Generated at: 2026-12-29T10:57:29.777Z
 
 These numbers are acquisition and download-intent signals for CoWork OS. They do **not** measure active users, first launch, successful task completion, model configuration, retention, prompts, files, emails, or any in-app content.
 
@@ -11,7 +11,7 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 | GitHub stars | 592 |
 | GitHub forks | 132 |
 | GitHub watchers | 3 |
-| GitHub open issues | 21 |
+| GitHub open issues | 22 |
 | Latest release | v0.5.66 |
 | Latest release date | 2026-12-23 |
 | Installer/server downloads, lifetime | 12,772 |
@@ -21,8 +21,8 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 | npm downloads, last week | 992 |
 | npm downloads, last month | 2,612 |
 | npm downloads, all time | 13,972 |
-| GitHub views, last 14-ish days | 2,020 total / 1,064 unique |
-| GitHub clones, last 14-ish days | 22,192 total / 2,561 unique |
+| GitHub views, last 14-ish days | unavailable |
+| GitHub clones, last 14-ish days | unavailable |
 
 ## Release Downloads By Platform
 
@@ -61,31 +61,13 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 
 | Rank | Item | Count | Uniques |
 |---:|---|---:|---:|
-| 1 | Google | 155 | 133 |
-| 2 | github.com | 135 | 87 |
-| 3 | chatgpt.com | 82 | 55 |
-| 4 | search.brave.com | 29 | 15 |
-| 5 | Bing | 19 | 16 |
-| 6 | coworkosapp.com | 15 | 13 |
-| 7 | t.co | 5 | 5 |
-| 8 | DuckDuckGo | 3 | 3 |
-| 9 | sourceforge.net | 3 | 3 |
-| 10 | Baidu | 2 | 2 |
+| - | unavailable | n/a | n/a |
 
 ## Top GitHub Paths
 
 | Rank | Item | Count | Uniques |
 |---:|---|---:|---:|
-| 1 | /CoWork-OS/CoWork-OS | 463 | 340 |
-| 2 | /cowork-os/cowork-os | 248 | 190 |
-| 3 | /CoWork-OS/CoWork-OS/releases/tag/v0.5.64 | 59 | 43 |
-| 4 | /CoWork-OS/CoWork-OS/releases | 49 | 38 |
-| 5 | /CoWork-OS/CoWork-OS/blob/main/i18n/README.zh-CN.md | 49 | 32 |
-| 6 | /CoWork-OS/CoWork-OS/pulls | 44 | 15 |
-| 7 | /CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-today.webp | 39 | 34 |
-| 8 | /CoWork-OS/CoWork-OS/releases/tag/v0.5.66 | 38 | 32 |
-| 9 | /CoWork-OS/CoWork-OS/issues | 29 | 18 |
-| 10 | /CoWork-OS/CoWork-OS/tree/main | 16 | 15 |
+| - | unavailable | n/a | n/a |
 
 ## Data Policy
 

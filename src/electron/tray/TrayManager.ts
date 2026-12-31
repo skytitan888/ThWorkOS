@@ -946,7 +946,7 @@ export class TrayManager {
 
   /**
    * A new session that writes notes from a recorded meeting, in the most recent workspace.
-   * The prompt is ThWork's, not typed (no provenance): it names the meeting, and the agent
+   * The prompt is CoWork's, not typed (no provenance): it names the meeting, and the agent
    * reads the transcript itself, as information.
    */
   private async startMeetingNotes(artifact: MeetingArtifactSummary): Promise<{ taskId: string }> {
@@ -1032,7 +1032,7 @@ export class TrayManager {
     try {
       this.tray = new Tray(getTrayIconImage());
       this.shownContextMenu = null;
-      this.tray.setToolTip("ThWork OS");
+      this.tray.setToolTip("CoWork OS");
 
       // Build and set context menu
       this.updateContextMenu();
@@ -1136,7 +1136,7 @@ export class TrayManager {
 
       // App controls
       {
-        label: "About ThWork OS",
+        label: "About CoWork OS",
         click: () => {
           this.showMainWindow();
           this.mainWindow?.webContents.send(IPC_CHANNELS.TRAY_OPEN_ABOUT);
@@ -1148,7 +1148,7 @@ export class TrayManager {
       },
       { type: "separator" },
       {
-        label: "Quit ThWork OS",
+        label: "Quit CoWork OS",
         accelerator: "CmdOrCtrl+Q",
         click: () => {
           // Force quit (bypass close-to-tray)

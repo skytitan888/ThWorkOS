@@ -103,8 +103,8 @@ export function CamofoxSettingsGroup() {
       <h3 className="settings-label">Camofox</h3>
       <p className="settings-description">
         An optional Firefox-based browser with fingerprint spoofing that you run on this computer
-        (github.com/jo-inc/camofox-browser). ThWork uses it only when you ask for Camofox, and only
-        while its traffic goes through ThWork&apos;s network policy. Respect each site&apos;s terms
+        (github.com/jo-inc/camofox-browser). CoWork uses it only when you ask for Camofox, and only
+        while its traffic goes through CoWork&apos;s network policy. Respect each site&apos;s terms
         when you use it.
       </p>
       {error ? (
@@ -142,11 +142,11 @@ export function CamofoxSettingsGroup() {
           onChange={(e) => setProxyPort(e.target.value)}
         />
         <p className="settings-description">
-          ThWork checks every request Camofox makes on this port. Start Camofox with:
+          CoWork checks every request Camofox makes on this port. Start Camofox with:
         </p>
         {command ? <pre className="browser-settings-code">{command}</pre> : null}
         <p className="settings-description">
-          The proxy password is made by ThWork and only Camofox should know it. Copy the command to
+          The proxy password is made by CoWork and only Camofox should know it. Copy the command to
           get it, then fill in your access key.
         </p>
         {canCopy ? (
@@ -177,7 +177,7 @@ export function CamofoxSettingsGroup() {
         <span className="settings-label">Loopback plugin</span>
         <p className="settings-description">
           Camofox&apos;s Firefox connects to 127.0.0.1 and localhost directly, around the proxy, so
-          ThWork refuses it until you add this plugin. Save it as{" "}
+          CoWork refuses it until you add this plugin. Save it as{" "}
           <code>{CAMOFOX_LOOPBACK_PLUGIN_PATH}</code> in the Camofox folder, add{" "}
           <code>{CAMOFOX_LOOPBACK_PLUGIN_CONFIG}</code> to &quot;plugins&quot; in its
           camofox.config.json, then restart Camofox.
@@ -237,7 +237,7 @@ export function CamofoxSettingsGroup() {
         Keep one Camofox identity per workspace (cookies and sign-ins carry across tasks)
       </label>
       <p className="settings-description">
-        Saved cookies you let ThWork load never go into this shared identity. They load into one for
+        Saved cookies you let CoWork load never go into this shared identity. They load into one for
         that task only, so each task asks again.
       </p>
       <p className="settings-description">
@@ -245,7 +245,7 @@ export function CamofoxSettingsGroup() {
         <code>
           &quot;persistence&quot;: {"{"} &quot;enabled&quot;: false {"}"}
         </code>{" "}
-        in its camofox.config.json. Saved cookies you let ThWork load are deleted from there when
+        in its camofox.config.json. Saved cookies you let CoWork load are deleted from there when
         their task ends.
       </p>
       <label className="settings-description">
@@ -259,7 +259,7 @@ export function CamofoxSettingsGroup() {
           }
           onChange={(e) => void save({ enabled: e.target.checked })}
         />{" "}
-        Let ThWork use Camofox when you ask for it
+        Let CoWork use Camofox when you ask for it
       </label>
       <div className="computer-use-active-actions">
         <button
@@ -296,7 +296,7 @@ export function CamofoxSettingsGroup() {
       {test ? (
         test.reachable && test.proxied ? (
           <p className="settings-description" role="status">
-            Camofox is running and browsing through ThWork&apos;s network policy.
+            Camofox is running and browsing through CoWork&apos;s network policy.
           </p>
         ) : (
           <div className="settings-error" role="alert">

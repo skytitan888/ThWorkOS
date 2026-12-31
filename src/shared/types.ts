@@ -678,16 +678,16 @@ export interface WorkspaceKitProjectCreateRequest {
 
 export type WorkspaceKitTemplatePreset = "default" | "venture_operator";
 
-export const ACCENT_COLORS: { id: AccentColor; label: string }[] = [
-  { id: "cyan", label: "Cyan" },
-  { id: "blue", label: "Blue" },
-  { id: "purple", label: "Purple" },
-  { id: "pink", label: "Pink" },
-  { id: "rose", label: "Rose" },
-  { id: "orange", label: "Orange" },
-  { id: "green", label: "Green" },
-  { id: "teal", label: "Teal" },
-  { id: "coral", label: "Coral" },
+export const ACCENT_COLORS: readonly AccentColor[] = [
+  "cyan",
+  "blue",
+  "purple",
+  "pink",
+  "rose",
+  "orange",
+  "green",
+  "teal",
+  "coral",
 ];
 
 export type TaskStatus =
@@ -893,6 +893,7 @@ export type EventType =
   | "worktree_checked" // A check bound to an immutable worktree candidate
   | "worktree_merge_start" // Merge to base branch started
   | "worktree_merged" // Successfully merged to base branch
+  | "worktree_repository_merged" // One of several repositories merged; others still wait
   | "worktree_conflict" // Merge conflict detected
   | "resource_conflict" // Another task in the same folder is changing this file (write refused)
   | "worktree_cleaned" // Worktree removed after completion
@@ -2893,6 +2894,11 @@ export interface AgentConfig {
    * variant to the same commit so they differ only in what each task did.
    */
   worktreeBaseCommit?: string;
+  /**
+   * Where the session starts in each repository of a project folder that holds several. The main
+   * process verifies them against the folder; omit to use every repository's current branch.
+   */
+  worktreeRepositories?: WorktreeRepositoryStart[];
   /** User-chosen check for a single isolated checkout, run under the task's normal permissions. */
   worktreeCheckCommand?: string;
   /** Build Compare: the variants of one request share this id. */
@@ -3374,6 +3380,39 @@ export interface WorktreeWorkspaceInfo {
   dirtyFiles?: number;
   headCommit?: string;
   branches: string[];
+  /** Set when the folder is no repository itself but holds some, which a session works in together. */
+  repositories?: Array<WorktreeRepositoryStart & { dirtyFiles?: number }>;
+  /** Repositories in the folder that a session can't work in, and why. */
+  leftOut?: Array<{ path: string; reason: string }>;
+}
+
+/** Where a session's branch starts in one repository of a project folder that holds several. */
+export interface WorktreeRepositoryStart {
+  /** The repository's folder in the project, such as "shop-api". Always with "/". */
+  path: string;
+  /** Its local branch, which the session's work is merged into. */
+  branch: string;
+  /** The exact commit the session's branch starts from. */
+  commit: string;
+}
+
+/** The commit a new session starts from: one, or one per repository of the project folder. */
+export type WorktreeStart =
+  | { commit: string; repositories?: undefined }
+  | { commit?: undefined; repositories: WorktreeRepositoryStart[] };
+
+/** One repository in the checkout of a session that works in several. */
+export interface WorktreeRepository {
+  /** Its folder, in the project and in the session's folder alike. Always with "/". */
+  path: string;
+  baseBranch: string;
+  baseCommit: string;
+  lastCommitSha?: string;
+  lastCommitMessage?: string;
+  /** The last merge of this repository's branch. The session can commit more after it. */
+  mergeResult?: MergeResult;
+  /** The branch's commit that merge covered. Later commits still wait. */
+  mergedHead?: string;
 }
 
 export interface WorktreeInfo {
@@ -3389,6 +3428,14 @@ export interface WorktreeInfo {
   lastCommitSha?: string; // SHA of the last auto-commit
   lastCommitMessage?: string;
   mergeResult?: MergeResult;
+  /**
+   * Set for a session in a project folder that holds several repositories. `repoPath` is then that
+   * folder and `worktreePath` the session's own, with one checkout per entry, all on `branchName`.
+   * The base branch and commit are empty here: every entry has its own.
+   */
+  repositories?: WorktreeRepository[];
+  /** Which of those repositories this describes (`repositoryCheckouts`). Never stored. */
+  repository?: string;
 }
 
 /** One task holding a claim on a resource it is changing (shared-change coordination, WP11). */
@@ -3412,6 +3459,8 @@ export interface ResourceOverlap {
 export interface WorktreeCheck {
   revision: string;
   taskId: string;
+  /** The checked repository, when the session works in several. */
+  repository?: string;
   workspaceId: string;
   runId: string;
   attempt: number;
@@ -3456,7 +3505,11 @@ export interface WorktreeCandidate {
   history: WorktreeCheck[];
 }
 
-export type WorktreeReviewAction = { taskId: string } & (
+export type WorktreeReviewAction = {
+  taskId: string;
+  /** Which repository, when the session works in several. */
+  repository?: string;
+} & (
   | { action: "status"; revision?: string }
   | { action: "inspect" | "prepare" | "update" | "check" | "remove"; revision: string }
   | { action: "checkpoint"; revision: string; commit: string }
@@ -3470,15 +3523,24 @@ export interface ReviewCheckpoint {
   source: "run" | "prepared" | "commit" | "integration";
 }
 
+export type WorktreeSnapshot = Pick<WorktreeCandidate, "state" | "targetBlock"> & {
+  revision?: string;
+  checkedAt?: number;
+  head?: string;
+  kind?: WorktreeCheck["kind"];
+  pending?: number;
+};
+
 export interface WorktreeReviewResult {
   /** A freshness probe reports changes in eligibility without returning the full patch. */
-  snapshot?: Pick<WorktreeCandidate, "state" | "targetBlock"> & {
-    revision?: string;
-    checkedAt?: number;
-    head?: string;
-    kind?: WorktreeCheck["kind"];
-    pending?: number;
-  };
+  snapshot?: WorktreeSnapshot;
+  /**
+   * Every repository of a session that works in several, in the project's order. A probe that names
+   * none answers with these, and `snapshot` is then the one that needs the person most.
+   */
+  repositories?: Array<WorktreeSnapshot & { repository: string; files: number }>;
+  /** What the session changed beside those repositories, in words. */
+  besideNote?: string;
   /** One authorized patch for the session pane. No cross-project comparison is needed. */
   inspected?: {
     branch: string;
@@ -3509,6 +3571,8 @@ export interface MergeReviewTask extends Pick<
   | "outcomeReason"
 > {
   taskId: string;
+  /** Which repository this row is about, when the session works in several. */
+  repository?: string;
   title: string;
   branch: string;
   status: string;
@@ -3541,8 +3605,8 @@ export interface MergeReview {
   inspecting?: boolean;
   groups: MergeReviewGroup[];
   checks: {
-    overlaps: Array<{ path: string; taskIds: string[] }>;
-    conflicts: Array<{ taskIds: [string, string]; files: string[] }>;
+    overlaps: Array<{ path: string; taskIds: string[]; repository?: string }>;
+    conflicts: Array<{ taskIds: [string, string]; files: string[]; repository?: string }>;
     /** False when git could not compute merges (git older than 2.38). */
     conflictCheckAvailable: boolean;
     coverage?: {
@@ -3563,6 +3627,10 @@ export interface MergeResult {
   checkedRevision?: WorktreeCheck;
   conflictFiles?: string[]; // List of files with conflicts
   error?: string;
+  /** Repositories of the same session that still have something to merge. */
+  remaining?: string[];
+  /** Work of a session in several repositories that no merge brings over, in words. */
+  besideNote?: string;
   /** Merged on GitHub, not here: `success` stays false, and the project folder may lack it. */
   pullRequest?: MergedPullRequest;
 }
@@ -10094,18 +10162,6 @@ export interface CachedModelInfo {
   size?: number; // For Ollama models (in bytes)
   reasoningEfforts?: LLMReasoningEffort[];
 }
-/**
- * An extra API credential for the same provider route: a second account, a
- * different key pool, or another endpoint. Rotated into by the runtime when
- * the active credential is rejected for quota or authentication reasons.
- */
-export interface LLMProviderCredential {
-  /** Free-form label for the Settings UI and logs; never the key itself. */
-  label?: string;
-  apiKey: string;
-  /** Optional alternate endpoint, honoured by providers that expose a base URL. */
-  baseUrl?: string;
-}
 
 /**
  * Request settings for the model a task is pinned to (`cowork run --effort`,
@@ -10124,12 +10180,6 @@ export interface TaskModelOptions {
 export interface CustomProviderConfig {
   apiKey?: string;
   model?: string;
-  /**
-   * Extra API credentials for this provider route. When the active key is
-   * rejected (exhausted quota, 401/403), the runtime rotates to the next
-   * entry. Encrypted at rest together with the rest of the LLM settings.
-   */
-  additionalCredentials?: LLMProviderCredential[];
   baseUrl?: string;
   cachedModels?: CachedModelInfo[];
   fallbackProviders?: LLMProviderFallbackConfig[];
@@ -10153,8 +10203,6 @@ export interface ProviderRoutingSettings {
   automatedTaskModelKey?: string;
   preferStrongForVerification?: boolean;
   reasoningEffort?: LLMReasoningEffort;
-  /** Extra credentials rotated into when the active key exhausts its quota or is rejected. */
-  additionalCredentials?: LLMProviderCredential[];
 }
 
 export interface LLMProviderFallbackConfig {
@@ -11766,6 +11814,8 @@ export interface WatchdogDecision {
 export interface ToastNotification {
   id: string;
   type: "success" | "error" | "info" | "warning";
+  /** Drawn instead of the icon that belongs to `type`. */
+  icon?: "star";
   title: string;
   message?: string;
   taskId?: string;
@@ -13790,7 +13840,7 @@ export const DEFAULT_PERSONALITY_CONFIG_V2: PersonalityConfigV2 = {
 /**
  * Voice provider options
  */
-export type VoiceProvider = "elevenlabs" | "openai" | "azure" | "local" | "local-model";
+export type VoiceProvider = "elevenlabs" | "openai" | "azure" | "local";
 
 export type SystemVoiceAdapter = "macos-say" | "windows-sapi" | "espeak" | null;
 
@@ -14595,4 +14645,11 @@ export interface AgentImportRequest {
   excludeItemIds?: string[];
   /** Walk the same checks and write nothing. */
   dryRun?: boolean;
+}
+
+export interface LLMProviderCredential {
+  /** Free-form label for the Settings UI and logs; never the key itself. */
+  apiKey: string;
+  label?: string;
+  baseUrl?: string;
 }

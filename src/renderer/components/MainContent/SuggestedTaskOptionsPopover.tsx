@@ -6,6 +6,7 @@ import type {
   LLMProviderType,
   LLMReasoningEffort,
   Workspace,
+  WorktreeWorkspaceInfo,
 } from "../../../shared/types";
 import type { AccessProfileDefinition } from "../../../shared/access-profiles";
 import type { TaskProposal, TaskProposalStartOptions } from "../../../shared/task-proposals";
@@ -14,9 +15,9 @@ import {
   getLlmModelReasoningEfforts,
   getLlmReasoningEffortOptions,
 } from "../../../shared/llm-model-selection";
+import { describeRepositories } from "../../../shared/project-repositories";
 import { hasHostMethod } from "../../host/browser-capabilities";
 import { TruncatedText } from "../TruncatedText";
-import { useI18n } from "../../i18n";
 
 /** Defaults the Options popover shows: this task's folder, model, effort and access. */
 export interface SuggestedTaskOptionsContext {
@@ -32,7 +33,17 @@ export interface SuggestedTaskOptionsContext {
 const POPOVER_GAP = 6;
 const VIEWPORT_PADDING = 12;
 
-type WorktreeAvailability = { available: boolean; reason?: string } | null;
+type WorktreeAvailability = Pick<
+  WorktreeWorkspaceInfo,
+  "available" | "reason" | "repositories"
+> | null;
+
+/** What Start does when the person leaves the switch alone; TaskProposalService decides the same. */
+export function suggestsWorktree(suggested: boolean, worktree: WorktreeAvailability): boolean {
+  // With several repositories the checkout goes without the project's other folders, so it takes
+  // the person's own choice.
+  return suggested && worktree?.available === true && !worktree.repositories;
+}
 
 /**
  * Options for one suggested task before Start (Environment, folder, Worktree, Model, Effort,
@@ -53,7 +64,6 @@ export function SuggestedTaskOptionsPopover({
   onClose: () => void;
   anchorRef: RefObject<HTMLButtonElement | null>;
 }) {
-  const { t } = useI18n();
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
   const [worktree, setWorktree] = useState<WorktreeAvailability>(null);
@@ -107,39 +117,27 @@ export function SuggestedTaskOptionsPopover({
   useEffect(() => {
     setWorktree(null);
     if (!workspaceId) {
-      setWorktree({
-        available: false,
-        reason: t(
-          "zl8.taskoptions.gitFolderNeeded",
-          "Choose a Git project folder to use a worktree.",
-        ),
-      });
+      setWorktree({ available: false, reason: "Choose a Git project folder to use a worktree." });
       return;
     }
     if (
       !hasHostMethod("getWorktreeWorkspaceInfo") ||
       typeof window.electronAPI?.getWorktreeWorkspaceInfo !== "function"
     ) {
-      setWorktree({
-        available: false,
-        reason: t("zl8.taskoptions.desktopOnly", "Worktrees are available in the desktop app."),
-      });
+      setWorktree({ available: false, reason: "Worktrees are available in the desktop app." });
       return;
     }
     let current = true;
     void window.electronAPI
       .getWorktreeWorkspaceInfo(workspaceId)
       .then((info) => {
-        if (current) setWorktree({ available: info.available === true, reason: info.reason });
+        if (current) setWorktree(info);
       })
       .catch((error: unknown) => {
         if (current) {
           setWorktree({
             available: false,
-            reason:
-              error instanceof Error
-                ? error.message
-                : t("zl8.taskoptions.gitCheckFailed", "Could not check the Git repository."),
+            reason: error instanceof Error ? error.message : "Could not check the Git repository.",
           });
         }
       });
@@ -150,7 +148,7 @@ export function SuggestedTaskOptionsPopover({
 
   const worktreeOn = value?.worktreeMode
     ? value.worktreeMode === "worktree"
-    : proposal.suggestedWorktree && worktree?.available === true;
+    : suggestsWorktree(proposal.suggestedWorktree, worktree);
 
   const providerType = value?.providerType ?? context.providerType;
   const modelKey = value?.modelKey ?? context.modelKey;
@@ -178,7 +176,7 @@ export function SuggestedTaskOptionsPopover({
       ref={popoverRef}
       className="suggested-task-options"
       role="dialog"
-      aria-label={t("zl8.taskoptions.aria", "Options for {title}", { title: proposal.title })}
+      aria-label={`Options for ${proposal.title}`}
       style={
         position
           ? { top: position.top, left: position.left }
@@ -186,15 +184,13 @@ export function SuggestedTaskOptionsPopover({
       }
     >
       <div className="suggested-task-options-environment">
-        <span className="suggested-task-options-label">
-          {t("zl8.taskoptions.environment", "Environment")}
-        </span>
+        <span className="suggested-task-options-label">Environment</span>
         <span
           className="suggested-task-options-environment-value"
-          title={t("zl8.taskoptions.localHint", "Suggested tasks run on this computer")}
+          title="Suggested tasks run on this computer"
         >
           <Monitor size={15} strokeWidth={1.75} aria-hidden="true" />
-          {t("zl8.taskoptions.local", "Local")}
+          Local
         </span>
       </div>
       {context.workspace && (
@@ -212,7 +208,7 @@ export function SuggestedTaskOptionsPopover({
       )}
       <div className="suggested-task-options-row">
         <span className="suggested-task-options-label" id={`worktree-label-${proposal.id}`}>
-          {t("zl8.taskoptions.worktree", "Worktree")}
+          Worktree
         </span>
         <button
           type="button"
@@ -223,12 +219,11 @@ export function SuggestedTaskOptionsPopover({
           disabled={worktree?.available !== true}
           title={
             worktree === null
-              ? t("zl8.taskoptions.checkingGit", "Checking Git repository…")
+              ? "Checking Git repository…"
               : worktree.available
-                ? t(
-                    "zl8.taskoptions.worktreeHint",
-                    "Run the task in its own git worktree and branch",
-                  )
+                ? worktree.repositories
+                  ? `Run the task on a new branch in ${describeRepositories(worktree.repositories.map((item) => item.path))}`
+                  : "Run the task in its own git worktree and branch"
                 : worktree.reason
           }
           onClick={() => update({ worktreeMode: worktreeOn ? "local" : "worktree" })}
@@ -238,7 +233,7 @@ export function SuggestedTaskOptionsPopover({
       </div>
       {context.models.length > 0 && providerType && (
         <OptionSelect
-          label={t("zl8.taskoptions.model", "Model")}
+          label="Model"
           value={modelKey ?? ""}
           options={context.models.map((model) => ({ value: model.key, label: model.displayName }))}
           onChange={(key) => update({ providerType, modelKey: key })}
@@ -246,7 +241,7 @@ export function SuggestedTaskOptionsPopover({
       )}
       {effortOptions.length >= 2 && providerType && modelKey && effort && (
         <OptionSelect
-          label={t("zl8.taskoptions.effort", "Effort")}
+          label="Effort"
           value={effort}
           options={effortOptions.map((option) => ({ value: option.value, label: option.label }))}
           onChange={(next) =>
@@ -256,7 +251,7 @@ export function SuggestedTaskOptionsPopover({
       )}
       {context.accessProfiles.length > 0 && (
         <OptionSelect
-          label={t("zl8.taskoptions.permissions", "Permissions")}
+          label="Permissions"
           value={accessProfileId ?? ""}
           options={context.accessProfiles.map((profile) => ({
             value: profile.id,
@@ -281,14 +276,13 @@ function OptionSelect({
   options: Array<{ value: string; label: string }>;
   onChange: (value: string) => void;
 }) {
-  const { t } = useI18n();
   const hasValue = options.some((option) => option.value === value);
   return (
     <label className="suggested-task-options-row">
       <span className="suggested-task-options-label">{label}</span>
       <span className="suggested-task-options-select">
         <select value={hasValue ? value : ""} onChange={(event) => onChange(event.target.value)}>
-          {!hasValue && <option value="">{t("zl8.taskoptions.default", "Default")}</option>}
+          {!hasValue && <option value="">Default</option>}
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

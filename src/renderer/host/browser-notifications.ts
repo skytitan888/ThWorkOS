@@ -165,7 +165,7 @@ export function createBrowserNotificationMirror({
     try {
       const body = formatBrowserNotificationBody(notification.message);
       const title = markdownToPlainText(notification.title) || notification.title;
-      const shown = new win.Notification!(title || "ThWork OS", {
+      const shown = new win.Notification!(title || "CoWork OS", {
         ...(body ? { body } : {}),
         // Several open tabs replace one another's alert instead of stacking.
         tag: notification.id,

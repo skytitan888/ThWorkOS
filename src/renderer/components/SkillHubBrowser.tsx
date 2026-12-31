@@ -228,7 +228,7 @@ export function SkillHubBrowser({
           ? {
               query,
               status: "error",
-              message: `Could not reach ${catalog === "browse" ? "the ThWork registry" : "ClawHub"}. Try again later.`,
+              message: `Could not reach ${catalog === "browse" ? "the CoWork registry" : "ClawHub"}. Try again later.`,
             }
           : { query, status: "done", results };
       } catch (error: unknown) {
@@ -580,7 +580,7 @@ export function SkillHubBrowser({
           <h4>Import External Skill</h4>
           <p className="settings-description">
             Paste a Git repository, ClawHub skill page URL, raw skill JSON URL, or raw{" "}
-            <code>SKILL.md</code> URL to bring third-party skills into ThWork OS.
+            <code>SKILL.md</code> URL to bring third-party skills into CoWork OS.
           </p>
         </div>
       </div>
@@ -628,8 +628,8 @@ export function SkillHubBrowser({
       >
         <input
           type="text"
-          placeholder="Search ThWork registry..."
-          aria-label="Search ThWork registry"
+          placeholder="Search CoWork registry..."
+          aria-label="Search CoWork registry"
           className="settings-input"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -659,7 +659,7 @@ export function SkillHubBrowser({
         <div className="settings-empty">Searching registry...</div>
       ) : (
         <div className="settings-empty">
-          Search the ThWork registry to discover and install curated skills.
+          Search the CoWork registry to discover and install curated skills.
         </div>
       )}
     </div>
@@ -1056,7 +1056,7 @@ export function SkillHubBrowser({
           className={`settings-tab ${activeTab === "browse" ? "active" : ""}`}
           onClick={() => setActiveTab("browse")}
         >
-          ThWork Registry
+          CoWork Registry
         </button>
         <button
           className={`settings-tab ${activeTab === "clawhub" ? "active" : ""}`}

@@ -1,4 +1,6 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { useLanguageState } from "./language";
+import { translator, type Catalog, type Messages, type Translate } from "./messages";
 
 export const SUPPORTED_LANGUAGES = ["en", "zh"] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -212,3 +214,27 @@ if (typeof document !== "undefined") {
   document.documentElement.lang = currentLanguage;
 }
 void warmZhMessages().catch(() => undefined);
+
+// ---- Upstream catalog-based API (PR #1450) ---------------------------------
+// The new settings screens read their text through `useText(catalog)`. Provide
+// it on top of the existing tr/useI18n system without changing that behavior.
+
+/**
+ * The text of a screen in the chosen language:
+ *
+ *   const t = useText(general);
+ *   t("codeEditor");
+ *   t("setupHintCompleted", { date });
+ *
+ * How to add a string or a language: docs/development.md, "Interface text and languages".
+ */
+export function useText<M extends Messages>(catalog: Catalog<M>): Translate<M> {
+  const state = useLanguageState();
+  return useMemo(() => translator(catalog, state), [catalog, state]);
+}
+
+/** The language on screen now. */
+export function useLanguage() {
+  return useLanguageState().language;
+}
+

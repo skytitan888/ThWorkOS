@@ -352,7 +352,7 @@ export function UsageInsightsPanel({
       : selectedPreset;
 
   const visiblePresets = useMemo(
-    // Claude Code and Codex may have been used long before ThWork.
+    // Claude Code and Codex may have been used long before CoWork.
     () => getVisibleUsageInsightsPeriodPresets(showsAgents ? null : dataAgeDays),
     [dataAgeDays, showsAgents],
   );

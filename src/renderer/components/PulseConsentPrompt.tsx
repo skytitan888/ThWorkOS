@@ -12,8 +12,8 @@ export function isPulseFirstSuccess(task: Task): boolean {
 }
 
 /**
- * Ask for ThWork Pulse consent once, right after the user's first successful real task,
- * instead of during onboarding before they have seen ThWork do anything. Shown only
+ * Ask for CoWork Pulse consent once, right after the user's first successful real task,
+ * instead of during onboarding before they have seen CoWork do anything. Shown only
  * while consent is still "unset"; either answer is recorded so it never appears again.
  */
 export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
@@ -55,11 +55,11 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
   return (
     <div
       role="dialog"
-      aria-label="Help improve ThWork"
+      aria-label="Help improve CoWork"
       // Top right, where app toasts appear: at the bottom it covered the composer's Send button.
       style={{
         position: "fixed",
-        top: 48,
+        top: 56,
         right: 16,
         zIndex: 1000,
         maxWidth: 360,
@@ -72,12 +72,12 @@ export function PulseConsentPrompt({ tasks }: { tasks: Task[] }) {
       }}
     >
       <strong style={{ display: "block", marginBottom: 6, fontSize: 13 }}>
-        Nice, your first task is done. Help improve ThWork?
+        Nice, your first task is done. Help improve CoWork?
       </strong>
       <p style={{ margin: "0 0 10px", fontSize: 12, color: "var(--color-text-secondary)" }}>
         Share content-free daily counts (tasks started and completed, tool categories, errors).
         Never prompts, responses, files, commands, URLs or account data. You can change this any
-        time in Settings → Usage & Diagnostics → ThWork Pulse.
+        time in Settings → Usage & Diagnostics → CoWork Pulse.
       </p>
       <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
         <button

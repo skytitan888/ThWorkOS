@@ -387,6 +387,23 @@ already installed. Shells, script runtimes and system tools are refused, a progr
 belong to that package, and its arguments are fixed when the person adds it. The checks and their tests are in
 [Running a session in another agent](../connected-agents.md).
 
+When the person opens **Continue a chat**, CoWork reads Claude Code's records or asks an agent for its
+chats. The window names only a program and a chat's id; the main process finds the file or folder
+itself, and only the owner's main window can ask. See
+[Continuing a chat](../outside-chats.md#what-cowork-reads).
+
+When the person reviews a pull request, their own `gh` sign-in sends it. The window names only a
+repository and a number, and only the owner's main window can ask. The main process accepts the
+repositories of the person's projects and pull requests a session opened, conversations it has just
+read, and lines that are in the changes. Text from GitHub is shown without raw HTML or pictures and
+never goes into a message to an agent. See
+[Reviewing a pull request](../pull-request-review.md#implementation).
+
+When the person opens a **phone screen**, they use the phone themselves, and agents get no access to
+it. The window names only a phone's id, which must be in a list the main process has just read, and
+only the window that opened a view can use it. Text is quoted for the phone's own shell. See
+[Phone screen](../phone-screen.md#implementation).
+
 ### Memory Write Governance
 
 Durable memory writes can be approval-gated before commit. The Memory Hub setting `memoryWriteApprovalMode` supports:

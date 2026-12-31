@@ -11,9 +11,9 @@ import {
   Library,
   ListChecks,
   Monitor,
-  Puzzle,
   Users,
   Workflow,
+  Puzzle
 } from "lucide-react";
 import { hasHostCapability, hasHostMethods } from "../../host/browser-capabilities";
 
@@ -31,9 +31,7 @@ export type SidebarDestinationId =
   | "build"
   | "projectPlan"
   | "personalApps"
-  | "publicApis"
-
-
+  | "publicApis";
 
 /** The two lists the sidebar panel switches between (Devices swaps in its own panel by view). */
 export type SidebarPanelTab = "sessions" | "bots";
@@ -165,19 +163,19 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
     isVisible: desktopOrCalm,
   },
   {
-    id: "personalApps",
-    label: "My apps",
-    icon: AppWindow,
-    placement: "more",
-    views: ["personalApps"],
-    isVisible: ({ isBrowserHost }) => !isBrowserHost,
-  },
-  {
     id: "publicApis",
     label: "Public APIs",
     icon: Puzzle,
     placement: "more",
     views: ["publicApis"],
+    isVisible: ({ isBrowserHost }) => !isBrowserHost,
+  },
+  {
+    id: "personalApps",
+    label: "My apps",
+    icon: AppWindow,
+    placement: "more",
+    views: ["personalApps"],
     isVisible: ({ isBrowserHost }) => !isBrowserHost,
   },
 ];

@@ -5,50 +5,14 @@ All notable changes to CoWork OS will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.5.65-thwork.9] - 2026-12-21
-
-### Added
-
-- PWA 移动端伴侣增强：可安装 Web Workbench（manifest + 服务 Worker 壳缓存）、可关闭的安装提示。
-- Web Push 桌面通知：宿主侧零依赖 VAPID（P-256）密钥与 ES256 签名推送、AES-128-GCM 载荷加密；浏览器侧订阅 + 服务 Worker 通知分派；密钥与订阅加密存入 `web-push` 类目。
-- 离线任务列表缓存：IndexedDB 按工作区保存最近 50 条任务，宿主不可用时首屏回退显示。
-
-### Fixed
-
-- 同步 `package-lock.json` 根版本与 User-Agent 至 `0.5.65-thwork.9`。
-## [0.5.65-thwork.8] - 2026-12-20
-
-### Fixed
-
-- 首次运行补齐 AI 提供程序设置界面文案为简体中文：欢迎页默认中文、可见且可切换的语言按钮，显式英文选择重启后保留，切回中文；未开始对话的首页显示 ThWork 中英标识。
-- 本地化 Agent 导入、模型访问类型/分组/计费与 Provider 搜索别名，保留品牌、厂商与模型名等动态数据不翻译。
-- 同步 `package-lock.json` 根版本与 User-Agent 至 `0.5.65-thwork.8`；刷新并冻结 [CI 测试基线](docs/test-baseline.md)。
-
-## [0.5.65-thwork.6] - 2026-12-19
-
-### Added
-
-- 新增首跑 Electron 端到端检查，覆盖全新简体中文配置、空聊天首页 ThWork 字标、切换英文并在重启后保留，以及不连接 AI 时继续或退出的路径。
-- 记录可复核的 [CI 测试基线](docs/test-baseline.md)：以精确提交上的成功 Actions 运行作为发布候选验证依据，并明确首跑 E2E 尚未覆盖所有设置页、AI Provider 页或另一台电脑的安装包验收。
-
-### Fixed
-
-- 保持生产环境全新安装默认简体中文和显式英文选择持久化，同时将测试模块隔离为英文，避免组件测试之间通过语言状态相互污染。
-- 同步语音原生依赖锁文件，准备 Linux CI 的 Electron sandbox helper，并修复格式敏感的渲染进程测试契约，恢复 Windows、macOS 构建及分片测试的可信结果。
-
-## [0.5.65-thwork.5] - 2026-12-19
-
-### Fixed
-
-- 全新安装的首次任务、AI 连接与设置界面默认使用简体中文；欢迎页和外观设置均可切换中英文，选择会持久保存，并避免启动时的旧设置响应覆盖刚完成的语言切换。
-- 保留首次任务草稿：仅自动填充且未编辑的提示会随语言更新，手动输入、语音转写或选择建议后不会被覆盖；个性化设置往返期间也会保留草稿。
-- 补齐 onboarding、访问权限、标题栏、侧边栏和空白任务首页的高可见度中文文案，以及缺失的中文翻译检查。
-- 未开始对话的首页改用 ThWork OS 中英文主题字标，补齐浅色和深色 SVG 资源。
-
 ## [Unreleased]
 
 ### Added
 
+- **Phone screen**: keep the live screen of an iPhone simulator, an Android emulator or a connected Android phone beside a session. Click, swipe, scroll and type on it, start or turn off a simulator, and put a picture of the screen into your message. Choose **Open phone screen** in a session's **…** menu. It needs Xcode or Android's `adb` on your computer, and agents get no access through it. See [Phone screen](docs/phone-screen.md).
+- **Several repositories in one project**: when a project folder holds more than one Git repository, such as a shop and its API, **On a new branch** starts one session that works on a branch in each. **Diff** has a tab per repository, one check command answers for all of them together, and each is merged on its own. **Work > GitHub** lists the open pull requests and issues of each. See [Worktrees](docs/worktrees.md#several-repositories-in-one-project-folder).
+- **Review a pull request**: click a pull request in **Work > GitHub** to read its description, checks, discussion and changes in CoWork. Comment on single lines, reply, resolve, approve or request changes, and merge exactly the commit you see. What you write is kept until you send it, also after a restart. It uses your own `gh` sign-in. See [Reviewing a pull request](docs/pull-request-review.md).
+- **Continue a chat from Claude Code or another agent**: a chat you began in a terminal, an editor or the program's own app goes on in CoWork, with its earlier messages, in the same folder and as the same conversation. Press **Cmd+K** and type `continue a chat`, or choose **Continue a chat…** in a project's menu. It works for your own Claude Code and for agents you added, such as OpenCode or Codex through its adapter. CoWork looks for chats only when you open the list, and nothing is sent until you write. See [Continuing a chat](docs/outside-chats.md)
 - **More coding agents**: a session can also run in GitHub Copilot, Cursor, Grok Build, Kiro or Pi, with the agent's own sign-in and models. For others, such as Gemini CLI, Goose or Cline, choose **Browse the registry** in **Settings > AI & Models > Agents**, which searches the public list of agents. CoWork installs nothing: it shows the install command, and before you add an agent, the program and command it would start. See [More agents from the registry](docs/connected-agents.md#more-agents-from-the-registry).
 - **Claude Code and Codex outside CoWork**: **Settings > Usage & Diagnostics > Usage Insights** can show how much you use them in a terminal, an editor or their own apps: tokens, sessions, models and the cost at API prices, for any period or project. Sessions CoWork started are kept apart. Off until you press **Show usage**; only counts are read from the records on your computer, and nothing is sent anywhere. See [Usage Insights](docs/features.md#claude-code-and-codex-outside-cowork).
 - **Open in** your code editor: a file opens with its project at the line the reply names, and a session opens its own checkout. It is in the menus of files, sessions and projects, on each file of a diff, and on **Cmd+Shift+E**. CoWork uses the editor you used last; pick another in **Settings > General**. See [Getting Started](docs/getting-started.md#opening-files-and-projects-in-your-code-editor).
@@ -105,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The short messages at the top right have a close button you can see, a warning has its own icon, and the second button can be read in the Calm theme. They are also quieter: a plain card with a small status icon, just below the title bar.
 - A follow-up answered in a few words, such as "Paris.", shows that answer. Before, the session, its alert and the reply to another bot or a channel could carry an answer from an earlier turn instead.
 - The agent settings show the right command to set up Hermes Agent in a terminal, `hermes acp --setup`. Before, they showed one that doesn't exist.
 - A link in a reply to a line of a file, such as `app.ts:42`, opens the file. Before, the preview looked for a file with that whole name, and a file at the top of the project gave a link that did nothing.
@@ -225,6 +190,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a slow disk, the connector pause journal no longer times out while it is created for the first time.
 - Text in diagrams is easier to read, above all in the dark theme: labels on coloured boxes, notes, charts, timelines and packet diagrams no longer take a colour that disappears into the background.
 - `compile_latex` now works on a computer without an OS sandbox, such as a plain Linux container, when the task runs in Full access. There the agent could already run `pdflatex` itself without a sandbox. Other access profiles still refuse, and the message now says why and what to do instead. Before, it refused everywhere and the agent kept retrying.
+
+### Thanks
+
+Pull requests in this release came from @carrabre, @garrett-serviss, @jmmunoz-code, @MikeiasYuri, @mnm364, @pcaarvalho and @robpalumbowow.
+
+The notes for 0.5.62 to 0.5.66 left out the people who contributed to them: @AndreIsraelAO, @binyangzhu000-sudo, @danruif, @fab-keak, @FiendSaws, @HeyImBG, @hskl18, @leggetter, @LetMeSleep8h, @pcaarvalho, @pdonohoe02, @robpalumbowow, @rogerthat68, @s1reyash, @sachinkrgarg and @wang2-lat. Thank you.
 
 ## [0.5.66]
 

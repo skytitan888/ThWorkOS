@@ -100,7 +100,7 @@ describe("AgentUsageView", () => {
     expect(markup).toContain("the real use is higher");
     expect(markup).toContain("Read the rest");
     expect(markup).toContain("2 session files could not be read.");
-    expect(markup).toMatch(/Records on this computer start on[^<]*\(Claude Code\)\./);
+    expect(markup).toMatch(/Records on this computer start on [^<]*2026 \(Claude Code\)\./);
   });
 
   it("covers a quiet period, a project, reading and a failure", () => {

@@ -52,6 +52,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
+  Smartphone,
   Square,
   X,
   MessageSquare,
@@ -284,6 +285,7 @@ import { TaskBranchReviewButton, ReviewResultButton } from "../BranchReview/Bran
 import { SessionWindowMenuItem } from "../SessionWindowMenuItem";
 import { ownSessionId } from "../../state/session-windows-store";
 import { DiffDockButton } from "../BranchReview/dock-controls";
+import { openPhoneScreen, usePhoneScreenAvailable } from "../PhoneScreen/open-phone-screen";
 import { requestAgentHandoff } from "../AgentHandoff/open-handoff";
 import { workspaceFilePath } from "../../../shared/keep-file-current";
 import { ContextMeter } from "./ContextMeter";
@@ -530,6 +532,7 @@ import {
   buildPauseDecisionFallbackFromRecentEvents,
   buildTaskTitle,
   deriveTaskHeaderPresentation,
+  findInitialPromptEventId,
   getAssistantOrCompletionText,
   getBotTranscriptSpeaker,
   formatTranscriptTime,
@@ -1762,7 +1765,7 @@ function MainContentComponent({
     if (!updated) throw new Error("The choice was not saved. Try again.");
     onTaskUpdated?.(updated);
   };
-  // A session on one of ThWork's own models can move to Claude Code, and back.
+  // A session on one of CoWork's own models can move to Claude Code, and back.
   const sessionClaudeCodeProblem =
     task &&
     !isBrowserHost &&
@@ -2542,7 +2545,7 @@ function MainContentComponent({
     },
     [onOpenWebArtifact],
   );
-  // File references in the transcript open in ThWork: documents, sheets, decks and pages in
+  // File references in the transcript open in CoWork: documents, sheets, decks and pages in
   // the right-panel viewer, anything else in the preview modal.
   const openFileInPanel = useCallback(
     (path: string) =>
@@ -4360,7 +4363,7 @@ function MainContentComponent({
     onSelectWorkspace?.(selectedWorkspace);
   };
 
-  // Remove a folder from ThWork (its sessions and memory; files stay), then refresh.
+  // Remove a folder from CoWork (its sessions and memory; files stay), then refresh.
   const handleWorkspaceRemove = async (removed: Workspace) => {
     const result = await window.electronAPI.removeWorkspace(removed.id);
     await loadRecentWorkspaces();
@@ -6240,7 +6243,7 @@ function MainContentComponent({
               : shortcut.action === "review"
                 ? `Review the current workspace using the background-agent review workflow. Focus on bugs, regressions, security issues, missing tests, and concrete follow-up actions. Do not modify files unless I explicitly ask.\n\nReview scope:\n${promptText || "Review the current uncommitted changes and any open pull request context you can derive from this workspace."}`
                 : shortcut.name === "doctor"
-                  ? `Run a ThWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
+                  ? `Run a CoWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
                   : shortcut.name === "undo"
                     ? `Review the latest task or workspace changes and prepare a safe undo plan. Do not modify files, delete data, or run rollback commands unless I explicitly approve.\n\nContext:\n${promptText || "Use the current workspace and recent task context."}`
                     : `Create a compact continuation brief for this context. Preserve goals, decisions, open questions, constraints, and next actions without executing new work.\n\nContext:\n${promptText || "Use the current conversation and workspace context."}`;
@@ -7672,7 +7675,7 @@ function MainContentComponent({
           <div className="vault-browser-empty-state">
             <div className="vault-browser-empty-title">No research vault yet</div>
             <div className="vault-browser-empty-copy">
-              Start with a normal prompt. ThWork will create the vault in this workspace and keep it
+              Start with a normal prompt. CoWork will create the vault in this workspace and keep it
               durable.
             </div>
           </div>
@@ -7823,7 +7826,7 @@ function MainContentComponent({
       "",
       "## Conversation",
       "",
-      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "ThWork") ||
+      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "CoWork") ||
         "_No messages yet._",
     ]
       .filter((line): line is string => line !== null)
@@ -8256,6 +8259,9 @@ function MainContentComponent({
   const openSessionInEditor = () => {
     if (task) void openInCodeEditor({ taskId: task.id });
   };
+  const phoneScreenAvailable = usePhoneScreenAvailable();
+  const canOpenPhoneScreen =
+    phoneScreenAvailable && Boolean(task && workspace?.path && !remoteSession);
   const editorCommandTitle = canOpenInEditor ? `Open in ${codeEditor?.name}` : "";
   const openInEditorKeys = useShortcutKeys("open-in-editor", isMacPlatform).keys;
 
@@ -8347,6 +8353,14 @@ function MainContentComponent({
         run: run("copyLink"),
       },
     );
+    if (canOpenPhoneScreen) {
+      commands.push({
+        id: "session-phone-screen",
+        title: "Open phone screen",
+        keywords: ["iphone", "ipad", "android", "simulator", "emulator", "mobile"],
+        run: () => openPhoneScreen(sessionCommandTaskId),
+      });
+    }
     if (editorCommandTitle) {
       commands.push({
         id: OPEN_IN_EDITOR_COMMAND,
@@ -8387,6 +8401,7 @@ function MainContentComponent({
     return commands;
   }, [
     canMutateSessionFromMenu,
+    canOpenPhoneScreen,
     editorCommandTitle,
     isBotConversation,
     onOpenSideChat,
@@ -8404,17 +8419,10 @@ function MainContentComponent({
   }, [sessionCommands]);
   useEffect(() => () => publishSessionCommands([]), []);
 
-  const initialPromptEventId = useMemo(() => {
-    if (!trimmedPrompt) return null;
-    for (const event of events) {
-      if (getEffectiveTaskEventType(event) !== "user_message") continue;
-      const cleanedEventMessage = getUserEventDisplayMessage(event);
-      if (cleanedEventMessage === trimmedPrompt || cleanedEventMessage.startsWith(trimmedPrompt)) {
-        return event.id || null;
-      }
-    }
-    return null;
-  }, [events, trimmedPrompt]);
+  const initialPromptEventId = useMemo(
+    () => findInitialPromptEventId(events, trimmedPrompt),
+    [events, trimmedPrompt],
+  );
 
   const initialPromptAttachmentMetadata = useMemo(() => {
     if (!initialPromptEventId) return [];
@@ -9938,7 +9946,7 @@ function MainContentComponent({
                 className="use-cases-link use-cases-welcome-link"
                 onClick={() => setUseCasesOpen(true)}
               >
-                See how people use ThWork OS
+                See how people use CoWork OS
               </button>
             )}
           </div>
@@ -10295,8 +10303,11 @@ function MainContentComponent({
     return undefined;
   })();
 
+  const reviewRelease = task?.worktreeStatus === "merged" || task?.worktreeStatus === "cleaned";
+  // A release review follows one repository, so a session merged in several has nothing to open.
   const canInspectBranch =
     task?.worktreeBranch &&
+    !(reviewRelease && task.agentConfig?.worktreeRepositories?.length) &&
     ["active", "merged", "cleaned", "conflict"].includes(task.worktreeStatus || "") &&
     !mergedOnGitHub &&
     !remoteSession &&
@@ -10307,7 +10318,6 @@ function MainContentComponent({
     !isReplayMode &&
     !statusNotice &&
     !hasActiveStructuredInputRequest;
-  const reviewRelease = task?.worktreeStatus === "merged" || task?.worktreeStatus === "cleaned";
   // Task view
   const taskView = (
     <div
@@ -10689,6 +10699,20 @@ function MainContentComponent({
                       <div className="main-header-task-menu-note" role="note">
                         {taskHeaderOpenBrowserUnavailableReason}
                       </div>
+                    )}
+                    {canOpenPhoneScreen && (
+                      <button
+                        type="button"
+                        className="main-header-task-menu-item"
+                        role="menuitem"
+                        onClick={() => {
+                          closeTaskHeaderMenu();
+                          openPhoneScreen(task.id);
+                        }}
+                      >
+                        <Smartphone size={17} aria-hidden="true" />
+                        <span>Open phone screen</span>
+                      </button>
                     )}
                     {!isBotConversation && (
                       <>
@@ -11113,7 +11137,7 @@ function MainContentComponent({
             <SelectionReplyPopover
               key={task?.id}
               containerRef={mainBodyRef}
-              agentName={agentContext.agentName || "ThWork"}
+              agentName={agentContext.agentName || "CoWork"}
               onReply={handleReplyToSelection}
               onAskInSideChat={askAsideFromQuote}
               runningMode={showsRunningSendHint ? runningSendMode : undefined}

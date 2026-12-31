@@ -32,6 +32,8 @@ CoWork OS is a free, open-source alternative to Claude Cowork: an AI agent deskt
 
 <p align="center"><sub>MIT licensed · runs on your machine · 29,000+ automated tests · <a href="ZeroLeaks-Report-jn70f56art03m4rj7fp4b5k9p180aqfd.pdf">independent security assessment</a> · <a href="docs/security-guide.md#post-quantum-readiness">post-quantum ready</a> · contributions welcome</sub></p>
 
+<p align="center">If CoWork OS is useful to you, <a href="https://github.com/CoWork-OS/CoWork-OS">a star on GitHub</a> helps other people find it.</p>
+
 ## What you can do with it
 
 - **Turn a folder of files into finished work.** "Make a spreadsheet of these invoices with a total per vendor" — the spreadsheet opens beside the chat, editable, and you can ask for changes in place.
@@ -96,6 +98,13 @@ curl -fsSL https://coworkosapp.com/install.sh | bash
 irm https://coworkosapp.com/install.ps1 | iex
 ```
 
+**Linux** (64-bit): download the `.deb` (Ubuntu, Debian) or the `.rpm` (Fedora) from [GitHub Releases](https://github.com/CoWork-OS/CoWork-OS/releases/latest), from the first release after 0.5.66, and install it from its folder. Computer use and a few other features need macOS or Windows: [what works on Linux](docs/linux-installation.md#what-works-on-linux).
+
+```bash
+sudo apt install ./cowork-os_*_amd64.deb     # Ubuntu, Debian
+sudo dnf install ./cowork-os-*.x86_64.rpm    # Fedora
+```
+
 **Any platform with Node.js 24**, including Intel Macs. Installs the desktop app and the `cowork` CLI:
 
 ```bash
@@ -126,7 +135,7 @@ Download the installer from [GitHub Releases](https://github.com/CoWork-OS/CoWor
 
 From the terminal: `cowork` opens the terminal UI and `cowork run "who are you?"` runs a one-shot task against the same local profile. [Getting Started](docs/getting-started.md) · [CoWork CLI](docs/cli.md)
 
-From a browser: turn on **Settings > Web Access > Full app in the browser** (a preview, without everything the desktop app has). [Remote Access](docs/remote-access.md)
+From a browser: turn on **Settings > Remote Access > Web Access > Full app in the browser** (a preview, without everything the desktop app has). [Remote Access](docs/remote-access.md)
 
 ## Migrating from Hermes or OpenClaw
 
@@ -137,7 +146,7 @@ cowork import --from hermes --dry-run
 cowork import --from hermes
 ```
 
-Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for your coding tools' instructions, skills, MCP servers and allowed commands, or **Settings > Import** in the app; first-run setup offers it when it finds any of them. You can also keep running your existing Hermes and hand tasks to it from CoWork over ACP. Guides: [Migrating from Hermes](docs/migrating-from-hermes.md) · [Migrating from OpenClaw](docs/migrating-from-openclaw.md) · [Importing from Claude Code and Cursor](docs/migrating-from-claude-code-and-cursor.md)
+Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for your coding tools' instructions, skills, MCP servers and allowed commands, or **Settings > Storage & Data > Import** in the app; first-run setup offers it when it finds any of them. You can also keep running your existing Hermes and hand tasks to it from CoWork over ACP. Guides: [Migrating from Hermes](docs/migrating-from-hermes.md) · [Migrating from OpenClaw](docs/migrating-from-openclaw.md) · [Importing from Claude Code and Cursor](docs/migrating-from-claude-code-and-cursor.md)
 
 ## Documentation
 
@@ -149,6 +158,8 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 | [Models & Access](docs/providers.md) | Provider routes, sign-ins, local models, fallbacks |
 | [Migrating from Hermes](docs/migrating-from-hermes.md) · [OpenClaw](docs/migrating-from-openclaw.md) · [Claude Code and Cursor](docs/migrating-from-claude-code-and-cursor.md) | Import persona, memory, skills, MCP servers, bots and schedules |
 | [Access Profiles](docs/access-profiles.md) | Approvals, sandbox, network and filesystem policy |
+| [Claude Code Runtime](docs/claude-code-runtime.md) | Run a session in the Claude Code you installed, and what CoWork reads, asks and refuses |
+| [Other Agents](docs/connected-agents.md) | Run a session in GitHub Copilot, Cursor, Grok Build, Kiro, Pi, OpenCode, Hermes Agent, Factory Droid or an agent from a public registry, with its own sign-in |
 | [Security Guide](docs/security-guide.md) | Threat model, guardrails, sandboxing, credential storage, post-quantum status |
 | [Self-Hosting](docs/self-hosting.md) | Linux server, Docker and remote access |
 | [Development](docs/development.md) | Build from source and run the tests |
@@ -161,7 +172,7 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 - **Questions and ideas:** [GitHub Discussions](https://github.com/CoWork-OS/CoWork-OS/discussions)
 - **Bugs and requests:** [Issues](https://github.com/CoWork-OS/CoWork-OS/issues). We reply within a day.
 - **Contribute:** start with a [good first issue](https://github.com/CoWork-OS/CoWork-OS/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and read [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Read Chinese?** [`i18n/README.zh-CN.md`](i18n/README.zh-CN.md) needs a native-speaker review: see [#635](https://github.com/CoWork-OS/CoWork-OS/issues/635).
+- **Speak another language?** The app's screens can be translated one at a time: see [Interface text and languages](docs/development.md#interface-text-and-languages).
 - **Security reports:** [SECURITY.md](SECURITY.md)
 
 <!-- COWORK_PUBLIC_ADOPTION_STATS_START -->
@@ -169,15 +180,15 @@ Use `--from openclaw` for OpenClaw, `--from claude-code` or `--from cursor` for 
 
 | Signal | Current | All time |
 |---|---:|---:|
-| GitHub stars | 592 | n/a |
-| GitHub forks | 132 | n/a |
-| Installer/server downloads | 12,772 | 12,772 |
-| Download delta | +80 | n/a |
-| npm downloads | 992 (last week) | 13,972 |
-| GitHub views, last 14-ish days | unavailable | n/a |
-| GitHub clones, last 14-ish days | unavailable | n/a |
+| GitHub stars | 593 | n/a |
+| GitHub forks | 135 | n/a |
+| Installer/server downloads | 12,845 | 12,845 |
+| Download delta | +73 | n/a |
+| npm downloads | 1,163 (last week) | 14,159 |
+| GitHub views, last 14-ish days | 2,016 total / 1,063 unique | n/a |
+| GitHub clones, last 14-ish days | 24,366 total / 2,645 unique | n/a |
 
-Generated 2026-12-29T10:57:29.777Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2026-12-30T10:40:41.167Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
 ## License

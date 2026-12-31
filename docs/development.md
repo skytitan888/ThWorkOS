@@ -157,7 +157,8 @@ sets all three). In quiet mode the app does not start MCP auto-connect, the
 subconscious loop, core memory distillation, memory retention, the memory service's periodic
 cleanup and deferred archive cleanup, or the workspace kit writers (cross signals, feedback, lore).
 The kit files catch up on the next normal start, when each writer rebuilds from its recent
-history in the database.
+history in the database. The Studio starts with its first request, but when a machine it rented is
+still open it starts anyway: a machine that costs money is watched in every mode.
 
 ## Available Commands
 
@@ -1079,6 +1080,7 @@ Publishing runs in CI, not from a workstation. Don't run `npm publish` locally.
 2. If the release changes the database schema, test the upgrade from the previous release. Fix migrations rather than asking users to delete their database.
 3. Push the version commit and its `v<version>` tag. The tag starts `.github/workflows/release.yml`, which fails if the tag and `package.json` disagree.
 4. The workflow runs the hardening gate and tests, builds, smoke-tests the npm tarball install, packages the desktop installers and the Linux server bundle, publishes to npm through trusted publishing (OIDC) and to GitHub Packages, and publishes the GitHub release once both registries verify.
-5. If a registry publication fails partway, rerun it with the `recover-registry-publication.yml` workflow (manual dispatch with the tag and source commit) rather than publishing by hand.
+5. npm must list both `release.yml` and `recover-registry-publication.yml` as [trusted publishers](https://docs.npmjs.com/trusted-publishers/) for `CoWork-OS/CoWork-OS`, with direct publishing enabled. Both jobs use GitHub OIDC. Public npm reads need no stored token. If npm reports `ENEEDAUTH`, the job rechecks the registry before one fresh OIDC attempt. An ambiguous response only triggers verification. After npm accepts a publish, allow up to 30 minutes for the public record to appear. The normal release checks that `latest` points to the new version before opening the GitHub release.
+   If a registry publication fails partway, use `recover-registry-publication.yml` with the original tag and source commit. Recovery uses a version-specific distribution tag so replaying an older release cannot move `latest` backwards. Check `npm view cowork-os dist-tags` after recovery. If promotion is needed, verify the intended stable version and package integrity first.
 6. Check that the GitHub release has the desktop assets (`.exe`, `.dmg`, `-mac.zip`, `.deb`, `.rpm`, `latest.yml`, `latest-mac.yml`, `latest-linux.yml`); the install scripts and in-app updates read the `latest*.yml` files.
 7. On Windows, run the [npm smoke-test checklist](windows-npm-smoke-test.md) on a clean machine. Updates with new native dependencies need a full uninstall before reinstalling.

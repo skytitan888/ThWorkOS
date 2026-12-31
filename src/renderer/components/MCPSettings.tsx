@@ -2322,8 +2322,12 @@ export function MCPSettings({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mcp-modal-header">
-              <h3>{t("settingsx.mcp.configure", "Configure Server")}</h3>
-              <button className="mcp-modal-close" onClick={() => setEditingServer(null)}>
+              <h3>{t("zl2.mcp.configure", "Configure MCP server")}</h3>
+              <button
+                className="mcp-modal-close"
+                aria-label="Close"
+                onClick={() => setEditingServer(null)}
+              >
                 <svg
                   width="20"
                   height="20"

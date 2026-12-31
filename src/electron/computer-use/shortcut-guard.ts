@@ -48,7 +48,6 @@ export interface DisableShortcutGuardOptions {
 export class ShortcutGuard {
   private registeredAccelerators: string[] = [];
   private _active = false;
-  private escapeRegistered = false;
   private onEscapePress: (() => void) | null = null;
 
   get isActive(): boolean {
@@ -86,7 +85,6 @@ export class ShortcutGuard {
           this.onEscapePress?.();
         });
         if (ok) {
-          this.escapeRegistered = true;
           this.registeredAccelerators.push("Escape");
         }
       } catch {
@@ -103,6 +101,8 @@ export class ShortcutGuard {
   disable(options: DisableShortcutGuardOptions = {}): void {
     if (!this._active) return;
     const keepEscape = options.keepEscape === true && this.escapeRegistered;
+    this._active = false;
+    this.onEscapePress = null;
     const globalShortcut = getGlobalShortcut();
 
     if (globalShortcut) {

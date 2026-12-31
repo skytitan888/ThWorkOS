@@ -216,28 +216,13 @@ if (typeof document !== "undefined") {
 void warmZhMessages().catch(() => undefined);
 
 // ---- Upstream catalog-based API (PR #1450) ---------------------------------
-// The new settings screens read their text through `useText(catalog)`. Provide
-// it on top of the existing tr/useI18n system without changing that behavior.
-
-/**
- * The text of a screen in the chosen language:
- *
- *   const t = useText(general);
- *   t("codeEditor");
- *   t("setupHintCompleted", { date });
- *
- * How to add a string or a language: docs/development.md, "Interface text and languages".
- */
+// The new settings screens read their text through `useText(catalog)`.
 export function useText<M extends Messages>(catalog: Catalog<M>): Translate<M> {
   const state = useLanguageState();
   return useMemo(() => translator(catalog, state), [catalog, state]);
 }
 
-/**
- * The language on screen now. Delegates to the upstream catalog state so the
- * language picker and the new settings screens stay in sync with `useText`.
- */
-export function useLanguage(): string {
+/** The language on screen now (upstream catalog system). */
+export function useLanguage() {
   return useLanguageState().language;
 }
-

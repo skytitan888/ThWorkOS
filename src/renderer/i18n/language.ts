@@ -6,6 +6,7 @@ export const TEST_LANGUAGE = "en-XA";
 /** Every language, named in its own words. */
 export const LANGUAGE_NAMES = {
   en: "English",
+  zh: "简体中文",
   [TEST_LANGUAGE]: "Test language",
 } as const;
 

@@ -60,7 +60,7 @@ export function PublicApisPanel() {
     setResponse({ status: "loading" });
     try {
       const res = await fetch(api.url, {
-        headers: { "User-Agent": "ThWorkOS/0.5.70-thwork.1" },
+        headers: { "User-Agent": "ThWorkOS/0.5.70-thwork.2" },
       });
       const ct = res.headers.get("content-type") || "";
       let data: unknown;
@@ -69,7 +69,7 @@ export function PublicApisPanel() {
       } else if (ct.includes("xml") || ct.includes("svg")) {
         data = await res.text();
       } else {
-        data = `[${res.status} ${res.statusText}] ${ct || "binary"} â€” ${res.headers.get("content-length") ?? "unknown"} bytes`;
+        data = `[${res.status} ${res.statusText}] ${ct || "binary"} â€?${res.headers.get("content-length") ?? "unknown"} bytes`;
       }
       setResponse({ status: "success", data });
     } catch (err) {
@@ -99,7 +99,7 @@ export function PublicApisPanel() {
         <p style={{ margin: "4px 0 0", fontSize: 13, opacity: 0.7 }}>
           {t(
             "publicApis.subtitle",
-            "411 free APIs â€” no key, no signup, no login. Just fetch and use.",
+            "411 free APIs â€?no key, no signup, no login. Just fetch and use.",
           )}
         </p>
       </div>
@@ -108,7 +108,7 @@ export function PublicApisPanel() {
       <div style={{ display: "flex", gap: 8 }}>
         <input
           type="text"
-          placeholder={t("publicApis.search", "Search by name, description, or URLâ€¦")}
+          placeholder={t("publicApis.search", "Search by name, description, or URLâ€?)}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           style={{
@@ -173,7 +173,7 @@ export function PublicApisPanel() {
                     color: "#4ac9e2",
                   }}
                 >
-                  â˜…
+                  â˜?
                 </span>
               )}
               <strong style={{ fontSize: 13 }}>{api.name}</strong>
@@ -238,7 +238,7 @@ export function PublicApisPanel() {
               }}
             >
               {response.status === "loading"
-                ? t("publicApis.calling", "Callingâ€¦")
+                ? t("publicApis.calling", "Callingâ€?)
                 : t("publicApis.call", "Try Call")}
             </button>
             <button
@@ -313,3 +313,4 @@ export function PublicApisPanel() {
 }
 
 export default PublicApisPanel;
+

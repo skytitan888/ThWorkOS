@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "cowork-os",
-  "version": "0.5.70-thwork.1",
+  "version": "0.5.70-thwork.2",
   "private": false,
   "description": "Rent the model. Own everything else. Free, open-source AI app and multi-provider agent harness for coding, knowledge work, documents, and automation",
   "keywords": [
@@ -503,7 +503,7 @@
       "notarize": true
     },
     "dmg": {
-      "title": "CoWork OS ${version} 鈥?macOS 13+"
+      "title": "CoWork OS ${version} — macOS 13+"
     },
     "win": {
       "target": [
@@ -591,3 +591,4 @@
     ]
   }
 }
+

@@ -233,8 +233,11 @@ export function useText<M extends Messages>(catalog: Catalog<M>): Translate<M> {
   return useMemo(() => translator(catalog, state), [catalog, state]);
 }
 
-/** The language on screen now. */
-export function useLanguage() {
+/**
+ * The language on screen now. Delegates to the upstream catalog state so the
+ * language picker and the new settings screens stay in sync with `useText`.
+ */
+export function useLanguage(): string {
   return useLanguageState().language;
 }
 

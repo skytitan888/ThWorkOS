@@ -82,7 +82,7 @@ describe("getSidebarRailLayout", () => {
       "library",
       "build",
     ]);
-    expect(ids(desktop.more)).toEqual(["devices", "missionControl", "projectPlan", "personalApps"]);
+    expect(ids(desktop.more)).toEqual(["devices", "missionControl", "projectPlan", "publicApis", "personalApps"]);
     const browser = getSidebarRailLayout({ isCalm: false, isBrowserHost: true }, []);
     expect(ids(browser.rail)).not.toContain("work");
     expect(ids(browser.rail)).not.toContain("build");

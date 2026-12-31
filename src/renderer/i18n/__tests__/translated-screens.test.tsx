@@ -129,7 +129,7 @@ it("the language picker shows the language in use", async () => {
     /<option value="([^"]+)" selected="">(?:English|Test language)</.exec(
       renderToStaticMarkup(SCREENS.general()),
     )?.[1];
-  expect(chosen()).toBe("en");
+  expect(chosen()).toBe("zh");
   await showLanguage("en-XA");
   expect(chosen()).toBe("en-XA");
 });

@@ -49,7 +49,6 @@ export class ShortcutGuard {
   private registeredAccelerators: string[] = [];
   private _active = false;
   private onEscapePress: (() => void) | null = null;
-
   get isActive(): boolean {
     return this._active;
   }
@@ -79,7 +78,7 @@ export class ShortcutGuard {
       }
     }
 
-    if (this.onEscapePress && !this.escapeRegistered) {
+    if (this.onEscapePress && !this.registeredAccelerators.includes("Escape")) {
       try {
         const ok = globalShortcut.register("Escape", () => {
           this.onEscapePress?.();
@@ -100,9 +99,7 @@ export class ShortcutGuard {
    */
   disable(options: DisableShortcutGuardOptions = {}): void {
     if (!this._active) return;
-    const keepEscape = options.keepEscape === true && this.escapeRegistered;
-    this._active = false;
-    this.onEscapePress = null;
+    const keepEscape = options.keepEscape === true && this.registeredAccelerators.includes("Escape");
     const globalShortcut = getGlobalShortcut();
 
     if (globalShortcut) {
@@ -123,7 +120,6 @@ export class ShortcutGuard {
 
     this._active = false;
     this.onEscapePress = null;
-    this.escapeRegistered = false;
     this.registeredAccelerators = [];
   }
 }

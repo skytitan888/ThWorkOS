@@ -10216,6 +10216,8 @@ export interface CustomProviderConfig {
   automatedTaskModelKey?: string;
   preferStrongForVerification?: boolean;
   reasoningEffort?: LLMReasoningEffort;
+  /** Extra credentials rotated into when the active key exhausts its quota or is rejected. */
+  additionalCredentials?: LLMProviderCredential[];
 }
 
 export interface ProviderRoutingSettings {
@@ -10229,6 +10231,8 @@ export interface ProviderRoutingSettings {
   automatedTaskModelKey?: string;
   preferStrongForVerification?: boolean;
   reasoningEffort?: LLMReasoningEffort;
+  /** Extra credentials rotated into when the active key exhausts its quota or is rejected. */
+  additionalCredentials?: LLMProviderCredential[];
 }
 
 export interface LLMProviderFallbackConfig {

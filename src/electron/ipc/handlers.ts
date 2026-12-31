@@ -6955,8 +6955,8 @@ export async function setupIpcHandlers(
       return realPath || resolvedPath;
     },
   });
-  const gitHubWork = setupVoiceModelHandlers();
-setupGitHubWorkHandlers({
+  setupVoiceModelHandlers();
+  const gitHubWork = setupGitHubWorkHandlers({
     workspaces: async () =>
       (await workspaceRepo.findAll()).filter(
         (workspace) => !workspace.isTemp && !isTempWorkspaceId(workspace.id),

@@ -77,7 +77,7 @@ The app is not signed with an Apple or Microsoft certificate. The macOS and Wind
 ### Your first task
 
 1. **Open CoWork OS.** On macOS the first start may ask for the `CoWork OS Safe Storage` keychain item, which protects your saved keys. Enter your Mac password and click **Always Allow**.
-2. **Connect an AI.** Sign in to OpenRouter, ChatGPT or Grok, [run a model on your Mac](docs/providers.md#run-a-model-on-this-computer), use a running Ollama or LM Studio, paste an API key, or turn on your own Claude Code ([read this first](docs/claude-code-runtime.md#read-this-first)). New to this? OpenRouter starts on free models and needs no API key.
+2. **Connect an AI.** Sign in to OpenRouter, ChatGPT or Grok, use a running Ollama or LM Studio, paste an API key, or turn on your own Claude Code ([read this first](docs/claude-code-runtime.md#read-this-first)). New to this? OpenRouter starts on free models and needs no API key.
 3. **Choose a folder.** If you use Claude Code or Codex, **Find my projects** on the first page brings in the folders you worked in. Press **Start**, then pick **Work in a folder** below the message box.
 4. **Describe a task**, for example "Make a spreadsheet of the invoices in this folder, with a total per vendor". You see each step, and the ones that need your answer wait for you.
 
@@ -130,8 +130,8 @@ In **Machines**, send just `chapter.md` to a Linux machine over SSH and run `wc 
 </p>
 
 - **CoWork's own agent, with the model you choose.** Sign in with ChatGPT, OpenRouter or Grok, add an API key for Claude, OpenAI, Gemini, DeepSeek and others, or run a local model. You can switch the model of a session and keep its history. [Models & Access](docs/providers.md)
-- **Your own Claude Code.** Run a session in the Claude Code installed on your computer, with its own sign-in. With **Ask for approval** you see each change, command and web request first, and you can follow how much of your plan's limits is used. In **Plan** it shows you a plan and changes nothing until you start the work. [Set it up](docs/claude-code-runtime.md#set-it-up)
-- **Other agents.** The command-line programs of GitHub Copilot, Cursor, OpenCode, Hermes Agent, Factory Droid, Codex, Grok Build, Kiro and Antigravity run sessions too, and so does Pi through a separate adapter. Muse Code is experimental. Search the public registry in **Settings > AI & Models > Agents** for more. Each agent uses its own sign-in and models. [Set them up](docs/connected-agents.md#set-it-up)
+- **Your own Claude Code.** Run a session in the Claude Code installed on your computer, with its own sign-in. With **Ask for approval** you see each change, command and web request first, and you can follow how much of your plan's limits is used. [Set it up](docs/claude-code-runtime.md#set-it-up)
+- **Other agents.** The command-line programs of GitHub Copilot, Cursor, OpenCode, Hermes Agent, Factory Droid, Grok Build, Kiro and Antigravity run sessions too, and so do Codex and Pi through a separate adapter. Muse Code is experimental. Search the public registry in **Settings > AI & Models > Agents** for more. Each agent uses its own sign-in and models. [Set them up](docs/connected-agents.md#set-it-up)
 - **Continue a chat.** A chat you began in Claude Code, or in an agent you added, goes on in CoWork in the same folder. [How it works](docs/outside-chats.md)
 - **Second opinion.** Another model reads a reply and lists its points, and you send back the ones you agree with. [How to ask](docs/second-opinion.md)
 - **When your subscription's limit is reached.** With a provider such as ChatGPT, a session can go on after the reset if you ask for it, or continue with another model now. In Claude Code you can ask for a reminder. [Plan limits](docs/providers.md#when-a-plans-usage-limit-is-reached)
@@ -161,7 +161,7 @@ In **Machines**, send just `chapter.md` to a Linux machine over SSH and run `wc 
 
 **Pick up where you left off.** [Edit and rerun a message](docs/getting-started.md#editing-a-message-you-sent), [snooze a session](docs/getting-started.md#snoozing-a-session) or [open it in a separate window](docs/getting-started.md#a-session-in-its-own-window). Press **⌥↑** on Mac or **Alt+↑** on Windows and Linux to recall earlier messages. Search the 18 Settings pages for an individual setting or change your keyboard shortcuts.
 
-**More tools.** Say what you want done in the Mac app you are using ([Live session](docs/live-session-guide.md)), let the agent work in other apps on macOS, Windows and Linux ([computer use](docs/computer-use.md)), or make [3D models with Meshy](docs/meshy-3d.md). The [Feature Tour](docs/feature-tour.md) has the full list.
+**More tools.** Say what you want done in the Mac app you are using ([Live session](docs/live-session-guide.md)), let the agent work in other apps on macOS and Windows ([computer use](docs/computer-use.md)), or make [3D models with Meshy](docs/meshy-3d.md). The [Feature Tour](docs/feature-tour.md) has the full list.
 
 **From a terminal or a browser.** After `npm install -g cowork-os`, `cowork` opens a text interface and `cowork run "..."` runs one task. On Windows and Linux it has its own settings, apart from the app's. [CoWork CLI](docs/cli.md). The app can also open in a browser, as a preview without some desktop features. [Remote Access](docs/remote-access.md)
 
@@ -267,10 +267,10 @@ Guides: [Hermes](docs/migrating-from-hermes.md) · [OpenClaw](docs/migrating-fro
 | Installer/server downloads | 13,067 | 13,067 |
 | Download delta | +91 | n/a |
 | npm downloads | 921 (last week) | 14,517 |
-| GitHub views, last 14-ish days | 2,160 total / 1,108 unique | n/a |
-| GitHub clones, last 14-ish days | 31,243 total / 3,129 unique | n/a |
+| GitHub views, last 14-ish days | unavailable | n/a |
+| GitHub clones, last 14-ish days | unavailable | n/a |
 
-Generated 2027-01-01T10:59:04.349Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
+Generated 2027-01-01T11:03:41.305Z. These are public GitHub/npm adoption signals, not active-user or in-app telemetry numbers. All-time values are shown only where the source API provides lifetime coverage. [Full report](docs/public-adoption-stats.md).
 <!-- COWORK_PUBLIC_ADOPTION_STATS_END -->
 
 ## License

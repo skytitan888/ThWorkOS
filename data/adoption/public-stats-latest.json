@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T10:59:04.349Z",
+  "generatedAt": "2027-01-01T11:03:41.305Z",
   "generatedDay": "2027-01-01",
   "privacy": {
     "source": "Public GitHub/npm APIs plus owner-only GitHub traffic APIs when available.",
@@ -18,7 +18,7 @@
       "watchers": 3,
       "openIssues": 17,
       "archived": false,
-      "pushedAt": "2027-01-01T10:52:41Z",
+      "pushedAt": "2027-01-01T11:03:32Z",
       "updatedAt": "2027-01-01T10:21:43Z"
     },
     "releases": {
@@ -4304,282 +4304,20 @@
     "traffic": {
       "note": "GitHub traffic endpoints expose roughly the last 14 days and require repository access.",
       "views": {
-        "status": "available",
-        "data": {
-          "count": 2160,
-          "uniques": 1108,
-          "views": [
-            {
-              "timestamp": "2026-12-18T00:00:00Z",
-              "count": 118,
-              "uniques": 79
-            },
-            {
-              "timestamp": "2026-12-19T00:00:00Z",
-              "count": 103,
-              "uniques": 72
-            },
-            {
-              "timestamp": "2026-12-20T00:00:00Z",
-              "count": 120,
-              "uniques": 56
-            },
-            {
-              "timestamp": "2026-12-21T00:00:00Z",
-              "count": 131,
-              "uniques": 94
-            },
-            {
-              "timestamp": "2026-12-22T00:00:00Z",
-              "count": 184,
-              "uniques": 127
-            },
-            {
-              "timestamp": "2026-12-23T00:00:00Z",
-              "count": 186,
-              "uniques": 95
-            },
-            {
-              "timestamp": "2026-12-24T00:00:00Z",
-              "count": 141,
-              "uniques": 92
-            },
-            {
-              "timestamp": "2026-12-25T00:00:00Z",
-              "count": 86,
-              "uniques": 71
-            },
-            {
-              "timestamp": "2026-12-26T00:00:00Z",
-              "count": 155,
-              "uniques": 119
-            },
-            {
-              "timestamp": "2026-12-27T00:00:00Z",
-              "count": 185,
-              "uniques": 119
-            },
-            {
-              "timestamp": "2026-12-28T00:00:00Z",
-              "count": 181,
-              "uniques": 99
-            },
-            {
-              "timestamp": "2026-12-29T00:00:00Z",
-              "count": 160,
-              "uniques": 80
-            },
-            {
-              "timestamp": "2026-12-30T00:00:00Z",
-              "count": 210,
-              "uniques": 99
-            },
-            {
-              "timestamp": "2026-12-31T00:00:00Z",
-              "count": 200,
-              "uniques": 113
-            }
-          ]
-        }
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       },
       "clones": {
-        "status": "available",
-        "data": {
-          "count": 31243,
-          "uniques": 3129,
-          "clones": [
-            {
-              "timestamp": "2026-12-18T00:00:00Z",
-              "count": 709,
-              "uniques": 83
-            },
-            {
-              "timestamp": "2026-12-19T00:00:00Z",
-              "count": 384,
-              "uniques": 94
-            },
-            {
-              "timestamp": "2026-12-20T00:00:00Z",
-              "count": 397,
-              "uniques": 75
-            },
-            {
-              "timestamp": "2026-12-21T00:00:00Z",
-              "count": 843,
-              "uniques": 108
-            },
-            {
-              "timestamp": "2026-12-22T00:00:00Z",
-              "count": 1031,
-              "uniques": 159
-            },
-            {
-              "timestamp": "2026-12-23T00:00:00Z",
-              "count": 2137,
-              "uniques": 464
-            },
-            {
-              "timestamp": "2026-12-24T00:00:00Z",
-              "count": 1905,
-              "uniques": 271
-            },
-            {
-              "timestamp": "2026-12-25T00:00:00Z",
-              "count": 3584,
-              "uniques": 469
-            },
-            {
-              "timestamp": "2026-12-26T00:00:00Z",
-              "count": 3172,
-              "uniques": 348
-            },
-            {
-              "timestamp": "2026-12-27T00:00:00Z",
-              "count": 2138,
-              "uniques": 461
-            },
-            {
-              "timestamp": "2026-12-28T00:00:00Z",
-              "count": 3857,
-              "uniques": 443
-            },
-            {
-              "timestamp": "2026-12-29T00:00:00Z",
-              "count": 2746,
-              "uniques": 305
-            },
-            {
-              "timestamp": "2026-12-30T00:00:00Z",
-              "count": 3679,
-              "uniques": 504
-            },
-            {
-              "timestamp": "2026-12-31T00:00:00Z",
-              "count": 4661,
-              "uniques": 550
-            }
-          ]
-        }
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       },
       "referrers": {
-        "status": "available",
-        "data": [
-          {
-            "referrer": "github.com",
-            "count": 181,
-            "uniques": 118
-          },
-          {
-            "referrer": "Google",
-            "count": 165,
-            "uniques": 142
-          },
-          {
-            "referrer": "chatgpt.com",
-            "count": 76,
-            "uniques": 49
-          },
-          {
-            "referrer": "search.brave.com",
-            "count": 28,
-            "uniques": 16
-          },
-          {
-            "referrer": "Bing",
-            "count": 22,
-            "uniques": 18
-          },
-          {
-            "referrer": "coworkosapp.com",
-            "count": 18,
-            "uniques": 16
-          },
-          {
-            "referrer": "t.co",
-            "count": 10,
-            "uniques": 9
-          },
-          {
-            "referrer": "sourceforge.net",
-            "count": 4,
-            "uniques": 4
-          },
-          {
-            "referrer": "DuckDuckGo",
-            "count": 3,
-            "uniques": 3
-          },
-          {
-            "referrer": "l.meta.ai",
-            "count": 2,
-            "uniques": 2
-          }
-        ]
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       },
       "paths": {
-        "status": "available",
-        "data": [
-          {
-            "path": "/CoWork-OS/CoWork-OS",
-            "title": "Overview",
-            "count": 484,
-            "uniques": 342
-          },
-          {
-            "path": "/cowork-os/cowork-os",
-            "title": "Overview",
-            "count": 264,
-            "uniques": 202
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/blob/main/i18n/README.zh-CN.md",
-            "title": "/blob/main/i18n/README.zh-CN.md",
-            "count": 66,
-            "uniques": 40
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/releases/tag/v0.5.66",
-            "title": "/releases/tag/v0.5.66",
-            "count": 59,
-            "uniques": 49
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/pulls",
-            "title": "/pulls",
-            "count": 55,
-            "uniques": 18
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/releases",
-            "title": "/releases",
-            "count": 53,
-            "uniques": 40
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/releases/tag/v0.5.64",
-            "title": "/releases/tag/v0.5.64",
-            "count": 42,
-            "uniques": 30
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/issues",
-            "title": "/issues",
-            "count": 39,
-            "uniques": 20
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-today.webp",
-            "title": "/blob/main/resources/branding/images/readme-today.webp",
-            "count": 38,
-            "uniques": 34
-          },
-          {
-            "path": "/CoWork-OS/CoWork-OS/tree/main",
-            "title": "/tree/main",
-            "count": 20,
-            "uniques": 19
-          }
-        ]
+        "status": "unavailable",
+        "reason": "403 Forbidden: Resource not accessible by integration"
       }
     }
   },
@@ -4626,6 +4364,6 @@
         "windows": 30
       }
     },
-    "previousSnapshotGeneratedAt": "2026-12-31T10:47:53.559Z"
+    "previousSnapshotGeneratedAt": "2026-12-31T10:54:01.895Z"
   }
 }

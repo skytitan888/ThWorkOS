@@ -1,6 +1,6 @@
 # Public Adoption Stats
 
-Generated at: 2027-01-01T10:59:04.349Z
+Generated at: 2027-01-01T11:03:41.305Z
 
 These numbers are acquisition and download-intent signals for CoWork OS. They do **not** measure active users, first launch, successful task completion, model configuration, retention, prompts, files, emails, or any in-app content.
 
@@ -21,8 +21,8 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 | npm downloads, last week | 921 |
 | npm downloads, last month | 3,134 |
 | npm downloads, all time | 14,517 |
-| GitHub views, last 14-ish days | 2,160 total / 1,108 unique |
-| GitHub clones, last 14-ish days | 31,243 total / 3,129 unique |
+| GitHub views, last 14-ish days | unavailable |
+| GitHub clones, last 14-ish days | unavailable |
 
 ## Release Downloads By Platform
 
@@ -62,31 +62,13 @@ These numbers are acquisition and download-intent signals for CoWork OS. They do
 
 | Rank | Item | Count | Uniques |
 |---:|---|---:|---:|
-| 1 | github.com | 181 | 118 |
-| 2 | Google | 165 | 142 |
-| 3 | chatgpt.com | 76 | 49 |
-| 4 | search.brave.com | 28 | 16 |
-| 5 | Bing | 22 | 18 |
-| 6 | coworkosapp.com | 18 | 16 |
-| 7 | t.co | 10 | 9 |
-| 8 | sourceforge.net | 4 | 4 |
-| 9 | DuckDuckGo | 3 | 3 |
-| 10 | l.meta.ai | 2 | 2 |
+| - | unavailable | n/a | n/a |
 
 ## Top GitHub Paths
 
 | Rank | Item | Count | Uniques |
 |---:|---|---:|---:|
-| 1 | /CoWork-OS/CoWork-OS | 484 | 342 |
-| 2 | /cowork-os/cowork-os | 264 | 202 |
-| 3 | /CoWork-OS/CoWork-OS/blob/main/i18n/README.zh-CN.md | 66 | 40 |
-| 4 | /CoWork-OS/CoWork-OS/releases/tag/v0.5.66 | 59 | 49 |
-| 5 | /CoWork-OS/CoWork-OS/pulls | 55 | 18 |
-| 6 | /CoWork-OS/CoWork-OS/releases | 53 | 40 |
-| 7 | /CoWork-OS/CoWork-OS/releases/tag/v0.5.64 | 42 | 30 |
-| 8 | /CoWork-OS/CoWork-OS/issues | 39 | 20 |
-| 9 | /CoWork-OS/CoWork-OS/blob/main/resources/branding/images/readme-today.webp | 38 | 34 |
-| 10 | /CoWork-OS/CoWork-OS/tree/main | 20 | 19 |
+| - | unavailable | n/a | n/a |
 
 ## Data Policy
 

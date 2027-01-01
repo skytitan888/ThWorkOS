@@ -93,7 +93,7 @@ export const TAKES_MESSAGES = "takes_messages";
 /** And its own request: questions for the person, answered with what they chose, or with nothing. */
 export const ASK_PERSON = "cowork/ask_person";
 
-const ASK_IN_REPLY = "(CoWork OS can't show this question. Ask it in your reply instead.)";
+const ASK_IN_REPLY = "(ThWork OS can't show this question. Ask it in your reply instead.)";
 const NO_ANSWER = "(The user didn't answer. Go on with a safe default, or ask in your reply.)";
 
 export function codexAskProblem(
@@ -102,7 +102,7 @@ export function codexAskProblem(
 ): string | undefined {
   const [, major, minor] = /^(\d+)\.(\d+)\./.exec(version ?? "") ?? [];
   if (Number(major) === 0 && Number(minor) >= ASKS_SINCE) return undefined;
-  return `CoWork OS knows how to make it ask in version 0.${ASKS_SINCE} and later 0.x versions, not in ${version || "one without a number"}. Update it, or ${otherwise}.`;
+  return `ThWork OS knows how to make it ask in version 0.${ASKS_SINCE} and later 0.x versions, not in ${version || "one without a number"}. Update it, or ${otherwise}.`;
 }
 
 const shownPath = (file: string): string =>
@@ -201,7 +201,7 @@ export class CodexRpc implements AgentRpc {
   }
 
   private async initialize(timeoutMs?: number): Promise<unknown> {
-    const clientInfo = { name: "cowork_os", title: "CoWork OS", version: "1" };
+    const clientInfo = { name: "cowork_os", title: "ThWork OS", version: "1" };
     const answer = fields(
       await this.rpc.request(
         "initialize",
@@ -705,7 +705,7 @@ export class CodexRpc implements AgentRpc {
       case "item/tool/requestUserInput":
         return { answers: await this.askPerson(records(params.questions)) };
       default:
-        throw new RpcError(METHOD_NOT_FOUND, "CoWork OS does not offer this.");
+        throw new RpcError(METHOD_NOT_FOUND, "ThWork OS does not offer this.");
     }
   }
 

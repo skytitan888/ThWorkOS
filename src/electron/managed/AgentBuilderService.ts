@@ -621,10 +621,10 @@ function buildInstructions(planName: string, prompt: string, missingCount: numbe
       ? "If a required integration is missing, explain what is blocked and continue with available context."
       : "Use the connected tools and workspace context to complete the request.";
   return [
-    `You are ${planName}, a private CoWork OS managed agent created for personal use.`,
+    `You are ${planName}, a private ThWork OS managed agent created for personal use.`,
     "",
     "Mission:",
-    prompt || "Help the user run a focused workflow inside CoWork OS.",
+    prompt || "Help the user run a focused workflow inside ThWork OS.",
     "",
     "Operating rules:",
     "- Use only tools, skills, files, and integrations that are explicitly enabled in the managed environment.",
@@ -667,7 +667,7 @@ export function buildFallbackAgentPlan(
     inventory.mcpServers.some((server) => server.id === serverId && isServerReady(server)),
   );
   const name = titleizeAgentName(prompt, template?.name || "Personal Agent");
-  const description = prompt || template?.description || "A private CoWork OS agent.";
+  const description = prompt || template?.description || "A private ThWork OS agent.";
   const missingConnections = inferred.missingConnections;
   const selectionRequirements = dedupeSelectionRequirements([
     ...inferred.selectionRequirements,
@@ -712,7 +712,7 @@ export function buildFallbackAgentPlan(
     workflowBrief: description,
     capabilities: uniqueStrings(
       [
-        "Answer and act from your CoWork OS context",
+        "Answer and act from your ThWork OS context",
         selectedToolFamilies.includes("communication")
           ? "Draft communication for approval"
           : undefined,
@@ -1202,7 +1202,7 @@ export class AgentBuilderService {
         model,
         maxTokens: 2600,
         system: [
-          "You create private personal CoWork OS managed agents from a user's prompt.",
+          "You create private personal ThWork OS managed agents from a user's prompt.",
           "Return exactly one JSON object. Do not include markdown.",
           "Only select tools, skills, and MCP servers that appear enabled in the inventory.",
           "Do not select a specific integration or skill from generic wording when multiple enabled options fit.",
@@ -1210,7 +1210,7 @@ export class AgentBuilderService {
           "Disconnected inferred integrations must be returned as missingConnections, not selectedMcpServers.",
           "Do not select arbitrary Slack channels. If Slack is needed, add a Slack channel missing connection.",
           "Only enable scheduleConfig when the prompt clearly asks for recurrence.",
-          "Use private sharing, ownerLabel You, CoWork OS surface, read-only auto approval, write approval gates.",
+          "Use private sharing, ownerLabel You, ThWork OS surface, read-only auto approval, write approval gates.",
         ].join("\n"),
         messages: [
           {

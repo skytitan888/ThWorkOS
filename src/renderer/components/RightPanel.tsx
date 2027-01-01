@@ -2330,7 +2330,7 @@ function RightPanelComponent({
 
       {/* Below the other sections, in the panel's free space. */}
       {task ? (
-        <ComputerUseLiveCard taskId={task.id} agentName={agentContext.agentName || "CoWork OS"} />
+        <ComputerUseLiveCard taskId={task.id} agentName={agentContext.agentName || "ThWork OS"} />
       ) : null}
 
       {/* Footer note */}

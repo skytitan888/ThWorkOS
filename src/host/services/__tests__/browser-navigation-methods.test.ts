@@ -543,7 +543,7 @@ describe("browser navigation desktop methods", () => {
     expect(gateway.sendMessage).toHaveBeenCalledWith(
       "slack",
       "chat-123",
-      "Test delivery from CoWork OS",
+      "Test delivery from ThWork OS",
       { channelDbId: "enabled-channel", parseMode: "text" },
     );
 
@@ -919,7 +919,7 @@ describe("browser navigation desktop methods", () => {
           description: "Public catalog entry",
           version: "1.0.0",
           source: "cowork",
-          author: "CoWork OS",
+          author: "ThWork OS",
           tags: ["review"],
           homepage: "https://example.test/hidden-homepage",
           prompt: "private catalog payload",
@@ -1022,7 +1022,7 @@ describe("browser navigation desktop methods", () => {
       name: "PostgreSQL",
       description: "Read-only database connector",
       version: "1.0.0",
-      author: "CoWork OS",
+      author: "ThWork OS",
       homepage: "https://example.test/homepage",
       repository: "https://example.test/repository",
       license: "MIT",

@@ -16,7 +16,7 @@ import { mkdtempSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const MEMORY_REPO_GIT_NAME = "CoWork OS";
+export const MEMORY_REPO_GIT_NAME = "ThWork OS";
 export const MEMORY_REPO_GIT_EMAIL = "memory@cowork.invalid";
 const GIT_TIMEOUT_MS = 10_000;
 /** fetch/push/pull/clone talk to a remote (Phase 4 sync): longer timeout, never prompt. */

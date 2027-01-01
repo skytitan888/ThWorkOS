@@ -88,7 +88,7 @@ function writeCallbackPage(res: ServerResponse, ok: boolean): void {
   res.end(
     `<!doctype html><html><body style="font-family:-apple-system,system-ui,sans-serif;padding:48px;color:#111">` +
       `<h1 style="font-size:20px;font-weight:600">${ok ? "Signed in to OpenRouter" : "OpenRouter sign-in did not finish"}</h1>` +
-      `<p>${ok ? "You can close this tab and return to CoWork OS." : "Return to CoWork OS and try again."}</p>` +
+      `<p>${ok ? "You can close this tab and return to ThWork OS." : "Return to ThWork OS and try again."}</p>` +
       `</body></html>`,
   );
 }

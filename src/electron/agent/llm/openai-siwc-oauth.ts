@@ -22,7 +22,7 @@ export const SIWC_TOKEN_URL = `${SIWC_ISSUER}/api/accounts/oauth/token`;
 const SIWC_DISCOVERY_URL = `${SIWC_ISSUER}/.well-known/openid-configuration`;
 export const SIWC_RESOURCE = "https://api.openai.com/v1";
 export const SIWC_DYNAMIC_CLIENT_ID = "dynamic_agent_client";
-export const SIWC_AGENT_NAME = "CoWork OS";
+export const SIWC_AGENT_NAME = "ThWork OS";
 export const SIWC_SCOPE =
   "openid profile email offline_access resource.invoke chatgpt.tokens.use.direct";
 const SIWC_REDIRECT_HOST = "127.0.0.1";
@@ -349,12 +349,12 @@ export function startSiwcCallbackServer(
       }
       // Ignore stray requests that do not belong to this attempt (CSRF guard).
       if ((url.searchParams.get("state") || "") !== expectedState) {
-        writeCallbackPage(res, false, "This sign-in link is not active. Start again in CoWork OS.");
+        writeCallbackPage(res, false, "This sign-in link is not active. Start again in ThWork OS.");
         return;
       }
       const error = url.searchParams.get("error");
       if (error) {
-        writeCallbackPage(res, false, "You can close this tab and return to CoWork OS.");
+        writeCallbackPage(res, false, "You can close this tab and return to ThWork OS.");
         finish(() =>
           rejectResult(
             new OpenAISiwcError(
@@ -374,7 +374,7 @@ export function startSiwcCallbackServer(
         return;
       }
       const issuedClientId = url.searchParams.get("client_id")?.trim() || undefined;
-      writeCallbackPage(res, true, "You can close this tab and return to CoWork OS.");
+      writeCallbackPage(res, true, "You can close this tab and return to ThWork OS.");
       finish(() => resolveResult({ code, issuedClientId }));
     });
 
@@ -542,7 +542,7 @@ async function readTokenError(response: Response): Promise<OpenAISiwcError> {
   const message = requiresReauth
     ? "Your ChatGPT sign-in has expired. Sign in with ChatGPT again in Settings."
     : code === "invalid_client"
-      ? "OpenAI rejected CoWork OS's client registration (invalid_client). Sign in with ChatGPT again."
+      ? "OpenAI rejected ThWork OS's client registration (invalid_client). Sign in with ChatGPT again."
       : `ChatGPT token request failed (${response.status}${code ? ` ${code}` : ""})${
           description ? `: ${description}` : ""
         }`;

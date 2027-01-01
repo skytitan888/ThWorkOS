@@ -62,7 +62,7 @@ describe("how each editor is started", () => {
     });
   });
 
-  it("keeps CoWork's own process settings and vault tokens to itself", () => {
+  it("keeps ThWork's own process settings and vault tokens to itself", () => {
     expect(
       editorEnvironment({
         PATH: "/usr/bin",

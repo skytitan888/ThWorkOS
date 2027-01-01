@@ -306,7 +306,7 @@ describeWithGit("GitNotesSource with a local fixture remote", () => {
     expect(config).toMatch(/allow = never/);
 
     await commitAndPush(remote.work, "Osprey.md", "# Osprey\nOsprey is the new codename.");
-    // A local edit in CoWork's copy is put back to the remote state by the pull.
+    // A local edit in ThWork's copy is put back to the remote state by the pull.
     fs.writeFileSync(path.join(root, "src-1", "Falcon.md"), "# Falcon\nEdited here.");
     clock += 60_000;
     const second = await source.refresh();

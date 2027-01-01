@@ -73,7 +73,7 @@ describe("classifying a used-up plan", () => {
     ],
     [
       "Sign in with ChatGPT, which gives no time",
-      failure("CoWork OS reached its ChatGPT usage limit. Wait for the limit to reset.", {
+      failure("ThWork OS reached its ChatGPT usage limit. Wait for the limit to reset.", {
         status: 429,
         code: "subscription_sharing_usage_limit_exceeded",
         retryable: false,

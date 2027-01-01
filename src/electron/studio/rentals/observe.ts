@@ -187,7 +187,7 @@ function closed(entry: RentalEntry, cloud: Cloud, endedAt: number): RentalChange
       endedAt,
       error: expected
         ? undefined
-        : `${STUDIO_CLOUD_LABELS[entry.rental.cloud]} no longer has this machine. CoWork OS did not end it. If you didn't either, look at ${STUDIO_CLOUD_LABELS[entry.rental.cloud]}'s page once.`,
+        : `${STUDIO_CLOUD_LABELS[entry.rental.cloud]} no longer has this machine. ThWork OS did not end it. If you didn't either, look at ${STUDIO_CLOUD_LABELS[entry.rental.cloud]}'s page once.`,
     },
   };
 }

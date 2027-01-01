@@ -38,7 +38,7 @@ export type AttentionKind =
   | "memory_change"
   /** Something on the user's calendar to decide: a conflict, a focus hold, meeting prep. */
   | "calendar"
-  /** A reply CoWork drafted to mail that needs one, or the offer to draft them. */
+  /** A reply ThWork drafted to mail that needs one, or the offer to draft them. */
   | "mail_reply";
 
 /** Who is asking. */
@@ -736,7 +736,7 @@ export function attentionMailReplyOffer(now: number, context: AttentionTaskConte
     state: "Suggested",
     title: "Draft replies to mail that needs you?",
     detail:
-      "CoWork OS can draft up to 3 replies a day to threads waiting on you. Your AI provider " +
+      "ThWork OS can draft up to 3 replies a day to threads waiting on you. Your AI provider " +
       "reads those threads to write them. Nothing is sent until you press Send.",
     createdAt: now,
     urgent: false,

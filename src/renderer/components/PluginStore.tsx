@@ -296,7 +296,7 @@ export function PluginStore({
   const normalizeAuthor = (author?: string): string => {
     const trimmed = typeof author === "string" ? author.trim() : "";
     if (!trimmed) return "Unknown";
-    return /^cowork-oss$/i.test(trimmed) ? "CoWork OS" : trimmed;
+    return /^cowork-oss$/i.test(trimmed) ? "ThWork OS" : trimmed;
   };
 
   return (

@@ -161,7 +161,7 @@ export function pilotMemo(
     .join("");
   return `<!doctype html><html lang="en"><meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-  <title>CoWork OS · Closure pilot</title>
+  <title>ThWork OS · Closure pilot</title>
   <style>
   @page{size:A4;margin:13mm}body{max-width:740px;margin:32px auto;padding:0 12px;color:#192e3c;font:14px/1.45 system-ui,sans-serif}
   header{border-top:4px solid #176a63;padding-top:12px;color:#176a63;font-weight:650;letter-spacing:.08em}

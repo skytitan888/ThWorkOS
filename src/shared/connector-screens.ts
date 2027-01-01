@@ -1,7 +1,7 @@
 /**
  * Connector screens: interactive pages an MCP server attaches to a tool (the MCP Apps
  * extension, `io.modelcontextprotocol/ui`). The page is untrusted. It runs in a sandboxed
- * frame without an origin and reaches CoWork only over the messages in
+ * frame without an origin and reaches ThWork only over the messages in
  * `src/renderer/utils/connector-screen-bridge.ts`.
  */
 

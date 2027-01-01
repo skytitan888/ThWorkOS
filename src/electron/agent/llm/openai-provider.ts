@@ -806,7 +806,7 @@ export class OpenAIProvider implements LLMProvider {
         {
           type: "namespace",
           name: SIWC_TOOL_NAMESPACE,
-          description: "CoWork OS tools available to this task.",
+          description: "ThWork OS tools available to this task.",
           tools: body.tools,
         },
       ];
@@ -830,11 +830,11 @@ export class OpenAIProvider implements LLMProvider {
     switch (code) {
       case "subscription_sharing_user_not_eligible":
         message =
-          "Your ChatGPT plan can't be used in CoWork OS. Sign in with an eligible ChatGPT Plus or Pro account, or use an OpenAI API key.";
+          "Your ChatGPT plan can't be used in ThWork OS. Sign in with an eligible ChatGPT Plus or Pro account, or use an OpenAI API key.";
         break;
       case "subscription_sharing_usage_limit_exceeded":
         message =
-          "CoWork OS reached its ChatGPT usage limit. Wait for the limit to reset or raise the CoWork OS cap in ChatGPT settings.";
+          "ThWork OS reached its ChatGPT usage limit. Wait for the limit to reset or raise the ThWork OS cap in ChatGPT settings.";
         break;
       case "subscription_sharing_unsupported_capability":
         message = `This request uses a feature Sign in with ChatGPT doesn't support yet: ${detail}`;

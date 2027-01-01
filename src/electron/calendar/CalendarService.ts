@@ -37,7 +37,7 @@ const BACKGROUND_TIMEOUT_MS = 4000;
 /** After a failed background read, the next ones fail fast for this long. */
 const FAILURE_BACKOFF_MS = 60 * 1000;
 const MAX_EVENTS = 100;
-const HOLD_NOTE = "Held by CoWork OS so this has time on your calendar.";
+const HOLD_NOTE = "Held by ThWork OS so this has time on your calendar.";
 
 type RawEvent = {
   id?: unknown;

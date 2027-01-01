@@ -1,5 +1,5 @@
 /**
- * What CoWork does about a session that stopped because a plan's usage limit was reached.
+ * What ThWork does about a session that stopped because a plan's usage limit was reached.
  *
  * - A session continues without the person only if they asked for it, in the session or for every
  *   session, and only at a time that the provider stated or the person picked, or as soon as the
@@ -47,7 +47,7 @@ export const MAX_CONTINUED_IN_A_ROW = 3;
 /** The furthest a person can pick; monthly allowances are the longest limits there are. */
 export const MAX_WAIT_MS = 32 * 24 * 60 * 60_000;
 /**
- * CoWork was closed when the wait ended. Later than this, the person has moved on, so they are
+ * ThWork was closed when the wait ended. Later than this, the person has moved on, so they are
  * reminded instead of finding a session at work that they no longer had in mind.
  */
 export const TOO_LATE_TO_CONTINUE_MS = 12 * 60 * 60_000;
@@ -85,7 +85,7 @@ export interface UsageLimitWait extends UsageLimitHit {
   hitAt: number;
   /** What happens next without the person, and when. */
   next?: { at: number; how: "continue" | "remind" };
-  /** How often CoWork continued since the model last answered. */
+  /** How often ThWork continued since the model last answered. */
   continued: number;
   /** Why a wait ended without the session going on. */
   problem?: "still_limited" | "not_sent" | "too_late" | "stopped" | "reminded";
@@ -145,7 +145,7 @@ export function figuresEndLimit(refusedAt: number, limits: ClaudeCodeLimits): bo
 
 /**
  * The limit ended before the stated time. A wait for that time ends now; a time the person picked
- * stays. Undefined when nothing changes: CoWork goes on early only once, because a refusal after
+ * stays. Undefined when nothing changes: ThWork goes on early only once, because a refusal after
  * that shows that the sign was wrong.
  */
 export function liftEarly(wait: UsageLimitWait, now: number): UsageLimitWait | undefined {

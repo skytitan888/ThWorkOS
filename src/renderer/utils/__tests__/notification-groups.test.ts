@@ -27,8 +27,8 @@ describe("cleanNotificationTitle", () => {
       title: "Exec",
       tag: "Approval needed",
     });
-    expect(cleanNotificationTitle("❌ CoWork OS documentation drift check failed")).toEqual({
-      title: "CoWork OS documentation drift check failed",
+    expect(cleanNotificationTitle("❌ ThWork OS documentation drift check failed")).toEqual({
+      title: "ThWork OS documentation drift check failed",
     });
   });
 });

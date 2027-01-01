@@ -33,7 +33,7 @@ export function readFileChanges(value: unknown): RequestUserInputFileChange[] | 
   return length <= MAX_APPROVAL_PREVIEW_LENGTH ? changes : undefined;
 }
 
-/** The change of CoWork OS's own file tools, read from the call the person is asked about. */
+/** The change of ThWork OS's own file tools, read from the call the person is asked about. */
 export function ownFileChangePreview(
   details: Record<string, unknown> | undefined,
 ): RequestUserInputPreview | undefined {

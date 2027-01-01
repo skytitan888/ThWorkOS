@@ -89,8 +89,8 @@ describe("macOS safeStorage legacy migration", () => {
       platform: "darwin",
       database: { prepare: vi.fn(() => ({ all: () => rows })) },
       repository: { loadWithStatus, save },
-      executable: "/Applications/CoWork OS.app/Contents/MacOS/CoWork OS",
-      appPath: "/Applications/CoWork OS.app/Contents/Resources/app.asar",
+      executable: "/Applications/ThWork OS.app/Contents/MacOS/ThWork OS",
+      appPath: "/Applications/ThWork OS.app/Contents/Resources/app.asar",
       logger,
       legacyAppNames: ["cowork-os"],
       spawnProcess: spawnProcess as never,
@@ -99,9 +99,9 @@ describe("macOS safeStorage legacy migration", () => {
 
     expect(migratedCount).toBe(1);
     expect(spawnProcess).toHaveBeenCalledWith(
-      "/Applications/CoWork OS.app/Contents/MacOS/CoWork OS",
+      "/Applications/ThWork OS.app/Contents/MacOS/ThWork OS",
       [
-        "/Applications/CoWork OS.app/Contents/Resources/app.asar",
+        "/Applications/ThWork OS.app/Contents/Resources/app.asar",
         "--cowork-safe-storage-migration-worker",
         "cowork-os",
       ],
@@ -191,8 +191,8 @@ describe("macOS safeStorage legacy migration", () => {
       platform: "darwin",
       database: { prepare: vi.fn(() => ({ all: () => rows })) },
       repository: { loadWithStatus, save },
-      executable: "/Applications/CoWork OS.app/Contents/MacOS/CoWork OS",
-      appPath: "/Applications/CoWork OS.app/Contents/Resources/app.asar",
+      executable: "/Applications/ThWork OS.app/Contents/MacOS/ThWork OS",
+      appPath: "/Applications/ThWork OS.app/Contents/Resources/app.asar",
       logger: { info: vi.fn(), warn: vi.fn() },
       spawnProcess: spawnProcess as never,
     });
@@ -361,8 +361,8 @@ describe("macOS safeStorage legacy migration", () => {
       platform: "darwin",
       database: { prepare },
       safeStorage,
-      executable: "/Applications/CoWork OS.app/Contents/MacOS/CoWork OS",
-      appPath: "/Applications/CoWork OS.app/Contents/Resources/app.asar",
+      executable: "/Applications/ThWork OS.app/Contents/MacOS/ThWork OS",
+      appPath: "/Applications/ThWork OS.app/Contents/Resources/app.asar",
       logger,
       legacyAppNames: ["cowork-os"],
       spawnProcess: spawnProcess as never,
@@ -515,8 +515,8 @@ describe("macOS safeStorage legacy migration: mailbox content", () => {
   const baseOptions = {
     platform: "darwin" as const,
     safeStorage,
-    executable: "/Applications/CoWork OS.app/Contents/MacOS/CoWork OS",
-    appPath: "/Applications/CoWork OS.app/Contents/Resources/app.asar",
+    executable: "/Applications/ThWork OS.app/Contents/MacOS/ThWork OS",
+    appPath: "/Applications/ThWork OS.app/Contents/Resources/app.asar",
     legacyAppNames: ["Electron", "cowork-os"],
   };
 

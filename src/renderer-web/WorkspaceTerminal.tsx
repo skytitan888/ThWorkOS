@@ -1057,7 +1057,7 @@ export function WorkspaceTerminal({
 
       {shellUnavailable && (
         <p className="web-terminal-message" role="alert">
-          Shell access is disabled for this task. Enable terminal access in CoWork OS, then refresh
+          Shell access is disabled for this task. Enable terminal access in ThWork OS, then refresh
           this panel.
         </p>
       )}

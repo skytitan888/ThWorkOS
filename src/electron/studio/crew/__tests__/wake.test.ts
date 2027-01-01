@@ -51,7 +51,7 @@ describe("rules of the channel", () => {
     expect(decideWake(input([over, last]))).toEqual({ wake: [over, last] });
   });
 
-  it("lets CoWork's own message through for longer, but not for ever or while paused", () => {
+  it("lets ThWork's own message through for longer, but not for ever or while paused", () => {
     const system = message({ kind: "system", fromSeatId: null, hop: WAIT_HOPS });
     expect(decideWake(input([system]))).toEqual({ wake: [system] });
     expect(decideWake(input([system], { paused: true }))).toEqual({ wake: null, reason: "paused" });

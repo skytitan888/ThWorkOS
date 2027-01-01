@@ -306,4 +306,4 @@ export const runProgress = z.object({
   ),
 });
 export type RunProgress = z.infer<typeof runProgress>;
-export const runFolder = (id: string) => `CoWork-Runs/${id}`;
+export const runFolder = (id: string) => `ThWork-Runs/${id}`;

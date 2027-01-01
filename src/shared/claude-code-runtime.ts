@@ -26,7 +26,7 @@ export const CLAUDE_CODE_IPC_CHANNELS = {
 /** The oldest version whose permission flags were checked against the real program. */
 export const CLAUDE_CODE_MIN_VERSION = "2.1.358";
 
-/** The person's own commands for signing in and out. CoWork only shows them; it never runs them. */
+/** The person's own commands for signing in and out. ThWork only shows them; it never runs them. */
 export const CLAUDE_CODE_SIGN_IN_COMMAND = "claude auth login";
 export const CLAUDE_CODE_SIGN_OUT_COMMAND = "claude auth logout";
 
@@ -34,9 +34,9 @@ export const CLAUDE_CODE_SIGN_OUT_COMMAND = "claude auth logout";
 export const CLAUDE_CODE_DISCLOSURE_VERSION = 2;
 
 export const CLAUDE_CODE_DISCLOSURE: readonly string[] = [
-  "CoWork OS starts the Claude Code you installed yourself. Claude Code keeps its own sign-in; CoWork OS never reads or stores it.",
+  "ThWork OS starts the Claude Code you installed yourself. Claude Code keeps its own sign-in; ThWork OS never reads or stores it.",
   "Usage counts against your own account and follows Anthropic's terms. Anthropic may bill it as extra usage, limit it or block it. Anthropic has not approved this integration.",
-  "Claude Code runs outside CoWork OS's sandbox. Ask for approval shows you every change, command and web request first. With Approve for me, Claude Code's own auto mode decides. With Full access, it does not ask.",
+  "Claude Code runs outside ThWork OS's sandbox. Ask for approval shows you every change, command and web request first. With Approve for me, Claude Code's own auto mode decides. With Full access, it does not ask.",
   "Only tasks and messages you send yourself in this app can use it. For anything unattended or shared, use an API key under AI provider settings instead.",
 ];
 
@@ -61,7 +61,7 @@ export const CLAUDE_CODE_SIGN_IN_LABELS: Record<ClaudeCodeSignInMethod, string> 
 export interface ClaudeCodeStatus {
   installed: boolean;
   version?: string;
-  /** The version is new enough for the safety flags CoWork relies on. */
+  /** The version is new enough for the safety flags ThWork relies on. */
   supported: boolean;
   signedIn: boolean;
   method: ClaudeCodeSignInMethod;
@@ -99,7 +99,7 @@ export interface ClaudeCodeLimits {
    */
   state: "available" | "not_applicable" | "unavailable" | "unchecked";
   windows: ClaudeCodeLimitWindow[];
-  /** How many limits were reported in a form CoWork can't read, so `windows` lacks them. */
+  /** How many limits were reported in a form ThWork can't read, so `windows` lacks them. */
   unreadable?: number;
   extraUsage?: { enabled: boolean; percent?: number };
   /** When the figures in `windows` were read. A failed refresh keeps the older time. */
@@ -108,7 +108,7 @@ export interface ClaudeCodeLimits {
   failedAt?: number;
   /** No automatic read before this time, after a failed one. */
   retryAt?: number;
-  /** Reading the limits would now cost a model call, so CoWork no longer asks. */
+  /** Reading the limits would now cost a model call, so ThWork no longer asks. */
   stopped?: boolean;
   notice?: ClaudeCodeLimitNotice;
 }
@@ -231,15 +231,15 @@ export function claudeCodeAccessFor(profile: {
 /** What the access menu says about a choice while Claude Code is selected. */
 export const CLAUDE_CODE_ACCESS_DESCRIPTIONS: Record<ClaudeCodeAccess, string> = {
   ask: "Claude Code asks you before every change, command and web request. Reading in the workspace doesn't ask.",
-  auto: "Claude Code's own auto mode checks each action and decides, without asking you. CoWork OS's protected locations and blocked commands stay off limits.",
-  full: "Claude Code changes files, runs commands and uses the network without asking. CoWork OS's protected locations and blocked commands stay off limits.",
+  auto: "Claude Code's own auto mode checks each action and decides, without asking you. ThWork OS's protected locations and blocked commands stay off limits.",
+  full: "Claude Code changes files, runs commands and uses the network without asking. ThWork OS's protected locations and blocked commands stay off limits.",
 };
 
 export const CLAUDE_CODE_NOTICE_CHANGED_MESSAGE =
   "The Claude Code notice changed. Read and accept it in Settings to turn Claude Code on again.";
 
 export const CLAUDE_CODE_ACCESS_MESSAGE =
-  "Claude Code runs outside CoWork OS's sandbox, so it can't keep to this access profile's limits. Choose Ask for approval, Approve for me or Full access, or pick another model.";
+  "Claude Code runs outside ThWork OS's sandbox, so it can't keep to this access profile's limits. Choose Ask for approval, Approve for me or Full access, or pick another model.";
 
 export const CLAUDE_CODE_REVIEW_ACCESS_MESSAGE =
   "This session's access has folder or site rules, or your administrator limits it, and Claude Code can't be held to that. Ask another model.";

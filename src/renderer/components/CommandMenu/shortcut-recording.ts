@@ -34,7 +34,7 @@ const RESERVED: ReadonlyArray<{ title: string; keys: ShortcutKeys }> = [
   { title: "Quit", keys: { mac: "⌘Q", other: "Ctrl+Q" } },
   { title: "Close window", keys: { mac: "⌘W", other: "Ctrl+W" } },
   { title: "Minimize", keys: { mac: "⌘M", other: "Ctrl+M" } },
-  { title: "Hide CoWork OS", keys: { mac: "⌘H" } },
+  { title: "Hide ThWork OS", keys: { mac: "⌘H" } },
   { title: "Hide others", keys: { mac: "⌥⌘H" } },
   { title: "Cut", keys: { mac: "⌘X", other: "Ctrl+X" } },
   { title: "Copy", keys: { mac: "⌘C", other: "Ctrl+C" } },

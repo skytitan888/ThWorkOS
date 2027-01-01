@@ -1,5 +1,5 @@
 /**
- * The microphone the person picked for CoWork (Settings > Voice), used by every place that
+ * The microphone the person picked for ThWork (Settings > Voice), used by every place that
  * records: the message box, dictation into other apps, voice tasks and the meeting recorder.
  *
  * It is saved by its name, not its device id: the recording windows each have their own browser

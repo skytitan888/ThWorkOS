@@ -22,7 +22,7 @@ pre{border-block:1px solid #d5dad5;white-space:pre-wrap;overflow-wrap:anywhere;p
 textarea{display:block;width:100%;margin:12px 0;padding:14px;border:1px solid #969c96;border-radius:8px;box-sizing:border-box;font:inherit}
 button{color:white;background:#23543b;padding:12px 18px;font:inherit;border:0;border-radius:9px;cursor:pointer}button:disabled{opacity:.5}
 </style></head>
-<body><p>CoWork OS · Personal review for <b>${escapeHtml(invitation.by)}</b></p><h1>${escapeHtml(packet.subject)}</h1>
+<body><p>ThWork OS · Personal review for <b>${escapeHtml(invitation.by)}</b></p><h1>${escapeHtml(packet.subject)}</h1>
 <p>Offline copy. No session access. Review only the material below. Your request will go to the owner for a decision.</p>
 <pre>${escapeHtml(packet.text)}</pre>
 <label>What should change?<textarea maxlength="2000" rows="5" placeholder="Explain the change and how to verify it."></textarea></label>

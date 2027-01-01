@@ -74,7 +74,7 @@ const PLACEHOLDER_USAGE = {
  *
  * Pi (by Mario Zechner) provides a unified interface to multiple LLM providers
  * including Anthropic, OpenAI, Google, xAI, Groq, Cerebras, OpenRouter, and more.
- * This provider lets CoWork OS route LLM calls through pi-ai's API layer.
+ * This provider lets ThWork OS route LLM calls through pi-ai's API layer.
  */
 export class PiProvider implements LLMProvider {
   readonly type = "pi" as const;
@@ -223,7 +223,7 @@ export class PiProvider implements LLMProvider {
         throw new Error(response.errorMessage || "Pi request failed");
       }
 
-      // Convert pi-ai response to CoWork OS format
+      // Convert pi-ai response to ThWork OS format
       return replay.bind(this.convertPiAiResponse(response));
     } catch (error: Any) {
       throwIfProviderBlocked(error);
@@ -481,7 +481,7 @@ export class PiProvider implements LLMProvider {
   }
 
   /**
-   * Convert pi-ai response to CoWork OS format
+   * Convert pi-ai response to ThWork OS format
    */
   private convertPiAiResponse(response: PiAiAssistantMessage): LLMResponse {
     const content: LLMContent[] = [];

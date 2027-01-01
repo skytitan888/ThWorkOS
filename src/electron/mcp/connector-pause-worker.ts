@@ -414,7 +414,7 @@ class Journal {
         }
         const first = found.findings?.[0];
         if (first && found.checkedAt && workspaceId && workspaceId !== "__all__")
-          this.pauseLocked({ workspaceId, reason: "incident" }, "CoWork OS", reviews, {
+          this.pauseLocked({ workspaceId, reason: "incident" }, "ThWork OS", reviews, {
             kind: first.kind,
             checkedAt: found.checkedAt,
             callId: id,
@@ -633,7 +633,7 @@ class Journal {
           .prepare("SELECT workspaceId FROM calls WHERE id=?")
           .get(id)?.workspaceId;
         if (typeof workspaceId === "string" && workspaceId && workspaceId !== "__all__")
-          this.pauseLocked({ workspaceId, reason: "incident" }, "CoWork OS", reviews ?? [], {
+          this.pauseLocked({ workspaceId, reason: "incident" }, "ThWork OS", reviews ?? [], {
             ...trigger,
             callId: id,
           });

@@ -78,8 +78,8 @@ export function PullRequestWatchControl({
           </button>
           <p className="prfu-watch-text">
             {askable
-              ? "CoWork OS keeps checking after you leave and asks this session to fix problems. You decide when it merges."
-              : "CoWork OS keeps checking after you leave and tells you when something needs fixing. This session only takes messages from you."}
+              ? "ThWork OS keeps checking after you leave and asks this session to fix problems. You decide when it merges."
+              : "ThWork OS keeps checking after you leave and tells you when something needs fixing. This session only takes messages from you."}
           </p>
         </>
       )}

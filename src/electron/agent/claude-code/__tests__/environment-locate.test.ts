@@ -8,7 +8,7 @@ import { checkClaudeStatus } from "../status";
 import { readUsage } from "../usage-limits";
 
 describe("Claude Code environment", () => {
-  it("drops CoWork's own values and the marks of a parent session", () => {
+  it("drops ThWork's own values and the marks of a parent session", () => {
     const env = buildClaudeEnvironment({
       PATH: "/usr/bin",
       COWORK_USER_DATA_DIR: "x",

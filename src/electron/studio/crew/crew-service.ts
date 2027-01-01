@@ -835,7 +835,7 @@ export class CrewService implements CrewPort, StudioPart {
   // ---- CrewPort ------------------------------------------------------------------------------
 
   async call(call: StudioToolCall): Promise<StudioToolResult> {
-    if (this.closed) return { ok: false, text: "CoWork OS is closing. Try again later." };
+    if (this.closed) return { ok: false, text: "ThWork OS is closing. Try again later." };
     try {
       const seat = await this.deps.store.getSeat(call.seatId);
       const film = seat && (await this.deps.store.getFilm(seat.filmId));

@@ -1,6 +1,6 @@
 /**
  * GPU machines: computers the person rents or owns (Lambda, RunPod, Vast.ai, a workstation on
- * the network) that CoWork reaches over SSH. The person adds them in Settings; the agent can
+ * the network) that ThWork reaches over SSH. The person adds them in Settings; the agent can
  * only use the ones listed there and never supplies an address itself.
  */
 import { isValidSshHostKey } from "./ssh-host-key";
@@ -13,16 +13,16 @@ export interface GpuMachine {
   /** Empty: ssh decides (its config file, then the local user name). */
   user?: string;
   port?: number;
-  /** Path of a private key file. The key itself is never read or stored by CoWork. */
+  /** Path of a private key file. The key itself is never read or stored by ThWork. */
   identityFile?: string;
   /** What the provider charges per hour in US dollars; used for estimates only. */
   hourlyUsd?: number;
   /**
-   * Folder on the machine that holds everything CoWork writes there: task folders and job logs.
+   * Folder on the machine that holds everything ThWork writes there: task folders and job logs.
    * Empty: the home folder. Rented machines often keep only one disk after they are shut down.
    */
   baseFolder?: string;
-  /** Host key the person trusted in CoWork ("<type> <base64>"); else ssh's known_hosts decides. */
+  /** Host key the person trusted in ThWork ("<type> <base64>"); else ssh's known_hosts decides. */
   hostKey?: string;
 }
 
@@ -70,7 +70,7 @@ export type GpuJobState =
   | "failed"
   | "timed_out"
   | "stopped"
-  /** The machine restarted, or something other than CoWork ended the job. */
+  /** The machine restarted, or something other than ThWork ended the job. */
   | "lost"
   | "missing";
 

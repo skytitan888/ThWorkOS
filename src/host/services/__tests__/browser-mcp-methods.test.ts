@@ -59,7 +59,7 @@ function registryEntry(overrides: Partial<MCPRegistryEntry> = {}): MCPRegistryEn
     name: "Browser QA Echo",
     description: "A disposable first-party fixture",
     version: "1.0.0",
-    author: "CoWork OS QA",
+    author: "ThWork OS QA",
     installMethod: "manual",
     transport: "stdio",
     defaultCommand: "node",

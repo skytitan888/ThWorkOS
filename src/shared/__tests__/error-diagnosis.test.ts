@@ -40,7 +40,7 @@ describe("failures of the agent's own completion checks", () => {
   });
 });
 
-describe("time limits that CoWork set itself", () => {
+describe("time limits that ThWork set itself", () => {
   const unfinishedCheck =
     "Independent verification did not complete: the verifier timed out after 120s. The result is unverified. Retry the check to verify this work.";
 

@@ -2655,7 +2655,7 @@ export function BrowserWorkbenchView({
                       onChange={(event) => setLiveAnnotationText(event.target.value)}
                       placeholder={t(
                         "zl5.browserworkbench.whatToChange",
-                        "What should CoWork OS change here?",
+                        "What should ThWork OS change here?",
                       )}
                       rows={3}
                       autoFocus
@@ -2689,11 +2689,11 @@ export function BrowserWorkbenchView({
                         }
                         title={t(
                           "zl5.browserworkbench.sendAnnotation",
-                          "Send annotation to CoWork OS",
+                          "Send annotation to ThWork OS",
                         )}
                         aria-label={t(
                           "zl5.browserworkbench.sendAnnotation",
-                          "Send annotation to CoWork OS",
+                          "Send annotation to ThWork OS",
                         )}
                       >
                         <ArrowUp size={15} strokeWidth={2.4} aria-hidden="true" />

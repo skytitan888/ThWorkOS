@@ -37,7 +37,7 @@ export function rentalOutlook({ state, task, costUsd, error }: StudioRental, now
   if (!task) return "";
   if (state === "ended")
     return `Final cost ${rentalUsd(costUsd)} without tax; the estimate was ${rentalUsd(task.estimateUsd)}.`;
-  if (state === "ending") return "CoWork OS keeps asking until the provider confirms it.";
+  if (state === "ending") return "ThWork OS keeps asking until the provider confirms it.";
   if (task.endingAt !== undefined)
     return `The session is over and nothing is left to save. Ends at ${clock(task.endingAt)}.`;
   const minutes = (task.stopsAt - now) / 60_000;

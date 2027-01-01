@@ -188,7 +188,7 @@ async function openCard(taskId = "parent", details: Any = {}, type = "data_expor
     .requestApproval(
       taskId,
       type,
-      "Allow CoWork OS to send this picture to your model provider?",
+      "Allow ThWork OS to send this picture to your model provider?",
       { tool: "analyze_image", params: { path: "test.png" }, ...details },
       { signal: abortParent.signal },
     )

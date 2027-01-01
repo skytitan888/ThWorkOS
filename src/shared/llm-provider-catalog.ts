@@ -146,7 +146,7 @@ export const FABLE_5_2_MODEL = {
   description: "Demanding reasoning and long-running agent workflows",
 } as const;
 
-/** `key` is the CoWork catalog key; the other ids are what each provider documents. */
+/** `key` is the ThWork catalog key; the other ids are what each provider documents. */
 export const CLAUDE_OPUS_5_6_MODEL = {
   key: "opus-5-6",
   id: "claude-opus-5-6",
@@ -479,7 +479,7 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyLabel: "Atlas Cloud API Key",
     apiKeyPlaceholder: "sk-...",
     apiKeyUrl:
-      "https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=CoWork-OS",
+      "https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=ThWork-OS",
     description: "OpenAI-compatible Atlas Cloud endpoint for open-weight and hosted models.",
   },
   {
@@ -640,10 +640,10 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Leave empty unless Atomic Chat proxy auth is enabled",
     apiKeyOptional: true,
     description:
-      "Use an already-running Atomic Chat local API for inference. CoWork OS keeps its own tools, permissions, approvals, and task runtime.",
+      "Use an already-running Atomic Chat local API for inference. ThWork OS keeps its own tools, permissions, approvals, and task runtime.",
   },
   {
-    // CoWork OS starts and stops the server itself (src/electron/local-models/), so its address
+    // ThWork OS starts and stops the server itself (src/electron/local-models/), so its address
     // and key are not settings. The base URL only says that the provider is on this computer.
     id: "this-computer",
     name: "On this computer",
@@ -676,7 +676,7 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Enter your oMLX API key if authentication is enabled",
     apiKeyOptional: true,
     description:
-      "Connect to an already-running oMLX server on Apple Silicon. Start oMLX, refresh models, and select a chat model. CoWork OS does not manage the oMLX server or model downloads.",
+      "Connect to an already-running oMLX server on Apple Silicon. Start oMLX, refresh models, and select a chat model. ThWork OS does not manage the oMLX server or model downloads.",
   },
   {
     id: "rapid-mlx",
@@ -688,7 +688,7 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Enter RAPID_MLX_API_KEY if the server requires one",
     apiKeyOptional: true,
     description:
-      "Connect to an already-running Rapid-MLX server on Apple Silicon (brew install rapid-mlx, then rapid-mlx serve <model>). Refresh models and select a chat model. If port 8000 was busy, Rapid-MLX uses the next free port up to 8009; match the Base URL. CoWork OS does not manage the Rapid-MLX server or model downloads.",
+      "Connect to an already-running Rapid-MLX server on Apple Silicon (brew install rapid-mlx, then rapid-mlx serve <model>). Refresh models and select a chat model. If port 8000 was busy, Rapid-MLX uses the next free port up to 8009; match the Base URL. ThWork OS does not manage the Rapid-MLX server or model downloads.",
   },
   {
     id: "mlx",

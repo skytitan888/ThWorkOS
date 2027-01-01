@@ -95,7 +95,7 @@ export function signOutBrowserApp(access: BrowserAppAccess): { signedOut: number
   if (application.hasUnsavedSignOuts()) {
     // Said plainly, because a restart before the write lands would undo the sign-out.
     throw new Error(
-      "Browsers were signed out, but CoWork OS could not save that. Sign out again before restarting CoWork OS.",
+      "Browsers were signed out, but ThWork OS could not save that. Sign out again before restarting ThWork OS.",
     );
   }
   return { signedOut };

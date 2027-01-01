@@ -898,7 +898,7 @@ export interface MailboxQuickReplySuggestionsResult {
  *   time has not come yet. The thread returns to `primary` when that time passes or the
  *   snooze is undone.
  * - `archived`: threads hidden from the inbox (`local_inbox_hidden = 1`): archived, cleaned
- *   up in CoWork, or marked done. Threads trashed after their last message are left out.
+ *   up in ThWork, or marked done. Threads trashed after their last message are left out.
  *   A new message, or Move to Primary, brings an archived thread back to `primary`.
  */
 export type MailboxTriageTab = "primary" | "later" | "archived";
@@ -1088,7 +1088,7 @@ function extractPromptRecipient(prompt: string): {
     /\bto\s+(?:my\s+)?(.+?)(?:\s+that\b|\s+about\b|\s+saying\b|\s+asking\b|\s+regarding\b|,\s*|$)/i,
   );
   const rawName = afterToMatch?.[1]
-    ?.replace(/\b(?:landlord|boss|manager|colleague|coworker|friend|client|customer|team)\b/gi, " ")
+    ?.replace(/\b(?:landlord|boss|manager|colleague|ThWorker|friend|client|customer|team)\b/gi, " ")
     .replace(/[<>"()]/g, " ")
     .replace(emailMatch?.[0] || "", " ")
     .replace(/\s+/g, " ")
@@ -1572,7 +1572,7 @@ export function stripMailboxSummaryHtmlArtifacts(text: string): string {
   t = t.replace(/&nbsp;/gi, " ");
   // Same characters if already decoded in the string.
   t = t.replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "");
-  // `m`: line starts â€” strips "96 96 â€¦" when junk is on the same line as real prose.
+  // `m`: line starts â€?strips "96 96 â€? when junk is on the same line as real prose.
   t = t.replace(/^(\d{1,4})(\s+\d{1,4})+\s*/gm, "").trim();
   t = t.replace(/[ \t]{2,}/g, " ");
   return t.trim();

@@ -478,7 +478,7 @@ describe("rankAttention", () => {
             {
               header: "Permission",
               id: questionId,
-              question: "Approve this shell command? Do you want CoWork OS to continue?",
+              question: "Approve this shell command? Do you want ThWork OS to continue?",
               options: [
                 { label: "Deny", description: "Stop this operation." },
                 { label: "Allow once", description: "Continue this run_command only once." },

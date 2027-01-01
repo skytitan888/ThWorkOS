@@ -15,7 +15,7 @@ describe("ToastContainer", () => {
   });
 
   it("draws the star instead of the status icon when asked", () => {
-    const html = draw({ type: "info", icon: "star", title: "Enjoying CoWork OS?" });
+    const html = draw({ type: "info", icon: "star", title: "Enjoying ThWork OS?" });
     expect(html).toMatch(/<svg[^>]*lucide-star[^>]*toast-icon-star"/);
     expect(html).not.toContain("toast-icon-info");
   });

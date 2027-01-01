@@ -561,7 +561,7 @@ export function SlackSettings({ onStatusChange }: SlackSettingsProps) {
               {t("intg.slack.apiApps", "Slack API Apps")}
             </a>
           </li>
-          <li>Create a new app for each workspace you want CoWork OS to join.</li>
+          <li>Create a new app for each workspace you want ThWork OS to join.</li>
           <li>Enable Socket Mode and create an app token with `connections:write`.</li>
           <li>
             {t("intg.slack.step2", "Create a new app for each workspace you want ThWork to join.")}

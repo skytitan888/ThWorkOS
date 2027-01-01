@@ -1,16 +1,16 @@
 /**
  * Claude subscription OAuth tokens (`sk-ant-oat…`, from `claude setup-token`) are never a
- * model credential in CoWork: Anthropic's terms keep them to its own apps. This is the one
+ * model credential in ThWork: Anthropic's terms keep them to its own apps. This is the one
  * definition of what such a token looks like and what people are told about it. The gates
  * that use it are listed in docs/security/security-model.md ("Subscription Tokens").
  */
 const SUBSCRIPTION_TOKEN_MARKER = "sk-ant-oat";
 
 export const ANTHROPIC_SUBSCRIPTION_TOKEN_REFUSED =
-  "Claude subscription tokens can't be used in CoWork OS. Create an API key in the Claude Console (https://console.anthropic.com/) and use that instead.";
+  "Claude subscription tokens can't be used in ThWork OS. Create an API key in the Claude Console (https://console.anthropic.com/) and use that instead.";
 
 export const ANTHROPIC_SUBSCRIPTION_TOKEN_REMOVED =
-  "Your saved Claude subscription token was removed, because these tokens can't be used in CoWork OS. Create an API key in the Claude Console (https://console.anthropic.com/) and add it in Settings > AI & Models.";
+  "Your saved Claude subscription token was removed, because these tokens can't be used in ThWork OS. Create an API key in the Claude Console (https://console.anthropic.com/) and add it in Settings > AI & Models.";
 
 export class AnthropicSubscriptionTokenError extends Error {
   readonly code = "anthropic_subscription_token_refused";

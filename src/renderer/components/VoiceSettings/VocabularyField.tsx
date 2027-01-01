@@ -30,7 +30,7 @@ export function VocabularyField({
     <textarea
       className="settings-textarea voice-vocabulary-field"
       aria-label="Vocabulary"
-      placeholder={"Priya Raman\nCoWork OS\nKubernetes"}
+      placeholder={"Priya Raman\nThWork OS\nKubernetes"}
       rows={5}
       value={text}
       disabled={disabled}

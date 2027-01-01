@@ -14,7 +14,7 @@ const question = (more: object = {}) => ({
 });
 
 describe("questions of a program the person uses", () => {
-  it("become a question card, with ids of CoWork's own", () => {
+  it("become a question card, with ids of ThWork's own", () => {
     expect(readQuestions([question({ id: "theirs" })], "codex_question_")).toEqual([
       {
         id: "codex_question_1",

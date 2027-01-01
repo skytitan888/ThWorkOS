@@ -101,7 +101,7 @@ describe("icon-only button accessible names", () => {
     const buttons = extractButtonOpeningTags(source, "mcp-modal-close");
     expect(buttons).toHaveLength(2);
     for (const button of buttons) {
-      expect(button).toMatch(/\baria-label="[^"]+"/);
+      expect(button).toMatch(/\baria-label=(?:"[^"]+"|\{[^{}]*\bt\()/);
     }
   });
 

@@ -300,7 +300,7 @@ describe("CronService", () => {
             updatedAtMs: 1,
             workspaceId: "ws-1",
             taskPrompt: "Run active work",
-            taskTitle: "Daily CoWork OS Project Brief",
+            taskTitle: "Daily ThWork OS Project Brief",
             schedule: { kind: "every", everyMs: 60000 },
             state: {
               nextRunAtMs: 900000,

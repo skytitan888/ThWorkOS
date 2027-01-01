@@ -251,7 +251,7 @@ describe("gpu_rent", () => {
       estimateUsd: 4.36,
       budgetUsd: 8.72,
       runsMs: 2 * HOUR - 2 * MINUTE,
-      sshKey: "CoWork OS's own key",
+      sshKey: "ThWork OS's own key",
       endsItself: false,
       reason: rentCall.estimate_reason,
     });
@@ -444,7 +444,7 @@ describe("who may use the tools", () => {
     await expect(call("root", "gpu_rent", rentCall)).rejects.toThrow("cannot ask them");
     delete process.env.COWORK_HEADLESS;
     setTaskRentals(null);
-    await expect(call("root", "gpu_rent", rentCall)).rejects.toThrow("CoWork OS app");
+    await expect(call("root", "gpu_rent", rentCall)).rejects.toThrow("ThWork OS app");
   });
 
   it("refuses an agent of a Studio project", () => {
@@ -476,7 +476,7 @@ describe("the other tools", () => {
         usd_per_hour: 4.36,
         estimated_minutes_with_setup: 60,
         estimated_cost_usd: 4.36,
-        ssh_key: "CoWork OS's own key",
+        ssh_key: "ThWork OS's own key",
         disks: [{ name: "films", mount_point: "/lambda/nfs/films", in_use: false }],
       },
     ]);

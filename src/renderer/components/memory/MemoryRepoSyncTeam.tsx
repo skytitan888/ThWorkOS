@@ -120,7 +120,7 @@ export function MemoryRepoSyncView(props: MemoryRepoSyncViewProps) {
     <div className="memory-repo-sync-view">
       <p className="settings-form-hint">
         Syncs the memory folder with a private git repository you own, so the same memory is on each
-        of your machines. CoWork OS uses your own git credentials (credential helper or SSH agent)
+        of your machines. ThWork OS uses your own git credentials (credential helper or SSH agent)
         and stores none. Dream review branches are never pushed.
       </p>
       <div className="settings-field">
@@ -303,7 +303,7 @@ export function MemoryRepoTeamView(props: MemoryRepoTeamViewProps) {
   return (
     <div className="memory-repo-team-view">
       <p className="settings-form-hint">
-        Read-only memory shared by a team: a memory folder you cloned from your team. CoWork OS
+        Read-only memory shared by a team: a memory folder you cloned from your team. ThWork OS
         reads it next to your own memory and never writes it. A team folder with a remote is updated
         every 10 minutes when it has no local edits.
       </p>

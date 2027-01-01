@@ -174,7 +174,7 @@ describe("Claude Code admission", () => {
     ).toThrow("a read-only task");
   });
 
-  it("does not mistake CoWork's own guess about a prompt for a chosen mode", () => {
+  it("does not mistake ThWork's own guess about a prompt for a chosen mode", () => {
     permits.permitTask("t1");
     expect(() =>
       admitClaudeCodeTurn(

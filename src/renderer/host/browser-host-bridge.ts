@@ -1912,7 +1912,7 @@ class UnresolvedBrowserSessionOperationError extends Error {
 
   constructor() {
     super(
-      "A previous browser session has an unconfirmed task request, so this session is blocking new work. Reopen the original paired session and retry that action so CoWork OS can check its saved receipt. Do not clear browser storage. If you cannot access that session, ask an administrator to reconcile the request.",
+      "A previous browser session has an unconfirmed task request, so this session is blocking new work. Reopen the original paired session and retry that action so ThWork OS can check its saved receipt. Do not clear browser storage. If you cannot access that session, ask an administrator to reconcile the request.",
     );
     this.name = "UnresolvedBrowserSessionOperationError";
   }

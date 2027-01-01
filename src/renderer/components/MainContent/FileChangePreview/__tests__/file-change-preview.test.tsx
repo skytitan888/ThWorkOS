@@ -103,7 +103,7 @@ describe("FileChangePreview", () => {
   it("names the file unless the title does", () => {
     const files = [edit("a", "b")];
     expect(draw(files, "OpenCode wants to change src/a.ts.")).not.toContain("file-change-head");
-    expect(draw(files, "Allow CoWork OS to write a file?")).toContain("src/a.ts");
+    expect(draw(files, "Allow ThWork OS to write a file?")).toContain("src/a.ts");
     // Another file whose name only ends the same way is not this one.
     expect(draw(files, "OpenCode wants to change lib/src/a.ts.")).toContain("file-change-head");
   });

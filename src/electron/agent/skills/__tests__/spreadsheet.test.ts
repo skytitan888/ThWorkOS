@@ -174,7 +174,7 @@ describe("SpreadsheetBuilder", () => {
         sheet: "Summary",
         address: "B4",
         formula: 'XLOOKUP("Venue",A2:A3,B2:B3)',
-        reason: "XLOOKUP is not evaluated by CoWork OS",
+        reason: "XLOOKUP is not evaluated by ThWork OS",
       },
     ]);
     const wb = new ExcelJS.Workbook();

@@ -336,7 +336,7 @@ describe("release signing script interop", () => {
       {
         version: 7,
         keySetId: "k.2_x-y",
-        assetName: "CoWork OS ünïcode.dmg",
+        assetName: "ThWork OS ünïcode.dmg",
         artifactSha512: digest,
       },
     ]) {

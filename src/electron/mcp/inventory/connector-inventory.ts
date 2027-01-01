@@ -291,7 +291,7 @@ export function inferMcpRequirements(entry: MCPRegistryEntry): IntegrationRequir
 }
 
 export function inferMcpProvenance(entry: MCPRegistryEntry): IntegrationProvenance {
-  if (entry.installMethod === "manual" && entry.author === "CoWork OS") return "first-party-api";
+  if (entry.installMethod === "manual" && entry.author === "ThWork OS") return "first-party-api";
   if (entry.transport !== "stdio" && entry.defaultUrl) return "first-party-api";
   return "third-party-package";
 }

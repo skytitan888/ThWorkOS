@@ -183,7 +183,7 @@ function deviceConnectionLabel(device: ManagedDevice): string {
   }
 }
 
-/** CoWork OS is connecting this computer, or trying again until it can be reached. */
+/** ThWork OS is connecting this computer, or trying again until it can be reached. */
 function isDeviceBeingTried(device: ManagedDevice): boolean {
   return (
     device.status === "connecting" ||

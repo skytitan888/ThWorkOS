@@ -4043,11 +4043,11 @@ export function Settings({
     <div className="settings-section">
       <h3>Jev decision support</h3>
       <p className="settings-description">
-        Configure Jev for typed decisions in CoWork OS&apos;s collaboration path. Jev can choose an
+        Configure Jev for typed decisions in ThWork OS&apos;s collaboration path. Jev can choose an
         agent team; your configured chat model still runs the agents and writes the response.
       </p>
       <div className="jev-settings-overview" aria-label="Jev use cases">
-        <div className="jev-settings-overview-title">Available in CoWork OS today</div>
+        <div className="jev-settings-overview-title">Available in ThWork OS today</div>
         <div className="jev-settings-use-cases">
           <div className="jev-settings-use-case">
             <strong>Team composition</strong>
@@ -4114,7 +4114,7 @@ export function Settings({
             {jevEnabled
               ? jevToolReviewMode === "active"
                 ? "Jev can suggest a team. After you select Collab or /multitask, Jev can choose roles and divide the work."
-                : "Used when CoWork OS starts a collaborative task with multiple agents."
+                : "Used when ThWork OS starts a collaborative task with multiple agents."
               : "Enable Jev decision support to turn on automatic team selection."}
           </p>
         </div>
@@ -4238,7 +4238,7 @@ export function Settings({
           Output and trace guardrails
         </label>
         <p className="settings-hint jev-settings-control-hint">
-          These recommendations are bounded and fail closed. CoWork OS policies, permissions,
+          These recommendations are bounded and fail closed. ThWork OS policies, permissions,
           approvals, execution caps, and verification remain authoritative. Compaction decisions are
           replayable and never remove pinned or active tool-pair context.
         </p>
@@ -5381,8 +5381,8 @@ export function Settings({
       <div className="llm-provider-header">
         <h2>Model Access</h2>
         <p className="settings-description">
-          Your model sources power the same CoWork OS tools, skills, memory, agents, approvals,
-          artifacts, and workflows. CoWork OS is free; provider eligibility, limits, and charges
+          Your model sources power the same ThWork OS tools, skills, memory, agents, approvals,
+          artifacts, and workflows. ThWork OS is free; provider eligibility, limits, and charges
           remain separate.
         </p>
       </div>
@@ -5600,7 +5600,7 @@ export function Settings({
             <div className="settings-section">
               <h3>OpenRouter Account</h3>
               <p className="settings-description">
-                Sign in through OpenRouter in your browser and CoWork OS saves a key for your
+                Sign in through OpenRouter in your browser and ThWork OS saves a key for your
                 account. No key to copy. A first sign-in starts on free models.
               </p>
               <button
@@ -5621,7 +5621,7 @@ export function Settings({
               </button>
               {openrouterSignIn === "signed_in" ? (
                 <p className="settings-hint" role="status">
-                  Signed in. The key below was created for CoWork OS; manage it at{" "}
+                  Signed in. The key below was created for ThWork OS; manage it at{" "}
                   <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">
                     openrouter.ai/keys
                   </a>
@@ -5814,7 +5814,7 @@ export function Settings({
                           your ChatGPT plan.
                         </p>
                         <p className="settings-hint">
-                          You can set a weekly CoWork OS usage cap or revoke access in ChatGPT
+                          You can set a weekly ThWork OS usage cap or revoke access in ChatGPT
                           settings. Image generation is not available with this sign-in.
                         </p>
                       </>
@@ -6487,7 +6487,7 @@ export function Settings({
                       <span>Connected to Grok</span>
                     </div>
                     <p className="settings-description">
-                      Your Grok account is connected. CoWork OS will refresh the OAuth session
+                      Your Grok account is connected. ThWork OS will refresh the OAuth session
                       automatically before model calls.
                     </p>
                     <button
@@ -6933,7 +6933,7 @@ export function Settings({
                   <h3>Mixture of Agents Presets</h3>
                   <p className="settings-description">
                     Presets appear as virtual models. Advisors run without tools; the aggregator
-                    acts with the normal CoWork OS tool loop.
+                    acts with the normal ThWork OS tool loop.
                   </p>
                 </div>
                 <button
@@ -7932,7 +7932,7 @@ export function Settings({
             <div className="settings-section">
               <h3>Server Control</h3>
               <p className="settings-description">
-                Start MLX-LM with the selected model. CoWork OS connects to its local
+                Start MLX-LM with the selected model. ThWork OS connects to its local
                 OpenAI-compatible API at <code>http://localhost:8080/v1</code>. This server is
                 shared with HuggingFace Local AI, so stop one runtime before starting the other.
               </p>
@@ -8672,8 +8672,8 @@ export function Settings({
             Refresh model prices and context limits daily
           </label>
           <p className="settings-hint">
-            Off by default. CoWork OS ships with a price list that is updated with each release.
-            When on, CoWork OS downloads the public models.dev catalogue once a day (one anonymous
+            Off by default. ThWork OS ships with a price list that is updated with each release.
+            When on, ThWork OS downloads the public models.dev catalogue once a day (one anonymous
             request, no prompts, usage or identifiers) so cost estimates stay current between
             releases.
           </p>
@@ -8804,7 +8804,7 @@ export function Settings({
                 className="system-security-section--password-managers"
                 icon={<KeyRound {...S} />}
                 title="Password Managers"
-                description="Read provider keys and connector secrets from 1Password or Bitwarden instead of storing them in CoWork OS."
+                description="Read provider keys and connector secrets from 1Password or Bitwarden instead of storing them in ThWork OS."
               >
                 <PasswordManagersSettings />
               </SystemSettingsSection>

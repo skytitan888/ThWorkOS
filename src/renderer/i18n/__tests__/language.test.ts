@@ -27,20 +27,21 @@ afterEach(() => {
 
 describe("the language of the app", () => {
   it("offers only English outside development builds", async () => {
-    expect((await start()).SUPPORTED_LANGUAGES).toEqual(["en", "en-XA"]);
+    expect((await start()).SUPPORTED_LANGUAGES).toEqual(["en", "zh", "en-XA"]);
 
     vi.stubEnv("DEV", false);
     const release = await start({ language: "en-XA" });
-    expect(release.SUPPORTED_LANGUAGES).toEqual(["en"]);
+    expect(release.SUPPORTED_LANGUAGES).toEqual(["en", "zh"]);
     await release.showLanguage("en-XA");
     expect(release.getLanguageState().language).toBe("en");
   });
 
   it("shows English for a language it doesn't have", async () => {
     const { asSupportedLanguage } = await start();
-    for (const saved of ["ja", "zh", "", undefined, null, 7, "toString"]) {
+    for (const saved of ["ja", "fr", "", undefined, null, 7, "toString"]) {
       expect(asSupportedLanguage(saved)).toBe("en");
     }
+    expect(asSupportedLanguage("zh")).toBe("zh");
   });
 
   it("keeps the region of the system only when it speaks the language", async () => {

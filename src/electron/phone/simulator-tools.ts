@@ -43,7 +43,7 @@ function viewerSource(): string {
     path.resolve(__dirname, "../../../resources/phone-screen", SOURCE),
   ];
   const found = places.find((place) => existsSync(place));
-  if (!found) throw new ViewerError("The simulator viewer is missing from this copy of CoWork OS.");
+  if (!found) throw new ViewerError("The simulator viewer is missing from this copy of ThWork OS.");
   return found;
 }
 

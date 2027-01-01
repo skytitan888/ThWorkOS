@@ -30,7 +30,7 @@ export interface DownloadOptions {
 /** The file that arrived is not the one that was reviewed. */
 export class ChecksumError extends Error {
   constructor() {
-    super("The downloaded file is not the expected one, so CoWork OS deleted it. Try again.");
+    super("The downloaded file is not the expected one, so ThWork OS deleted it. Try again.");
     this.name = "ChecksumError";
   }
 }

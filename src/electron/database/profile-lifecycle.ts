@@ -26,8 +26,8 @@ export class UnsupportedSchemaVersionError extends Error {
     readonly supported: number,
   ) {
     super(
-      `This profile's database was upgraded by a newer CoWork OS (schema version ${found}); ` +
-        `this version supports up to ${supported}. Update CoWork OS to open it.`,
+      `This profile's database was upgraded by a newer ThWork OS (schema version ${found}); ` +
+        `this version supports up to ${supported}. Update ThWork OS to open it.`,
     );
   }
 }
@@ -97,7 +97,7 @@ export class MigrationLockTimeoutError extends Error {
     readonly holder: LockRecord | null,
   ) {
     super(
-      `Another CoWork OS process (pid ${holder?.pid ?? "unknown"}) is still preparing this profile's database; try again shortly.`,
+      `Another ThWork OS process (pid ${holder?.pid ?? "unknown"}) is still preparing this profile's database; try again shortly.`,
     );
   }
 }

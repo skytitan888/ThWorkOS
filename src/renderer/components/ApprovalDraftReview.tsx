@@ -67,7 +67,7 @@ function VisualConsentReview({
           {loading
             ? "Loading the preview…"
             : file?.status === "missing"
-              ? "This file did not exist when CoWork OS asked."
+              ? "This file did not exist when ThWork OS asked."
               : isPdf
                 ? "These pages can't be shown here. Open the PDF yourself to check them before you answer."
                 : "This picture can't be shown here. Open it yourself to check it before you answer."}
@@ -149,7 +149,7 @@ export function ApprovalDraftReview({
             {draft.state === "bound" && draft.files.length > 1 ? "Current files" : "Current file"}
           </h4>
           {draft.state === "unavailable" ? (
-            <p>CoWork OS could not read it. Open it yourself before you answer.</p>
+            <p>ThWork OS could not read it. Open it yourself before you answer.</p>
           ) : (
             <>
               {draft.files.map((file) => (

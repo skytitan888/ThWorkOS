@@ -1,7 +1,7 @@
 import { liveVoiceHtml, liveVoiceScript } from "./live-voice-web-ui";
 
 export function getControlPlaneWebUIHtml(): string {
-  // Single-file HTML UI to manage a headless CoWork OS instance over the Control Plane.
+  // Single-file HTML UI to manage a headless ThWork OS instance over the Control Plane.
   // This intentionally avoids a separate build step so it works in VPS/docker deployments.
   return `<!doctype html>
 <html lang="en">

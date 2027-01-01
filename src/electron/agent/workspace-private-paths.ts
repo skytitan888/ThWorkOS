@@ -112,9 +112,9 @@ export function ensureCoWorkPrivatePathsExcluded(
     }
 
     const newline = content.length > 0 && !content.endsWith("\n") ? "\n" : "";
-    const comment = content.includes("# CoWork OS local scratch and generated outputs")
+    const comment = content.includes("# ThWork OS local scratch and generated outputs")
       ? ""
-      : "# CoWork OS local scratch and generated outputs\n";
+      : "# ThWork OS local scratch and generated outputs\n";
     fs.writeFileSync(excludePath, `${content}${newline}${comment}${missing.join("\n")}\n`, "utf-8");
     excludeUpdates.add(cacheKey);
   } catch {

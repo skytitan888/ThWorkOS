@@ -33,7 +33,7 @@ const CAPABILITY_SIGNALS: Record<ModelCapability, RegExp> = {
 };
 
 /**
- * Profiles for the three model tiers available in CoWork OS.
+ * Profiles for the three model tiers available in ThWork OS.
  * Mapped to the preference aliases accepted by resolveModelPreferenceToModelKey.
  */
 const PROFILES: ModelCapabilityProfile[] = [

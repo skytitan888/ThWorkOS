@@ -66,7 +66,7 @@ describeWithGit("MemoryRepoService", () => {
     expect(read("MEMORY.md")).toContain("# Memory: Sam");
     expect(read("MEMORY.md")).toContain("## Index\n- [[me]]\n- [[lessons]]");
     expect(git(root, "log", "--format=%s%n%an <%ae>")).toContain(
-      "CoWork OS <memory@cowork.invalid>",
+      "ThWork OS <memory@cowork.invalid>",
     );
   });
 
@@ -138,7 +138,7 @@ describeWithGit("MemoryRepoService", () => {
     expect(result).toMatchObject({ status: "written", path: "workspaces/billing-service.md" });
     expect(fs.existsSync(path.join(root, "workspaces/billing-service-2.md"))).toBe(false);
     expect(read("workspaces/billing-service.md")).toMatch(
-      /^# Billing service\n\n- CoWork OS workspace \[by: user; workspace: ws-1\]\n- Written by an older dream/,
+      /^# Billing service\n\n- ThWork OS workspace \[by: user; workspace: ws-1\]\n- Written by an older dream/,
     );
     expect(await service.workspaceFile("ws-1")).toBe("workspaces/billing-service.md");
   });

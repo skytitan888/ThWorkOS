@@ -476,7 +476,7 @@ describe("readings", () => {
     expect((await service.rentals())[0].state).toBe("ready");
     expect(world.settings.machines).toHaveLength(1);
     expect(service.alerts().map((alert) => alert.title)).toContain(
-      "CoWork OS can't check your machines at Lambda",
+      "ThWork OS can't check your machines at Lambda",
     );
     expect((await service.clouds())[0]).toMatchObject({ error: "Lambda did not answer." });
   });
@@ -529,7 +529,7 @@ describe("readings", () => {
     await service.tick(true);
     expect((await service.rentals())[0]).toMatchObject({
       state: "ended",
-      error: expect.stringContaining("CoWork OS did not end it"),
+      error: expect.stringContaining("ThWork OS did not end it"),
     });
     expect(world.settings.machines).toEqual([]);
   });
@@ -998,7 +998,7 @@ describe("ending", () => {
       costUsd: 4.36,
     });
     world.left = [{ id: "files:film-1", files: 3, example: "sim/smoke.vdb" }];
-    world.active = [{ id: "cards", name: "Work on 2 cards that CoWork OS did not start" }];
+    world.active = [{ id: "cards", name: "Work on 2 cards that ThWork OS did not start" }];
     const review = await service.reviewEnd(id);
     expect(review.runningJobs).toContainEqual(world.active[0]);
     expect(review.unsaved).toContainEqual({

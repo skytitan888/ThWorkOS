@@ -13,7 +13,7 @@ const SIGN_IN_X11 =
   'For full control, sign out and choose an X11 (or "Xorg") session on the sign-in screen, if your Linux offers one.';
 
 export const WAYLAND_LIMIT =
-  "In this Wayland session CoWork OS can use only the buttons, menus and text fields that an app offers to accessibility tools. It can't press keys, scroll, drag, right-click or click anywhere else.";
+  "In this Wayland session ThWork OS can use only the buttons, menus and text fields that an app offers to accessibility tools. It can't press keys, scroll, drag, right-click or click anywhere else.";
 
 export function linuxSession(env: NodeJS.ProcessEnv = process.env): LinuxDesktopState["session"] {
   // An X11 sign-in can still carry WAYLAND_DISPLAY from an earlier Wayland one.
@@ -35,9 +35,9 @@ export function driverFileState(
     : {
         kind: "missing",
         session,
-        title: "Part of CoWork OS is missing",
+        title: "Part of ThWork OS is missing",
         detail: error.message,
-        fix: "Install CoWork OS again from its .deb or .rpm package.",
+        fix: "Install ThWork OS again from its .deb or .rpm package.",
       };
 }
 
@@ -46,7 +46,7 @@ export const NO_DESKTOP: LinuxDesktopState = {
   session: "none",
   title: "No desktop here",
   detail:
-    "CoWork OS is running without a desktop, for example over a remote connection, so there are no apps to control.",
+    "ThWork OS is running without a desktop, for example over a remote connection, so there are no apps to control.",
 };
 
 /**
@@ -73,15 +73,15 @@ export function describeLinuxDesktop(
           session,
           title: "Not possible in this Wayland session",
           detail:
-            "This desktop doesn't let other programs take pictures of a window, so CoWork OS can't see the apps it would control.",
+            "This desktop doesn't let other programs take pictures of a window, so ThWork OS can't see the apps it would control.",
           fix: SIGN_IN_X11,
         }
       : {
           kind: "unavailable",
           session,
           title: "The display can't be reached",
-          detail: "CoWork OS can't read the screen of this X11 session.",
-          fix: "Start CoWork OS from the app menu of the desktop you are signed in to.",
+          detail: "ThWork OS can't read the screen of this X11 session.",
+          fix: "Start ThWork OS from the app menu of the desktop you are signed in to.",
         };
   }
   if (!passed("ax_capability")) {
@@ -90,7 +90,7 @@ export function describeLinuxDesktop(
       session,
       title: "The accessibility service isn't running",
       detail:
-        "CoWork OS reads buttons and text fields through the desktop's accessibility service (AT-SPI), and it doesn't answer.",
+        "ThWork OS reads buttons and text fields through the desktop's accessibility service (AT-SPI), and it doesn't answer.",
       fix: "Install the at-spi2-core package, then sign out and in again.",
     };
   }
@@ -107,7 +107,7 @@ export function describeLinuxDesktop(
         session,
         title: "Ready",
         detail:
-          "CoWork OS can use the apps on this desktop. It asks you before the first use of each app.",
+          "ThWork OS can use the apps on this desktop. It asks you before the first use of each app.",
       };
 }
 

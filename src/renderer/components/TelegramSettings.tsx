@@ -309,7 +309,7 @@ export function TelegramSettings({ onStatusChange }: TelegramSettingsProps) {
             <input
               type="text"
               className="settings-input"
-              placeholder="My CoWork OS Bot"
+              placeholder="My ThWork OS Bot"
               value={channelName}
               onChange={(e) => setChannelName(e.target.value)}
             />

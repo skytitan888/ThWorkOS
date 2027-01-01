@@ -313,12 +313,12 @@ export class AgentUsageReader {
       Math.min(...file.record.ids.map((id) => own.get(id) ?? Infinity));
     const isOwn = (file: ReadFile) => ownSince(file) < Infinity;
     const outside = noTotals();
-    const inCowork = noTotals();
+    const inThWork = noTotals();
     const models = new Map<string, AgentUsageModel>();
     const counted = new Set<string>();
     const sessions = new Map<AgentUsageTotals, Set<string>>([
       [outside, new Set()],
-      [inCowork, new Set()],
+      [inThWork, new Set()],
     ]);
     let oldest = Infinity;
     // A session continued elsewhere starts with a copy of the first one's answers. They belong to
@@ -340,7 +340,7 @@ export class AgentUsageReader {
         counted.add(entry.id);
         if (!inFolder) continue;
         const tokens = entry.input + entry.output;
-        const totals = entry.at >= since ? inCowork : outside;
+        const totals = entry.at >= since ? inThWork : outside;
         totals.inputTokens += entry.input;
         totals.cachedTokens += entry.cached;
         totals.outputTokens += entry.output;
@@ -355,11 +355,11 @@ export class AgentUsageReader {
       }
     }
     outside.sessions = sessions.get(outside)!.size;
-    inCowork.sessions = sessions.get(inCowork)!.size;
+    inThWork.sessions = sessions.get(inThWork)!.size;
     return {
       agent,
       outside,
-      inCowork,
+      inThWork,
       models: [...models.values()].sort((a, b) => b.tokens - a.tokens),
       ...(!mayHaveOlder && Number.isFinite(oldest) && oldest > options.startMs + DAY_MS
         ? { recordsSince: oldest }

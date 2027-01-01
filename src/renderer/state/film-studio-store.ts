@@ -38,7 +38,7 @@ import { usePageVisible } from "../hooks/usePageVisible";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import { SIDEBAR_PROJECTS_EVENT } from "../utils/sidebar-shown-projects";
 
-export const STUDIO_UNAVAILABLE = "The Studio works in the CoWork OS app on your computer.";
+export const STUDIO_UNAVAILABLE = "The Studio works in the ThWork OS app on your computer.";
 
 const CHANGE_DELAY_MS = 150;
 const MIN_READ_INTERVAL_MS = 1_000;

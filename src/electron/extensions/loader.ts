@@ -46,7 +46,7 @@ function normalizeLegacyAuthor(author?: string): string | undefined {
   if (typeof author !== "string") return author;
   const trimmed = author.trim();
   if (!trimmed) return undefined;
-  return /^cowork-oss$/i.test(trimmed) ? "CoWork OS" : trimmed;
+  return /^cowork-oss$/i.test(trimmed) ? "ThWork OS" : trimmed;
 }
 
 function normalizeManifestBranding(manifest: PluginManifest): PluginManifest {
@@ -424,7 +424,7 @@ export function generateManifestTemplate(
     name: name.toLowerCase().replace(/[^a-z0-9-]/g, "-"),
     displayName: name,
     version: "1.0.0",
-    description: `${name} plugin for CoWork OS`,
+    description: `${name} plugin for ThWork OS`,
     type,
     main: "dist/index.js",
     configSchema: {

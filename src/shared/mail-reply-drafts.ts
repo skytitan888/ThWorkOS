@@ -1,5 +1,5 @@
 /**
- * Reply drafts on Today: with the user's opt-in, CoWork drafts a few replies a day to mail
+ * Reply drafts on Today: with the user's opt-in, ThWork drafts a few replies a day to mail
  * that needs a reply. Each is an ordinary compose draft; Today shows it with Send (through
  * the outbox, with its undo window), Edit and Discard. Nothing is sent without a click.
  */

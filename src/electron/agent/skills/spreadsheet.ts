@@ -76,7 +76,7 @@ export class SpreadsheetBuilder {
 
     // Create Excel workbook
     const workbook = new (await loadExcelJS()).Workbook();
-    workbook.creator = "CoWork OS";
+    workbook.creator = "ThWork OS";
     workbook.created = new Date();
 
     for (const sheetData of sheets) {

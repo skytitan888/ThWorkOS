@@ -34,7 +34,7 @@ const started = () =>
   (server ??= new StudioMcpServer({
     call: async () => ({ ok: false, text: "The Studio is not part of this session." }),
     catalog: {
-      name: "CoWork OS",
+      name: "ThWork OS",
       prefix: "cowork",
       tools: (taskId) =>
         (turns.get(taskId)?.tools ?? sharedTools()).map((tool) => ({

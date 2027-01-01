@@ -1,4 +1,4 @@
-/** Profiles that are the person's own signed-in Chrome, not a browser of CoWork OS. */
+/** Profiles that are the person's own signed-in Chrome, not a browser of ThWork OS. */
 const PERSONAL_BROWSER_PROFILES = new Set(["user", "chrome-relay"]);
 
 /**

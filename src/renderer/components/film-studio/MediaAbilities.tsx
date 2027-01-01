@@ -147,7 +147,7 @@ export function MediaAbilities({
       onClose={onClose}
       description="Choose an ability to draft a message. Providers may charge credits when the agent runs a tool."
     >
-      {!supported && <p>Select one CoWork OS model agent in the channel to use these abilities.</p>}
+      {!supported && <p>Select one ThWork OS model agent in the channel to use these abilities.</p>}
       <section aria-label="Google Gemini">
         <div className="fs-row">
           <Clapperboard size={16} aria-hidden="true" />

@@ -261,7 +261,7 @@ describeWithSqlite("SubconsciousLoopService", () => {
     expect(roleDetail?.latestEvidence.map((item) => item.type)).toContain("heartbeat_signal");
   });
 
-  it("deduplicates code targets by repo and prefers the canonical CoWork OS workspace root", async () => {
+  it("deduplicates code targets by repo and prefers the canonical ThWork OS workspace root", async () => {
     const repoRootWorkspace = insertWorkspace("cowork-root");
     initGitRepo(repoRootWorkspace.path, "git@github.com:CoWork-OS/CoWork-OS.git");
     const nestedPath = path.join(repoRootWorkspace.path, "apps", "desktop");

@@ -10,7 +10,7 @@ const operation = (id: string, name: string): WorkflowOperationDefinition => ({
   id,
   kind: "ai",
   category: "AI",
-  provider: "CoWork OS",
+  provider: "ThWork OS",
   name,
   description: name,
   risk: "read",

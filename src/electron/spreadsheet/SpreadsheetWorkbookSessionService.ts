@@ -195,7 +195,7 @@ function createWarnings(
       code: "compat-preview-backed-session",
       severity: "info",
       message:
-        "This workbook is using CoWork OS's compatibility session layer backed by the existing parser. Unsupported workbook parts may still be rewritten until OOXML patch-save lands.",
+        "This workbook is using ThWork OS's compatibility session layer backed by the existing parser. Unsupported workbook parts may still be rewritten until OOXML patch-save lands.",
     },
   ];
 
@@ -212,7 +212,7 @@ function createWarnings(
       code: "compat-macro-read-only",
       severity: "warning",
       message:
-        "Macro-enabled workbooks are read-only in CoWork OS's spreadsheet session layer until package-preserving XLSM save is available.",
+        "Macro-enabled workbooks are read-only in ThWork OS's spreadsheet session layer until package-preserving XLSM save is available.",
     });
   }
 
@@ -410,7 +410,7 @@ export class SpreadsheetWorkbookSessionService {
       const record = this.getRecord(sessionId);
       if (!record.session.capabilities.canEditCells) {
         throw new Error(
-          record.preview.readOnlyReason || "This spreadsheet is read-only in CoWork OS",
+          record.preview.readOnlyReason || "This spreadsheet is read-only in ThWork OS",
         );
       }
       if (patches.length > MAX_PATCHES_PER_APPLY) {
@@ -466,7 +466,7 @@ export class SpreadsheetWorkbookSessionService {
       const record = this.getRecord(sessionId);
       if (!record.session.capabilities.canEditCells) {
         throw new Error(
-          record.preview.readOnlyReason || "This spreadsheet is read-only in CoWork OS",
+          record.preview.readOnlyReason || "This spreadsheet is read-only in ThWork OS",
         );
       }
       const safePath = await resolveWorkbookPathWithinWorkspace(

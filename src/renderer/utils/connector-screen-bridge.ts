@@ -231,7 +231,7 @@ export class ConnectorScreenBridge {
   private initialize(): Params {
     return {
       protocolVersion: CONNECTOR_SCREEN_PROTOCOL_VERSION,
-      hostInfo: { name: "CoWork OS", version: "1.0.0" },
+      hostInfo: { name: "ThWork OS", version: "1.0.0" },
       hostCapabilities: {
         openLinks: {},
         serverTools: {},
@@ -249,7 +249,7 @@ export class ConnectorScreenBridge {
         displayMode: "inline",
         availableDisplayModes: ["inline"],
         platform: "desktop",
-        userAgent: "CoWork OS",
+        userAgent: "ThWork OS",
         viewState: this.view.viewState ?? null,
       },
     };

@@ -27,7 +27,7 @@ export function AgentLimits({ name, limits }: Props) {
         {checkedAt
           ? ` ${formatLimitAge(checkedAt, now)}, at ${formatLimitTime(checkedAt, now)}`
           : ""}
-        . They are updated with every message, and cover all your use, also outside CoWork OS.
+        . They are updated with every message, and cover all your use, also outside ThWork OS.
       </p>
     </div>
   );

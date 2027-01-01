@@ -68,7 +68,7 @@ function setup(options: { check?: UpdateInfo; preferences?: UpdatePreferences } 
     manager: manager as unknown as UpdatePromptDeps["manager"],
     preferences: store,
     view,
-    appName: "CoWork OS",
+    appName: "ThWork OS",
     locale: () => "en-US",
   });
   return {
@@ -295,7 +295,7 @@ describe("UpdatePrompt", () => {
     expect(current.last()).toEqual({
       view: "up-to-date",
       title: "You're up to date!",
-      detail: "CoWork OS 0.5.60 is currently the newest version available.",
+      detail: "ThWork OS 0.5.60 is currently the newest version available.",
     });
 
     const skipped = setup({ preferences: { autoDownload: false, skippedVersion: "0.5.61" } });

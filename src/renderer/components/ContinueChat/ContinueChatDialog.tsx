@@ -297,7 +297,7 @@ export default function ContinueChatDialog({
                 </span>
                 {(chat.taskId || chat.open) && (
                   <span className="continue-chat-state">
-                    {chat.taskId ? "In CoWork OS" : "Open in another window"}
+                    {chat.taskId ? "In ThWork OS" : "Open in another window"}
                   </span>
                 )}
               </button>
@@ -318,7 +318,7 @@ export default function ContinueChatDialog({
               </p>
             ) : (
               <p>
-                CoWork OS goes on with the same chat, so {name} has it too. Nothing is sent until
+                ThWork OS goes on with the same chat, so {name} has it too. Nothing is sent until
                 you write.
               </p>
             )}

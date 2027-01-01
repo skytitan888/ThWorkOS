@@ -1,5 +1,5 @@
 /**
- * The workspace game brief (`.cowork/GAME.md`): one page about the game in a workspace.
+ * The workspace game brief (`.ThWork/GAME.md`): one page about the game in a workspace.
  *
  * Pure helpers shared by the main process and the renderer: the default template, the
  * field parser, the paid-generation ceiling parser and the guide/brief classifier. No
@@ -10,8 +10,8 @@
  */
 
 export const GAME_BRIEF_FILE = "GAME.md";
-export const GAME_BRIEF_REL_PATH = ".cowork/GAME.md";
-/** Largest brief CoWork reads; bigger files are reported as too large and never opened. */
+export const GAME_BRIEF_REL_PATH = ".ThWork/GAME.md";
+/** Largest brief ThWork reads; bigger files are reported as too large and never opened. */
 export const GAME_BRIEF_MAX_READ_BYTES = 64 * 1024;
 /** Over this size a GAME.md is treated as a pasted guide rather than a brief. */
 export const GAME_BRIEF_GUIDE_BYTES = 12 * 1024;
@@ -132,7 +132,7 @@ const ENGINE_MAX_CHARS = 120;
 
 const TEMPLATE = `# Game brief
 
-One page about the game in this workspace: what the player does, how to start it, and how CoWork OS checks a build. CoWork OS reads it on game tasks only. A figure written here is a note, never an approval: paid generation is still checked on every call. Keep keys, private links and billing details out of this file.
+One page about the game in this workspace: what the player does, how to start it, and how ThWork OS checks a build. ThWork OS reads it on game tasks only. A figure written here is a note, never an approval: paid generation is still checked on every call. Keep keys, private links and billing details out of this file.
 
 ## The game
 > Which engine, where it runs, the command or file that starts it, and the keys or buttons.

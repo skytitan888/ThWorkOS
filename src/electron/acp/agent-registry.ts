@@ -189,7 +189,7 @@ export class ACPAgentRegistry {
       name: role.displayName,
       description: role.description || `${role.displayName} agent`,
       version: "1.0.0",
-      provider: "CoWork OS",
+      provider: "ThWork OS",
       // ACP clients render the icon as text, so mascots go out as their emoji.
       icon: botIconText(role.icon),
       capabilities,

@@ -259,7 +259,7 @@ function buildForwardedMime(params: {
     "Content-Transfer-Encoding: 7bit",
     "",
     [
-      "Forwarded by CoWork OS",
+      "Forwarded by ThWork OS",
       params.originalFrom ? `From: ${params.originalFrom}` : null,
       params.originalSubject ? `Original subject: ${params.originalSubject}` : null,
       params.originalDate ? `Original date: ${new Date(params.originalDate).toUTCString()}` : null,

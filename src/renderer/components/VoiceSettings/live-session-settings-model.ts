@@ -68,21 +68,21 @@ export function buildLiveReadinessRows(
     "microphone",
     "Microphone",
     readiness.microphone,
-    "Allow CoWork OS in System Settings > Privacy & Security > Microphone.",
+    "Allow ThWork OS in System Settings > Privacy & Security > Microphone.",
     "microphone",
   );
   item(
     "screenRecording",
     "Screen Recording, to see the app's window",
     readiness.screenRecording,
-    "Allow CoWork OS in System Settings > Privacy & Security > Screen Recording.",
+    "Allow ThWork OS in System Settings > Privacy & Security > Screen Recording.",
     "screenRecording",
   );
   item(
     "accessibility",
     "Accessibility, to act in the app",
     readiness.accessibility,
-    "Allow CoWork OS in System Settings > Privacy & Security > Accessibility.",
+    "Allow ThWork OS in System Settings > Privacy & Security > Accessibility.",
     "accessibility",
   );
   item(
@@ -95,7 +95,7 @@ export function buildLiveReadinessRows(
     "realtimePriced",
     "Voice model price, so spending can be capped",
     readiness.realtimePriced,
-    "CoWork OS has no price for this model, so it can't cap spending. Pick another model.",
+    "ThWork OS has no price for this model, so it can't cap spending. Pick another model.",
   );
   item(
     "deciderKey",
@@ -138,10 +138,10 @@ export function speakRepliesHint(
   const provider = settings.realtime.provider;
   if (settings.spokenReplies)
     return provider === "voice-pipeline"
-      ? "CoWork OS reads its replies aloud with the text-to-speech provider in Settings > Voice."
-      : "CoWork OS reads its replies aloud in the voice above.";
+      ? "ThWork OS reads its replies aloud with the text-to-speech provider in Settings > Voice."
+      : "ThWork OS reads its replies aloud in the voice above.";
   const silent =
-    "CoWork OS works without talking. Its few replies (an answer you asked for, a question back, or a failure) show in the pill.";
+    "ThWork OS works without talking. Its few replies (an answer you asked for, a question back, or a failure) show in the pill.";
   return provider === "xai" || provider === "gemini"
     ? `${silent} This voice model always answers in audio, so replies are still made as audio and billed, just not played.`
     : silent;

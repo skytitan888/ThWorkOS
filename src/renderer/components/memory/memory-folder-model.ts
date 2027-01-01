@@ -192,7 +192,7 @@ export function deleteFolderEntry(
   entry: MemoryRepoHubEntry,
   confirm: (message: string) => boolean,
 ): Promise<FolderFlowResult> {
-  if (!confirm("Forget this memory? CoWork OS stops using it right away.")) {
+  if (!confirm("Forget this memory? ThWork OS stops using it right away.")) {
     return Promise.resolve({ report, cancelled: true });
   }
   return runAndReload(
@@ -217,7 +217,7 @@ export function pinFolderEntry(
     workspaceId,
     report,
     () => api.pinMemoryRepoEntry({ workspaceId, ref: entry.ref, hash: entry.hash }),
-    "Memory pinned: CoWork OS keeps it in every prompt.",
+    "Memory pinned: ThWork OS keeps it in every prompt.",
     "Failed to pin the memory.",
   );
 }

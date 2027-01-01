@@ -51,7 +51,7 @@ export async function generateXLSX(
   const workbook = new ExcelJS.Workbook();
 
   // Metadata
-  workbook.creator = options.author || "CoWork OS";
+  workbook.creator = options.author || "ThWork OS";
   workbook.created = new Date();
   workbook.modified = new Date();
 

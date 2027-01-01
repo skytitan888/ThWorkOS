@@ -355,7 +355,7 @@ export function RentalPlan({ rental }: { rental: StudioRental }) {
         <span className="fs-num" data-tone={over ? "error" : undefined}>
           <strong>{Number.isFinite(rental.costUsd) ? formatUsd(rental.costUsd) : UNKNOWN}</strong>
           {/* Nobody stops a Lambda machine at its limit, so there it is only a plan, unless a
-              session rented it: then CoWork OS does. */}
+              session rented it: then ThWork OS does. */}
           {byItself || rental.task ? " of at most " : ", spending alert "}
           {formatUsd(rental.capUsd)}
         </span>

@@ -9437,7 +9437,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   }) => Promise<import("../shared/onboarding").FoundProjects>;
   /** Desktop only: adds folders from the last search as projects and returns their ids. */
   addFoundProjects?: (data: { paths: string[] }) => Promise<string[]>;
-  /** Desktop only: models CoWork OS downloads and runs on this computer. */
+  /** Desktop only: models ThWork OS downloads and runs on this computer. */
   getLocalModels?: () => Promise<LocalModelsState>;
   setUpLocalModel?: (id: string) => Promise<LocalModelsState>;
   pauseLocalModel?: (id: string) => Promise<LocalModelsState>;

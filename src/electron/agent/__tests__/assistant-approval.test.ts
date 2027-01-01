@@ -19,14 +19,14 @@ import { describeToolApprovalRequest } from "../tool-approval-description";
 describe("approval wording", () => {
   it("names the action and the kind of operation in words", () => {
     expect(describeToolApprovalRequest("canvas_create")).toBe(
-      "Allow CoWork OS to open a live canvas?",
+      "Allow ThWork OS to open a live canvas?",
     );
-    expect(describeToolApprovalRequest("write_file")).toBe("Allow CoWork OS to write a file?");
+    expect(describeToolApprovalRequest("write_file")).toBe("Allow ThWork OS to write a file?");
     expect(describeToolApprovalRequest("send_fax")).toBe(
-      "Allow CoWork OS to use the send fax tool?",
+      "Allow ThWork OS to use the send fax tool?",
     );
     expect(describeToolApprovalRequest("lookup_tool")).toBe(
-      "Allow CoWork OS to use the lookup tool?",
+      "Allow ThWork OS to use the lookup tool?",
     );
     const request = buildAssistantApprovalRequest(
       "external_service",
@@ -117,7 +117,7 @@ describe("assistant mediated approvals", () => {
     expect(question).toContain(`Message: “${message}”`);
     expect(question).toContain(` Permissions: ${permissions.join("; ")}.`);
     expect(question).toContain("(account:scope-19).");
-    expect(question.endsWith("Do you want CoWork OS to continue?")).toBe(true);
+    expect(question.endsWith("Do you want ThWork OS to continue?")).toBe(true);
   });
 
   it("fails closed on the default answer and parses only an explicit allow", () => {

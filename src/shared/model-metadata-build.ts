@@ -9,7 +9,7 @@ import type { ModelMetadataEntry } from "./model-metadata";
 
 export const MODELS_DEV_URL = "https://models.dev/api.json";
 
-// Providers CoWork can route to, in precedence order. When the same model id
+// Providers ThWork can route to, in precedence order. When the same model id
 // appears under several providers, the first (first-party) listing wins.
 export const PROVIDER_PRECEDENCE = [
   "anthropic",

@@ -69,7 +69,7 @@ export function isFollowedInApp(task: Task | null | undefined): boolean {
 }
 
 /**
- * Whether CoWork may ask this session to continue. Agents the person installed or added only take
+ * Whether ThWork may ask this session to continue. Agents the person installed or added only take
  * messages the person sends (their admission checks refuse anything else), and a scheduled task or
  * a sub-agent doesn't continue after its turn. Those sessions are never started for the person.
  */

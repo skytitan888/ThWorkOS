@@ -31,7 +31,7 @@ const blockedTask = {
 
 function fakeDocument() {
   return {
-    title: "CoWork OS",
+    title: "ThWork OS",
     hidden: true,
     hasFocus: () => false,
     addEventListener: vi.fn(),
@@ -73,7 +73,7 @@ describe("browser attention hooks", () => {
     useBrowserTabAttention({ queueWaiting: oneWaiting, fromQueue: true, tasks: [blockedTask] });
     useBrowserNotifications(() => undefined);
 
-    expect(doc.title).toBe("CoWork OS");
+    expect(doc.title).toBe("ThWork OS");
     expect(doc.addEventListener).not.toHaveBeenCalled();
     expect(doc.querySelectorAll).not.toHaveBeenCalled();
     expect(win.addEventListener).not.toHaveBeenCalled();
@@ -91,10 +91,10 @@ describe("browser attention hooks", () => {
     useBrowserTabAttention({ queueWaiting: oneWaiting, fromQueue: true, tasks: [] });
     useBrowserNotifications(() => undefined);
 
-    expect(doc.title).toBe("(1) CoWork OS");
+    expect(doc.title).toBe("(1) ThWork OS");
     expect(win.electronAPI.onNotificationEvent).toHaveBeenCalledTimes(1);
     for (const cleanup of cleanups) cleanup();
-    expect(doc.title).toBe("CoWork OS");
+    expect(doc.title).toBe("ThWork OS");
   });
 
   it("count from the task list when the host has no needs-you queue", () => {
@@ -112,13 +112,13 @@ describe("browser attention hooks", () => {
         { ...blockedTask, id: "task-3", parentTaskId: "task-1" },
       ],
     });
-    expect(doc.title).toBe("(1) CoWork OS");
+    expect(doc.title).toBe("(1) ThWork OS");
 
     // With the queue, the queue decides, even when the task list disagrees.
     for (const cleanup of cleanups) cleanup();
     cleanups.length = 0;
     useBrowserTabAttention({ queueWaiting: new Map(), fromQueue: true, tasks: [blockedTask] });
-    expect(doc.title).toBe("CoWork OS");
+    expect(doc.title).toBe("ThWork OS");
   });
 
   it("mark a clicked notification read before opening it, like the desktop alert", () => {

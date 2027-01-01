@@ -23,7 +23,7 @@ async function confirmPolicyRelaxation(
     cancelId: 0,
     noLink: true,
     title: "Weaken safety policy?",
-    message: "This change weakens CoWork OS's safety policy.",
+    message: "This change weakens ThWork OS's safety policy.",
     detail: `${changes.map((change) => `• ${change}`).join("\n")}\n\nOnly continue if you made this change.`,
   };
   const result = parent

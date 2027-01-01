@@ -185,7 +185,7 @@ export function PersonalAppReminders({
         >
           <p>
             {api
-              ? `CoWork OS will notify you once. Times are shown in ${timeZone}.`
+              ? `ThWork OS will notify you once. Times are shown in ${timeZone}.`
               : "Install this app to schedule a notification."}
           </p>
           <fieldset className="pa-form-fields" disabled={busy}>

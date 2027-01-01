@@ -12,7 +12,7 @@ export interface BrowserUseDomainApprovalDetails {
   domain: string;
   permissionInput: {
     url: string;
-    /** The call wants the person's own signed-in browser, not one of CoWork OS. */
+    /** The call wants the person's own signed-in browser, not one of ThWork OS. */
     personalBrowser?: true;
   };
   browserSessionId?: string;

@@ -67,14 +67,14 @@ export function NewAddressDialog({
   return (
     <Dialog
       title={`New address for ${machine.name}`}
-      description={`CoWork OS has it at ${machine.address}. Its name, key file and project access stay the same.`}
+      description={`ThWork OS has it at ${machine.address}. Its name, key file and project access stay the same.`}
       onClose={onClose}
       notice={problem ? <InlineError>Nothing was changed. {problem}</InlineError> : undefined}
       footer={<Button onClick={onClose}>Cancel</Button>}
     >
       {machine.runningJobs > 0 && (
         <p className="fs-quiet">
-          {formatCount(machine.runningJobs, "job")} may still run at the old address. CoWork OS
+          {formatCount(machine.runningJobs, "job")} may still run at the old address. ThWork OS
           can't follow that work on another server.
         </p>
       )}

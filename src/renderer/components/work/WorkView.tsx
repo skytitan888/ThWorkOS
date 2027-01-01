@@ -1079,7 +1079,7 @@ function WorkDetail({
     (row.limit &&
       `The ${planName(row.limit.provider)} usage limit is reached. ${
         row.limit.next?.how === "continue"
-          ? "The session goes on by itself while CoWork OS is open."
+          ? "The session goes on by itself while ThWork OS is open."
           : "Open the session to go on after the reset."
       }`) ??
     (row.decision?.kind === "session"

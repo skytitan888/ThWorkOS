@@ -447,7 +447,7 @@ async function listenForCallback(
       page(
         error || !received
           ? "Authorization was not completed. You can close this window."
-          : "Authorization complete. You can close this window and return to CoWork OS.",
+          : "Authorization complete. You can close this window and return to ThWork OS.",
       ),
     );
     if (error || !received)
@@ -734,7 +734,7 @@ export async function fetchAuthChallenge(
         params: {
           protocolVersion: "2025-06-18",
           capabilities: {},
-          clientInfo: { name: "CoWork OS", version: "1" },
+          clientInfo: { name: "ThWork OS", version: "1" },
         },
       }),
       redirect: "manual",
@@ -870,7 +870,7 @@ export async function registerOAuthClient(
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
-        client_name: "CoWork OS",
+        client_name: "ThWork OS",
         redirect_uris: [redirectUri],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],

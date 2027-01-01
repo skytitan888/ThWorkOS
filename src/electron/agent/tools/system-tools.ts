@@ -57,7 +57,7 @@ function getCurrentLocationFailureMessage(error: unknown): string {
     return [
       "Native desktop geolocation timed out.",
       "Do not retry get_current_location in this task; ask the user for a typed address, venue, or nearby landmark.",
-      "Check operating system Location Services permissions for CoWork OS.",
+      "Check operating system Location Services permissions for ThWork OS.",
     ].join(" ");
   }
   if (

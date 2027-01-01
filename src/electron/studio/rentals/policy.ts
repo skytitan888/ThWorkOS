@@ -76,7 +76,7 @@ export interface RentalNotes {
   consent?: string;
   /** The disk of the person's account that was attached at the start. */
   disk?: { name: string; mountPoint: string };
-  /** The private key file it was rented with; absent: CoWork OS's own. */
+  /** The private key file it was rented with; absent: ThWork OS's own. */
   identityFile?: string;
   /** What the provider last said about a machine that is not ready yet. */
   startup?: StudioRentalStartup;

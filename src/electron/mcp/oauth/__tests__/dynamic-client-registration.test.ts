@@ -140,7 +140,7 @@ describe("MCP OAuth dynamic client registration", () => {
     });
     expect(registrations).toEqual([
       {
-        client_name: "CoWork OS",
+        client_name: "ThWork OS",
         redirect_uris: [redirectUri],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],

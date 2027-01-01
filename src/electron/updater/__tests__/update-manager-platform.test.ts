@@ -13,7 +13,7 @@ vi.mock("electron", () => ({
   app: {
     getVersion: () => "0.5.51",
     isPackaged: true,
-    getAppPath: () => "/Applications/CoWork OS.app",
+    getAppPath: () => "/Applications/ThWork OS.app",
     relaunch: vi.fn(),
     exit: vi.fn(),
   },
@@ -250,7 +250,7 @@ describe("UpdateManager platform compatibility", () => {
     await manager.downloadAndInstallUpdate(checked);
 
     expect(runGitCommand).toHaveBeenCalledWith(`git merge --ff-only ${commit}`, {
-      cwd: "/Applications/CoWork OS.app",
+      cwd: "/Applications/ThWork OS.app",
     });
     expect(runGitCommand).not.toHaveBeenCalledWith(
       expect.stringContaining("git pull"),

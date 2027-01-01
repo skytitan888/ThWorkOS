@@ -19,10 +19,10 @@ export class LinuxDriverFileError extends Error {
   constructor(readonly problem: "missing" | "changed" | "unsupported") {
     super(
       problem === "unsupported"
-        ? `CoWork OS can't control apps on this kind of processor (${process.arch}).`
+        ? `ThWork OS can't control apps on this kind of processor (${process.arch}).`
         : problem === "missing"
-          ? "The part of CoWork OS that controls apps is missing from this installation."
-          : "The part of CoWork OS that controls apps was changed after it was installed, so it was not started.",
+          ? "The part of ThWork OS that controls apps is missing from this installation."
+          : "The part of ThWork OS that controls apps was changed after it was installed, so it was not started.",
     );
     this.name = "LinuxDriverFileError";
   }

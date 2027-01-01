@@ -6514,7 +6514,7 @@ export interface ChannelMessage {
   /**
    * Message direction as recorded by the gateway.
    * - incoming: message received from another user/device
-   * - outgoing: message sent by CoWork OS back into the chat
+   * - outgoing: message sent by ThWork OS back into the chat
    * - outgoing_user: message sent by the local user (captured from some channels when enabled)
    */
   direction: "incoming" | "outgoing" | "outgoing_user";

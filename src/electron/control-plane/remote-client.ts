@@ -171,7 +171,7 @@ export class RemoteGatewayClient {
     this.config = {
       autoReconnect: true,
       reconnectIntervalMs: 5000,
-      deviceName: "CoWork OS Remote Client",
+      deviceName: "ThWork OS Remote Client",
       ...options,
     };
     this.reconnector = new Reconnector({

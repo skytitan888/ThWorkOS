@@ -214,7 +214,7 @@ function runLegacyKeychainWorker(
 
 /**
  * Move settings readable with the former `cowork-os` Keychain identity into
- * the current `CoWork OS` identity. Existing current-keychain values win.
+ * the current `ThWork OS` identity. Existing current-keychain values win.
  */
 /**
  * Unseal the secrets data key (utils/safe-storage) under a former macOS Keychain identity,

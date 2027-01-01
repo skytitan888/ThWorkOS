@@ -217,14 +217,14 @@ export async function detectSignInWall(contents: Any, url: string): Promise<bool
 
 const PAGE_SIGN_IN_HINTS = {
   waiting:
-    "This site asks for a name and password before it shows the page. A private window in CoWork OS is asking the user. " +
+    "This site asks for a name and password before it shows the page. A private window in ThWork OS is asking the user. " +
     "Tell the user, then stop until they say they have signed in. Never ask for the password in chat.",
   declined:
     "This site asks for a name and password before it shows the page, and the user did not give them. " +
     "Do not open it again unless the user asks. Never ask for the password in chat.",
   unavailable:
     "This site asks for a name and password before it shows the page, and no one could be asked now. " +
-    "Tell the user to open the page in the CoWork OS browser and sign in there. Never ask for the password in chat.",
+    "Tell the user to open the page in the ThWork OS browser and sign in there. Never ask for the password in chat.",
 } as const;
 
 /** How long a navigation waits for the person; the tool's own time limit is two minutes. */

@@ -104,7 +104,7 @@ describe("BrowserUnloadGuard", () => {
   });
 });
 
-describe("BrowserUnloadGuard with CoWork's debugger attached", () => {
+describe("BrowserUnloadGuard with ThWork's debugger attached", () => {
   it("asks once: a Stay in the CDP dialog also covers the unload event that follows", () => {
     const { guard, confirmLeave } = setup({ leave: false });
     const guest = fakeGuest(true);

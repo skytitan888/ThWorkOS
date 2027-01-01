@@ -80,9 +80,9 @@ export function describeUnsupportedDraft(
             : null;
   if (cannot) return `${name} can't run ${cannot}. Change that, or pick another model.`;
   if (draft.command)
-    return `${name} can't run CoWork OS commands. Pick another model for this one.`;
+    return `${name} can't run ThWork OS commands. Pick another model for this one.`;
   if (draft.mentions) {
-    return `${name} can't use CoWork OS's agents or integrations. Remove the @mention, or pick another model.`;
+    return `${name} can't use ThWork OS's agents or integrations. Remove the @mention, or pick another model.`;
   }
   return null;
 }

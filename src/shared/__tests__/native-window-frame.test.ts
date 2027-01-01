@@ -6,7 +6,7 @@ describe("shouldUseNativeWindowFrame", () => {
     expect(shouldUseNativeWindowFrame("linux")).toBe(true);
   });
 
-  it("keeps CoWork's title bar on macOS and Windows", () => {
+  it("keeps ThWork's title bar on macOS and Windows", () => {
     expect(shouldUseNativeWindowFrame("darwin")).toBe(false);
     expect(shouldUseNativeWindowFrame("win32")).toBe(false);
   });

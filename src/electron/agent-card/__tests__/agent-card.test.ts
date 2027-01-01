@@ -49,7 +49,7 @@ describe("CoWork agent card", () => {
   it("is a valid A2A card that strict readers accept, with no A2A interface", () => {
     const card = buildCoworkAgentCard(input);
     expect(AgentCardSchema.strict().safeParse(card).success).toBe(true);
-    expect(card).toMatchObject({ name: "CoWork OS", version: "0.5.61", supportedInterfaces: [] });
+    expect(card).toMatchObject({ name: "ThWork OS", version: "0.5.61", supportedInterfaces: [] });
     expect(card.capabilities.extensions?.[0]).toMatchObject({ required: false });
     expect(AGENT_CARD_PATH).toBe("/.well-known/agent-card.json");
   });
@@ -194,7 +194,7 @@ describe("Control Plane agent card route", () => {
       expect(response.status).toBe(200);
       expect(response.headers.get("cache-control")).toBe("max-age=300");
       expect(response.headers.get("access-control-allow-origin")).toBe("*");
-      expect(await response.json()).toMatchObject({ name: "CoWork OS" });
+      expect(await response.json()).toMatchObject({ name: "ThWork OS" });
 
       const head = await fetch(url, { method: "HEAD" });
       expect(head.status).toBe(200);

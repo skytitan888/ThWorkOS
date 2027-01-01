@@ -488,9 +488,9 @@ const desktopBrowserAppAccess: BrowserAppAccess = {
   getApplication: () => browserWebApplication,
   resolveListener: resolveDesktopBrowserAppListener,
   offMessage:
-    "The browser app is off. Turn it on in CoWork OS under Settings > Web Access > Full app in the browser.",
+    "The browser app is off. Turn it on in ThWork OS under Settings > Web Access > Full app in the browser.",
   noListenerMessage:
-    "Nothing is serving the browser app yet. Turn on Web Access in CoWork OS Settings.",
+    "Nothing is serving the browser app yet. Turn on Web Access in ThWork OS Settings.",
 };
 
 async function setListenerBrowserApp(
@@ -1306,7 +1306,7 @@ function installMcpInstallConfirmationHandler(): void {
     }
     lines.push(
       "",
-      "This command comes from the online MCP registry, not from CoWork OS, and will run with the same privileges as the app.",
+      "This command comes from the online MCP registry, not from ThWork OS, and will run with the same privileges as the app.",
     );
 
     const parentWindow = BrowserWindow.getFocusedWindow() || mainWindow || undefined;
@@ -1537,7 +1537,7 @@ function installNativeApplicationMenu(): void {
   app.setAboutPanelOptions({
     applicationName: APP_DISPLAY_NAME,
     applicationVersion: app.getVersion(),
-    copyright: "CoWork OS Contributors",
+    copyright: "ThWork OS Contributors",
   });
 
   const sendToMainWindow = (channel: string) => {
@@ -1619,7 +1619,7 @@ function installNativeApplicationMenu(): void {
       role: "help",
       submenu: [
         {
-          label: "CoWork OS on GitHub",
+          label: "ThWork OS on GitHub",
           click: () => {
             void shell.openExternal("https://github.com/CoWork-OS/CoWork-OS");
           },
@@ -1701,7 +1701,7 @@ async function notifyKeychainIdentityMismatch(): Promise<void> {
       type: "error",
       title: "Settings can't be saved",
       message:
-        "CoWork OS can't use the Keychain key that encrypted your settings, so changes won't be saved to avoid losing them. Allow CoWork OS access to \"CoWork OS Safe Storage\" in Keychain Access and relaunch. To start over with the current key, relaunch with COWORK_ACCEPT_NEW_KEYCHAIN_KEY=1; unreadable settings are archived, not deleted.",
+        "ThWork OS can't use the Keychain key that encrypted your settings, so changes won't be saved to avoid losing them. Allow ThWork OS access to \"ThWork OS Safe Storage\" in Keychain Access and relaunch. To start over with the current key, relaunch with COWORK_ACCEPT_NEW_KEYCHAIN_KEY=1; unreadable settings are archived, not deleted.",
     });
   } catch (error) {
     logger.warn("Could not show the keychain mismatch notification:", error);
@@ -2006,7 +2006,7 @@ async function runCliDirectMode(): Promise<void> {
     const directRunPath = path.join(app.getAppPath(), "dist", "cli", "cli", "direct-run.js");
     if (!fsSync.existsSync(directRunPath)) {
       throw new Error(
-        `CoWork OS CLI runtime is missing at ${directRunPath}. Run npm run build:cli or reinstall CoWork OS.`,
+        `ThWork OS CLI runtime is missing at ${directRunPath}. Run npm run build:cli or reinstall ThWork OS.`,
       );
     }
 
@@ -2063,7 +2063,7 @@ if (isMacSafeStorageMigrationWorker) {
 } else if (isCliDirectRunMode()) {
   void runCliDirectMode();
 } else {
-  // Ensure only one CoWork OS instance runs at a time.
+  // Ensure only one ThWork OS instance runs at a time.
   // Without this, a second instance can mark in-flight tasks as "orphaned" (failed) and contend on the DB.
   const gotTheLock = app.requestSingleInstanceLock();
 
@@ -2086,7 +2086,7 @@ if (isMacSafeStorageMigrationWorker) {
   if (!gotTheLock) {
     if (process.env.NODE_ENV === "development") {
       console.error(
-        `[startup] Another CoWork OS instance is already using ${getUserDataDir()}. ` +
+        `[startup] Another ThWork OS instance is already using ${getUserDataDir()}. ` +
           "Quit the existing app before running `npm run dev` so the new Electron main process and Vite renderer use the same build.",
       );
       app.exit(DEV_SINGLE_INSTANCE_EXIT_CODE);
@@ -2212,7 +2212,7 @@ if (isMacSafeStorageMigrationWorker) {
     const startupApprovalResponse = getCliApprovalResponseArgv(process.argv);
     if (startupApprovalResponse) {
       logger.warn(
-        "CLI approval response requested, but no existing CoWork OS instance accepted it",
+        "CLI approval response requested, but no existing ThWork OS instance accepted it",
       );
       app.exit(1);
     }
@@ -2333,7 +2333,7 @@ if (isMacSafeStorageMigrationWorker) {
 </head>
 <body>
   <div class="wrap">
-    <h1>CoWork OS could not load UI assets</h1>
+    <h1>ThWork OS could not load UI assets</h1>
     <p>The installed npm package is missing <code>dist/renderer/index.html</code>.</p>
     <p>Reinstall the latest release, or ask the maintainer to republish with built renderer assets.</p>
     <pre>${rendererIndex}</pre>
@@ -2601,7 +2601,7 @@ if (isMacSafeStorageMigrationWorker) {
           error instanceof UnsupportedSchemaVersionError ||
           error instanceof MigrationLockTimeoutError
         ) {
-          dialog.showErrorBox("CoWork OS cannot open this profile", error.message);
+          dialog.showErrorBox("ThWork OS cannot open this profile", error.message);
           app.exit(1);
           return;
         }
@@ -2753,7 +2753,7 @@ if (isMacSafeStorageMigrationWorker) {
         pulseService.start();
       } catch (error) {
         pulseService = null;
-        logger.warn("CoWork OS Pulse could not start; reporting stays paused this session.", {
+        logger.warn("ThWork OS Pulse could not start; reporting stays paused this session.", {
           error: error instanceof Error ? error.message : String(error),
         });
       }
@@ -5940,7 +5940,7 @@ if (isMacSafeStorageMigrationWorker) {
           cancelId: 1,
           message: "Create a new agent identity key?",
           detail:
-            "Sites verify CoWork OS's signatures with the key in your published directory. Publish the new directory before sites see the new key; the old key stays listed for 7 days.",
+            "Sites verify ThWork OS's signatures with the key in your published directory. Publish the new directory before sites see the new key; the old key stays listed for 7 days.",
         };
         const result =
           mainWindow && !mainWindow.isDestroyed()

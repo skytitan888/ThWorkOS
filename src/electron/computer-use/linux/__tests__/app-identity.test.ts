@@ -59,7 +59,7 @@ const root = { uid: 0, mode: 0o755 };
 const entry = (name: string, exec: string, more = "") =>
   `[Desktop Entry]\nType=Application\nName=${name}\nExec=${exec}\n${more}`;
 const identify = (system: LinuxSystem, pid = 7, windowClass = "") =>
-  new LinuxAppIdentifier(system, { pid: 1, program: "/opt/CoWork OS/cowork-os" }).identify(
+  new LinuxAppIdentifier(system, { pid: 1, program: "/opt/ThWork OS/cowork-os" }).identify(
     pid,
     windowClass,
   );
@@ -123,7 +123,7 @@ describe("LinuxAppIdentifier", () => {
     ["/usr/share/code/code", "", "", "commands"],
     ["/usr/bin/nautilus", "", "", "files"],
     ["/usr/bin/gnome-control-center", "", "", "system"],
-    // Unknown to CoWork OS, but the app's entry says what it is.
+    // Unknown to ThWork OS, but the app's entry says what it is.
     ["/usr/bin/newterm", "", "Categories=System;TerminalEmulator;\n", "commands"],
     // What a window says can add a warning.
     ["/usr/bin/viewer", "org.keepassxc.KeePassXC", "", "passwords"],
@@ -197,7 +197,7 @@ describe("LinuxAppIdentifier", () => {
         owners: { "/usr/bin/mousepad": root },
         entries: { "/usr/share/applications/mousepad.desktop": entry("Mousepad", "mousepad") },
       }),
-      { pid: 1, program: "/opt/CoWork OS/cowork-os" },
+      { pid: 1, program: "/opt/ThWork OS/cowork-os" },
     );
     expect((await apps.identify(7)).bundleId).toBe("usr.bin.mousepad");
     programs[7].exe = "/home/ada/other";
@@ -226,12 +226,12 @@ describe("LinuxAppIdentifier", () => {
     }
   });
 
-  it("knows Flatpak apps, snaps and CoWork OS itself", async () => {
+  it("knows Flatpak apps, snaps and ThWork OS itself", async () => {
     const system = computer({
       programs: {
         7: { exe: "/app/bin/gimp", flatpak: "org.gimp.GIMP" },
         8: { exe: "/snap/firefox/5000/usr/lib/firefox/firefox" },
-        9: { exe: "/opt/CoWork OS/cowork-os" },
+        9: { exe: "/opt/ThWork OS/cowork-os" },
       },
       owners: {
         "/snap/firefox/5000/usr/lib/firefox/firefox": root,
@@ -257,7 +257,7 @@ describe("LinuxAppIdentifier", () => {
       bundleId: "snap.firefox",
     });
     await expect(identify(system, 9)).resolves.toEqual({
-      name: "CoWork OS",
+      name: "ThWork OS",
       consentKey: "cowork-os",
       sensitive: "cowork",
     });

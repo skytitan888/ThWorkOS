@@ -1230,7 +1230,7 @@ describe("a pause", () => {
     await pause(false);
     expect(f.sent).toHaveLength(1);
     expect(f.sent[0]).toMatchObject({ taskId: opus.taskId });
-    expect(f.sent[0].text).toContain("From CoWork OS Studio to you");
+    expect(f.sent[0].text).toContain("From ThWork OS Studio to you");
     expect(f.sent[0].text).toContain(GO_ON_MESSAGE);
     // Once: the next pause finds nothing that was cut.
     f.states.set(opus.taskId!, "idle");
@@ -1926,5 +1926,5 @@ it("wakes the agent that started a job when CoWork reports its end", async () =>
   const seat = await f.seat("light");
   await f.crew.system({ filmId: "film", body: "render s3 ended.", toSeatIds: [seat.id] });
   await pass(3_000);
-  expect(f.woken[0].text).toContain("From CoWork OS Studio to you");
+  expect(f.woken[0].text).toContain("From ThWork OS Studio to you");
 });

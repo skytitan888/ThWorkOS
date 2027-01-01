@@ -1,5 +1,5 @@
 /**
- * CoWork's PACT runtime against the upstream reference provider (openpactprotocol@838c6bd),
+ * ThWork's PACT runtime against the upstream reference provider (openpactprotocol@838c6bd),
  * through the production transport (policy-checked, DNS-pinned). Runs only when
  * PACT_REFERENCE_PROVIDER_URL is set; the `pact-conformance` CI job starts the reference stack.
  *

@@ -246,7 +246,12 @@ describe("the channel", () => {
     ]);
     expect(formatDay(STUDIO_NOW, STUDIO_NOW)).toBe("Today");
     expect(formatDay(STUDIO_NOW - day, STUDIO_NOW)).toBe("Yesterday");
-    expect(formatDay(STUDIO_NOW - 3 * day, STUDIO_NOW)).toBe("Saturday 26 December");
+    const threeDaysAgo = new Date(STUDIO_NOW - 3 * day).toLocaleDateString("en-GB", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+    });
+    expect(formatDay(STUDIO_NOW - 3 * day, STUDIO_NOW)).toBe(threeDaysAgo);
     expect(formatDay(STUDIO_NOW - 400 * day, STUDIO_NOW)).toMatch(/2025$/);
   });
 

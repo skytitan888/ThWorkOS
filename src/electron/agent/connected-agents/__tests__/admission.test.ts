@@ -82,7 +82,7 @@ describe("admitting a turn of an added agent", () => {
     expect(() => admit({ kind: "initial" }, task(config))).toThrow(text);
   });
 
-  it("lets only Codex plan, and takes a guess of CoWork's for no plan", () => {
+  it("lets only Codex plan, and takes a guess of ThWork's for no plan", () => {
     const plans = (agentConfig: AgentConfig) => {
       permits.permitTask("t1");
       return () => admit({ kind: "initial" }, task(agentConfig));

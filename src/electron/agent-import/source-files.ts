@@ -389,7 +389,7 @@ export function commandPrefixFromAllowlistPattern(
   const program = trimmed.split(/[\\/]/).pop() || "";
   const base = program.replace(/\.(exe|cmd|bat)$/i, "");
   if (!/^[A-Za-z0-9._+-]+$/.test(base))
-    return { reason: "Not a program name CoWork OS can match." };
+    return { reason: "Not a program name ThWork OS can match." };
   const unsafe = unsafeProgramReason(base);
   if (unsafe) return { reason: unsafe };
   return { prefix: base };

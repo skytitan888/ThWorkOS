@@ -38,23 +38,23 @@ export interface AgentUsageTotals {
   outputTokens: number;
   /** At API list prices, for the tokens whose price is known. */
   cost: number;
-  /** Tokens left out of `cost`, because CoWork has no price for them. */
+  /** Tokens left out of `cost`, because ThWork has no price for them. */
   unpricedTokens: number;
 }
 
 export interface AgentUsageModel {
   model: string;
   tokens: number;
-  /** Null when CoWork has no price for any of it. */
+  /** Null when ThWork has no price for any of it. */
   cost: number | null;
 }
 
 export interface AgentUsageRow {
   agent: HistoryAgent;
   outside: AgentUsageTotals;
-  /** Sessions CoWork started. Shown apart, never added to `outside`. */
-  inCowork: AgentUsageTotals;
-  /** Models used outside CoWork, most tokens first. */
+  /** Sessions ThWork started. Shown apart, never added to `outside`. */
+  inThWork: AgentUsageTotals;
+  /** Models used outside ThWork, most tokens first. */
   models: AgentUsageModel[];
   /** The oldest record on this computer, when the period starts before it. */
   recordsSince?: number;

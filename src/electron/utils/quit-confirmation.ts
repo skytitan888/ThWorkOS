@@ -116,7 +116,7 @@ export function quitConfirmationText(
     return {
       message: "Quit without knowing whether a rented machine is open?",
       detail:
-        "CoWork OS can't read its list of rented machines. One that is still open goes on costing money after you quit; your provider's page shows it." +
+        "ThWork OS can't read its list of rented machines. One that is still open goes on costing money after you quit; your provider's page shows it." +
         (workingTaskCount > 0 ? ` ${tasks}` : ""),
     };
   }
@@ -128,13 +128,13 @@ export function quitConfirmationText(
       detail:
         `${one ? "It keeps" : `All ${rented.machines} keep`} running and costing ${price} an hour after you quit, until you end ${one ? "it" : "them"} in the Studio.` +
         (rented.budgetNeedsApp
-          ? ` The budget you agreed to can't end ${one ? "it" : "every machine"} while CoWork OS is closed.`
+          ? ` The budget you agreed to can't end ${one ? "it" : "every machine"} while ThWork OS is closed.`
           : "") +
         (workingTaskCount > 0 ? ` ${tasks}` : ""),
     };
   }
   return {
-    message: "Quit CoWork OS while it is working?",
+    message: "Quit ThWork OS while it is working?",
     detail: `${tasks} You can turn this question off in Settings > System & Security.`,
   };
 }

@@ -11,7 +11,7 @@ describe("isLikelyNetworkShellCommand", () => {
     const command = [
       "mkdir -p notes && cat > notes/checklist.md <<'EOF'",
       "# Setup",
-      "Clone from https://github.com/CoWork-OS/CoWork-OS.git",
+      "Clone from https://github.com/ThWork-OS/ThWork-OS.git",
       "EOF",
     ].join("\n");
 

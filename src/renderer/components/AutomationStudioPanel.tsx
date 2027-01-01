@@ -39,7 +39,7 @@ import {
   TrashIcon,
   ZapIcon,
 } from "./LineIcons";
-import { pluralize } from "../utils/plural";
+import { useI18n } from "../i18n";
 import {
   builderFlowSignature,
   keepUnsavedBuilderDraft,
@@ -170,6 +170,7 @@ export default function AutomationStudioPanel({
   // An unsaved flow kept from the last visit comes back in the Builder.
   const [restoredDraft] = useState(takeUnsavedBuilderDraft);
   const [view, setView] = useState<StudioView>(restoredDraft ? "builder" : "library");
+  const { t } = useI18n();
   const [capabilities, setCapabilities] = useState<WorkflowCapabilities | null>(null);
   const [routines, setRoutines] = useState<RoutineSummary[]>([]);
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
@@ -1235,14 +1236,18 @@ export default function AutomationStudioPanel({
           <div className="studio-library-summary">
             <div>
               <strong>{libraryItems.length}</strong>
-              <span>{pluralize(libraryItems.length, "automation")}</span>
+              <span>
+                {t("auto.studio.count", `${libraryItems.length} automations`, {
+                  count: libraryItems.length,
+                })}
+              </span>
             </div>
             <div>
               <strong>{libraryItems.filter((item) => item.enabled).length}</strong>
-              <span>with triggers on</span>
+              <span>{t("auto.studio.triggersOn", "with triggers on")}</span>
             </div>
             <button className="studio-primary" onClick={newBlankWorkflow}>
-              New flow
+              {t("auto.studio.newFlow", "New flow")}
             </button>
           </div>
           {unavailable.some((source) => source !== "Active profile identity") && (

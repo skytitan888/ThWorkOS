@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("electron", () => ({
-  app: { getPath: vi.fn().mockReturnValue("/tmp"), getName: () => "CoWork OS", isPackaged: false },
+  app: { getPath: vi.fn().mockReturnValue("/tmp"), getName: () => "ThWork OS", isPackaged: false },
 }));
 
 import { TaskExecutor } from "../executor";

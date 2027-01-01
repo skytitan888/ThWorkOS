@@ -1,5 +1,5 @@
 /**
- * Meshy 3D in CoWork: what the chat cards and the 3D gallery get from the main process.
+ * Meshy 3D in ThWork: what the chat cards and the 3D gallery get from the main process.
  * Generation happens through Meshy's MCP server behind the normal tool approvals; these
  * shapes only describe tasks and files that already exist.
  */
@@ -84,7 +84,7 @@ export interface MeshyLocalModel {
   modified: number;
   taskId: string | null;
   prompt: string | null;
-  /** The CoWork task (chat) that made or saved it. */
+  /** The ThWork task (chat) that made or saved it. */
   chatTaskId: string | null;
 }
 

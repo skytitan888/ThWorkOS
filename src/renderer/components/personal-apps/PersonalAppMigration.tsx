@@ -143,7 +143,7 @@ export function PersonalAppMigration({ preview }: { preview: PersonalAppMigratio
       )}
       {overwrites && (
         <p>
-          Conversions, replacements, and clearing overwrite existing values. CoWork OS keeps the
+          Conversions, replacements, and clearing overwrite existing values. ThWork OS keeps the
           prior values locally for recovery in History.
         </p>
       )}

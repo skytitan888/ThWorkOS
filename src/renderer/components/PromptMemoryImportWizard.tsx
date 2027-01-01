@@ -138,7 +138,7 @@ export function PromptMemoryImportWizard({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mcp-modal-header">
-          <h3 id="memory-text-import-title">Import memory to CoWork OS</h3>
+          <h3 id="memory-text-import-title">Import memory to ThWork OS</h3>
           <button className="mcp-modal-close" onClick={onClose} aria-label="Close import popup">
             ✕
           </button>
@@ -203,7 +203,7 @@ export function PromptMemoryImportWizard({
                     className="memory-text-import-step-title"
                     htmlFor="memory-text-import-paste"
                   >
-                    Paste results below to add to CoWork OS's memory
+                    Paste results below to add to ThWork OS's memory
                   </label>
                   <textarea
                     id="memory-text-import-paste"

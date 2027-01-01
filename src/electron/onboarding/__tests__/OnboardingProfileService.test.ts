@@ -28,7 +28,7 @@ import { OnboardingProfileService } from "../OnboardingProfileService";
 
 function buildProfile(overrides: Partial<OnboardingProfileData> = {}): OnboardingProfileData {
   return {
-    assistantName: "CoWork OS",
+    assistantName: "ThWork OS",
     assistantTraits: ["adaptive"],
     userName: "Alex",
     userContext: "I run product and coordinate shipping.",

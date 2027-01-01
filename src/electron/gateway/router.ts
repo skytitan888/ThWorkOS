@@ -461,7 +461,7 @@ export class MessageRouter {
       if (PersonalityManager.isInitialized()) {
         const settings = PersonalityManager.loadSettings();
         return {
-          agentName: settings.agentName || "CoWork OS",
+          agentName: settings.agentName || "ThWork OS",
           userName: settings.relationship?.userName,
           personality: settings.activePersonality || "professional",
           persona: settings.activePersona,
@@ -8083,7 +8083,7 @@ export class MessageRouter {
         } catch {
           await route.adapter.sendMessage({
             chatId: route.chatId,
-            text: "An approval needs your review in CoWork OS. Channel decision buttons are unavailable for this request.",
+            text: "An approval needs your review in ThWork OS. Channel decision buttons are unavailable for this request.",
             parseMode: "text",
           });
         }
@@ -9488,7 +9488,7 @@ ${status.queuedCount > 0 ? `Queued task IDs: ${status.queuedTaskIds.join(", ")}`
     const platform = process.platform;
     const arch = process.arch;
 
-    const text = `📦 *CoWork OS*
+    const text = `📦 *ThWork OS*
 
 Version: \`${version}\`
 Platform: \`${platform}\` (${arch})

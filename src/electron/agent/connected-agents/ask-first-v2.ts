@@ -165,7 +165,7 @@ export function problemWithSettingsV2(
       POLICIES.map((action) => rule(action, "deny")),
     )
   ) {
-    return "it did not take on the settings that make it ask. Update CoWork OS, or choose Full access.";
+    return "it did not take on the settings that make it ask. Update ThWork OS, or choose Full access.";
   }
   const lifted = documents
     .filter((info) => info !== ours)

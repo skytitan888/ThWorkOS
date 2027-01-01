@@ -147,7 +147,7 @@ export function AwarenessDetailsPanel({
       {awarenessConfig && (
         <>
           <p className="settings-form-hint">
-            Which local signals CoWork OS may observe, promote into beliefs, add to prompts and use
+            Which local signals ThWork OS may observe, promote into beliefs, add to prompts and use
             for heartbeats (all workspaces).
             {isBrowserHost()
               ? t(
@@ -201,7 +201,7 @@ export function AwarenessDetailsPanel({
 
           <div className="memory-settings-card-grid">
             <div className="memory-settings-card">
-              <div className="memory-hub-section-title">What CoWork OS believes</div>
+              <div className="memory-hub-section-title">What ThWork OS believes</div>
               <p className="settings-form-hint">
                 {t(
                   "mem.awareness.beliefsHint",

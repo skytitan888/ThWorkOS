@@ -334,7 +334,7 @@ export function LiveSessionSettings() {
         <div>
           <h3>Live session</h3>
           <p className="settings-description">
-            Talk to CoWork OS while it works in the app in front of you. Press the shortcut in that
+            Talk to ThWork OS while it works in the app in front of you. Press the shortcut in that
             app to start. Press it again, click Stop in the pill, or press Esc twice to end.
           </p>
         </div>
@@ -499,7 +499,7 @@ export function LiveSessionSettings() {
               <span>
                 Ask to use my mouse when needed
                 <span className="settings-hint live-session-inline-hint">
-                  Some things, like clicks in web pages and drawing, need your pointer. CoWork OS
+                  Some things, like clicks in web pages and drawing, need your pointer. ThWork OS
                   asks once per session, and stops the moment you touch the mouse or keyboard.
                 </span>
               </span>
@@ -534,7 +534,7 @@ export function LiveSessionSettings() {
               ))}
             </select>
             <p className="settings-hint">
-              Small yes-or-no questions during a session, like whether you were talking to CoWork OS
+              Small yes-or-no questions during a session, like whether you were talking to ThWork OS
               or whether the screen changed as expected.
               {deciderOption ? ` ${deciderOption.sends}` : ""}
             </p>
@@ -650,20 +650,20 @@ export function LiveSessionSettings() {
           <div className="settings-field">
             <label className="settings-checkbox-label">
               <span>
-                Ignore speech not meant for CoWork OS
+                Ignore speech not meant for ThWork OS
                 <span className="settings-hint live-session-inline-hint">
-                  Each reply waits for a quick check that you were talking to CoWork OS, not to
+                  Each reply waits for a quick check that you were talking to ThWork OS, not to
                   someone in the room. Replies start a little later.
                 </span>
               </span>
               <span className="toggle-switch">
                 <input
                   type="checkbox"
-                  aria-label="Ignore speech not meant for CoWork OS"
-                  checked={settings.ignoreSpeechNotForCoWork}
+                  aria-label="Ignore speech not meant for ThWork OS"
+                  checked={settings.ignoreSpeechNotForThWork}
                   disabled={saving}
                   onChange={(event) =>
-                    void save({ ignoreSpeechNotForCoWork: event.target.checked })
+                    void save({ ignoreSpeechNotForThWork: event.target.checked })
                   }
                 />
                 <span className="toggle-slider" />
@@ -733,7 +733,7 @@ export function LiveSessionSettings() {
               onCommit={(text) => setNumber("liveIdleMs", text)}
             />
             <p className="settings-hint">
-              CoWork OS acts in the app in front only after you stop typing and moving the mouse for
+              ThWork OS acts in the app in front only after you stop typing and moving the mouse for
               this long ({limits.liveIdleMs.min}–{limits.liveIdleMs.max} ms). If you start again
               while it acts, it stops and checks the screen.
             </p>

@@ -411,7 +411,7 @@ export function WebArtifactViewer({
           <p>{preview.previewMessage}</p>
           {buildRequested ? (
             <p className="web-artifact-build-status" role="status">
-              Asked CoWork OS to build it. The preview appears here when the build finishes.
+              Asked ThWork OS to build it. The preview appears here when the build finishes.
             </p>
           ) : null}
           {buildRequestError && (

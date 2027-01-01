@@ -172,10 +172,10 @@ function whySummary(item: MemoryItem): string {
     user_stated: "You said this.",
     user_confirmed: "You confirmed this.",
     curated: "Curated by the agent.",
-    inferred: "Inferred by CoWork OS.",
+    inferred: "Inferred by ThWork OS.",
     third_party: "Taken from someone else's message.",
     import: "Imported.",
-    system: "Recorded by CoWork OS.",
+    system: "Recorded by ThWork OS.",
   };
   return bySource[item.source];
 }

@@ -77,7 +77,7 @@ export class LocalModels {
 
   constructor(private readonly deps: LocalModelsDeps) {
     const program = () => {
-      if (!this.build) throw new Error("CoWork OS can't run models on this computer.");
+      if (!this.build) throw new Error("ThWork OS can't run models on this computer.");
       return engineProgram(deps.root(), this.build);
     };
     const changed = () => this.changed();
@@ -216,7 +216,7 @@ export class LocalModels {
     const model = this.deps.models.find((entry) => entry.id === id);
     if (!model) {
       throw new Error(
-        "This version of CoWork OS doesn't offer this model. Choose another one in Settings > AI & Models.",
+        "This version of ThWork OS doesn't offer this model. Choose another one in Settings > AI & Models.",
       );
     }
     if (!(await this.has(model))) {
@@ -341,7 +341,7 @@ export class LocalModels {
 
   private model(id: string): LocalModelEntry {
     const model = this.deps.models.find((entry) => entry.id === id);
-    if (!model) throw new Error("CoWork OS does not know this model.");
+    if (!model) throw new Error("ThWork OS does not know this model.");
     return model;
   }
 
@@ -390,7 +390,7 @@ export class LocalModels {
 
 function unsupportedReason(hardware: Hardware): string {
   if (hardware.platform === "darwin") {
-    return "Running a model from CoWork OS needs a Mac with Apple silicon.";
+    return "Running a model from ThWork OS needs a Mac with Apple silicon.";
   }
-  return "Running a model from CoWork OS works on Macs with Apple silicon for now. Ollama and LM Studio also run models on this computer, and CoWork OS can use them.";
+  return "Running a model from ThWork OS works on Macs with Apple silicon for now. Ollama and LM Studio also run models on this computer, and ThWork OS can use them.";
 }

@@ -119,14 +119,14 @@ describe("BotsPane", () => {
     expect(
       getBotPreview({
         ...task,
-        resultSummary: "**Focus:** Turn `CoWork OS` forward.",
+        resultSummary: "**Focus:** Turn `ThWork OS` forward.",
       } as Any),
-    ).toBe("Focus: Turn CoWork OS forward.");
+    ).toBe("Focus: Turn ThWork OS forward.");
     expect(
       stripMarkdownForBotPreview(
-        "**Focus:** Turn `CoWork OS` forward. See [the plan](https://example.com).",
+        "**Focus:** Turn `ThWork OS` forward. See [the plan](https://example.com).",
       ),
-    ).toBe("Focus: Turn CoWork OS forward. See the plan.");
+    ).toBe("Focus: Turn ThWork OS forward. See the plan.");
     expect(stripMarkdownForBotPreview("## Exchange summary ## Key decisions")).toBe(
       "Exchange summary Key decisions",
     );

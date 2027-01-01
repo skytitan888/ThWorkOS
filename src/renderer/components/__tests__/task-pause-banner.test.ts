@@ -92,7 +92,7 @@ describe("TaskPauseBanner", () => {
     const markup = renderToStaticMarkup(
       React.createElement(TaskPauseBanner, {
         message:
-          "Almarion, executed. I tightened the article so it is explicitly about CoWork OS as a local-first desktop AI coworker runtime.",
+          "Almarion, executed. I tightened the article so it is explicitly about ThWork OS as a local-first desktop AI coworker runtime.",
         reasonCode: "required_decision",
       }),
     );

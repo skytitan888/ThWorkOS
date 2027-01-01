@@ -249,7 +249,7 @@ describe("unwrapMarkdownCodeBlocks", () => {
 \`\`\`
 # Collab-1773823736382 - Final Marketing Strategy Synthesis
 ## Executive summary
-CoWork OS should go to market as **the local-first AI agent OS for real work**.
+ThWork OS should go to market as **the local-first AI agent OS for real work**.
 \`\`\``;
     const output = unwrapMarkdownCodeBlocks(input);
     expect(output).toContain("# Collab-1773823736382");
@@ -317,7 +317,7 @@ describe("normalizeMarkdownForCollab", () => {
   });
 
   it("does not add closing ** when bold is already closed", () => {
-    const input = "**CoWork OS** most likely fits";
+    const input = "**ThWork OS** most likely fits";
     const output = normalizeMarkdownForCollab(input);
     expect(output).toBe(input);
   });

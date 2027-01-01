@@ -386,7 +386,7 @@ export function MissingFrames({
       })}
       {hidden > 0 && <span className="fs-quiet">and {formatNumber(hidden)} more</span>}
       {more && (
-        <span className="fs-quiet" title="CoWork OS lists the first 50 gaps of a shot">
+        <span className="fs-quiet" title="ThWork OS lists the first 50 gaps of a shot">
           {formatCount(more.frames, "frame")} missing in gaps after {more.after}
         </span>
       )}

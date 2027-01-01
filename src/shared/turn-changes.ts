@@ -1,5 +1,5 @@
 /**
- * The files one conversation turn changed through CoWork's file tools or the file tools of the
+ * The files one conversation turn changed through ThWork's file tools or the file tools of the
  * person's own agent program, and undoing them.
  * Recorded in the main process (`src/electron/turn-changes/`); shown at the end of each turn.
  */
@@ -13,7 +13,7 @@ export type TurnFileChangeKind = "created" | "modified" | "deleted";
 export type TurnFileUndoBlock =
   | "changed_since" // the file is not as the turn left it
   | "not_kept" // the earlier copy was too large to keep, or has expired
-  | "no_copy" // an agent program changed it before CoWork could keep a copy
+  | "no_copy" // an agent program changed it before ThWork could keep a copy
   | "secret" // a key or .env file, whose contents are never copied
   | "outside_workspace" // only files in the task's workspace are put back
   | "protected"; // never written by undo

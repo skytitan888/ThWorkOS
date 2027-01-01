@@ -46,7 +46,7 @@ export function meetingRecorderBlocker(status: MeetingRecorderStatus): string | 
       "Set up speech-to-text in Settings > Voice first.",
     );
   if (status.microphone === "denied" || status.microphone === "restricted") {
-    return "CoWork OS can't use the microphone. Allow it in System Settings > Privacy & Security > Microphone.";
+    return "ThWork OS can't use the microphone. Allow it in System Settings > Privacy & Security > Microphone.";
   }
   return null;
 }
@@ -194,7 +194,7 @@ export function MeetingRecorderSettings() {
             </span>
             <span className="settings-hint">
               To hear the other people on a call. The system asks for screen and audio recording
-              permission the first time; CoWork OS keeps only the sound. Off records the microphone
+              permission the first time; ThWork OS keeps only the sound. Off records the microphone
               only.
             </span>
           </span>

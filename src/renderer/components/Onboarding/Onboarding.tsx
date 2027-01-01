@@ -1776,7 +1776,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           disabled={onboarding.preparingFirstResult}
           onConnectChatGPT={() => void onboarding.signInWithAccount("chatgpt", { stay: true })}
           onCancelSignIn={onboarding.cancelAccountSignIn}
-          onClaudeCode={onboarding.confirmClaudeCode}
+          onClaudeCode={() => onboarding.confirmOwnAgent("Claude Code")}
         />
       )}
       <p className="onboarding-final-try-copy">

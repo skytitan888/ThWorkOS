@@ -143,7 +143,7 @@ describe("the quote", () => {
       estimate: { minutes: 60, usd: 4.36 },
       budgetUsd: 8.72,
       runsMs: 2 * HOUR - 2 * MINUTE,
-      sshKey: "CoWork OS's own key",
+      sshKey: "ThWork OS's own key",
       endsItself: false,
     });
     expect(world.store.rentals.size).toBe(0);

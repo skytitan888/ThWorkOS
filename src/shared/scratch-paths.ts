@@ -1,5 +1,5 @@
 /**
- * Working files the agent writes for itself (caches, temp folders, CoWork's own `.cowork`
+ * Working files the agent writes for itself (caches, temp folders, ThWork's own `.cowork`
  * folder): never deliverables, and not listed as a turn's changes.
  */
 const SCRATCH_PATH_SEGMENTS = new Set([

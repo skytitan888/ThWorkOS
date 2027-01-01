@@ -1051,7 +1051,7 @@ export class DocumentBuilder {
     if (breakBeforeNext) children.push(new Paragraph({ children: [new PageBreak()] }));
 
     const doc = new Document({
-      creator: options.author || "CoWork OS",
+      creator: options.author || "ThWork OS",
       title: options.title,
       subject: options.subject,
       sections: [
@@ -1135,7 +1135,7 @@ export class DocumentBuilder {
       bufferPages: true,
       info: {
         Title: options.title || "",
-        Author: options.author || "CoWork OS",
+        Author: options.author || "ThWork OS",
         Subject: options.subject || "",
       },
     });

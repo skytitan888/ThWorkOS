@@ -383,7 +383,7 @@ describe("TaskExecutor workspace preflight acknowledgement", () => {
     fakeThis.workspace = { path: process.cwd() };
     fakeThis.task = {
       id: "t-build-health",
-      title: "CoWork OS Build Health Watcher",
+      title: "ThWork OS Build Health Watcher",
       prompt: `Run a fresh build-health check.
 
 Required checks:

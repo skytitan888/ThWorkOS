@@ -2039,10 +2039,10 @@ describe("TaskExecutor executeStep failure handling", () => {
     const workspacePath = fs.mkdtempSync(path.join(os.tmpdir(), "cowork-exact-lines-"));
     try {
       const targetPath = path.join(workspacePath, "qa-roundtrip.txt");
-      fs.writeFileSync(targetPath, "CoWork OS task round-trip\n\nprofile-safe QA\n");
+      fs.writeFileSync(targetPath, "ThWork OS task round-trip\n\nprofile-safe QA\n");
       const stat = fs.statSync(targetPath);
       const originalPrompt =
-        "Use write_file to create qa-roundtrip.txt with exactly two lines: CoWork OS task round-trip, then profile-safe QA. Use read_file on the same path to verify it.";
+        "Use write_file to create qa-roundtrip.txt with exactly two lines: ThWork OS task round-trip, then profile-safe QA. Use read_file on the same path to verify it.";
       executor = createExecutorWithStubs([textResponse("OK")], {});
       (executor as Any).workspace.path = workspacePath;
       (executor as Any).task.prompt = originalPrompt;
@@ -2066,7 +2066,7 @@ describe("TaskExecutor executeStep failure handling", () => {
           {
             id: "create-file",
             description:
-              "Create qa-roundtrip.txt with exactly two lines: 'CoWork OS task round-trip' followed by a blank line, then 'profile-safe QA'.",
+              "Create qa-roundtrip.txt with exactly two lines: 'ThWork OS task round-trip' followed by a blank line, then 'profile-safe QA'.",
             status: "completed",
           },
           step,
@@ -6713,8 +6713,8 @@ relationship_memory:
 
   it("requires the presentation generator for slide authoring steps in presentation tasks", () => {
     executor = createExecutorWithStubs([], {});
-    (executor as Any).task.title = "CoWork OS presentation";
-    (executor as Any).task.prompt = "Create a concise presentation about CoWork OS.";
+    (executor as Any).task.title = "ThWork OS presentation";
+    (executor as Any).task.prompt = "Create a concise presentation about ThWork OS.";
 
     const step: Any = {
       id: "draft-slide-outline",
@@ -6734,7 +6734,7 @@ relationship_memory:
     executor = createExecutorWithStubs([], {});
     const step: Any = {
       id: "presentation-recovery",
-      description: "Create a concise presentation about CoWork OS.",
+      description: "Create a concise presentation about ThWork OS.",
       status: "pending",
     };
     const stepContract = (executor as Any).resolveStepExecutionContract(step);

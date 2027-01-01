@@ -992,7 +992,7 @@ describe("TaskExecutor plan parsing", () => {
       "mcp_salesforce.update_record",
     ].map((name) => ({ name }));
     executor.task.rawPrompt =
-      "You are running a saved CoWork OS Routine.\nRoutine: team\nSaved instructions:\n" +
+      "You are running a saved ThWork OS Routine.\nRoutine: team\nSaved instructions:\n" +
       salesforceMorningReview +
       "\n---\nSource task: morning";
     await executor.createPlan();
@@ -1840,12 +1840,12 @@ image_generation_contract:
       content: [
         {
           type: "text",
-          text: '{"description":"P","steps":[{"id":"1","description":"Research CoWork OS context"},{"id":"2","description":"Generate the infographic image"}]}',
+          text: '{"description":"P","steps":[{"id":"1","description":"Research ThWork OS context"},{"id":"2","description":"Generate the infographic image"}]}',
         },
       ],
     });
     const prompt = "create an infographic about cowork os";
-    executor.task.title = "Create CoWork OS infographic";
+    executor.task.title = "Create ThWork OS infographic";
     executor.task.prompt = prompt;
     executor.task.rawPrompt = prompt;
     const planningTurnGuidance = vi.spyOn(executor, "buildPlanningTurnGuidancePrompt");
@@ -2680,7 +2680,7 @@ relationship_memory:
       content: [
         {
           type: "text",
-          text: '{}【analysis to=skill_list code:\n{"description":"Compare the most recent OpenClaw changes against CoWork OS and identify a short list of feasible updates to adopt.","steps":[{"id":"1","description":"Inspect available project assistance capabilities.","status":"pending"}]}',
+          text: '{}【analysis to=skill_list code:\n{"description":"Compare the most recent OpenClaw changes against ThWork OS and identify a short list of feasible updates to adopt.","steps":[{"id":"1","description":"Inspect available project assistance capabilities.","status":"pending"}]}',
         },
       ],
     };
@@ -2689,7 +2689,7 @@ relationship_memory:
     await executor.createPlan();
 
     expect(executor.plan?.description).toBe(
-      "Compare the most recent OpenClaw changes against CoWork OS and identify a short list of feasible updates to adopt.",
+      "Compare the most recent OpenClaw changes against ThWork OS and identify a short list of feasible updates to adopt.",
     );
     expect(executor.plan?.steps?.[0]?.description).toBe(
       "Inspect available project assistance capabilities.",
@@ -2847,7 +2847,7 @@ relationship_memory:
 
     expect(
       executor.detectVisualQARequirement(
-        "CoWork OS is an Electron app with a Vite renderer. Make sure the app works correctly.",
+        "ThWork OS is an Electron app with a Vite renderer. Make sure the app works correctly.",
       ),
     ).toBe(false);
   });

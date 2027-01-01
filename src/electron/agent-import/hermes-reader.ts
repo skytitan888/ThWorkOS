@@ -327,7 +327,7 @@ export function readHermesHome(home: string, options: ReadSourceOptions): Import
         "skill:bundled",
         "skill",
         `${bundledCount} ${bundledCount === 1 ? "skill that ships" : "skills that ship"} with Hermes`,
-        "CoWork OS has its own built-in skills.",
+        "ThWork OS has its own built-in skills.",
       ),
     );
   }
@@ -413,7 +413,7 @@ export function readHermesHome(home: string, options: ReadSourceOptions): Import
             "model",
             "model",
             label,
-            `Provider "${providerName || "auto"}" has no CoWork OS equivalent; pick a model in Settings.`,
+            `Provider "${providerName || "auto"}" has no ThWork OS equivalent; pick a model in Settings.`,
           ),
     );
   }
@@ -489,7 +489,7 @@ export function readHermesHome(home: string, options: ReadSourceOptions): Import
         `key:${key.toLowerCase()}`,
         "provider_key",
         key,
-        "No CoWork OS setting takes this key yet.",
+        "No ThWork OS setting takes this key yet.",
         {
           secret: true,
         },
@@ -506,7 +506,7 @@ export function readHermesHome(home: string, options: ReadSourceOptions): Import
         `command:${index}`,
         "command_rule",
         label,
-        "Hermes approves a whole category of risky commands; CoWork OS asks per command.",
+        "Hermes approves a whole category of risky commands; ThWork OS asks per command.",
       ),
     );
   });

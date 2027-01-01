@@ -5,7 +5,7 @@
  * shortcut is global, so it must never take keys an app or macOS needs:
  * - Control, Option or Command, plus a second modifier unless the key is F1–F24;
  * - exactly one key, never Escape (Escape stays the app's; Esc twice is read separately);
- * - not a shortcut CoWork already registers, and not ⌃⌥Space (macOS input sources).
+ * - not a shortcut ThWork already registers, and not ⌃⌥Space (macOS input sources).
  *
  * Kept free of DOM and Node types: src/shared is also compiled by the CLI and daemon configs.
  */
@@ -140,7 +140,7 @@ export function checkLiveSessionAccelerator(value: unknown): LiveAcceleratorChec
     }
     if (key !== null) return { ok: false, reason: "Use one key with the modifiers." };
     key = normalizeKey(part);
-    if (!key) return { ok: false, reason: `“${part}” isn't a key CoWork OS can use here.` };
+    if (!key) return { ok: false, reason: `“${part}” isn't a key ThWork OS can use here.` };
   }
   if (!key) return { ok: false, reason: "Add a key after the modifiers, like Control+Shift+L." };
   const hasMain = modifiers.has("Control") || modifiers.has("Option") || modifiers.has("Command");

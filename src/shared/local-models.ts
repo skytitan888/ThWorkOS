@@ -75,7 +75,7 @@ export interface LocalModelView {
 }
 
 export interface LocalModelsState {
-  /** Null when this computer can run models from CoWork, otherwise why not. */
+  /** Null when this computer can run models from ThWork, otherwise why not. */
   unsupported: string | null;
   computer: {
     /** For example "Apple M3 Max". */
@@ -90,9 +90,9 @@ export interface LocalModelsState {
   selectedId: string | null;
   /** The model in memory now. */
   loadedId: string | null;
-  /** The engine is not here yet, or an update of CoWork needs a newer one. */
+  /** The engine is not here yet, or an update of ThWork needs a newer one. */
   needsEngine: boolean;
-  /** How often a click made a model run and selected it, since CoWork OS started. */
+  /** How often a click made a model run and selected it, since ThWork OS started. */
   setUps: number;
   /** What models take on the disk that this version no longer offers. */
   oldModelsBytes: number;

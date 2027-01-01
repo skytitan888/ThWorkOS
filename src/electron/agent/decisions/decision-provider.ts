@@ -54,7 +54,7 @@ export abstract class HttpDecisionProvider implements DecisionProvider {
     try {
       const response = await this.decide(
         {
-          state: "CoWork OS Jev transport connection test",
+          state: "ThWork OS Jev transport connection test",
           questions: {
             connection: {
               type: "noul",

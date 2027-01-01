@@ -161,7 +161,7 @@ describe("Linux desktop state", () => {
       return "/driver";
     });
     await expect(provider.ensureReadyWithInteractivePermissions()).rejects.toThrow(
-      /missing from this installation.*Install CoWork OS again/,
+      /missing from this installation.*Install ThWork OS again/,
     );
     installed = true;
     await expect(provider.ensureReadyWithInteractivePermissions()).resolves.toBeUndefined();
@@ -198,7 +198,7 @@ describe("Linux windows", () => {
     await expect(provider.listWindows(43)).resolves.toMatchObject([{ isMinimized: true }]);
   });
 
-  it("takes the app behind CoWork OS when CoWork OS is in front", async () => {
+  it("takes the app behind ThWork OS when ThWork OS is in front", async () => {
     const { provider } = setup({ active_context: ok({ frontmost_window_id: 1 }) });
     await expect(provider.getFrontmost()).resolves.toMatchObject({ pid: 42, windowId: 7 });
   });

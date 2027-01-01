@@ -345,7 +345,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
         ...account,
         machineName: "a removed machine",
         machineMissing: true,
-        status: { error: "This machine is no longer in CoWork OS. Choose another sign-in." },
+        status: { error: "This machine is no longer in ThWork OS. Choose another sign-in." },
       };
     return { ...account, machineName: machine.name };
   }
@@ -367,7 +367,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
 
   private requireMachine(account: Pick<StoredAccount, "machineId">): GpuMachine {
     const machine = this.links.machine(account.machineId);
-    if (!machine) throw new Error("The machine of this sign-in is no longer in CoWork OS's list.");
+    if (!machine) throw new Error("The machine of this sign-in is no longer in ThWork OS's list.");
     return machine;
   }
 
@@ -403,7 +403,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
     const { seat, film, prompt } = input;
     // First of all, and before any waiting: one permit is one turn.
     input.permit.spend(seat.id);
-    if (this.closing.signal.aborted) throw new Error("CoWork OS is closing.");
+    if (this.closing.signal.aborted) throw new Error("ThWork OS is closing.");
     const { runtime } = seat;
     if (runtime.kind !== "server") throw new Error("This agent does not work on a server.");
     if (this.open.has(seat.id)) throw this.stillWorking(seat);
@@ -610,7 +610,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
     if (!reply.ok || !reply.launcher || !reply.turn) {
       const text =
         reply.problem === "python"
-          ? `Install python3 on ${machine.name}. CoWork OS needs it to work with programs there.`
+          ? `Install python3 on ${machine.name}. ThWork OS needs it to work with programs there.`
           : reply.problem === "not_installed"
             ? explain("not_installed", turn.deps.place)
             : `The turn could not be prepared on ${machine.name}${reply.detail ? `: ${reply.detail}` : "."}`;
@@ -699,7 +699,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
     if (turn === null) this.cancelledStarts.add(seatId);
     if (!turn) return;
     if (this.links.rentalEndedAt?.(turn.stored.machineId) === null) {
-      throw new Error("The rented machine is missing. CoWork OS cannot confirm a stop yet.");
+      throw new Error("The rented machine is missing. ThWork OS cannot confirm a stop yet.");
     }
     turn.stopping = true;
     turn.launching.abort();
@@ -709,7 +709,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
     if (this.links.rentalEndedAt?.(turn.stored.machineId) === null) {
       turn.stopping = false;
       this.follow(turn);
-      throw new Error("The rented machine is missing. CoWork OS cannot confirm a stop yet.");
+      throw new Error("The rented machine is missing. ThWork OS cannot confirm a stop yet.");
     }
     const machine = this.links.machine(turn.stored.machineId);
     if (!machine) {
@@ -718,7 +718,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
         await turn.mailbox.finish();
         await turn.conclude({
           state: "lost",
-          error: "The machine is no longer in CoWork OS's list. The program may go on there.",
+          error: "The machine is no longer in ThWork OS's list. The program may go on there.",
         });
         this.forget(turn);
       } finally {
@@ -793,7 +793,7 @@ export class ServerAgentService implements ServerAgentPort, StudioPart {
       if (connection?.lost) {
         return {
           state: "offline",
-          detail: `${connection.problem ?? "The connection is lost."} The agent goes on there, and CoWork OS catches up later.`,
+          detail: `${connection.problem ?? "The connection is lost."} The agent goes on there, and ThWork OS catches up later.`,
           lastActiveAt,
         };
       }

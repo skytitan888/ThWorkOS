@@ -6,7 +6,7 @@ import {
   LEGACY_MAC_SAFE_STORAGE_APP_NAME,
 } from "./utils/mac-safe-storage-identity";
 
-export const APP_DISPLAY_NAME = "CoWork OS";
+export const APP_DISPLAY_NAME = "ThWork OS";
 export const APP_BUNDLE_ID = "com.cowork-os.app";
 export { LEGACY_MAC_SAFE_STORAGE_APP_NAME, MAC_SAFE_STORAGE_MIGRATION_WORKER_FLAG };
 

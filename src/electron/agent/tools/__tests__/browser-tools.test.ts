@@ -1329,7 +1329,7 @@ describe("BrowserTools headless browser capabilities", () => {
       "browser_snapshot",
     );
 
-    // Listing tabs reads CoWork's own state: it neither drives nor waits on a pause.
+    // Listing tabs reads ThWork's own state: it neither drives nor waits on a pause.
     paused = true;
     await tools.executeTool("browser_tabs", {});
     const blocked = await tools.executeTool("browser_snapshot", {});

@@ -52,7 +52,7 @@ describe("Sign in with ChatGPT authorize URL", () => {
     expect(url.origin + url.pathname).toBe("https://auth.openai.com/api/accounts/authorize");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: "dynamic_agent_client",
-      agent_name_hint: "CoWork OS",
+      agent_name_hint: "ThWork OS",
       ext_agent_host_id: base.hostId,
       response_type: "code",
       redirect_uri: base.redirectUri,

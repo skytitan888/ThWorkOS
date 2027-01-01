@@ -39,7 +39,7 @@ describe("KeenableProvider", () => {
     expect(init?.method).toBe("POST");
     expect(init?.headers).toEqual({
       "Content-Type": "application/json",
-      "X-Keenable-Title": "CoWork OS",
+      "X-Keenable-Title": "ThWork OS",
     });
     expect(JSON.parse(String(init?.body))).toEqual({
       query: "example query",

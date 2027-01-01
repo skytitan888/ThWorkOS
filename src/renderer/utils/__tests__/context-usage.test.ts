@@ -26,7 +26,7 @@ describe("context usage", () => {
     ).toBeNull();
   });
 
-  it("keeps the conversation of an added agent apart from CoWork's own", () => {
+  it("keeps the conversation of an added agent apart from ThWork's own", () => {
     const events = [
       event("llm_usage", { context: { promptTokens: 20, windowTokens: 100 } }, 1),
       event("log", { agentId: "a1", context: { promptTokens: 42, windowTokens: 100 } }, 2),

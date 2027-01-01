@@ -83,7 +83,7 @@ export class ImageTools {
     const requestSignature = this.getImageGenerationRequestSignature(input);
     if (this.imageGenerationRequestSignatures.has(requestSignature)) {
       const error =
-        "generate_image has already been attempted with the same request in this task. CoWork OS blocks repeated identical image generation calls to prevent duplicate outputs.";
+        "generate_image has already been attempted with the same request in this task. ThWork OS blocks repeated identical image generation calls to prevent duplicate outputs.";
       if (!this.duplicateImageGenerationBlockLogged) {
         this.duplicateImageGenerationBlockLogged = true;
         this.daemon.logEvent(this.taskId, "error", {
@@ -206,7 +206,7 @@ export class ImageTools {
     return [
       {
         name: "generate_image",
-        description: `Generate an image from a text description using AI. CoWork OS will pick the best configured provider by default (Gemini/OpenAI/ChatGPT Subscription/Azure/OpenRouter), unless you specify a provider/model.
+        description: `Generate an image from a text description using AI. ThWork OS will pick the best configured provider by default (Gemini/OpenAI/ChatGPT Subscription/Azure/OpenRouter), unless you specify a provider/model.
 
 Providers/models:
 - OpenAI: gpt-image-2, gpt-image-1, gpt-image-1.5, dall-e-3, dall-e-2 (also accepts "gpt-2" and "gpt-1.5" aliases)

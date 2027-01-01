@@ -28,7 +28,7 @@ const BUNDLED = (snapshot as { models: Record<string, ModelMetadataEntry> }).mod
 export const MODEL_METADATA_GENERATED_AT = (snapshot as { generatedAt: string }).generatedAt;
 
 // Runtime layers, checked before the bundled snapshot (main process only):
-//  - live: data a provider reported while CoWork listed its models (e.g. OpenRouter);
+//  - live: data a provider reported while ThWork listed its models (e.g. OpenRouter);
 //  - refreshed: a newer models.dev catalogue from the opt-in daily refresh.
 const LIVE = new Map<string, ModelMetadataEntry>();
 let REFRESHED: Record<string, ModelMetadataEntry> | null = null;
@@ -66,7 +66,7 @@ const CATALOG_CLAUDE_KEY = /^(?:opus|sonnet|haiku|fable)-\d/;
 
 /**
  * Candidate ids for one model, most specific first. Matching is exact on each
- * candidate â€” no substring matching, so "gpt-4.1" can never pick up "gpt-4".
+ * candidate â€?no substring matching, so "gpt-4.1" can never pick up "gpt-4".
  */
 export function modelIdCandidates(modelId: string): string[] {
   const out: string[] = [];
@@ -103,7 +103,7 @@ export function modelIdCandidates(modelId: string): string[] {
     .replace(/-v\d+(?::\d+)?$/, "");
   add(vendorless);
 
-  // CoWork catalog keys: "opus-4-6" -> "claude-opus-4-6".
+  // ThWork catalog keys: "opus-4-6" -> "claude-opus-4-6".
   if (CATALOG_CLAUDE_KEY.test(vendorless)) add(`claude-${vendorless}`);
 
   // Snapshot the list: variants are derived from the ids above, not from each other.

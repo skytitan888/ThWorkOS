@@ -161,7 +161,7 @@ export class GpuRentalTools {
   assertMayUse(task: Task | null | undefined, hasStudioSeat: boolean): void {
     if (!this.deps.rentals()) {
       throw new Error(
-        "Machines can only be rented in the CoWork OS app. Do not retry. Tell the user to ask for it in a normal session there.",
+        "Machines can only be rented in the ThWork OS app. Do not retry. Tell the user to ask for it in a normal session there.",
       );
     }
     if (task?.parentTaskId) {
@@ -216,7 +216,7 @@ export class GpuRentalTools {
           "Rent one machine from gpu_rental_offers. Use after you estimated the work and compared offers. The " +
           "user is always asked first and sees the real price, the estimate and the budget; a yes covers one " +
           "machine and its use in this session. Waits until the machine is ready and returns its name for the " +
-          "other gpu_* tools. CoWork OS ends the machine when the budget is used up, even during a job, so " +
+          "other gpu_* tools. ThWork OS ends the machine when the budget is used up, even during a job, so " +
           "choose a budget with room for a slower run. End it with gpu_end_rental as soon as the results are " +
           "downloaded.",
         input_schema: {
@@ -313,7 +313,7 @@ export class GpuRentalTools {
 
   async execute(name: GpuRentalToolName, raw: unknown, signal?: AbortSignal): Promise<Result> {
     const rentals = this.deps.rentals();
-    if (!rentals) throw new Error("Machines can only be rented in the CoWork OS app.");
+    if (!rentals) throw new Error("Machines can only be rented in the ThWork OS app.");
     switch (name) {
       case "gpu_rental_offers":
         return this.offers(rentals, parse(name, raw));
@@ -687,7 +687,7 @@ const STARTUP_MESSAGES: Record<StudioRentalStartup, (cloud: string) => string> =
   address: (cloud) => `${cloud} is setting the machine up and has not given it an address yet.`,
   booting: (cloud) => `The machine has an address, and ${cloud} reports that it still boots.`,
   connecting: (cloud) =>
-    `${cloud} reports that the machine runs. CoWork OS waits until its own start is over and it answers over SSH every time.`,
+    `${cloud} reports that the machine runs. ThWork OS waits until its own start is over and it answers over SSH every time.`,
 };
 
 function stateMessage(
@@ -703,11 +703,11 @@ function stateMessage(
         : `${name} is ready. Use it with the gpu_* tools, without another question. Check what is installed first.${disk ? ` The disk ${disk.name} is mounted at ${disk.mountPoint}; what is written there stays.` : ""}`;
     case "requested":
     case "unknown":
-      return `${label} gave no clear answer, so nobody knows yet whether the machine was started. CoWork OS is looking for it. Do not rent another one; check with gpu_rental_status and wait_minutes.`;
+      return `${label} gave no clear answer, so nobody knows yet whether the machine was started. ThWork OS is looking for it. Do not rent another one; check with gpu_rental_status and wait_minutes.`;
     case "starting":
       return `${startup ? STARTUP_MESSAGES[startup](label) : "The machine is starting."} This often takes several minutes and is no error. Don't connect, order again or end it for that; check with gpu_rental_status and wait_minutes.`;
     case "ending":
-      return `The end is ordered, but ${label} has not confirmed it yet, so it may still cost money. CoWork OS keeps trying until it is confirmed. Tell the user so, or check again with gpu_rental_status and wait_minutes.`;
+      return `The end is ordered, but ${label} has not confirmed it yet, so it may still cost money. ThWork OS keeps trying until it is confirmed. Tell the user so, or check again with gpu_rental_status and wait_minutes.`;
     case "ended":
       return `${label} confirms that the machine is gone. Tell the user what it cost, without tax.${kept}`;
     case "stopped":

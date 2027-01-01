@@ -3189,7 +3189,7 @@ export function createBrowserNavigationDefinitions(options: BrowserNavigationOpt
         if (!CHANNEL_TYPES.includes(channel.type as ChannelType)) return invalidRequest();
         channelType = channel.type as ChannelType;
       }
-      await gateway.sendMessage(channelType, chatId, "Test delivery from CoWork OS", {
+      await gateway.sendMessage(channelType, chatId, "Test delivery from ThWork OS", {
         ...(channelDbId ? { channelDbId } : {}),
         parseMode: "text",
       });

@@ -732,7 +732,7 @@ export class ControlPlaneServer {
         createErrorResponse(
           request.id,
           ErrorCodes.UNAUTHORIZED,
-          "Mobile companions have been discontinued in CoWork OS",
+          "Mobile companions have been discontinued in ThWork OS",
         ),
       );
       client.close(4001, "Mobile companions discontinued");

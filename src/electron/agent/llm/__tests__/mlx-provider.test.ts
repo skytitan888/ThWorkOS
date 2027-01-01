@@ -68,7 +68,7 @@ describe("MLX-LM OpenAI-compatible provider", () => {
     );
   });
 
-  it("removes CoWork's internal MLX runtime marker before sending the model ID", async () => {
+  it("removes ThWork's internal MLX runtime marker before sending the model ID", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue({
       ok: true,
       status: 200,

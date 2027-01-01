@@ -401,7 +401,7 @@ function normalizeManagedRemoteDevice(device: ManagedDevice): ManagedDevice {
       ? {
           autoReconnect: true,
           reconnectIntervalMs: 5000,
-          deviceName: "CoWork OS Remote Client",
+          deviceName: "ThWork OS Remote Client",
           ...device.config,
         }
       : undefined,
@@ -495,7 +495,7 @@ export function listStoredManagedDevices(): ManagedDevice[] {
         legacyId,
         normalizeManagedRemoteDevice({
           id: legacyId,
-          name: settings.remote.deviceName || "CoWork OS Remote Client",
+          name: settings.remote.deviceName || "ThWork OS Remote Client",
           role: "remote",
           purpose: "general",
           transport: inferManagedTransport(settings.remote),
@@ -782,7 +782,7 @@ function buildAlertsFromSummaryParts(params: {
         connectionState === "disconnected"
           ? "Saved for later. Connect this device to run or inspect live work."
           : connectionState === "reconnecting"
-            ? "CoWork OS connects again as soon as this computer can be reached."
+            ? "ThWork OS connects again as soon as this computer can be reached."
             : undefined,
       kind: "connection",
     });
@@ -4467,7 +4467,7 @@ export function setupControlPlaneHandlers(
               status: "disconnected",
             }),
             id: targetDeviceId,
-            name: existing?.name || remoteConfig.deviceName || "CoWork OS Remote Client",
+            name: existing?.name || remoteConfig.deviceName || "ThWork OS Remote Client",
             transport: inferManagedTransport(remoteConfig),
             taskNodeId: `remote-gateway:${targetDeviceId}`,
             config: remoteConfig,
@@ -4575,7 +4575,7 @@ export function setupControlPlaneHandlers(
             status: "disconnected",
           }),
           id: targetDeviceId,
-          name: config.deviceName || targetDevice?.name || "CoWork OS Remote Client",
+          name: config.deviceName || targetDevice?.name || "ThWork OS Remote Client",
           transport: inferManagedTransport(config),
           taskNodeId: `remote-gateway:${targetDeviceId}`,
           config,

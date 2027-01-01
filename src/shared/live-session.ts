@@ -1,5 +1,5 @@
 /**
- * Live session: talk to CoWork while it works in one app in the background.
+ * Live session: talk to ThWork while it works in one app in the background.
  *
  * Shared types for the settings screen, the main-process controller and the floating
  * live pill. Kept free of DOM and Node types: src/shared is also compiled by the CLI and
@@ -15,7 +15,7 @@ export type LiveDeciderChoice =
   | "gemini"
   | "structured";
 
-/** A CoWork chat model, for the voice pipeline and the "any model" quick checks. */
+/** A ThWork chat model, for the voice pipeline and the "any model" quick checks. */
 export interface LiveModelRef {
   providerType: string;
   modelKey: string;
@@ -42,10 +42,10 @@ export interface LiveSessionSettings {
     /** Only for "structured". */
     structuredModel?: LiveModelRef;
   };
-  /** Hold each reply until the quick check says the speech was meant for CoWork. */
-  ignoreSpeechNotForCoWork: boolean;
+  /** Hold each reply until the quick check says the speech was meant for ThWork. */
+  ignoreSpeechNotForThWork: boolean;
   /**
-   * Say replies out loud. Off by default: CoWork works silently and shows its few short
+   * Say replies out loud. Off by default: ThWork works silently and shows its few short
    * replies (an answer, a question back, a failure) in the pill.
    */
   spokenReplies: boolean;
@@ -59,7 +59,7 @@ export interface LiveSessionSettings {
   sessionCapUsd: number;
   sessionMinutesCap: number;
   lifetimeCapUsd: number;
-  /** How long your keyboard and mouse must be still before CoWork acts in the app in front. */
+  /** How long your keyboard and mouse must be still before ThWork acts in the app in front. */
   liveIdleMs: number;
 }
 
@@ -76,7 +76,7 @@ export const DEFAULT_LIVE_SESSION_SETTINGS: LiveSessionSettings = {
   shortcut: "Control+Shift+L",
   realtime: { provider: "openai" },
   decider: { id: "local" },
-  ignoreSpeechNotForCoWork: false,
+  ignoreSpeechNotForThWork: false,
   spokenReplies: false,
   askToUseMouse: true,
   idleTimeoutSec: 120,
@@ -111,7 +111,7 @@ export type LivePendingPrompt =
   | { id: string; kind: "approval"; title: string; detail: string }
   /** A risky action waits for Do it / Cancel. Speech never answers it. */
   | { id: string; kind: "confirm"; title: string; detail: string }
-  /** A suggested task: Open in CoWork (where it is read in full and started) / Dismiss. */
+  /** A suggested task: Open in ThWork (where it is read in full and started) / Dismiss. */
   | { id: string; kind: "task_draft"; title: string; prompt: string };
 
 export type LivePillChoice = "allow" | "deny" | "do_it" | "cancel" | "start" | "dismiss";
@@ -124,7 +124,7 @@ export interface LiveSessionViewState {
   sessionId: string;
   phase: LivePhase;
   target?: { appName: string; bundleId?: string };
-  /** The latest line said by the person or by CoWork. */
+  /** The latest line said by the person or by ThWork. */
   caption?: { role: "user" | "agent"; text: string };
   spendUsd: number;
   capUsd: number;

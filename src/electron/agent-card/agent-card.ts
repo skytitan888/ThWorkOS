@@ -135,7 +135,7 @@ export function modelCostClass(model: AgentCardInput["model"]): Record<string, u
 
 export function buildCoworkAgentCard(input: AgentCardInput): AgentCard {
   const card: AgentCard = {
-    name: clip(input.name || "CoWork OS", 120),
+    name: clip(input.name || "ThWork OS", 120),
     description:
       "A local-first AI coworker running on its user's machine. This card lists its skills and how its tools behave; it does not take tasks over A2A.",
     supportedInterfaces: [],
@@ -148,7 +148,7 @@ export function buildCoworkAgentCard(input: AgentCardInput): AgentCard {
         {
           uri: TOOL_HINTS_EXTENSION_URI,
           description:
-            "How CoWork OS's tools behave: readOnly, destructive (null when not stated) and reversible (null when unknown) per tool, the cost class of each tool call, and the default model's price.",
+            "How ThWork OS's tools behave: readOnly, destructive (null when not stated) and reversible (null when unknown) per tool, the cost class of each tool call, and the default model's price.",
           required: false,
           params: {
             builtInTools: builtInToolHints(),

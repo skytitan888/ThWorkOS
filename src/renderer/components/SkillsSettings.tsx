@@ -220,7 +220,7 @@ export function SkillsSettings({ onSkillSelect }: SkillsSettingsProps) {
           <div>
             <label htmlFor="suggest-skills-from-work">Suggest skills from my work</label>
             <p className="form-hint" id="suggest-skills-from-work-hint">
-              After a repeated task or a correction, CoWork OS offers a draft in the conversation.
+              After a repeated task or a correction, ThWork OS offers a draft in the conversation.
               It uses one extra model call and saves nothing until you press Save.
             </p>
           </div>

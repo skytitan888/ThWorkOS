@@ -1,5 +1,5 @@
 /**
- * Chats the person had with Claude Code or an added agent outside CoWork, to go on with one as a
+ * Chats the person had with Claude Code or an added agent outside ThWork, to go on with one as a
  * session (docs/outside-chats.md). Shared types, IPC channels and limits.
  */
 import type { ConnectedAgentKind } from "./connected-agents";
@@ -39,7 +39,7 @@ export interface OutsideChat {
   /** The project whose folder that is. */
   projectId?: string;
   updatedAt: number;
-  /** The CoWork session that already goes on with it. */
+  /** The ThWork session that already goes on with it. */
   taskId?: string;
   /** Another program has it open right now. */
   open?: true;

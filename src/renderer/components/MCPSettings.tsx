@@ -228,7 +228,7 @@ export function MCPSettings({
   const updateRemote = (patch: Partial<RemoteOAuthForm>) =>
     setRemote((prev) => ({ ...prev, ...patch }));
   const [showAddTunnelForm, setShowAddTunnelForm] = useState(false);
-  const [newTunnelName, setNewTunnelName] = useState("CoWork OS tools");
+  const [newTunnelName, setNewTunnelName] = useState("ThWork OS tools");
   const [newTunnelRelayUrl, setNewTunnelRelayUrl] = useState("http://127.0.0.1:8787");
   const [newTunnelTargetType, setNewTunnelTargetType] =
     useState<SecureMcpTunnelTargetType>("cowork-host");

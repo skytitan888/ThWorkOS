@@ -49,7 +49,7 @@ const approvalQuestion = (overrides: Partial<InputRequest["questions"][number]> 
     header: "Approval",
     id: "approval_decision",
     question:
-      "Run npm test? Always allow covers npm test in this project. Do you want CoWork OS to do this?",
+      "Run npm test? Always allow covers npm test in this project. Do you want ThWork OS to do this?",
     options: [
       { label: "Allow once", description: "" },
       { label: "Always allow", description: "" },
@@ -145,7 +145,7 @@ describe("questions answered from another computer", () => {
       "Allow once",
       "Deny",
     ]);
-    expect(shown?.questions[0].question).toBe("Run npm test? Do you want CoWork OS to do this?");
+    expect(shown?.questions[0].question).toBe("Run npm test? Do you want ThWork OS to do this?");
   });
 
   it("leaves a question to its own computer when it can't be shown in full", () => {

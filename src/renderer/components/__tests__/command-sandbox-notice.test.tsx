@@ -27,8 +27,8 @@ describe("CommandSandboxText", () => {
       <CommandSandboxText status={{ type: "docker", unsandboxedAllowed: true }} />,
     );
     expect(html).toContain("Docker container");
-    expect(html).toContain("only folders CoWork OS can read but not change");
-    expect(html).toContain("With Docker stopped, CoWork OS asks before each command");
+    expect(html).toContain("only folders ThWork OS can read but not change");
+    expect(html).toContain("With Docker stopped, ThWork OS asks before each command");
   });
 
   it("offers no way around Docker when the administrator requires a sandbox", () => {

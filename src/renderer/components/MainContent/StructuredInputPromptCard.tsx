@@ -73,11 +73,11 @@ export interface ApprovalQuestionParts {
 /**
  * Lays an approval question out for the compact card: the first sentence is the title, the rest
  * is detail, and the rule scope and what "Always allow" covers get their own lines. Nothing is
- * dropped except the closing "Do you want CoWork OS to continue?", which the Deny and Allow buttons
+ * dropped except the closing "Do you want ThWork OS to continue?", which the Deny and Allow buttons
  * already ask.
  */
 export function splitApprovalQuestion(question: string): ApprovalQuestionParts {
-  let text = question.replace(/\s*Do you want CoWork(?: OS)? to continue\?\s*$/, "").trim();
+  let text = question.replace(/\s*Do you want (?:ThWork|CoWork)(?: OS)? to continue\?\s*$/, "").trim();
   let scope = "";
   const scopeMatch = /(?:^|\s)Scope: (.+?)\.(?=\s|$)/.exec(text);
   if (scopeMatch) {
@@ -514,7 +514,7 @@ function DecisionPromptCard({
     // instruction to the reader, which stays under Details.
     const title =
       isCommand && !/^.{1,120}? wants to run a command\b/.test(parts.title)
-        ? "CoWork OS wants to run a command."
+        ? "ThWork OS wants to run a command."
         : parts.title;
     const [onlyFile] = changedFiles?.length === 1 ? changedFiles : [];
     const summary = isCommand

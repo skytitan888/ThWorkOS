@@ -156,7 +156,7 @@ describe("TaskMutationLedger", () => {
       "-C",
       workspace,
       "-c",
-      "user.name=CoWork OS Test",
+      "user.name=ThWork OS Test",
       "-c",
       "user.email=test@localhost",
       "commit",

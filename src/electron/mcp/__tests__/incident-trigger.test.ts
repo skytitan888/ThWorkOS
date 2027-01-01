@@ -70,7 +70,7 @@ describe("automatic workspace containment", () => {
             await connection(reply).callTool(name, args, scope);
             const [active] = desktop.status(workspaceId).pauses;
             expect(active).toMatchObject({
-              actor: "CoWork OS",
+              actor: "ThWork OS",
               reason: "incident",
               trigger: { kind: "record_mismatch", tool: name },
             });

@@ -63,7 +63,7 @@ function summary(overrides: Partial<GameBriefSummary> = {}): GameBriefSummary {
 }
 
 function brief(overrides: Partial<GameBriefStatus> = {}): GameBriefStatus {
-  return { present: true, relPath: ".cowork/GAME.md", rootGuidePresent: false, ...overrides };
+  return { present: true, relPath: ".ThWork/GAME.md", rootGuidePresent: false, ...overrides };
 }
 
 function row(props: Partial<GameBriefRowProps> = {}) {
@@ -179,7 +179,7 @@ describe("WorkspaceKitPanel game brief wiring", () => {
     });
     expect(api.openWorkspaceKitFile).toHaveBeenCalledWith({
       workspaceId: "ws-1",
-      relPath: ".cowork/GAME.md",
+      relPath: ".ThWork/GAME.md",
     });
     expect(calls).toEqual(["open", "status"]);
   });
@@ -213,7 +213,7 @@ describe("WorkspaceKitPanel game brief wiring", () => {
     const files: WorkspaceKitFileStatus[] = [
       { relPath: ".cowork/USER.md", exists: false } as WorkspaceKitFileStatus,
       {
-        relPath: ".cowork/GAME.md",
+        relPath: ".ThWork/GAME.md",
         exists: false,
         optional: true,
         specialHandling: "game-brief",

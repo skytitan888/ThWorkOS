@@ -151,7 +151,7 @@ describe("startLiveWatch", () => {
   });
 
   // Not in the table above: the pid would change that test's name on every run.
-  it("refuses to watch CoWork's own process", async () => {
+  it("refuses to watch ThWork's own process", async () => {
     const { runtime } = await freshRuntime();
     await expect(runtime.startLiveWatch({ ...watchOptions, pid: process.pid })).rejects.toThrow(
       RangeError,
@@ -159,7 +159,7 @@ describe("startLiveWatch", () => {
     expect(mocks.spawn).not.toHaveBeenCalled();
   });
 
-  it("adds caller exclusions to CoWork's own", async () => {
+  it("adds caller exclusions to ThWork's own", async () => {
     const { runtime } = await freshRuntime();
     await runtime.startLiveWatch({
       ...watchOptions,
@@ -370,7 +370,7 @@ describe("background takeover option", () => {
     expect(mocks.requests[0]).not.toHaveProperty("passThroughWindowIds");
   });
 
-  it("passes CoWork's own overlay window numbers when there are any", async () => {
+  it("passes ThWork's own overlay window numbers when there are any", async () => {
     const { runtime } = await freshRuntime();
     await runtime.background(pointer, {
       liveIdleMs: 800,

@@ -78,12 +78,12 @@ export interface AppearanceSettings {
   disclaimerAccepted?: boolean;
   onboardingCompleted?: boolean;
   onboardingCompletedAt?: string; // ISO timestamp of when onboarding was completed
-  assistantName?: string; // User-chosen name for the assistant (default: "CoWork OS")
+  assistantName?: string; // User-chosen name for the assistant (default: "ThWork OS")
 }
 
 // Tray (Menu Bar) Settings
 /**
- * When a finished task raises a desktop alert: never, only while no CoWork window has
+ * When a finished task raises a desktop alert: never, only while no ThWork window has
  * focus, or always. Applies to tasks a person started; automations and bots alert on
  * their own paths.
  */
@@ -294,7 +294,7 @@ export interface MemoryFeaturesSettings {
    * docs/memory-repo-phase1-design.md). Off by default during Phase 1.
    */
   memoryRepoEnabled?: boolean;
-  /** Folder of the memory repo; empty means the default (`~/CoWork Memory`). */
+  /** Folder of the memory repo; empty means the default (`~/ThWork Memory`). */
   memoryRepoPath?: string;
   /** Set once the Phase 3 default-on migration has applied (docs/memory-repo-phase3-design.md §2). */
   memoryRepoDefaultOnApplied?: boolean;
@@ -2499,10 +2499,10 @@ export type ExecutionModeSource = "user" | "strategy" | "auto_promote";
 
 export type ExternalRuntimePermissionMode = "approve-reads" | "approve-all" | "deny-all";
 /**
- * Coding agents CoWork can run as an external runtime. All but "claude" go through acpx (Agent
+ * Coding agents ThWork can run as an external runtime. All but "claude" go through acpx (Agent
  * Client Protocol) and may use an adapter around the vendor's CLI; names match acpx's built-in
  * agent profiles (https://github.com/openclaw/acpx/blob/main/docs/agents.md). "claude" never
- * does: CoWork starts the user's own installed, unmodified Claude Code directly
+ * does: ThWork starts the user's own installed, unmodified Claude Code directly
  * (src/electron/agent/claude-code/, docs/claude-code-runtime.md).
  */
 export const EXTERNAL_RUNTIME_AGENTS = [
@@ -3903,14 +3903,14 @@ export function isMessageSurfaceOrigin(value: unknown): value is MessageSurfaceO
 
 /**
  * Who wrote a follow-up's text. "user_typed": a person typed it into this task's own
- * conversation. There is no other value: unset means CoWork or someone else put the text there.
+ * conversation. There is no other value: unset means ThWork or someone else put the text there.
  */
 export type FollowUpTextProvenance = "user_typed";
 
 /**
  * Who wrote a task's prompt (Task.promptProvenance). "user_typed": a person typed it.
  * "user_spoken": the person said it to the voice task shortcut, and it was sent as speech-to-text
- * heard it, without being read first. Unset means CoWork or someone else wrote it.
+ * heard it, without being read first. Unset means ThWork or someone else wrote it.
  */
 export type TaskPromptProvenance = "user_typed" | "user_spoken";
 
@@ -3962,7 +3962,7 @@ export interface TaskFollowUpInput {
    * "background_process": a tracked run_command job finished. "agent_output": a child agent
    * started with spawn_agent finished; its report is agent output, not user input.
    * "watchdog": a steering nudge from the watchdog control loop.
-   * "pull_request": a pull request the person asked CoWork to watch needs work.
+   * "pull_request": a pull request the person asked ThWork to watch needs work.
    * "usage_limit": the usage limit that stopped the session is over.
    * "studio": messages of other agents in the film's crew this session belongs to.
    */
@@ -5909,7 +5909,7 @@ export interface RequestUserInputQuestion {
    */
   actionCard?: ApprovalActionCard;
   /**
-   * The app an approval would let CoWork open or control, drawn with its icon and what the
+   * The app an approval would let ThWork open or control, drawn with its icon and what the
    * access covers. Set only by the main process for approvals; presentation only, and the answer
    * is still one of `options`.
    */
@@ -5940,7 +5940,7 @@ export interface RequestUserInputPreview {
   moreRisks?: number;
   /** For a command without such a risk: why the person is asked anyway. */
   why?: string;
-  /** What the command is for, in the words of the agent that asks. Not checked by CoWork. */
+  /** What the command is for, in the words of the agent that asks. Not checked by ThWork. */
   purpose?: string;
   /** What happens when nobody answers, where that is not simply waiting. */
   unanswered?: string;
@@ -9257,7 +9257,7 @@ export const IPC_CHANNELS = {
   WORKSPACE_UPDATE_PERMISSIONS: "workspace:updatePermissions",
   WORKSPACE_TOUCH: "workspace:touch",
   WORKSPACE_GET_TEMP: "workspace:getTemp", // Get or create temp workspace
-  WORKSPACE_REMOVE: "workspace:remove", // Remove a workspace from CoWork (sessions, memory); files stay
+  WORKSPACE_REMOVE: "workspace:remove", // Remove a workspace from ThWork (sessions, memory); files stay
 
   // Approval operations
   APPROVAL_RESPOND: "approval:respond",
@@ -9476,7 +9476,7 @@ export const IPC_CHANNELS = {
   APP_SET_UPDATE_PREFERENCES: "app:setUpdatePreferences",
   SYSTEM_OPEN_SETTINGS: "system:openSettings",
 
-  // CoWork Pulse (explicit opt-in, content-free daily usage aggregates)
+  // ThWork Pulse (explicit opt-in, content-free daily usage aggregates)
   PULSE_GET_SETTINGS: "pulse:getSettings",
   PULSE_SET_ENABLED: "pulse:setEnabled",
   PULSE_RESET_IDENTITY: "pulse:resetIdentity",
@@ -9658,7 +9658,7 @@ export const IPC_CHANNELS = {
   // Main -> renderer: the window-capture shortcut grabbed the window in front.
   WINDOW_CAPTURE_RESULT: "window-capture:result",
 
-  // Live session (talk to CoWork while it works in one app). Settings, readiness and
+  // Live session (talk to ThWork while it works in one app). Settings, readiness and
   // start/stop from the main window only; the TypeSafe key is write-only.
   LIVE_SESSION_GET_SETTINGS: "liveSession:getSettings",
   LIVE_SESSION_SAVE_SETTINGS: "liveSession:saveSettings",
@@ -9862,7 +9862,7 @@ export const IPC_CHANNELS = {
   MEMORY_COMMITMENTS_GET: "memory:commitmentsGet",
   MEMORY_COMMITMENTS_DUE_SOON: "memory:commitmentsDueSoon",
 
-  // Memory Hub "What CoWork knows": the memory_items fact store (docs/memory-engine.md)
+  // Memory Hub "What ThWork knows": the memory_items fact store (docs/memory-engine.md)
   MEMORY_ITEMS_LIST: "memoryItems:list",
   MEMORY_ITEMS_GET: "memoryItems:get",
   MEMORY_ITEMS_ADD: "memoryItems:add",
@@ -9913,7 +9913,7 @@ export const IPC_CHANNELS = {
   MEMORY_REPO_REJECT_DREAM: "memoryRepo:rejectDream",
   MEMORY_REPO_UNDO_DREAM: "memoryRepo:undoDream",
   MEMORY_REPO_DREAM_NOW: "memoryRepo:dreamNow",
-  // Memory Hub "What CoWork knows" over the folder (docs/memory-repo-phase3-design.md §5)
+  // Memory Hub "What ThWork knows" over the folder (docs/memory-repo-phase3-design.md §5)
   MEMORY_REPO_ENTRIES: "memoryRepo:entries",
   MEMORY_REPO_UPDATE_ENTRY: "memoryRepo:updateEntry",
   MEMORY_REPO_REMOVE_ENTRY: "memoryRepo:removeEntry",
@@ -12075,7 +12075,7 @@ export interface SkillStatusEntry extends CustomSkill {
     os: string[];
   };
   securityReport?: CapabilitySecurityReport;
-  /** The ClawHub skill this one was installed from, worked out by CoWork and never by the skill. */
+  /** The ClawHub skill this one was installed from, worked out by ThWork and never by the skill. */
   clawHub?: ClawHubSkillRef;
 }
 
@@ -12717,7 +12717,7 @@ export interface ManagedDevice {
   purpose: ManagedDevicePurpose;
   transport: ManagedDeviceTransport;
   status: RemoteGatewayConnectionState | "local";
-  /** With status "error": why CoWork OS stopped trying, and what to do about it. */
+  /** With status "error": why ThWork OS stopped trying, and what to do about it. */
   connectionError?: string;
   platform: NodePlatform;
   version?: string;
@@ -13939,7 +13939,7 @@ export function createTraitsFromPreset(presetId: string): PersonalityTrait[] {
  */
 export const DEFAULT_PERSONALITY_CONFIG_V2: PersonalityConfigV2 = {
   version: 2,
-  agentName: "CoWork OS",
+  agentName: "ThWork OS",
   traits: createDefaultTraits(),
   rules: [],
   style: DEFAULT_COMMUNICATION_STYLE,

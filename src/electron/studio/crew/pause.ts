@@ -6,7 +6,7 @@ import type { StudioSeatState } from "../../../shared/studio";
 
 /** Written into the running turn, or under the answer of its next Studio tool. */
 export const PAUSE_NOTE =
-  "From CoWork OS Studio: the crew was paused. Finish only the step you are in and then end this turn. Start nothing new, also no render or other long job, and leave your files so that you can go on from them. Close with one or two lines: what is done and what comes next. You are told when the pause ends.";
+  "From ThWork OS Studio: the crew was paused. Finish only the step you are in and then end this turn. Start nothing new, also no render or other long job, and leave your files so that you can go on from them. Close with one or two lines: what is done and what comes next. You are told when the pause ends.";
 
 export const GO_ON_MESSAGE =
   "The pause is over. Go on where you stopped for it. If nothing was left to do, say so in one line.";

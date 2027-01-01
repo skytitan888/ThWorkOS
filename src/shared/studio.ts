@@ -115,7 +115,7 @@ export interface StudioShotInput {
 export type StudioShotChange = Pick<StudioShot, "id" | "filmId"> &
   Partial<Omit<StudioShotInput, "id" | "filmId">>;
 
-/** What is on disk for a shot, counted by CoWork and not reported by an agent. */
+/** What is on disk for a shot, counted by ThWork and not reported by an agent. */
 export interface StudioShotProgress {
   shotId: string;
   done: number;
@@ -160,7 +160,7 @@ export type StudioServerAccess = "edit" | "full";
 
 /** The program and account a seat works with. */
 export type StudioRuntime =
-  /** CoWork's own agent with a model of one of the person's providers. */
+  /** ThWork's own agent with a model of one of the person's providers. */
   | { kind: "provider"; providerType: string; modelKey: string }
   /** The person's own Claude Code on this computer. */
   | { kind: "claude_code"; model?: string; effort?: string }
@@ -300,7 +300,7 @@ export const STUDIO_MAC_GPU_CLAIM = "mac-gpu";
 
 // ---- Programs on servers ---------------------------------------------------------------------
 
-/** One sign-in of one program on one machine. CoWork stores no credentials of it. */
+/** One sign-in of one program on one machine. ThWork stores no credentials of it. */
 export interface StudioServerAccount {
   id: string;
   machineId: string;
@@ -369,7 +369,7 @@ export interface StudioTurn {
   events: StudioTurnEvent[];
   /** What the program itself reported for the turn. */
   usage?: { inputTokens?: number; outputTokens?: number; costUsd?: number; turns?: number };
-  /** The connection is lost; the turn goes on there and CoWork catches up later. */
+  /** The connection is lost; the turn goes on there and ThWork catches up later. */
   reconnecting?: boolean;
 }
 
@@ -577,7 +577,7 @@ export interface StudioCloudAccount {
   endsItself: boolean;
   error?: string;
   checkedAt?: number;
-  /** The private key file new machines of this account are reached with; absent: CoWork OS's own. */
+  /** The private key file new machines of this account are reached with; absent: ThWork OS's own. */
   sshKey?: StudioCloudSshKey;
 }
 
@@ -620,7 +620,7 @@ export interface StudioOffer {
   soldBy?: string;
 }
 
-/** A machine in one of the person's cloud accounts that CoWork did not rent. */
+/** A machine in one of the person's cloud accounts that ThWork did not rent. */
 export interface StudioCloudMachine {
   cloud: StudioCloudId;
   /** Names it to the main process, which asks the provider for its address again. */
@@ -635,7 +635,7 @@ export interface StudioCloudMachine {
 
 /** Where a machine the person added could be now, as their cloud accounts have it. */
 export interface StudioCloudMachines {
-  /** Those that are not in CoWork's list yet. */
+  /** Those that are not in ThWork's list yet. */
   machines: StudioCloudMachine[];
   /**
    * What the accounts say about its present address. `gone`: every connected account answered and
@@ -665,7 +665,7 @@ export type StudioRentalState =
 /**
  * address      the provider has not given it an address yet
  * booting      it has one, and the provider still reports that it boots
- * connecting   the provider reports it as running; CoWork OS waits for a steady connection
+ * connecting   the provider reports it as running; ThWork OS waits for a steady connection
  */
 export type StudioRentalStartup = "address" | "booting" | "connecting";
 
@@ -692,7 +692,7 @@ export interface StudioRental {
   canEndWhenDone?: boolean;
   costUsd: number;
   error?: string;
-  /** Found at the provider with CoWork's tag, but not in CoWork's own list. */
+  /** Found at the provider with ThWork's tag, but not in ThWork's own list. */
   recovered?: boolean;
   /** A session rented it, after the person agreed to a budget. */
   task?: StudioRentalTask;
@@ -705,7 +705,7 @@ export interface StudioRentalTask {
   taskId: string;
   estimateUsd: number;
   estimateMinutes: number;
-  /** CoWork OS ends it then, whatever still runs there; moves when the budget does. */
+  /** ThWork OS ends it then, whatever still runs there; moves when the budget does. */
   stopsAt: number;
   /** From here on the session is told to bring its files back. */
   warnsAt: number;

@@ -107,7 +107,7 @@ export function starRequestToast(openRepository: () => void): Omit<ToastNotifica
   return {
     type: "info",
     icon: "star",
-    title: "Enjoying CoWork OS?",
+    title: "Enjoying ThWork OS?",
     message: "A star on GitHub helps other people find it.",
     persistent: true,
     actions: [

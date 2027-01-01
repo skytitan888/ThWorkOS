@@ -101,7 +101,7 @@ export function CloudKeyForm({
   );
 }
 
-const OWN_KEY = "CoWork OS's own key";
+const OWN_KEY = "ThWork OS's own key";
 const fileName = (file: string) => file.split(/[\\/]/).at(-1) || file;
 
 export function CloudSshKey({
@@ -127,7 +127,7 @@ export function CloudSshKey({
         <span className="fs-quiet">SSH key for new machines</span>
         <Menu
           label={`SSH key for new machines at ${label}`}
-          title={sshKey?.file ?? "Made by CoWork OS for rented machines"}
+          title={sshKey?.file ?? "Made by ThWork OS for rented machines"}
           triggerClassName="fs-button quiet sm"
           align="start"
           disabled={pending}
@@ -135,7 +135,7 @@ export function CloudSshKey({
             {
               id: "own",
               label: OWN_KEY,
-              hint: `Registered at ${label} by CoWork OS`,
+              hint: `Registered at ${label} by ThWork OS`,
               checked: !sshKey,
               onSelect: () => choose("own"),
             },
@@ -211,7 +211,7 @@ export function CloudKeys({
                   <span className="fs-quiet fs-truncate">
                     {account.endsItself
                       ? "Can end a machine at a planned time"
-                      : "Ends a machine only when you or CoWork OS ask"}
+                      : "Ends a machine only when you or ThWork OS ask"}
                   </span>
                 </span>
                 {hasKey && account.checkedAt !== undefined && !error && (
@@ -264,7 +264,7 @@ export function CloudKeys({
       {removing && (
         <ConfirmDialog
           title={`Remove the key of ${STUDIO_CLOUD_LABELS[removing]}?`}
-          message={`Machines rented there go on running and costing money, and CoWork OS can't see or end them without a key.`}
+          message={`Machines rented there go on running and costing money, and ThWork OS can't see or end them without a key.`}
           confirmLabel="Remove key"
           danger
           onConfirm={() => {

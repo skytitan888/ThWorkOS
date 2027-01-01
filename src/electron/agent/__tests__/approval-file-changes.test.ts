@@ -30,7 +30,7 @@ describe("readFileChanges", () => {
   });
 });
 
-describe("the change of CoWork OS's own file tools", () => {
+describe("the change of ThWork OS's own file tools", () => {
   const preview = (tool: string, params: unknown) => ownFileChangePreview({ tool, params });
 
   it("reads a whole file and an edit from the call", () => {

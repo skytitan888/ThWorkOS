@@ -83,7 +83,7 @@ export interface LinkedMemorySourceSetting {
   kind: LinkedMemorySourceKind;
   /**
    * Absolute path: a file for `markdown_file`, a folder for `folder` and `obsidian`, chosen in
-   * a picker in main. Empty for `git` (its checkout is CoWork's own folder, derived from the
+   * a picker in main. Empty for `git` (its checkout is ThWork's own folder, derived from the
    * id) and for the remote kinds.
    */
   path: string;

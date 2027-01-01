@@ -19,7 +19,7 @@ const PREFERENCE_LABELS: Record<BusinessAgentProtocolPreference, string> = {
 
 const DEPLOYMENT_LABELS: Record<PactIdentityDeployment, string> = {
   none: "Not set up",
-  managed: "CoWork OS-managed signer",
+  managed: "ThWork OS-managed signer",
   self_hosted: "Self-hosted signer",
   development: "Development signer (local testing only)",
 };

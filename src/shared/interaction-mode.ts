@@ -48,7 +48,7 @@ function foldLegacyOverride(selection: InteractionModeSelection): InteractionMod
 }
 
 /**
- * Whether the turn only plans. CoWork's own guess from the wording of a prompt is a way to work,
+ * Whether the turn only plans. ThWork's own guess from the wording of a prompt is a way to work,
  * not a limit the person set.
  */
 export const isPlanning = (config?: AgentConfig): boolean =>

@@ -279,9 +279,9 @@ describe("Codex's records", () => {
 });
 
 describe("the report", () => {
-  it("keeps CoWork's own sessions apart, and gives them the answers they share", async () => {
+  it("keeps ThWork's own sessions apart, and gives them the answers they share", async () => {
     await put("claude/projects/-work-app/own.jsonl", jsonl([answer({ id: "m1", session: "own" })]));
-    // Continued in a terminal: it starts with a copy of CoWork's session.
+    // Continued in a terminal: it starts with a copy of ThWork's session.
     await put(
       "claude/projects/-work-app/later.jsonl",
       jsonl([answer({ id: "m1", session: "later" }), answer({ id: "m2", session: "later" })]),
@@ -295,15 +295,15 @@ describe("the report", () => {
       ownSessions: ["own", "own-codex"].map((id) => ({ id, since: 0 })),
     });
     const claude = rowOf(report, "claude");
-    expect([claude.inCowork.sessions, agentUsageTokens(claude.inCowork)]).toEqual([1, 1050]);
+    expect([claude.inThWork.sessions, agentUsageTokens(claude.inThWork)]).toEqual([1, 1050]);
     expect([claude.outside.sessions, agentUsageTokens(claude.outside)]).toEqual([1, 1050]);
     const codex = rowOf(report, "codex");
-    expect(agentUsageTokens(codex.inCowork)).toBe(22);
+    expect(agentUsageTokens(codex.inThWork)).toBe(22);
     expect(codex.outside.sessions).toBe(0);
     expect(codex.models).toEqual([]);
   });
 
-  it("counts a chat from outside as CoWork's from when the person went on with it there", async () => {
+  it("counts a chat from outside as ThWork's from when the person went on with it there", async () => {
     await put(
       "claude/projects/-work-app/chat.jsonl",
       jsonl([
@@ -312,9 +312,9 @@ describe("the report", () => {
       ]),
     );
     const report = await read({ ownSessions: [{ id: "chat", since: NOW - 2 * HOUR }] });
-    const { inCowork, outside } = rowOf(report, "claude");
+    const { inThWork, outside } = rowOf(report, "claude");
     expect([outside.sessions, agentUsageTokens(outside)]).toEqual([1, 1050]);
-    expect([inCowork.sessions, agentUsageTokens(inCowork)]).toEqual([1, 1050]);
+    expect([inThWork.sessions, agentUsageTokens(inThWork)]).toEqual([1, 1050]);
   });
 
   it("counts by when the answer came, not by the file", async () => {

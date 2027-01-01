@@ -2,7 +2,7 @@
  * The software update prompt: a Sparkle-style flow in its own small window.
  *
  *   background check finds a release → "A new version is available" (Skip / Later / Install)
- *   Install → "Updating CoWork OS": downloading (MB of MB, Cancel) → verifying → Ready to Install
+ *   Install → "Updating ThWork OS": downloading (MB of MB, Cancel) → verifying → Ready to Install
  *   Install and Relaunch → the existing verified install path.
  *
  * The window only drives UpdateManager; the install guards (a fresh manual check

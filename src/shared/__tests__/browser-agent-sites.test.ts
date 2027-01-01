@@ -8,14 +8,14 @@ import {
   normalizeBrowserSettings,
 } from "../browser-settings";
 
-describe("what CoWork may do on each site", () => {
+describe("what ThWork may do on each site", () => {
   it("turns what you type into a bare domain", () => {
     expect(normalizeAgentSite("https://www.Example.com/path?x=1")).toBe("www.example.com");
     expect(normalizeAgentSite("*.bank.com")).toBe("bank.com");
     expect(normalizeAgentSite("shop.test:8443")).toBe("shop.test");
     expect(normalizeAgentSite("localhost")).toBe("localhost");
     expect(normalizeAgentSite("10.0.0.1")).toBe("10.0.0.1");
-    expect(normalizeAgentSite("bücher.de")).toBe("xn--bcher-kva.de");
+    expect(normalizeAgentSite("bürger.de")).toBe("xn--bcher-kva.de");
     expect(normalizeAgentSite("Example.COM.")).toBe("example.com");
     for (const bad of ["", "not a site", "javascript:alert(1)", "single", 42]) {
       expect(normalizeAgentSite(bad)).toBe("");

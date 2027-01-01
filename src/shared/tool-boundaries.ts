@@ -4,9 +4,9 @@ import { computerToolKind, type BotWorksOn } from "./bot-computer";
  * What a tool can reach. Every built-in tool has one (a test fails when a new tool has none),
  * so the boundary of a run in a bot's own folder is decided per class and a tool nobody
  * classified is never given to such a run.
- * - app: CoWork's own state (tasks, plans, memory, agents, skills, persona, scheduling)
+ * - app: ThWork's own state (tasks, plans, memory, agents, skills, persona, scheduling)
  * - workspace_files: files, through the workspace file boundary (evaluateWorkspaceFilesystemAccess)
- * - web: the internet, through CoWork's network policy (internal hosts blocked)
+ * - web: the internet, through ThWork's network policy (internal hosts blocked)
  * - integration: a connected account or service (mail, calendar, drives, channels, calls)
  * - host_shell: commands and code on this computer (sandboxed unless Full access)
  * - host_computer: this computer's apps, screen, clipboard and terminal tabs ("Works on")
@@ -123,7 +123,7 @@ const EXACT_CLASSES: Readonly<Record<string, ToolBoundaryClass>> = {
   ...Object.fromEntries(
     FAMILY_CLASSES.flatMap(([boundary, names]) => names.map((name) => [name, boundary])),
   ),
-  // CoWork's own state
+  // ThWork's own state
   Skill: "app",
   acknowledge_mention: "app",
   add_behavioral_rule: "app",
@@ -166,7 +166,7 @@ const EXACT_CLASSES: Readonly<Record<string, ToolBoundaryClass>> = {
   scratchpad_write: "app",
   send_agent_message: "app",
   team_room: "app",
-  // The Studio's list of shots, messages and reservations, kept by CoWork.
+  // The Studio's list of shots, messages and reservations, kept by ThWork.
   studio_claim: "app",
   studio_inbox: "app",
   studio_job_status: "app",
@@ -188,9 +188,9 @@ const EXACT_CLASSES: Readonly<Record<string, ToolBoundaryClass>> = {
   session_read: "app",
   task_history: "app",
   text_metrics: "app",
-  // This task's own shortened tool results, kept by CoWork.
+  // This task's own shortened tool results, kept by ThWork.
   tool_result_read: "app",
-  // Thread subscriptions are CoWork task state; delivered events arrive as follow-ups.
+  // Thread subscriptions are ThWork task state; delivered events arrive as follow-ups.
   thread_subscribe: "app",
   thread_unsubscribe: "app",
   tool_search: "app",

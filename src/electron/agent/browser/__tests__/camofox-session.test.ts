@@ -316,7 +316,7 @@ async function targetSite(): Promise<number> {
 }
 
 describe("CamofoxBrowserSession through the policy proxy", () => {
-  it("opens pages Camofox loads through CoWork's proxy and refuses what the policy denies", async () => {
+  it("opens pages Camofox loads through ThWork's proxy and refuses what the policy denies", async () => {
     const sitePort = await targetSite();
     vi.spyOn(dns, "lookup").mockResolvedValue([{ address: "127.0.0.1", family: 4 }] as Any);
     const proxyPort = await freePort();

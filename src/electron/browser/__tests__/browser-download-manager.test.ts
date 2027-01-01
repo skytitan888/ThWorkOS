@@ -141,7 +141,7 @@ describe("BrowserDownloadManager", () => {
     expect(item.setSavePath).not.toHaveBeenCalled();
   });
 
-  it("puts CoWork's downloads in the workspace and waits for approval", async () => {
+  it("puts ThWork's downloads in the workspace and waits for approval", async () => {
     const { start, requestApproval } = setup({ driving: true, approve: false });
     const { item } = start();
     expect(item.setSavePath).toHaveBeenCalledWith(path.join("/ws", "downloads", "report.pdf"));

@@ -311,8 +311,8 @@ export class OnboardingProfileService {
       ONBOARDING_IDENTITY_MARKER,
       "Onboarding Identity",
       [
-        `- Name: ${data.assistantName.trim() || "CoWork OS"}`,
-        `- Role: CoWork OS operator for this workspace`,
+        `- Name: ${data.assistantName.trim() || "ThWork OS"}`,
+        `- Role: ThWork OS operator for this workspace`,
         `- Style anchors: ${summary.assistantStyle}`,
         data.workStyle === "planner"
           ? "- Operating assumptions: Prefer clear plans and visible progress."

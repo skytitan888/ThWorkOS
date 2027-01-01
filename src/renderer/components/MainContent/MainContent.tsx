@@ -5940,7 +5940,7 @@ function MainContentComponent({
               : shortcut.action === "review"
                 ? `Review the current workspace using the background-agent review workflow. Focus on bugs, regressions, security issues, missing tests, and concrete follow-up actions. Do not modify files unless I explicitly ask.\n\nReview scope:\n${promptText || "Review the current uncommitted changes and any open pull request context you can derive from this workspace."}`
                 : shortcut.name === "doctor"
-                  ? `Run a CoWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
+                  ? `Run a ThWork OS diagnostic for this workspace. Check available app state, integrations, permissions, skills, commands, and obvious setup issues. Do not make changes unless I explicitly ask.\n\nAdditional context:\n${promptText || "No additional context."}`
                   : shortcut.name === "undo"
                     ? `Review the latest task or workspace changes and prepare a safe undo plan. Do not modify files, delete data, or run rollback commands unless I explicitly approve.\n\nContext:\n${promptText || "Use the current workspace and recent task context."}`
                     : `Create a compact continuation brief for this context. Preserve goals, decisions, open questions, constraints, and next actions without executing new work.\n\nContext:\n${promptText || "Use the current conversation and workspace context."}`;
@@ -7433,7 +7433,7 @@ function MainContentComponent({
           <div className="vault-browser-empty-state">
             <div className="vault-browser-empty-title">No research vault yet</div>
             <div className="vault-browser-empty-copy">
-              Start with a normal prompt. CoWork OS will create the vault in this workspace and keep
+              Start with a normal prompt. ThWork OS will create the vault in this workspace and keep
               it durable.
             </div>
           </div>
@@ -7586,7 +7586,7 @@ function MainContentComponent({
       "",
       "## Conversation",
       "",
-      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "CoWork OS") ||
+      buildTaskTranscriptMarkdown(events, promptText, agentContext.agentName || "ThWork OS") ||
         "_No messages yet._",
     ]
       .filter((line): line is string => line !== null)
@@ -10638,7 +10638,7 @@ function MainContentComponent({
             <SelectionReplyPopover
               key={`reply-popover:${task?.id}`}
               containerRef={mainBodyRef}
-              agentName={agentContext.agentName || "CoWork OS"}
+              agentName={agentContext.agentName || "ThWork OS"}
               onReply={handleReplyToSelection}
               onAskInSideChat={askAsideFromQuote}
               runningMode={showsRunningSendHint ? runningSendMode : undefined}

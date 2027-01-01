@@ -72,7 +72,7 @@ describe.skipIf(process.platform === "win32")("the engine", () => {
     expect((await fetch(`${connection.baseUrl}/models`)).status).toBe(401);
     const { args, env } = await ask(connection);
     expect(args.join(" ")).toContain("--host 127.0.0.1");
-    // The key is not in the process list, and CoWork's own keys stay with CoWork.
+    // The key is not in the process list, and ThWork's own keys stay with CoWork.
     expect(args).not.toContain(connection.apiKey);
     expect(env).not.toContain("SOME_API_KEY");
   });

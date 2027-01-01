@@ -19,7 +19,7 @@ describe("PWA shell", () => {
     assert.match(index, /serviceWorker\.register\("\.\/sw\.js"/);
     assert.match(index, /<meta name="theme-color"/);
     // The app shell must be installable with a standalone display.
-    assert.doesNotMatch(index, /<title>CoWork OS<\/title>/);
+    assert.doesNotMatch(index, /<title>ThWork OS<\/title>/);
     assert.match(index, /<title>ThWork OS<\/title>/);
   });
 

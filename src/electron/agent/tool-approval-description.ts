@@ -23,7 +23,7 @@ const TOOL_ACTION_PHRASES: Record<string, string> = {
 };
 
 /** `asker` names who wants to do it when that is not the task whose chat shows the card. */
-export function describeToolApprovalRequest(toolName: string, asker = "CoWork OS"): string {
+export function describeToolApprovalRequest(toolName: string, asker = "ThWork OS"): string {
   const action = TOOL_ACTION_PHRASES[toolName];
   if (action) return `Allow ${asker} to ${action}?`;
   const words = String(toolName || "")

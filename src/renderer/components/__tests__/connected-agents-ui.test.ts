@@ -195,7 +195,7 @@ describe("the plan limits an agent reported", () => {
     expect(markup).toContain("5-hour limit");
     expect(markup).toContain("42% used");
     expect(markup).toMatch(/Codex reported them 4 minutes ago, at /);
-    expect(markup).toContain("also outside CoWork OS");
+    expect(markup).toContain("also outside ThWork OS");
     expect(card(agent())).not.toContain("Plan limits");
   });
 

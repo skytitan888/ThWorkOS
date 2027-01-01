@@ -570,7 +570,7 @@ describe("DEFAULT_REMOTE_GATEWAY_CONFIG", () => {
   it("should have expected default values", () => {
     expect(DEFAULT_REMOTE_GATEWAY_CONFIG.url).toBe("ws://127.0.0.1:18789");
     expect(DEFAULT_REMOTE_GATEWAY_CONFIG.token).toBe("");
-    expect(DEFAULT_REMOTE_GATEWAY_CONFIG.deviceName).toBe("CoWork OS Remote Client");
+    expect(DEFAULT_REMOTE_GATEWAY_CONFIG.deviceName).toBe("ThWork OS Remote Client");
     expect(DEFAULT_REMOTE_GATEWAY_CONFIG.autoReconnect).toBe(true);
     expect(DEFAULT_REMOTE_GATEWAY_CONFIG.reconnectIntervalMs).toBe(5000);
     expect(DEFAULT_REMOTE_GATEWAY_CONFIG.maxReconnectAttempts).toBeUndefined();

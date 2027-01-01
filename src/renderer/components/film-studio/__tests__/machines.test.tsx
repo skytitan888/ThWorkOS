@@ -769,9 +769,9 @@ describe("dialogs", () => {
           />,
         ),
       );
-    const cards = { id: "cards", name: "Work on 1 card that CoWork OS did not start" };
+    const cards = { id: "cards", name: "Work on 1 card that ThWork OS did not start" };
     const alone = review({ runningJobs: [cards] });
-    expect(alone).toMatch(/Still at work Work on 1 card that CoWork OS did not start/);
+    expect(alone).toMatch(/Still at work Work on 1 card that ThWork OS did not start/);
     expect(alone).not.toMatch(/render still|renders still|No render runs/);
     const jobs = ["a", "b"].map((id) => ({ id, name: `render ${id}` }));
     expect(review({ runningJobs: [...jobs, cards] })).toMatch(
@@ -791,7 +791,7 @@ describe("dialogs", () => {
     expect(lost).not.toMatch(/checked|frame/i);
     const unknown = {
       id: "files",
-      name: "The files on the machine; CoWork OS can't look",
+      name: "The files on the machine; ThWork OS can't look",
       missing: 0,
     };
     expect(review({ unsaved: [unknown] })).toContain("Files not compared The files on");
@@ -808,7 +808,7 @@ describe("dialogs", () => {
           reviewId: "a".repeat(64),
           rentalId: "rental-1",
           runningJobs: [],
-          unsaved: [{ id: "files", name: "CoWork OS cannot check this disk.", missing: 0 }],
+          unsaved: [{ id: "files", name: "ThWork OS cannot check this disk.", missing: 0 }],
           costUsd: 0,
         },
         error: null,
@@ -1041,8 +1041,8 @@ describe("the SSH key for rented machines", () => {
   const key = (sshKey?: { file: string; name?: string }, actions: StudioActions = quietActions) =>
     draw(<CloudSshKey account={{ ...account, sshKey }} candidates={[]} actions={actions} />);
 
-  it("is CoWork OS's own until the person chooses one", () => {
-    expect(words(key())).toContain("SSH key for new machines CoWork OS's own key");
+  it("is ThWork OS's own until the person chooses one", () => {
+    expect(words(key())).toContain("SSH key for new machines ThWork OS's own key");
   });
 
   it("shows the file, and the other name the provider knows it by", () => {

@@ -9,7 +9,7 @@
  *
  * Security guarantees:
  * - Raw export is read once; the full file is never persisted to disk
- *   by CoWork OS.
+ *   by ThWork OS.
  * - All content (including conversation titles) is sanitized through
  *   InputSanitizer before storage, and secret values are redacted.
  * - `<no-memory>`, excluded patterns, inline `<private>` blocks and strict privacy mode

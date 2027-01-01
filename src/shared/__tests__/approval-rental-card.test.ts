@@ -62,7 +62,7 @@ describe("rental cards", () => {
   });
 
   it("says who ends the machine, and what the price leaves out", () => {
-    expect(rentalCardNotes(card).join(" ")).toContain("keep CoWork OS open");
+    expect(rentalCardNotes(card).join(" ")).toContain("keep ThWork OS open");
     expect(rentalCardNotes({ ...card, endsItself: true })[0]).toContain("Lambda ends it too");
     expect(rentalCardNotes(card)[1]).toContain("Tax");
     expect(rentalCardSummary(card)).toContain("estimate $4.36 for 1 h; budget $8.72");

@@ -51,15 +51,15 @@ export function getUpdatePlatformCompatibility(options: {
   }
 
   const unsupportedReason = Number.isFinite(currentDarwinMajor)
-    ? `CoWork OS ${targetVersion} requires ${macos.minimumLabel} or later. This Mac is running an older macOS release.`
-    : `CoWork OS ${targetVersion} requires ${macos.minimumLabel} or later, but this Mac's system version could not be verified.`;
+    ? `ThWork OS ${targetVersion} requires ${macos.minimumLabel} or later. This Mac is running an older macOS release.`
+    : `ThWork OS ${targetVersion} requires ${macos.minimumLabel} or later, but this Mac's system version could not be verified.`;
 
   return {
     supported: false,
     minimumSystemVersion: macos.minimumProductVersion,
     minimumSystemLabel: macos.minimumLabel,
     lastCompatibleVersion: macos.lastMontereyCompatibleVersion,
-    unsupportedReason: `${unsupportedReason} CoWork OS ${macos.lastMontereyCompatibleVersion} is the final Monterey-compatible release. Your existing CoWork OS data will not be removed.`,
+    unsupportedReason: `${unsupportedReason} ThWork OS ${macos.lastMontereyCompatibleVersion} is the final Monterey-compatible release. Your existing ThWork OS data will not be removed.`,
     recoveryCommand: `npm install -g cowork-os@${macos.lastMontereyCompatibleVersion}`,
   };
 }

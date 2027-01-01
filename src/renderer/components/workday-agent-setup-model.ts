@@ -130,8 +130,8 @@ export const TOOL_NAME_PATTERN = /^[A-Za-z0-9_./-]{1,128}$/;
 
 export function newAgentModel(): WorkdayAgentModel {
   return {
-    name: "CoWork OS",
-    description: "CoWork OS desktop agent",
+    name: "ThWork OS",
+    description: "ThWork OS desktop agent",
     version: "1.0",
     skills: [],
   };

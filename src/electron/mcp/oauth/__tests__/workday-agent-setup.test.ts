@@ -82,8 +82,8 @@ const SERVICE_DATES_WID = "c545581f797e100013a3ae9e78560000";
 
 /** The definition body verified live against a Workday Developer tenant. */
 const LIVE_BODY = {
-  name: "CoWork OS",
-  description: "CoWork OS desktop agent",
+  name: "ThWork OS",
+  description: "ThWork OS desktop agent",
   version: "1.0",
   url: "https://github.com/CoWork-OS/CoWork-OS",
   documentationUrl: "https://github.com/CoWork-OS/CoWork-OS/blob/main/docs/remote-mcp-oauth.md",
@@ -115,8 +115,8 @@ const LIVE_BODY = {
 };
 
 const MODEL: WorkdayAgentModel = {
-  name: "CoWork OS",
-  description: "CoWork OS desktop agent",
+  name: "ThWork OS",
+  description: "ThWork OS desktop agent",
   version: "1.0",
   skills: [
     {
@@ -613,7 +613,7 @@ describe("Workday agent definitions", () => {
     expect(result).toEqual({
       status: "saved",
       id: "agent-wid-1",
-      name: "CoWork OS",
+      name: "ThWork OS",
       skills: ["time_off_balances"],
       toolCount: 1,
     });
@@ -628,7 +628,7 @@ describe("Workday agent definitions", () => {
     expect(fake.posted).toHaveLength(1);
     expect(fake.posted[0]!.contentType).toMatch(/^multipart\/form-data; boundary=/);
     const fields = fake.posted[0]!.body;
-    expect(fields.name).toBe("CoWork OS");
+    expect(fields.name).toBe("ThWork OS");
     expect(fields.version).toBe("1.0");
     expect(JSON.parse(String(fields.workdayConfig))).toEqual(LIVE_BODY.workdayConfig);
     expect(JSON.parse(String(fields.provider))).toEqual({ id: "Provider=SELF-BUILT" });
@@ -663,8 +663,8 @@ describe("Workday agent definitions", () => {
     fake.definitions = [
       {
         id: "def-1",
-        name: "CoWork OS",
-        description: "CoWork OS desktop agent",
+        name: "ThWork OS",
+        description: "ThWork OS desktop agent",
         version: "1.0",
         url: "https://github.com/CoWork-OS/CoWork-OS",
         skills: [
@@ -703,8 +703,8 @@ describe("Workday agent definitions", () => {
     const model = listed.agents[0]!;
     expect(model).toEqual({
       id: "def-1",
-      name: "CoWork OS",
-      description: "CoWork OS desktop agent",
+      name: "ThWork OS",
+      description: "ThWork OS desktop agent",
       version: "1.0",
       url: "https://github.com/CoWork-OS/CoWork-OS",
       skills: [

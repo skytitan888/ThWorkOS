@@ -132,7 +132,7 @@ function BrowserEntry() {
         if (active) {
           setState({
             kind: "error",
-            message: error instanceof Error ? error.message : "Could not reach the CoWork OS host.",
+            message: error instanceof Error ? error.message : "Could not reach the ThWork OS host.",
           });
         }
       }
@@ -160,7 +160,7 @@ function BrowserEntry() {
       setCode("");
       await refreshSession();
     } catch {
-      setState({ kind: "login", error: "Could not reach the CoWork OS host." });
+      setState({ kind: "login", error: "Could not reach the ThWork OS host." });
     } finally {
       setSubmitting(false);
     }
@@ -171,7 +171,7 @@ function BrowserEntry() {
     void refreshSession().catch((error) => {
       setState({
         kind: "error",
-        message: error instanceof Error ? error.message : "Could not reach the CoWork OS host.",
+        message: error instanceof Error ? error.message : "Could not reach the ThWork OS host.",
       });
     });
   }, [refreshSession]);
@@ -215,8 +215,8 @@ function BrowserEntry() {
         />
       ) : (
         <div className="web-entry-card">
-          <img className="web-entry-logo" src="./cowork-os-app-logo-dark.png" alt="CoWork OS" />
-          {state.kind === "loading" && <p role="status">Connecting to your CoWork OS host…</p>}
+          <img className="web-entry-logo" src="./cowork-os-app-logo-dark.png" alt="ThWork OS" />
+          {state.kind === "loading" && <p role="status">Connecting to your ThWork OS host…</p>}
           {state.kind === "error" && (
             <>
               <p role="alert">{state.message}</p>
@@ -228,7 +228,7 @@ function BrowserEntry() {
           {state.kind === "version_mismatch" && (
             <>
               <h1>Update required</h1>
-              <p>The browser application and CoWork OS host use different API versions.</p>
+              <p>The browser application and ThWork OS host use different API versions.</p>
               <button type="button" onClick={() => window.location.reload()}>
                 Reload
               </button>
@@ -236,8 +236,8 @@ function BrowserEntry() {
           )}
           {state.kind === "login" && (
             <>
-              <h1>Open CoWork OS</h1>
-              <p>Enter the pairing code shown by your CoWork OS host.</p>
+              <h1>Open ThWork OS</h1>
+              <p>Enter the pairing code shown by your ThWork OS host.</p>
               <form onSubmit={(event) => void pair(event)}>
                 <label htmlFor="pairing-code">Pairing code</label>
                 <input
@@ -470,12 +470,12 @@ function BrowserWorkspace({
   };
 
   return (
-    <section className="web-dashboard" aria-label="CoWork OS workspace and tasks">
+    <section className="web-dashboard" aria-label="ThWork OS workspace and tasks">
       <header className="web-header">
         <div className="web-brand">
           <img className="web-brand-logo" src="./cowork-os-app-logo-dark.png" alt="" />
           <div>
-            <p className="web-eyebrow">CoWork OS</p>
+            <p className="web-eyebrow">ThWork OS</p>
             <h1>Workspace</h1>
           </div>
         </div>
@@ -494,7 +494,7 @@ function BrowserWorkspace({
         <div className="web-notice web-notice-error" role="alert">
           <div>
             <strong>Browser and host versions do not match.</strong>
-            <span>Reload after updating the browser app or CoWork OS host.</span>
+            <span>Reload after updating the browser app or ThWork OS host.</span>
           </div>
           <button type="button" onClick={() => window.location.reload()}>
             Reload
@@ -840,7 +840,7 @@ function BrowserTaskComposer({
       const clearDraft = { title: "", prompt: "", pending: null };
       saveTaskDraft(storageKey, clearDraft);
       setDraft(clearDraft);
-      setNotice("Task started on your CoWork OS host.");
+      setNotice("Task started on your ThWork OS host.");
       onCreated(result.taskId);
     } catch (error) {
       if (activeWorkspaceId.current !== request.workspaceId) return;

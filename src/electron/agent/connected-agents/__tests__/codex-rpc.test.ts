@@ -640,7 +640,7 @@ describe.skipIf(process.platform === "win32")("running the person's own Codex", 
       await expect(run()).rejects.toThrow("A turn that only plans changes nothing.");
     });
 
-    it("puts its questions on CoWork's card, and says so when it can't", async () => {
+    it("puts its questions on ThWork's card, and says so when it can't", async () => {
       const options = ["Red", "Blue"].map((label) => ({ label, description: `${label}!` }));
       const question = { id: "color", header: "Color", question: "Which color?", options };
       const asks = (...questions: object[]) => ({

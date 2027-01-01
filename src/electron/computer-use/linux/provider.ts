@@ -500,7 +500,7 @@ export class LinuxDesktopProvider implements ComputerUseProvider {
     if (data.screen_locked === true) {
       throw new HelperCommandError("The screen is locked.", "screen_locked");
     }
-    // The person is usually looking at CoWork OS itself; they mean the app behind it.
+    // The person is usually looking at ThWork OS itself; they mean the app behind it.
     const others = records.filter((record) => record.pid !== process.pid && record.onScreen);
     return (
       others.find((record) => record.windowId === num(data.frontmost_window_id)) ??
@@ -912,7 +912,7 @@ export class LinuxDesktopProvider implements ComputerUseProvider {
         throw new HelperCommandError(
           field.password === "maybe"
             ? "This may be a password field and the app doesn't say so clearly, so nothing was typed. Ask the person to enter it."
-            : "CoWork OS doesn't type into password fields. Ask the person to enter it.",
+            : "ThWork OS doesn't type into password fields. Ask the person to enter it.",
           "secure_field",
         );
       }
@@ -968,7 +968,7 @@ export class LinuxDesktopProvider implements ComputerUseProvider {
       throw partly(error.message, error.code === "computer_use_stopped" ? error.code : undefined);
     });
     if (next.elements.some(isPassword)) {
-      throw partly("The window now has a password field, which CoWork OS doesn't type into.");
+      throw partly("The window now has a password field, which ThWork OS doesn't type into.");
     }
     const after = await this.typeWithKeys(window, rest, delivery, typed, total);
     return effect === "sent" ? effect : after;
@@ -1018,7 +1018,7 @@ export class LinuxDesktopProvider implements ComputerUseProvider {
           : passwordMayHaveFocus(elements);
       if (entersText(combo) && intoPassword) {
         throw new HelperCommandError(
-          "A password field has the keyboard focus or may have it, and CoWork OS doesn't type into those, so nothing was pressed. Ask the person to enter it, or click another field first.",
+          "A password field has the keyboard focus or may have it, and ThWork OS doesn't type into those, so nothing was pressed. Ask the person to enter it, or click another field first.",
           "secure_field",
         );
       }

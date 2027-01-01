@@ -39,7 +39,7 @@ export type UpdateWindowState =
       autoDownload: boolean;
     }
   | {
-      /** The compact "Updating CoWork OS" window: checking, downloading, verifying, installing. */
+      /** The compact "Updating ThWork OS" window: checking, downloading, verifying, installing. */
       view: "progress";
       title: string;
       /** Omitted for an indeterminate bar. */

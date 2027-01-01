@@ -86,7 +86,7 @@ describe("browser computer bridge", () => {
     expect(sockets).toEqual([
       {
         url: "wss://host.example/cowork/api/web/v1/computer-screen",
-        protocols: ["cowork-web-v1", "cowork-ticket.T", "cowork-screen.S"],
+        protocols: ["cowork-web-v1", "cowork-ticket.T", "ThWork-screen.S"],
       },
     ]);
   });

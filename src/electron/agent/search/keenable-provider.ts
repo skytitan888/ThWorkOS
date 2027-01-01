@@ -21,7 +21,7 @@ interface KeenableSearchResponse {
 }
 
 /** Names the calling app, which Keenable requires on its keyless endpoint. */
-const KEENABLE_APP_TITLE = "CoWork OS";
+const KEENABLE_APP_TITLE = "ThWork OS";
 /** Keenable snippets can run to thousands of characters; this is enough to rank and cite. */
 const KEENABLE_SNIPPET_MAX_LENGTH = 400;
 

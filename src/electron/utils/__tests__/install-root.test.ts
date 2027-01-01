@@ -8,7 +8,7 @@ let project: string;
 
 beforeEach(() => {
   vi.resetModules();
-  // A project with folders named like CoWork's own.
+  // A project with folders named like ThWork's own.
   project = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "cowork-install-root-")));
   fs.mkdirSync(path.join(project, "resources", "skills"), { recursive: true });
   fs.mkdirSync(path.join(project, "connectors"), { recursive: true });
@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe("getInstallRoot", () => {
-  it("finds CoWork's folder when the working directory is a user's project", async () => {
+  it("finds ThWork's folder when the working directory is a user's project", async () => {
     const { getInstallRoot } = await import("../install-root");
     expect(getInstallRoot()).toBe(repositoryRoot);
   });

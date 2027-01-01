@@ -21,7 +21,7 @@ function gpuCloudPolicy(vendor: string, reads: string[]): ToolCostPolicy {
     costs: {},
     freeTools: new Set(reads),
     askEveryTime: true,
-    unlistedNote: `This changes your ${vendor} account. It may start a charge that runs until you end it, or delete something for good. CoWork OS does not know the price and sets no budget here, so every such call asks.`,
+    unlistedNote: `This changes your ${vendor} account. It may start a charge that runs until you end it, or delete something for good. ThWork OS does not know the price and sets no budget here, so every such call asks.`,
   };
 }
 

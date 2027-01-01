@@ -24,15 +24,15 @@ describe("dictation vocabulary", () => {
   });
 
   it("reads one entry per line or comma", () => {
-    expect(parseVocabularyText("CoWork OS\nKubernetes, Priya Raman\n\n")).toEqual([
-      "CoWork OS",
+    expect(parseVocabularyText("ThWork OS\nKubernetes, Priya Raman\n\n")).toEqual([
+      "ThWork OS",
       "Kubernetes",
       "Priya Raman",
     ]);
   });
 
   it("joins the words into a short hint, or none", () => {
-    expect(vocabularyPrompt(["CoWork OS", "Kubernetes"])).toBe("CoWork OS, Kubernetes.");
+    expect(vocabularyPrompt(["ThWork OS", "Kubernetes"])).toBe("ThWork OS, Kubernetes.");
     expect(vocabularyPrompt([])).toBeUndefined();
     const long = Array.from({ length: 100 }, (_, index) => `longishword${index}`);
     expect((vocabularyPrompt(long) ?? "").length).toBeLessThanOrEqual(601);

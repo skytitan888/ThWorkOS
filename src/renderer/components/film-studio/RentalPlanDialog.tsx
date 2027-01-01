@@ -186,7 +186,7 @@ export function RentalPlanDialog({
         {unknown
           ? "Check the provider for current charges and the scheduled stop."
           : rental.task
-            ? "A session rented it, so CoWork OS ends it at the limit, whatever runs there. That needs CoWork OS open and this computer awake."
+            ? "A session rented it, so ThWork OS ends it at the limit, whatever runs there. That needs ThWork OS open and this computer awake."
             : describePlannedEnd(rental.cloud, rental.hourlyUsd)}
       </p>
     </Dialog>

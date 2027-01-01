@@ -245,7 +245,7 @@ function decryptSecureSettings(row: SecureSettingsRow, userDataDir: string): str
   }
   if (encryptedData.startsWith("os:")) {
     throw new Error(
-      "settings are encrypted with the Electron OS keychain. Open CoWork OS settings and copy the Control Plane token once, or run `cowork login --token <token>`.",
+      "settings are encrypted with the Electron OS keychain. Open ThWork OS settings and copy the Control Plane token once, or run `cowork login --token <token>`.",
     );
   }
   verifyChecksum(encryptedData, row.checksum, encryptedData);

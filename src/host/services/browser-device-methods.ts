@@ -493,7 +493,7 @@ function listStoredDevices(settings: ControlPlaneSettings): ManagedDevice[] {
         id,
         savedToManagedDevice({
           id,
-          name: settings.remote.deviceName || "CoWork OS Remote Client",
+          name: settings.remote.deviceName || "ThWork OS Remote Client",
           config: settings.remote,
         }),
       );
@@ -1096,7 +1096,7 @@ function saveRemoteDevice(
     current.find((device) => device.config?.url && sameGatewayTarget(device.config.url, input.url));
   const id = match?.id || preferredId || `remote-device:${randomUUID()}`;
   const config = mergeConfigFromSettings(input, settings, match?.id);
-  const name = config.deviceName?.trim() || match?.name || "CoWork OS Remote Client";
+  const name = config.deviceName?.trim() || match?.name || "ThWork OS Remote Client";
   const device: ManagedDevice = {
     ...(match ?? savedToManagedDevice({ id, name, config })),
     id,

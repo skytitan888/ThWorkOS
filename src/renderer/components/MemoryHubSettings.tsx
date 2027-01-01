@@ -213,7 +213,7 @@ export function MemoryHubSettings(props?: {
             setHubTab("knowledge");
           }}
         >
-          What CoWork OS knows
+          What ThWork OS knows
         </button>
         <button
           type="button"

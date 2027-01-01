@@ -56,7 +56,7 @@ export function setupLocalModelHandlers(deps: LocalModelIpcDeps): void {
   const change = (channel: string, action: (id: string) => Promise<void>) =>
     handle(channel, RATE_LIMIT_CONFIGS.standard, async (raw): Promise<LocalModelsState> => {
       const { id } = validateInput(modelSchema, raw, "model");
-      if (!findLocalModel(id)) throw new Error("CoWork OS does not know this model.");
+      if (!findLocalModel(id)) throw new Error("ThWork OS does not know this model.");
       await action(id);
       return service.state();
     });

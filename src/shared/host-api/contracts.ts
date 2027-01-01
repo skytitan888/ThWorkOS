@@ -1,5 +1,5 @@
 /**
- * The browser speaks to an existing CoWork host. These declarations intentionally
+ * The browser speaks to an existing ThWork host. These declarations intentionally
  * contain no Electron or Node imports so that the renderer can use them directly.
  */
 
@@ -13,7 +13,7 @@ export const WEB_WORKSPACE_FILE_MEDIA_PATH_PREFIX =
 export const WEB_ARTIFACT_DOWNLOAD_PATH = `${WEB_API_PATH}/artifacts/download` as const;
 /** The socket that carries one computer's live screen, and how a page names that screen. */
 export const WEB_COMPUTER_SCREEN_PATH = `${WEB_API_PATH}/computer-screen` as const;
-export const WEB_COMPUTER_SCREEN_PROTOCOL_PREFIX = "cowork-screen." as const;
+export const WEB_COMPUTER_SCREEN_PROTOCOL_PREFIX = "ThWork-screen." as const;
 
 export const HOST_CAPABILITIES = [
   "tasks.read",

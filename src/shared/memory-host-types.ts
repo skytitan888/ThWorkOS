@@ -1,11 +1,11 @@
 /**
- * Outbound memory (docs/linked-memory-design.md §5): read-only CoWork memory for coding agents
- * and other MCP clients, over `cowork mcp serve --memory` (stdio) or a loopback HTTP endpoint
+ * Outbound memory (docs/linked-memory-design.md §5): read-only ThWork memory for coding agents
+ * and other MCP clients, over `ThWork mcp serve --memory` (stdio) or a loopback HTTP endpoint
  * with one bearer token per client. Types both the main process and the renderer use.
  */
 
 /** The stdio command shown in Settings > Memory. */
-export const MEMORY_HOST_STDIO_COMMAND = "cowork mcp serve --memory";
+export const MEMORY_HOST_STDIO_COMMAND = "ThWork mcp serve --memory";
 
 /** Loopback port of the memory endpoint (`http://127.0.0.1:<port>/mcp`). */
 export const MEMORY_HOST_DEFAULT_PORT = 7313;

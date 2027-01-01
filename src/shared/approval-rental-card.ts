@@ -20,7 +20,7 @@ export interface ApprovalRentalCard {
   /** Time and cost of the work with start and set-up, by the agent's estimate of the work. */
   estimateMinutes?: number;
   estimateUsd?: number;
-  /** The most it may spend; CoWork OS ends the machine before it is used up. */
+  /** The most it may spend; ThWork OS ends the machine before it is used up. */
   budgetUsd: number;
   /** For more money: the budget until now, and what is spent. */
   previousBudgetUsd?: number;
@@ -33,7 +33,7 @@ export interface ApprovalRentalCard {
   disk?: string;
   /** Name of the SSH key, never a path or the key. */
   sshKey?: string;
-  /** False: the provider ends nothing itself, so CoWork OS has to be open to end it. */
+  /** False: the provider ends nothing itself, so ThWork OS has to be open to end it. */
   endsItself: boolean;
   /** The price that was shown before and went up since. */
   previousHourlyUsd?: number;
@@ -133,8 +133,8 @@ export function rentalStopAt(card: ApprovalRentalCard, now: number): number | un
 export function rentalCardNotes(card: ApprovalRentalCard): string[] {
   return [
     card.endsItself
-      ? `CoWork OS ends the machine before the budget is used up. ${card.cloud} ends it too if CoWork OS is closed.`
-      : `CoWork OS ends the machine before the budget is used up. ${card.cloud} doesn't do that itself, so keep CoWork OS open and this computer awake until the machine is ended.`,
+      ? `ThWork OS ends the machine before the budget is used up. ${card.cloud} ends it too if ThWork OS is closed.`
+      : `ThWork OS ends the machine before the budget is used up. ${card.cloud} doesn't do that itself, so keep ThWork OS open and this computer awake until the machine is ended.`,
     "Tax and what you already pay for storage are not included.",
   ];
 }

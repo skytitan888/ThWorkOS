@@ -275,7 +275,7 @@ describe("OpenClaw reader", () => {
     expect(byId(plan, "skill:garden-planner").status).toBe("ready");
 
     expect(byId(plan, "key:openrouter")).toMatchObject({ status: "skipped", secret: true });
-    expect(byId(plan, "key:mylab").reason).toMatch(/No CoWork OS equivalent/);
+    expect(byId(plan, "key:mylab").reason).toMatch(/No ThWork OS equivalent/);
     expect(byId(plan, "model").payload).toEqual({
       kind: "model",
       provider: "openrouter",
@@ -587,7 +587,7 @@ describe("local model servers", () => {
     return byId(readHermesHome(hermesHome, { withSecrets: false, nowMs: NOW }), "model");
   };
 
-  it("maps a Hermes Ollama model to CoWork's Ollama provider", () => {
+  it("maps a Hermes Ollama model to ThWork's Ollama provider", () => {
     const plan = readHermesHome(ollamaHome(), { withSecrets: false, nowMs: NOW });
     expect(byId(plan, "model")).toMatchObject({
       status: "ready",
@@ -658,7 +658,7 @@ describe("local model servers", () => {
     ).toMatchObject({ provider: "openrouter" });
     expect(hermesModel(["  default: gpt-oss:120b", "  provider: ollama-cloud"])).toMatchObject({
       status: "skipped",
-      reason: expect.stringMatching(/"ollama-cloud" has no CoWork OS equivalent/),
+      reason: expect.stringMatching(/"ollama-cloud" has no ThWork OS equivalent/),
     });
     expect(
       hermesModel([

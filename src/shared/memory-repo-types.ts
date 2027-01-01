@@ -36,7 +36,7 @@ export interface TeamMemoryRepoStatus {
   name: string;
   /** The resolved folder. */
   root: string;
-  /** The folder is a memory repo CoWork reads. */
+  /** The folder is a memory repo ThWork reads. */
   ready: boolean;
   /** Why it is not read (missing, not a memory repo, refused path, ...). */
   problem?: string;
@@ -173,7 +173,7 @@ export const MEMORY_REPO_DREAM_DIFF_MAX = 200_000;
 export const MEMORY_REPO_DREAMS_LIMIT = 30;
 
 // ---------------------------------------------------------------------------
-// Memory Hub "What CoWork knows" over the memory folder (docs/memory-repo-phase3-design.md §5)
+// Memory Hub "What ThWork knows" over the memory folder (docs/memory-repo-phase3-design.md §5)
 // ---------------------------------------------------------------------------
 
 /** One entry of a memory folder file as the Memory Hub shows it. */
@@ -188,7 +188,7 @@ export interface MemoryRepoHubEntry {
   kind: string | null;
   /** `added` day (`YYYY-MM-DD`), when the line has one. */
   added: string | null;
-  /** The task it was learned in (`source: cowork://tasks/<id>`), when there is one. */
+  /** The task it was learned in (`source: ThWork://tasks/<id>`), when there is one. */
   taskId: string | null;
   /** Hash of the entry text: sent back with edits so a shifted line is never changed. */
   hash: string;
@@ -253,7 +253,7 @@ export interface MemoryRepoBotChange {
   at: number;
   /** `Remember preference: …`, `Forget: …`, `Undo: …`, `Hand edits`. */
   message: string;
-  /** `agent_tool`, `memory_hub`, `hand_edit`, … */
+  /** `agent_tool`, `memory_hub`, `hand_edit`, �?*/
   origin: string | null;
   taskId: string | null;
   added: string[];

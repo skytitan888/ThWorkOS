@@ -210,7 +210,7 @@ export class LocalModelEngine {
   }
 
   private async ensure(model: EngineModel): Promise<Running> {
-    if (this.closed) throw new Error("CoWork OS is closing.");
+    if (this.closed) throw new Error("ThWork OS is closing.");
     const current = this.running;
     if (
       current &&

@@ -1,5 +1,5 @@
 /**
- * Agents the person installed and added in Settings > AI & Models > Agents. CoWork starts the
+ * Agents the person installed and added in Settings > AI & Models > Agents. ThWork starts the
  * program and talks to it over the Agent Client Protocol, or over Codex's own
  * (docs/connected-agents.md). Shared types, IPC channels and pure helpers.
  */
@@ -26,7 +26,7 @@ export const CONNECTED_AGENT_IPC_CHANNELS = {
   LIMITS_UPDATED: "connectedAgents:limitsUpdated",
 } as const;
 
-/** The programs CoWork knows how to start. The main process alone knows their commands. */
+/** The programs ThWork knows how to start. The main process alone knows their commands. */
 export const CONNECTED_AGENT_PROGRAMS = [
   "codex",
   "codex-acp",
@@ -76,7 +76,7 @@ export const CONNECTED_AGENT_LINKS: Record<ConnectedAgentProgram, string> = {
   pi: "https://github.com/svkozak/pi-acp",
 };
 
-/** These programs use their own installed sign-in. CoWork does not offer a
+/** These programs use their own installed sign-in. ThWork does not offer a
  * custom environment or an alternate executable for them. */
 export const INSTALLED_AGENT_SETUP: Partial<
   Record<
@@ -118,8 +118,8 @@ export const MAX_AGENT_VARIABLE_VALUE = 8_192;
 
 /** What to say before an agent is added. */
 export const CONNECTED_AGENT_NOTICE: readonly string[] = [
-  "The agent runs outside CoWork OS's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
-  "The agent decides itself what it asks about. CoWork OS answers those questions by your permission rules, but it can't see or stop what the agent doesn't ask about.",
+  "The agent runs outside ThWork OS's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
+  "The agent decides itself what it asks about. ThWork OS answers those questions by your permission rules, but it can't see or stop what the agent doesn't ask about.",
   "So most agents work only in sessions with Full access. Codex and OpenCode can also ask you before every change. All of them work only on messages you send yourself in this app.",
 ];
 
@@ -157,7 +157,7 @@ export interface ConnectedAgentSignIn {
   id: string;
   name: string;
   description?: string;
-  /** To run in the person's own terminal. Without it, CoWork asks the agent to sign in. */
+  /** To run in the person's own terminal. Without it, ThWork asks the agent to sign in. */
   command?: string;
 }
 
@@ -185,7 +185,7 @@ export interface ConnectedAgentLimitsUpdate {
 export interface ConnectedAgentView {
   id: string;
   program: ConnectedAgentKind;
-  /** For an agent from the registry: what CoWork starts, for example "goose acp". */
+  /** For an agent from the registry: what ThWork starts, for example "goose acp". */
   command?: string;
   name: string;
   enabled: boolean;
@@ -210,7 +210,7 @@ export interface ConnectedAgentsState {
 }
 
 /**
- * What to add: a program CoWork knows, or a registry entry. `starts` is what its row showed; the
+ * What to add: a program ThWork knows, or a registry entry. `starts` is what its row showed; the
  * entry is refused when it would start differently now. It is never run.
  */
 export type ConnectedAgentAddition =
@@ -254,9 +254,9 @@ export interface ConnectedAgentForTask {
 }
 
 const VARIABLE_NAME = /^[A-Za-z_][A-Za-z0-9_]{0,99}$/;
-/** They change which program or library is loaded, or belong to CoWork itself. */
+/** They change which program or library is loaded, or belong to ThWork itself. */
 const REFUSED_VARIABLE =
-  /^(?:PATH|HOME|USERPROFILE|SHELL|IFS|ENV|BASH_ENV|PERL5.*|RUBYOPT|RUBYLIB|PYTHON.*|PI_ACP_PI_COMMAND|NODE_.*|NPM_CONFIG_.*|BUN_.*|DENO_.*|JAVA_TOOL_OPTIONS|LD_.*|DYLD_.*|COWORK_.*|ELECTRON_.*|VITE_.*)$/i;
+  /^(?:PATH|HOME|USERPROFILE|SHELL|IFS|ENV|BASH_ENV|PERL5.*|RUBYOPT|RUBYLIB|PYTHON.*|PI_ACP_PI_COMMAND|NODE_.*|NPM_CONFIG_.*|BUN_.*|DENO_.*|JAVA_TOOL_OPTIONS|LD_.*|DYLD_.*|ThWork_.*|ELECTRON_.*|VITE_.*)$/i;
 
 /** Why a variable can't be set for an agent, or null when it can. */
 export function agentVariableProblem(name: string): string | null {
@@ -279,7 +279,7 @@ export function getConnectedAgentRuntime(
 /**
  * Whether the session runs in a program with the person's own account: Claude Code or an added
  * agent. Only a turn the person starts in the app's window may run there, and its conversation is
- * never sent to one of CoWork's own models on the side.
+ * never sent to one of ThWork's own models on the side.
  */
 export function isPersonalRuntime(config: AgentConfig | null | undefined): boolean {
   return isClaudeCodeRuntime(config) || getConnectedAgentRuntime(config) !== null;
@@ -298,7 +298,7 @@ export function personalRuntimeName(config: AgentConfig | null | undefined): str
 export type ConnectedAgentAccess = "full" | "ask";
 
 /**
- * Programs that were seen to ask before every change, web page and server tool when CoWork starts
+ * Programs that were seen to ask before every change, web page and server tool when ThWork starts
  * them for it, also against settings that allow everything. How, and what was tried, is in
  * ask-first.ts and codex-rpc.ts in the main process. A program that only usually asks doesn't
  * belong here.
@@ -310,13 +310,13 @@ export const canAskFirst = (program: ConnectedAgentKind | undefined): boolean =>
 
 /**
  * Whether an added agent can plan without changing anything. It has to ask before every change, so
- * that CoWork can say no each time, and to know that it only plans. Tried with Codex.
+ * that ThWork can say no each time, and to know that it only plans. Tried with Codex.
  */
 export const canPlanFirst = (program: ConnectedAgentKind | undefined): boolean =>
   program === "codex";
 
 export const agentCannotPlanMessage = (name: string): string =>
-  `${name} can't plan first in CoWork OS. For a plan, or an answer without changes, pick Claude Code, Codex or a connected model.`;
+  `${name} can't plan first in ThWork OS. For a plan, or an answer without changes, pick Claude Code, Codex or a connected model.`;
 
 /** What one of them does with Ask for approval, to be read after its name or "it". */
 export const askFirstWords = (program: ConnectedAgentKind | undefined): string =>
@@ -345,16 +345,16 @@ export function connectedAgentAccessFor(
 
 /** What to say before one program is turned on, with what is true for this one. */
 export const connectedAgentNotice = (program: ConnectedAgentKind): readonly string[] => [
-  "It runs outside CoWork OS's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
+  "It runs outside ThWork OS's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
   ...(canAskFirst(program)
-    ? [`With Ask for approval, it ${askFirstWords(program)} CoWork OS relies on it to ask.`]
+    ? [`With Ask for approval, it ${askFirstWords(program)} ThWork OS relies on it to ask.`]
     : [
-        "It decides itself what it asks about, so it works only in sessions with Full access. CoWork OS can't see or stop what it doesn't ask about.",
+        "It decides itself what it asks about, so it works only in sessions with Full access. ThWork OS can't see or stop what it doesn't ask about.",
       ]),
   "It works only on messages you send yourself in this app.",
 ];
 
 export const connectedAgentAccessMessage = (name: string, program?: ConnectedAgentKind): string =>
   canAskFirst(program)
-    ? `${name} runs outside CoWork OS's sandbox, so it works only with Ask for approval or Full access, without folder or site rules. Choose one of them, or pick another model.`
-    : `${name} runs outside CoWork OS's sandbox and decides itself what to ask, so it works only with Full access. Choose Full access, or pick another model.`;
+    ? `${name} runs outside ThWork OS's sandbox, so it works only with Ask for approval or Full access, without folder or site rules. Choose one of them, or pick another model.`
+    : `${name} runs outside ThWork OS's sandbox and decides itself what to ask, so it works only with Full access. Choose Full access, or pick another model.`;

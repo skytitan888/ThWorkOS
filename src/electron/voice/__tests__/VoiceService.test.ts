@@ -391,10 +391,10 @@ describe("VoiceService", () => {
         sttProvider: "openai",
         openaiApiKey: "test-key",
         language: "en-US",
-        vocabulary: ["Priya Raman", "CoWork OS"],
+        vocabulary: ["Priya Raman", "ThWork OS"],
       });
       await service.transcribe(Buffer.from("audio"));
-      expect(bodies[0].get("prompt")).toBe("Priya Raman, CoWork OS.");
+      expect(bodies[0].get("prompt")).toBe("Priya Raman, ThWork OS.");
 
       service.updateSettings({ vocabulary: [] });
       await service.transcribe(Buffer.from("audio"));

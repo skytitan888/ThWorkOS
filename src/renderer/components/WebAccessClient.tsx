@@ -189,7 +189,7 @@ export function WebAccessClient() {
     >
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <h1 style={{ marginBottom: 6, fontSize: 22 }}>
-          {t("zl6.webAccessClient.title", "CoWork OS Web Access")}
+          {t("zl6.webAccessClient.title", "ThWork OS Web Access")}
         </h1>
         <p style={{ margin: 0, color: "#9ca3af", fontSize: 13 }}>
           {t("zl6.webAccessClient.subtitle", "Browser client for the Web Access REST API.")}

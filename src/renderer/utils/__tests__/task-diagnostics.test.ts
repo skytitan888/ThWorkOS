@@ -162,9 +162,9 @@ describe("session diagnostics", () => {
   it("never titles an issue with a bare status", () => {
     const title = (overrides: Partial<Task>, version?: string) =>
       new URL(buildIssueReportUrl(task(overrides), { version })).searchParams.get("title");
-    expect(title({}, "0.5.64")).toBe("Session failed (CoWork OS 0.5.64)");
-    expect(title({ terminalStatus: "failed" }, "0.5.64")).toBe("Session failed (CoWork OS 0.5.64)");
-    expect(title({ failureClass: "unknown" }, "0.5.64")).toBe("Session failed (CoWork OS 0.5.64)");
+    expect(title({}, "0.5.64")).toBe("Session failed (ThWork OS 0.5.64)");
+    expect(title({ terminalStatus: "failed" }, "0.5.64")).toBe("Session failed (ThWork OS 0.5.64)");
+    expect(title({ failureClass: "unknown" }, "0.5.64")).toBe("Session failed (ThWork OS 0.5.64)");
     expect(title({ terminalStatus: "failed" })).toBe("Session failed");
   });
 
@@ -203,7 +203,7 @@ describe("session diagnostics", () => {
 
     it("names the agent, how far it came and the error's codes, but not its words", () => {
       const text = body(task({ failureClass: "unknown" }), { version: "0.5.70" }, { events });
-      expect(text).toContain("- Agent: CoWork OS\n");
+      expect(text).toContain("- Agent: ThWork OS\n");
       expect(text).toContain("- Stopped: while a tool ran\n");
       expect(text).toContain("- Error codes: ECONNREFUSED, 502\n");
       expect(text).not.toMatch(/private|jane|connect |run_command/);

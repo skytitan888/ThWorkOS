@@ -1,4 +1,4 @@
-/** Settings > Storage: what CoWork keeps in its profile folder, by kind. */
+/** Settings > Storage: what ThWork keeps in its profile folder, by kind. */
 
 export const STORAGE_CATEGORY_IDS = [
   "database",
@@ -32,7 +32,7 @@ export const STORAGE_CATEGORY_LABELS: Record<StorageCategoryId, { label: string;
   },
   chronicle: { label: "Chronicle", hint: "Recent screen captures" },
   files: {
-    label: "Files CoWork OS made",
+    label: "Files ThWork OS made",
     hint: "Canvases, recordings, attachments and scheduled-task folders",
   },
   skills_tools: { label: "Skills and tools", hint: "Skills, extensions and MCP server data" },
@@ -58,7 +58,7 @@ export interface StorageDatabaseCopy {
   name: string;
   /** `backups` for the backups folder, `profile` for the profile folder itself. */
   folder: "backups" | "profile";
-  /** The only copy of data CoWork retired (old memory); the Trash prompt says so. */
+  /** The only copy of data ThWork retired (old memory); the Trash prompt says so. */
   onlyCopy?: boolean;
   bytes: number;
   modifiedAt: number;

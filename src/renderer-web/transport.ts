@@ -82,7 +82,7 @@ export class BrowserHostTransport {
       this.close();
       throw new WebTransportError({
         code: "STALE_HOST",
-        message: "The CoWork OS host changed. Reload its current state before continuing.",
+        message: "The ThWork OS host changed. Reload its current state before continuing.",
         retryable: false,
       });
     }
@@ -118,7 +118,7 @@ export class BrowserHostTransport {
     if (this.socket?.readyState !== WebSocket.OPEN) {
       throw new WebTransportError({
         code: "HOST_UNAVAILABLE",
-        message: "The CoWork OS host is disconnected.",
+        message: "The ThWork OS host is disconnected.",
         retryable: true,
       });
     }
@@ -149,7 +149,7 @@ export class BrowserHostTransport {
               code: options.mutation ? "OUTCOME_UNKNOWN" : "HOST_UNAVAILABLE",
               message: options.mutation
                 ? "The host has not confirmed this action. Reconcile its operation key before retrying."
-                : "The CoWork OS host did not respond.",
+                : "The ThWork OS host did not respond.",
               retryable: !options.mutation,
             }),
           );
@@ -209,7 +209,7 @@ export class BrowserHostTransport {
       this.setState("reauth_required");
       throw new WebTransportError({
         code: "UNAUTHENTICATED",
-        message: "Sign in to the CoWork OS host again.",
+        message: "Sign in to the ThWork OS host again.",
         retryable: false,
       });
     }
@@ -222,7 +222,7 @@ export class BrowserHostTransport {
         this.setState("host_restarted");
         throw new WebTransportError({
           code: "STALE_HOST",
-          message: "The CoWork OS host restarted. Reloading its current state.",
+          message: "The ThWork OS host restarted. Reloading its current state.",
           retryable: false,
         });
       }
@@ -230,7 +230,7 @@ export class BrowserHostTransport {
     if (!ticketResponse.ok) {
       throw new WebTransportError({
         code: "HOST_UNAVAILABLE",
-        message: "Could not open the CoWork OS connection.",
+        message: "Could not open the ThWork OS connection.",
         retryable: true,
       });
     }
@@ -240,7 +240,7 @@ export class BrowserHostTransport {
     } catch {
       throw new WebTransportError({
         code: "INVALID_REQUEST",
-        message: "The CoWork OS host returned an invalid connection ticket.",
+        message: "The ThWork OS host returned an invalid connection ticket.",
         retryable: false,
       });
     }
@@ -252,7 +252,7 @@ export class BrowserHostTransport {
     ) {
       throw new WebTransportError({
         code: "INVALID_REQUEST",
-        message: "The CoWork OS host returned an invalid connection ticket.",
+        message: "The ThWork OS host returned an invalid connection ticket.",
         retryable: false,
       });
     }
@@ -289,7 +289,7 @@ export class BrowserHostTransport {
       });
       socket.addEventListener("message", (event) => this.handleMessage(event.data, socket));
       socket.addEventListener("error", () => {
-        if (!opened) settleOpenFailure(new Error("Could not open the CoWork OS connection."));
+        if (!opened) settleOpenFailure(new Error("Could not open the ThWork OS connection."));
       });
       socket.addEventListener("close", () => {
         const isCurrentSocket = this.socket === socket;
@@ -297,7 +297,7 @@ export class BrowserHostTransport {
           this.socket = null;
           this.rejectPending();
         }
-        if (!opened) settleOpenFailure(new Error("Could not open the CoWork OS connection."));
+        if (!opened) settleOpenFailure(new Error("Could not open the ThWork OS connection."));
         if (!isCurrentSocket) return;
         if (this.state === "version_mismatch") return;
         if (this.stopped) return;
@@ -407,7 +407,7 @@ export class BrowserHostTransport {
           code: pending.mutation ? "OUTCOME_UNKNOWN" : "HOST_UNAVAILABLE",
           message: pending.mutation
             ? "The host may have accepted this action. Reconcile before retrying."
-            : "The CoWork OS host disconnected.",
+            : "The ThWork OS host disconnected.",
           retryable: !pending.mutation,
         }),
       );

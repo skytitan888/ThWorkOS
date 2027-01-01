@@ -129,7 +129,7 @@ async function buildExecutionPrompt(
 ): Promise<{ prompt: string; systemBlocks: Array<{ stableKey: string; text: string }> }> {
   return executor.buildExecutionSystemPrompt({
     taskPrompt: executor.getExecutionTaskPrompt(),
-    identityPrompt: "YOUR IDENTITY:\nYou are CoWork OS.",
+    identityPrompt: "YOUR IDENTITY:\nYou are ThWork OS.",
     executionMode: executor.getEffectiveExecutionMode(),
     taskDomain: executor.getEffectiveTaskDomain(),
     memoryFeatures: MEMORY_FEATURES_OFF,

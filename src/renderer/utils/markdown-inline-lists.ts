@@ -192,7 +192,7 @@ function wrapGlobPatterns(text: string): string {
 }
 
 /**
- * Fix unclosed bold at end of line (e.g. "**Electron" or "**CoWork OS").
+ * Fix unclosed bold at end of line (e.g. "**Electron" or "**ThWork OS").
  * CommonMark leaves these as literal; adding the closing ** makes them render.
  * Only fix when the line has an odd number of ** (one unclosed pair). Fenced code is left
  * untouched, since "y = x ** 2" there is not bold.

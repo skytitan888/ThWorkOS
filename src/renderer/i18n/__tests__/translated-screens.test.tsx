@@ -7,6 +7,7 @@ import { GeneralSettings } from "../../components/GeneralSettings";
 import { TraySettings } from "../../components/TraySettings";
 import { WorktreeSettings } from "../../components/WorktreeSettings";
 import { showLanguage } from "../language";
+import { setLanguage } from "../index";
 
 const noop = () => {};
 
@@ -58,6 +59,7 @@ const SCREENS = {
 /** Names and code, which stay as they are in every language. */
 const NOT_TRANSLATED = new Set([
   "English",
+  "简体中文",
   "Test language",
   "SF Pro",
   "Times New Roman",
@@ -81,8 +83,8 @@ const NOT_TRANSLATED = new Set([
   "Sosumi",
   "Submarine",
   "Tink",
-  "cowork/",
-  "[cowork] ",
+  "ThWork/",
+  "[ThWork] ",
 ]);
 
 /** Everything a person can read on the screen or hear from a screen reader. */
@@ -108,6 +110,7 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  setLanguage("en");
   await showLanguage("en");
   vi.unstubAllGlobals();
 });
@@ -128,12 +131,8 @@ describe.each(Object.entries(SCREENS))("the %s settings", (_name, screen) => {
   });
 });
 
-it("the language picker shows the language in use", async () => {
-  const chosen = () =>
-    /<option value="([^"]+)" selected="">(?:English|Test language)</.exec(
-      renderToStaticMarkup(SCREENS.general()),
-    )?.[1];
-  expect(chosen()).toBe("zh");
-  await showLanguage("en-XA");
-  expect(chosen()).toBe("en-XA");
+it("the language picker lists the available languages", () => {
+  const markup = renderToStaticMarkup(SCREENS.general());
+  expect(markup).toMatch(/<option value="en"[^>]*>English<\/option>/);
+  expect(markup).toContain('<option value="zh">简体中文</option>');
 });

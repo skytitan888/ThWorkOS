@@ -1030,7 +1030,7 @@ export class TrayManager {
     try {
       this.tray = new Tray(getTrayIconImage());
       this.shownContextMenu = null;
-      this.tray.setToolTip("CoWork OS");
+      this.tray.setToolTip("ThWork OS");
 
       // Build and set context menu
       this.updateContextMenu();
@@ -1134,7 +1134,7 @@ export class TrayManager {
 
       // App controls
       {
-        label: "About CoWork OS",
+        label: "About ThWork OS",
         click: () => {
           this.showMainWindow();
           this.mainWindow?.webContents.send(IPC_CHANNELS.TRAY_OPEN_ABOUT);
@@ -1146,7 +1146,7 @@ export class TrayManager {
       },
       { type: "separator" },
       {
-        label: "Quit CoWork OS",
+        label: "Quit ThWork OS",
         accelerator: "CmdOrCtrl+Q",
         click: () => {
           // Force quit (bypass close-to-tray)

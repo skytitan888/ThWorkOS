@@ -180,11 +180,11 @@ describe("Always allow on a picture", () => {
       { tool: "analyze_image", permissionPrompt: promptDetails },
     ).questions;
     expect(question.question).toMatch(
-      /^Allow CoWork OS to send this picture to your model provider\?/,
+      /^Allow ThWork OS to send this picture to your model provider\?/,
     );
     expect(question.question).toContain(
       "Always allow covers all pictures and PDF pages that tasks in Home look at. " +
-        "Files outside the workspace can still ask first. Do you want CoWork OS to continue?",
+        "Files outside the workspace can still ask first. Do you want ThWork OS to continue?",
     );
   });
 });

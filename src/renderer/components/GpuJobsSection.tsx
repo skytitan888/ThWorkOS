@@ -37,7 +37,7 @@ export function GpuJobsSection({
 }: {
   taskId: string | undefined;
   events: readonly TaskEvent[];
-  /** Names of machines this session rented, which CoWork OS ends itself. */
+  /** Names of machines this session rented, which ThWork OS ends itself. */
   rentedMachines?: readonly string[];
   expanded: boolean;
   toggleSection: () => void;

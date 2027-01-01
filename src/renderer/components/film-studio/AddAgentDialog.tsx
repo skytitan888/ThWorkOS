@@ -279,7 +279,7 @@ export function AddAgentDialog({
                 Give @{handle} Full access to this computer
               </Checkbox>
               <p className="fs-field-note">
-                {source?.name} runs outside CoWork OS's sandbox and decides itself what to ask, so
+                {source?.name} runs outside ThWork OS's sandbox and decides itself what to ask, so
                 it works only with Full access.
               </p>
             </div>

@@ -33,7 +33,7 @@ export function parseSignInLink(value: unknown): SignInLinkPayload {
     typeof record.appUrl !== "string" ||
     typeof record.expiresAt !== "number"
   ) {
-    throw new Error("The CoWork OS host did not return a sign-in link.");
+    throw new Error("The ThWork OS host did not return a sign-in link.");
   }
   return { url: record.url, appUrl: record.appUrl, expiresAt: record.expiresAt };
 }
@@ -47,7 +47,7 @@ export function formatBrowserAppStatus(status: BrowserAppStatusPayload): string[
   if (!status.enabled) {
     return [
       "Browser app: off",
-      "Turn it on in CoWork OS under Settings > Web Access > Full app in the browser.",
+      "Turn it on in ThWork OS under Settings > Web Access > Full app in the browser.",
     ];
   }
   const browsers =

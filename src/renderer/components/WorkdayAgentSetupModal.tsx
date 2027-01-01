@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { ModalDialog } from "./ModalDialog";
+import { useI18n } from "../i18n/index";
 import type {
   WorkdayAgentExecutionMode,
   WorkdayAgentModel,
@@ -742,7 +743,7 @@ export function WorkdayAgentSetupModal({
 
               {approvalTools.length > 0 && (
                 <p className="settings-hint">
-                  CoWork OS asks for approval before running tools that change Workday data:{" "}
+                  ThWork OS asks for approval before running tools that change Workday data:{" "}
                   {approvalTools.map((tool) => tool.toolName).join(", ")}.
                 </p>
               )}

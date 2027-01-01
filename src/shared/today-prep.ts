@@ -1,5 +1,5 @@
 /**
- * Morning prep for Today (opt-in): once a day, at a time the user picks, CoWork runs a few
+ * Morning prep for Today (opt-in): once a day, at a time the user picks, ThWork runs a few
  * suggestions as read-only background tasks, so the card can open a finished result. The
  * tasks can read and research only; Start on the card still runs the suggestion's own prompt
  * with the user's normal access.

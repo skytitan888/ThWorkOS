@@ -4567,7 +4567,7 @@ export function App() {
         type: "info",
         title: "Interactive browser unavailable",
         message:
-          "This browser session does not provide an interactive browser yet. Use the CoWork OS desktop app for browser work.",
+          "This browser session does not provide an interactive browser yet. Use the ThWork OS desktop app for browser work.",
       });
       return;
     }
@@ -4738,7 +4738,7 @@ export function App() {
           const toast: ToastNotification = {
             id,
             type: "info",
-            title: "Welcome to CoWork OS",
+            title: "Welcome to ThWork OS",
             message:
               "Your data was migrated successfully. Due to macOS security, API keys need to be re-entered.",
             action: {
@@ -5071,7 +5071,7 @@ export function App() {
         type: "info",
         title: "Action unavailable in this browser",
         message:
-          "This action is not connected to the browser session. Use CoWork OS on the host to complete it.",
+          "This action is not connected to the browser session. Use ThWork OS on the host to complete it.",
       });
     };
     window.addEventListener(BROWSER_HOST_UNSUPPORTED_ACTION_EVENT, onUnsupportedBrowserAction);
@@ -9259,7 +9259,7 @@ export function App() {
           selectedTaskHasRecoveryBranch || !selectedBotTask ? latestBotTask : selectedBotTask;
         if (botTask) botTask = await continueBotConversationInWorkspace(botTask, workspaceId);
         if (botTask && !matchesBotConversation(botTask, workspaceId, bot.id)) {
-          throw new Error("Restart CoWork OS to load the updated bot transcript service.");
+          throw new Error("Restart ThWork OS to load the updated bot transcript service.");
         }
         closeSidebarDrawer();
         clearRemoteTaskView();
@@ -9326,7 +9326,7 @@ export function App() {
       if (!window.electronAPI?.reopenBotConversation) {
         addToast({
           type: "error",
-          title: "Restart CoWork OS to recover this bot",
+          title: "Restart ThWork OS to recover this bot",
           message: "The recovery control is not available in this running app instance yet.",
         });
         return;
@@ -10680,7 +10680,7 @@ export function App() {
         <div className="empty-state">
           <h2>Desktop bridge unavailable</h2>
           <p>
-            CoWork OS is running without Electron preload APIs. Start it with `npm run dev` (not
+            ThWork OS is running without Electron preload APIs. Start it with `npm run dev` (not
             only `npm run dev:react`) or relaunch the desktop app.
           </p>
         </div>
@@ -10846,7 +10846,7 @@ export function App() {
               }}
             >
               <MagnifyingGlassIcon size={16} aria-hidden="true" />
-              <span>Search CoWork OS</span>
+              <span>Search ThWork OS</span>
               <kbd>{commandMenuKeys}</kbd>
             </button>
           )}

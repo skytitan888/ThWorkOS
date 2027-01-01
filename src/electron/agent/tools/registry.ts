@@ -2394,7 +2394,7 @@ export class ToolRegistry {
       allTools.push({
         name: "manage_connector_events",
         description:
-          "Discover MCP Events and ask CoWork OS to watch one. A matching event can continue this task with saved instructions or start a new task. Use unsubscribe to stop monitoring.",
+          "Discover MCP Events and ask ThWork OS to watch one. A matching event can continue this task with saved instructions or start a new task. Use unsubscribe to stop monitoring.",
         input_schema: {
           type: "object",
           properties: {
@@ -3908,7 +3908,7 @@ export class ToolRegistry {
           const description = browserUseApproval
             ? `Allow Browser Use to access ${browserUseApproval.origin}?`
             : effectiveApprovalType === "location_access"
-              ? "Allow CoWork OS to access your current location once?"
+              ? "Allow ThWork OS to access your current location once?"
               : mcpApproval
                 ? mcpApproval.description
                 : opensApp
@@ -6404,7 +6404,7 @@ Studio project team
 - Use studio_job_start, studio_job_status and studio_job_stop for authorized Linux jobs.`
           : `
 
-Film crew (you are one of several agents working on a film in CoWork OS's Studio):
+Film crew (you are one of several agents working on a film in ThWork OS's Studio):
 - studio_status, studio_inbox: See the film, the shots and the crew, and read messages for you, at the start of a turn
 - studio_send / studio_wait: Write to other agents or the director, and wait for an answer you need
 - studio_claim / studio_release: Reserve a shot, a file or this computer's graphics card before you work on it
@@ -16844,7 +16844,7 @@ ${skillDescriptions}`;
       {
         name: "list_projects",
         description:
-          "List all projects in the CoWork OS control plane. " +
+          "List all projects in the ThWork OS control plane. " +
           "Returns each project's id, name, status, and description. " +
           "Use this to discover the correct project_id before calling link_project_workspace.",
         input_schema: {
@@ -16861,7 +16861,7 @@ ${skillDescriptions}`;
       {
         name: "list_workspaces",
         description:
-          "List all workspaces registered in CoWork OS. " +
+          "List all workspaces registered in ThWork OS. " +
           "Returns each workspace's id, name, and path. " +
           "Use this to discover the correct workspace_id before calling link_project_workspace.",
         input_schema: {
@@ -16873,7 +16873,7 @@ ${skillDescriptions}`;
       {
         name: "link_project_workspace",
         description:
-          "Link a workspace to a project in the CoWork OS control plane database. " +
+          "Link a workspace to a project in the ThWork OS control plane database. " +
           "This is the definitive way to associate a workspace with a project so that " +
           "autonomous agents can operate with durable context. " +
           "Call list_projects and list_workspaces first if you need to discover the correct IDs. " +
@@ -16902,7 +16902,7 @@ ${skillDescriptions}`;
       {
         name: "list_goals",
         description:
-          "List all goals in the CoWork OS control plane. " +
+          "List all goals in the ThWork OS control plane. " +
           "Returns each goal's id, title, status, and description. " +
           "Use this to audit the goal-to-work graph (e.g. during a heartbeat Goal-to-Work Audit).",
         input_schema: {
@@ -16919,7 +16919,7 @@ ${skillDescriptions}`;
       {
         name: "list_issues",
         description:
-          "List issues in the CoWork OS control plane with optional filters. " +
+          "List issues in the ThWork OS control plane with optional filters. " +
           "Returns each issue's id, title, status, priority, projectId, and goalId. " +
           "Use this during backlog reviews or goal-to-work audits.",
         input_schema: {
@@ -16950,7 +16950,7 @@ ${skillDescriptions}`;
       {
         name: "create_issue",
         description:
-          "Create a new issue in the CoWork OS control plane. " +
+          "Create a new issue in the ThWork OS control plane. " +
           "Use this during a Goal-to-Work Audit when a goal or project has no actionable issues yet.",
         input_schema: {
           type: "object",
@@ -17492,7 +17492,7 @@ ${skillDescriptions}`;
         description:
           "Set or change the assistant's name. Use this when the user wants to give you a name, rename you, or asks " +
           '"what should I call you?" The name will be remembered and used in all future interactions. ' +
-          'Default name is "CoWork OS" if not customized.',
+          'Default name is "ThWork OS" if not customized.',
         input_schema: {
           type: "object",
           properties: {
@@ -17667,7 +17667,7 @@ ${skillDescriptions}`;
       {
         name: "acp_discover",
         description:
-          "Discover ACP/A2A agents that CoWork OS can delegate work to. Use this before selecting acp_agent_id for spawn_agent or orchestrate_agents.",
+          "Discover ACP/A2A agents that ThWork OS can delegate work to. Use this before selecting acp_agent_id for spawn_agent or orchestrate_agents.",
         input_schema: {
           type: "object",
           properties: {
@@ -17731,7 +17731,7 @@ ${skillDescriptions}`;
             acp_agent_id: {
               type: "string",
               description:
-                "Optional ACP agent ID returned by acp_discover. When provided, CoWork OS routes the task to that ACP/A2A agent instead of picking a generic sub-agent.",
+                "Optional ACP agent ID returned by acp_discover. When provided, ThWork OS routes the task to that ACP/A2A agent instead of picking a generic sub-agent.",
             },
             personality: {
               type: "string",
@@ -17756,7 +17756,7 @@ ${skillDescriptions}`;
               type: "string",
               enum: ["native", "acpx"],
               description:
-                'Execution runtime for the spawned agent. "native" uses CoWork OS\'s built-in executor, "acpx" proposes a specific external runtime_agent (each a CLI the user installed) and asks the user to review the brief. Use only for an explicitly requested external handoff. Do not send secrets or unrelated context.',
+                'Execution runtime for the spawned agent. "native" uses ThWork OS\'s built-in executor, "acpx" proposes a specific external runtime_agent (each a CLI the user installed) and asks the user to review the brief. Use only for an explicitly requested external handoff. Do not send secrets or unrelated context.',
             },
             runtime_agent: {
               type: "string",

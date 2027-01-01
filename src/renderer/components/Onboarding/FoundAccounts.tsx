@@ -263,7 +263,7 @@ export function FoundAccountsView({
             {showNotice && !claudeInUse && (
               <AgentNotice
                 lines={CLAUDE_CODE_DISCLOSURE}
-                accept="I have read this and want to use my own Claude Code in CoWork OS."
+                accept="I have read this and want to use my own Claude Code in ThWork OS."
                 disabled={disabled}
                 onAccept={onAccept}
                 onCancel={() => onShowNotice(false)}

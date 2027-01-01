@@ -1,8 +1,8 @@
 /** The product's name wherever a person can read it. `npm run lint:guardrails` rejects the short form. */
-export const PRODUCT_NAME = "CoWork OS";
+export const PRODUCT_NAME = "ThWork OS";
 
 /** What the app called itself in places until 0.5.70. It is still in data saved by those versions. */
-export const SHORT_PRODUCT_NAME = "CoWork";
+export const SHORT_PRODUCT_NAME = "ThWork";
 
 /** The assistant's name as saved. Older versions saved the short product name as the default. */
 export function currentAssistantName(saved: string): string {

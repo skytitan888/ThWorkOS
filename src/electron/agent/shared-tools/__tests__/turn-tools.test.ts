@@ -106,7 +106,7 @@ describe("connectors and skills for an agent that is a program of its own", () =
     expect(all.text).not.toMatch(/run_command|mcp_js|x402_fetch/);
   });
 
-  it("runs only a connector's tool, never one of CoWork's own", async () => {
+  it("runs only a connector's tool, never one of ThWork's own", async () => {
     const tools = await start();
     for (const tool of ["run_command", "mcp_js", "mcp_x402_fetch", "mcp_nothing"]) {
       const answer = await tools.call("connector_call", { tool, input: {} }, signal);

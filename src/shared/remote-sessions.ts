@@ -147,7 +147,7 @@ export function questionToAnswerRemotely(
     questions: [
       {
         ...question,
-        question: question.question.replace(/ Always allow covers .*?(?= Do you want CoWork)/s, ""),
+        question: question.question.replace(/ Always allow covers .*?(?= Do you want ThWork)/s, ""),
         options,
         ...(question.appCard ? { appCard: appCard as typeof question.appCard } : {}),
       },

@@ -884,7 +884,7 @@ describe.skipIf(process.platform === "win32")("running Claude Code", () => {
         .map((line) => JSON.parse(line).hookSpecificOutput?.permissionDecision ?? "none");
     beforeEach(() => getAccess.mockReturnValue("auto"));
 
-    it("lets it decide, inside CoWork's hard limits, and keeps the token off the command line", async () => {
+    it("lets it decide, inside ThWork's hard limits, and keeps the token off the command line", async () => {
       steps(
         ...ready,
         hook("Bash", { command: "npm test" }),
@@ -917,7 +917,7 @@ describe.skipIf(process.platform === "win32")("running Claude Code", () => {
       expect(args[args.indexOf("--permission-mode") + 1]).toBe("manual");
     });
 
-    it("ends the turn when CoWork's own checks are not running", async () => {
+    it("ends the turn when ThWork's own checks are not running", async () => {
       steps({ init: { permissionMode: "auto" } }, say("Hi"), { hang: true });
       await expect(create().prompt("Go")).rejects.toMatchObject({ reason: "unsafe_start" });
       expect(events).toEqual([]);

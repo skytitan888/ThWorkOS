@@ -222,7 +222,7 @@ describe("GenericApprovalDialog", () => {
         onRespond: vi.fn(),
       }),
     );
-    expect(markup).toContain("CoWork OS launches Safari on Studio.");
+    expect(markup).toContain("ThWork OS launches Safari on Studio.");
     expect(markup).not.toContain("this computer");
   });
 
@@ -240,7 +240,7 @@ describe("GenericApprovalDialog", () => {
     expect(html).toContain("open_application");
     expect(html).toContain("Application");
     expect(html).toContain("Safari");
-    expect(html).toContain("CoWork OS launches Safari on this computer.");
+    expect(html).toContain("ThWork OS launches Safari on this computer.");
   });
 
   it("shows the reviewed Gmail recipients, subject, and message before sending", () => {
@@ -481,7 +481,7 @@ describe("captured draft review", () => {
         onRespond: vi.fn(),
       }),
     );
-    expect(html).toContain("CoWork OS could not read it");
+    expect(html).toContain("ThWork OS could not read it");
     expect(html).not.toContain("Version ");
   });
 });

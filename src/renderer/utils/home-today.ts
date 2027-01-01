@@ -1,4 +1,3 @@
-import { tr } from "../i18n";
 import {
   rankAttention,
   type AttentionItem,

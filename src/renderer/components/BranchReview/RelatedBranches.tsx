@@ -366,7 +366,7 @@ export default function RelatedBranches({ row }: { row: MergeReviewTask }) {
           </div>
           {!choices.length && !view.targets.length && (
             <p>
-              Open the API folder in CoWork OS and start a task in a separate worktree. Only
+              Open the API folder in ThWork OS and start a task in a separate worktree. Only
               branches you can access appear here.
             </p>
           )}

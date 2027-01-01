@@ -70,7 +70,7 @@ function makeEnv(
     fillStyle: "",
   };
   const doc = Object.assign(new FakeTarget(), {
-    title: "CoWork OS",
+    title: "ThWork OS",
     hidden: false,
     focused: true,
     documentElement: {},
@@ -151,13 +151,13 @@ describe("waiting sessions from the task list", () => {
 
 describe("tab attention titles", () => {
   it("formats the counted and reason titles", () => {
-    expect(formatAttentionTitle("CoWork OS", 0)).toBe("CoWork OS");
-    expect(formatAttentionTitle("CoWork OS", 1)).toBe("(1) CoWork OS");
-    expect(formatAttentionTitle("CoWork OS", 12)).toBe("(12) CoWork OS");
-    expect(formatAttentionReasonTitle("CoWork OS", one)).toBe("Approval needed · CoWork OS");
-    expect(formatAttentionReasonTitle("CoWork OS", three)).toBe("Needs you · CoWork OS");
-    expect(formatAttentionReasonTitle("CoWork OS", new Map([["t", " "]]))).toBe(
-      "Needs you · CoWork OS",
+    expect(formatAttentionTitle("ThWork OS", 0)).toBe("ThWork OS");
+    expect(formatAttentionTitle("ThWork OS", 1)).toBe("(1) ThWork OS");
+    expect(formatAttentionTitle("ThWork OS", 12)).toBe("(12) ThWork OS");
+    expect(formatAttentionReasonTitle("ThWork OS", one)).toBe("Approval needed · ThWork OS");
+    expect(formatAttentionReasonTitle("ThWork OS", three)).toBe("Needs you · ThWork OS");
+    expect(formatAttentionReasonTitle("ThWork OS", new Map([["t", " "]]))).toBe(
+      "Needs you · ThWork OS",
     );
   });
 
@@ -192,21 +192,21 @@ describe("tab attention controller", () => {
     env.doc.hidden = true;
     env.doc.dispatch("visibilitychange");
     controller.update(one);
-    expect(env.doc.title).toBe("(1) CoWork OS");
+    expect(env.doc.title).toBe("(1) ThWork OS");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
-    expect(env.doc.title).toBe("Approval needed · CoWork OS");
+    expect(env.doc.title).toBe("Approval needed · ThWork OS");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
-    expect(env.doc.title).toBe("(1) CoWork OS");
+    expect(env.doc.title).toBe("(1) ThWork OS");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
 
     controller.update(three);
-    expect(env.doc.title).toBe("Needs you · CoWork OS");
+    expect(env.doc.title).toBe("Needs you · ThWork OS");
 
     env.doc.hidden = false;
     env.win.dispatch("focus");
-    expect(env.doc.title).toBe("(3) CoWork OS");
+    expect(env.doc.title).toBe("(3) ThWork OS");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS * 4);
-    expect(env.doc.title).toBe("(3) CoWork OS");
+    expect(env.doc.title).toBe("(3) ThWork OS");
     controller.dispose();
   });
 
@@ -218,7 +218,7 @@ describe("tab attention controller", () => {
     env.doc.hidden = true;
     env.doc.dispatch("visibilitychange");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS * 3);
-    expect(env.doc.title).toBe("(1) CoWork OS");
+    expect(env.doc.title).toBe("(1) ThWork OS");
 
     controller.update(
       new Map([
@@ -227,7 +227,7 @@ describe("tab attention controller", () => {
       ]),
     );
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
-    expect(env.doc.title).toBe("Response needed · CoWork OS");
+    expect(env.doc.title).toBe("Response needed · ThWork OS");
 
     // Coming back marks everything seen; leaving again stays steady.
     env.doc.hidden = false;
@@ -235,7 +235,7 @@ describe("tab attention controller", () => {
     env.doc.hidden = true;
     env.doc.dispatch("visibilitychange");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS * 3);
-    expect(env.doc.title).toBe("(2) CoWork OS");
+    expect(env.doc.title).toBe("(2) ThWork OS");
     controller.dispose();
   });
 
@@ -248,7 +248,7 @@ describe("tab attention controller", () => {
     controller.update(new Map());
     controller.update(one);
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
-    expect(env.doc.title).toBe("Approval needed · CoWork OS");
+    expect(env.doc.title).toBe("Approval needed · ThWork OS");
     controller.dispose();
   });
 
@@ -259,7 +259,7 @@ describe("tab attention controller", () => {
     env.win.dispatch("blur");
     controller.update(three);
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
-    expect(env.doc.title).toBe("Needs you · CoWork OS");
+    expect(env.doc.title).toBe("Needs you · ThWork OS");
     controller.dispose();
   });
 
@@ -269,7 +269,7 @@ describe("tab attention controller", () => {
     env.doc.hidden = true;
     controller.update(one);
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS * 5);
-    expect(env.doc.title).toBe("(1) CoWork OS");
+    expect(env.doc.title).toBe("(1) ThWork OS");
     controller.dispose();
   });
 
@@ -280,17 +280,17 @@ describe("tab attention controller", () => {
     controller.update(three);
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS);
     controller.update(new Map());
-    expect(env.doc.title).toBe("CoWork OS");
+    expect(env.doc.title).toBe("ThWork OS");
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS * 3);
-    expect(env.doc.title).toBe("CoWork OS");
+    expect(env.doc.title).toBe("ThWork OS");
 
     controller.update(one);
-    expect(env.doc.title).toBe("(1) CoWork OS");
+    expect(env.doc.title).toBe("(1) ThWork OS");
     controller.dispose();
-    expect(env.doc.title).toBe("CoWork OS");
+    expect(env.doc.title).toBe("ThWork OS");
     expect(env.doc.count() + env.win.count()).toBe(0);
     vi.advanceTimersByTime(TAB_ATTENTION_ALTERNATE_MS * 3);
-    expect(env.doc.title).toBe("CoWork OS");
+    expect(env.doc.title).toBe("ThWork OS");
   });
 
   it("badges the favicon while tasks wait and restores every link at zero", () => {

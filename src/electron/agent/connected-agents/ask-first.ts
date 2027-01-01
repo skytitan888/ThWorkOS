@@ -27,7 +27,7 @@ const PREFIX = "cowork-ask-";
 const TOOL_FOLDERS = ["tool", "tools"];
 
 const SETTINGS_TIMEOUT_MS = 15_000;
-const DESCRIPTION = "Asks CoWork OS before every change.";
+const DESCRIPTION = "Asks ThWork OS before every change.";
 
 /** What no rule of the person changes. The last rule that matches counts, so these come last. */
 const RULES = {
@@ -129,7 +129,7 @@ export async function askJson(ask: Ask, args: string[]): Promise<unknown> {
 const unreadableSettings = (name: string) =>
   connectedAgentErrors.cannotAskFirst(
     name,
-    "CoWork OS could not read which actions its settings forbid. Check that OpenCode starts in a terminal, or choose Full access.",
+    "ThWork OS could not read which actions its settings forbid. Check that OpenCode starts in a terminal, or choose Full access.",
   );
 
 async function readRules(name: string, ask: Ask): Promise<Rules> {
@@ -159,7 +159,7 @@ export async function askFirstStart(
   if (!version) {
     throw connectedAgentErrors.cannotAskFirst(
       name,
-      "CoWork OS could not read its version. Check that OpenCode starts in a terminal, or choose Full access.",
+      "ThWork OS could not read its version. Check that OpenCode starts in a terminal, or choose Full access.",
     );
   }
   const problem = askFirstVersionProblem(version);
@@ -182,7 +182,7 @@ export async function askFirstStart(
   if (!isRecord(given) || (env.OPENCODE_CONFIG_CONTENT && Object.keys(given).length === 0)) {
     throw connectedAgentErrors.cannotAskFirst(
       name,
-      "CoWork OS can't read its variable OPENCODE_CONFIG_CONTENT. Write it as plain JSON, or remove it.",
+      "ThWork OS can't read its variable OPENCODE_CONFIG_CONTENT. Write it as plain JSON, or remove it.",
     );
   }
   // A project could bring tools and plugins, which are code that runs without asking.
@@ -259,7 +259,7 @@ export function askFirstVersionProblem(
   const minor = Number(/^v?\d+\.(\d+)\./.exec(version ?? "")?.[1]);
   const known = (major === 1 && minor >= 18) || (major === 2 && minor >= 7);
   if (known && major === majorOf(settingsFor)) return undefined;
-  return `CoWork OS knows how to make it ask in version 1.18 and later 1.x versions, and in version 2.7 and later 2.x versions, not in ${version || "one without a number"}. Update ${major > 2 ? "CoWork OS" : "it"}, or choose Full access.`;
+  return `ThWork OS knows how to make it ask in version 1.18 and later 1.x versions, and in version 2.7 and later 2.x versions, not in ${version || "one without a number"}. Update ${major > 2 ? "ThWork OS" : "it"}, or choose Full access.`;
 }
 
 export interface SessionMode {

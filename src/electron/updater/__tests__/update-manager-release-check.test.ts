@@ -8,7 +8,7 @@ vi.mock("electron", () => ({
   app: {
     getVersion: () => "0.5.51",
     isPackaged: true,
-    getAppPath: () => "/Applications/CoWork OS.app",
+    getAppPath: () => "/Applications/ThWork OS.app",
     relaunch: vi.fn(),
     exit: vi.fn(),
   },
@@ -65,7 +65,7 @@ describe("update check release resolution", () => {
     mocks.fetch.mockResolvedValue(githubResponse());
   });
 
-  it("a background check asks CoWork's identifier-free endpoint first (mocked)", async () => {
+  it("a background check asks ThWork's identifier-free endpoint first (mocked)", async () => {
     const env = { NODE_ENV: process.env.NODE_ENV, CI: process.env.CI };
     process.env.NODE_ENV = "production";
     delete process.env.CI;

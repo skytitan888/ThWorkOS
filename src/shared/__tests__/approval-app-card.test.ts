@@ -7,17 +7,17 @@ import {
 } from "../approval-app-card";
 
 describe("app cards", () => {
-  it("says what each level lets CoWork do", () => {
+  it("says what each level lets ThWork do", () => {
     const open = normalizeApprovalAppCard({ name: "TextEdit", level: "open" })!;
-    expect(appCardTitle(open)).toBe("CoWork OS wants to open TextEdit");
-    expect(appCardExplanation(open)).toContain("doesn't let CoWork OS click or type");
+    expect(appCardTitle(open)).toBe("ThWork OS wants to open TextEdit");
+    expect(appCardExplanation(open)).toContain("doesn't let ThWork OS click or type");
     const control = normalizeApprovalAppCard({
       name: "Terminal",
       bundleId: "com.apple.Terminal",
       level: "background",
       sensitive: "commands",
     })!;
-    expect(appCardTitle(control)).toBe("CoWork OS wants to use Terminal");
+    expect(appCardTitle(control)).toBe("ThWork OS wants to use Terminal");
     expect(appCardExplanation(control)).toContain("until this task ends");
     expect(appCardWarning(control)).toContain("run commands");
   });

@@ -2,7 +2,7 @@
 export const REMOTE_OFFLINE_LABEL = "Offline, trying again";
 
 /**
- * Why CoWork OS stopped trying to reach a paired computer. Everything else (the computer is off,
+ * Why ThWork OS stopped trying to reach a paired computer. Everything else (the computer is off,
  * the network is down, a proxy answers for it) is retried for as long as the person wants the
  * computer connected.
  */
@@ -29,7 +29,7 @@ export function remoteConnectionStopAdvice(reason: RemoteConnectionStopReason): 
     case "certificate":
       return "The certificate of this computer is not the pinned one. Check it, update the fingerprint and connect again.";
     case "version":
-      return "This computer runs a version of CoWork OS that does not work with this one. Update CoWork OS on both, then connect again.";
+      return "This computer runs a version of ThWork OS that does not work with this one. Update ThWork OS on both, then connect again.";
     case "configuration":
       return "The connection settings of this computer are not complete or not valid. Correct them and connect again.";
   }

@@ -1417,7 +1417,7 @@ export class SubconsciousLoopService {
         : primary.repoRoot;
       const targetKey = buildCodeTargetKey(primary);
       const label = isCoworkRepoIdentity(primary.repoIdentity)
-        ? "CoWork OS source code"
+        ? "ThWork OS source code"
         : primary.repoIdentity
           ? `${primary.repoIdentity} source code`
           : `${primary.workspace.name} source code`;

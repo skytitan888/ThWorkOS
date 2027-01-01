@@ -9,7 +9,7 @@ vi.mock("electron", () => ({
   app: {
     getVersion: () => "0.5.51",
     isPackaged: true,
-    getAppPath: () => "/Applications/CoWork OS.app",
+    getAppPath: () => "/Applications/ThWork OS.app",
     relaunch: vi.fn(),
     exit: vi.fn(),
   },

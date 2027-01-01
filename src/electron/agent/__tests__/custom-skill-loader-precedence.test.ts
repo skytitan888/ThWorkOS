@@ -202,7 +202,7 @@ describe("CustomSkillLoader precedence", () => {
   describe("the ClawHub origin in the skill status", () => {
     const homepage = "https://clawhub.ai/alice/pdf";
     const metadata = { author: "alice", homepage, repository: homepage };
-    // A manifest can bring these fields too; only CoWork's own may reach the status.
+    // A manifest can bring these fields too; only ThWork's own may reach the status.
     const forged = {
       clawHub: { owner: "alice", slug: "pdf" },
       securityReport: { source: "clawhub", verdict: "clean" },

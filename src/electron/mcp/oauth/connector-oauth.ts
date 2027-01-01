@@ -213,7 +213,7 @@ async function startOAuthCallbackServer(timeoutMs = DEFAULT_TIMEOUT_MS): Promise
       });
       res.end(`<!DOCTYPE html><html><body style="font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui, sans-serif; padding: 24px;">
         <h2>${valid ? "Sign-in response received" : "Sign-in failed"}</h2>
-        <p>Return to CoWork OS to check the connection. You can close this window.</p>
+        <p>Return to ThWork OS to check the connection. You can close this window.</p>
       </body></html>`);
 
       clearTimeout(timeout);

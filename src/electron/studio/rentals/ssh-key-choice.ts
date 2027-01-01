@@ -90,7 +90,7 @@ export class SshKeyChoice {
     if (found) return found;
     const label = STUDIO_CLOUD_LABELS[provider.cloud];
     throw new Error(
-      `${label} does not know the key ${path.basename(file)}. Add its public half on ${label}'s page first, or use CoWork OS's own key. Nothing was uploaded.`,
+      `${label} does not know the key ${path.basename(file)}. Add its public half on ${label}'s page first, or use ThWork OS's own key. Nothing was uploaded.`,
     );
   }
 
@@ -105,14 +105,14 @@ export class SshKeyChoice {
     const key = line.trim().split(/\s+/).slice(0, 2).join(" ");
     if (!isValidSshHostKey(key)) {
       throw new Error(
-        `CoWork OS can't use the key ${name}. It has to be a private key without a passphrase that only you may read.`,
+        `ThWork OS can't use the key ${name}. It has to be a private key without a passphrase that only you may read.`,
       );
     }
     return key;
   }
 }
 
-export const OWN_KEY_LABEL = "CoWork OS's own key";
+export const OWN_KEY_LABEL = "ThWork OS's own key";
 
 function expandHome(file: string): string {
   return path.resolve(file.replace(/^~(?=\/|$)/, os.homedir()));

@@ -12,8 +12,8 @@ import { AnswerSurfaceLogicSchema, type AnswerSurfaceLogic } from "./logic";
 import { normalizeSurfaceIcon } from "./icons";
 
 /**
- * Native answer surfaces: trusted CoWork components that a model describes as data in a
- * fenced ```cowork-ui block inside its answer. The model chooses components and supplies
+ * Native answer surfaces: trusted ThWork components that a model describes as data in a
+ * fenced ```ThWork-ui block inside its answer. The model chooses components and supplies
  * content, control definitions and formulas; it never supplies code or styles.
  */
 
@@ -974,7 +974,7 @@ function validateSemantics(
   return null;
 }
 
-/** Parses and validates the JSON body of a ```cowork-ui block. */
+/** Parses and validates the JSON body of a ```ThWork-ui block. */
 export function parseAnswerSurfaceSource(source: string): AnswerSurfaceParseResult {
   const trimmed = String(source || "").trim();
   if (!trimmed) return { ok: false, error: "Empty interactive answer" };
@@ -1023,7 +1023,7 @@ export function parseAnswerSurfaceSource(source: string): AnswerSurfaceParseResu
     raw = rest;
   }
   if (version > ANSWER_SURFACE_SCHEMA_VERSION) {
-    return { ok: false, error: "This interactive answer needs a newer version of CoWork OS" };
+    return { ok: false, error: "This interactive answer needs a newer version of ThWork OS" };
   }
   const parsed = nodeSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: formatIssues(parsed.error) };

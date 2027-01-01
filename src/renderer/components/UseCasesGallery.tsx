@@ -30,7 +30,7 @@ interface UseCase {
   run?: string;
 }
 
-// Example prompts are limited to things CoWork OS can actually do with its
+// Example prompts are limited to things ThWork OS can actually do with its
 // built-in tools, skills, connectors, channels, scheduling and bots. The Tasks
 // list includes every former Ideas-panel workflow; `run` keeps its skill prompt.
 const COWORK_USE_CASES: UseCase[] = [

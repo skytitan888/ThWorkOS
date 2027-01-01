@@ -163,7 +163,7 @@ export class LinuxAppIdentifier {
     const processKey = `process:${pid}:${started}`;
     const program = link.replace(/ \(deleted\)$/, "");
     if (pid === this.own.pid || (program && program === this.own.program)) {
-      return { name: "CoWork OS", consentKey: "cowork-os", sensitive: "cowork" };
+      return { name: "ThWork OS", consentKey: "cowork-os", sensitive: "cowork" };
     }
     const flatpak = await this.flatpakId(pid);
     const snap = /^\/snap\/([a-z0-9-]+)\/[^/]+\//.exec(program)?.[1];

@@ -8,7 +8,7 @@ import type { TaskEvent } from "../../../shared/types";
 
 describe("timeline payload sanitizer", () => {
   it("preserves an earlier preview and the original digest across a legacy event migration", () => {
-    const text = "CoWork OS. İzmir ✓\n".repeat(4_000).trimEnd();
+    const text = "ThWork OS. İzmir ✓\n".repeat(4_000).trimEnd();
     const saved = sanitizeTimelineEventForStorage({
       id: "event",
       taskId: "task",

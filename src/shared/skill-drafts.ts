@@ -1,5 +1,5 @@
 /**
- * Skill drafts: a skill CoWork OS wrote from the person's work, offered in the conversation with
+ * Skill drafts: a skill ThWork OS wrote from the person's work, offered in the conversation with
  * Save, Edit and Not now. Nothing is saved as a skill until the person presses Save
  * (docs/skill-suggestions.md).
  */

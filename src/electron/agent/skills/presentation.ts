@@ -99,7 +99,7 @@ export class PresentationBuilder {
     return generatePPTX(outputPath, {
       inspectPreviews: this.workspace.permissions?.read === true,
       title: options.title,
-      author: options.author || "CoWork OS",
+      author: options.author || "ThWork OS",
       subject: options.subject,
       audience: options.audience,
       tone: options.tone,

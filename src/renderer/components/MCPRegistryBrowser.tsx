@@ -213,7 +213,7 @@ export function MCPRegistryBrowser({
   const normalizeAuthor = (author?: string): string => {
     const trimmed = typeof author === "string" ? author.trim() : "";
     if (!trimmed) return t("zl5.mcpregistry.unknown", "Unknown");
-    return /^cowork-oss$/i.test(trimmed) ? "CoWork OS" : trimmed;
+    return /^cowork-oss$/i.test(trimmed) ? "ThWork OS" : trimmed;
   };
 
   return (

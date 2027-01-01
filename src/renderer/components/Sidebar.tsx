@@ -3859,7 +3859,7 @@ function SidebarComponent({
       <div className="sidebar-panel-header">
         <div className="sidebar-panel-identity">
           <span className="sidebar-panel-mark" aria-hidden="true" />
-          <span className="sidebar-panel-title">CoWork OS</span>
+          <span className="sidebar-panel-title">ThWork OS</span>
         </div>
         <div className="sidebar-panel-header-actions">{headerAccessory}</div>
       </div>

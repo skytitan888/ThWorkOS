@@ -71,6 +71,6 @@ describe.skipIf(!runtimeAvailable)("pinned Numbat runtime", () => {
         health: "ok",
       }),
     );
-    expect(response.reason).toContain("Blocked by CoWork OS agent security rule");
+    expect(response.reason).toContain("Blocked by ThWork OS agent security rule");
   });
 });

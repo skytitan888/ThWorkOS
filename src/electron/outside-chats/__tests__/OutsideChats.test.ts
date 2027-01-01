@@ -206,7 +206,7 @@ describe("the list", () => {
     await chats.open({ source: AGENT, id: "s1" });
     expect(deps.createSession).toHaveBeenCalledTimes(1);
 
-    // Begun here in an agent that was removed and added again: still CoWork's own.
+    // Begun here in an agent that was removed and added again: still ThWork's own.
     own = [{ id: "s1", agentId: "removed", taskId: "t1", since: 0 }];
     await chats.list(AGENT);
     expect(deps.listAgent).toHaveBeenLastCalledWith(expect.anything(), { skip: new Set(["s1"]) });

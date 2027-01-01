@@ -411,6 +411,45 @@ const PERSONA_MESSAGE_OVERRIDES: Partial<Record<PersonaId, Partial<Record<Messag
   },
 };
 
+/** English welcome copy; the welcome keys live outside the task MessageKey maps. */
+const enWelcomeMessages: Record<PersonalityId, Record<WelcomeMessageKey, string>> = {
+  professional: {
+    welcome: "{agentName} ready{userGreeting}.",
+    welcomeSubtitle: "How can I assist you today?",
+    disclaimer: "{agentName} can make mistakes. Please check anything important.",
+  },
+  friendly: {
+    welcome: "{agentName} here{userGreeting}. I'm with you.",
+    welcomeSubtitle: "Tell me what you want to make or solve.",
+    disclaimer: "{agentName} can make mistakes. Please verify important information.",
+  },
+  concise: {
+    welcome: "{agentName} ready{userGreeting}.",
+    welcomeSubtitle: "Ready.",
+    disclaimer: "{agentName} may err. Verify.",
+  },
+  creative: {
+    welcome: "{agentName} awakens{userGreeting}.",
+    welcomeSubtitle: "Let's create something amazing.",
+    disclaimer: "{agentName} is creative, not infallible. Verify the important bits.",
+  },
+  technical: {
+    welcome: "{agentName} online{userGreeting}.",
+    welcomeSubtitle: "Awaiting input.",
+    disclaimer: "{agentName} output may contain errors. Validate critical data.",
+  },
+  casual: {
+    welcome: "Yo{userGreeting}! {agentName} here.",
+    welcomeSubtitle: "What's the plan?",
+    disclaimer: "{agentName} isn't perfect. Double-check the important stuff.",
+  },
+  custom: {
+    welcome: "{agentName} ready{userGreeting}.",
+    welcomeSubtitle: "What should we work on?",
+    disclaimer: "{agentName} can make mistakes. Please verify important information.",
+  },
+};
+
 /**
  * Message templates organized by personality type
  */
@@ -574,25 +613,31 @@ function addEmoji(message: string, key: MessageKey, emojiUsage: EmojiUsage): str
 /**
  * Get a personalized message
  */
-export function getMessage(key: MessageKey, ctx: AgentMessageContext, detail?: string): string {
+export function getMessage(key: MessageKey | WelcomeMessageKey, ctx: AgentMessageContext, detail?: string): string {
   const { agentName, userName, personality, emojiUsage, persona } = ctx;
 
   const language = getLanguage();
-  const isWelcome =
-    language === "zh" && (key === "welcome" || key === "welcomeSubtitle" || key === "disclaimer");
+  const isWelcomeKey = key === "welcome" || key === "welcomeSubtitle" || key === "disclaimer";
+  const isZhWelcome = language === "zh" && isWelcomeKey;
 
   // Get base message for personality
   const messages = MESSAGES[personality] || MESSAGES.professional;
-  let message = messages[key] || MESSAGES.professional[key] || key;
+  let message =
+    messages[key as MessageKey] ||
+    (isWelcomeKey
+      ? enWelcomeMessages[personality][key as WelcomeMessageKey]
+      : undefined) ||
+    MESSAGES.professional[key as MessageKey] ||
+    key;
 
   // Persona voice overrides stay authoritative unless we have a Chinese version.
   const personaOverrides = persona ? PERSONA_MESSAGE_OVERRIDES[persona] : undefined;
-  const personaOverride = personaOverrides?.[key];
+  const personaOverride = personaOverrides?.[key as MessageKey];
   const zhPersonaOverride =
-    isWelcome && persona ? zhPersonaWelcomeOverrides[persona]?.[key] : undefined;
+    isZhWelcome && persona ? zhPersonaWelcomeOverrides[persona]?.[key as WelcomeMessageKey] : undefined;
 
-  if (isWelcome && (!personaOverride || zhPersonaOverride)) {
-    message = zhPersonaOverride || zhWelcomeMessages[personality][key];
+  if (isZhWelcome && (!personaOverride || zhPersonaOverride)) {
+    message = zhPersonaOverride || zhWelcomeMessages[personality][key as WelcomeMessageKey];
   } else if (personaOverride) {
     message = personaOverride;
   }
@@ -606,7 +651,7 @@ export function getMessage(key: MessageKey, ctx: AgentMessageContext, detail?: s
     .replace("{n}", detail || "1");
 
   // Add emoji if appropriate
-  message = addEmoji(message, key, emojiUsage);
+  message = addEmoji(message, key as MessageKey, emojiUsage);
 
   return message;
 }

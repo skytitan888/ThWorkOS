@@ -152,7 +152,7 @@ export function normalizeLiveSessionSettings(value: unknown): LiveSessionSetting
       ...(jevRoute ? { jevRoute } : {}),
       ...(structuredModel ? { structuredModel } : {}),
     },
-    ignoreSpeechNotForCoWork: raw.ignoreSpeechNotForCoWork === true,
+    ignoreSpeechNotForThWork: raw.ignoreSpeechNotForThWork === true,
     spokenReplies: raw.spokenReplies === true,
     askToUseMouse: raw.askToUseMouse !== false,
     idleTimeoutSec: clamp(

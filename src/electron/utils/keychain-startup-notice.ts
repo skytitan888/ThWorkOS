@@ -16,7 +16,7 @@ const NOTICE_HTML = `<!doctype html>
   </head>
   <body>
     <h1>Waiting for macOS Keychain</h1>
-    <p>CoWork OS needs access to its encrypted settings to finish starting. Check for a macOS Keychain prompt and respond to continue.</p>
+    <p>ThWork OS needs access to its encrypted settings to finish starting. Check for a macOS Keychain prompt and respond to continue.</p>
     <p>Your settings remain encrypted while you wait.</p>
   </body>
 </html>`;

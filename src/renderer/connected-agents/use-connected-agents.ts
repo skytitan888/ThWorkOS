@@ -185,10 +185,10 @@ export function describeAgentAccess(
 ): string {
   const access = connectedAgentAccessFor(profile, program);
   if (access === "ask") {
-    return `${name} ${askFirstWords(program)} It runs outside CoWork OS's sandbox, so CoWork OS relies on it to ask.`;
+    return `${name} ${askFirstWords(program)} It runs outside ThWork OS's sandbox, so ThWork OS relies on it to ask.`;
   }
   return access === "full"
-    ? `${name} changes files, runs commands and uses the network, and decides itself what to ask. CoWork OS's protected locations and blocked commands stay off limits for what it asks about.`
+    ? `${name} changes files, runs commands and uses the network, and decides itself what to ask. ThWork OS's protected locations and blocked commands stay off limits for what it asks about.`
     : connectedAgentAccessMessage(name, program);
 }
 

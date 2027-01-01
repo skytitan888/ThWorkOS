@@ -76,7 +76,7 @@ const SettingsPatchSchema = z
       })
       .strict()
       .optional(),
-    ignoreSpeechNotForCoWork: z.boolean().optional(),
+    ignoreSpeechNotForThWork: z.boolean().optional(),
     spokenReplies: z.boolean().optional(),
     askToUseMouse: z.boolean().optional(),
     // Any finite number: the settings manager clamps each to LIVE_SESSION_LIMITS.

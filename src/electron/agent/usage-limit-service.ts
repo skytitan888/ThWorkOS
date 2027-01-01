@@ -145,7 +145,7 @@ export class UsageLimitService {
       void this.tell(taskId, {
         title: `Still at the ${planName(wait.provider)} limit`,
         message:
-          "CoWork OS continued this session, and it was refused again. Open it to choose another model or a later time.",
+          "ThWork OS continued this session, and it was refused again. Open it to choose another model or a later time.",
       });
   }
 
@@ -304,8 +304,8 @@ export class UsageLimitService {
         title: `The wait for the ${plan} limit is over`,
         message:
           problem === "stopped"
-            ? "You stopped this session, so CoWork OS didn't continue it. Open it to go on."
-            : "CoWork OS wasn't running at the time, so it didn't continue this session. Open it to go on.",
+            ? "You stopped this session, so ThWork OS didn't continue it. Open it to go on."
+            : "ThWork OS wasn't running at the time, so it didn't continue this session. Open it to go on.",
       });
       return;
     }

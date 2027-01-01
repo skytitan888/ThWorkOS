@@ -123,7 +123,7 @@ async function readNodeAppVersion(): Promise<string> {
   const manifestPath = path.resolve(__dirname, "../../../package.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8")) as { version?: unknown };
   if (typeof manifest.version !== "string" || !manifest.version.trim()) {
-    throw new Error(`Invalid CoWork OS package version in ${manifestPath}`);
+    throw new Error(`Invalid ThWork OS package version in ${manifestPath}`);
   }
   return manifest.version;
 }
@@ -304,7 +304,7 @@ async function main(): Promise<void> {
   const appVersion = await readNodeAppVersion();
   await fs.mkdir(userDataDir, { recursive: true });
 
-  console.log("[Daemon] Starting CoWork OS (Node-only)");
+  console.log("[Daemon] Starting ThWork OS (Node-only)");
   console.log(`[Daemon] userData: ${userDataDir}`);
   console.log(`[Daemon] headless: ${HEADLESS}`);
 
@@ -336,7 +336,7 @@ async function main(): Promise<void> {
     pulseService.start();
   } catch (error) {
     console.warn(
-      `[Daemon] CoWork OS Pulse could not start: ${error instanceof Error ? error.message : String(error)}`,
+      `[Daemon] ThWork OS Pulse could not start: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 

@@ -391,7 +391,7 @@ describe("MCP OAuth", () => {
     expect(await probePort(port)).toBe("ECONNREFUSED");
   });
 
-  it("lets a newer sign-in take over the port from CoWork's own pending sign-in", async () => {
+  it("lets a newer sign-in take over the port from ThWork's own pending sign-in", async () => {
     const { base } = await startAuthServer((form) => ({
       body: { access_token: `token-for-${form.get("client_id")}`, expires_in: 3600 },
     }));

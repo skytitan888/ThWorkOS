@@ -221,7 +221,7 @@ export function ExtensionsSettings() {
     if (typeof author !== "string") return undefined;
     const trimmed = author.trim();
     if (!trimmed) return undefined;
-    return /^cowork-oss$/i.test(trimmed) ? t("zl9.extensions.authorCoWork", "CoWork OS") : trimmed;
+    return /^cowork-oss$/i.test(trimmed) ? t("zl9.extensions.authorCoWork", "ThWork OS") : trimmed;
   };
 
   if (loading) {

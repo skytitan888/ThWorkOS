@@ -47,7 +47,7 @@ function describeError(code: string | undefined): string {
     return "Remote deletion is still pending. Retry deletion before opting in or rotating the ID.";
   }
   if (code === "settings_write_refused") {
-    return "CoWork OS can't save settings right now because the system keychain key changed. Nothing was changed; resolve the keychain warning and try again.";
+    return "ThWork OS can't save settings right now because the system keychain key changed. Nothing was changed; resolve the keychain warning and try again.";
   }
   return code || "Pulse operation failed";
 }
@@ -101,7 +101,7 @@ export function PulseSettingsPanel() {
     }
   };
 
-  if (!settings) return <div className="settings-loading">Loading CoWork OS Pulse…</div>;
+  if (!settings) return <div className="settings-loading">Loading ThWork OS Pulse…</div>;
 
   const deletionPending = settings.deletion.state === "pending";
   const preview = settings.preview;
@@ -112,7 +112,7 @@ export function PulseSettingsPanel() {
   return (
     <div className="pulse-settings">
       <div className="settings-section">
-        <h3>CoWork OS Pulse</h3>
+        <h3>ThWork OS Pulse</h3>
         <p className="settings-description">
           {t(
             "settingsx.pulse.desc",
@@ -126,7 +126,7 @@ export function PulseSettingsPanel() {
           )}
         </p>
         <p className="settings-description">
-          Separately, automatic update checks may ask CoWork OS's update endpoint first, sending
+          Separately, automatic update checks may ask ThWork OS's update endpoint first, sending
           only your version, operating-system family, CPU family, and app surface, with no Pulse ID.
           Checking manually goes directly to GitHub.
         </p>

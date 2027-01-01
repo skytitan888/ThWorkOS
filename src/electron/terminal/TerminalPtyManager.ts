@@ -94,7 +94,7 @@ function buildTerminalEnv(markNonce: string): Record<string, string> {
   delete env.ELECTRON_RUN_AS_NODE;
   env.TERM = env.TERM || "xterm-256color";
   env.COLORTERM = env.COLORTERM || "truecolor";
-  env.TERM_PROGRAM = "CoWork OS";
+  env.TERM_PROGRAM = "ThWork OS";
   if (process.platform === "win32") {
     env.PROMPT = "$P$G ";
   } else {

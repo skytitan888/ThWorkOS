@@ -123,7 +123,7 @@ describe("computeWorkbookFormulaResults", () => {
 
     expect(report.computed).toBe(1);
     expect(report.uncached.map(({ address, reason }) => [address, reason])).toEqual([
-      ["B2", "XLOOKUP is not evaluated by CoWork OS"],
+      ["B2", "XLOOKUP is not evaluated by ThWork OS"],
       ["B3", "circular reference"],
       ["B4", "#DIV/0!"],
       ["B5", 'unsupported syntax near "Budget)"'],
@@ -160,7 +160,7 @@ describe("computeWorkbookFormulaResults", () => {
       sheet: "S",
       address: `A${index + 1}`,
       formula: "XLOOKUP(1,B:B,C:C)",
-      reason: "XLOOKUP is not evaluated by CoWork OS",
+      reason: "XLOOKUP is not evaluated by ThWork OS",
     }));
 
     const summary = summarizeFormulaReport({ computed: 3, uncached });

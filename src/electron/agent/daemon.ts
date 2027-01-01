@@ -1979,7 +1979,7 @@ export class AgentDaemon extends EventEmitter {
           this.commitRunTransition(task, { outcomeReason: "effects_reviewed" }, "task_status", {
             status: task.status,
             terminalStatus: task.terminalStatus,
-            message: "CoWork OS checked its own records of the sub-agents. No action was repeated.",
+            message: "ThWork OS checked its own records of the sub-agents. No action was repeated.",
           });
         }
         protectedIds.delete(id);
@@ -12470,7 +12470,7 @@ export class AgentDaemon extends EventEmitter {
             adminPolicies: loadPolicies(),
           });
     // Full access covers controlling apps, but not silently for those that hold passwords, run
-    // commands, reach all files or change system settings, CoWork OS itself included.
+    // commands, reach all files or change system settings, ThWork OS itself included.
     const asksForSensitiveApp =
       accessProfile.definition.approval === "never" &&
       type === "computer_use" &&
@@ -16680,7 +16680,7 @@ export class AgentDaemon extends EventEmitter {
           agentRoleId,
           actorType,
           activityType: "info",
-          title: "What CoWork OS learned",
+          title: "What ThWork OS learned",
           description: payload?.summary || task.title,
           metadata: {
             ...payload,

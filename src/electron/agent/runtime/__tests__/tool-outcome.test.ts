@@ -19,7 +19,7 @@ describe("background processes", () => {
     expect(read.startedProcessId).toBeUndefined();
   });
 
-  it("takes this from CoWork's own process tools only, and never over a failure", () => {
+  it("takes this from ThWork's own process tools only, and never over a failure", () => {
     const outcome = (value: object, toolName: string) =>
       normalizeToolOutcome(value, undefined, { toolName, effect: "unknown" }).success;
     expect(outcome({ ...running, background: true }, "mcp_ci_run_command")).toBe(false);

@@ -15,7 +15,7 @@ async function setup() {
   return { manager, sendCommand, events, cdp };
 }
 
-describe("page dialogs while CoWork's debugger is attached", () => {
+describe("page dialogs while ThWork's debugger is attached", () => {
   it("reports an open confirm to the workbench and answers it", async () => {
     const { manager, sendCommand, events, cdp } = await setup();
     cdp("Page.javascriptDialogOpening", {

@@ -78,7 +78,7 @@ describe("ConnectorScreenBridge", () => {
     const { send, request } = start();
     const { result } = await request("ui/initialize");
     expect(result).toMatchObject({
-      hostInfo: { name: "CoWork OS" },
+      hostInfo: { name: "ThWork OS" },
       hostContext: {
         theme: "dark",
         viewState: { tab: "open" },

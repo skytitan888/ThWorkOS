@@ -950,8 +950,8 @@ describe("TaskExecutor completion contract integration", () => {
 
   it("does not treat text-only daily briefs as file artifact requests", () => {
     const executor = createExecuteHarness({
-      title: "Daily CoWork OS Project Brief",
-      prompt: `Create my daily CoWork OS development brief.
+      title: "Daily ThWork OS Project Brief",
+      prompt: `Create my daily ThWork OS development brief.
 
 Inspect the local repo and summarize:
 
@@ -977,7 +977,7 @@ Use concise engineering judgment. Include exact evidence: file paths, command re
 
   it("does not treat concise briefs with file paths as file artifact requests", () => {
     const executor = createExecuteHarness({
-      title: "Daily CoWork OS Project Brief",
+      title: "Daily ThWork OS Project Brief",
       prompt:
         "Create my daily development brief. Include file paths, dirty files, and untracked files.",
       lastOutput: "Daily brief prepared.",
@@ -1018,8 +1018,8 @@ Use concise engineering judgment. Include exact evidence: file paths, command re
 
   it("treats presentation prompts as requiring a pptx artifact", () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS presentation",
-      prompt: "Create a concise presentation about CoWork OS.",
+      title: "ThWork OS presentation",
+      prompt: "Create a concise presentation about ThWork OS.",
       lastOutput: "Prepared outline",
     });
 
@@ -1139,7 +1139,7 @@ checklist_contract:
   });
 
   it("preserves a substantive brief when a later recovery step reports narrow evidence", () => {
-    const brief = `Daily CoWork OS project brief.
+    const brief = `Daily ThWork OS project brief.
 
 Current repo state: branch main has modified executor and cron files.
 Health signals: reviewed logs/dev-latest.log and no build command was run.
@@ -1163,8 +1163,8 @@ GIT_PAGER=cat git -c core.pager=cat log --no-color --oneline --decorate=short -n
 
 Saved to scratchpad under \`repo-state-recent-commits-alt-log\`.`;
     const executor = createExecuteHarness({
-      title: "Daily CoWork OS Project Brief",
-      prompt: "Create my daily CoWork OS development brief and summarize suggested work.",
+      title: "Daily ThWork OS Project Brief",
+      prompt: "Create my daily ThWork OS development brief and summarize suggested work.",
       lastOutput: brief,
     });
 
@@ -1377,8 +1377,8 @@ Suggested work:
 
 Verification evidence: reviewed executor completion contract tests and executor output tracking.`;
     const executor = createExecuteHarness({
-      title: "Daily CoWork OS Project Brief",
-      prompt: "Create my daily CoWork OS development brief and summarize suggested work.",
+      title: "Daily ThWork OS Project Brief",
+      prompt: "Create my daily ThWork OS development brief and summarize suggested work.",
       lastOutput: oldBrief,
     });
 
@@ -1398,7 +1398,7 @@ Verification evidence: reviewed executor completion contract tests and executor 
   });
 
   it("completes with the substantive brief after a narrow recovery status", async () => {
-    const brief = `Daily CoWork OS project brief.
+    const brief = `Daily ThWork OS project brief.
 
 Current repo state: branch main has modified executor and cron files.
 Health signals: reviewed logs/dev-latest.log and no build command was run.
@@ -1422,8 +1422,8 @@ GIT_PAGER=cat git -c core.pager=cat log --no-color --oneline --decorate=short -n
 
 Saved to scratchpad under \`repo-state-recent-commits-alt-log\`.`;
     const executor = createExecuteHarness({
-      title: "Daily CoWork OS Project Brief",
-      prompt: "Create my daily CoWork OS development brief and summarize suggested work.",
+      title: "Daily ThWork OS Project Brief",
+      prompt: "Create my daily ThWork OS development brief and summarize suggested work.",
       lastOutput: "",
     });
     executor.executePlan = vi.fn(async function executePlanStub(this: Any) {
@@ -2080,8 +2080,8 @@ DOCUMENT CREATION BEST PRACTICES:
 
   it("accepts build-health command reports as verification-backed conclusions", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS Build Health Watcher",
-      prompt: `Check CoWork OS build health.
+      title: "ThWork OS Build Health Watcher",
+      prompt: `Check ThWork OS build health.
 
 Run:
 1. npm run build:react
@@ -2128,7 +2128,7 @@ Blocks release: no, based on these build surfaces.`,
 
   it("accepts scheduled build-health API reports with explicit verification evidence", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS Build Health Watcher",
+      title: "ThWork OS Build Health Watcher",
       prompt: `Run a fresh build-health check.
 
 Required checks:
@@ -2202,9 +2202,9 @@ Verification complete: this routine produced a review-backed build-health conclu
 
   it("still rejects shallow build-health status without evidence or a verdict", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS Build Health Watcher",
+      title: "ThWork OS Build Health Watcher",
       prompt:
-        "Check CoWork OS build health. Include exact command results, exit codes, and final build-health verdict.",
+        "Check ThWork OS build health. Include exact command results, exit codes, and final build-health verdict.",
       lastOutput: "Build health check completed.",
       planStepDescription: "Run build-health checks",
     });
@@ -2221,7 +2221,7 @@ Verification complete: this routine produced a review-backed build-health conclu
 
   it("does not accept verification labels without concrete command or API evidence", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS Build Health Watcher",
+      title: "ThWork OS Build Health Watcher",
       prompt: `Run a fresh build-health check.
 
 End with a final section titled "Verification Evidence".
@@ -2265,7 +2265,7 @@ Verification complete: this routine produced a review-backed build-health conclu
 
   it("requires command or API tool evidence for build-health command execution steps", () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS Build Health Watcher",
+      title: "ThWork OS Build Health Watcher",
       prompt: `Run a fresh build-health check.
 
 Required checks:
@@ -2557,9 +2557,9 @@ End with a final section titled "Verification Evidence".`,
 
   it("accepts structured documentation-drift reports when repo evidence tools were used", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS documentation drift check",
+      title: "ThWork OS documentation drift check",
       prompt:
-        "Review current repo evidence for documentation drift in CoWork OS. Do not edit files. Report docs that need updates, exact source of truth in code/config, suggested documentation change, and priority.",
+        "Review current repo evidence for documentation drift in ThWork OS. Do not edit files. Report docs that need updates, exact source of truth in code/config, suggested documentation change, and priority.",
       lastOutput: `## Documentation Drift Report
 
 1. Docs that need updates: docs/automation.md
@@ -2591,9 +2591,9 @@ End with a final section titled "Verification Evidence".`,
 
   it("rejects structured documentation-drift labels without repo evidence tools", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS documentation drift check",
+      title: "ThWork OS documentation drift check",
       prompt:
-        "Review current repo evidence for documentation drift in CoWork OS. Do not edit files. Report docs that need updates, exact source of truth in code/config, suggested documentation change, and priority.",
+        "Review current repo evidence for documentation drift in ThWork OS. Do not edit files. Report docs that need updates, exact source of truth in code/config, suggested documentation change, and priority.",
       lastOutput: `## Documentation Drift Report
 
 1. Docs that need updates: docs/automation.md
@@ -2617,9 +2617,9 @@ End with a final section titled "Verification Evidence".`,
 
   it("rejects generic documentation-drift findings without repo evidence tools", async () => {
     const executor = createExecuteHarness({
-      title: "CoWork OS documentation drift check",
+      title: "ThWork OS documentation drift check",
       prompt:
-        "Review current repo evidence for documentation drift in CoWork OS. Do not edit files. Report docs that need updates, exact source of truth in code/config, suggested documentation change, and priority.",
+        "Review current repo evidence for documentation drift in ThWork OS. Do not edit files. Report docs that need updates, exact source of truth in code/config, suggested documentation change, and priority.",
       lastOutput: `## Findings
 
 I reviewed the documentation drift state.
@@ -3580,9 +3580,9 @@ Recommendation: update docs/automation.md because scheduled task docs are stale.
 
   it("suppresses artifact requirements when prompt has read-only constraint", () => {
     const executor = createExecuteHarness({
-      title: "Daily CoWork OS Project Brief",
+      title: "Daily ThWork OS Project Brief",
       prompt: [
-        "Create my daily CoWork OS development brief.",
+        "Create my daily ThWork OS development brief.",
         "Do not edit files, commit, push, publish, post externally, or change settings.",
         "This routine is for situational awareness and prioritization only.",
         "read .cowork/PRIORITIES.md if present",

@@ -99,10 +99,10 @@ function Models({ report }: { report: AgentUsageReport }) {
   if (models.length === 0) return null;
   const more = models.length - MAX_MODELS;
   return (
-    <div className="insights-card" aria-label="Models used outside CoWork OS">
+    <div className="insights-card" aria-label="Models used outside ThWork OS">
       <div className="insights-card-header">
         Models
-        <span className="insights-card-header-sub">outside CoWork OS</span>
+        <span className="insights-card-header-sub">outside ThWork OS</span>
       </div>
       <ul className="insights-top-sessions">
         {models.slice(0, MAX_MODELS).map(({ model, tokens, cost }, index) => (
@@ -140,24 +140,24 @@ export function AgentUsageView({
 }: AgentUsageViewProps) {
   const names = state.agents.map((agent) => AGENT_USAGE_NAMES[agent]).join(" and ");
   const total = report?.agents.reduce((sum, row) => sum + agentUsageTokens(row.outside), 0) ?? 0;
-  const own = report?.agents.filter((row) => row.inCowork.sessions > 0) ?? [];
-  const ownSessions = own.reduce((sum, row) => sum + row.inCowork.sessions, 0);
-  const ownTokens = own.reduce((sum, row) => sum + agentUsageTokens(row.inCowork), 0);
+  const own = report?.agents.filter((row) => row.inThWork.sessions > 0) ?? [];
+  const ownSessions = own.reduce((sum, row) => sum + row.inThWork.sessions, 0);
+  const ownTokens = own.reduce((sum, row) => sum + agentUsageTokens(row.inThWork), 0);
   const showModels = state.enabled && !error && report !== null && total > 0;
 
   return (
     <div className={`insights-two-col${showModels ? "" : " single"}`}>
-      <div className="insights-card" aria-label={`${names} outside CoWork OS`}>
+      <div className="insights-card" aria-label={`${names} outside ThWork OS`}>
         <div className="insights-card-header">
           {names}
           <span className="insights-card-header-sub">
-            outside CoWork OS{allWorkspaces ? "" : ", in this project's folder"}
+            outside ThWork OS{allWorkspaces ? "" : ", in this project's folder"}
           </span>
         </div>
         {!state.enabled ? (
           <>
             <p className="insights-agents-note">
-              See how much you use {names} outside CoWork OS. CoWork OS takes the token counts,
+              See how much you use {names} outside ThWork OS. ThWork OS takes the token counts,
               models and dates from the session records on this computer, and nothing you wrote. The
               numbers stay here.
             </p>
@@ -195,11 +195,11 @@ export function AgentUsageView({
                     ))}
                   </ul>
                 ) : (
-                  <p className="insights-agents-note">No use outside CoWork OS in this period.</p>
+                  <p className="insights-agents-note">No use outside ThWork OS in this period.</p>
                 )}
                 {ownSessions > 0 && (
                   <p className="insights-agents-note">
-                    Not included: {formatCount(ownSessions, "session")} that CoWork OS started, with{" "}
+                    Not included: {formatCount(ownSessions, "session")} that ThWork OS started, with{" "}
                     {tokensText(ownTokens)}.
                   </p>
                 )}

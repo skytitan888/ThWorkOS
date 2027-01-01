@@ -226,16 +226,16 @@ describe("task event visibility helpers", () => {
     const events = [
       makeEvent("user_message", {
         message:
-          "Run a real, read-only opportunity-discovery task for promoting CoWork OS. You are the coordinator and must use the actual send_agent_message tool to delegate work; do not merely describe or simulate the delegation.",
+          "Run a real, read-only opportunity-discovery task for promoting ThWork OS. You are the coordinator and must use the actual send_agent_message tool to delegate work; do not merely describe or simulate the delegation.",
       }),
       makeEvent("user_message", {
-        message: "Find current opportunities to promote CoWork OS and summarize the best ones.",
+        message: "Find current opportunities to promote ThWork OS and summarize the best ones.",
       }),
     ];
 
     expect(
       filterBotConversationTranscriptEvents(events).map((event) => event.payload?.message),
-    ).toEqual(["Find current opportunities to promote CoWork OS and summarize the best ones."]);
+    ).toEqual(["Find current opportunities to promote ThWork OS and summarize the best ones."]);
   });
 
   describe("a bot that gives the same answer again", () => {

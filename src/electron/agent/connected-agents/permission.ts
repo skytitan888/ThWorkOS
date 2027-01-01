@@ -51,13 +51,13 @@ async function decideCommand(
 ): Promise<AgentVerdict> {
   const { command } = call;
   if (GuardrailManager.isCommandBlocked(command).blocked) {
-    return no("the command is on CoWork OS's blocked list");
+    return no("the command is on ThWork OS's blocked list");
   }
   const root = deps.workspace.path;
   const cwd = absoluteTarget(call.folder, root) ?? root;
   const approved = await deps.ask({
     type: "run_command",
-    description: `${deps.name} wants to run a command outside CoWork OS's sandbox.`,
+    description: `${deps.name} wants to run a command outside ThWork OS's sandbox.`,
     details: {
       tool: "run_command",
       command,
@@ -101,7 +101,7 @@ async function decideFiles(call: AgentToolCall, deps: AgentPermissionDeps): Prom
   const before = evaluate();
   for (const { raw, access } of before) {
     if (!access || access.decision !== "allow")
-      return no(`CoWork OS does not allow access to ${raw}`);
+      return no(`ThWork OS does not allow access to ${raw}`);
     const store = call.kind === "search" ? credentialStoreUnder(access.path) : undefined;
     if (store) return no(`${store} holds credentials`);
   }
@@ -176,7 +176,7 @@ async function decideFiles(call: AgentToolCall, deps: AgentPermissionDeps): Prom
 
 async function decideWeb(call: AgentToolCall, deps: AgentPermissionDeps): Promise<AgentVerdict> {
   if (!GuardrailManager.isDomainAllowed(call.url)) {
-    return no("CoWork OS's network settings do not allow this address");
+    return no("ThWork OS's network settings do not allow this address");
   }
   const approved = await deps.ask({
     type: "network_access",
@@ -311,7 +311,7 @@ export async function decideAgentPermission(
   } catch (error) {
     return error instanceof NobodyAnswered
       ? no("nobody answered in time")
-      : no("CoWork OS could not get a decision");
+      : no("ThWork OS could not get a decision");
   }
 }
 

@@ -137,7 +137,7 @@ export function ClaudeCodeLimitsView({
           {limits.checkedAt
             ? ` ${formatLimitAge(limits.checkedAt, now)}, at ${formatLimitTime(limits.checkedAt, now)}`
             : ""}
-          . Your use since then is not included. The figures cover all your use, also outside CoWork
+          . Your use since then is not included. The figures cover all your use, also outside ThWork
           OS.
         </p>
       )}

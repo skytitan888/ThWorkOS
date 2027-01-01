@@ -429,7 +429,7 @@ describe("readFilesByPatterns", () => {
         private: true,
         version: "0.0.0",
         coworkBuildHealth: {
-          routine: "CoWork OS Build Health Watcher",
+          routine: "ThWork OS Build Health Watcher",
           step: "package.json",
         },
       },
@@ -484,7 +484,7 @@ describe("readFilesByPatterns", () => {
           vite: "^7.0.0",
         },
         coworkBuildHealth: {
-          routine: "CoWork OS Build Health Watcher",
+          routine: "ThWork OS Build Health Watcher",
         },
       },
       null,
@@ -522,7 +522,7 @@ describe("readFilesByPatterns", () => {
     const markerOnlyLockfile = JSON.stringify(
       {
         artifact: "package-lock.json",
-        routine: "CoWork OS Build Health Watcher",
+        routine: "ThWork OS Build Health Watcher",
       },
       null,
       2,

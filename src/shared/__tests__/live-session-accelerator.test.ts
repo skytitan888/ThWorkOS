@@ -48,7 +48,7 @@ describe("checkLiveSessionAccelerator", () => {
     }
   });
 
-  it("refuses the input-source switch and CoWork's other shortcuts", () => {
+  it("refuses the input-source switch and ThWork's other shortcuts", () => {
     const reason = (value: string) => {
       const check = checkLiveSessionAccelerator(value);
       return check.ok ? null : check.reason;

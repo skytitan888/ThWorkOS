@@ -31,7 +31,7 @@ export type EmailCardText = { label: string; text: string; omittedChars: number 
 
 export type ApprovalEmailCard = {
   kind: "email";
-  /** `mailbox` is CoWork's own inbox, which can hold accounts of several mail services. */
+  /** `mailbox` is ThWork's own inbox, which can hold accounts of several mail services. */
   provider: "gmail" | "mailbox";
   operation: (typeof OPERATIONS)[number];
   /** Missing when the recipients could not be read; an empty list means there are none. */

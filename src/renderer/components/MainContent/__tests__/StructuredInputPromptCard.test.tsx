@@ -211,7 +211,7 @@ describe("StructuredInputPromptCard approval preview", () => {
 
 describe("StructuredInputPromptCard compact approval", () => {
   const shellQuestion =
-    'Approve this shell command and its potential network access for this invocation. Shell scripts can access the network even when the command text does not show it. Scope: commands starting with "wc -l notes.txt" (ordinary). Do you want CoWork OS to continue?';
+    'Approve this shell command and its potential network access for this invocation. Shell scripts can access the network even when the command text does not show it. Scope: commands starting with "wc -l notes.txt" (ordinary). Do you want ThWork OS to continue?';
 
   it("splits an approval into title, detail and scope without losing any of it", () => {
     expect(splitApprovalQuestion(shellQuestion)).toEqual({
@@ -221,7 +221,7 @@ describe("StructuredInputPromptCard compact approval", () => {
     });
     expect(
       splitApprovalQuestion(
-        "Export the report. Scope: domain api.example.com. Consent covers exports until this task ends. Do you want CoWork OS to continue?",
+        "Export the report. Scope: domain api.example.com. Consent covers exports until this task ends. Do you want ThWork OS to continue?",
       ),
     ).toEqual({
       title: "Export the report.",
@@ -244,11 +244,11 @@ describe("StructuredInputPromptCard compact approval", () => {
       "Always allow covers all pictures and PDF pages that tasks in Acme Inc. Plans look at. " +
       "Files outside the workspace can still ask first.";
     const question =
-      "Allow CoWork OS to send this picture to your model provider? " +
+      "Allow ThWork OS to send this picture to your model provider? " +
       `Scope: analyze_image on path /work/a.png (sends data out). ${coverage} ` +
-      "Do you want CoWork OS to continue?";
+      "Do you want ThWork OS to continue?";
     expect(splitApprovalQuestion(question)).toEqual({
-      title: "Allow CoWork OS to send this picture to your model provider?",
+      title: "Allow ThWork OS to send this picture to your model provider?",
       detail: "",
       scope: "analyze_image on path /work/a.png (sends data out)",
       coverage,
@@ -278,11 +278,11 @@ describe("StructuredInputPromptCard compact approval", () => {
     );
     expect(html).toContain("input-request-card-approval");
     expect(html).toContain("<code>wc -l notes.txt &amp;&amp; echo done</code>");
-    expect(html).toContain("CoWork OS wants to run a command.");
+    expect(html).toContain("ThWork OS wants to run a command.");
     expect(html).toContain("May use the network");
     expect(html).not.toContain("Show all");
     expect(html).toContain('aria-expanded="false"');
-    expect(html).not.toContain("Do you want CoWork OS to continue?");
+    expect(html).not.toContain("Do you want ThWork OS to continue?");
     expect(html).not.toContain('role="radio"');
     expect(html.indexOf(">Deny<")).toBeLessThan(html.indexOf(">Allow once<"));
   });
@@ -327,7 +327,7 @@ describe("StructuredInputPromptCard compact approval", () => {
   it("folds a long command and says how long it is", () => {
     const approval = request("approval_decision", ["Deny", "Allow once"]);
     approval.questions[0].question =
-      "Claude Code wants to run a command outside CoWork OS's sandbox. Do you want CoWork OS to continue?";
+      "Claude Code wants to run a command outside ThWork OS's sandbox. Do you want ThWork OS to continue?";
     approval.questions[0].preview = {
       label: "Command",
       text: Array.from({ length: 40 }, (_, index) => `echo line-${index + 1}`).join("\n"),
@@ -340,7 +340,7 @@ describe("StructuredInputPromptCard compact approval", () => {
         onDismiss: vi.fn(),
       }),
     );
-    expect(html).toContain("Claude Code wants to run a command outside CoWork OS&#x27;s sandbox.");
+    expect(html).toContain("Claude Code wants to run a command outside ThWork OS&#x27;s sandbox.");
     expect(html).toContain("“Print the lines”");
     expect(html).toContain("Show all 40 lines");
     expect(html).toContain("line-6");
@@ -359,7 +359,7 @@ describe("StructuredInputPromptCard compact approval", () => {
   it("falls back to the approval sentence when there is no command", () => {
     const approval = request("approval_decision", ["Deny", "Allow once"]);
     approval.questions[0].question =
-      "Export the report. It goes to api.example.com. Do you want CoWork OS to continue?";
+      "Export the report. It goes to api.example.com. Do you want ThWork OS to continue?";
     const html = renderToStaticMarkup(
       createElement(StructuredInputPromptCard, {
         request: approval,
@@ -378,7 +378,7 @@ describe("StructuredInputPromptCard for a file change", () => {
   const change = (preview: Partial<RequestUserInputPreview>) => {
     const approval = request("approval_decision", ["Deny", "Allow once"]);
     approval.questions[0].question =
-      "OpenCode wants to change src/total.js. Do you want CoWork OS to continue?";
+      "OpenCode wants to change src/total.js. Do you want ThWork OS to continue?";
     approval.questions[0].preview = {
       label: "Change",
       text: "/work/src/total.js\n\n- return sum;\n+ return sum + tax;",
@@ -436,7 +436,7 @@ describe("StructuredInputPromptCard calendar action card", () => {
   it("draws the event and names the buttons for what they do", () => {
     const base = request(ASSISTANT_APPROVAL_QUESTION_ID, ["Deny", "Always allow", "Allow once"]);
     base.questions[0].question =
-      "Create a Google Calendar event. Do you want CoWork OS to continue?";
+      "Create a Google Calendar event. Do you want ThWork OS to continue?";
     base.questions[0].actionCard = {
       kind: "calendar_event",
       provider: "google_calendar",
@@ -466,7 +466,7 @@ describe("StructuredInputPromptCard calendar action card", () => {
   it("ignores a malformed card and falls back to the plain approval row", () => {
     const base = request(ASSISTANT_APPROVAL_QUESTION_ID, ["Deny", "Allow once"]);
     base.questions[0].question =
-      "Create a Google Calendar event. Do you want CoWork OS to continue?";
+      "Create a Google Calendar event. Do you want ThWork OS to continue?";
     (base.questions[0] as unknown as Record<string, unknown>).actionCard = {
       kind: "calendar_event",
     };
@@ -501,7 +501,7 @@ describe("StructuredInputPromptCard app card", () => {
 
   it("shows the app, the reason, the limits and the three answers", () => {
     const html = render(app);
-    expect(html).toContain("CoWork OS wants to open TextEdit");
+    expect(html).toContain("ThWork OS wants to open TextEdit");
     expect(html).toContain("“Show the letter.”");
     expect(html).toContain("Open only");
     expect(html).toContain("Always allow covers opening any app in this workspace.");
@@ -513,7 +513,7 @@ describe("StructuredInputPromptCard app card", () => {
   it("is only for approvals: an agent's own question never draws one", () => {
     const own = request("choose_app", ["Yes", "No"]);
     own.questions[0].appCard = app.questions[0].appCard;
-    expect(render(own)).not.toContain("CoWork OS wants to open");
+    expect(render(own)).not.toContain("ThWork OS wants to open");
   });
 });
 
@@ -553,7 +553,7 @@ describe("StructuredInputPromptCard rental card", () => {
     expect(html).toMatch(/<dt>Budget<\/dt><dd>at most \$8\.72<\/dd>/);
     expect(html).toContain("$4.36 an hour, up from $4.10");
     expect(html).toContain("films, stays afterwards");
-    expect(html).toContain("keep CoWork OS open");
+    expect(html).toContain("keep ThWork OS open");
     expect(html).toMatch(/Rent for up to \$8\.72<kbd/);
     expect(html).toMatch(/Deny<kbd[^>]*>Esc<\/kbd>/);
     expect(html).not.toContain("Always allow");

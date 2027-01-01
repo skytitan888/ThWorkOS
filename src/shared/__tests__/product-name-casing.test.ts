@@ -17,7 +17,7 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe("product name casing", { timeout: SOURCE_SCAN_TIMEOUT_MS }, () => {
-  // The product is "CoWork OS" and the assistant defaults to "CoWork". "Cowork" in shown text
+  // The product is "ThWork OS" and the assistant defaults to "ThWork". "Cowork" in shown text
   // (the composer disclaimer, Mission Control, Inbox) read as a different product. Comments may
   // still name Anthropic's "Claude Cowork".
   it("never shows the product name as Cowork", () => {

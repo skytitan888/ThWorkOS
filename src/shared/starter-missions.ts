@@ -27,7 +27,7 @@ export const LLM_WIKI_BRIEF_GUI_PROMPT =
 /**
  * Starter missions shown during onboarding and on the welcome screen.
  * Each mission provides an actionable, one-click task that demonstrates
- * CoWork OS capabilities immediately.
+ * ThWork OS capabilities immediately.
  */
 export const STARTER_MISSIONS: StarterMission[] = [
   {

@@ -24,7 +24,7 @@ export interface PactIdentitySettings {
   authMode?: PactSignerAuthMode;
 }
 
-/** A provider CoWork has verified out of band: its origin and the audience it assigned. */
+/** A provider ThWork has verified out of band: its origin and the audience it assigned. */
 export interface PactProviderConfig {
   origin: string;
   audience: string;

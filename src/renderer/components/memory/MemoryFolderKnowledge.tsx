@@ -122,7 +122,7 @@ function FolderEntryRow({
         <span
           className={`settings-badge settings-badge--${entry.by === "user" ? "success" : "neutral"}`}
         >
-          {entry.by === "user" ? "By you" : "By CoWork OS"}
+          {entry.by === "user" ? "By you" : "By ThWork OS"}
         </span>
         {entry.source === "import" && (
           <span className="settings-badge settings-badge--outline">
@@ -303,7 +303,7 @@ export function MemoryFolderKnowledge(props: MemoryFolderKnowledgeProps) {
             <span className="memory-knowledge-count">{props.inbox.entries.length}</span>
           </summary>
           <p className="settings-form-hint">
-            Saved by CoWork OS after reading untrusted content, or imported from a folder. Not used
+            Saved by ThWork OS after reading untrusted content, or imported from a folder. Not used
             in replies until you keep it.
           </p>
           <FolderFileSection file={props.inbox} props={props} />

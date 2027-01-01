@@ -68,7 +68,7 @@ export function checkDelegationTokenClaims(
     claims = decodeJwtPayloadUnverified(token.accessToken);
   } catch {
     throw new PactTokenClaimsError(
-      "The business returned a delegation token CoWork OS cannot read",
+      "The business returned a delegation token ThWork OS cannot read",
     );
   }
   const parsed = DelegationTokenClaimsSchema.safeParse(claims);

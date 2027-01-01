@@ -1455,7 +1455,7 @@ async function approveTerminalCommand(params: {
   }
   if (/\bapply_patch\b/.test(params.command)) {
     throw new Error(
-      "Terminal tabs cannot invoke apply_patch, and CoWork OS has no apply_patch tool. Use edit_file to change an existing file or write_file to create or replace one.",
+      "Terminal tabs cannot invoke apply_patch, and ThWork OS has no apply_patch tool. Use edit_file to change an existing file or write_file to create or replace one.",
     );
   }
   const approved = await params.agentDaemon.requestApproval(
@@ -6081,7 +6081,7 @@ export async function setupIpcHandlers(
   const lifecycleHooksWorkspace = async (value: unknown) => {
     const id = validateInput(WorkspaceIdSchema, value, "workspace id");
     const workspace = await workspaceRepo.findById(id);
-    if (!workspace) throw new Error("This folder is no longer in CoWork OS.");
+    if (!workspace) throw new Error("This folder is no longer in ThWork OS.");
     return workspace;
   };
   ipcMain.handle(IPC_CHANNELS.LIFECYCLE_HOOKS_STATUS, async (event, workspaceId: unknown) => {
@@ -9506,7 +9506,7 @@ export async function setupIpcHandlers(
         const ch = await gateway.getChannel(data.channelDbId);
         if (ch) resolvedType = ch.type;
       }
-      await gateway.sendMessage(resolvedType as Any, data.chatId, "Test delivery from CoWork OS", {
+      await gateway.sendMessage(resolvedType as Any, data.chatId, "Test delivery from ThWork OS", {
         channelDbId: data.channelDbId,
         parseMode: "text",
       });
@@ -10647,7 +10647,7 @@ export async function setupIpcHandlers(
   // timer-driven delivery share one fence and one shutdown.
   const getPulseService = async () => {
     const service = options?.getPulseService?.();
-    if (!service) throw new Error("CoWork OS Pulse is unavailable in this session.");
+    if (!service) throw new Error("ThWork OS Pulse is unavailable in this session.");
     return service;
   };
   ipcMain.handle(IPC_CHANNELS.PULSE_GET_SETTINGS, async () => {
@@ -11823,7 +11823,7 @@ export async function setupIpcHandlers(
       const userData = await fs.realpath(getUserDataDir()).catch(() => getUserDataDir());
       const fromUserData = path.relative(userData, readPath);
       if (!relativePathEscapes(fromUserData)) {
-        throw new AnswerDataError("CoWork OS's own data cannot be used as answer data");
+        throw new AnswerDataError("ThWork OS's own data cannot be used as answer data");
       }
       if (evaluateWorkspaceFilesystemAccess(workspace, readPath, "read").decision !== "allow") {
         throw new AnswerDataError("This workspace's settings do not allow reading that file");
@@ -14547,7 +14547,7 @@ function setupMemoryHandlers(
     if (typeof author !== "string") return undefined;
     const trimmed = author.trim();
     if (!trimmed) return undefined;
-    return /^cowork-oss$/i.test(trimmed) ? "CoWork OS" : trimmed;
+    return /^cowork-oss$/i.test(trimmed) ? "ThWork OS" : trimmed;
   };
 
   // List all extensions

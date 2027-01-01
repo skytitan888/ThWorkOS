@@ -7,7 +7,7 @@ import { getEffectiveTaskEventType, getTimelineErrorText } from "./task-event-co
  * keys: user folder names are masked and anything shaped like a key is replaced.
  */
 
-export const ISSUE_TRACKER_NEW_ISSUE_URL = "https://github.com/CoWork-OS/CoWork-OS/issues/new";
+export const ISSUE_TRACKER_NEW_ISSUE_URL = "https://github.com/skytitan888/ThWorkOS/issues/new";
 const MAX_ERROR_CHARS = 600;
 /** Error text is cut to this before redaction, so a huge message can't stall the patterns. */
 const MAX_REDACT_INPUT_CHARS = 10_000;
@@ -195,7 +195,7 @@ function lastStage(events: readonly TaskEvent[]): string {
 
 function agentLabel(task: Task): string {
   const runtime = task.agentConfig?.externalRuntime;
-  if (!runtime) return "CoWork OS";
+  if (!runtime) return "ThWork OS";
   // The name of an agent that the person added is their own text.
   if (runtime.kind === "agent") return "added agent";
   return EXTERNAL_RUNTIME_AGENTS.find((name) => name === runtime.agent) ?? "other";
@@ -284,7 +284,7 @@ export function buildIssueReportUrl(
   const [failureClass] = fixedCodes(task.failureClass);
   let title = "Session failed";
   if (failureClass && failureClass !== "unknown") title += `: ${failureClass}`;
-  else if (app.version) title += ` (CoWork OS ${app.version})`;
+  else if (app.version) title += ` (ThWork OS ${app.version})`;
 
   const details: [label: string, value: string][] = [
     ["Version", versionLabel(app)],
@@ -309,10 +309,10 @@ export function buildIssueReportUrl(
       "",
       ...shown.flatMap((error) => ["```", error.replace(/```/g, "'''"), "```", ""]),
       shown.length > 0
-        ? "(CoWork OS also copied the full diagnostics to your clipboard. You can replace this line with them.)"
-        : "(Replace this line: CoWork OS copied the diagnostics to your clipboard. Paste them here with Cmd+V or Ctrl+V, and check them before you submit.)",
+        ? "(ThWork OS also copied the full diagnostics to your clipboard. You can replace this line with them.)"
+        : "(Replace this line: ThWork OS copied the diagnostics to your clipboard. Paste them here with Cmd+V or Ctrl+V, and check them before you submit.)",
       "",
-      "## Filled in by CoWork OS",
+      "## Filled in by ThWork OS",
       "",
       ...details.filter(([, value]) => value).map(([label, value]) => `- ${label}: ${value}`),
       "",

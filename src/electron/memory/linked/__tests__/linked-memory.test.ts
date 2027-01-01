@@ -200,7 +200,7 @@ describe("linkedSourcePathProblem", () => {
           path.join(root, ".Cowork", "memory", "Transcripts"),
           "folder",
         ),
-      ).toMatch(/version control or CoWork OS policy/);
+      ).toMatch(/version control or ThWork OS policy/);
     },
   );
 });

@@ -503,7 +503,7 @@ async function doctor(ctx: CommandContext): Promise<number> {
 
   if (!ctx.connection.token) {
     printLinesOrJson(ctx, { ok: false, checks }, [
-      "CoWork OS CLI doctor",
+      "ThWork OS CLI doctor",
       ...checks.map((line) => `- ${line}`),
       "",
       "Missing token. Run:",
@@ -517,7 +517,7 @@ async function doctor(ctx: CommandContext): Promise<number> {
     const health = await client.request(METHODS.HEALTH);
     const config = await client.request(METHODS.CONFIG_GET);
     printLinesOrJson(ctx, { ok: true, checks, health, config }, [
-      "CoWork OS CLI doctor",
+      "ThWork OS CLI doctor",
       ...checks.map((line) => `- ${line}`),
       "- control plane: reachable",
       ...formatConfigWarnings(config),
@@ -593,7 +593,7 @@ function whoami(ctx: CommandContext): number {
 function configCommand(ctx: CommandContext): number {
   if (ctx.parsed.rest[0] === "reset") {
     saveCliConfig(createDefaultConfig());
-    process.stdout.write("Reset CoWork OS CLI config.\n");
+    process.stdout.write("Reset ThWork OS CLI config.\n");
     return 0;
   }
   printJson(ctx.config);
@@ -677,7 +677,7 @@ async function daemon(ctx: CommandContext): Promise<number> {
   }
   const daemonBin = path.join(packageRoot, "bin", "coworkd-node.js");
   if (!fsSync.existsSync(daemonBin)) {
-    process.stderr.write(`CoWork OS daemon launcher not found: ${daemonBin}\n`);
+    process.stderr.write(`ThWork OS daemon launcher not found: ${daemonBin}\n`);
     return 1;
   }
   const args = ["--print-control-plane-token", ...ctx.parsed.rest.slice(1)];
@@ -694,7 +694,7 @@ async function daemon(ctx: CommandContext): Promise<number> {
     child.once("error", () => {});
     if (!child.pid) {
       fsSync.rmSync(readyDir, { recursive: true, force: true });
-      process.stderr.write("Failed to start CoWork OS daemon: no child process was created.\n");
+      process.stderr.write("Failed to start ThWork OS daemon: no child process was created.\n");
       return 1;
     }
     const ready = await waitForDaemonReady(child, readyFile);
@@ -702,11 +702,11 @@ async function daemon(ctx: CommandContext): Promise<number> {
     if (!ready) {
       await terminateUnreadyDaemon(child);
       child.unref();
-      process.stderr.write("CoWork OS daemon failed to become ready.\n");
+      process.stderr.write("ThWork OS daemon failed to become ready.\n");
       return 1;
     }
     child.unref();
-    process.stdout.write("Started CoWork OS daemon in the background.\n");
+    process.stdout.write("Started ThWork OS daemon in the background.\n");
     process.stdout.write(
       "Check logs from your process manager, or run foreground mode to read the token.\n",
     );
@@ -1032,7 +1032,7 @@ function runDirectCommandProcess(
     child.on("close", (code, signal) => {
       forwarding.stop();
       if (signal) {
-        process.stderr.write(`CoWork OS direct runner exited after receiving ${signal}.\n`);
+        process.stderr.write(`ThWork OS direct runner exited after receiving ${signal}.\n`);
       }
       const exitCode = resolveChildProcessExitCode(code, signal);
       // Asked to stop: end with the runner, also when the interactive shell started it.
@@ -1326,7 +1326,7 @@ function runLocalApprovalResponseProcess(
       clearTimeout(timeout);
       if (code === 0) {
         process.stdout.write(
-          `Sent ${approved ? "approval" : "rejection"} ${approvalId} to the running CoWork OS app.\n`,
+          `Sent ${approved ? "approval" : "rejection"} ${approvalId} to the running ThWork OS app.\n`,
         );
       }
       resolve(code);
@@ -1338,7 +1338,7 @@ function runLocalApprovalResponseProcess(
         // Best-effort.
       }
       process.stderr.write(
-        "No running CoWork OS desktop app accepted the local approval response. Open the app, then retry, or use --remote.\n",
+        "No running ThWork OS desktop app accepted the local approval response. Open the app, then retry, or use --remote.\n",
       );
       finish(1);
     }, 4000);
@@ -2322,10 +2322,10 @@ async function connectedClient(ctx: CommandContext): Promise<ControlPlaneClient>
     const reason = ctx.discoveryError ? `\nAuto-discovery: ${ctx.discoveryError}` : "";
     throw new Error(
       [
-        "No local CoWork OS GUI/control-plane connection is available yet.",
+        "No local ThWork OS GUI/control-plane connection is available yet.",
         reason,
         "Fix:",
-        "  1. Make sure CoWork OS is running with Control Plane enabled.",
+        "  1. Make sure ThWork OS is running with Control Plane enabled.",
         "  2. Or run `cowork login --token <control-plane-token>` once.",
       ]
         .filter(Boolean)
@@ -2341,11 +2341,11 @@ async function connectedClient(ctx: CommandContext): Promise<ControlPlaneClient>
       const source = ctx.discoverySource ? `\nDiscovered from: ${ctx.discoverySource}` : "";
       throw new Error(
         [
-          `Found local CoWork OS GUI settings for ${ctx.connection.url}, but the Control Plane is not reachable.`,
+          `Found local ThWork OS GUI settings for ${ctx.connection.url}, but the Control Plane is not reachable.`,
           source,
           `Connection error: ${error instanceof Error ? error.message : String(error)}`,
           "Fix:",
-          "  1. In the CoWork OS desktop app, enable/start Control Plane, or restart the app after this update.",
+          "  1. In the ThWork OS desktop app, enable/start Control Plane, or restart the app after this update.",
           "  2. Then run `cowork doctor`.",
           "  3. As a fallback, run `cowork login --token <control-plane-token>` once.",
         ]
@@ -2539,7 +2539,7 @@ function launchDesktopApp(extraArgs: string[]): Promise<number> {
     });
     child.on("error", reject);
     child.unref();
-    process.stdout.write("Opened CoWork OS desktop app.\n");
+    process.stdout.write("Opened ThWork OS desktop app.\n");
     resolve(0);
   });
 }
@@ -2621,7 +2621,7 @@ function handleError(error: unknown): number {
 function usage(): void {
   process.stdout.write(
     [
-      "CoWork OS CLI",
+      "ThWork OS CLI",
       "",
       "Local-first commands do not require the desktop Control Plane. Use --remote only when you intentionally want the WebSocket control-plane path.",
       "",
@@ -2658,7 +2658,7 @@ function usage(): void {
       "  cowork tools list|info|enable|disable",
       "  cowork tools auto-approve run_command|analyze_image on|off",
       "  cowork mcp list|add|remove|enable|disable|test",
-      "  cowork mcp serve --memory [--workspace <id|name>] [--history]   Read-only CoWork OS memory for other agents (MCP over stdio)",
+      "  cowork mcp serve --memory [--workspace <id|name>] [--history]   Read-only ThWork OS memory for other agents (MCP over stdio)",
       '  cowork memory search "<text>" [--workspace <id|name>] [--limit <n>] [--json]',
       "  cowork skills list|info|audit",
       "  cowork agent-card [publish on|off]",

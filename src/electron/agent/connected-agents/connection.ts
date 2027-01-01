@@ -272,7 +272,7 @@ export class AgentConnection {
           // The person gets the command for it. Many agents offer their sign-in only then.
           auth: { terminal: true },
         },
-        clientInfo: { name: "cowork-os", title: "CoWork OS", version: "1" },
+        clientInfo: { name: "cowork-os", title: "ThWork OS", version: "1" },
       },
       INITIALIZE_TIMEOUT_MS,
     );
@@ -564,7 +564,7 @@ export class AgentConnection {
       return (await this.turn?.onQuestions?.(params.questions as AgentQuestions)) ?? null;
     }
     if (method !== "session/request_permission") {
-      throw new RpcError(METHOD_NOT_FOUND, "CoWork OS does not offer this.");
+      throw new RpcError(METHOD_NOT_FOUND, "ThWork OS does not offer this.");
     }
     if (!this.turn || params.sessionId !== this.sessionId) {
       return { outcome: { outcome: "cancelled" } };

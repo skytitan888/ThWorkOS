@@ -330,7 +330,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
     await expect(run("Go")).rejects.toThrow("can't find the program");
   });
 
-  it("starts the program without CoWork's variables and offers it nothing of its own", async () => {
+  it("starts the program without ThWork's variables and offers it nothing of its own", async () => {
     plan({
       turns: [[say("Hel"), say("lo."), { request: { method: "fs/read_text_file", params: {} } }]],
     });
@@ -729,7 +729,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
       { outcome: "selected", optionId: "no" },
       { outcome: "selected", optionId: "no" },
     ]);
-    expect(notes().filter((note) => note.startsWith("CoWork OS refused"))).toHaveLength(3);
+    expect(notes().filter((note) => note.startsWith("ThWork OS refused"))).toHaveLength(3);
   });
 
   it("sends an action it can't recognize to the person, and never picks always", async () => {
@@ -1042,7 +1042,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
     it.each([
       ["1.17.9", "not in 1.17.9. Update it"],
       ["2.6.4", "not in 2.6.4. Update it"],
-      ["3.0.0", "not in 3.0.0. Update CoWork OS"],
+      ["3.0.0", "not in 3.0.0. Update ThWork OS"],
       ["dev", "could not read its version"],
     ])("doesn't start OpenCode %s", async (version, problem) => {
       plan({ ...asking, version });

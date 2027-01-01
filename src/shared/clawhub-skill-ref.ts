@@ -86,8 +86,8 @@ export function clawHubSkillUrl(ref: ClawHubSkillRef): string {
  * The ClawHub skill an installed skill came from, or null when it came from somewhere else.
  *
  * A skill's manifest can claim any links and author, so they count only when `recordedSource`, the
- * source CoWork wrote in the skill's security report, says it came from ClawHub. Skills installed
- * before CoWork kept reports (April 2026) have one that says "managed". Every ClawHub install wrote
+ * source ThWork wrote in the skill's security report, says it came from ClawHub. Skills installed
+ * before ThWork kept reports (April 2026) have one that says "managed". Every ClawHub install wrote
  * the same address into both links, so those are recognised by that; a manifest imported from a URL
  * back then could claim the same and can't be told apart.
  */

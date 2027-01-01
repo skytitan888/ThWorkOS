@@ -486,6 +486,10 @@ const LibraryPanel = preloadableLazy(() =>
 const PersonalAppsPanel = preloadableLazy(() =>
   import("./components/PersonalAppsPanel").then((module) => module.PersonalAppsPanel),
 );
+
+const PublicApisPanel = preloadableLazy(() =>
+  import("./components/PublicApisPanel").then((module) => module.PublicApisPanel),
+);
 const BuildPanel = preloadableLazy(() =>
   import("./components/calm/BuildPanel").then((module) => module.BuildPanel),
 );
@@ -659,7 +663,7 @@ const IDLE_PREFETCHED_SCREENS = [
   GitChangesPanel.preload,
   HomeDashboard.preload,
   PersonalAppsPanel.preload,
-  DevicesPanel.preload,
+  PublicApisPanel.preload,
   MissionControlPanel.preload,
   BotDetailsRail.preload,
   SideChatPanel.preload,
@@ -1079,6 +1083,7 @@ type AppView =
   | "build"
   | "studio"
   | "project"
+  | "publicApis"
   | "personalApps";
 /** Views rendered inside the rail and sidebar panel shell. */
 const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
@@ -1096,6 +1101,8 @@ const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
   "build",
   "studio",
   "project",
+  "personalApps",
+  "publicApis",
   "personalApps",
 ]);
 /** Views that show the rail: the shell views, plus Settings without the panel. */
@@ -11382,6 +11389,8 @@ export function App() {
                   onPickWorkspace={handlePickBuildFolder}
                   onPinsChanged={refreshPersonalApps}
                 />
+              ) : currentView === "publicApis" ? (
+                <PublicApisPanel />
               ) : currentView === "build" ? (
                 <BuildPanel
                   draft={buildDraft}

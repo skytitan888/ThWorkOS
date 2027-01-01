@@ -3,7 +3,6 @@ import { Check, CircleAlert } from "lucide-react";
 import type { DictationSetupStatus } from "../../shared/types";
 import { hasHostMethod } from "../host/browser-capabilities";
 import { MicrophonePicker } from "./MicrophonePicker/MicrophonePicker";
-import { tr, useI18n } from "../i18n";
 
 interface ChecklistRow {
   id: string;
@@ -29,30 +28,25 @@ export function buildDictationChecklist(
     {
       id: "transcription",
       ok: status.transcriptionReady,
-      label: tr("zl8.dictationchecklist.provider", "Speech-to-text provider"),
-      detail: status.transcriptionReady
-        ? undefined
-        : tr("zl8.dictationchecklist.providerMissing", "Set one up in Settings > Voice."),
+      label: "Speech-to-text provider",
+      detail: status.transcriptionReady ? undefined : "Set one up in Settings > Voice.",
     },
   ];
   const microphoneOk = status.microphone === "granted";
   rows.push({
     id: "microphone",
     ok: microphoneOk,
-    label: tr("zl8.dictationchecklist.microphone", "Microphone"),
+    label: "Microphone",
     detail: microphoneOk
       ? undefined
       : status.microphone === "not-determined"
-        ? tr("zl8.dictationchecklist.notAsked", "macOS hasn't asked yet.")
-        : tr("zl8.dictationchecklist.turnOff", "Turned off for CoWork in System Settings."),
+        ? "macOS hasn't asked yet."
+        : "Turned off for ThWork OS in System Settings.",
     action: microphoneOk
       ? undefined
       : status.microphone === "not-determined"
-        ? { label: tr("zl8.dictationchecklist.allow", "Allow"), run: actions.allowMicrophone }
-        : {
-            label: tr("zl8.dictationchecklist.openSettings", "Open System Settings"),
-            run: () => actions.openSettings("microphone"),
-          },
+        ? { label: "Allow", run: actions.allowMicrophone }
+        : { label: "Open System Settings", run: () => actions.openSettings("microphone") },
   });
   if (kind === "voice_task") {
     // Voice tasks never paste, so Accessibility isn't needed.
@@ -60,13 +54,10 @@ export function buildDictationChecklist(
       rows.push({
         id: "shortcut",
         ok: status.voiceTask.shortcutRegistered,
-        label: tr("zl8.dictationchecklist.shortcutReturn", "⌃⇧Return shortcut"),
+        label: "⌃⇧Return shortcut",
         detail: status.voiceTask.shortcutRegistered
           ? undefined
-          : tr(
-              "zl8.dictationchecklist.shortcutTaken",
-              "Another app is using it. Change that app's shortcut, then turn this off and on.",
-            ),
+          : "Another app is using it. Change that app's shortcut, then turn this off and on.",
       });
     }
     return rows;
@@ -74,31 +65,20 @@ export function buildDictationChecklist(
   rows.push({
     id: "accessibility",
     ok: status.accessibility,
-    label: tr("zl8.dictationchecklist.accessibility", "Accessibility, to paste for you"),
-    detail: status.accessibility
-      ? undefined
-      : tr(
-          "zl8.dictationchecklist.accessibilityMissing",
-          "Without it, the text is copied for you to paste.",
-        ),
+    label: "Accessibility, to paste for you",
+    detail: status.accessibility ? undefined : "Without it, the text is copied for you to paste.",
     action: status.accessibility
       ? undefined
-      : {
-          label: tr("zl8.dictationchecklist.openSettingsAccessibility", "Open System Settings"),
-          run: () => actions.openSettings("accessibility"),
-        },
+      : { label: "Open System Settings", run: () => actions.openSettings("accessibility") },
   });
   if (status.enabled) {
     rows.push({
       id: "shortcut",
       ok: status.shortcutRegistered,
-      label: tr("zl8.dictationchecklist.shortcutSpace", "⌃⇧Space shortcut"),
+      label: "⌃⇧Space shortcut",
       detail: status.shortcutRegistered
         ? undefined
-        : tr(
-            "zl8.dictationchecklist.shortcutTaken2",
-            "Another app is using it. Change that app's shortcut, then turn this off and on.",
-          ),
+        : "Another app is using it. Change that app's shortcut, then turn this off and on.",
     });
   }
   return rows;
@@ -112,7 +92,6 @@ export function DictationSetupChecklist({
   enabled: boolean;
   kind?: VoiceSetupKind;
 }) {
-  const { t } = useI18n();
   const [status, setStatus] = useState<DictationSetupStatus | null>(null);
   const available = hasHostMethod("getDictationStatus");
 
@@ -148,22 +127,15 @@ export function DictationSetupChecklist({
   return (
     <div
       className="dictation-checklist"
-      aria-label={
-        kind === "voice_task"
-          ? t("zl8.dictationchecklist.voiceSetupAria", "Voice task setup")
-          : t("zl8.dictationchecklist.dictationSetupAria", "Dictation setup")
-      }
+      aria-label={kind === "voice_task" ? "Voice task setup" : "Dictation setup"}
     >
       <ul>
         {rows.map((row) => (
           <li key={row.id} className={row.ok ? "is-ok" : "is-missing"}>
             {row.ok ? (
-              <Check size={14} aria-label={t("zl8.dictationchecklist.ready", "Ready")} />
+              <Check size={14} aria-label="Ready" />
             ) : (
-              <CircleAlert
-                size={14}
-                aria-label={t("zl8.dictationchecklist.needsAttention", "Needs attention")}
-              />
+              <CircleAlert size={14} aria-label="Needs attention" />
             )}
             <span className="dictation-checklist-text">
               <span className="dictation-checklist-label">{row.label}</span>
@@ -179,7 +151,7 @@ export function DictationSetupChecklist({
       </ul>
       <MicrophonePicker compact />
       <button type="button" className="dictation-checklist-recheck" onClick={() => void refresh()}>
-        {t("zl8.dictationchecklist.checkAgain", "Check again")}
+        Check again
       </button>
     </div>
   );

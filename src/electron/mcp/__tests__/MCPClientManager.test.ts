@@ -174,6 +174,57 @@ describe("MCPClientManager startup optimizations", () => {
     }
   });
 
+  it("offers only the musectl abilities that the server currently exposes", async () => {
+    mockServers[0].registryId = "musectl";
+    await manager.connectServer("server-1");
+    const connection = (manager as Any).connections.get("server-1");
+    const exposed = (names: string[]) => {
+      connection.setTools(names.map((name) => ({ name })));
+      manager.refreshToolCatalog();
+      return manager.getConnectorChoices()[0].studioMedia?.tools;
+    };
+    expect(exposed(["musectl_auth_status", "musectl_get_credits", "musectl_history"])).toEqual([
+      "musectl_auth_status",
+      "musectl_get_credits",
+    ]);
+    const generation = ["musectl_generate_video", "musectl_generate_image", "musectl_voice_tts"];
+    expect(exposed(generation)).toEqual(generation);
+    expect(exposed([])).toEqual([]);
+  });
+
+  it("keeps hosted and legacy ElevenLabs tools separate in Studio", async () => {
+    mockServers[0].registryId = "elevenlabs-hosted";
+    mockServers[1].registryId = "elevenlabs";
+    for (const id of ["server-1", "server-2"]) {
+      await manager.connectServer(id);
+      (manager as Any).connections
+        .get(id)
+        .setTools([{ name: "creative_generate_video" }, { name: "text_to_speech" }]);
+    }
+    manager.refreshToolCatalog();
+    const [cloud, local] = manager.getConnectorChoices();
+    expect(cloud.studioMedia?.tools).toEqual(["creative_generate_video"]);
+    expect(local.studioMedia?.tools).toEqual(["text_to_speech"]);
+  });
+
+  it("shows Studio only enabled production tools from the matching registry server", async () => {
+    mockServers[0].registryId = "elevenlabs";
+    mockServers[0].disabledTools = ["text_to_speech"];
+    mockServers[1].name = "fal.ai";
+    await manager.connectServer("server-1");
+    (manager as Any).connections
+      .get("server-1")
+      .setTools(
+        ["text_to_speech", "speech_to_text", "make_outbound_call"].map((name) => ({ name })),
+      );
+    manager.refreshToolCatalog();
+    const [audio, impostor] = manager.getConnectorChoices();
+    expect(audio.studioMedia).toEqual({ registryId: "elevenlabs", tools: ["speech_to_text"] });
+    expect(impostor.studioMedia).toBeUndefined();
+    await manager.disconnectServer("server-1");
+    expect(manager.getConnectorChoices()[0].studioMedia?.tools).toEqual([]);
+  });
+
   it("lists composer choices without connecting, revealing configuration, or changing settings", async () => {
     mockServers[1].env = { TOKEN: "fixture" };
     mockServers[1].url = "https://example.test/endpoint";
@@ -305,6 +356,38 @@ describe("MCPClientManager startup optimizations", () => {
         enabled: false,
       });
       expect(MCPSettingsManager.updateServer).toHaveBeenCalledWith("jira-1", { enabled: false });
+    });
+
+    it("leaves a service nobody has signed in to on, without contacting it", async () => {
+      const service = (id: string, auth: Record<string, unknown>) => ({
+        id,
+        // Linear is also the name of a bundled connector, which is turned off without its key.
+        name: `Linear ${id}`,
+        enabled: true,
+        transport: "streamable-http",
+        url: "https://mcp.example.test/mcp",
+        auth: { type: "bearer", ...auth },
+      });
+      const signsIn = { grant: "authorization_code", dynamicClientRegistration: true };
+      mockServers = [
+        service("new", { oauth: signsIn }),
+        service("registered", { clientId: "client", oauth: signsIn }),
+        { ...service("signed-in", { token: "fixture", oauth: signsIn }), name: "Depot" },
+        { ...service("sign-in-lost", { oauth: signsIn }), name: "Mint", lastConnectedAt: 1 },
+        { ...service("agent-key", { oauth: { grant: "jwt_bearer" } }), name: "Payroll" },
+      ];
+
+      await manager.initialize();
+
+      expect(manager.getStatus().map(({ id, status }) => [id, status])).toEqual([
+        ["new", "disconnected"],
+        ["registered", "disconnected"],
+        ["signed-in", "connected"],
+        // Tried again: the real connection then reports that it needs a new sign-in.
+        ["sign-in-lost", "connected"],
+        ["agent-key", "connected"],
+      ]);
+      expect(MCPSettingsManager.updateServer).not.toHaveBeenCalled();
     });
 
     it("should auto-connect configured enterprise connectors", async () => {

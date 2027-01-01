@@ -5,7 +5,8 @@ import {
   type ClaudeCodeState,
 } from "../../../shared/claude-code-runtime";
 import {
-  allowsConnectedAgent,
+  canPlanFirst,
+  connectedAgentAccessFor,
   connectedAgentAccessMessage,
   optionsForModel,
   type ConnectedAgentsState,
@@ -50,9 +51,19 @@ export function comparisonProgramAccess(
   const shared = `Both runs use ${profile.label}.`;
   if (!connected.length) return `${shared} ${describeClaudeCodeAccess(profile)}`;
   const names = [...new Set(connected.map((program) => programLabel(program, offers)))];
-  if (!allowsConnectedAgent(profile))
-    return "Both runs share one access profile. Installed programs run outside CoWork’s sandbox.";
-  return `${shared} ${names.join(" and ")} ${names.length === 1 ? "runs" : "run"} outside CoWork’s sandbox and ${names.length === 1 ? "decides" : "decide"} when to ask.`;
+  const access = connected.map((program) =>
+    connectedAgentAccessFor(
+      profile,
+      offers?.agents?.find((agent) => agent.id === program.agentId)?.program,
+    ),
+  );
+  if (access.includes(null))
+    return "Both runs share one access profile. Installed programs run outside CoWork OS’s sandbox.";
+  if (!access.includes("full")) {
+    const one = names.length === 1;
+    return `${shared} ${names.join(" and ")} ${one ? "runs" : "run"} outside CoWork OS’s sandbox and ${one ? "asks" : "ask"} you before every change.`;
+  }
+  return `${shared} ${names.join(" and ")} ${names.length === 1 ? "runs" : "run"} outside CoWork OS’s sandbox and ${names.length === 1 ? "decides" : "decide"} when to ask.`;
 }
 
 export function comparisonProgramProblem(
@@ -82,9 +93,11 @@ export function comparisonProgramProblem(
     }
     const agent = offers.agents?.find((entry) => entry.id === program.agentId && entry.enabled);
     if (!agent) return `${label}’s agent is unavailable. Reconnect it or choose another source.`;
-    if (!allowsConnectedAgent(access))
-      return `${label} · ${connectedAgentAccessMessage(agent.name)}`;
-    const problem = describeAgentProblem(agent) || describeUnsupportedDraft(agent.name, draft);
+    if (!connectedAgentAccessFor(access, agent.program))
+      return `${label} · ${connectedAgentAccessMessage(agent.name, agent.program)}`;
+    const problem =
+      describeAgentProblem(agent) ||
+      describeUnsupportedDraft(agent.name, draft, canPlanFirst(agent.program));
     if (problem) return `${label} · ${problem}`;
     if (
       agent.status.state !== "ready" ||

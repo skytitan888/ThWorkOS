@@ -178,7 +178,8 @@ describe("MCPRegistryManager install defaults", () => {
 
     expect(config).toMatchObject({
       name: "Sentry",
-      enabled: false,
+      // On, because Sign in is unavailable while a server is off.
+      enabled: true,
       transport: "streamable-http",
       url: "https://mcp.sentry.dev/mcp",
       registryId: "sentry",
@@ -207,12 +208,106 @@ describe("MCPRegistryManager install defaults", () => {
     expect(config.defaultToolsApprovalMode).toBeUndefined();
   });
 
+  it("installs experimental musectl disabled with no quota or content access by default", async () => {
+    const server = await MCPRegistryManager.installServer("musectl");
+    expect(server).toMatchObject({
+      enabled: false,
+      transport: "stdio",
+      command: "uvx",
+      args: [
+        "musectl==0.5.1",
+        "mcp",
+        "run",
+        "--no-spend",
+        "--no-content-reads",
+        "--max-generations",
+        "1",
+      ],
+      cwd: "/tmp/cowork-user-data/mcp-data/musectl",
+      env: { MUSECTL_MCP_SPEND: "false" },
+      defaultToolsApprovalMode: "prompt",
+    });
+    expect(server.auth).toBeUndefined();
+  });
+
+  it("installs the fal generation relay and the ElevenLabs audio server", async () => {
+    expect(await MCPRegistryManager.installServer("fal")).toMatchObject({
+      transport: "streamable-http",
+      url: "https://mcp.fal.ai/mcp-relay",
+      auth: { oauth: { dynamicClientRegistration: true } },
+      defaultToolsApprovalMode: "writes",
+    });
+    expect(await MCPRegistryManager.installServer("elevenlabs")).toMatchObject({
+      transport: "stdio",
+      enabled: false,
+      command: "uvx",
+      args: ["elevenlabs-mcp==0.12.2"],
+      env: { ELEVENLABS_API_KEY: "" },
+      defaultToolsApprovalMode: "prompt",
+    });
+  });
+
+  it("uses the published ElevenLabs client identity with creative scopes and PKCE", async () => {
+    const { readFileSync } = await vi.importActual<typeof import("node:fs")>("node:fs");
+    const client = JSON.parse(readFileSync("docs/elevenlabs-oauth-client.json", "utf8"));
+    const server = await MCPRegistryManager.installServer("elevenlabs-hosted");
+    expect(server).toMatchObject({
+      transport: "streamable-http",
+      enabled: true,
+      url: "https://api.elevenlabs.io/v1/mcp",
+      defaultToolsApprovalMode: "writes",
+      auth: {
+        clientId: client.client_id,
+        tokenUrl: "https://api.us.elevenlabs.io/v1/oauth/token",
+        oauth: {
+          grant: "authorization_code",
+          authorizationUrl: "https://elevenlabs.io/app/oauth/authorize",
+          redirectUri: client.redirect_uris[0],
+          tokenAuthMethod: "none",
+          resource: server.url,
+          scopes: ["text_to_speech", "flows", "image_video_generation", "voice_generation"],
+        },
+      },
+    });
+    expect(server.auth?.clientSecret).toBeUndefined();
+    expect(server.auth?.oauth?.dynamicClientRegistration).toBeUndefined();
+  });
+
+  it("installs Runpod to sign in, asking before anything that is not a read", async () => {
+    const config = await MCPRegistryManager.installServer("runpod");
+
+    expect(config).toMatchObject({
+      enabled: true,
+      transport: "streamable-http",
+      url: "https://mcp.runpod.io/",
+      registryId: "runpod",
+      defaultToolsApprovalMode: "writes",
+      auth: { type: "bearer", oauth: { dynamicClientRegistration: true } },
+    });
+  });
+
+  it("installs Shadeform off, with the header its key goes in and no key", async () => {
+    const config = await MCPRegistryManager.installServer("shadeform");
+
+    expect(config).toMatchObject({
+      enabled: false,
+      transport: "streamable-http",
+      url: "https://mcp.shadeform.ai",
+      registryId: "shadeform",
+      defaultToolsApprovalMode: "writes",
+    });
+    expect(config.auth).toEqual({
+      type: "api-key",
+      headerName: "MCP-SHADEFORM-API-API-KEY-AUTH",
+    });
+  });
+
   it("lists the hosted MCP servers as bundled https entries", async () => {
     const registry = await MCPRegistryManager.fetchRegistry();
     const hosted = registry.servers.filter((server) => server.remoteAuth);
 
-    expect(hosted).toHaveLength(48);
-    expect(new Set(hosted.map((server) => server.id)).size).toBe(48);
+    expect(hosted).toHaveLength(52);
+    expect(new Set(hosted.map((server) => server.id)).size).toBe(52);
     for (const server of hosted) {
       expect(server.transport).toBe("streamable-http");
       expect(server[REGISTRY_ENTRY_PROVENANCE as keyof typeof server]).toBe("bundled");
@@ -221,7 +316,9 @@ describe("MCPRegistryManager install defaults", () => {
       if (server.id === "unreal-engine") expect(url.hostname).toBe("127.0.0.1");
       else expect(url.protocol).toBe("https:");
     }
-    expect(hosted.filter((server) => server.remoteAuth === "oauth")).toHaveLength(38);
+    expect(hosted.filter((server) => server.remoteAuth === "oauth")).toHaveLength(41);
+    for (const server of hosted.filter((entry) => entry.remoteAuth === "api-key"))
+      expect(server.apiKeyHeader, server.id).toBeTruthy();
   });
 
   it("curates overlapping official MCP servers out of the built-in registry", async () => {
@@ -283,7 +380,7 @@ describe("MCPRegistryManager install defaults", () => {
       name: "QA Remote Echo",
       description: "Disposable fixture",
       version: "1.0.0",
-      author: "CoWork QA",
+      author: "CoWork OS QA",
       installMethod: "manual" as const,
       transport: "stdio" as const,
       defaultCommand: "node",
@@ -327,7 +424,7 @@ describe("MCPRegistryManager install defaults", () => {
       name: "QA Bundled Echo",
       description: "Disposable fixture",
       version: "1.0.0",
-      author: "CoWork QA",
+      author: "CoWork OS QA",
       installMethod: "manual" as const,
       transport: "stdio" as const,
       defaultCommand: "node",
@@ -366,7 +463,7 @@ describe("MCPRegistryManager install defaults", () => {
       name: "QA Remote Echo",
       description: "Disposable fixture",
       version: "2.0.0",
-      author: "CoWork QA",
+      author: "CoWork OS QA",
       installMethod: "manual" as const,
       transport: "stdio" as const,
       defaultCommand: "node",

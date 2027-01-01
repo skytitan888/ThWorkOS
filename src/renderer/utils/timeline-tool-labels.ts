@@ -65,6 +65,11 @@ const TOOL_LABELS: Record<string, readonly [running: string, done: string]> = {
   gpu_job_status: ["Checking a GPU job", "Checked a GPU job"],
   gpu_job_wait: ["Waiting for a GPU job", "Waited for a GPU job"],
   gpu_job_stop: ["Stopping a GPU job", "Stopped a GPU job"],
+  gpu_rental_offers: ["Comparing GPU prices", "Compared GPU prices"],
+  gpu_rent: ["Renting a GPU machine", "Rented a GPU machine"],
+  gpu_rental_status: ["Checking the rented machine", "Checked the rented machine"],
+  gpu_rental_extend: ["Asking for a higher budget", "Raised the rental budget"],
+  gpu_end_rental: ["Ending the rented machine", "Ended the rented machine"],
   studio_status: ["Looking at the project", "Looked at the project"],
   studio_inbox: ["Reading messages from the crew", "Read messages from the crew"],
   studio_send: ["Writing to the crew", "Wrote to the crew"],
@@ -270,9 +275,52 @@ export function toolDisplayName(toolName: string): string {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : toolName;
 }
 
-/** Short label for parallel lane "running" state */
-export function friendlyToolRunningLabel(toolName: string | undefined): string {
+/** The file a call is about, by its name alone. */
+function calledFile(input: ToolInput): string {
+  const path = asTrimmedString(input?.file_path) || asTrimmedString(input?.path);
+  return path.split(/[\\/]/).filter(Boolean).at(-1) ?? "";
+}
+
+/** What a call that did not work was for: "Couldn't read total.js". */
+export function failedToolLabel(toolName: string | undefined, input?: ToolInput): string {
+  const tool = (toolName || "").trim();
+  const file = calledFile(input) || "a file";
+  switch (tool) {
+    case "read_file":
+    case "read_files":
+      return `Couldn't read ${file}`;
+    case "write_file":
+      return `Couldn't create ${file}`;
+    case "edit_file":
+      return `Couldn't change ${file}`;
+    case "list_directory":
+      return "Couldn't list a folder";
+    case "glob":
+    case "grep":
+    case "search_files":
+      return "A file search failed";
+    case "run_command":
+    case "execute_code":
+      return "A command failed";
+    case "web_search":
+      return "A web search failed";
+    case "web_fetch":
+    case "http_request":
+      return "Couldn't open a web page";
+    default:
+      return friendlyToolLaneCompletedLabel(tool, true);
+  }
+}
+
+/** Short label for parallel lane "running" state. With the call's input it names the file. */
+export function friendlyToolRunningLabel(toolName: string | undefined, input?: ToolInput): string {
   const t = (toolName || "").trim();
+  const file = calledFile(input);
+  if (file && !/^SKILL\.md$/i.test(file)) {
+    if (t === "read_file") return `Reading ${truncateLabel(file, 48)}`;
+    if (t === "write_file") return `Writing ${truncateLabel(file, 48)}`;
+    if (t === "edit_file") return `Editing ${truncateLabel(file, 48)}`;
+  }
   if (!t) return "Running tool";
   if (isBrowserToolName(t)) return friendlyBrowserRunningLabel(t);
   if (isSkillToolName(t)) return "Reading a skill";

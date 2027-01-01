@@ -48,6 +48,7 @@ The rest are fixed:
 | Toggle changes beside the conversation | Cmd+Shift+D | Ctrl+Shift+D |
 | Move between branches in Branch review | Option+↑ / Option+↓ | Alt+↑ / Alt+↓ |
 | Find text or a file in a patch | Cmd+F | Ctrl+F |
+| Find text in the terminal, with the cursor in it | Cmd+F | Ctrl+Shift+F |
 
 ## Tabs
 
@@ -152,6 +153,16 @@ Press **Option+↑** (macOS) or **Alt+↑** (Windows, Linux) in the message box 
 - Nothing is sent until you press **Enter**. Once you change the text, or move the cursor away from its end, the arrow keys move the cursor again.
 - In an empty message box on Home, **↑** alone starts too. In a session it edits your latest waiting message, or moves to the actions of the last answer.
 - Attached files don't come back, only the text. Messages that arrived through a chat channel are left out, since other people may have written them.
+
+## Keeping a draft for later
+
+Press **⌘S** (macOS) or **Ctrl+S** (Windows, Linux) in the message box, or click the bookmark, to set aside what you are writing and send something else first. It waits in a line above the message box.
+
+- Press the shortcut again in the empty box, or click **Bring back**, to go on with it.
+- If you have started another message, the two swap places. Nothing is overwritten.
+- Attached files, mentions and a quoted answer go along. The model, mode and folder stay as they are in the box.
+- Each session keeps one draft, and so does Home for each folder. On Home it follows you when you choose another folder, unless that folder has one already.
+- It survives a restart and is removed after 30 days. **×** discards it, after asking.
 
 ## Sending while the agent works
 

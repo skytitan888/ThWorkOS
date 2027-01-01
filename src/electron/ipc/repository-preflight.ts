@@ -1,5 +1,5 @@
 import { constants } from "node:fs";
-import { open, realpath } from "node:fs/promises";
+import { lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 import { ipcMain, type IpcMainInvokeEvent } from "electron";
 import { z } from "zod";
@@ -18,6 +18,7 @@ import {
   evaluateWorkspaceFilesystemAccess,
 } from "../security/access-profile-paths";
 import { isSecretLikePath } from "../turn-changes/turn-change-journal";
+import { createLogger } from "../utils/logger";
 import { isPathStrictlyInside } from "../utils/path-containment";
 import { rateLimiter, RATE_LIMIT_CONFIGS } from "../utils/rate-limiter";
 import { validateInput, WorkspaceIdSchema } from "../utils/validation";
@@ -29,6 +30,7 @@ const requestSchema = z
     path: z.string().min(1).max(4096).optional(),
   })
   .strict();
+const log = createLogger("RepositoryPreflight");
 const MAX_FILES = 200;
 const MAX_TEXT = 48_000;
 
@@ -57,6 +59,16 @@ async function newFilePreview(workspace: Workspace, root: string, file: string):
   }
 }
 
+/** Size, time and the version in the last commit: enough to notice a change, and reads no file. */
+async function changeMark(file: string, base = ""): Promise<string | null> {
+  try {
+    const { size, mtimeMs, ctimeMs } = await lstat(file);
+    return [base, size, mtimeMs, ctimeMs].join(":");
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "ENOENT" ? `${base}:gone` : null;
+  }
+}
+
 export async function inspectExistingChanges(
   workspace: Workspace,
   request: RepositoryPreflightRequest,
@@ -78,6 +90,8 @@ export async function inspectExistingChanges(
     repositories: repositories.map(({ dirtyFiles: _edits, ...start }) => start),
     paths: [],
     statuses: [],
+    lineCounts: [],
+    marks: [],
     limited: false,
   };
   for (const { path: name, branch, commit } of repositories) {
@@ -94,6 +108,8 @@ export async function inspectExistingChanges(
       else {
         result.paths.push(`${name}/${file}`);
         result.statuses.push(part.statuses[index]);
+        result.lineCounts!.push(part.lineCounts?.[index] ?? null);
+        result.marks!.push(part.marks?.[index] ?? null);
       }
     });
     if (part.path) {
@@ -144,6 +160,19 @@ async function inspectRepositoryChanges(
     result.statuses.push(entry.status);
   }
   result.limited = result.paths.length !== entries.length;
+  // Only files this list may name are counted. A new one is not read before it is picked.
+  const tracked = result.paths.filter((_, index) => result.statuses[index] !== "??");
+  try {
+    const { counts, bases } = await GitService.lineCountsFromLastCommit(root, tracked);
+    result.lineCounts = result.paths.map((file) => counts.get(file) ?? null);
+    // Before the preview below is read, so a change in between is noticed later, not missed.
+    result.marks = await Promise.all(
+      result.paths.map((file) => changeMark(path.resolve(root, file), bases.get(file))),
+    );
+  } catch (error) {
+    // The list is of use without its counts.
+    log.warn("Could not count the changed lines:", String(error).slice(0, 300));
+  }
   if (!request.path) return result;
   const index = result.paths.indexOf(request.path);
   if (index < 0) throw new Error("This file is no longer available for preview. Refresh the list.");

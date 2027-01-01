@@ -68,8 +68,10 @@ const WAKES_KEPT_MS = 24 * 60 * 60 * 1000;
 
 const OPEN_JOB = "state IN ('starting', 'running', 'unreachable')";
 const CLOSED_RENTAL = "state IN ('ended', 'failed')";
-const SELECT_PROJECTS = `SELECT p.*, k.kind AS project_kind FROM studio_films p
-  LEFT JOIN studio_project_profiles k ON k.project_id = p.id`;
+const SELECT_PROJECTS = `SELECT p.*, k.kind AS project_kind,
+  s.project_id IS NOT NULL AS plan_starts FROM studio_films p
+  LEFT JOIN studio_project_profiles k ON k.project_id = p.id
+  LEFT JOIN studio_plan_starts s ON s.project_id = p.id`;
 // A newer, different submission at the same path retires a review. Returning to the original
 // bytes must not resurrect its earlier approval. Use insertion order even if the clock moved.
 const SELECT_OUTPUTS = `SELECT *, rowid AS submitted,
@@ -127,6 +129,9 @@ export class StudioSqlStore implements StudioStoreMethods {
       if (!current && !isFilmProject(film)) {
         this.insert("studio_project_profiles", { project_id: film.id, kind: film.kind });
       }
+      if (film.planStarts)
+        this.run("INSERT OR IGNORE INTO studio_plan_starts (project_id) VALUES (?)", film.id);
+      else this.run("DELETE FROM studio_plan_starts WHERE project_id = ?", film.id);
     });
   }
 
@@ -207,7 +212,7 @@ export class StudioSqlStore implements StudioStoreMethods {
           item.revision - 1,
         )
       )
-        throw new Error("This work item changed. Refresh it before editing.");
+        throw new Error("This to-do changed. Refresh it before editing.");
       // Changing assignee or completing work retires the obsolete reservation atomically.
       // An unrelated edit to unassigned work must leave a live reservation alone.
       if (unassigning || item.status === "done" || item.ownerSeatId !== null) {
@@ -231,7 +236,7 @@ export class StudioSqlStore implements StudioStoreMethods {
         id,
         revision,
       );
-      if (!row) throw new Error("This work item changed. Refresh it before removing.");
+      if (!row) throw new Error("This to-do changed. Refresh it before removing.");
       this.run(
         "DELETE FROM studio_claims WHERE film_id=? AND target=?",
         projectId,
@@ -258,10 +263,10 @@ export class StudioSqlStore implements StudioStoreMethods {
             output.projectId,
             output.itemId,
           );
-          if (!item) throw new Error("Choose a work item in this project.");
+          if (!item) throw new Error("Choose a to-do in this project.");
           if (output.fromSeatId !== null) {
             if (item.revision !== itemRevision)
-              throw new Error("This work item changed. Open it again.");
+              throw new Error("This to-do changed. Open it again.");
             targets.push("item:" + item.code);
             if (
               item.status === "done" ||
@@ -556,6 +561,9 @@ export class StudioSqlStore implements StudioStoreMethods {
       if (notice) rest.toSeatIds = rest.toSeatIds.filter((id) => active.has(id));
       const seq = Number(last?.seq ?? 0) + 1;
       this.insert("studio_messages", messageToRow({ ...rest, seq }));
+      for (const name of rest.pictures ?? []) {
+        this.insert("studio_message_pictures", { message_id: message.id, name });
+      }
       const deliveries: StudioDelivery[] = [];
       for (const seatId of active) {
         this.insert("studio_deliveries", {
@@ -1093,17 +1101,27 @@ export class StudioSqlStore implements StudioStoreMethods {
   private withDeliveries(rows: Row[]): UnreadMessage[] {
     if (rows.length === 0) return [];
     const byMessage = new Map<string, StudioDelivery[]>();
+    const ids = JSON.stringify(rows.map((row) => row.id));
+    const pictures = new Map<string, string[]>();
+    for (const row of this.all(
+      `SELECT message_id, name FROM studio_message_pictures
+       WHERE message_id IN (SELECT value FROM json_each(?)) ORDER BY rowid`,
+      ids,
+    )) {
+      const id = String(row.message_id);
+      pictures.set(id, [...(pictures.get(id) ?? []), String(row.name)]);
+    }
     for (const row of this.all(
       `SELECT * FROM studio_deliveries
        WHERE message_id IN (SELECT value FROM json_each(?)) ORDER BY rowid`,
-      JSON.stringify(rows.map((row) => row.id)),
+      ids,
     )) {
       const list = byMessage.get(String(row.message_id)) ?? [];
       list.push(deliveryFromRow(row));
       byMessage.set(String(row.message_id), list);
     }
     return rows.map((row) => ({
-      ...messageFromRow(row, byMessage.get(String(row.id)) ?? []),
+      ...messageFromRow(row, byMessage.get(String(row.id)) ?? [], pictures.get(String(row.id))),
       hop: Number(row.hop),
     }));
   }

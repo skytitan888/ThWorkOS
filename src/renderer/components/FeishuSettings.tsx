@@ -9,14 +9,12 @@ import {
 } from "../../shared/types";
 import { ContextPolicySettings } from "./ContextPolicySettings";
 import { PairingCodeDisplay } from "./PairingCodeDisplay";
-import { useI18n } from "../i18n";
 
 interface FeishuSettingsProps {
   onStatusChange?: (connected: boolean) => void;
 }
 
 export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
-  const { t } = useI18n();
   const [channel, setChannel] = useState<ChannelData | null>(null);
   const [users, setUsers] = useState<ChannelUserData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -221,27 +219,21 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
   };
 
   if (loading) {
-    return (
-      <div className="settings-loading">
-        {t("settingsx.feishu.loading", "Loading Feishu / Lark settings...")}
-      </div>
-    );
+    return <div className="settings-loading">Loading Feishu / Lark settings...</div>;
   }
 
   if (!channel) {
     return (
       <div className="googlechat-settings">
         <div className="settings-section">
-          <h3>{t("settingsx.feishu.connectTitle", "Connect Feishu / Lark Bot")}</h3>
+          <h3>Connect Feishu / Lark Bot</h3>
           <p className="settings-description">
-            {t(
-              "settingsx.feishu.connectDesc",
-              "Use a custom app with event subscriptions enabled. ThWork will host the callback webhook locally and send replies through the IM API.",
-            )}
+            Use a custom app with event subscriptions enabled. ThWork will host the callback
+            webhook locally and send replies through the IM API.
           </p>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblBotName", "Bot Name")}</label>
+            <label>Bot Name</label>
             <input
               className="settings-input"
               value={channelName}
@@ -250,7 +242,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblAppId", "App ID")}</label>
+            <label>App ID</label>
             <input
               className="settings-input"
               value={appId}
@@ -259,7 +251,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblAppSecret", "App Secret")}</label>
+            <label>App Secret</label>
             <input
               type="password"
               className="settings-input"
@@ -269,7 +261,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblVerificationToken", "Verification Token (Optional)")}</label>
+            <label>Verification Token (Optional)</label>
             <input
               className="settings-input"
               value={verificationToken}
@@ -278,7 +270,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblEncryptKey", "Encrypt Key (Optional)")}</label>
+            <label>Encrypt Key (Optional)</label>
             <input
               type="password"
               className="settings-input"
@@ -286,15 +278,12 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
               onChange={(e) => setEncryptKey(e.target.value)}
             />
             <p className="settings-hint">
-              {t(
-                "intg.feishu.hintEncryptKey",
-                "If set, ThWork validates Feishu signatures and decrypts callback bodies.",
-              )}
+              If set, ThWork validates Feishu signatures and decrypts callback bodies.
             </p>
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblWebhookPort", "Webhook Port")}</label>
+            <label>Webhook Port</label>
             <input
               type="number"
               className="settings-input"
@@ -304,7 +293,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblWebhookPath", "Webhook Path")}</label>
+            <label>Webhook Path</label>
             <input
               className="settings-input"
               value={webhookPath}
@@ -313,19 +302,15 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
           </div>
 
           <div className="settings-field">
-            <label>{t("intg.feishu.lblSecurityMode", "Security Mode")}</label>
+            <label>Security Mode</label>
             <select
               className="settings-select"
               value={securityMode}
               onChange={(e) => setSecurityMode(e.target.value as SecurityMode)}
             >
-              <option value="pairing">
-                {t("intg.feishu.opt.pairingReq", "Pairing code required")}
-              </option>
-              <option value="allowlist">
-                {t("intg.feishu.opt.allowlistOnly", "Allowlist only")}
-              </option>
-              <option value="open">{t("intg.feishu.opt.openAccess", "Open access")}</option>
+              <option value="pairing">Pairing code required</option>
+              <option value="allowlist">Allowlist only</option>
+              <option value="open">Open access</option>
             </select>
           </div>
 
@@ -334,17 +319,13 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
             onClick={handleAddChannel}
             disabled={saving}
           >
-            {saving
-              ? t("settingsx.feishu.connecting", "Connecting...")
-              : t("settingsx.feishu.add", "Add Feishu / Lark Channel")}
+            {saving ? "Connecting..." : "Add Feishu / Lark Channel"}
           </button>
 
           {testResult && (
             <div className={`settings-status ${testResult.success ? "success" : "error"}`}>
               {testResult.success
-                ? t("intg.feishu.connectedAs", "Connected as {name}", {
-                    name: testResult.botUsername || "bot",
-                  })
+                ? `Connected as ${testResult.botUsername || "bot"}`
                 : testResult.error}
             </div>
           )}
@@ -356,57 +337,47 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
   return (
     <div className="googlechat-settings">
       <div className="settings-section">
-        <h3>{t("settingsx.feishu.channel", "Feishu / Lark Channel")}</h3>
+        <h3>Feishu / Lark Channel</h3>
         <div className="settings-status-row">
           <span className={`settings-badge status-${channel.status}`}>{channel.status}</span>
           <span className="settings-muted">{channel.name}</span>
         </div>
         <div className="settings-actions">
           <button className="settings-button" onClick={handleTestConnection} disabled={testing}>
-            {testing
-              ? t("settingsx.feishu.testing", "Testing...")
-              : t("settingsx.feishu.test", "Test connection")}
+            {testing ? "Testing..." : "Test connection"}
           </button>
           <button className="settings-button" onClick={handleToggleEnabled} disabled={saving}>
-            {channel.enabled
-              ? t("settingsx.feishu.disable", "Disable")
-              : t("settingsx.feishu.enable", "Enable")}
+            {channel.enabled ? "Disable" : "Enable"}
           </button>
           <button
             className="settings-button settings-button-danger"
             onClick={handleRemoveChannel}
             disabled={saving}
           >
-            {t("settingsx.feishu.remove", "Remove")}
+            Remove
           </button>
         </div>
         {testResult && (
           <div className={`settings-status ${testResult.success ? "success" : "error"}`}>
             {testResult.success
-              ? t("intg.feishu.connectedAs", "Connected as {name}", {
-                  name: testResult.botUsername || "bot",
-                })
+              ? `Connected as ${testResult.botUsername || "bot"}`
               : testResult.error}
           </div>
         )}
       </div>
 
       <div className="settings-section">
-        <h3>{t("settingsx.feishu.accessControl", "Access Control")}</h3>
+        <h3>Access Control</h3>
         <div className="settings-field">
-          <label>{t("intg.feishu.lblSecurityMode", "Security Mode")}</label>
+          <label>Security Mode</label>
           <select
             className="settings-select"
             value={securityMode}
             onChange={(e) => handleUpdateSecurityMode(e.target.value as SecurityMode)}
           >
-            <option value="pairing">
-              {t("intg.feishu.opt.pairingReq", "Pairing code required")}
-            </option>
-            <option value="allowlist">
-              {t("intg.feishu.opt.allowlistOnly", "Allowlist only")}
-            </option>
-            <option value="open">{t("intg.feishu.opt.openAccess", "Open access")}</option>
+            <option value="pairing">Pairing code required</option>
+            <option value="allowlist">Allowlist only</option>
+            <option value="open">Open access</option>
           </select>
         </div>
 
@@ -417,9 +388,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
               onClick={handleGeneratePairingCode}
               disabled={generatingCode}
             >
-              {generatingCode
-                ? t("settingsx.feishu.generating", "Generating...")
-                : t("settingsx.feishu.genCode", "Generate DM pairing code")}
+              {generatingCode ? "Generating..." : "Generate DM pairing code"}
             </button>
             {pairingCode && (
               <PairingCodeDisplay
@@ -434,7 +403,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
       </div>
 
       <div className="settings-section">
-        <h3>{t("settingsx.feishu.contextPolicies", "Context Policies")}</h3>
+        <h3>Context Policies</h3>
         <ContextPolicySettings
           channelId={channel.id}
           channelType="feishu"
@@ -454,11 +423,9 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
       />
 
       <div className="settings-section">
-        <h3>{t("settingsx.feishu.authorizedUsers", "Authorized Users")}</h3>
+        <h3>Authorized Users</h3>
         {users.length === 0 ? (
-          <p className="settings-description">
-            {t("settingsx.feishu.noUsers", "No paired users yet.")}
-          </p>
+          <p className="settings-description">No paired users yet.</p>
         ) : (
           <div className="settings-list">
             {users.map((user) => (
@@ -471,7 +438,7 @@ export function FeishuSettings({ onStatusChange }: FeishuSettingsProps) {
                   className="settings-button settings-button-danger"
                   onClick={() => handleRevokeAccess(user.channelUserId)}
                 >
-                  {t("settingsx.feishu.revoke", "Revoke All Access")}
+                  Revoke All Access
                 </button>
               </div>
             ))}

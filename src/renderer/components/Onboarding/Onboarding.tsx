@@ -1070,7 +1070,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
         <label className="onboarding-form-label">{t("zl5.onboarding.yourName", "Your name")}</label>
         <input
           className="onboarding-input"
-          placeholder={t("zl5.onboarding.namePlaceholder", "What should ThWork call you?")}
+          placeholder="What should ThWork call you?"
           value={profileNameDraft}
           onChange={(e) => setProfileNameDraft(e.target.value)}
         />
@@ -1187,10 +1187,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             </label>
             <input
               className="onboarding-input"
-              placeholder={t(
-                "zl5.onboarding.otherPriorityPlaceholder",
-                "Describe another way ThWork should help first",
-              )}
+              placeholder="Describe another way ThWork should help first"
               value={prioritiesOtherDraft}
               onChange={(e) => setPrioritiesOtherDraft(e.target.value)}
             />
@@ -1491,21 +1488,14 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           ? "LM Studio"
           : PROVIDERS.find((provider) => provider.id === onboarding.data.selectedProvider)?.name ||
             getModelAccessDescriptor(onboarding.data.selectedProvider).name
-      : onboarding.usesClaudeCode
-        ? "Claude Code"
-        : t("zl5.onboarding.notConfigured", "Not configured yet");
+      : (onboarding.ownAgent ?? "Not configured yet");
     const providerAccess = onboarding.data.selectedProvider
       ? onboarding.data.selectedProvider === "openai" && !onboarding.data.apiKey
         ? t("zl5.onboarding.accountSignIn", "Account sign-in")
         : isLmStudio
-          ? t("zl5.onboarding.localAccess", "Local")
-          : onboarding.usesClaudeCode
-            ? "Claude Code"
-            : translateModelAccessKind(
-                t,
-                getModelAccessDescriptor(onboarding.data.selectedProvider).kind,
-              )
-      : onboarding.usesClaudeCode
+          ? "Local"
+          : getModelAccessDescriptor(onboarding.data.selectedProvider).label
+      : onboarding.ownAgent
         ? "Its own sign-in"
         : t("zl5.onboarding.connectLater", "Connect later");
     const workStyleLabel =
@@ -1582,7 +1572,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             aria-label={t("zl5.onboarding.setupStatusAria", "Setup status")}
           >
             <div className="onboarding-recap-status-item">
-              <span>{t("zl5.onboarding.recapAssistant", "Assistant")}</span>
+              <span>Assistant</span>
               <strong>{onboarding.data.assistantName || "ThWork"}</strong>
             </div>
             <div className="onboarding-recap-status-item">
@@ -1601,9 +1591,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           >
             <section className="onboarding-recap-card onboarding-recap-card-featured">
               <div className="onboarding-recap-card-copy">
-                <span className="onboarding-recap-row-label">
-                  {t("zl5.onboarding.recapAssistant", "Assistant")}
-                </span>
+                <span className="onboarding-recap-row-label">Assistant</span>
                 <strong>{onboarding.data.assistantName || "ThWork"}</strong>
                 <p>{workspaceSummary.assistantStyle}</p>
               </div>
@@ -1621,19 +1609,10 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
                 <strong>{providerName}</strong>
                 <p>
                   {onboarding.data.selectedProvider
-                    ? onboarding.usesClaudeCode
-                      ? "New sessions run in your own Claude Code."
-                      : t(
-                          "zl5.onboarding.routeNote",
-                          "{access}. This route powers the same ThWork tools, memory, and workflows.",
-                          { access: providerAccess },
-                        )
-                    : onboarding.usesClaudeCode
-                      ? "New sessions run in your own Claude Code."
-                      : t(
-                          "zl5.onboarding.connectLaterNote",
-                          "Connect an account, API, gateway, cloud route, or local model later in Settings.",
-                        )}
+                    ? `${providerAccess}. This route powers the same ThWork tools, memory, and workflows.`
+                    : onboarding.ownAgent
+                      ? `New sessions run in your own ${onboarding.ownAgent}.`
+                      : "Connect an account, API, gateway, cloud route, or local model later in Settings."}
                 </p>
               </div>
               <div className="onboarding-recap-edit-actions">
@@ -1918,7 +1897,7 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
             else onboarding.completeOnboarding();
           }}
         >
-          {t("zl5.onboarding.exploreThWork", "Explore ThWork")}
+          Explore ThWork
         </button>
         {onboarding.preparingFirstResult && (
           <button
@@ -1959,9 +1938,11 @@ export function Onboarding({ onComplete, workspaceId, initialDraft }: Onboarding
           signingIn={false}
           disabled={signingIn !== null}
           onConnectChatGPT={() => void onboarding.signInWithAccount("chatgpt")}
-          onClaudeCode={onboarding.confirmClaudeCode}
+          onClaudeCode={() => onboarding.confirmOwnAgent("Claude Code")}
           onContinue={(account) =>
-            account === "claude" ? onboarding.confirmClaudeCode() : onboarding.confirmChatGPT()
+            account === "claude"
+              ? onboarding.confirmOwnAgent("Claude Code")
+              : onboarding.confirmChatGPT()
           }
         />
         <button

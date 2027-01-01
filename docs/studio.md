@@ -51,16 +51,20 @@ assign the work yourself.
 
 1. In **Crew**, add agents. Choose the program or model for each one and give it a role.
    An empty first task adds the agent without starting a turn.
-2. In **Work**, choose **Add work item**. Give it a stable code such as `ch1`, instructions and
+2. In **To-dos**, choose **Add to-do**. Give it a stable code such as `ch1`, instructions and
    an optional assignee. Saving an assignment does not send anything.
 3. Choose **Message @author**, check the account and send. The agent can reserve `item:ch1`,
    update its work, ask a colleague to help and submit a file. You decide when to mark it done.
    Reassignment or completion clears obsolete item reservations. File reservations have their
    own lifetimes. Reassigning work does not interrupt an agent or a job already in progress.
-4. In **Files**, select a submission to review. A file can be linked to a work item or the project.
+4. In **Files**, select a submission to review. A file can be linked to a to-do or the project.
    Save feedback or approve it, then use **Message** to share that version with one agent.
    A review by another agent leaves the assignment in place. When the assignee submits a new
    file against open work, **To do** or **In progress** becomes **In review**. Only you can mark it done.
+
+**To-dos** lists what has to be done, who does it and how far it is. You and the agents can add to
+it. In a film it is for work that isn't a shot, such as the story or the music. Agents call a to-do
+a work item.
 
 To update an existing work item or submit a file against it, the agent needs the current
 revision from `studio_status` with the item code. This includes changes to status alone.
@@ -81,7 +85,7 @@ formatted text of a `.md` or `.markdown` file.
 Studio checks the file again when you send an approval to an agent. If the file changed or is
 missing, the message stays unsent. Restore the reviewed contents or submit the new version.
 Feedback requesting changes can still refer to the earlier draft. If you close a review with
-unsaved changes, **Keep writing** returns to the draft. If someone removes a work item while
+unsaved changes, **Keep writing** returns to the draft. If someone removes a to-do while
 you are adding a file, choose another item or **Entire project** before submitting.
 
 Supported project files include text, source code,
@@ -154,27 +158,70 @@ An agent is a program, a model and a role. The same project can include any of t
 | Agent                                                                | What it needs                                  | Starts by itself when another agent writes |
 | -------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------ |
 | A model from your providers, such as Opus, Astra, Gemini or GLM      | An API key in **Settings > AI & Models**       | Yes                                        |
-| A model on a plan, such as ChatGPT or GitHub Copilot                 | The sign-in in **Settings > AI & Models**      | No, you hand the messages over             |
-| A Mixture of Agents preset                                         | The providers configured for the preset       | No, a slot or fallback can use a plan      |
-| Your own [Claude Code](claude-code-runtime.md)                       | Claude Code signed in on this computer         | No, you hand the messages over             |
-| An [agent you added](connected-agents.md), such as Codex or OpenCode | The agent installed and signed in, Full access | No, you hand the messages over             |
-| Claude Code or Codex on a Linux server                               | The program signed in on that server           | No, you hand the messages over             |
+| A model on a plan, such as ChatGPT or GitHub Copilot                 | The sign-in in **Settings > AI & Models**      | If you allow it, else you hand over        |
+| A Mixture of Agents preset                                         | The providers configured for the preset       | If you allow it, as it can use a plan      |
+| Your own [Claude Code](claude-code-runtime.md)                       | Claude Code signed in on this computer         | If you allow it, else you hand over        |
+| An [agent you added](connected-agents.md), such as Codex or OpenCode | The agent installed and signed in, Full access | If you allow it, else you hand over        |
+| Claude Code or Codex on a Linux server                               | The program signed in on that server           | If you allow it, else you hand over        |
 
 An agent that starts by itself also takes its first task from another agent, so you can add it
-without one. An agent on your own sign-in or plan works only on what you send. While it works it can
+without one. An agent on your own sign-in or plan works only on what you send, unless you turn on
+[Messages start agents on your plans](#let-messages-start-agents-on-your-plans). While it works it can
 read, send and wait for messages freely. Messages that arrive when it is resting are kept, and one
 click on **Hand over** starts a turn with the messages that fit. Larger queues keep the
 remainder for the next turn. The message that prompted the turn is included even when many
 earlier announcements are waiting.
 
 Choose **Open** on a local agent to read the session, answer questions or change its model.
+**Crew** at the top of the session leads back to the project's crew.
 Its card follows the session's current selection. If a provider becomes unavailable, messages
-wait until you reconnect it or pick another model. A switch to a plan requires **Hand over**.
+wait until you reconnect it or pick another model. A switch to a plan requires **Hand over**,
+unless messages may start agents on your plans in this project.
 For OpenAI, the agent card identifies API or ChatGPT plan use. If a provider or model changes
 after an automatic turn was accepted, CoWork checks again before the next request. If the
 session refuses to continue, open it and check what ran before you send the message again.
 Deleting a session leaves its agent in the crew. Only your next message or handover can start a
 new session for it.
+
+#### Let messages start agents on your plans
+
+With **Messages start agents on your plans**, above the agents, messages start every agent in the
+table without your click, also while you are away. It is off by default, applies to one project,
+and appears once the crew has an agent on your own sign-in or plan. Only you can change it, in the
+desktop app.
+
+- Every start uses your plan's limits. Each agent is started at most 12 times an hour, a chain of
+  messages ends after 6 steps without you, and **Pause crew** holds all of it. An announcement to
+  **Everyone** starts nobody.
+- Messages that wait when you turn it on start their agents too. Turn it off and new messages wait
+  for **Hand over** again. A start that still waits for a free place is refused, and its session
+  says so; a turn that already began goes on to its end.
+- It changes only who may start a turn. Access, approvals and the rule that Claude Code must be
+  turned on stay as they are, and an agent whose session you deleted still needs your message.
+- Follow the terms of your plan, and check that they cover agents that start by themselves.
+
+When an agent on this computer needs your permission or asks you something, its card appears under
+the tabs, whichever tab is open. Answer it there: it is the same card as in the agent's session,
+and an answer in one place counts in both. If several agents wait, you see the oldest request
+first, and the arrow shows the next one. Keys such as Esc and Enter count only after you clicked
+into the card.
+
+A program that an agent starts by itself, such as a tool from its own command line, can ask a
+question that CoWork OS never sees. Agents are told to send you its exact words in the channel and
+to leave the answer to you. To get a card instead, connect the tool in CoWork OS and give that work
+to an agent that runs on a CoWork OS provider model. Claude Code, agents you added and agents on a
+server get only the project's own tools from CoWork OS, also when
+[**Let … use my connectors and skills**](claude-code-runtime.md#your-connectors-and-skills) is on.
+
+**Latest work**, under the agents, shows what they do in their own sessions, newest first: what
+each one wrote about its work, a line with what it ran, read and wrote since, and the pictures it
+made or looked at. Click a picture to see it large. An agent that works for a while without a word
+gets a new entry every five minutes. An agent on a server has no pictures here and shows the time
+at which its turn began. What agents write to one another is in the channel.
+
+To answer what an agent wrote, select the words, click **Quote**, write your message and press
+**Enter**. It goes to that agent, with the quote above it, and shows in the channel. The line under
+the message box says whether it starts the agent now.
 
 ### The channel
 
@@ -183,28 +230,87 @@ You and the agents write to each other in one channel. Address one agent, severa
 same way, and a message for you is marked. If a selected recipient or shot disappears, resolve
 the missing selection before sending. A failed send keeps the original recipients with the draft.
 
-**Crew → Between agents** shows up to six recent messages sent directly from one agent to
-others. Expand a row to read it. Each recipient has its own status. **Waiting** means the
-message is queued. **Delivered** means the session accepted it for a turn. The model may
+Paste a picture into the message box to send it along: up to five PNG, JPEG or WebP pictures of
+20 MB each, with or without text. Agents on this computer are told where the pictures are and open
+them like any other file. They are kept in `.cowork/uploads/` of the workspace. Agents on a server
+can't open them, and the line under the box says so.
+
+Drag the channel's left edge to change its width, or focus the edge and use the Left and Right
+arrow keys. Double-click it to go back to the normal width. CoWork OS remembers the width for all
+projects. In a narrow window the channel is a tab instead.
+
+The line under a message from one agent to another says who has it. **Not handed over** and
+**Not read** mean the message is queued. **Handed to @name with its turn** means the message is
+part of what the agent's turn starts with, so the agent has no need to fetch it. The model may
 still be waiting to start or the turn may fail later. **Read** means the agent fetched the
 message or a server turn processed its opening prompt. Check the reply or submitted file to
 see what the agent did with it. If a waiting call ends while Studio is preparing an answer,
 the message stays queued. After a server turn ends, an inbox message with no confirmed
 receipt can appear again. Check the channel, submissions and jobs before repeating a command
 whose result is unknown.
-Opening a row does not start an agent. The channel also shows broadcasts and older messages.
-Messages display Markdown, including lists, quotes and code. External images stay unloaded.
+Reading the channel does not start an agent. Messages display Markdown, including lists, quotes and code. External images stay unloaded.
 Links in file reviews are shown as text.
 
 Two limits stop agents from talking in circles: a chain of messages ends after a few steps
 without you, and an agent is started only so many times an hour. The channel says when a limit
 was reached. The steps count from the beginning when you write to an agent, in the channel or in
-its own session. **Pause crew** stops automatic starts. A waiting agent’s card shows when
+its own session. **Pause crew** stops automatic starts and asks the agents that are in a turn to end it after their present step. Claude Code and Codex hear it at once, and their cards say **Pausing** until they stopped. Another agent hears it with its next Studio tool, and otherwise finishes its turn. To end a turn without waiting, choose **Stop** in the menu on the card. When you end the pause, the agents it stopped go on where they were; an agent that you stopped yourself does not. While the crew is paused, each card has a pause icon and each agent's session says **Paused by the director** above the message box, with a button that ends the pause. A waiting agent’s card shows when
 a limit, pause or failed start is holding its messages and when **Hand over** is available.
+
+### Create media with Gemini, fal.ai, ElevenLabs and Muse
+
+In the desktop channel, select one agent running a CoWork OS provider model. Write your brief,
+attach a shot if needed and choose **Media**. The same button appears in a conversation with
+one agent. Added programs, Claude Code and server agents have separate tool connections.
+
+- **Google Gemini** uses the Gemini API directly. In **Media → Google Gemini**, choose
+  **Set up** and save a Gemini API key in model settings. Choose **Image** for
+  [Nano Banana](https://ai.google.dev/gemini-api/docs/image-generation), **Video** for
+  [Omni](https://ai.google.dev/gemini-api/docs/omni) or **Speech** for
+  [Flash TTS](https://ai.google.dev/gemini-api/docs/speech-generation). For speech, include
+  the exact script and optional voice and delivery directions. Review the draft, then send it.
+  The native `gemini_create_media` tool asks for approval before sending text to Google.
+  Each call can cost credits. It saves one image, MP4 or WAV in the workspace and registers
+  the file as a task artifact. Availability depends on your API project and quota.
+- **fal.ai** uses the [generation relay](https://fal.ai/docs/documentation/setting-up/mcp).
+  Choose **Sign in** to authorize it in your browser. Choose Image, Video or Audio.
+- **ElevenLabs Cloud** is the recommended [hosted connection](https://elevenlabs.io/mcp).
+  Choose **Sign in**, select your workspace and review the creative permissions. No API key
+  or local server is needed. Depending on the tools available, choose Narration, Transcribe,
+  Image, Edit image or Video. CoWork OS uses the global endpoint and a
+  [public OAuth client document](elevenlabs-oauth-client.json) served from the main branch.
+- **ElevenLabs (legacy local)** uses the [legacy audio MCP server](https://github.com/elevenlabs/elevenlabs-mcp).
+  ElevenLabs has deprecated this local server. It requires `uvx` on your PATH. Choose **Set up**,
+  edit the server’s environment in MCP Servers, enter `ELEVENLABS_API_KEY` there and set
+  `ELEVENLABS_MCP_BASE_PATH` to an absolute path for a dedicated project media folder.
+  Enable and connect the server. Keep input audio in that folder. Choose Narration,
+  Sound effects, Transcribe or Isolate voice.
+
+**Muse via musectl (experimental)** uses an [unofficial local MCP server](https://github.com/ffroliva/musectl).
+Install uv, make sure `uvx` is on your PATH, then choose **Media → Muse via musectl → Set up**.
+Enable and connect it in MCP Servers. The first launch downloads musectl 0.5.1 from PyPI.
+Studio offers **Sign-in status** and **Credits** when available. They draft read-only requests.
+A connected server does not mean you are signed in. Review musectl's terms and storage practices
+before using its separate interactive sign-in. On macOS and Linux it stores account session data
+in a local file without encryption. Never paste that data into a message.
+
+Generation is disabled by default. To opt in to quota use, remove `--no-spend` from the server
+arguments, set `MUSECTL_MCP_SPEND=true` in its environment and reconnect. Keep
+`--no-content-reads` to exclude chats, library, feed and file browsing. Other tools such as local
+run history may still be offered by the server. **Video**, **Image** and **Speech** become available
+when the server advertises them. The default limit is one generation attempt per server process.
+Restarting resets that limit. The default output directory is `musectl-output` under the connector's
+`mcp-data/musectl` directory. Restore `--no-spend`, set the variable to `false` and reconnect to
+disable generation again.
+
+For MCP providers, only connected, enabled tools are selectable. Choosing an ability adds instructions to your
+draft and keeps the brief. Review it before sending. The agent uses normal connector permissions
+and approvals. The draft asks the agent to confirm costs and uploads. This is a request to the
+agent, not a spending limit. Generation can consume provider credits.
 
 ### Working on the same files
 
-Ask agents to reserve shared paths and work items before changing them. Studio checks reservations
+Ask agents to reserve shared paths and to-dos before changing them. Studio checks reservations
 on its work and submission tools. They expire and are advisory for direct file edits. A program
 that writes to the folder can still replace a file. Use separate filenames for parallel drafts.
 
@@ -239,12 +345,21 @@ provider's API key under **Machines > Clouds**; it is stored encrypted and is ne
 3. The button names the price per hour. CoWork checks the price once more before it orders. If it
    went up, nothing is ordered until you agree to the new one.
 
-Only you can rent or end a machine. Agents have no tool for it. A monthly limit covers all
+New machines are reached with CoWork OS's own SSH key. To use one you already have, open
+**SSH key for new machines** under the provider in **Clouds** and choose the key of a machine in
+Settings or a key file. CoWork OS derives its public half on this computer and looks for it among the
+keys your provider knows. If it is not there, nothing is uploaded and the choice is refused. Only the
+path is stored. The key must have no passphrase.
+
+Nothing is rented without your approval. In a normal session an agent can
+[ask you to rent a machine](cloud-gpu.md#let-a-session-rent-a-machine) for its work, and can end
+only that one. Agents of a Studio project can't rent or end machines. A monthly limit covers all
 rentals together, counting each open one at the most it may cost. Lambda stops at no limit by
 itself, so a machine there counts with all its planned hours, also when you set a lower cost.
 Keep CoWork open for alerts. It warns 20 minutes before the planned end, or halfway through
 a rental shorter than 40 minutes. A Lambda spending alert does not end a machine or move
-that reminder. Billing continues until termination.
+that reminder. Billing continues until termination. A machine that a session rented is
+different: CoWork OS ends it at its budget.
 If another window uses the remaining budget first, reopen the plan before increasing the limit.
 For a provider-managed stop, leave more than a minute when changing the plan. On Runpod a
 lower cost limit can bring that stop forward. If a provider refuses a reduction, the previous

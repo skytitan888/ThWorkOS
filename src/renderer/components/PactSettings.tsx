@@ -19,7 +19,7 @@ const PREFERENCE_LABELS: Record<BusinessAgentProtocolPreference, string> = {
 
 const DEPLOYMENT_LABELS: Record<PactIdentityDeployment, string> = {
   none: "Not set up",
-  managed: "CoWork-managed signer",
+  managed: "CoWork OS-managed signer",
   self_hosted: "Self-hosted signer",
   development: "Development signer (local testing only)",
 };
@@ -176,10 +176,10 @@ export function PactSettings() {
   return (
     <div className="pact-settings">
       <p className="pact-settings-intro">
-        {t(
-          "zl5.pact.intro",
-          "Lets CoWork talk to a business's own agent for you, with your identity and, when the business offers it, only the account permissions you approve on the business's own sign-in page. CoWork never sees your password and asks before sending anything that changes your account.",
-        )}
+        Lets ThWork talk to a business&apos;s own agent for you, with your identity and, when the
+        business offers it, only the account permissions you approve on the business&apos;s own
+        sign-in page. ThWork never sees your password and asks before sending anything that
+        changes your account.
       </p>
       <div className="pact-settings-summary">
         <PactStatus ok={status.available} label={statusLabel} />
@@ -374,10 +374,8 @@ export function PactSettings() {
           <h4>{t("zl5.pact.providers", "Providers")}</h4>
         </div>
         <div className="pact-settings-hint pact-settings-section-note">
-          {t(
-            "zl5.pact.providersHint",
-            "A provider assigns CoWork an audience when it registers CoWork's issuer. Add the audience it gave you; a business card can never supply it.",
-          )}
+          A provider assigns ThWork an audience when it registers ThWork&apos;s issuer. Add
+          the audience it gave you; a business card can never supply it.
         </div>
         {status.providers.length === 0 ? (
           <div className="pact-settings-empty">
@@ -479,10 +477,8 @@ export function PactSettings() {
         </div>
         {activeGrants.length === 0 ? (
           <div className="pact-settings-empty">
-            {t(
-              "zl5.pact.noBusinesses",
-              "No business permissions yet. CoWork asks you to sign in with a business the first time a request needs access to your account there.",
-            )}
+            No business permissions yet. ThWork asks you to sign in with a business the first
+            time a request needs access to your account there.
           </div>
         ) : (
           <ul className="pact-settings-list">
@@ -516,11 +512,7 @@ export function PactSettings() {
                   onClick={() => {
                     if (
                       !confirm(
-                        t(
-                          "zl5.pact.disconnectConfirm",
-                          "Disconnect {name}? CoWork deletes its stored permission now. The business is not notified; to revoke it there, use the business's own account settings.",
-                          { name: grant.businessName },
-                        ),
+                        `Disconnect ${grant.businessName}? ThWork deletes its stored permission now. The business is not notified; to revoke it there, use the business's own account settings.`,
                       )
                     )
                       return;

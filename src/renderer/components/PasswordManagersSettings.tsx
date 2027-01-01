@@ -131,17 +131,12 @@ export function PasswordManagersSettings() {
   return (
     <div className="password-managers-settings">
       <p className="settings-description">
-        {t(
-          "zl9.pw.intro",
-          "Keep provider keys and connector secrets in your password manager. In any API key field, or in an MCP server's environment variables and headers, paste a reference instead of the key:",
-        )}{" "}
-        <code>op://Vault/Item/field</code> {t("zl9.pw.forOp", "for 1Password,")}{" "}
-        <code>bws://secret-id</code> {t("zl9.pw.forBws", "for Bitwarden Secrets Manager, or")}{" "}
-        <code>bw://Item/field</code>{" "}
-        {t(
-          "zl9.pw.forBw",
-          "for a Bitwarden item. CoWork reads the value when it is needed and keeps it in memory for up to 10 minutes; it is never saved.",
-        )}
+        Keep provider keys and connector secrets in your password manager. In any API key field, or
+        in an MCP server&apos;s environment variables and headers, paste a reference instead of the
+        key: <code>op://Vault/Item/field</code> for 1Password, <code>bws://secret-id</code> for
+        Bitwarden Secrets Manager, or <code>bw://Item/field</code> for a Bitwarden item. ThWork
+        reads the value when it is needed and keeps it in memory for up to 10 minutes; it is never
+        saved.
       </p>
       {error ? (
         <div className="settings-error" role="alert">
@@ -157,13 +152,10 @@ export function PasswordManagersSettings() {
       <section className="settings-section" aria-label="1Password">
         <h3>1Password</h3>
         <p className="settings-description">
-          {cliState(op?.installed, t("zl9.pw.opCli", "The 1Password CLI (op)"))}{" "}
-          {t(
-            "zl9.pw.opHint",
-            "With the 1Password app's CLI integration turned on, CoWork asks the app for each key and you approve it there. For runs nobody watches, such as",
-          )}{" "}
-          <code>cowork run</code>{" "}
-          {t("zl9.pw.orScheduled", "or scheduled tasks, add a service account token.")}
+          {cliState(op?.installed, "The 1Password CLI (op)")} With the 1Password app&apos;s CLI
+          integration turned on, ThWork asks the app for each key and you approve it there. For
+          runs nobody watches, such as <code>cowork run</code> or scheduled tasks, add a service
+          account token.
         </p>
         <div className="settings-field">
           <label htmlFor="op-service-account-token">
@@ -313,14 +305,10 @@ export function PasswordManagersSettings() {
       <section className="settings-section" aria-label="Bitwarden">
         <h3>Bitwarden</h3>
         <p className="settings-description">
-          {cliState(bw?.installed, t("zl9.pw.bwCli", "The Bitwarden CLI (bw)"))}{" "}
-          {t("zl9.pw.bwSignIn", "Sign in once with")} <code>bw login</code>{" "}
-          {t(
-            "zl9.pw.bwSessionInfo",
-            "in a terminal, then unlock here. The session stays in memory and ends when you lock it, quit CoWork, or after 30 idle minutes. For",
-          )}{" "}
-          <code>cowork run</code>, {t("zl9.pw.bwSet", "set")} <code>BW_SESSION</code>{" "}
-          {t("zl9.pw.bwFrom", "from")} <code>bw unlock --raw</code>.
+          {cliState(bw?.installed, "The Bitwarden CLI (bw)")} Sign in once with{" "}
+          <code>bw login</code> in a terminal, then unlock here. The session stays in memory and
+          ends when you lock it, quit ThWork, or after 30 idle minutes. For{" "}
+          <code>cowork run</code>, set <code>BW_SESSION</code> from <code>bw unlock --raw</code>.
         </p>
         {bw?.unlocked ? (
           <div className="password-managers-actions">
@@ -375,10 +363,7 @@ export function PasswordManagersSettings() {
       >
         <h3>{t("settingsx.passwordmanagers.testRef", "Test a reference")}</h3>
         <p className="settings-description">
-          {t(
-            "settingsx.passwordmanagers.testRefDesc",
-            "Checks that CoWork can read a reference. The value itself is not shown.",
-          )}
+          Checks that ThWork can read a reference. The value itself is not shown.
         </p>
         <div className="settings-field">
           <label htmlFor="secret-reference-test">Reference</label>

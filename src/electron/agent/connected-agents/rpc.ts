@@ -175,7 +175,7 @@ export class RpcConnection {
           id,
           error: {
             code: known ? error.code : -32603,
-            message: known ? error.message : "CoWork could not answer this request.",
+            message: known ? error.message : "CoWork OS could not answer this request.",
           },
         });
       }
@@ -184,3 +184,6 @@ export class RpcConnection {
     }
   }
 }
+
+/** What the rest of CoWork uses of a connection. codex-rpc.ts is another one, for Codex. */
+export type AgentRpc = Pick<RpcConnection, "isClosed" | "request" | "notify">;

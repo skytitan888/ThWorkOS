@@ -101,9 +101,13 @@ A call runs in CoWork, through the same policy, permission rules, spending limit
 
 Claude Code gets the result, never a connector's address or sign-in, so what a connector returns goes to Anthropic like the rest of the conversation. The tools work only while a turn runs. Second opinions, work handed over by another agent and Studio crews don't get them. Connectors that control the Mac or pay for things are left out, and so are built-in integrations that are not MCP connectors.
 
+### Undo
+
+A turn in which Claude Code wrote files ends with **Review** and **Undo**. CoWork keeps a copy of each file before Claude Code writes, edits or creates it, and **Undo** puts all files of the turn back. Claude Code hears about it with your next message. What a command changes is not covered, and the question before the undo says when the turn ran some. See [Undoing a turn's file changes](getting-started.md#undoing-a-turns-file-changes).
+
 ### Deletes in Full access
 
-In Full access Claude Code deletes files and folders with `rm`, and puts back files that `git checkout <branch> -- <file>` or `git restore <file>` names, without asking. There is no undo for these. It still asks before `rm` on:
+In Full access Claude Code deletes files and folders with `rm`, and puts back files that `git checkout <branch> -- <file>` or `git restore <file>` names, without asking. These are commands, so **Undo** doesn't bring the files back. It still asks before `rm` on:
 
 - the home folder, a folder in it, or a folder directly in Documents, Downloads and the like
 - the session's own folder as a whole, or a folder above it
@@ -150,11 +154,11 @@ Claude Code follows the instruction files at the top of the session's folder: `A
 | --- | --- |
 | `-p`, `--input-format stream-json`, `--output-format stream-json`, `--verbose` | One turn with structured messages, and no prompt text in the process list |
 | `--replay-user-messages` | Tells CoWork when a message was read, so **Send now** neither loses nor repeats one, and a turn after a restart is not taken as done too early |
-| `--permission-mode manual`, or `auto` with **Approve for me** | Nothing is accepted without CoWork, or its own auto mode decides |
+| `--permission-mode manual`, `auto` with **Approve for me**, or `plan` for a [plan](#plan-first) | Nothing is accepted without CoWork, or its own auto mode decides |
 | `--setting-sources user` | Your settings are needed for sign-in helpers. The project's own settings are not loaded, so a repository can't change what Claude Code may do. CoWork passes the [project's instructions](#project-instructions) itself |
 | `--strict-mcp-config`, `--mcp-config <file>` | The approval connection also carries project tools for an agent in [Studio](studio.md), and the four tools for [your connectors and skills](#your-connectors-and-skills) when you turned them on. No other MCP servers are offered. The file is readable by you alone and removed after the turn |
 | `--permission-prompt-tool mcp__cowork__approve` | Sends each request to CoWork |
-| `--tools <list>` | Only the ten tools CoWork has a decision for; for a second opinion only the three that read |
+| `--tools <list>` | Only the ten tools CoWork has a decision for; for a second opinion only the three that read; for a [plan](#plan-first) only those that look and ask |
 | `--allowedTools <list>` | Only the named Studio tools available to an agent in its project, or the four tools for your connectors and skills. CoWork asks about a connector call itself, so there is one card and not two |
 | `--append-system-prompt <note>`, or `--append-system-prompt-file <file>` when the project has instructions | Gives the [project's instructions](#project-instructions) from a file that is readable by you alone and removed after the turn. Also says that you read the conversation in a window that shows files and plays videos, so it doesn't hand you terminal commands to open them |
 | `--disable-slash-commands`, `--no-chrome` | None of its own skills or browser control that would act another way |
@@ -163,13 +167,19 @@ Claude Code follows the instruction files at the top of the session's folder: `A
 
 Settings that your organization manages for Claude Code still apply.
 
+## Plan first
+
+Choose **Plan** instead of **Do** to get a plan before anything changes. CoWork starts the turn in Claude Code's own plan mode (`--permission-mode plan`) with the tools `Read`, `Glob`, `Grep`, `WebFetch`, `WebSearch` and `AskUserQuestion` only. It can't run commands or write files, whatever access the session has, and CoWork refuses any other tool without a card. What it may look at follows the access you chose: with **Full access** it reads and opens web pages without asking, and otherwise it asks first, as always. With **Approve for me** you are asked too, because its auto mode is off while it plans. Your connectors, skills and the project tools of CoWork are not offered.
+
+Claude Code writes the plan as its answer. Then press **Start the work**, or write what to change in the plan. The work goes on in the same conversation, with the access you chose.
+
 ## Who can start it
 
-Only you, in the desktop window. CoWork refuses it for scheduled tasks, bots, message channels, the browser app, remote and headless callers, autonomous, team and temporary sessions, and chat-only, planning and read-only sessions, except a second opinion. A message from another agent can't use it either.
+Only you, in the desktop window. CoWork refuses it for scheduled tasks, bots, message channels, the browser app, remote and headless callers, autonomous, team and temporary sessions, and chat-only and read-only sessions, except a second opinion. A message from another agent can't start it either, with the two exceptions below.
 
 If the app closes during a turn, the session waits as interrupted. **Resume** continues the same conversation and doesn't repeat your message. Nothing starts again until you press it. If the session's temporary folder has gone, it is made again, empty, and both you and Claude Code are told.
 
-One exception starts from an agent: in a session that you started, an agent may propose handing a brief to Claude Code. You see the whole brief and approve it once. That run may only read in the workspace; it can't change files, run commands or use the network.
+Two exceptions start from an agent. In a [Studio](studio.md#let-messages-start-agents-on-your-plans) project you can let the crew's messages start its agents, Claude Code included. That is off by default, set for each project, and limited to 12 starts an hour for each agent. And in a session that you started, an agent may propose handing a brief to Claude Code. You see the whole brief and approve it once. That run may only read in the workspace; it can't change files, run commands or use the network.
 
 You can also ask Claude Code for a [second opinion](second-opinion.md) on a reply of another model. That run starts with `Read`, `Glob` and `Grep` only, may read in the workspace, and never asks for more.
 
@@ -180,12 +190,12 @@ CoWork used to run Claude Code through the acpx adapter. That route is gone for 
 Settings shows how much of your 5-hour, weekly and per-model weekly limits is used, when each resets, and whether extra usage is on. A Claude Code session shows the fullest limit as a small ring under the message box; click it for all of them. The ring changes color when a limit is close, reached, or when extra usage is being billed.
 
 - **Source.** The structured report behind Claude Code's `/usage` command, and the limit notices it sends during a turn. Anthropic marks the report as experimental, so it can change or disappear.
-- **How often.** When you open the Claude Code settings or a Claude Code session, about every five minutes while either is on screen, after a turn, right after a limit resets, and when you choose **Refresh**. Other automatic reads are at least five minutes apart, and failures wait longer each time. **Refresh** also works during that wait. The panel says how long ago the figures were read, and when a refresh failed.
+- **How often.** When you open the Claude Code settings or a Claude Code session, about every five minutes while either is on screen, after a turn, right after a limit resets, every 15 minutes while a reminder for the end of a limit is set, and when you choose **Refresh**. Other automatic reads are at least five minutes apart, and failures wait longer each time. **Refresh** also works during that wait. The panel says how long ago the figures were read, and when a refresh failed.
 - **Cost.** `/usage` makes no model call. CoWork checks that on every read and stops asking if a version ever makes one.
 - **What is kept.** Percentages, the name of each limit, reset times and the state of extra usage, in memory only.
 - **What it means.** The figures are Claude Code's own, include your use outside CoWork, and don't include your use since they were read. A limit that has reset since then shows no percentage until the next read, and the figures of one account are removed when CoWork sees another one. CoWork only shows them. It never uses them to change your account, model or runtime.
 - **Why it can run out sooner than in a terminal.** CoWork starts Claude Code with `claude -p`. In an [open report](https://github.com/anthropics/claude-code/issues/97074), people who ran the same work both ways measured about 1.5 to 2 times the use of the 5-hour limit with `claude -p`. Their results for the weekly limit differ, from no gap to about 1.75 times. Anthropic had not confirmed or explained it when this was written (2026-12-31), and it has not been measured in CoWork. If a limit matters more to you than working here, run long jobs in the terminal.
-- **When a turn stops at a limit.** The session shows the reset time and two choices. **Continue with…** opens [the review](providers.md#when-a-plans-usage-limit-is-reached) that takes the work to another agent or model. **Remind me when it resets** sends you a notification once the limit has reset. CoWork never continues or switches a Claude Code session by itself: it runs only on messages you send.
+- **When a turn stops at a limit.** The session shows the reset time and two choices. **Continue with…** opens [the review](providers.md#when-a-plans-usage-limit-is-reached) that takes the work to another agent or model. **Remind me when it resets** sends you a notification once the limit has reset, or earlier when all the figures above show room again. CoWork never continues or switches a Claude Code session by itself: it runs only on messages you send.
 
 With an API key or a cloud provider there are no plan limits, and Settings says so. What can't be read is left out instead of guessed, and the panel says so.
 
@@ -220,6 +230,7 @@ With an API key or a cloud provider there are no plan limits, and Settings says 
 | What it is doing, shown while it works | `src/electron/agent/claude-code/__tests__/progress.test.ts`, `src/renderer/utils/__tests__/task-event-append.test.ts` |
 | No route through acpx | `src/electron/agent/__tests__/AcpxRuntimeRunner.test.ts` |
 | Settings and message box | `src/renderer/components/__tests__/claude-code-ui.test.ts` |
+| Planning in the app, with the real program | `scripts/qa/plan-first.mjs` |
 | All of it with the real program | `scripts/qa/local-agent-cli-smoke.mjs`, with Claude Code 2.1.358, a dummy key and a local stand-in for the model |
 
 A real subscription was checked by hand on macOS on 2026-12-25: sign-in state, one approved command, a follow-up, and the plan limits.

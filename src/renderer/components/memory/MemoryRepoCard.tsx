@@ -99,15 +99,9 @@ export function importResultMessage(
   ].filter(Boolean);
   return {
     tone: "success",
-    text: tr(
-      "mem.card.imported",
-      "Imported {label}{from} into the inbox{extra}. Keep the ones you want in What ThWork knows.",
-      {
-        label: plural(result.imported, tr("mem.card.note", "note"), tr("mem.card.notes", "notes")),
-        from,
-        extra: extra.length ? tr("mem.card.extra", " ({list})", { list: extra.join("; ") }) : "",
-      },
-    ),
+    text: `Imported ${plural(result.imported, "note", "notes")}${from} into the inbox${
+      extra.length ? ` (${extra.join("; ")})` : ""
+    }. Keep the ones you want in What CoWork OS knows.`,
   };
 }
 
@@ -136,10 +130,7 @@ export function memoryRepoStatusLine(status: MemoryRepoStatusReport | null): {
   if (!status)
     return { tone: "neutral", text: tr("mem.card.checking", "Checking the memory folder...") };
   if (!status.enabled)
-    return {
-      tone: "neutral",
-      text: tr("mem.card.off", "Off. Memory is kept in ThWork's database."),
-    };
+    return { tone: "neutral", text: "Off. Memory is kept in CoWork OS's database." };
   if (!status.ready) {
     return {
       tone: "warning",
@@ -673,17 +664,7 @@ export function MemoryRepoCard({
               <p className="settings-form-hint" role="status">
                 {line.tone === "warning" ? `${line.text} ` : ""}
                 {inbox > 0
-                  ? t(
-                      "mem.card.inboxEntries",
-                      "{count} entry(ies) in the inbox; keep them in What ThWork knows.",
-                      {
-                        count: plural(
-                          inbox,
-                          t("mem.card.entry", "entry"),
-                          t("mem.card.entries", "entries"),
-                        ),
-                      },
-                    )
+                  ? `${plural(inbox, "entry", "entries")} in the inbox; keep them in What CoWork OS knows.`
                   : ""}
               </p>
             )}

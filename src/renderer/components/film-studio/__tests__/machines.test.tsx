@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { StudioJob, StudioMachinesSnapshot, StudioRental } from "../../../../shared/studio";
 import type { StudioActions, StudioRead } from "../../../state/film-studio-store";
-import { CloudKeyForm } from "../CloudKeys";
+import { CloudKeyForm, CloudSshKey } from "../CloudKeys";
 import { EndMachineDialog, EndReview } from "../EndMachineDialog";
 import * as answers from "../use-answer";
 import { GpuMeters } from "../GpuMeters";
@@ -769,9 +769,9 @@ describe("dialogs", () => {
           />,
         ),
       );
-    const cards = { id: "cards", name: "Work on 1 card that CoWork did not start" };
+    const cards = { id: "cards", name: "Work on 1 card that CoWork OS did not start" };
     const alone = review({ runningJobs: [cards] });
-    expect(alone).toMatch(/Still at work Work on 1 card that CoWork did not start/);
+    expect(alone).toMatch(/Still at work Work on 1 card that CoWork OS did not start/);
     expect(alone).not.toMatch(/render still|renders still|No render runs/);
     const jobs = ["a", "b"].map((id) => ({ id, name: `render ${id}` }));
     expect(review({ runningJobs: [...jobs, cards] })).toMatch(
@@ -791,7 +791,7 @@ describe("dialogs", () => {
     expect(lost).not.toMatch(/checked|frame/i);
     const unknown = {
       id: "files",
-      name: "The files on the machine; CoWork can't look",
+      name: "The files on the machine; CoWork OS can't look",
       missing: 0,
     };
     expect(review({ unsaved: [unknown] })).toContain("Files not compared The files on");
@@ -808,7 +808,7 @@ describe("dialogs", () => {
           reviewId: "a".repeat(64),
           rentalId: "rental-1",
           runningJobs: [],
-          unsaved: [{ id: "files", name: "CoWork cannot check this disk.", missing: 0 }],
+          unsaved: [{ id: "files", name: "CoWork OS cannot check this disk.", missing: 0 }],
           costUsd: 0,
         },
         error: null,
@@ -1033,5 +1033,50 @@ describe("a new address", () => {
     expect(text).toContain("Or enter the new address");
     expect(text).toContain("2 jobs may still run at the old address.");
     expect(text).not.toContain("Look again");
+  });
+});
+
+describe("the SSH key for rented machines", () => {
+  const account = { cloud: "lambda", hasKey: true, endsItself: false } as const;
+  const key = (sshKey?: { file: string; name?: string }, actions: StudioActions = quietActions) =>
+    draw(<CloudSshKey account={{ ...account, sshKey }} candidates={[]} actions={actions} />);
+
+  it("is CoWork OS's own until the person chooses one", () => {
+    expect(words(key())).toContain("SSH key for new machines CoWork OS's own key");
+  });
+
+  it("shows the file, and the other name the provider knows it by", () => {
+    expect(words(key({ file: "/keys/render.pem", name: "laptop" }))).toContain(
+      "render.pem, known there as laptop",
+    );
+    expect(words(key({ file: "/keys/laptop", name: "laptop" }))).not.toContain("known there");
+  });
+
+  it("says why a key was refused", () => {
+    const refused = "Lambda does not know the key render.pem.";
+    expect(words(key(undefined, failing("cloud-ssh-key:lambda", refused)))).toContain(refused);
+  });
+
+  it("describes a session's rental by its budget, which ends it", () => {
+    const now = STUDIO_NOW;
+    const html = view(
+      live({
+        ...machinesSnapshot(),
+        rentals: machinesSnapshot().rentals.map((rental) => ({
+          ...rental,
+          state: "starting" as const,
+          machineId: undefined,
+          task: {
+            taskId: "task-1",
+            estimateUsd: 4,
+            estimateMinutes: 60,
+            stopsAt: now + 3_600_000,
+            warnsAt: now + 3_000_000,
+          },
+        })),
+      }),
+    );
+    expect(words(html)).toContain("The session's budget ends it in");
+    expect(words(html)).not.toContain("spending alert");
   });
 });

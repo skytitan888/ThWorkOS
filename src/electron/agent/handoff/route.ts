@@ -3,9 +3,10 @@ import {
   CLAUDE_CODE_RUNTIME_CONFIG,
   withClaudeCodeOptions,
 } from "../../../shared/claude-code-runtime";
+import { parseGatewayRequester } from "../../../shared/gateway-requester";
 import type { AgentConfig, Task, Workspace } from "../../../shared/types";
 import { loadPolicies } from "../../admin/policies";
-import { assertAcpxExecutionAuthority } from "../AcpxRuntimeRunner";
+import { resolveConnectedAgentAccess } from "../connected-agents/access";
 import { resolveClaudeCodeTaskAccess } from "../claude-code/access";
 import { assertClaudeCodeMode } from "../claude-code/admission";
 import { ClaudeCodeSettingsManager } from "../claude-code/settings";
@@ -59,6 +60,9 @@ export function resolveHandoffRoute(
   isolated: boolean,
 ) {
   const config = continuationConfig(task, workspace, isolated);
+  // The same work goes on with another agent, so the person who asked for it still waits.
+  const requester = parseGatewayRequester(task.agentConfig?.gatewayRequester);
+  if (requester) config.gatewayRequester = requester;
   if (target.kind === "model") {
     const provider = LLMProviderFactory.getAvailableProviders().find(
       (p) => p.configured && p.type === target.providerType,
@@ -81,7 +85,7 @@ export function resolveHandoffRoute(
       config,
       label: provider.name + " · " + (model.displayName || target.modelKey),
       authority:
-        "Uses your existing provider connection. CoWork tools follow the current access profile. No automatic backup or previous one-time approvals.",
+        "Uses your existing provider connection. CoWork OS tools follow the current access profile. No automatic backup or previous one-time approvals.",
     };
   }
   if (config.allowedTools || config.toolRestrictions?.length || config.connectorsOff?.length)
@@ -101,7 +105,7 @@ export function resolveHandoffRoute(
       config,
       label: "Claude Code · " + (target.model || "default"),
       authority:
-        "Your installed Claude Code runs outside the CoWork sandbox with " +
+        "Your installed Claude Code runs outside the CoWork OS sandbox with " +
         (access === "full" ? "Full access" : "approval prompts") +
         ". It keeps its own history. Sign-in is checked by the program when you send.",
     };
@@ -109,20 +113,15 @@ export function resolveHandoffRoute(
   const agent = ConnectedAgentsStore.get(target.agentId);
   if (!agent?.enabled || agent.status.state !== "ready")
     throw new Error("The agent isn't ready. Check it in Settings or choose a connected model.");
-  assertConnectedAgentMode(task, agent.name);
-  try {
-    assertAcpxExecutionAuthority(workspace.permissions, loadPolicies().runtime);
-  } catch {
-    throw new Error(
-      agent.name +
-        " needs unrestricted Full access. Keep your current limits and choose a connected model.",
-    );
-  }
+  assertConnectedAgentMode(task, agent.name, agent.program);
+  const access = resolveConnectedAgentAccess(agent, workspace.permissions, loadPolicies().runtime);
   config.externalRuntime = connectedAgentRuntime(target.agentId, target.choices);
   return {
     config,
     label: agent.name,
     authority:
-      "This installed program uses Full access outside the CoWork sandbox. It can change files and use the network. The original conversation stays here.",
+      access === "ask"
+        ? "This installed program runs outside the CoWork OS sandbox and asks you before every change. The original conversation stays here."
+        : "This installed program uses Full access outside the CoWork OS sandbox. It can change files and use the network. The original conversation stays here.",
   };
 }

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { remarkGfm } from "../utils/remark-gfm";
 import { Download, CheckCircle, XCircle } from "lucide-react";
 import { MarkdownTable } from "./MarkdownTable";
 import { transformReleaseNotesUrl } from "../utils/release-notes-markdown";
@@ -185,10 +185,8 @@ export function UpdateSettings() {
           )}
         </p>
         <p className="settings-description">
-          {t(
-            "settingsx.update.license",
-            "ThWork OS is MIT-licensed and does not require a subscription. Model eligibility, limits, and usage charges remain with each provider.",
-          )}
+          CoWork OS is MIT-licensed and does not require a CoWork OS subscription. Model
+          eligibility, limits, and usage charges remain with each provider.
         </p>
         <div className="update-actions">
           <a

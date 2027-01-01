@@ -71,6 +71,7 @@ const VALID: Record<StudioMethodName, Record<string, unknown>> = {
   "films.archive": { ...film, archived: true },
   "films.pickFolder": {},
   "films.pause": { ...film, paused: true },
+  "films.planStarts": { ...film, on: true },
   "films.crewMachines": { ...film, machineIds: ["m-1"] },
   "films.watch": { filmId: null, machines: true },
   "shots.detect": film,
@@ -92,10 +93,14 @@ const VALID: Record<StudioMethodName, Record<string, unknown>> = {
   "seats.startOver": { ...film, seatId: "a" },
   "seats.deliver": { ...film, seatIds: ["a"] },
   "seats.turns": { ...film, seatId: "a" },
+  "seats.updates": film,
+  "seats.picture": { ...film, seatId: "a", pictureId: "p", width: 320 },
+  "seats.ofSession": { taskId: "t" },
   "seats.pushFiles": { ...film, seatId: "a", paths: [] },
   "seats.remoteFiles": { ...film, seatId: "a" },
   "seats.pullFiles": { ...film, seatId: "a", paths: ["src/scene.py"], replace: false },
   "messages.send": { ...film, body: "Hello", toSeatIds: [], toEveryone: true },
+  "messages.picture": { ...film, messageId: "m", name: "picture-1.png", width: 320 },
   "messages.older": { ...film, beforeSeq: 12 },
   "claims.release": { ...film, claimId: "c" },
   "cuts.add": { ...film, shotId: null },
@@ -135,6 +140,9 @@ const VALID: Record<StudioMethodName, Record<string, unknown>> = {
   "clouds.saveKey": { cloud: "lambda", key: "not-a-real-key" },
   "clouds.removeKey": { cloud: "lambda" },
   "clouds.offers": {},
+  "clouds.sshKeys": {},
+  "clouds.setSshKey": { cloud: "lambda", from: { machineId: "m1" } },
+  "rentals.ofTask": { taskId: "task-1" },
   "rentals.rent": {
     offerId: "lambda:gpu_4x_a6000:us-east-1",
     name: "Fetih render",
@@ -280,6 +288,9 @@ describe("requests to the Studio", () => {
     ["seats.pullFiles", { paths: ["a\u0000b"] }],
     ["messages.send", { body: "x".repeat(8_001) }],
     ["messages.send", { body: "  " }],
+    ["messages.send", { body: "", pictures: [] }],
+    ["messages.send", { pictures: Array.from({ length: 6 }, () => ({ data: "aGk=" })) }],
+    ["messages.send", { pictures: [{ data: "aGk=", path: "/etc/passwd" }] }],
     ["films.get", { filmId: "../film" }],
     ["rentals.rent", { capUsd: -1 }],
     ["rentals.rent", { hours: Number.POSITIVE_INFINITY }],
@@ -289,6 +300,11 @@ describe("requests to the Studio", () => {
       "Invalid Studio request",
     );
     expect(request).not.toHaveBeenCalled();
+  });
+
+  it("takes a message that is only a picture", async () => {
+    const input = { ...VALID["messages.send"], body: "", pictures: [{ data: "aGk=" }] };
+    await expect(call("messages.send", input)).resolves.toBe("answer");
   });
 
   it.each([

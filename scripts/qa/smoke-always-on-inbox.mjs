@@ -202,6 +202,7 @@ try {
       COWORK_WEB_PUBLIC_ORIGIN: origin,
       COWORK_WEB_TRUSTED_PROXY_ADDRESSES: "127.0.0.1",
       COWORK_IMPORT_ENV_SETTINGS: "1",
+      COWORK_SKIP_ENV_FILE: "1",
       COWORK_GOOGLE_WORKSPACE_EMAIL: "inbox@example.invalid",
       COWORK_GOOGLE_WORKSPACE_CLIENT_ID: "p0-synthetic-google-client",
       COWORK_GOOGLE_WORKSPACE_REFRESH_TOKEN: "p0-synthetic-google-secret",
@@ -357,7 +358,7 @@ try {
         "automation navigation",
         async () => {
           if (await skip.isVisible()) await skip.click();
-          else if (await page.getByRole("heading", { name: "Welcome to CoWork" }).isVisible()
+          else if (await page.getByRole("heading", { name: "Welcome to CoWork OS" }).isVisible()
             && await start.isVisible()) await start.click();
           else if (await security.isVisible()) {
             await security.getByRole("checkbox", { name: "Don't show this again" }).check();

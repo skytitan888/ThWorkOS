@@ -4,7 +4,6 @@ import {
   saveChannelDecisionSetting,
   type DecisionSettingsChannel,
 } from "./channel-decision-settings";
-import { useI18n } from "../i18n";
 
 interface Props {
   channel: DecisionSettingsChannel;
@@ -12,7 +11,6 @@ interface Props {
 }
 
 export function ChannelDecisionSettings({ channel, onSaved }: Props) {
-  const { t } = useI18n();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string>();
   const pending = useRef(false);
@@ -42,11 +40,7 @@ export function ChannelDecisionSettings({ channel, onSaved }: Props) {
       if (generation.current === revision) onSaved(next);
     } catch (failure) {
       if (generation.current === revision)
-        setError(
-          failure instanceof Error
-            ? failure.message
-            : t("zl8.decisioncards.saveFailed", "Could not save decision cards."),
-        );
+        setError(failure instanceof Error ? failure.message : "Could not save decision cards.");
     } finally {
       if (generation.current === revision) {
         pending.current = false;
@@ -58,12 +52,11 @@ export function ChannelDecisionSettings({ channel, onSaved }: Props) {
   if (channel.type !== "slack" && channel.type !== "teams") return null;
   return (
     <div className="settings-section">
-      <h4>{t("zl8.decisioncards.title", "Decision Cards")}</h4>
+      <h4>Decision Cards</h4>
       <p className="settings-description">
-        {t(
-          "zl8.decisioncards.desc",
-          "Review requests from tasks you started in this channel. Your configured account can approve the displayed request once or deny it. Requests expire after 24 hours; changed requests or files need a fresh review in CoWork.",
-        )}
+        Review requests from tasks you started in this channel. Your configured account can approve
+        the displayed request once or deny it. Requests expire after 24 hours; changed requests or
+        files need a fresh review in ThWork OS.
       </p>
       <label className="settings-checkbox" htmlFor={`decision-cards-${channel.id}`}>
         <input
@@ -73,22 +66,16 @@ export function ChannelDecisionSettings({ channel, onSaved }: Props) {
           disabled={saving || (!enabled && !!enableError)}
           onChange={(event) => void save(event.target.checked)}
         />
-        {t("zl8.decisioncards.sendLabel", "Send approval decision cards")}
+        Send approval decision cards
       </label>
       <p className="settings-hint">
         {saving
-          ? t("zl8.decisioncards.saving", "Saving...")
-          : enableError ||
-            t(
-              "zl8.decisioncards.offDefault",
-              "Off by default. Approval uses this channel's existing permissions.",
-            )}
+          ? "Saving..."
+          : enableError || "Off by default. Approval uses this channel's existing permissions."}
       </p>
       <p className="settings-hint">
-        {t(
-          "zl8.decisioncards.directHint",
-          "Requests that cannot be reviewed here direct you to CoWork. An interrupted delivery may have an unknown outcome; check CoWork before responding there.",
-        )}
+        Requests that cannot be reviewed here direct you to ThWork OS. An interrupted delivery may
+        have an unknown outcome; check ThWork OS before responding there.
       </p>
       {error ? (
         <p className="settings-error" role="alert">

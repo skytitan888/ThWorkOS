@@ -4,6 +4,8 @@ import type { AgentConfig } from "../../../shared/types";
 import { claudeCodeTurnPermits } from "../claude-code/provenance";
 import { ClaudeCodeRunner } from "../claude-code/runner";
 import { ClaudeCodeSettingsManager } from "../claude-code/settings";
+import { PLAN_MODE, type InteractionModeSelection } from "../../../shared/interaction-mode";
+import { resolveInteractionMode } from "../strategy/interaction-mode";
 import { TaskExecutor } from "../executor";
 import { LLMProviderFactory } from "../llm/provider-factory";
 
@@ -194,14 +196,34 @@ describe("a task that runs in the person's Claude Code", () => {
       expect(executor.queuedMessageState("m1")).not.toBe("sending");
     });
 
+    it("tells a running turn something that starts nothing when nobody read it", async () => {
+      const { executor, queue, add } = setUp();
+      const told = executor.tellOutsideTurn("Stop after this step.");
+      expect(add).toHaveBeenCalledExactlyOnceWith(
+        "Stop after this step.",
+        [],
+        expect.any(Function),
+      );
+      add.mock.calls[0][2](false);
+      await expect(told).resolves.toBe(false);
+      expect(queue.map(({ messageId }) => messageId)).toEqual(["m1"]);
+
+      add.mockReturnValue(false);
+      expect(executor.tellOutsideTurn("Too late")).toBeNull();
+      add.mockClear();
+      executor.isRunning = false;
+      expect(executor.tellOutsideTurn("No turn")).toBeNull();
+      expect(add).not.toHaveBeenCalled();
+    });
+
     it("steers with it by itself, once the turn takes messages", async () => {
       const { executor, queue, add, permits } = setUp();
       queue.push({ message: "And why?", messageId: "m2", deliveryMode: "follow_up" });
       permits.permitMessage(executor.task.id, "How long?", "m1");
       permits.permitMessage(executor.task.id, "And why?", "m2");
       add.mockReturnValue(false);
-      executor.steerClaudeCodeTurn("m1");
-      executor.steerClaudeCodeTurn("m2");
+      executor.steerOutsideTurn("m1");
+      executor.steerOutsideTurn("m2");
       await executor.steeringChain;
       expect(executor.queuedMessageState("m1")).toBe("sending");
 
@@ -212,9 +234,29 @@ describe("a task that runs in the person's Claude Code", () => {
       expect(add.mock.calls.map(([text]) => text)).toEqual(["How long?", "And why?"]);
     });
 
+    it("keeps it for the next turn when only the wording made this one plan", async () => {
+      const { executor, queue, add, permits } = setUp();
+      const { task } = executor;
+      permits.permitMessage(task.id, "How long?", "m1");
+      const inMode = (selection: InteractionModeSelection, text: string) => {
+        task.agentConfig = resolveInteractionMode(task.agentConfig, selection, text);
+      };
+      inMode({ mode: "smart" }, "Just explain how this works.");
+      expect(executor.queuedMessageState("m1")).toBe("waiting");
+      executor.steerOutsideTurn("m1");
+      await expect(executor.sendQueuedMessageNow("m1")).rejects.toThrow("stays in the queue");
+      expect(add).not.toHaveBeenCalled();
+      expect(queue).toHaveLength(1);
+      // In Plan it changes the plan, and in a turn that works it joins the work.
+      inMode(PLAN_MODE, "Plan it");
+      expect(executor.queuedMessageState("m1")).toBe("can_send");
+      inMode({ mode: "smart" }, "Fix it");
+      expect(executor.queuedMessageState("m1")).toBe("can_send");
+    });
+
     it("does not steer with a message from someone else", async () => {
       const { executor, add } = setUp();
-      executor.steerClaudeCodeTurn("m1");
+      executor.steerOutsideTurn("m1");
       await executor.steeringChain;
       expect(add).not.toHaveBeenCalled();
       expect(executor.queuedMessageState("m1")).toBe("waiting");
@@ -303,6 +345,32 @@ describe("a task that runs in the person's Claude Code", () => {
       onProviderDispatchCompleted: () => void steps.push("answered"),
     });
     expect(steps).toEqual(["accepted", "running", "sent", "prompt", "answered"]);
+  });
+
+  it("takes a crew's message only while the project lets it start agents", async () => {
+    const executor = create();
+    const { id } = executor.task;
+    const wake = (messageId: string, onAccepted = vi.fn()) =>
+      executor.sendMessageUnlocked("From @light", undefined, undefined, {
+        messageSource: "agent",
+        notificationKind: "studio",
+        messageId,
+        onAccepted,
+      });
+    await expect(wake("w1")).rejects.toThrow("you send yourself");
+
+    // As the daemon sends it: with a receipt, to a session that has worked before.
+    claudeCodeTurnPermits.permitProjectMessage(id, "w1", "film");
+    const onAccepted = vi.fn();
+    await wake("w1", onAccepted);
+    expect(onAccepted).toHaveBeenCalledOnce();
+    expect(prompt).toHaveBeenCalledExactlyOnceWith("From @light", []);
+
+    // Switched off while the next one waited in the queue.
+    claudeCodeTurnPermits.permitProjectMessage(id, "w2", "film");
+    claudeCodeTurnPermits.revokeProject("film");
+    await expect(wake("w2")).rejects.toThrow("you send yourself");
+    expect(prompt).toHaveBeenCalledOnce();
   });
 
   it("refuses messages from other agents, surfaces and callers without a permit", async () => {

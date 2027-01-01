@@ -34,6 +34,9 @@ export const STUDIO_LIMITS = {
   handle: 24,
   role: 2_000,
   message: 8_000,
+  /** Pictures in one message of the person. */
+  messagePictures: 5,
+  pictureBytes: 20 * 1024 * 1024,
   messagesShown: 200,
   path: 1_000,
   command: 20_000,
@@ -209,11 +212,13 @@ export interface StudioSeat {
   /**
    * True when messages start its next turn by themselves. Agents that run on the person's own
    * sign-in (Claude Code, added agents, programs on servers) or on a plan of a provider take a
-   * turn only when the person asks for it.
+   * turn only when the person asks for it, unless the project has `planStarts` on.
    */
   wakesItself: boolean;
   /** Reason this seat's current queue cannot start an automatic turn. */
   wakeHold?: "paused" | "hops" | "rate" | "broadcast" | "retry";
+  /** The crew is paused, and this agent was asked to end its turn after its present step. */
+  pausing?: boolean;
   lastActiveAt?: number;
   createdAt: number;
 }
@@ -251,11 +256,25 @@ export interface StudioMessage {
   toEveryone: boolean;
   /** An agent wrote to the person and waits for an answer or a decision. */
   forDirector: boolean;
+  /** Empty only when the person sent nothing but pictures. */
   body: string;
+  /** Names of the pictures the person put in. The window asks for them by name, never by a path. */
+  pictures?: string[];
   shotId?: string;
   replyToId?: string;
   createdAt: number;
   deliveries: StudioDelivery[];
+}
+
+/** The words of a message, or what was sent in place of words. */
+export function messageWords({ body, pictures = [] }: Pick<StudioMessage, "body" | "pictures">) {
+  return body || (pictures.length === 1 ? "1 picture" : `${pictures.length} pictures`);
+}
+
+/** A picture on its way into a message. */
+export interface StudioNewPicture {
+  /** Base64. */
+  data: string;
 }
 
 export interface StudioDelivery {
@@ -352,6 +371,41 @@ export interface StudioTurn {
   usage?: { inputTokens?: number; outputTokens?: number; costUsd?: number; turns?: number };
   /** The connection is lost; the turn goes on there and CoWork catches up later. */
   reconnecting?: boolean;
+}
+
+/** A picture of an agent's session. The window asks for it by its id, never by a path. */
+export interface StudioUpdatePicture {
+  id: string;
+  /** The file, such as `stills/ridge.png`. */
+  name: string;
+  /** The agent looked at it; otherwise it made it. */
+  seen: boolean;
+}
+
+/** The crew of one session, as its own screen shows it. */
+export interface StudioSessionCrew {
+  filmId: string;
+  filmName: string;
+  /** The agent whose session it is. */
+  handle: string;
+  paused: boolean;
+}
+
+/** What an agent wrote about its own work, and what it did until it wrote again. */
+export interface StudioUpdate {
+  id: string;
+  seatId: string;
+  at: number;
+  /** Missing while an agent works without a word. */
+  text?: string;
+  commands: number;
+  /** Files it read, without pictures. */
+  reads: number;
+  /** Steps on the web. */
+  pages: number;
+  /** Names of the files it wrote, without pictures. */
+  files: string[];
+  pictures: StudioUpdatePicture[];
 }
 
 /** A file that differs between the film's folder here and the one on a server. */
@@ -523,6 +577,22 @@ export interface StudioCloudAccount {
   endsItself: boolean;
   error?: string;
   checkedAt?: number;
+  /** The private key file new machines of this account are reached with; absent: CoWork OS's own. */
+  sshKey?: StudioCloudSshKey;
+}
+
+export interface StudioCloudSshKey {
+  /** Path on this computer. The key itself is never read into the app. */
+  file: string;
+  /** The name under which the cloud knows its public half, where keys are registered there. */
+  name?: string;
+}
+
+/** A key file that one of the person's GPU machines uses already. */
+export interface StudioSshKeyCandidate {
+  machineId: string;
+  machineName: string;
+  file: string;
 }
 
 export interface StudioOffer {
@@ -592,6 +662,13 @@ export type StudioRentalState =
   /** The provider gave no clear answer; it is looked for by its tag and never asked twice. */
   | "unknown";
 
+/**
+ * address      the provider has not given it an address yet
+ * booting      it has one, and the provider still reports that it boots
+ * connecting   the provider reports it as running; CoWork OS waits for a steady connection
+ */
+export type StudioRentalStartup = "address" | "booting" | "connecting";
+
 export interface StudioRental {
   id: string;
   cloud: StudioCloudId;
@@ -604,6 +681,8 @@ export interface StudioRental {
   requestedAt: number;
   readyAt?: number;
   endedAt?: number;
+  /** While it is starting: how far it is. */
+  startup?: StudioRentalStartup;
   /** Planned end and most it may cost. */
   endsAt: number;
   capUsd: number;
@@ -615,6 +694,25 @@ export interface StudioRental {
   error?: string;
   /** Found at the provider with CoWork's tag, but not in CoWork's own list. */
   recovered?: boolean;
+  /** A session rented it, after the person agreed to a budget. */
+  task?: StudioRentalTask;
+  /** A disk of the person's account that was attached. It stays when the machine is ended. */
+  disk?: { name: string; mountPoint: string };
+}
+
+/** What the person agreed to when a session asked for a machine, and where that stands. */
+export interface StudioRentalTask {
+  taskId: string;
+  estimateUsd: number;
+  estimateMinutes: number;
+  /** CoWork OS ends it then, whatever still runs there; moves when the budget does. */
+  stopsAt: number;
+  /** From here on the session is told to bring its files back. */
+  warnsAt: number;
+  /** The session is over and nothing is left to save, so it ends then unless the person stops it. */
+  endingAt?: number;
+  /** The session is over and the machine was kept, and why. */
+  kept?: string;
 }
 
 /** Recovered rows have no agreed price to fall back on. Zero is also used by older ledgers. */
@@ -751,7 +849,7 @@ export interface StudioFilmSnapshot {
   jobs: StudioJob[];
   cuts: StudioCut[];
   notes: StudioNote[];
-  /** Providers used with a plan or a sign-in now: their models start only on a click. */
+  /** Providers used with a plan or a sign-in now: see `runtimeWakesItself`. */
   planProviders: string[];
 }
 
@@ -818,6 +916,8 @@ export interface StudioMethods {
     { workspaceId: string; workspaceName: string; folder: string; suggestedName: string } | null
   >;
   "films.pause": Method<InFilm & { paused: boolean }, void>;
+  /** Whether messages may start agents on the person's own sign-ins and plans. */
+  "films.planStarts": Method<InFilm & { on: boolean }, void>;
   "films.crewMachines": Method<InFilm & { machineIds: string[] }, void>;
   /** The film page is open: progress and machine readings are refreshed more often. */
   "films.watch": Method<{ filmId: string | null; machines: boolean }, void>;
@@ -842,6 +942,14 @@ export interface StudioMethods {
   /** Hands over the waiting messages. The person's click starts the turn. */
   "seats.deliver": Method<InFilm & { seatIds: string[] }, void>;
   "seats.turns": Method<InFilm & { seatId: string }, StudioTurn[]>;
+  /** What the agents wrote and did in their own sessions, newest first. */
+  "seats.updates": Method<InFilm, StudioUpdate[]>;
+  "seats.picture": Method<
+    InFilm & { seatId: string; pictureId: string; width: number },
+    { dataUrl: string } | { problem: string }
+  >;
+  /** The crew that a session on this computer is in, or null. */
+  "seats.ofSession": Method<{ taskId: string }, StudioSessionCrew | null>;
   "seats.pushFiles": Method<
     InFilm & { seatId: string; paths: string[] },
     { files: number; bytes: number; skipped: string[] }
@@ -854,11 +962,16 @@ export interface StudioMethods {
       body: string;
       toSeatIds: string[];
       toEveryone: boolean;
+      pictures?: StudioNewPicture[];
       shotId?: string;
       replyToId?: string;
       handover?: StudioHandover;
     },
     StudioMessage
+  >;
+  "messages.picture": Method<
+    InFilm & { messageId: string; name: string; width: number },
+    { dataUrl: string } | { problem: string }
   >;
   "messages.older": Method<InFilm & { beforeSeq: number }, StudioMessage[]>;
   "claims.release": Method<InFilm & { claimId: string }, void>;
@@ -907,6 +1020,15 @@ export interface StudioMethods {
 
   "clouds.saveKey": Method<{ cloud: StudioCloudId; key: string }, StudioCloudAccount>;
   "clouds.removeKey": Method<{ cloud: StudioCloudId }, void>;
+  "clouds.sshKeys": Method<Record<string, never>, StudioSshKeyCandidate[]>;
+  /**
+   * Which key new machines are reached with. The window names a machine whose key file is used, or
+   * has the system ask for a file; it never supplies a path. Null when that was cancelled.
+   */
+  "clouds.setSshKey": Method<
+    { cloud: StudioCloudId; from: "own" | "file" | { machineId: string } },
+    StudioCloudAccount | null
+  >;
   "clouds.offers": Method<
     Record<string, never>,
     {
@@ -915,6 +1037,8 @@ export interface StudioMethods {
       at: number;
     }
   >;
+  /** Machines a session rented, newest first, also those that are over. Only reads the list. */
+  "rentals.ofTask": Method<{ taskId: string }, StudioRental[]>;
   "rentals.rent": Method<
     StudioRentInput,
     { rental: StudioRental } | { priceChanged: { hourlyUsd: number } }
@@ -993,12 +1117,20 @@ export function formatFrameTime(frame: number, fps: number): string {
 }
 
 /**
- * Whether messages may start this agent's turns without a click by the person. `planProviders`
- * are the providers whose models run on a plan or a sign-in (`StudioFilmSnapshot`).
+ * Whether messages may start this agent's turns without a click by the person: always with an API
+ * key, and on the person's own sign-in or plan only where they switched it on for the project
+ * (`StudioProjectCore.planStarts`). `planProviders` are the providers whose models run on a plan
+ * or a sign-in (`StudioFilmSnapshot`).
  */
 export function runtimeWakesItself(
   runtime: StudioRuntime,
   planProviders: readonly string[],
+  planStarts = false,
 ): boolean {
-  return runtime.kind === "provider" && !planProviders.includes(runtime.providerType);
+  return planStarts || !runsOnPlan(runtime, planProviders);
+}
+
+/** It works with the person's own sign-in or plan, whose limits it uses up. */
+export function runsOnPlan(runtime: StudioRuntime, planProviders: readonly string[]): boolean {
+  return runtime.kind !== "provider" || planProviders.includes(runtime.providerType);
 }

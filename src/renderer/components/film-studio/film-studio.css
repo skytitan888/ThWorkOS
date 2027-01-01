@@ -361,9 +361,11 @@ html:root .film-studio .fs-toggle[aria-pressed="true"] {
   color: var(--calm-text);
 }
 
+/* Each tab has 4px at its sides, so that the focus ring doesn't cut into its name. */
 html:root .film-studio .fs-tabs {
   display: flex;
-  gap: var(--fs-4);
+  gap: var(--fs-2);
+  margin-inline: -4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -372,7 +374,7 @@ html:root .film-studio .fs-tab {
   flex-shrink: 0;
   gap: 6px;
   height: 40px;
-  padding: 0;
+  padding: 0 4px;
   overflow: visible;
   border-radius: 0;
   background: transparent;
@@ -382,7 +384,7 @@ html:root .film-studio .fs-tab {
 
 html:root .film-studio .fs-tab::after {
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 4px 0;
   height: 2px;
   border-radius: 1px;
   background: transparent;
@@ -1404,6 +1406,70 @@ html:root .film-studio .fs-film-bar {
   border-bottom: 1px solid var(--calm-border);
 }
 
+/* What an agent asks the person: in view on every tab, and never taller than half the page. */
+html:root .film-studio .fs-requests {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--fs-2);
+  padding: var(--fs-3) var(--fs-4);
+  border-bottom: 1px solid var(--calm-border);
+  background: color-mix(in srgb, var(--color-attention) 6%, transparent);
+}
+
+html:root .film-studio .fs-requests > * {
+  width: 100%;
+  max-width: 860px;
+}
+
+html:root .film-studio .fs-requests > header {
+  display: flex;
+  align-items: center;
+  gap: var(--fs-2);
+  color: var(--calm-text-secondary);
+  font-size: var(--fs-text-m);
+}
+
+html:root .film-studio .fs-requests > header > p {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+html:root .film-studio .fs-requests > header .fs-agent {
+  color: var(--calm-text);
+  font-weight: 600;
+}
+
+html:root .film-studio .fs-requests > header > time {
+  flex-shrink: 0;
+  color: var(--calm-text-muted);
+  font-size: var(--fs-text-s);
+}
+
+html:root .film-studio .fs-requests-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--fs-1);
+  margin-inline-start: auto;
+}
+
+html:root .film-studio .fs-requests .input-request-composer-shell {
+  margin: 0;
+}
+
+html:root .film-studio .fs-requests .input-request-card-inline {
+  max-height: min(40vh, 420px);
+}
+
+/* Its keys count only with the focus in the card, so the buttons don't name them. */
+html:root .film-studio .fs-requests kbd {
+  display: none;
+}
+
 html:root .film-studio .fs-film-body {
   display: grid;
   flex: 1;
@@ -1413,7 +1479,8 @@ html:root .film-studio .fs-film-body {
 }
 
 html:root .film-studio .fs-film-body[data-channel="side"] {
-  grid-template-columns: minmax(0, 1fr) 340px;
+  /* The person's width (studio-channel-width.ts), with at least 560px left for the tabs. */
+  grid-template-columns: minmax(0, 1fr) min(var(--fs-channel-width, 340px), 100% - 560px);
 }
 
 html:root .film-studio .fs-film-body > .fs-tabpanel {
@@ -1428,6 +1495,7 @@ html:root .film-studio .fs-film-body > .fs-tabpanel.fs-tabpanel-fixed {
 
 /* The place of the channel; the panel inside fills it and scrolls by itself. */
 html:root .film-studio .fs-channel-side {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1438,6 +1506,35 @@ html:root .film-studio .fs-channel-side {
 html:root .film-studio .fs-tabpanel-fixed > .fs-channel-side {
   height: 100%;
   border: 0;
+}
+
+/* Centred on the channel's border, which stays the only line until the pointer is there. */
+html:root .film-studio .fs-channel-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4.5px;
+  margin: 0;
+}
+
+/* The accent line already shows focus; the focus ring would add another. */
+html:root .film-studio .fs-channel-resize:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+html:root.studio-channel-resizing .film-studio .fs-channel-resize::before {
+  background: var(--color-accent);
+}
+
+html.studio-channel-resizing,
+html.studio-channel-resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+html.studio-channel-resizing :is(iframe, webview) {
+  pointer-events: none !important;
 }
 
 /* Padding for the content of a tab. */
@@ -1531,6 +1628,12 @@ html:root .film-studio .fs-shot > .fs-frame {
   grid-area: picture;
   width: 96px;
   height: 54px;
+}
+
+html:root .film-studio .fs-shot > .fs-shot-video {
+  display: grid;
+  place-items: center;
+  color: var(--calm-text-muted);
 }
 
 html:root .film-studio .fs-shot-name {

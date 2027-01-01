@@ -81,6 +81,23 @@ describe("Claude Code admission", () => {
     expect(() => admitClaudeCodeTurn(task({}, { id: "t2" }), followUp("Go on"), deps)).toThrow();
   });
 
+  it("takes the one message or start that the person's Studio project allows", () => {
+    const fromCrew = (messageId?: string) => followUp("Go on", { fromPerson: false, messageId });
+    permits.permitProjectMessage("t1", "w1", "p1");
+    expect(() => admitClaudeCodeTurn(task(), fromCrew("w2"), deps)).toThrow("you send yourself");
+    expect(() => admitClaudeCodeTurn(task(), fromCrew(), deps)).toThrow("you send yourself");
+    expect(() => admitClaudeCodeTurn(task({}, { id: "t2" }), fromCrew("w1"), deps)).toThrow();
+    expect(() => admitClaudeCodeTurn(task(), fromCrew("w1"), deps)).not.toThrow();
+    expect(() => admitClaudeCodeTurn(task(), fromCrew("w1"), deps)).toThrow("you send yourself");
+
+    permits.permitProjectTask("t1", "p1");
+    expect(() => admitClaudeCodeTurn(task(), { kind: "resume" }, deps)).toThrow();
+    expect(() => admitClaudeCodeTurn(task(), initial, deps)).not.toThrow();
+    expect(() => admitClaudeCodeTurn(task(), initial, deps)).toThrow("you send yourself");
+    // It is not the person's own task, so an agent in it can't hand on a brief.
+    expect(permits.permitBrief("t1", "Check it")).toBe(false);
+  });
+
   it("lets a permit expire", () => {
     permits.permitTask("t1");
     now += 25 * 60 * 60 * 1000;
@@ -119,8 +136,7 @@ describe("Claude Code admission", () => {
   it.each<[string, AgentConfig]>([
     ["a chat-only session", { interactionMode: { mode: "chat" } }],
     ["a chat-only session", { executionMode: "chat" }],
-    ["a planning", { executionMode: "plan" }],
-    ["a planning", { executionMode: "analyze", executionModeSource: "user" }],
+    ["an analysis session", { executionMode: "analyze", executionModeSource: "user" }],
     ["a read-only task", { readOnlyExecution: true }],
     ["an autonomous task", { autonomousMode: true }],
     ["a bot", { botConversation: true } as AgentConfig],
@@ -130,6 +146,12 @@ describe("Claude Code admission", () => {
   ])("refuses %s even when the person started it", (what, config) => {
     permits.permitTask("t1");
     expect(() => admitClaudeCodeTurn(task(config), initial, deps)).toThrow(what);
+  });
+
+  it("lets it plan, because then it starts with reading tools only", () => {
+    permits.permitTask("t1");
+    const planned = task({ executionMode: "plan", executionModeSource: "user" });
+    expect(() => admitClaudeCodeTurn(planned, initial, deps)).not.toThrow();
   });
 
   it("lets a second opinion be read-only, but only one the person asked for", () => {

@@ -1046,7 +1046,7 @@ export function RoutineSettingsPanel({
             <div style={{ display: "grid", gap: 12 }}>
               <RoutineCheckbox
                 checked={form.outputTaskOnly}
-                label={t("views.routine.out.task", "Create a task and keep results in ThWork")}
+                label="Create a task and keep results in CoWork OS"
                 onChange={(checked) => setForm({ ...form, outputTaskOnly: checked })}
               />
               <RoutineCheckbox
@@ -1501,49 +1501,17 @@ export function RoutineSettingsPanel({
           >
             <strong>{t("views.routine.helpWhereWhen", "Where and when this routine runs")}</strong>
             <span>
-              {t(
-                "views.routine.helpDefinition",
-                "The routine definition stays in this ThWork profile. The selected execution target ({kind}) controls where work is sent; it does not move the scheduler.",
-                { kind: form.executionTargetKind.replace(/_/g, " ") },
-              )}
+              The routine definition stays in this CoWork OS profile. The selected execution target
+              ({form.executionTargetKind.replace(/_/g, " ")}) controls where work is sent; it does
+              not move the scheduler.
             </span>
             <span>
               {cronStatus?.scheduler
-                ? tr(
-                    "views.routine.scheduler.statusSentence",
-                    "This {runner} currently reports the scheduler as {state}{host} (observed {time} {tz}).",
-                    {
-                      runner:
-                        cronStatus.scheduler.runnerKind === "daemon"
-                          ? tr("views.routine.scheduler.runner.daemon", "daemon")
-                          : cronStatus.scheduler.runnerKind === "desktop"
-                            ? tr("views.routine.scheduler.runner.desktop", "desktop app")
-                            : tr("views.routine.scheduler.runner.process", "ThWork process"),
-                      state:
-                        cronStatus.scheduler.state === "running"
-                          ? tr("views.routine.scheduler.state.running", "running")
-                          : cronStatus.scheduler.state === "disabled"
-                            ? tr("views.routine.scheduler.state.disabled", "disabled")
-                            : cronStatus.scheduler.state === "not_started"
-                              ? tr("views.routine.scheduler.state.notStarted", "not started")
-                              : tr("views.routine.scheduler.state.unavailable", "unavailable"),
-                      host: cronStatus.scheduler.runnerHost
-                        ? tr("views.routine.scheduler.hostOn", " on {host}", {
-                            host: cronStatus.scheduler.runnerHost,
-                          })
-                        : "",
-                      time: new Date(cronStatus.scheduler.observedAtMs).toLocaleTimeString(),
-                      tz: cronStatus.scheduler.timeZone,
-                    },
-                  )
-                : tr(
-                    "views.routine.scheduler.unreported",
-                    "The current process could not report scheduler availability.",
-                  )}{" "}
-              {tr(
-                "views.routine.scheduler.otherHostNote",
-                "Another desktop or daemon using this profile is not detected here, and this status cannot promise future uptime. The scheduler host must remain awake and its process running.",
-              )}
+                ? `This ${cronStatus.scheduler.runnerKind === "daemon" ? "daemon" : cronStatus.scheduler.runnerKind === "desktop" ? "desktop app" : "CoWork OS process"}${cronStatus.scheduler.runnerHost ? ` on ${cronStatus.scheduler.runnerHost}` : ""} currently reports the scheduler as ${cronStatus.scheduler.state === "running" ? "running" : cronStatus.scheduler.state === "disabled" ? "disabled" : cronStatus.scheduler.state === "not_started" ? "not started" : "unavailable"} (observed ${new Date(cronStatus.scheduler.observedAtMs).toLocaleTimeString()} ${cronStatus.scheduler.timeZone}).`
+                : "The current process could not report scheduler availability."}{" "}
+              Another desktop or daemon using this profile is not detected here, and this status
+              cannot promise future uptime. The scheduler host must remain awake and its process
+              running.
             </span>
             {form.scheduleEnabled && (
               <span>

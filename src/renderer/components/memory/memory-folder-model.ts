@@ -192,11 +192,7 @@ export function deleteFolderEntry(
   entry: MemoryRepoHubEntry,
   confirm: (message: string) => boolean,
 ): Promise<FolderFlowResult> {
-  if (
-    !confirm(
-      tr("zl13.folder.forgetConfirm", "Forget this memory? CoWork stops using it right away."),
-    )
-  ) {
+  if (!confirm("Forget this memory? CoWork OS stops using it right away.")) {
     return Promise.resolve({ report, cancelled: true });
   }
   return runAndReload(
@@ -221,8 +217,8 @@ export function pinFolderEntry(
     workspaceId,
     report,
     () => api.pinMemoryRepoEntry({ workspaceId, ref: entry.ref, hash: entry.hash }),
-    tr("zl13.folder.pinNotice", "Memory pinned: CoWork keeps it in every prompt."),
-    tr("zl13.folder.pinFailed", "Failed to pin the memory."),
+    "Memory pinned: CoWork OS keeps it in every prompt.",
+    "Failed to pin the memory.",
   );
 }
 

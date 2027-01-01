@@ -577,6 +577,25 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     description: "OpenAI-compatible API for open-weight models, including uncensored variants.",
   },
   {
+    id: "trustedrouter",
+    name: "TrustedRouter",
+    compatibility: "openai",
+    baseUrl: "https://api.trustedrouter.com/v1",
+    defaultModel: OPENROUTER_DEFAULT_MODEL_ID,
+    knownModels: [
+      OPENROUTER_DEFAULT_MODEL_ID,
+      GPT_6_3_ASTRA_MODEL.gatewayId,
+      GEMINI_NEON_MODEL.gatewayId,
+      QWEN4_MAX_MODEL.openRouterId,
+      "deepseek/deepseek-v4.1-flash",
+      "z-ai/glm-5.3",
+    ],
+    apiKeyLabel: "TrustedRouter API Key",
+    apiKeyPlaceholder: "sk-tr-...",
+    apiKeyUrl: "https://trustedrouter.com/console/api-keys",
+    description: "OpenAI-compatible gateway to models from many vendors.",
+  },
+  {
     id: "nodecode",
     name: "Nodecode",
     compatibility: "openai",
@@ -621,7 +640,19 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Leave empty unless Atomic Chat proxy auth is enabled",
     apiKeyOptional: true,
     description:
-      "Use an already-running Atomic Chat local API for inference. CoWork keeps its own tools, permissions, approvals, and task runtime.",
+      "Use an already-running Atomic Chat local API for inference. CoWork OS keeps its own tools, permissions, approvals, and task runtime.",
+  },
+  {
+    // CoWork OS starts and stops the server itself (src/electron/local-models/), so its address
+    // and key are not settings. The base URL only says that the provider is on this computer.
+    id: "this-computer",
+    name: "On this computer",
+    compatibility: "openai",
+    baseUrl: "http://127.0.0.1",
+    defaultModel: "",
+    apiKeyLabel: "API Key (not needed)",
+    apiKeyOptional: true,
+    description: "Downloads a model and runs it on this computer. Nothing else to install.",
   },
   {
     id: "hf-agents",
@@ -645,7 +676,7 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Enter your oMLX API key if authentication is enabled",
     apiKeyOptional: true,
     description:
-      "Connect to an already-running oMLX server on Apple Silicon. Start oMLX, refresh models, and select a chat model. CoWork does not manage the oMLX server or model downloads.",
+      "Connect to an already-running oMLX server on Apple Silicon. Start oMLX, refresh models, and select a chat model. CoWork OS does not manage the oMLX server or model downloads.",
   },
   {
     id: "rapid-mlx",
@@ -657,7 +688,7 @@ export const CUSTOM_PROVIDER_CATALOG: ProviderCatalogEntry[] = [
     apiKeyPlaceholder: "Enter RAPID_MLX_API_KEY if the server requires one",
     apiKeyOptional: true,
     description:
-      "Connect to an already-running Rapid-MLX server on Apple Silicon (brew install rapid-mlx, then rapid-mlx serve <model>). Refresh models and select a chat model. If port 8000 was busy, Rapid-MLX uses the next free port up to 8009; match the Base URL. CoWork does not manage the Rapid-MLX server or model downloads.",
+      "Connect to an already-running Rapid-MLX server on Apple Silicon (brew install rapid-mlx, then rapid-mlx serve <model>). Refresh models and select a chat model. If port 8000 was busy, Rapid-MLX uses the next free port up to 8009; match the Base URL. CoWork OS does not manage the Rapid-MLX server or model downloads.",
   },
   {
     id: "mlx",

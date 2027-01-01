@@ -682,8 +682,8 @@ try {
   results.push("Artifact follow-up: rejected submissions keep the draft for a successful retry");
 
   await page.getByRole("button", { name: "Show skills", exact: true }).click();
-  await page.getByRole("button", { name: "CoWork Registry", exact: true }).click();
-  const skillSearch = page.getByRole("textbox", { name: "Search CoWork registry" });
+  await page.getByRole("button", { name: "CoWork OS Registry", exact: true }).click();
+  const skillSearch = page.getByRole("textbox", { name: "Search CoWork OS registry" });
   await skillSearch.fill("old");
   await skillSearch.press("Enter");
   await skillSearch.press("Enter");
@@ -1093,7 +1093,7 @@ try {
   await folderPicker.focus();
   await page.keyboard.press("Enter");
   const currentFolder = page.getByRole("button", { name: /^Alpha folder/ });
-  const removeFolder = page.getByRole("button", { name: "Remove Beta folder from CoWork" });
+  const removeFolder = page.getByRole("button", { name: "Remove Beta folder from CoWork OS" });
   await currentFolder.waitFor();
   const menuFocused = await currentFolder.evaluate((button) => button.matches(":focus"));
   await removeFolder.focus();
@@ -1143,6 +1143,7 @@ try {
         ...env,
         NODE_ENV: "development",
         COWORK_USER_DATA_DIR: profile,
+        COWORK_SKIP_ENV_FILE: "1",
         COWORK_DEV_SERVER_URL: `http://127.0.0.1:${port}`,
         COWORK_PROFILE_RUN: "1",
         COWORK_PROFILE_QUIET: "1",

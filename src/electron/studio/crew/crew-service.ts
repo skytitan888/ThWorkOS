@@ -6,24 +6,26 @@
  * An in-memory reservation keeps a concurrent inbox out of that handover.
  *
  * Turns begin in two places only. `startPersonTurn` needs the permit of the person's click.
- * `considerWake` starts turns by itself, for agents on an API key, within the rules of `wake.ts`.
+ * `considerWake` starts turns by itself within the rules of `wake.ts`: for agents on an API key, and
+ * for agents on the person's own sign-in or plan where they allowed that for the project.
  */
 import { randomUUID } from "node:crypto";
 import {
   describeHandleProblem,
   isFilmProject,
+  messageWords,
   runtimeWakesItself,
   serverSignInKey,
   STUDIO_FIRST_TASK,
   STUDIO_LIMITS,
   type StudioClaim,
   type StudioHandover,
+  type StudioNewPicture,
   type StudioProject,
   type StudioMessage,
   type StudioRuntime,
   type StudioSeat,
   type StudioSeatInput,
-  type StudioSeatState,
   type StudioServerAccount,
 } from "../../../shared/studio";
 import { redactSecrets } from "../../memory/sensitive-content";
@@ -44,6 +46,7 @@ import type {
   StudioToolResult,
   UnreadMessage,
 } from "../contracts";
+import { ProjectPermit } from "../contracts";
 import type { SendNotes } from "../films/film-cuts";
 import { conversationToGoOn, startOverKey, wasHeard } from "../servers/conversation";
 import { ProjectWork } from "../projects/project-work";
@@ -56,6 +59,7 @@ import {
   includesOutsideText,
   oneLine,
 } from "./message-text";
+import { GO_ON_MESSAGE, goesOnAfterPause, inATurn, PAUSE_NOTE, type PauseAsk } from "./pause";
 import { runStudioTool, ToolProblem, type ToolHost } from "./tool-calls";
 import { Waiters, type WaitOutcome } from "./waiters";
 import {
@@ -83,6 +87,8 @@ const TOOL_CHARACTERS = 5_000;
 const RETRY_MS = 5 * 60_000;
 /** A working agent is started by the news that its turn ended; this is in case none comes. */
 const STILL_WORKING_MS = 60_000;
+/** How often an agent on a server that still ends its turn for a pause is tried again after it. */
+const GO_ON_RETRY_MS = 5_000;
 /** After a turn could not be started, events of the same session do not try again at once. */
 const FAILED_START_MS = 60_000;
 const MAX_KNOWN_TASKS = 2_000;
@@ -114,7 +120,7 @@ export interface CrewDeps extends StudioBase {
   onSeatRemoved?: (seatId: string) => void;
 }
 
-type SeatReading = { state: StudioSeatState; detail?: string; lastActiveAt?: number };
+type SeatReading = NonNullable<Awaited<ReturnType<SessionPort["state"]>>>;
 type TurnStart = "started" | "nothing" | "busy" | "served";
 
 const errorText = (error: unknown): string =>
@@ -136,6 +142,8 @@ interface LocalOpening {
 /** What the last turn on a server began with, until it is known that the agent read it. */
 const givenKey = (seatId: string) => `crew.given.${seatId}`;
 const pausedKey = (filmId: string) => `crew.paused.${filmId}`;
+/** Its turn was asked to end for a pause. Kept in the store: the app can close during one. */
+const cutKey = (seatId: string) => `crew.cut.${seatId}`;
 
 interface GivenMessages {
   messageIds: string[];
@@ -157,11 +165,13 @@ export class CrewService implements CrewPort, StudioPart {
   /** Reuse the scheduler's decision when the window reads seats, without polling every queue. */
   private readonly wakeHolds = new Map<string, NonNullable<StudioSeat["wakeHold"]>>();
   private readonly projectChanges = new Map<string, number>();
+  /** Running turns that were asked to end for a pause, or will be. */
+  private readonly pausing = new Map<string, PauseAsk>();
   /** Which sessions are seats. Every session of the app reports changes; most are none. */
   private readonly seatOfTask = new Map<string, string | null>();
   /** How often each agent was stopped or removed, so that a start under way notices it. */
   private readonly stops = new Map<string, number>();
-  private readonly background = new Set<Promise<void>>();
+  private readonly background = new Set<Promise<unknown>>();
   private readonly host: ToolHost;
   /** The notes that were sent last. */
   private lastNotes: { what: string; at: number; message: StudioMessage } | null = null;
@@ -224,14 +234,17 @@ export class CrewService implements CrewPort, StudioPart {
   // ---- What the window reads -----------------------------------------------------------------
 
   async seats(filmId: string): Promise<StudioSeat[]> {
-    const [stored, waiting] = await Promise.all([
+    const [film, stored, waiting] = await Promise.all([
+      this.deps.store.getFilm(filmId),
       this.deps.store.listSeats(filmId, false),
       this.deps.store.waitingCounts(filmId),
     ]);
     const accounts = stored.some((seat) => seat.runtime.kind === "server")
       ? await this.deps.servers.accounts().catch(() => [])
       : [];
-    return Promise.all(stored.map((seat) => this.view(seat, waiting[seat.id] ?? 0, accounts)));
+    return Promise.all(
+      stored.map((seat) => this.view(seat, film, waiting[seat.id] ?? 0, accounts)),
+    );
   }
 
   /** For the list of films: how many agents there are and what they do, without their names. */
@@ -261,11 +274,15 @@ export class CrewService implements CrewPort, StudioPart {
 
   private async view(
     seat: StoredSeat,
+    film: StudioProject | null,
     waiting: number,
     accounts: StudioServerAccount[],
   ): Promise<StudioSeat> {
-    const { runtime, wakesItself, unavailable } = this.route(seat);
-    const [reading, look] = await Promise.all([this.reading(seat), this.look(runtime, accounts)]);
+    const { runtime, wakesItself, unavailable } = this.route(seat, film);
+    const [{ interrupted: _interrupted, ...reading }, look] = await Promise.all([
+      this.reading(seat),
+      this.look(runtime, accounts),
+    ]);
     const wakeHold =
       waiting && wakesItself && (reading.state === "idle" || reading.state === "new")
         ? this.wakeHolds.get(seat.id)
@@ -287,11 +304,14 @@ export class CrewService implements CrewPort, StudioPart {
       waiting,
       wakesItself,
       ...(wakeHold ? { wakeHold } : {}),
+      ...(reading.state === "working" && this.pausing.get(seat.id) === "told"
+        ? { pausing: true }
+        : {}),
       createdAt: seat.createdAt,
     };
   }
 
-  private route(seat: StoredSeat) {
+  private route(seat: StoredSeat, film: Pick<StudioProject, "planStarts"> | null) {
     // The person can change the session's program. Show that choice and allow automated
     // messages only when both the original seat and its current route allow them.
     const current =
@@ -305,8 +325,8 @@ export class CrewService implements CrewPort, StudioPart {
       wakesItself:
         !seat.sessionDeleted &&
         current !== null &&
-        runtimeWakesItself(seat.runtime, plans) &&
-        runtimeWakesItself(current, plans),
+        runtimeWakesItself(seat.runtime, plans, film?.planStarts) &&
+        runtimeWakesItself(current, plans, film?.planStarts),
     };
   }
 
@@ -404,7 +424,7 @@ export class CrewService implements CrewPort, StudioPart {
     const current = (await this.deps.store.getSeat(seat.id)) ?? seat;
     const waiting = await this.deps.store.waitingCounts(film.id);
     const accounts = runtime.kind === "server" ? await this.deps.servers.accounts() : [];
-    return this.view(current, waiting[seat.id] ?? 0, accounts);
+    return this.view(current, film, waiting[seat.id] ?? 0, accounts);
   }
 
   async updateSeat(input: {
@@ -456,10 +476,11 @@ export class CrewService implements CrewPort, StudioPart {
     if (seat.taskId) this.seatOfTask.delete(seat.taskId);
     this.openings.delete(seatId);
     this.wakeHolds.delete(seatId);
+    this.pausing.delete(seatId);
     this.dropTimer(seatId);
     this.waiters.end(seatId);
     this.deps.onSeatRemoved?.(seatId);
-    for (const keyOf of [hopKey, heldKey, wroteKey, briefKey, givenKey, startOverKey]) {
+    for (const keyOf of [hopKey, heldKey, wroteKey, briefKey, givenKey, startOverKey, cutKey]) {
       await this.deps.store.setValue(keyOf(seatId), null);
     }
     this.publish(filmId, seatId);
@@ -471,7 +492,10 @@ export class CrewService implements CrewPort, StudioPart {
     const seat = await this.seatInFilm(filmId, seatId);
     this.dropTimer(seatId);
     this.waiters.end(seatId);
+    this.pausing.delete(seatId);
     await this.stopWork(seat);
+    // Stopped is more than paused: the end of a pause does not start it again.
+    await this.deps.store.setValue(cutKey(seatId), null);
     this.publish(filmId, seatId);
   }
 
@@ -565,6 +589,7 @@ export class CrewService implements CrewPort, StudioPart {
       body: string;
       toSeatIds: string[];
       toEveryone: boolean;
+      pictures?: StudioNewPicture[];
       shotId?: string;
       replyToId?: string;
       handover?: StudioHandover;
@@ -619,7 +644,8 @@ export class CrewService implements CrewPort, StudioPart {
     }
     const film = await this.openFilm(input.filmId);
     const body = input.body.trim();
-    if (!body) throw new Error("Write a message first.");
+    const { pictures = [] } = input;
+    if (!body && pictures.length === 0) throw new Error("Write a message first.");
     if (body.length > STUDIO_LIMITS.message) {
       throw new Error(`A message can have up to ${STUDIO_LIMITS.message} characters.`);
     }
@@ -645,7 +671,11 @@ export class CrewService implements CrewPort, StudioPart {
       const answered = await this.deps.store.getMessage(input.replyToId);
       if (answered?.filmId !== film.id) throw new Error("The message you answer is not here.");
     }
+    const messageId = randomUUID();
+    const names =
+      pictures.length > 0 ? await this.deps.films.savePictures(film, messageId, pictures) : [];
     const message = await this.append(film, {
+      eventId: messageId,
       kind,
       fromSeatId: null,
       toSeatIds: input.toEveryone ? [] : receivers.map((seat) => seat.id),
@@ -653,8 +683,16 @@ export class CrewService implements CrewPort, StudioPart {
       recipients: receivers.map((seat) => seat.id),
       body,
       hop: 0,
+      ...(names.length > 0 ? { pictures: names } : {}),
       ...(input.shotId ? { shotId: input.shotId } : {}),
       ...(input.replyToId ? { replyToId: input.replyToId } : {}),
+    }).catch(async (error: unknown) => {
+      if (names.length > 0) {
+        await this.deps.films
+          .removePictures(film, messageId)
+          .catch((problem: unknown) => logger.warn("Pictures were left behind:", problem));
+      }
+      throw error;
     });
     // The message is safe; the starts can take a while on a server, so the window does not wait.
     for (const seat of receivers)
@@ -686,7 +724,10 @@ export class CrewService implements CrewPort, StudioPart {
     this.publish(filmId);
   }
 
-  /** The film was paused, let go on, archived or opened again. */
+  /**
+   * The film was paused, let go on, archived or opened again, or its messages may now start agents
+   * on the person's plans, or no longer.
+   */
   filmChanged(filmId: string): void {
     // Invalidate a pending automatic decision before the next asynchronous read.
     this.projectChanges.set(filmId, (this.projectChanges.get(filmId) ?? 0) + 1);
@@ -705,10 +746,96 @@ export class CrewService implements CrewPort, StudioPart {
     );
   }
 
+  /**
+   * The person paused the crew or let it go on, in the window. A pause asks the turns that run now
+   * to end. Its end starts those agents again: that click is the person's yes for these turns.
+   */
+  async pauseChanged(filmId: string, paused: boolean, permitFor: PermitFor): Promise<void> {
+    // One at a time: a quick on and off must not ask an agent to stop after the pause is over.
+    await this.locks.withLock(`pause:${filmId}`, async () => {
+      if (((await this.deps.store.getFilm(filmId))?.paused ?? false) !== paused) return;
+      const seats = await this.deps.store.listSeats(filmId, false);
+      if (!paused) return this.goOn(filmId, seats, permitFor);
+      await Promise.all(
+        seats.map(async (seat) => {
+          if (this.pausing.has(seat.id) || !inATurn((await this.reading(seat)).state)) return;
+          await this.askToPause(seat);
+        }),
+      );
+    });
+  }
+
+  private async askToPause(seat: StoredSeat): Promise<void> {
+    const reading =
+      seat.taskId && seat.runtime.kind !== "server"
+        ? this.deps.sessions.tellTurn(seat.taskId, PAUSE_NOTE)
+        : null;
+    this.pausing.set(seat.id, reading ? "told" : "next_call");
+    if (reading) await this.deps.store.setValue(cutKey(seat.id), "1");
+    // It would sit out its wait first; nothing from a colleague comes during a pause.
+    this.waiters.get(seat.id)?.settle({ kind: "held", reason: "paused" });
+    this.publish(seat.filmId, seat.id);
+    // Not one of the works that `close` waits for: the step can take long.
+    void reading?.then((read) => {
+      if (read || this.closed) return;
+      // The turn came to its own end first, so there is nothing to go on with.
+      this.pausing.delete(seat.id);
+      this.inBackground(this.deps.store.setValue(cutKey(seat.id), null));
+    });
+  }
+
+  private async goOn(filmId: string, seats: StoredSeat[], permitFor: PermitFor): Promise<void> {
+    const cut: StoredSeat[] = [];
+    for (const seat of seats) {
+      this.pausing.delete(seat.id);
+      if ((await this.deps.store.getValue(cutKey(seat.id))) === null) continue;
+      if (goesOnAfterPause(await this.reading(seat))) cut.push(seat);
+      else await this.deps.store.setValue(cutKey(seat.id), null);
+    }
+    const film = await this.deps.store.getFilm(filmId);
+    if (cut.length === 0 || !film || film.archivedAt !== undefined) return;
+    const message = await this.append(film, {
+      kind: "system",
+      fromSeatId: null,
+      toSeatIds: cut.map((seat) => seat.id),
+      body: GO_ON_MESSAGE,
+      hop: 0,
+    });
+    for (const seat of cut) {
+      await this.deps.store.setValue(cutKey(seat.id), null);
+      this.inBackground(this.goOnWith(seat, permitFor(seat.id), message.id));
+    }
+  }
+
+  /** An agent on a server takes nothing while it still ends its turn, so it is tried again after. */
+  private async goOnWith(
+    seat: StoredSeat,
+    permit: PersonPermit,
+    messageId: string,
+    stopped = this.stopWatch(seat.id),
+  ): Promise<void> {
+    if ((await this.startOrTell(seat, permit, messageId)) !== "busy") return;
+    const timer = setTimeout(() => {
+      this.inBackground(
+        (async () => {
+          if (this.closed || stopped() || !(await this.activeSeat(seat.id))) return;
+          // It was handed over meanwhile, or read in the turn.
+          const waiting = await this.deps.store.unreadFor(seat.id, ["waiting"]);
+          if (!waiting.some((message) => message.id === messageId)) return;
+          // Paused again: the end of that pause starts it.
+          const film = await this.deps.store.getFilm(seat.filmId);
+          if (film?.paused) return this.deps.store.setValue(cutKey(seat.id), "1");
+          await this.goOnWith(seat, permit, messageId, stopped);
+        })(),
+      );
+    }, GO_ON_RETRY_MS);
+    timer.unref?.();
+  }
+
   // ---- CrewPort ------------------------------------------------------------------------------
 
   async call(call: StudioToolCall): Promise<StudioToolResult> {
-    if (this.closed) return { ok: false, text: "CoWork is closing. Try again later." };
+    if (this.closed) return { ok: false, text: "CoWork OS is closing. Try again later." };
     try {
       const seat = await this.deps.store.getSeat(call.seatId);
       const film = seat && (await this.deps.store.getFilm(seat.filmId));
@@ -735,6 +862,12 @@ export class CrewService implements CrewPort, StudioPart {
         call.tool,
         call.input,
       );
+      if (this.pausing.get(seat.id) === "next_call") {
+        this.pausing.set(seat.id, "told");
+        await this.deps.store.setValue(cutKey(seat.id), "1");
+        this.publish(film.id, seat.id);
+        return { ...result, text: `${result.text}\n\n${PAUSE_NOTE}` };
+      }
       if (!result.ok || SHOW_WAITING.includes(call.tool)) return result;
       // Nothing is put into a running turn, so a working agent hears here that something waits.
       const waiting = await this.waitingFor(seat.id);
@@ -904,6 +1037,8 @@ export class CrewService implements CrewPort, StudioPart {
       (async () => {
         const seat = await this.deps.store.seatByTask(taskId);
         if (!seat || seat.removedAt !== undefined) return;
+        // What the person asks for now is theirs to end, also during a pause.
+        this.pausing.delete(seat.id);
         await this.setHop(seat.id, 0);
         await this.deps.store.setValue(wroteKey(seat.id), String(at));
         await this.deps.store.setValue(heldKey(seat.id), null);
@@ -950,7 +1085,7 @@ export class CrewService implements CrewPort, StudioPart {
     const lines = await Promise.all(
       receivers.map(async (seat) => {
         const { state } = await this.reading(seat);
-        const { wakesItself } = this.route(seat);
+        const { wakesItself } = this.route(seat, film);
         const wakesLastHour =
           wakesItself && !input.toEveryone && !film.paused && hop <= STUDIO_LIMITS.wakeHops
             ? await this.deps.store
@@ -1144,7 +1279,11 @@ export class CrewService implements CrewPort, StudioPart {
         this.closed || stopped() || this.projectChanges.get(seat.filmId) !== version;
       const film = await this.deps.store.getFilm(seat.filmId);
       if (!film || film.archivedAt !== undefined) return;
-      if (!this.route(seat).wakesItself) return;
+      if (!this.route(seat, film).wakesItself) return;
+      // What a turn on a server was given and never read waits again before this is decided.
+      if (seat.runtime.kind === "server" && (await this.settle(seat)) === "running") {
+        return this.considerSoon(seatId, STILL_WORKING_MS);
+      }
       const now = this.deps.now();
       const failedUntil = this.failedUntil.get(seatId) ?? 0;
       if (failedUntil > now) return this.considerSoon(seatId, failedUntil - now);
@@ -1196,8 +1335,11 @@ export class CrewService implements CrewPort, StudioPart {
     try {
       const text = await this.write(seat, messages);
       const fromAgents = messages.some(includesOutsideText);
-      const opening = seat.taskId ? undefined : await this.prepareOpening(seat, film);
-      if (cancelled() || !this.route(seat).wakesItself) return;
+      const onServer = seat.runtime.kind === "server";
+      const opening = seat.taskId || onServer ? undefined : await this.prepareOpening(seat, film);
+      if (cancelled() || !this.route(seat, film).wakesItself) return;
+      // `cancelled` covers the switch too: once it was turned off, nothing below starts a turn.
+      const permit = film.planStarts ? new ProjectPermit(seat.id, film.id, cancelled) : null;
       // Failed starts count too. Keep this inside the reservation's cleanup boundary.
       await this.deps.store.recordWake(seat.id, this.deps.now());
       before = await this.takenHop(seat.id);
@@ -1206,11 +1348,15 @@ export class CrewService implements CrewPort, StudioPart {
         await this.setHop(seat.id, before);
         return;
       }
-      if (seat.taskId) {
+      if (onServer && permit) {
+        await this.startServerTurn(seat, film, messages, text, permit, cancelled);
+      } else if (seat.taskId) {
         await this.deps.sessions.wake({
           taskId: seat.taskId,
           text,
           messageId: handoverId(seat.id, messages, text),
+          seatId: seat.id,
+          permit,
           ...(fromAgents ? { fromAgents } : {}),
         });
         await this.confirmTurn(seat.id, messages);
@@ -1220,7 +1366,7 @@ export class CrewService implements CrewPort, StudioPart {
           text,
           messages,
           fromAgents,
-          permit: null,
+          permit,
           stopped: cancelled,
           opening,
         });
@@ -1229,6 +1375,8 @@ export class CrewService implements CrewPort, StudioPart {
       if (stopped()) return await this.stopLate(film, seat);
       if (more > 0 && messages.some(asksForTurn)) this.considerSoon(seat.id);
     } catch (error) {
+      // As in `startPersonTurn`: the record of the turn says whether the messages wait again.
+      if (seat.runtime.kind === "server") await this.settle(seat);
       if (before !== undefined) await this.setHop(seat.id, before);
       if (cancelled()) return;
       this.wakeHolds.set(seat.id, "retry");
@@ -1275,17 +1423,18 @@ export class CrewService implements CrewPort, StudioPart {
     seat: StoredSeat,
     permit: PersonPermit,
     messageId: string,
-  ): Promise<void> {
+  ): Promise<TurnStart | undefined> {
     try {
-      await this.startPersonTurn(seat.id, permit, messageId);
+      return await this.startPersonTurn(seat.id, permit, messageId);
     } catch (error) {
       logger.warn("Could not start an agent's turn:", errorText(error));
-      if (!(await this.activeSeat(seat.id))) return;
+      if (!(await this.activeSeat(seat.id))) return undefined;
       await this.system({
         filmId: seat.filmId,
         body: `@${seat.handle} could not be started, so your message waits: ${errorText(error)}`,
         forDirector: true,
       });
+      return undefined;
     }
   }
 
@@ -1325,6 +1474,8 @@ export class CrewService implements CrewPort, StudioPart {
         // A quick agent can send its first message before the start has returned.
         await this.setHop(seatId, 0);
         if (stopped()) throw new Error(STOPPED_BEFORE);
+        // Nor may its first call get the note of a pause that was meant for the turn before.
+        if (this.pausing.get(seatId) === "next_call") this.pausing.delete(seatId);
         await this.startTurnWith(seat, film, messages, permit, stopped);
       } catch (error) {
         // Server receipts are governed by the durable turn record; local rows still wait.
@@ -1339,6 +1490,7 @@ export class CrewService implements CrewPort, StudioPart {
       if (stopped()) await this.stopLate(film, seat);
       this.failedUntil.delete(seatId);
       this.wakeHolds.delete(seatId);
+      this.pausing.delete(seatId);
       if (more > 0) this.considerSoon(seat.id);
       await this.deps.store.setValue(heldKey(seatId), null);
       this.publish(film.id, seatId);
@@ -1356,32 +1508,7 @@ export class CrewService implements CrewPort, StudioPart {
     const text = await this.write(seat, messages);
     const fromAgents = messages.some(includesOutsideText);
     if (seat.runtime.kind === "server") {
-      const { accountId } = seat.runtime;
-      const [accounts, [last]] = await Promise.all([
-        this.deps.servers.accounts(),
-        this.deps.store.listTurns(seat.id, 1),
-      ]);
-      const machineId = accounts.find((account) => account.id === accountId)?.machineId;
-      const knowsTheFilm =
-        (await conversationToGoOn(this.deps.store, seat.id, machineId)) !== undefined &&
-        (await this.deps.store.getValue(briefKey(seat.id))) === null;
-      const given: GivenMessages = {
-        messageIds: messages.map((message) => message.id),
-        after: last?.id ?? null,
-        briefing: !knowsTheFilm,
-      };
-      await this.deps.store.setValue(givenKey(seat.id), JSON.stringify(given));
-      // On restart settle() can now restore the messages even if launch never returned.
-      await this.confirmTurn(seat.id, messages);
-      const prompt = knowsTheFilm ? text : await this.firstPrompt(seat, film, text);
-      if (stopped()) throw new Error(STOPPED_BEFORE);
-      await this.deps.servers.startTurn({
-        seat,
-        film,
-        prompt,
-        permit,
-      });
-      return;
+      return this.startServerTurn(seat, film, messages, text, permit, stopped);
     }
     if (seat.taskId && (await this.deps.sessions.state(seat.taskId))) {
       const key = briefKey(seat.id);
@@ -1422,6 +1549,37 @@ export class CrewService implements CrewPort, StudioPart {
     await this.openSession(seat, film, { text, messages, fromAgents, permit, stopped });
   }
 
+  private async startServerTurn(
+    seat: StoredSeat,
+    film: StudioProject,
+    messages: readonly UnreadMessage[],
+    text: string,
+    permit: PersonPermit | ProjectPermit,
+    stopped: () => boolean,
+  ): Promise<void> {
+    if (seat.runtime.kind !== "server") throw new Error("This agent does not work on a server.");
+    const { accountId } = seat.runtime;
+    const [accounts, [last]] = await Promise.all([
+      this.deps.servers.accounts(),
+      this.deps.store.listTurns(seat.id, 1),
+    ]);
+    const machineId = accounts.find((account) => account.id === accountId)?.machineId;
+    const knowsTheFilm =
+      (await conversationToGoOn(this.deps.store, seat.id, machineId)) !== undefined &&
+      (await this.deps.store.getValue(briefKey(seat.id))) === null;
+    const given: GivenMessages = {
+      messageIds: messages.map((message) => message.id),
+      after: last?.id ?? null,
+      briefing: !knowsTheFilm,
+    };
+    await this.deps.store.setValue(givenKey(seat.id), JSON.stringify(given));
+    // On restart settle() can now restore the messages even if launch never returned.
+    await this.confirmTurn(seat.id, messages);
+    const prompt = knowsTheFilm ? text : await this.firstPrompt(seat, film, text);
+    if (stopped()) throw new Error(STOPPED_BEFORE);
+    await this.deps.servers.startTurn({ seat, film, prompt, permit });
+  }
+
   private async prepareOpening(seat: StoredSeat, film: StudioProject) {
     // The briefing shows the shots as the other agents named and described them.
     const others = (await this.deps.store.listSeats(film.id, true)).length > 1;
@@ -1435,7 +1593,7 @@ export class CrewService implements CrewPort, StudioPart {
       text: string;
       messages: readonly UnreadMessage[];
       fromAgents: boolean;
-      permit: PersonPermit | null;
+      permit: PersonPermit | ProjectPermit | null;
       stopped: () => boolean;
       opening?: { others: boolean; briefing: string };
     },
@@ -1692,7 +1850,8 @@ export class CrewService implements CrewPort, StudioPart {
   }
 
   private async write(seat: StoredSeat, messages: UnreadMessage[]): Promise<string> {
-    const [seats, shots, answered] = await Promise.all([
+    const withPictures = messages.filter((message) => message.pictures);
+    const [seats, shots, answered, pictures] = await Promise.all([
       this.deps.store.listSeats(seat.filmId, true),
       messages.some((message) => message.shotId) ? this.deps.store.listShots(seat.filmId) : [],
       Promise.all(
@@ -1700,12 +1859,34 @@ export class CrewService implements CrewPort, StudioPart {
           message.replyToId ? this.deps.store.getMessage(message.replyToId) : null,
         ),
       ),
+      withPictures.length > 0 && seat.runtime.kind !== "server"
+        ? this.picturesOf(seat.filmId, withPictures)
+        : null,
     ]);
     return formatMessages(seat.id, messages, {
       handle: (id) => seats.find((entry) => entry.id === id)?.handle ?? "removed agent",
       shotCode: (id) => shots.find((shot) => shot.id === id)?.code,
-      quote: (id) => answered.find((message) => message?.id === id)?.body,
+      quote: (id) => {
+        const message = answered.find((entry) => entry?.id === id);
+        return message ? messageWords(message) : undefined;
+      },
+      pictures: (id) => pictures?.get(id) ?? null,
     });
+  }
+
+  private async picturesOf(
+    filmId: string,
+    messages: readonly UnreadMessage[],
+  ): Promise<Map<string, string[]>> {
+    const film = await this.deps.films.project(filmId);
+    return new Map(
+      await Promise.all(
+        messages.map(
+          async ({ id, pictures = [] }) =>
+            [id, await this.deps.films.picturePaths(film, id, pictures)] as const,
+        ),
+      ),
+    );
   }
 
   private async append(
@@ -1720,6 +1901,7 @@ export class CrewService implements CrewPort, StudioPart {
       forDirector?: boolean;
       body: string;
       hop: number;
+      pictures?: string[];
       shotId?: string;
       replyToId?: string;
     },
@@ -1762,8 +1944,8 @@ export class CrewService implements CrewPort, StudioPart {
   }
 
   /** Work nobody waits for. `close` does, so that no write is cut off. */
-  private inBackground(work: Promise<void>): void {
-    const tracked = work
+  private inBackground(work: Promise<unknown>): void {
+    const tracked: Promise<unknown> = work
       .catch((error: unknown) => logger.warn("Work of the crew failed:", errorText(error)))
       .finally(() => this.background.delete(tracked));
     this.background.add(tracked);

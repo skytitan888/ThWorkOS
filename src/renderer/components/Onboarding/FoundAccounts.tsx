@@ -11,10 +11,12 @@ import {
   announceClaudeCodeState,
   claudeCodeAvailable,
   keepClaudeCodeNewSession,
+  onClaudeCodeState,
 } from "../../claude-code/use-claude-code";
 import { hasHostMethods } from "../../host/browser-capabilities";
 import { LLMProviderIcon } from "../llm-provider-icons";
 import { capacityAge, planCapacity } from "../MainContent/ProviderCapacity";
+import { AgentNotice } from "./AgentNotice";
 import "./found-accounts.css";
 
 const CLAUDE_CODE_DETAIL: Record<ClaudeCodeSignInMethod, string> = {
@@ -31,6 +33,8 @@ export interface FoundAccountsState {
   codex: CodexSignIn;
   /** CoWork's own Sign in with ChatGPT is done, and ChatGPT is the current provider. */
   chatGptReady: boolean;
+  /** New sessions start in Claude Code or another agent, so ChatGPT is not in use. */
+  agentChosen?: boolean;
 }
 
 interface FoundAccountsProps {
@@ -39,6 +43,8 @@ interface FoundAccountsProps {
   disabled?: boolean;
   onConnectChatGPT: () => void;
   onCancelSignIn?: () => void;
+  /** Goes back to the connected ChatGPT account from an agent. */
+  onUseChatGPT?: () => void;
   onClaudeCode: () => void;
   /** The provider step only: goes on with an account that is already in use. */
   onContinue?: (account: "claude" | "chatgpt") => void;
@@ -61,7 +67,7 @@ async function readChatGptReady(): Promise<boolean> {
 }
 
 /** Asks Claude Code and Codex whether they are signed in. Null until both have answered. */
-export function useFoundAccounts(signingIn: boolean) {
+export function useFoundAccounts(signingIn: boolean, localModelChanges = 0) {
   const [found, setFound] = useState<FoundAccountsState | null>(null);
   const [checks, setChecks] = useState(0);
 
@@ -82,7 +88,8 @@ export function useFoundAccounts(signingIn: boolean) {
     };
   }, [checks]);
 
-  // Signing in to ChatGPT changes the provider and takes the choice away from Claude Code.
+  // Signing in to ChatGPT changes the provider and takes the choice away from Claude Code, and so
+  // does a model that is ready on this computer.
   useEffect(() => {
     if (signingIn) return;
     let current = true;
@@ -96,12 +103,14 @@ export function useFoundAccounts(signingIn: boolean) {
     return () => {
       current = false;
     };
-  }, [signingIn]);
+  }, [signingIn, localModelChanges]);
 
   const setClaude = useCallback(
     (claude: ClaudeCodeState) => setFound((known) => known && { ...known, claude }),
     [],
   );
+  // Choosing another agent takes the choice away from Claude Code too.
+  useEffect(() => onClaudeCodeState(setClaude), [setClaude]);
   const checkAgain = useCallback(() => setChecks((count) => count + 1), []);
   return { found, setClaude, checkAgain };
 }
@@ -110,11 +119,11 @@ export function useFoundAccounts(signingIn: boolean) {
 export function listFoundAccounts(found: FoundAccountsState | null) {
   const status = found?.claude?.status;
   const claudeInUse = isClaudeCodeReady(found?.claude) && found!.claude!.newSession.chosen;
-  const chatGptInUse = Boolean(found?.chatGptReady && !claudeInUse);
+  const chatGptInUse = Boolean(found?.chatGptReady && !claudeInUse && !found.agentChosen);
   return {
     claude: Boolean(status?.installed && status.supported && status.signedIn),
     claudeInUse,
-    chatGpt: found?.codex === "chatgpt" || chatGptInUse,
+    chatGpt: Boolean(found && (found.codex === "chatgpt" || found.chatGptReady)),
     chatGptInUse,
   };
 }
@@ -178,6 +187,7 @@ export function FoundAccountsView({
   onUseClaudeCode,
   onAccept,
   onConnectChatGPT,
+  onUseChatGPT,
   onCancelSignIn,
   onContinue,
   usage,
@@ -189,7 +199,6 @@ export function FoundAccountsView({
   onUseClaudeCode: () => void;
   onAccept: () => void;
 }) {
-  const [accepted, setAccepted] = useState(false);
   const [now, setNow] = useState(Date.now);
   const limits = found?.claude?.limits;
   useEffect(() => {
@@ -214,6 +223,7 @@ export function FoundAccountsView({
     );
   }
   if (!claudeFound && !chatGptFound) return null;
+  const switchToChatGPT = found.chatGptReady && !chatGptInUse && onUseChatGPT;
 
   return (
     <section className="found-accounts" aria-label="Found on this computer">
@@ -251,41 +261,13 @@ export function FoundAccountsView({
               )}
             </div>
             {showNotice && !claudeInUse && (
-              <div className="found-accounts-notice">
-                <ul>
-                  {CLAUDE_CODE_DISCLOSURE.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={accepted}
-                    onChange={(event) => setAccepted(event.target.checked)}
-                  />
-                  <span>I have read this and want to use my own Claude Code in CoWork.</span>
-                </label>
-                <div className="found-accounts-actions">
-                  <button
-                    type="button"
-                    className="onboarding-route-secondary"
-                    disabled={!accepted || disabled}
-                    onClick={onAccept}
-                  >
-                    Turn on
-                  </button>
-                  <button
-                    type="button"
-                    className="onboarding-route-link"
-                    onClick={() => {
-                      setAccepted(false);
-                      onShowNotice(false);
-                    }}
-                  >
-                    Not now
-                  </button>
-                </div>
-              </div>
+              <AgentNotice
+                lines={CLAUDE_CODE_DISCLOSURE}
+                accept="I have read this and want to use my own Claude Code in CoWork OS."
+                disabled={disabled}
+                onAccept={onAccept}
+                onCancel={() => onShowNotice(false)}
+              />
             )}
           </li>
         )}
@@ -296,11 +278,11 @@ export function FoundAccountsView({
               <div className="found-accounts-text">
                 <strong>ChatGPT</strong>
                 <span>
-                  {chatGptInUse
+                  {chatGptInUse || switchToChatGPT
                     ? "Connected account · Uses your ChatGPT plan"
                     : signingIn
                       ? "Finish signing in in your browser"
-                      : "Codex is signed in here. Connect your ChatGPT account to CoWork in your browser."}
+                      : "Signed in to Codex here. Connect it to use your ChatGPT plan."}
                 </span>
                 {usage?.codex && <span>{usage.codex}</span>}
               </div>
@@ -309,6 +291,16 @@ export function FoundAccountsView({
               ) : signingIn ? (
                 <button type="button" className="onboarding-route-link" onClick={onCancelSignIn}>
                   Cancel
+                </button>
+              ) : switchToChatGPT ? (
+                <button
+                  type="button"
+                  className="onboarding-route-secondary"
+                  aria-label="Use ChatGPT"
+                  disabled={disabled}
+                  onClick={onUseChatGPT}
+                >
+                  Use
                 </button>
               ) : (
                 <button

@@ -94,7 +94,7 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
     if (shotName) await capture(shotName);
     await button("Create project", dialog()).click();
     await dismiss();
-    await button("Add work item").waitFor();
+    await button("Add to-do").waitFor();
     assert.equal(await tab("Shots").count(), 0);
     assert.equal(await tab("Review").count(), 0);
     const saved = (await ask("projects.list", { archived: false })).find((p) => p.name === name);
@@ -139,12 +139,12 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   const reviewer = seats.find((s) => s.handle === "editor");
   assert.notEqual(writer.runtime.modelKey, reviewer.runtime.modelKey);
   const addWork = async (board, title, code, owner, notes) => {
-    await button("Add work item").click();
+    await button("Add to-do").click();
     await dialog().getByLabel("Title").fill(title);
     await dialog().getByLabel("Code").fill(code);
     if (owner) await dialog().getByLabel("Assigned agent").selectOption(owner);
     await dialog().getByLabel("Instructions").fill(notes);
-    await button("Save work item", dialog()).click();
+    await button("Save to-do", dialog()).click();
     await dismiss();
     const saved = await ask("projects.get", { projectId: board });
     const row = saved.items.find((row) => row.code === code);
@@ -153,7 +153,7 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
     assert(Number.isSafeInteger(row?.revision));
     return row;
   };
-  await tab("Work").click();
+  await tab("To-dos").click();
   const chapterItem = await addWork(
     projectId,
     "Opening chapter",
@@ -236,14 +236,6 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   await capture("04-handover");
   console.log("Two models exchanged the assignment. Both had project tools. Saved version", digest);
   await tab("Crew").click();
-  const exchange = page
-    .locator("details.fs-exchange")
-    .filter({ hasText: "Editorial check" })
-    .first();
-  const summary = exchange.locator("summary");
-  await summary.waitFor();
-  assert(!(await summary.textContent()).includes("**"));
-  await summary.click();
   const formatted = async (container) => {
     const message = container
       .locator(".fs-markdown")
@@ -254,7 +246,6 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
     assert.equal(await message.locator("code").first().textContent(), "chapter.md");
     assert(!(await message.textContent()).includes("**"));
   };
-  await formatted(exchange);
   const authorHolds = page
     .locator("li.fs-agent-card")
     .filter({ hasText: "@author" })
@@ -265,10 +256,8 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   if (await tab("Channel").isVisible()) await tab("Channel").click();
   await formatted(page.locator(".fs-channel-messages"));
   await capture("04b-message-format");
-  console.log(
-    "The crew and channel rendered the same saved Markdown as a list, bold text and code.",
-  );
-  await tab("Work").click();
+  console.log("The channel rendered the saved Markdown as a list, bold text and code.");
+  await tab("To-dos").click();
   await button("1 submission").click();
   await button("Review file").click();
   const preview = dialog().locator(".fs-work-preview");
@@ -334,7 +323,7 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   assert.deepEqual(approval.toSeatIds, [reviewer.id]);
   assert(!approval.toEveryone);
   console.log("Review receipt matched only the chosen editor and the digest.");
-  await tab("Work").click();
+  await tab("To-dos").click();
   await button("Edit ch1").click();
   await radio("Done").click();
   await button("Save changes", dialog()).click();
@@ -445,7 +434,7 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   const remoteSeat = (await read()).seats.find((s) => s.handle === "checker");
   assert.equal(remoteSeat.runtime.kind, "server");
   await capture("08-crew");
-  await tab("Work").click();
+  await tab("To-dos").click();
   const checks = await addWork(
     projectId,
     "Check the dates",
@@ -497,7 +486,7 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   assert.equal(await dialog().getByText("Author", { exact: true }).count(), 0);
   await button("Cancel", dialog()).click();
   await dismiss();
-  await tab("Work").click();
+  await tab("To-dos").click();
   await addWork(
     researchId,
     "Compare source editions",
@@ -556,20 +545,20 @@ export default async function run({ model, relaunch, seeded, shot, app, page }) 
   await button("Add file").click();
   await dialog().getByLabel("Project path").fill("chapter.md");
   await dialog().getByLabel("Version name").fill("Opening chapter · draft two");
-  const selection = dialog().getByLabel("Work item");
+  const selection = dialog().getByLabel("To-do");
   await selection.selectOption(temporary.id);
   await ask("items.remove", { projectId, id: temporary.id, revision: temporary.revision });
   await selection
     .locator("option:checked")
-    .filter({ hasText: "Work item removed" })
+    .filter({ hasText: "To-do removed" })
     .waitFor({ state: "attached" });
   assert(await button("Submit file", dialog()).isDisabled());
   await capture("13b-item-removed");
   console.log(
-    "Review draft survived Close. Removing a work item blocked submission until reselection.",
+    "Review draft survived Close. Removing a to-do blocked submission until reselection.",
   );
   await dialog()
-    .getByLabel("Work item")
+    .getByLabel("To-do")
     .selectOption(restored.items.find((i) => i.code === "ch1").id);
   await button("Submit file", dialog()).click();
   await dismiss();

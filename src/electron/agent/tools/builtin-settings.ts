@@ -138,7 +138,7 @@ const DEFAULT_SETTINGS: BuiltinToolsSettings = {
       enabled: true,
       priority: "normal",
       description:
-        "Computer use tools (native mouse, keyboard, screenshot control — macOS and Windows)",
+        "Computer use tools (native mouse, keyboard, screenshot control — macOS, Windows and Linux)",
     },
   },
   toolOverrides: {
@@ -187,6 +187,11 @@ const TOOL_CATEGORIES: Record<string, keyof BuiltinToolsSettings["categories"]> 
   gpu_job_status: "webfetch",
   gpu_job_wait: "webfetch",
   gpu_job_stop: "webfetch",
+  gpu_rental_offers: "webfetch",
+  gpu_rent: "webfetch",
+  gpu_rental_status: "webfetch",
+  gpu_rental_extend: "webfetch",
+  gpu_end_rental: "webfetch",
   studio_job_start: "webfetch",
   studio_job_status: "webfetch",
   studio_job_stop: "webfetch",

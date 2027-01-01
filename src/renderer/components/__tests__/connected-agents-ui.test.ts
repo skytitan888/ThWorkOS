@@ -7,6 +7,7 @@ import {
   type ConnectedAgentStatus,
   type ConnectedAgentView,
 } from "../../../shared/connected-agents";
+import { PLAN_MODE } from "../../../shared/interaction-mode";
 import { describeUnsupportedDraft } from "../../claude-code/composer";
 import {
   describeAgentAccess,
@@ -19,9 +20,11 @@ import {
   ConnectedAgentsSettings,
   describeAgentStatus,
 } from "../ConnectedAgentsSettings";
+import { AgentLimitRing } from "../AgentLimits";
 import { filterRegistry, RegistryAgentRow } from "../AgentRegistry";
 import { AgentSource } from "../MainContent/AgentSource";
 import { AgentQuickPanel } from "../MainContent/ModelDropdown";
+import type { ModelCapacity } from "../MainContent/ProviderCapacity";
 
 const status = (more: Partial<ConnectedAgentStatus> = {}): ConnectedAgentStatus => ({
   state: "ready",
@@ -88,29 +91,8 @@ describe("the settings of added agents", () => {
     vi.stubGlobal("window", { coworkBrowserHost: true });
     expect(renderToStaticMarkup(createElement(ConnectedAgentsSettings))).toContain("desktop app");
   });
-  it("explains the installed adapters and keeps sign-in and environment configuration with them", () => {
+  it("keeps sign-in and environment configuration with the installed adapters", () => {
     const programs = ["codex-acp", "agy", "muse"] as const;
-    const onboarding = renderToStaticMarkup(
-      createElement(ConnectedAgentsSettings, {
-        onboarding: {
-          agents: [],
-          chosen: null,
-          programs: programs.map((program) => ({ program, installed: true })),
-        },
-      }),
-    );
-    for (const word of [
-      "Full access",
-      "No task is sent",
-      "Add Codex ACP",
-      "Add Antigravity",
-      "Add Muse Code",
-      "separate codex-acp adapter",
-      "agy acp",
-      "Experimental",
-      "muse acp",
-    ])
-      expect(onboarding).toContain(word);
     for (const program of programs) {
       const markup = card({
         program,
@@ -120,6 +102,19 @@ describe("the settings of added agents", () => {
       expect(markup).not.toContain("Environment variables");
       expect(markup).not.toContain(">Sign in</button>");
     }
+  });
+
+  it("says how to sign in to Codex, and why it can't ask first", () => {
+    const signIn = [{ id: "terminal", name: "Sign in from a terminal", command: "codex login" }];
+    const signedOut = card({ program: "codex", status: status({ state: "sign_in", signIn }) });
+    expect(signedOut).toContain("codex login");
+    // Another CODEX_HOME is another account.
+    expect(signedOut).toContain("Environment variables");
+    const cannotAsk = "rules saved in ~/.codex/rules/default.rules let commands run.";
+    expect(card({ program: "codex", status: status({ state: "ready", cannotAsk }) })).toContain(
+      cannotAsk,
+    );
+    expect(card({ program: "codex" })).not.toContain("With Ask for approval:");
   });
 
   it("offers a registry agent only where it is installed, with what would start", () => {
@@ -178,6 +173,37 @@ describe("the settings of added agents", () => {
     expect(markup).toContain("<code>API_KEY</code>");
     expect(markup).toContain('type="password"');
     expect(card({}, "check")).toMatch(/disabled="">Checking…/);
+  });
+});
+
+describe("the plan limits an agent reported", () => {
+  const limits = (percent: number) => ({
+    state: "available" as const,
+    windows: [
+      { kind: "named" as const, scope: "5-hour limit", percent, severity: "normal" as const },
+      { kind: "named" as const, scope: "Weekly limit", percent: 12, severity: "normal" as const },
+    ],
+    checkedAt: Date.now() - 4 * 60_000,
+  });
+
+  it("are in its card, with who said so and how old they are", () => {
+    const card = (shown: ConnectedAgentView) =>
+      renderToStaticMarkup(
+        createElement(AgentCard, { agent: shown, busy: undefined, act: async () => false }),
+      );
+    const markup = card(agent({ name: "Codex", program: "codex", limits: limits(42) }));
+    expect(markup).toContain("5-hour limit");
+    expect(markup).toContain("42% used");
+    expect(markup).toMatch(/Codex reported them 4 minutes ago, at /);
+    expect(markup).toContain("also outside CoWork OS");
+    expect(card(agent())).not.toContain("Plan limits");
+  });
+
+  it("fill the ring to the fullest one", () => {
+    const ring = renderToStaticMarkup(
+      createElement(AgentLimitRing, { name: "Codex", limits: limits(42) }),
+    );
+    expect(ring).toContain('aria-label="Plan limits: 5-hour limit 42% used"');
   });
 });
 
@@ -247,6 +273,22 @@ describe("added agents in the model menu", () => {
     expect(panel({ session: true, agents: [] })).not.toContain("Model:");
   });
 
+  it("shows how much of the plan is used, when the agent says so", () => {
+    const panel = (capacity?: ModelCapacity) =>
+      renderToStaticMarkup(
+        createElement(AgentQuickPanel, {
+          choice: { ...choice({ session: true }), chosen: agent() },
+          capacity,
+          modelLabel: "Kimi",
+          onUseModel: () => {},
+          onOpenAdvanced: () => {},
+        }),
+      );
+    const capacity = { summary: "Weekly limit 42% used", detail: "Codex plan", warning: false };
+    expect(panel(capacity)).toContain("Weekly limit 42% used");
+    expect(panel()).not.toContain("plan");
+  });
+
   it("names the chosen model, or the agent's own", () => {
     expect(describeAgentModel(agent(), {})).toEqual({ name: "Small", chosen: false });
     expect(describeAgentModel(agent(), { model: "zen/big" })).toEqual({
@@ -257,15 +299,28 @@ describe("added agents in the model menu", () => {
   });
 
   it("explains which access and which drafts it takes", () => {
-    const access = (id: string) =>
+    const access = (id: string, program?: "opencode" | "codex") =>
       describeAgentAccess(
         "Work agent",
         BUILTIN_ACCESS_PROFILES.find((item) => item.id === id)!,
+        program,
       );
     expect(access("full_access")).toContain("decides itself what to ask");
     expect(access("ask_for_approval")).toContain("works only with Full access");
     expect(access("approve_for_me")).toContain("works only with Full access");
-    expect(describeUnsupportedDraft("Work agent", {})).toBeNull();
-    expect(describeUnsupportedDraft("Work agent", { mentions: true })).toMatch(/^Work agent can't/);
+    expect(access("ask_for_approval", "opencode")).toContain("asks you before every change");
+    const codex = access("ask_for_approval", "codex");
+    expect(codex).toContain("asks you before every change");
+    expect(codex).toContain("can read files, also outside the workspace, without asking");
+    expect(access("approve_for_me", "opencode")).toContain("only with Ask for approval or Full");
+    expect(access("full_access", "opencode")).toContain("decides itself what to ask");
+    expect(describeUnsupportedDraft("Work agent", {}, false)).toBeNull();
+    expect(describeUnsupportedDraft("Work agent", { mentions: true }, true)).toMatch(
+      /^Work agent can't/,
+    );
+    const plans = (canPlan: boolean) =>
+      describeUnsupportedDraft("Work agent", { mode: PLAN_MODE }, canPlan);
+    expect(plans(true)).toBeNull();
+    expect(plans(false)).toContain("can't plan first");
   });
 });

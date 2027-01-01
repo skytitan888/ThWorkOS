@@ -91,7 +91,7 @@ export function ConversationSheet({ snapshot, actions, seat, onClose }: Conversa
             {stopError && (
               <InlineError onDismiss={() => actions.clearError(stopKey)}>{stopError}</InlineError>
             )}
-            <AgentState seat={seat} stopping={actions.isPending(stopKey)} />
+            <AgentState seat={seat} stopping={actions.isPending(stopKey)} paused={film.paused} />
             <HandOver filmId={film.id} seats={[seat]} actions={actions} />
             <ChannelComposer
               filmId={film.id}
@@ -172,7 +172,8 @@ const Turn = memo(
         )}
         {turn.reconnecting && (
           <p className="fs-quiet" role="status">
-            The connection is lost. The turn goes on there, and CoWork catches up when it is back.
+            The connection is lost. The turn goes on there, and CoWork OS catches up when it is
+            back.
           </p>
         )}
         {turn.error && <InlineError>{turn.error}</InlineError>}

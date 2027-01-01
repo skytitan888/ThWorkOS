@@ -793,9 +793,7 @@ export function homeGreeting(now: Date, name?: string): string {
   const part =
     hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : "evening";
   const trimmed = name?.trim();
-  const key = trimmed ? `home.greeting.${part}.named` : `home.greeting.${part}`;
-  const fallback = trimmed ? `Good ${part}, ${trimmed}` : `Good ${part}`;
-  return tr(key, fallback, { name: trimmed ?? "" });
+  return trimmed ? `Good ${part}, ${trimmed}` : `Good ${part}`;
 }
 
 /**

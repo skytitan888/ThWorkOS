@@ -1,11 +1,15 @@
 /**
  * Agents the person installed and added in Settings > AI & Models > Agents. CoWork starts the
- * program and talks to it over the Agent Client Protocol (docs/connected-agents.md). Shared
- * types, IPC channels and pure helpers.
+ * program and talks to it over the Agent Client Protocol, or over Codex's own
+ * (docs/connected-agents.md). Shared types, IPC channels and pure helpers.
  */
 import type { AccessProfileDefinition } from "./access-profiles";
 import { hasAccessProfileScope } from "./access-profiles";
-import { isClaudeCodeRuntime } from "./claude-code-runtime";
+import {
+  claudeCodeAccessFor,
+  isClaudeCodeRuntime,
+  type ClaudeCodeLimits,
+} from "./claude-code-runtime";
 import type { AgentConfig, ConnectedAgentRuntimeConfig } from "./types";
 
 export const CONNECTED_AGENT_IPC_CHANNELS = {
@@ -18,10 +22,13 @@ export const CONNECTED_AGENT_IPC_CHANNELS = {
   SET_NEW_SESSION: "connectedAgents:setNewSession",
   SET_TASK_AGENT: "connectedAgents:setTaskAgent",
   SEARCH_REGISTRY: "connectedAgents:searchRegistry",
+  /** To the window: an agent reported its plan limits. */
+  LIMITS_UPDATED: "connectedAgents:limitsUpdated",
 } as const;
 
 /** The programs CoWork knows how to start. The main process alone knows their commands. */
 export const CONNECTED_AGENT_PROGRAMS = [
+  "codex",
   "codex-acp",
   "agy",
   "muse",
@@ -39,6 +46,7 @@ export type ConnectedAgentProgram = (typeof CONNECTED_AGENT_PROGRAMS)[number];
 export type ConnectedAgentKind = ConnectedAgentProgram | "registry";
 
 export const CONNECTED_AGENT_PROGRAM_LABELS: Record<ConnectedAgentProgram, string> = {
+  codex: "Codex",
   "codex-acp": "Codex ACP",
   agy: "Antigravity",
   muse: "Muse Code",
@@ -54,6 +62,7 @@ export const CONNECTED_AGENT_PROGRAM_LABELS: Record<ConnectedAgentProgram, strin
 
 /** Where each program's maker says how to install it. */
 export const CONNECTED_AGENT_LINKS: Record<ConnectedAgentProgram, string> = {
+  codex: "https://github.com/openai/codex",
   "codex-acp": "https://github.com/agentclientprotocol/codex-acp",
   agy: "https://antigravity.google/docs/ide/extensions/acp/",
   muse: "https://meta-models.github.io/muse-code-sdk/next/guides/editors-acp/",
@@ -80,7 +89,7 @@ export const INSTALLED_AGENT_SETUP: Partial<
 > = {
   "codex-acp": {
     description:
-      "Requires the separate codex-acp adapter. The Codex CLI alone supports delegation.",
+      "Uses the separate codex-acp adapter, which brings a Codex of its own. Codex itself no longer needs it.",
     signIn: "Sign in with Codex in your terminal, then check the adapter again.",
   },
   agy: {
@@ -109,9 +118,9 @@ export const MAX_AGENT_VARIABLE_VALUE = 8_192;
 
 /** What to say before an agent is added. */
 export const CONNECTED_AGENT_NOTICE: readonly string[] = [
-  "The agent runs outside CoWork's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
-  "The agent decides itself what it asks about. CoWork answers those questions by your permission rules, but it can't see or stop what the agent doesn't ask about.",
-  "So an agent works only in sessions with Full access, and only on messages you send yourself in this app.",
+  "The agent runs outside CoWork OS's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
+  "The agent decides itself what it asks about. CoWork OS answers those questions by your permission rules, but it can't see or stop what the agent doesn't ask about.",
+  "So most agents work only in sessions with Full access. Codex and OpenCode can also ask you before every change. All of them work only on messages you send yourself in this app.",
 ];
 
 /** A choice the agent offers for a session, such as its model. */
@@ -157,8 +166,19 @@ export interface ConnectedAgentStatus {
   version?: string;
   /** The agent's own words on what went wrong, without secrets. */
   message?: string;
+  /** Why it can't keep to Ask for approval here, although it knows how to. */
+  cannotAsk?: string;
   signIn: ConnectedAgentSignIn[];
   checkedAt?: number;
+}
+
+/** What an agent reported about the plan behind it, in the form Claude Code's limits have. */
+export type PlanLimits = ClaudeCodeLimits;
+
+export interface ConnectedAgentLimitsUpdate {
+  agentId: string;
+  /** Undefined when what was known no longer counts. */
+  limits?: PlanLimits;
 }
 
 /** One added agent, as the window sees it: never the value of a variable. */
@@ -177,6 +197,8 @@ export interface ConnectedAgentView {
   modelOptions?: ConnectedAgentModelOptions[];
   /** The last choices, for the next new session. */
   choices: ConnectedAgentChoices;
+  /** Set once the agent reported them; only Codex does. */
+  limits?: PlanLimits;
 }
 
 export interface ConnectedAgentsState {
@@ -269,15 +291,70 @@ export function personalRuntimeName(config: AgentConfig | null | undefined): str
   return getConnectedAgentRuntime(config)?.name || "The agent";
 }
 
-/** Whether a profile is Full access without any limit, the only one an added agent takes. */
-export function allowsConnectedAgent(profile: AccessProfileDefinition): boolean {
-  return (
-    profile.sandbox === "danger-full-access" &&
-    !hasAccessProfileScope(profile) &&
-    profile.network !== "disabled" &&
-    profile.shellAccess !== false
-  );
+/**
+ * "full": the agent decides itself what to ask. "ask": it was started so that it asks before every
+ * change, and the person answers each time.
+ */
+export type ConnectedAgentAccess = "full" | "ask";
+
+/**
+ * Programs that were seen to ask before every change, web page and server tool when CoWork starts
+ * them for it, also against settings that allow everything. How, and what was tried, is in
+ * ask-first.ts and codex-rpc.ts in the main process. A program that only usually asks doesn't
+ * belong here.
+ */
+const ASK_FIRST_PROGRAMS: readonly ConnectedAgentKind[] = ["codex", "opencode"];
+
+export const canAskFirst = (program: ConnectedAgentKind | undefined): boolean =>
+  program !== undefined && ASK_FIRST_PROGRAMS.includes(program);
+
+/**
+ * Whether an added agent can plan without changing anything. It has to ask before every change, so
+ * that CoWork can say no each time, and to know that it only plans. Tried with Codex.
+ */
+export const canPlanFirst = (program: ConnectedAgentKind | undefined): boolean =>
+  program === "codex";
+
+export const agentCannotPlanMessage = (name: string): string =>
+  `${name} can't plan first in CoWork OS. For a plan, or an answer without changes, pick Claude Code, Codex or a connected model.`;
+
+/** What one of them does with Ask for approval, to be read after its name or "it". */
+export const askFirstWords = (program: ConnectedAgentKind | undefined): string =>
+  program === "codex"
+    ? "asks you before every change and before a command goes online. It can read files, also outside the workspace, without asking. Its web search is off."
+    : "asks you before every change, command and web page. Reading in the workspace doesn't ask.";
+
+/**
+ * What a profile means for an added agent; null when the agent can't keep to it. Full access has
+ * to be without any limit, because nothing holds the program to one.
+ */
+export function connectedAgentAccessFor(
+  profile: AccessProfileDefinition,
+  program?: ConnectedAgentKind,
+): ConnectedAgentAccess | null {
+  if (
+    hasAccessProfileScope(profile) ||
+    profile.network === "disabled" ||
+    profile.shellAccess === false
+  ) {
+    return null;
+  }
+  if (canAskFirst(program) && claudeCodeAccessFor(profile) === "ask") return "ask";
+  return profile.sandbox === "danger-full-access" ? "full" : null;
 }
 
-export const connectedAgentAccessMessage = (name: string): string =>
-  `${name} runs outside CoWork's sandbox and decides itself what to ask, so it works only with Full access. Choose Full access, or pick another model.`;
+/** What to say before one program is turned on, with what is true for this one. */
+export const connectedAgentNotice = (program: ConnectedAgentKind): readonly string[] => [
+  "It runs outside CoWork OS's sandbox, with its own sign-in, settings and tools. Usage counts against its own account.",
+  ...(canAskFirst(program)
+    ? [`With Ask for approval, it ${askFirstWords(program)} CoWork OS relies on it to ask.`]
+    : [
+        "It decides itself what it asks about, so it works only in sessions with Full access. CoWork OS can't see or stop what it doesn't ask about.",
+      ]),
+  "It works only on messages you send yourself in this app.",
+];
+
+export const connectedAgentAccessMessage = (name: string, program?: ConnectedAgentKind): string =>
+  canAskFirst(program)
+    ? `${name} runs outside CoWork OS's sandbox, so it works only with Ask for approval or Full access, without folder or site rules. Choose one of them, or pick another model.`
+    : `${name} runs outside CoWork OS's sandbox and decides itself what to ask, so it works only with Full access. Choose Full access, or pick another model.`;

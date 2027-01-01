@@ -2,7 +2,7 @@ import { classifyRunOutcome } from "../../shared/run-outcome";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
-import remarkGfm from "remark-gfm";
+import { remarkGfm } from "../utils/remark-gfm";
 import {
   ArrowRight,
   CheckCircle2,
@@ -682,7 +682,10 @@ export function HomeDashboard({
   const rootTasks = useMemo(
     () =>
       tasks
-        .filter((task) => !task.parentTaskId && shouldShowTaskInSidebarSessions(task))
+        .filter(
+          (task) =>
+            !task.parentTaskId && !task.pairedComputer && shouldShowTaskInSidebarSessions(task),
+        )
         .sort((a, b) => b.updatedAt - a.updatedAt),
     [tasks],
   );

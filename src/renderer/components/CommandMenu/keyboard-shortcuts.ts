@@ -211,6 +211,13 @@ const SHORTCUTS: readonly ShortcutDefinition[] = [
     where: "Session",
     keywords: ["search", "messages", "transcript", "next match"],
   },
+  {
+    id: "terminal-find",
+    title: "Find text in the terminal",
+    keys: mod("⌘F", "Ctrl+Shift+F"),
+    where: "Terminal",
+    keywords: ["search", "output", "shell", "log", "error"],
+  },
 
   // Composer
   { id: "send", title: "Send message", keys: same("Enter"), where: "Composer" },
@@ -227,6 +234,13 @@ const SHORTCUTS: readonly ShortcutDefinition[] = [
     keys: mod("⌥↑ / ⌥↓", "Alt+↑ / Alt+↓"),
     where: "Composer",
     keywords: ["history", "previous", "last prompt", "recall", "repeat", "again", "up arrow"],
+  },
+  {
+    id: "keep-draft",
+    title: "Keep the draft for later, bring it back, or swap the two",
+    keys: mod("⌘S", "Ctrl+S"),
+    where: "Composer",
+    keywords: ["save", "stash", "set aside", "park", "later", "message", "prompt"],
   },
   {
     id: "send-other-way",

@@ -104,6 +104,7 @@ const RESULT_OPTIONS: Array<{ id: WorkStatusFilter; label: string }> = [
 const ORIGIN_OPTIONS: Array<{ id: WorkOriginFilter; label: string }> = [
   { id: "any", label: "Anyone" },
   { id: "you", label: "You" },
+  { id: "person", label: "Someone in a chat" },
   { id: "schedule", label: "A schedule" },
   { id: "event", label: "An event" },
   { id: "agent", label: "Another agent" },
@@ -1078,7 +1079,7 @@ function WorkDetail({
     (row.limit &&
       `The ${planName(row.limit.provider)} usage limit is reached. ${
         row.limit.next?.how === "continue"
-          ? "The session goes on by itself while CoWork is open."
+          ? "The session goes on by itself while CoWork OS is open."
           : "Open the session to go on after the reset."
       }`) ??
     (row.decision?.kind === "session"

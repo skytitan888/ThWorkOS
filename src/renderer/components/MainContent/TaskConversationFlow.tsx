@@ -64,6 +64,7 @@ import { normalizeApprovalActionCard } from "../../../shared/approval-action-car
 import { ApprovalReceiptLine } from "./ApprovalReceiptLine";
 import {
   collectStrandedCommandOutputs,
+  commandFailed,
   commandStepLabel,
   foldStepRuns,
   type StepRunPart,
@@ -123,6 +124,8 @@ import { collectConnectorScreens, type ShownConnectorScreen } from "./connector-
 import { collectChildSessions, type StartedChildSession } from "./child-sessions";
 import { ChildSessionCard } from "./ChildSessionCard";
 import { ConnectedSuggestedTasksCard } from "./SuggestedTasksCard";
+import { ConnectedSkillDraftCard } from "./SkillDraftCard";
+import { groupsByLastTimelineItem, placeSkillDrafts } from "./turn-skill-drafts";
 import {
   getAssistantBubbleStatusLabel,
   isAssistantMessageInLatestTurn,
@@ -206,7 +209,11 @@ import { TurnHeader } from "../timeline/TurnHeader";
 import { FileChangeTitle } from "../timeline/FileChangeTitle";
 import { summarizeFileChange } from "../timeline/file-change-row";
 import { buildActionBlockSummary } from "../timeline/ActionBlockSummary";
-import { friendlyToolRunningLabel, truncateLabel } from "../../utils/timeline-tool-labels";
+import {
+  failedToolLabel,
+  friendlyToolRunningLabel,
+  truncateLabel,
+} from "../../utils/timeline-tool-labels";
 import { type ParallelGroupProjection } from "../timeline/parallel-group-projection";
 import {
   resolveTimelineIndicator,
@@ -1311,6 +1318,8 @@ interface TaskConversationFlowProps {
   activityGroupsById: Map<string, SharedTaskEventUiState["activityGroups"][number]>;
   /** What the task does now; absent while it doesn't work or waits for the person. */
   nowLabel?: string;
+  /** An approval card is open, so the newest step has not run yet. */
+  waitsForApproval?: boolean;
   disclosureIntents: DisclosureIntentState;
   toggleDisclosureIntent: (scope: DisclosureScope, id: string, isCurrent?: boolean) => void;
   handleCanvasClose: (sessionId: string) => void;
@@ -1389,6 +1398,8 @@ interface TaskConversationFlowProps {
   botIcon?: string;
   /** Show the card for the tasks each finished turn suggested (propose_task, SuggestedTasksContext). */
   suggestedTasksEnabled?: boolean | undefined;
+  /** The skill drafts that have a card (SkillDraftsContext). */
+  shownSkillDraftIds?: ReadonlySet<string> | undefined;
 }
 
 export const TaskConversationFlow = memo(function TaskConversationFlow(
@@ -1405,6 +1416,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
   const childEvents = props.childEvents;
   const childTasks = props.childTasks;
   const suggestedTasksEnabled = props.suggestedTasksEnabled === true;
+  const shownSkillDraftIds = props.shownSkillDraftIds;
   const agentGlyphs = useMemo(() => assignAgentGlyphs(childTasks), [childTasks]);
   const childTasksById = useMemo(
     () => new Map(childTasks.map((childTask) => [childTask.id, childTask])),
@@ -1498,6 +1510,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     (task.status === "completed" || task.status === "cancelled" || task.status === "failed");
   const {
     changeSets: turnChangeSets,
+    loaded: turnChangesLoaded,
     undoTurn,
     loadFileDiff: loadTurnFileDiff,
     revertFile: revertTurnFile,
@@ -1851,6 +1864,15 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
         proposalGroupsByLastTimelineIndex.set(timelineIndex, existing);
       }
     }
+    // A skill draft goes last, under the turn it was written from.
+    const skillDrafts = shownSkillDraftIds
+      ? placeSkillDrafts(events, { isTaskWorking, shown: shownSkillDraftIds })
+      : [];
+    const skillDraftsByLastTimelineIndex = groupsByLastTimelineItem(
+      skillDrafts,
+      events,
+      skillDrafts.length > 0 ? timelineItems.map(getTimelineItemEvents) : [],
+    );
     const pushTurnOutputsAfterTimelineItem = (timelineIndex: number) => {
       for (const turnIndex of turnOutputsByLastTimelineIndex.get(timelineIndex) ?? []) {
         const summary = turnOutputs[turnIndex];
@@ -1859,13 +1881,15 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
           key: `turn-outputs:${summary.key}`,
           estimatedHeight: 44,
           files: summary.files,
+          commandCount: summary.commandCount,
           changeKey: summary.changeKey,
-          revision: summary.files
-            .map(
+          revision: [
+            summary.commandCount,
+            ...summary.files.map(
               (file) =>
                 `${file.action}:${file.path}${file.review ? JSON.stringify(file.review) : ""}`,
-            )
-            .join("|"),
+            ),
+          ].join("|"),
           visiblePerfEventId: null,
         });
       }
@@ -1877,6 +1901,17 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
           estimatedHeight: 96 + group.proposalIds.length * 120,
           proposalIds: group.proposalIds,
           revision: group.proposalIds.join("|"),
+          visiblePerfEventId: null,
+        });
+      }
+      for (const index of skillDraftsByLastTimelineIndex.get(timelineIndex) ?? []) {
+        const { draftId } = skillDrafts[index];
+        rows.push({
+          kind: "skill-draft",
+          key: `skill-draft:${draftId}`,
+          estimatedHeight: 340,
+          draftId,
+          revision: draftId,
           visiblePerfEventId: null,
         });
       }
@@ -2034,6 +2069,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     events,
     verboseSteps,
     suggestedTasksEnabled,
+    shownSkillDraftIds,
   ]);
   // Commands get rows of their own, apart from the event they ran after, so they can fold with
   // the steps around them.
@@ -2049,7 +2085,11 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
         const onlySeen = row.images.every((image) => image.seen);
         return Boolean(workspace?.path) && !(isConversationOnlySurface && onlySeen);
       }
-      if (row.kind === "turn-outputs") return Boolean(workspace?.path);
+      if (row.kind === "turn-outputs") {
+        // A turn that only deleted files has nothing to show but its Undo.
+        const shows = row.files.length > 0 || turnChangeSets.has(row.changeKey);
+        return shows && Boolean(workspace?.path);
+      }
       if (row.kind !== "timeline") return true;
 
       const { item } = row;
@@ -2155,6 +2195,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     suppressedParallelEventIds,
     task?.createdAt,
     trimmedPrompt,
+    turnChangeSets,
     workspace?.path,
   ]);
   const turnDisclosuresEnabled = shouldUseTurnDisclosures({
@@ -2258,6 +2299,21 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     hasAgentReasoningPanelContent(reasoningPanelState);
   // The line under the feed says what happens now while the model writes; a row does otherwise.
   const rowNowLabel = isReplayMode || showReasoningPanel ? undefined : nowLabel;
+  const waitLabel = props.waitsForApproval && !isReplayMode ? "Waiting for approval" : undefined;
+  // The step that waits: the last row, apart from those that draw nothing or only a status.
+  const newestStepIndex = useMemo(() => {
+    for (const row of [...transcriptRows].reverse()) {
+      if (row.kind !== "timeline") return -1;
+      if (row.item.kind !== "event") return row.timelineIndex;
+      const event = row.item.event as TaskEvent;
+      const type = getEffectiveTaskEventType(event);
+      const drawsNoStep =
+        type === "progress_update" ||
+        (type === "assistant_message" && !isReadableAssistantMessage(event));
+      if (!drawsNoStep) return -1;
+    }
+    return -1;
+  }, [transcriptRows]);
   // The steps between two messages read as one line, the newest step, until the person opens it.
   const blockSummaryCacheRef = useRef(
     new Map<string, { signature: string; summary: ReturnType<typeof buildActionBlockSummary> }>(),
@@ -2305,12 +2361,17 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     };
     const isNotCommand = (call: { tool?: unknown; toolName?: unknown }) =>
       (call.toolName ?? call.tool) !== "run_command";
+    const commandAction = (session: CommandOutputSession): StepAction => ({
+      kind: "command",
+      failed: commandFailed(session),
+      label: commandStepLabel(session),
+    });
     const describeCommands = (sessions: CommandOutputSession[]): StepRunPart => {
       const newest = sessions.at(-1);
       return {
         lines: sessions.length,
         steps: sessions.length,
-        actions: sessions.map(() => ({ kind: "command" })),
+        actions: sessions.map(commandAction),
         label: newest ? commandStepLabel(newest) : "",
         icon: "command",
         isRunning: Boolean(newest?.isRunning),
@@ -2392,6 +2453,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
         ) {
           return { lines: 0, steps: 0, label: "", isRunning: false };
         }
+        const blockWaitLabel = row.timelineIndex === newestStepIndex ? waitLabel : undefined;
         const newestCommand = block.commandOutputsForBlock.at(-1);
         const newestCall = block.renderableEvents
           .filter((event) => getEffectiveTaskEventType(event) === "tool_call")
@@ -2422,24 +2484,31 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
           lines: 1,
           // A file that was not changed after all is not named as changed.
           actions: [
-            ...block.commandOutputsForBlock.map((): StepAction => ({ kind: "command" })),
+            ...block.commandOutputsForBlock.map(commandAction),
             ...calls
-              .filter(({ tool, failed }) => tool && !failed)
-              .map(({ tool, file }) =>
-                stepActionForTool(tool, typeof file === "string" ? file : undefined),
-              ),
+              .filter(({ tool }) => tool)
+              .map(({ tool, file, failed }): StepAction => {
+                const path = typeof file === "string" ? file : undefined;
+                const action = stepActionForTool(tool, path);
+                return failed
+                  ? { kind: "failed", label: failedToolLabel(tool, { path }), icon: action.icon }
+                  : action;
+              }),
           ],
           // The summary reaches to the next message, so its count can hold a command that is
           // listed after this block, such as one that waited for approval.
           steps: block.commandOutputsForBlock.length + calls.length || Math.max(1, toolCallCount),
           label: endsWithCommand
             ? commandStepLabel(newestCommand)
-            : (isActive && rowNowLabel) ||
+            : blockWaitLabel ||
+              (isActive && rowNowLabel) ||
               namedActivityLabel(activityGroupsById.get(item.blockId)?.latestActivityLabel) ||
               activityPhrase ||
               summary,
           icon: endsWithCommand ? "command" : undefined,
-          isRunning: endsWithCommand ? newestCommand.isRunning : isActive && !showReasoningPanel,
+          isRunning: endsWithCommand
+            ? newestCommand.isRunning
+            : isActive && !blockWaitLabel && !showReasoningPanel,
           isOpen:
             isOpen("group", item.blockId) ||
             block.commandOutputsForBlock.some((session) => isOpen("activity", session.id)),
@@ -2458,6 +2527,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
     isTaskWorking,
     parallelGroupsByAnchorEventId,
     rowNowLabel,
+    waitLabel,
+    newestStepIndex,
     searchRowKey,
     showReasoningPanel,
     timelineItems,
@@ -2572,6 +2643,10 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
               }
               return sessions[0]?.command.trim() === command;
             };
+            // The changes pane shows the folder as it is now, so only the newest turn leads to it.
+            const latestOutputsKey = visibleFeedRows
+              .filter((row) => row.kind === "turn-outputs")
+              .at(-1)?.key;
             const getRowRenderSignature = (row: TaskFeedRow): string => {
               if (row.kind === "history-control") {
                 return row.revision;
@@ -2581,15 +2656,18 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
               }
               if (row.kind === "turn-outputs") {
                 const changeSet = getTurnChangeSet(row.changeKey);
-                return `${row.revision}|${canEditChanges ? 1 : 0}|${
+                return `${row.revision}|${row.key === latestOutputsKey ? 1 : 0}|${canEditChanges ? 1 : 0}|${
                   changeSet
                     ? `${changeSet.canUndo ? 1 : 0}:${changeSet.undoneAt ?? 0}:${changeSet.files.length}`
-                    : "-"
+                    : turnChangesLoaded
+                      ? "none"
+                      : "-"
                 }`;
               }
               if (
                 row.kind === "image-stack" ||
                 row.kind === "suggested-tasks" ||
+                row.kind === "skill-draft" ||
                 row.kind === "connector-screen" ||
                 row.kind === "child-session" ||
                 row.kind === "turn-header"
@@ -2632,6 +2710,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                   timelineIndex === lastActionBlockTimelineIndex ? 1 : 0,
                   timelineIndex === currentActionBlockTimelineIndex ? 1 : 0,
                   timelineIndex === currentActionBlockTimelineIndex ? (rowNowLabel ?? "") : "",
+                  timelineIndex === newestStepIndex ? (waitLabel ?? "") : "",
                   timelineIndex === lastActionBlockTimelineIndex && showReasoningPanel ? 1 : 0,
                   timelineIndex === lastActionBlockTimelineIndex &&
                   isActivityBlockInLatestTurn(item.events as TaskEvent[], events)
@@ -2765,14 +2844,24 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
               if (row.kind === "suggested-tasks") {
                 return <ConnectedSuggestedTasksCard proposalIds={row.proposalIds} />;
               }
+              if (row.kind === "skill-draft") {
+                return <ConnectedSkillDraftCard draftId={row.draftId} />;
+              }
               if (row.kind === "turn-outputs") {
                 if (!workspace?.path) return null;
                 return (
                   <TurnOutputsRow
                     files={row.files}
+                    commandCount={row.commandCount}
                     workspacePath={workspace.path}
                     onOpenFile={openFileInPanel}
+                    changesTaskId={row.key === latestOutputsKey ? task?.id : undefined}
                     changeSet={getTurnChangeSet(row.changeKey)}
+                    noRecord={
+                      turnChangesLoaded &&
+                      !turnChangeSets.has(row.changeKey) &&
+                      !(row.changeKey === FIRST_TURN_KEY && hasMoreTimelineHistory)
+                    }
                     onUndo={canEditChanges ? () => undoTurn(row.changeKey) : undefined}
                     onLoadFileDiff={(filePath) => loadTurnFileDiff(row.changeKey, filePath)}
                     onRevertFile={
@@ -3045,8 +3134,10 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                     lastVisibleBlockEvent &&
                     isPlanStepLifecycleEvent(lastVisibleBlockEvent),
                   );
+                const blockWaitLabel = timelineIndex === newestStepIndex ? waitLabel : undefined;
                 const lastStepLabel = showsLatestActivity
                   ? // The compact row joins several groups; what happens now is in the newest.
+                    blockWaitLabel ||
                     (isActive ? rowNowLabel : undefined) ||
                     namedActivityLabel(
                       (isActive ? [...activityGroupsById.values()].at(-1) : projectedActivityGroup)
@@ -3073,7 +3164,9 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                           : summary
                       }
                       // The icon goes with the words, which are not about the newest tool here.
-                      iconKind={isActive && rowNowLabel ? "work" : iconKind}
+                      iconKind={
+                        blockWaitLabel ? "wait" : isActive && rowNowLabel ? "work" : iconKind
+                      }
                       stepCount={stepCount}
                       toolCallCount={toolCallCount}
                       durationMs={actionBlockDurationMs}
@@ -3084,7 +3177,7 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
                       showConnectorAbove={showConnectorAbove}
                       showConnectorBelow={showConnectorBelow}
                       lastStepLabel={lastStepLabel}
-                      compactLabel={activityPhrase}
+                      compactLabel={blockWaitLabel ?? activityPhrase}
                       startedAt={item.events[0]?.timestamp ?? item.timestamp}
                       replay={isReplayMode}
                       minimal={!verboseSteps}
@@ -4618,6 +4711,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
       showNowLine,
       nowLabel,
       rowNowLabel,
+      waitLabel,
+      newestStepIndex,
       lastAssistantMessage,
       stepMessageEventIds,
       midTurnReplyEventIds,
@@ -4640,7 +4735,8 @@ export const TaskConversationFlow = memo(function TaskConversationFlow(
   return conversationFlow;
 }, areTaskConversationFlowPropsEqual);
 
-function areTaskConversationFlowPropsEqual(
+/** The chat is drawn again only when one of these changes. List every new value it shows. */
+export function areTaskConversationFlowPropsEqual(
   prev: TaskConversationFlowProps,
   next: TaskConversationFlowProps,
 ): boolean {
@@ -4661,6 +4757,7 @@ function areTaskConversationFlowPropsEqual(
     prev.agentContext === next.agentContext &&
     prev.activityGroupsById === next.activityGroupsById &&
     prev.nowLabel === next.nowLabel &&
+    prev.waitsForApproval === next.waitsForApproval &&
     prev.childEvents === next.childEvents &&
     prev.childTasks === next.childTasks &&
     prev.collaborativeRun === next.collaborativeRun &&
@@ -4668,6 +4765,8 @@ function areTaskConversationFlowPropsEqual(
     prev.currentStep?.description === next.currentStep?.description &&
     prev.eventTitleMarkdownComponents === next.eventTitleMarkdownComponents &&
     prev.events === next.events &&
+    prev.shownSkillDraftIds === next.shownSkillDraftIds &&
+    prev.suggestedTasksEnabled === next.suggestedTasksEnabled &&
     prev.disclosureIntents === next.disclosureIntents &&
     prev.toggleDisclosureIntent === next.toggleDisclosureIntent &&
     prev.isChatTask === next.isChatTask &&

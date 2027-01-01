@@ -49,6 +49,9 @@ describe("classifyPaidGenerationCall", () => {
     ["unknown-cost MCP (charge returned)", classify("mcp_meshy_new_tool", {}, true), "mcp_costed"],
     ["free MCP tool", classify("mcp_meshy_list_models", {}, false), null],
     ["generate_image", classify("generate_image", { prompt: "x" }), "image"],
+    ["Gemini speech", classify("gemini_create_media", { kind: "audio" }), "voice"],
+    ["Gemini video", classify("gemini_create_media", { kind: "video" }), "video"],
+    ["Gemini image", classify("gemini_create_media", { kind: "image" }), "image"],
     ["generate_video local", classify("generate_video", { provider: "local" }), null],
     ["generate_video auto", classify("generate_video", { provider: "auto" }), "video"],
     ["generate_video no provider", classify("generate_video", {}), "video"],
@@ -180,7 +183,7 @@ describe("PaidGenerationReceipts", () => {
     receipts.record("generate_image", "image", "failed");
     const footer = receipts.takeFooter();
     expect(footer.split("\n")).toEqual([
-      "Paid generation in this task (recorded by CoWork):",
+      "Paid generation in this task (recorded by CoWork OS):",
       "- generate_image (image): ran after your approval.",
       "- generate_video (video): not run: approval was declined.",
       "- mcp_meshy_text_to_3d (paid connector, listed price 5–20 credits): ran without asking (no one could approve; it has a listed price and fit the vendor's task limit).",

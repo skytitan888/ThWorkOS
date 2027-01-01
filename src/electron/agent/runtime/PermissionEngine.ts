@@ -24,6 +24,7 @@ import type {
 } from "../../../shared/access-profiles";
 import { TOOL_GROUPS } from "../../../shared/types";
 import { isComputerUseToolName } from "../../../shared/computer-use-contract";
+import { wantsPersonalBrowser } from "../../browser/personal-browser";
 import { GuardrailManager } from "../../guardrails/guardrail-manager";
 import {
   commandMatchesPrefix,
@@ -58,7 +59,9 @@ import {
 import {
   isLikelyNetworkShellCommand,
   maskShellDataArguments,
+  runsRemoveCommand,
   runsSensitiveShellCommand,
+  startsCommandOnNewLine,
 } from "../../../shared/shell-network";
 import { isIrreversibleShellCommand } from "../../../shared/irreversible-commands";
 import { domainMatches } from "../../security/network-policy";
@@ -150,6 +153,8 @@ type PermissionFacts = {
   executableCommand: string;
   rawCommand: string;
   isIrreversibleCommand: boolean;
+  /** Runs an `rm` that needs consent. */
+  isRemoveCommand: boolean;
   normalizedServerName: string;
   normalizedDomain: string;
   isReadOnly: boolean;
@@ -208,6 +213,11 @@ const NON_WORKSPACE_SYSTEM_TOOLS = new Set([
   "get_app_paths",
   "run_applescript",
 ]);
+/**
+ * Covered by Full access beside the browser and computer-use tools. `computer_use` stands for a
+ * question about an app that names no tool, as on Linux.
+ */
+const FULL_ACCESS_APP_TOOLS = new Set(["open_url", "open_application", "computer_use"]);
 const SAFE_DANGEROUS_ONLY_COMMAND_PREFIXES = [
   "pwd",
   "ls",
@@ -298,6 +308,7 @@ const FILESYSTEM_WRITE_TOOLS = new Set([
   "generate_narration_audio",
   "compile_latex",
   "organize_folder",
+  "gemini_create_media",
   "generate_image",
   "generate_video",
   "edit_document",
@@ -1056,7 +1067,7 @@ export class PermissionEngine {
     if (
       facts.isExplicitConsentRequired ||
       this.externalFileCrossesBoundary(request, facts) ||
-      facts.isNonWorkspaceInteraction
+      (facts.isNonWorkspaceInteraction && !this.isCoveredByFullAccess(request, facts, profile))
     ) {
       return {
         decision: "ask",
@@ -1102,6 +1113,37 @@ export class PermissionEngine {
         },
       },
     };
+  }
+
+  /**
+   * Policy change: Full access lets an agent use the browser and the apps on this computer. The
+   * person confirmed exactly that when they turned it on ("internet and connected apps,
+   * including computer use"), and its unrestricted shell can open the same pages and apps.
+   * Before, each of these calls became an ask, which a profile that never asks refuses, so no
+   * agent could open a link.
+   *
+   * Callers check explicit consent first, so credentials, exports, deletes and location are
+   * never covered. Deny rules, blocked domains and administrator policy were applied earlier.
+   * The tools keep their own questions: site rules, uploads, saved logins, cards, developer
+   * tools, browsing history, and apps that hold passwords or run commands. Taking over the
+   * person's own Chrome, the clipboard, AppleScript, environment variables, canvas and phones
+   * are not part of this.
+   */
+  private static isCoveredByFullAccess(
+    request: PermissionEngineRequest,
+    facts: PermissionFacts,
+    profile: RuntimeAccessProfile,
+  ): boolean {
+    return (
+      request.mode === "bypass_permissions" &&
+      profile.sandbox === "danger-full-access" &&
+      profile.approval === "never" &&
+      !facts.isMcp &&
+      (isComputerUseToolName(facts.toolName) ||
+        FULL_ACCESS_APP_TOOLS.has(facts.toolName) ||
+        (facts.toolName.startsWith("browser_") &&
+          !wantsPersonalBrowser(facts.toolName, request.toolInput)))
+    );
   }
 
   /**
@@ -1664,6 +1706,7 @@ export class PermissionEngine {
       executableCommand,
       rawCommand: rawCommand.trim(),
       isIrreversibleCommand,
+      isRemoveCommand: isShell && runsRemoveCommand(consentCommand),
       normalizedServerName,
       normalizedDomain,
       isReadOnly,
@@ -1922,12 +1965,34 @@ export class PermissionEngine {
     return isIrreversibleShellCommand(scope.prefix) && !/[;&|`<>\n\r]|\$\(/.test(facts.rawCommand);
   }
 
+  /**
+   * Whether an allow rule was written for this `rm`. What follows an `rm` is more to delete, so an
+   * allow for `rm notes.txt` must not also cover `rm notes.txt -rf src`. Only a rule that names
+   * nothing to delete (`rm`, `rm -f`) covers other files.
+   */
+  private static allowsRemoveCommand(
+    scope: PermissionRule["scope"],
+    facts: PermissionFacts,
+  ): boolean {
+    if (scope.kind !== "command_prefix" || facts.normalizedCommand === scope.prefix) return true;
+    return /^rm(?: -[\w-]+)*$/.test(scope.prefix);
+  }
+
   private static ruleMatches(rule: PermissionRule, facts: PermissionFacts): boolean {
     const scope = normalizePermissionScope(rule.scope);
     // Restrictions keep their breadth. Allows must never gain sensitivity when
     // loaded from legacy storage or reused with a different HTTP operation.
     if (rule.effect === "allow") {
       if (facts.isIrreversibleCommand && !this.allowsIrreversibleCommand(rule, scope, facts))
+        return false;
+      if (facts.isRemoveCommand && !this.allowsRemoveCommand(scope, facts)) return false;
+      // The prefix is compared with text whose newlines became spaces, where a second command on
+      // the next line looks like more arguments.
+      if (
+        scope.kind === "command_prefix" &&
+        facts.normalizedCommand !== scope.prefix &&
+        startsCommandOnNewLine(facts.rawCommand)
+      )
         return false;
       const current = facts.constraints;
       if (scope.effectClass !== undefined && scope.effectClass !== current.effectClass)

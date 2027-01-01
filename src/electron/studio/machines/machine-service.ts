@@ -30,7 +30,7 @@ import {
   workFolderFor,
 } from "../../gpu-machines/remote";
 import type { GpuMachineSettingsManager } from "../../gpu-machines/settings";
-import type { RemoteRunner } from "../../gpu-machines/ssh";
+import { remoteScript, type RemoteRunner } from "../../gpu-machines/ssh";
 import { redactShellOutput } from "../../agent/tools/shell-tools";
 import { createLogger } from "../../utils/logger";
 import type {
@@ -58,6 +58,7 @@ const log = createLogger("StudioMachines");
 const TICK_MS = 5_000;
 /** Several changes at once reach the window as one. */
 const PUBLISH_MS = 300;
+const BOOT_QUESTION_MS = 30_000;
 const DISMISSED_KEY = "machines.dismissed-alerts";
 const MAX_DISMISSED = 300;
 const MAX_PREVIEW_BYTES = 1024 ** 3;
@@ -258,6 +259,18 @@ export class MachineService implements MachinePort, StudioPart {
     await this.during(this.telemetry.check(this.requireMachine(machineId)));
   }
 
+  /** Asks over a connection of its own. Rented machines set themselves up with cloud-init. */
+  async hasBooted(machineId: string): Promise<boolean> {
+    const { stdout } = await this.deps.run(
+      this.requireMachine(machineId),
+      remoteScript(
+        "command -v cloud-init >/dev/null 2>&1 || exit 0; cloud-init status 2>/dev/null | head -n 1",
+      ),
+      { timeoutMs: BOOT_QUESTION_MS, signal: this.closing.signal },
+    );
+    return !/^status: *(running|not started|not run)\b/im.test(stdout);
+  }
+
   async trust(machineId: string, fingerprint: string): Promise<void> {
     await this.during(this.telemetry.trust(this.requireMachine(machineId), fingerprint));
   }
@@ -295,12 +308,12 @@ export class MachineService implements MachinePort, StudioPart {
     const others = jobs - turns.length - this.openJobsOn(machineId).length;
     if (others > 0) {
       const name = others === 1 ? "Another command" : `${others} other commands`;
-      active.push({ id: "commands", name: `${name} that CoWork started there` });
+      active.push({ id: "commands", name: `${name} that CoWork OS started there` });
     }
     const busy = gpus.filter((gpu) => (gpu.utilization ?? 0) >= BUSY_PERCENT).length;
     if (busy > 0 && jobs === 0) {
       const name = busy === 1 ? "Work on 1 card" : `Work on ${busy} cards`;
-      active.push({ id: "cards", name: `${name} that CoWork did not start` });
+      active.push({ id: "cards", name: `${name} that CoWork OS did not start` });
     }
     return active;
   }
@@ -717,7 +730,7 @@ export class MachineService implements MachinePort, StudioPart {
     if (isOver(job.state)) {
       if (!this.tracker.goesOn(jobId)) return;
       throw new Error(
-        "The command is over, but workers it started still draw. CoWork can't reach them: end them on the machine.",
+        "The command is over, but workers it started still draw. CoWork OS can't reach them: end them on the machine.",
       );
     }
     const machine = this.requireMachine(job.machineId);

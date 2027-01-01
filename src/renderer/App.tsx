@@ -1,5 +1,6 @@
 import { DEFAULT_TYPOGRAPHY, normalizeTypography } from "../shared/typography";
 import { applyTypography } from "./utils/typography";
+import { showColorThemes } from "./state/color-theme-store";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { PrivateBrowserPrompts } from "./components/BrowserWorkbench/PrivateBrowserPrompt";
 import {
@@ -8,6 +9,7 @@ import {
 } from "./hooks/useTemporarySessionCleanup";
 import { OPEN_TERMINAL_TAB_EVENT, type OpenTerminalTabRequest } from "./utils/code-block-runs";
 import { SessionFolderContext, getSessionFolderState } from "./utils/preview-files";
+import { OPEN_CREW_EVENT } from "./utils/open-crew";
 import { OPEN_SESSION_EVENT, type OpenSessionRequest } from "./utils/session-links";
 import type { TerminalTabFocusRequest } from "./components/TerminalTabsDock";
 import { requestBotMemoryContext } from "./components/memory/memory-hub-focus";
@@ -57,6 +59,7 @@ import {
 import { matchBrowserShortcut } from "../shared/browser-shortcuts";
 import {
   memo,
+  type ReactNode,
   type RefObject,
   useState,
   useEffect,
@@ -78,6 +81,7 @@ import {
   subscribeSessionCommands,
 } from "./utils/session-commands";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from "react";
+import { useLocalModelSelection } from "./local-models/use-local-models";
 import { useReplayMode, type ReplayControls } from "./hooks/useReplayMode";
 import { useTaskDuration } from "./hooks/useTaskDuration";
 import { useMeetingRecorder } from "./hooks/useMeetingRecorder";
@@ -87,11 +91,27 @@ import { draftModelConfig } from "../shared/draft-model";
 import { useAttentionSnapshot } from "./hooks/useAttentionSnapshot";
 import { useDeferredQuestions } from "./hooks/useDeferredQuestions";
 import { useInFlight } from "./hooks/useInFlight";
+import { usePairedComputers } from "./hooks/usePairedComputers";
+import { useRemoteSessionRequests } from "./hooks/useRemoteSessionRequests";
+import {
+  applyRemoteSessions,
+  findOpenRemoteRow,
+  findPairedComputer,
+  newlyFinishedSessions,
+  waitingVersion,
+  withPairedComputers,
+} from "./utils/paired-sessions";
+import {
+  remoteTaskId,
+  type PairedComputer,
+  type RemoteSessionEvent,
+  type RemoteSessionsChange,
+} from "../shared/remote-sessions";
 import type { InFlightModel } from "./utils/in-flight";
 import { useBrowserTabAttention } from "./hooks/useBrowserTabAttention";
 import { useBrowserNotifications } from "./hooks/useBrowserNotifications";
 import { snoozedSessions, useSnoozeReturns, wakeSession } from "./state/session-snooze-store";
-import { attentionWaitingByTask, type AttentionItem } from "../shared/attention";
+import { attentionWaitingByTask, isLocalTaskNode, type AttentionItem } from "../shared/attention";
 import {
   ArrowLeft,
   ArrowRight,
@@ -182,10 +202,6 @@ import {
   type FirstTaskDraft,
   type OnboardingExit,
 } from "./components/Onboarding/first-task-submission";
-import {
-  firstTaskAgentConfig,
-  readFirstTaskAccess,
-} from "./components/Onboarding/first-task-access";
 import { ContextualConnectorSetup } from "./components/ContextualConnectorSetup";
 import { useContextualConnectorSetup } from "./hooks/useContextualConnectorSetup";
 import { ToastContainer } from "./components/Toast";
@@ -197,7 +213,6 @@ import {
   BrowserUseApprovalDialog,
   isBrowserUseDomainApproval,
 } from "./components/BrowserUseApprovalDialog";
-import { GenericApprovalDialog } from "./components/GenericApprovalDialog";
 import {
   approvalMatchesBrowserSession,
   isBrowserTabApproval,
@@ -271,6 +286,7 @@ import {
 import type {
   ComposerAgentMention,
   ComposerDraft,
+  ComposerDraftKeyInput,
   ComposerDraftPatch,
   DraftAttachmentRef,
 } from "../shared/composer-drafts";
@@ -332,6 +348,7 @@ import {
   selectMessageSearchTranscript,
 } from "./utils/load-message-search-context";
 import type { TranscriptSearchJump } from "./components/MainContent/transcript-search-jump";
+import type { RemoteSessionView } from "./components/MainContent/remote-session-view";
 import {
   deriveBotConversationProjection,
   type BotConversationRosterProjection,
@@ -461,6 +478,8 @@ import { serializeTaskSurfaceKey, type TaskSurfaceKey } from "./state/task-view-
 const Onboarding = preloadableLazy(() =>
   import("./components/Onboarding").then((module) => module.Onboarding),
 );
+/** Only a first start needs this. */
+const loadFirstTaskAccess = () => import("./components/Onboarding/first-task-access");
 const LibraryPanel = preloadableLazy(() =>
   import("./components/calm/LibraryPanel").then((module) => module.LibraryPanel),
 );
@@ -489,6 +508,9 @@ const Settings = preloadableLazy(() =>
 // First-run setup and non-chat destinations do not need the conversation surface.
 const MainContent = preloadableLazy(() =>
   import("./components/MainContent/MainContent").then((module) => module.MainContent),
+);
+const GenericApprovalDialog = preloadableLazy(() =>
+  import("./components/GenericApprovalDialog").then((module) => module.GenericApprovalDialog),
 );
 const RightPanel = preloadableLazy(() =>
   import("./components/RightPanel").then((module) => module.RightPanel),
@@ -616,6 +638,7 @@ const IDLE_PREFETCHED_SCREENS = [
   LazyMarkdownRenderer.preload,
   LazyHighlightedCodeBlock.preload,
   RightPanel.preload,
+  GenericApprovalDialog.preload,
   // The placeholder of a question card is taller than the card, so without this the feed moved
   // twice when the first one opened.
   () =>
@@ -1079,11 +1102,22 @@ const SIDEBAR_SHELL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([
 const RAIL_VIEWS: ReadonlySet<AppView> = new Set<AppView>([...SIDEBAR_SHELL_VIEWS, "settings"]);
 const isAppView = (view: string): view is AppView =>
   view === "browser" || RAIL_VIEWS.has(view as AppView);
-/** A tab's session is gone once it no longer exists or was archived. */
-const isSessionGone = async (taskId: string): Promise<boolean> => {
+/**
+ * A tab's session is gone once it no longer exists or was archived. One of a computer that isn't
+ * known counts as gone too. At start none is known yet, so a tab with one isn't restored: it
+ * couldn't open before that computer is connected.
+ */
+const isSessionGone = async (
+  taskId: string,
+  computers: readonly PairedComputer[],
+): Promise<boolean> => {
   if (typeof window.electronAPI?.getTask !== "function") return false;
   const task = (await window.electronAPI.getTask(taskId)) as Task | null;
-  return !task || task.sessionArchived === true;
+  return (
+    !task ||
+    task.sessionArchived === true ||
+    (!isLocalTaskNode(task.targetNodeId) && !findPairedComputer(task, computers))
+  );
 };
 type RemoteTaskView = {
   deviceId: string;
@@ -1113,6 +1147,8 @@ type SelectedTaskWorkspaceViewProps = {
   replayControls: ReplayControls;
   sharedTaskEventUi: SharedTaskEventUiState | null;
   remoteTaskView: RemoteTaskView | null;
+  remoteSession: RemoteSessionView | null;
+  remoteApprovalCard: ReactNode;
   botConversations: Task[];
   isLoadingBotConversations: boolean;
   draftValue: string;
@@ -1123,6 +1159,7 @@ type SelectedTaskWorkspaceViewProps = {
     submittedDraft?: ComposerDraft | null,
   ) => void | boolean | Promise<void | boolean>;
   draftSnapshot: ComposerDraft | null;
+  draftOwner: ComposerDraftKeyInput | undefined;
   onReadDraftForSubmission: () => Promise<ComposerDraft | null>;
   onDraftPatch: (patch: Omit<ComposerDraftPatch, "text">) => ComposerDraft | void;
   onStageDraftAttachment: (attachment: {
@@ -1349,6 +1386,8 @@ const SelectedTaskWorkspaceView = memo(
     replayControls,
     sharedTaskEventUi,
     remoteTaskView,
+    remoteSession,
+    remoteApprovalCard,
     botConversations,
     isLoadingBotConversations,
     draftValue,
@@ -1356,6 +1395,7 @@ const SelectedTaskWorkspaceView = memo(
     onDraftValueChange,
     onDraftAccepted,
     draftSnapshot,
+    draftOwner,
     onReadDraftForSubmission,
     onDraftPatch,
     onStageDraftAttachment,
@@ -2399,6 +2439,7 @@ const SelectedTaskWorkspaceView = memo(
                   onDraftValueChange={onDraftValueChange}
                   onDraftAccepted={onDraftAccepted}
                   draftSnapshot={draftSnapshot}
+                  draftOwner={draftOwner}
                   onReadDraftForSubmission={onReadDraftForSubmission}
                   onDraftPatch={onDraftPatch}
                   onStageDraftAttachment={onStageDraftAttachment}
@@ -2458,11 +2499,8 @@ const SelectedTaskWorkspaceView = memo(
                   onTranscriptSearchJumpResult={onTranscriptSearchJumpResult}
                   onLoadTaskEventDetail={onLoadTaskEventDetail}
                   onReleaseTaskEventDetail={onReleaseTaskEventDetail}
-                  remoteSession={
-                    remoteTaskView
-                      ? { deviceId: remoteTaskView.deviceId, deviceName: remoteTaskView.deviceName }
-                      : null
-                  }
+                  remoteSession={remoteSession}
+                  remoteApprovalCard={remoteApprovalCard}
                   onOpenSpreadsheetArtifact={openSpreadsheetArtifact}
                   onOpenDocumentArtifact={openDocumentArtifact}
                   onOpenPresentationArtifact={openPresentationArtifact}
@@ -2744,6 +2782,8 @@ const SelectedTaskWorkspaceView = memo(
     prev.botConversations === next.botConversations &&
     prev.isLoadingBotConversations === next.isLoadingBotConversations &&
     prev.remoteTaskView?.deviceId === next.remoteTaskView?.deviceId &&
+    prev.remoteSession === next.remoteSession &&
+    prev.remoteApprovalCard === next.remoteApprovalCard &&
     prev.remoteTaskView?.task.id === next.remoteTaskView?.task.id &&
     prev.remoteTaskView?.events === next.remoteTaskView?.events &&
     prev.draftValue === next.draftValue &&
@@ -2751,6 +2791,7 @@ const SelectedTaskWorkspaceView = memo(
     prev.onDraftValueChange === next.onDraftValueChange &&
     prev.onDraftAccepted === next.onDraftAccepted &&
     prev.draftSnapshot === next.draftSnapshot &&
+    prev.draftOwner === next.draftOwner &&
     prev.onReadDraftForSubmission === next.onReadDraftForSubmission &&
     prev.onDraftPatch === next.onDraftPatch &&
     prev.onStageDraftAttachment === next.onStageDraftAttachment &&
@@ -3035,13 +3076,15 @@ export function App() {
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
   // The folder of the open session, when it could not be opened.
   const [missingWorkspaceId, setMissingWorkspaceId] = useState<string | null>(null);
+  /** The Studio project whose crew opens next, asked for by the session of one of its agents. */
+  const [openStudioCrew, setOpenStudioCrew] = useState<string | null>(null);
   // The folder whose project plan is open when it was picked from the sidebar's folder menu;
   // null shows the current workspace's.
   const [openStudioFolder, setOpenStudioFolder] = useState<Pick<Workspace, "id" | "name"> | null>(
     null,
   );
   const [projectWorkspace, setProjectWorkspace] = useState<Workspace | null>(null);
-  const [tasks, setTasks] = useState<Task[]>([]);
+  const [loadedTasks, setTasks] = useState<Task[]>([]);
   // Bot transcripts use a dedicated feed so the paged Sessions list cannot
   // hide older conversations belonging to a bot.
   const [botConversationTasks, setBotConversationTasks] = useState<Task[]>([]);
@@ -3052,6 +3095,29 @@ export function App() {
   const [hasMoreTasks, setHasMoreTasks] = useState(true);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [remoteTaskView, setRemoteTaskView] = useState<RemoteTaskView | null>(null);
+  const remoteSessionsChangedRef = useRef<(change: RemoteSessionsChange) => void>(() => {});
+  const pairedComputers = usePairedComputers((change) => remoteSessionsChangedRef.current(change));
+  const pairedComputersRef = useRef(pairedComputers);
+  pairedComputersRef.current = pairedComputers;
+  const tasks = useMemo(
+    () => withPairedComputers(loadedTasks, pairedComputers),
+    [loadedTasks, pairedComputers],
+  );
+  // The open session's row in the lists. One of a paired computer can have a row id of its own.
+  const openRemoteRow = useMemo(
+    () =>
+      remoteTaskView
+        ? findOpenRemoteRow(tasks, pairedComputers, {
+            deviceId: remoteTaskView.deviceId,
+            taskId: remoteTaskView.task.id,
+          })
+        : undefined,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- its events change all the time
+    [pairedComputers, remoteTaskView?.deviceId, remoteTaskView?.task.id, tasks],
+  );
+  const listedTaskId = openRemoteRow?.id ?? selectedTaskId;
+  const listedTaskIdRef = useRef(listedTaskId);
+  listedTaskIdRef.current = listedTaskId;
   const workbenchNavigation = useRef<WorkbenchNavigation | null>(null);
   const canLeaveWorkbench = useCallback(
     () => workbenchNavigation.current?.canLeave() !== false,
@@ -3304,7 +3370,7 @@ export function App() {
 
   // Theme state (loaded from main process on mount)
   const [themeMode, setThemeMode] = useState<ThemeMode>("dark");
-  const [visualTheme, setVisualTheme] = useState<VisualTheme>("warm");
+  const [visualTheme, setVisualTheme] = useState<VisualTheme>("calm");
   const [accentColor, setAccentColor] = useState<AccentColor>("cyan");
   const [transparencyEffectsEnabled, setTransparencyEffectsEnabled] = useState(true);
   const [uiDensity, setUiDensity] = useState<UiDensity>("focused");
@@ -3791,7 +3857,10 @@ export function App() {
       };
       // The new status is an urgent update, and a transition would be drawn after it: for a
       // frame the feed would show the new status with the old events, and jump.
-      if (commitEventsWithStatusRef.current) applyEvents();
+      // A paired computer's session keeps its events and status in one state. With one of them in
+      // a transition, React repeats the other in every render before it, each time as a new
+      // object, and the effects that follow it never settle.
+      if (commitEventsWithStatusRef.current || taskEventTarget.source === "remote") applyEvents();
       else startTransition(applyEvents);
     };
 
@@ -4481,7 +4550,7 @@ export function App() {
       .then((settings) => {
         if (!settings || generation !== onboardingGeneration.current) return;
         setThemeMode(settings.themeMode);
-        setVisualTheme(settings.visualTheme || "warm");
+        setVisualTheme(settings.visualTheme || "calm");
         setAccentColor(settings.accentColor);
       })
       .catch((error) => {
@@ -4498,7 +4567,7 @@ export function App() {
         type: "info",
         title: "Interactive browser unavailable",
         message:
-          "This browser session does not provide an interactive browser yet. Use the CoWork desktop app for browser work.",
+          "This browser session does not provide an interactive browser yet. Use the CoWork OS desktop app for browser work.",
       });
       return;
     }
@@ -4550,19 +4619,21 @@ export function App() {
   useEffect(() => {
     loadLLMConfig();
   }, []);
+  // A download can end long after its screen was left.
+  useLocalModelSelection(() => void loadLLMConfig());
 
   useEffect(() => {
     const handler = (event: Event) => {
       const detail = (event as CustomEvent<{ tab?: string; connector?: string }>).detail;
       const tab = detail?.tab;
       setSettingsConnector(
-        tab === "connectors" && typeof detail?.connector === "string"
+        (tab === "connectors" || tab === "mcp") && typeof detail?.connector === "string"
           ? detail.connector
           : undefined,
       );
       // "connectors" opens Integrations, whose first sub-tab is Connectors.
       setSettingsTab(
-        tab === "general" || tab === "appearance"
+        tab === "general" || tab === "appearance" || tab === "mcp"
           ? tab
           : tab === "connectors"
             ? "integrations"
@@ -4607,10 +4678,11 @@ export function App() {
           return;
         }
         setThemeMode(settings.themeMode);
-        setVisualTheme(settings.visualTheme || "warm");
+        setVisualTheme(settings.visualTheme || "calm");
         setAccentColor(settings.accentColor);
         setTransparencyEffectsEnabled(settings.transparencyEffectsEnabled !== false);
         setTypography(normalizeTypography(settings.typography));
+        showColorThemes(settings.colorThemes);
         setUiDensity(settings.uiDensity || "focused");
         void showLanguage(settings.language);
         if (isCommandOutputStyle(settings.commandOutputStyle)) {
@@ -4751,11 +4823,9 @@ export function App() {
     // dark is default, no class needed unless specified otherwise by visual styles
 
     // Remove existing visual theme classes
-    root.classList.remove("visual-terminal", "visual-warm", "visual-oblivion", "visual-calm");
+    root.classList.remove("visual-calm");
     // Calm layers its overrides on top of the modern (oblivion) styles.
-    const resolvedVisualTheme =
-      visualTheme === "warm" || visualTheme === "calm" ? "oblivion" : visualTheme;
-    root.classList.add(`visual-${resolvedVisualTheme}`);
+    root.classList.add("visual-oblivion");
     if (visualTheme === "calm") {
       root.classList.add("visual-calm");
     }
@@ -5427,60 +5497,59 @@ export function App() {
   useEffect(() => {
     const remoteDeviceId = remoteTaskView?.deviceId;
     const remoteTaskId = remoteTaskView?.task.id;
-    if (!window.electronAPI?.onTaskEvent || !remoteDeviceId || !remoteTaskId) return;
-    const unsubscribe = window.electronAPI.onTaskEvent(
-      (rawEvent: TaskEvent & { deviceId?: string }) => {
-        if (rawEvent.deviceId !== remoteDeviceId || rawEvent.taskId !== remoteTaskId) return;
-        const effectiveType = getEffectiveTaskEventType(rawEvent);
-        const event = { ...rawEvent, type: effectiveType } as TaskEvent;
-        const activeTarget = taskEventTargetRef.current;
-        if (
-          !activeTarget ||
-          activeTarget.source !== "remote" ||
-          activeTarget.taskId !== remoteTaskId ||
-          activeTarget.deviceId !== remoteDeviceId
-        ) {
-          return;
-        }
-        if (RENDERER_DROPPED_EVENT_TYPES.has(event.type)) return;
-        const newStatus = isLlmRequestCancelledEvent(event)
-          ? undefined
-          : getTaskEventStatus(event.type, event.payload);
-        const shownStatus = remoteTaskViewRef.current?.task.status;
-        commitEventsWithStatusRef.current = Boolean(newStatus && newStatus !== shownStatus);
-        try {
-          taskEventSchedulerRef.current.enqueue({
-            target: activeTarget,
-            generation: taskEventGenerationRef.current,
-            event: { ...event, type: getStoredTaskEventType(rawEvent) },
-          });
-          if (commitEventsWithStatusRef.current) taskEventSchedulerRef.current.flush(activeTarget);
-        } finally {
-          commitEventsWithStatusRef.current = false;
-        }
-        if (newStatus) {
-          setRemoteTaskView((prev) =>
-            prev && prev.task.id === remoteTaskId && prev.deviceId === remoteDeviceId
-              ? {
-                  ...prev,
-                  task: projectTaskRunEvent(prev.task, event, newStatus),
-                }
-              : prev,
-          );
-        }
-      },
-    );
+    if (!hasHostMethod("onRemoteSessionEvent") || !remoteDeviceId || !remoteTaskId) return;
+    const unsubscribe = window.electronAPI.onRemoteSessionEvent((rawEvent: RemoteSessionEvent) => {
+      if (rawEvent.deviceId !== remoteDeviceId || rawEvent.taskId !== remoteTaskId) return;
+      const effectiveType = getEffectiveTaskEventType(rawEvent);
+      const event = { ...rawEvent, type: effectiveType } as TaskEvent;
+      const activeTarget = taskEventTargetRef.current;
+      if (
+        !activeTarget ||
+        activeTarget.source !== "remote" ||
+        activeTarget.taskId !== remoteTaskId ||
+        activeTarget.deviceId !== remoteDeviceId
+      ) {
+        return;
+      }
+      if (RENDERER_DROPPED_EVENT_TYPES.has(event.type)) return;
+      const newStatus = isLlmRequestCancelledEvent(event)
+        ? undefined
+        : getTaskEventStatus(event.type, event.payload);
+      const shownStatus = remoteTaskViewRef.current?.task.status;
+      commitEventsWithStatusRef.current = Boolean(newStatus && newStatus !== shownStatus);
+      try {
+        taskEventSchedulerRef.current.enqueue({
+          target: activeTarget,
+          generation: taskEventGenerationRef.current,
+          event: { ...event, type: getStoredTaskEventType(rawEvent) },
+        });
+        if (commitEventsWithStatusRef.current) taskEventSchedulerRef.current.flush(activeTarget);
+      } finally {
+        commitEventsWithStatusRef.current = false;
+      }
+      if (newStatus) {
+        setRemoteTaskView((prev) =>
+          prev && prev.task.id === remoteTaskId && prev.deviceId === remoteDeviceId
+            ? {
+                ...prev,
+                task: projectTaskRunEvent(prev.task, event, newStatus),
+              }
+            : prev,
+        );
+      }
+    });
     return typeof unsubscribe === "function" ? unsubscribe : undefined;
   }, [remoteTaskView?.deviceId, remoteTaskView?.task.id]);
 
-  // Subscribe to all task events to update task status (local tasks only when not viewing remote)
+  // Subscribe to all task events of this computer to update task status
   useEffect(() => {
     if (!window.electronAPI?.onTaskEvent) return;
-    if (remoteTaskView) return;
     const effectSelectedTaskId = selectedTaskId;
     const effectTaskTimelineCacheKey = taskTimelineCacheKey;
 
     const unsubscribe = window.electronAPI.onTaskEvent((rawEvent: TaskEvent) => {
+      // None of them belongs to a session that is open from a paired computer.
+      const shownTaskId = remoteTaskViewRef.current ? null : selectedTaskIdRef.current;
       const effectiveType = getEffectiveTaskEventType(rawEvent);
       const event = markSessionAutoResolvingApproval(
         {
@@ -5718,7 +5787,7 @@ export function App() {
           updateTaskStatus,
         );
         selectedStatusChanged =
-          event.taskId === selectedTaskIdRef.current &&
+          event.taskId === shownTaskId &&
           tasksRef.current.find((t) => t.id === event.taskId)?.status !== previousStatus;
         const applyTaskStatusUpdate = () => {
           setTasks((prev) => updateTaskPreservingIdentity(prev, event.taskId, updateTaskStatus));
@@ -5727,7 +5796,7 @@ export function App() {
           );
         };
 
-        if (event.taskId === selectedTaskIdRef.current) {
+        if (event.taskId === shownTaskId) {
           applyTaskStatusUpdate();
         } else {
           startTransition(() => {
@@ -5749,7 +5818,7 @@ export function App() {
 
       if (
         shouldRefreshCanonicalEventsForTerminalUpdate({
-          selectedTaskId: selectedTaskIdRef.current,
+          selectedTaskId: shownTaskId,
           event,
           nextStatus,
         }) &&
@@ -6012,7 +6081,7 @@ export function App() {
       // Track completed tasks and outputs without a completion popup.
       if (event.type === "task_completed") {
         const isMainView = currentViewRef.current === "main";
-        const isSelectedTask = selectedTaskIdRef.current === event.taskId;
+        const isSelectedTask = shownTaskId === event.taskId;
         const speculative = isSpeculativeTask(tasksRef.current.find((t) => t.id === event.taskId));
         if (
           !speculative &&
@@ -6022,9 +6091,7 @@ export function App() {
           setUnseenCompletedTaskIds((prev) => addUniqueTaskId(prev, event.taskId));
         }
         const fallbackEventsForTask =
-          event.taskId === selectedTaskIdRef.current
-            ? capTaskEvents([...eventsRef.current, event])
-            : undefined;
+          event.taskId === shownTaskId ? capTaskEvents([...eventsRef.current, event]) : undefined;
         const outputSummary = resolveTaskOutputSummaryFromCompletionEvent(
           event,
           fallbackEventsForTask,
@@ -6072,9 +6139,9 @@ export function App() {
       }
 
       // Add event to events list if it's for the selected task
-      const isSelectedTask = event.taskId === selectedTaskIdRef.current;
+      const isSelectedTask = event.taskId === shownTaskId;
       const shouldIncludeInSelectedSession = shouldIncludeTaskEventInSelectedSession({
-        selectedTaskId: selectedTaskIdRef.current,
+        selectedTaskId: shownTaskId,
         event,
         tasks: tasksRef.current,
       });
@@ -6304,7 +6371,6 @@ export function App() {
     };
   }, [
     rendererPerfLoggingEnabled,
-    remoteTaskView,
     selectTaskAfterDraftFlush,
     selectedTaskId,
     scheduleBotConversationProjectionRefresh,
@@ -7217,6 +7283,26 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  remoteSessionsChangedRef.current = (change) => {
+    const belongs = (task: Task) => {
+      if (task.agentConfig?.botConversation === true) return false;
+      if (task.source && MAIN_SIDEBAR_EXCLUDED_TASK_SOURCES.includes(task.source)) return false;
+      // Older ones than the loaded page come as the person scrolls.
+      const end = hasMoreTasksRef.current ? sidebarTaskCursorRef.current : null;
+      return !end || (task.updatedAt || task.createdAt) >= (end.updatedAt || end.createdAt || 0);
+    };
+    const finished = newlyFinishedSessions(tasksRef.current, change.tasks).filter(
+      (id) => currentViewRef.current !== "main" || listedTaskIdRef.current !== id,
+    );
+    if (finished.length > 0) {
+      setUnseenCompletedTaskIds((prev) => finished.reduce(addUniqueTaskId, prev));
+    }
+    const apply = () => setTasks((prev) => applyRemoteSessions(prev, change, belongs));
+    apply();
+    // A page that was being read when this arrived can still hold the older rows.
+    void sidebarReloadRef.current.then(apply);
+  };
+
   // Restore the last task for each workspace only after the initial sidebar
   // page has settled.  The task may be outside that page, so hydrate it via
   // the point lookup without making the sidebar load unbounded.
@@ -7347,6 +7433,13 @@ export function App() {
             { scope: "local", workspaceId: previousWorkspaceId, taskId: null, surface: "main" },
             { scope: "local", workspaceId: workspace.id, taskId: null, surface: "main" },
           );
+          // Best effort: a kept draft that can't move stays with the folder it was kept in.
+          await composerDraftStore
+            .carryKept(
+              { scope: "local", workspaceId: previousWorkspaceId, taskId: null },
+              { scope: "local", workspaceId: workspace.id, taskId: null },
+            )
+            .catch(() => undefined);
         } catch {
           addToast({
             type: "error",
@@ -7758,9 +7851,16 @@ export function App() {
     void firstTask.dispatch(command, {
       currentWorkspace: () => currentWorkspaceRef.current,
       temporaryWorkspace: () => window.electronAPI.getTempWorkspace({ createNew: true }),
-      route: async () => (await readFirstTaskAccess()).route,
+      route: async () => {
+        const { readFirstTaskAccess } = await loadFirstTaskAccess();
+        const access = await readFirstTaskAccess();
+        // Back to the start page with the reason, where another one can be chosen.
+        if (access.problem) throw new Error(access.problem);
+        return access.route;
+      },
       create: async (workspace, isSubmissionCurrent, route) => {
         const prompt = command.prompt.trim();
+        const { firstTaskAgentConfig } = await loadFirstTaskAccess();
         const access = await firstTaskAgentConfig(route);
         return handleCreateTask(
           prompt.slice(0, 80),
@@ -8160,8 +8260,88 @@ export function App() {
     ],
   );
   const deferredRightPanelInput = useDeferredValue(rightPanelInput);
+  const openRemoteTaskViewRef = useRef<
+    (
+      taskId: string,
+      remote: { deviceId: string; deviceName: string },
+      refresh?: boolean,
+    ) => Promise<void>
+  >(async () => undefined);
+  const openRemoteRef = useMemo(
+    () =>
+      remoteTaskView ? { deviceId: remoteTaskView.deviceId, taskId: remoteTaskView.task.id } : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- its events change all the time
+    [remoteTaskView?.deviceId, remoteTaskView?.task.id],
+  );
+  const openRemoteComputer = pairedComputers.find(
+    (computer) => computer.id === remoteTaskView?.deviceId,
+  );
+  const remoteRequestsVersion = useMemo(
+    () => waitingVersion(tasks, openRemoteComputer, remoteTaskView),
+    [openRemoteComputer, remoteTaskView, tasks],
+  );
+  const { requests: remoteRequests, answer: answerRemoteRequest } = useRemoteSessionRequests(
+    openRemoteRef,
+    remoteRequestsVersion,
+    (reason) =>
+      addToastRef.current(
+        reason === null
+          ? { type: "info", title: "Already answered" }
+          : { type: "error", title: "Your answer was not sent", message: reason },
+      ),
+  );
+  const remoteApproval = remoteRequests.approvals[0];
+  const remoteDeviceName = openRemoteComputer?.name ?? remoteTaskView?.deviceName;
+  const remoteApprovalCard = useMemo(
+    () =>
+      remoteApproval?.revisionHash && remoteDeviceName ? (
+        <Suspense fallback={null}>
+          <GenericApprovalDialog
+            key={remoteApproval.id}
+            approval={remoteApproval}
+            computerName={remoteDeviceName}
+            onRespond={(action) =>
+              void answerRemoteRequest({
+                kind: "approval",
+                approvalId: remoteApproval.id,
+                revisionHash: remoteApproval.revisionHash!,
+                approved: action === "allow_once",
+              })
+            }
+          />
+        </Suspense>
+      ) : null,
+    [answerRemoteRequest, remoteApproval, remoteDeviceName],
+  );
+  const remoteDeviceId = remoteTaskView?.deviceId;
+  const remoteOffline = openRemoteComputer?.online === false;
+  // What happened there while it couldn't be reached was not sent, so read it once it is back.
+  const missedEventsRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!openRemoteRef) {
+      missedEventsRef.current = null;
+    } else if (remoteOffline) {
+      missedEventsRef.current = openRemoteRef.taskId;
+    } else if (missedEventsRef.current === openRemoteRef.taskId && remoteDeviceName) {
+      missedEventsRef.current = null;
+      const { deviceId, taskId } = openRemoteRef;
+      void openRemoteTaskViewRef.current(taskId, { deviceId, deviceName: remoteDeviceName }, true);
+    }
+  }, [openRemoteRef, remoteDeviceName, remoteOffline]);
+  const remoteSession = useMemo<RemoteSessionView | null>(
+    () =>
+      remoteDeviceId && remoteDeviceName
+        ? {
+            deviceId: remoteDeviceId,
+            deviceName: remoteDeviceName,
+            offline: remoteOffline,
+            answerElsewhere: remoteRequests.elsewhere,
+          }
+        : null,
+    [remoteDeviceId, remoteDeviceName, remoteOffline, remoteRequests.elsewhere],
+  );
   const activeInputRequest = useMemo(() => {
-    if (remoteTaskView) return null;
+    if (remoteTaskView) return remoteRequests.inputRequests[0] ?? null;
     if (!selectedTaskId) return null;
     const candidates = pendingInputRequests.filter(
       (request) =>
@@ -8169,7 +8349,7 @@ export function App() {
     );
     if (candidates.length === 0) return null;
     return [...candidates].sort((a, b) => b.requestedAt - a.requestedAt)[0];
-  }, [pendingInputRequests, selectedTaskId, remoteTaskView, tasks]);
+  }, [pendingInputRequests, selectedTaskId, remoteRequests, remoteTaskView, tasks]);
 
   const clearRemoteTaskView = useCallback(() => {
     remoteTaskOpenRequestSeqRef.current += 1;
@@ -8180,8 +8360,15 @@ export function App() {
   }, []);
 
   const openRemoteTaskView = useCallback(
-    async (taskId: string, remote: { deviceId: string; deviceName: string }) => {
-      const requestSequence = ++remoteTaskOpenRequestSeqRef.current;
+    async (
+      taskId: string,
+      remote: { deviceId: string; deviceName: string },
+      /** Reads the open session again, without moving the person anywhere. */
+      refresh = false,
+    ) => {
+      // Reading again never takes the place of a session that is being opened.
+      if (!refresh) remoteTaskOpenRequestSeqRef.current += 1;
+      const requestSequence = remoteTaskOpenRequestSeqRef.current;
       try {
         const [taskResult, timelineResult] = await Promise.all([
           window.electronAPI?.deviceProxyRequest?.({
@@ -8224,7 +8411,7 @@ export function App() {
               largestEventPayloadBytes: 0,
             },
           };
-          if (fallbackEvents.length >= TASK_TIMELINE_MAX_PAGE_LIMIT) {
+          if (fallbackEvents.length >= TASK_TIMELINE_MAX_PAGE_LIMIT && !refresh) {
             addToast({
               id: `remote-history-limited:${remote.deviceId}:${taskId}`,
               type: "warning",
@@ -8235,7 +8422,10 @@ export function App() {
           }
         }
         if (!remoteTask || requestSequence !== remoteTaskOpenRequestSeqRef.current) return;
+        const open = remoteTaskViewRef.current;
+        if (refresh && (open?.deviceId !== remote.deviceId || open.task.id !== taskId)) return;
         if (
+          !refresh &&
           !(await selectTaskAfterDraftFlush(
             remoteTask.id,
             () => requestSequence === remoteTaskOpenRequestSeqRef.current,
@@ -8255,10 +8445,12 @@ export function App() {
           cursor: timelinePage.nextCursor,
           hasMoreHistory: timelinePage.hasMoreHistory,
         });
+        if (refresh) return;
         setCurrentView("main");
         setRightSidebarCollapsed(true);
       } catch (error) {
         console.error("Failed to open remote task view:", error);
+        if (refresh) return;
         addToast({
           type: "error",
           title: "Remote task unavailable",
@@ -8268,6 +8460,7 @@ export function App() {
     },
     [selectTaskAfterDraftFlush],
   );
+  openRemoteTaskViewRef.current = openRemoteTaskView;
 
   const handleSendMessage = async (
     message: string,
@@ -8923,8 +9116,36 @@ export function App() {
     });
   }, [rendererPerfLoggingEnabled]);
 
+  /** Opens a listed session of a paired computer. False for one of this computer. */
+  const openPairedSession = useCallback(
+    (task: Task | null | undefined): boolean => {
+      const computer = findPairedComputer(task, pairedComputersRef.current);
+      if (!task || !computer) return false;
+      closeSidebarDrawer();
+      const taskId = remoteTaskId(task);
+      const open = remoteTaskViewRef.current;
+      if (open?.deviceId === computer.id && open.task.id === taskId) {
+        setCurrentView("main");
+      } else if (!computer.online) {
+        addToastRef.current({
+          id: `computer-offline:${computer.id}`,
+          type: "info",
+          title: `${computer.name} is offline`,
+          message: "You can open this session when it is back.",
+        });
+        return true;
+      } else {
+        void openRemoteTaskView(taskId, { deviceId: computer.id, deviceName: computer.name });
+      }
+      setUnseenCompletedTaskIds((prev) => removeTaskId(prev, task.id));
+      return true;
+    },
+    [closeSidebarDrawer, openRemoteTaskView],
+  );
+
   const handleSelectTaskFromShell = useCallback(
     async (taskId: string | null) => {
+      if (taskId && openPairedSession(tasksRef.current.find((task) => task.id === taskId))) return;
       markTaskSwitchStart(taskId);
       if (!(await selectTaskAfterDraftFlush(taskId))) return;
       closeSidebarDrawer();
@@ -8934,7 +9155,13 @@ export function App() {
       }
       setCurrentView("main");
     },
-    [clearRemoteTaskView, closeSidebarDrawer, markTaskSwitchStart, selectTaskAfterDraftFlush],
+    [
+      clearRemoteTaskView,
+      closeSidebarDrawer,
+      markTaskSwitchStart,
+      openPairedSession,
+      selectTaskAfterDraftFlush,
+    ],
   );
   const handleNewBotConversation = useCallback(
     async (botRoleId: string) => {
@@ -9314,6 +9541,15 @@ export function App() {
     [closeSidebarDrawer, setCurrentView],
   );
 
+  useEffect(() => {
+    const openCrew = (event: Event) => {
+      setOpenStudioCrew((event as CustomEvent<{ filmId: string }>).detail.filmId);
+      setCurrentView("studio");
+    };
+    window.addEventListener(OPEN_CREW_EVENT, openCrew);
+    return () => window.removeEventListener(OPEN_CREW_EVENT, openCrew);
+  }, [setCurrentView]);
+
   const handleOpenWorkspacePlan = useCallback(
     (workspace: Workspace) => {
       closeSidebarDrawer();
@@ -9345,7 +9581,7 @@ export function App() {
   }, []);
 
   // Only while the panel is hidden; kept stable so the memoized rail skips unrelated renders.
-  const stripSelectedTaskId = currentView === "main" ? selectedTaskId : null;
+  const stripSelectedTaskId = currentView === "main" ? listedTaskId : null;
   const sidebarStrip = useMemo(
     () =>
       leftSidebarCollapsed
@@ -9355,6 +9591,7 @@ export function App() {
             selectedTaskId: stripSelectedTaskId,
             attentionWaiting,
             unseenCompletedTaskIds,
+            pairedComputers,
             onSelectTask: handleSelectTaskFromShell,
             onNewSession: () => void handleNewSessionRef.current(),
             onNewProjectSession: handleNewProjectSession,
@@ -9370,6 +9607,7 @@ export function App() {
       handleSidebarProjectWorkspaceIdsChange,
       handleSidebarSessionOrderChange,
       leftSidebarCollapsed,
+      pairedComputers,
       stripSelectedTaskId,
       tasks,
       unseenCompletedTaskIds,
@@ -9407,22 +9645,30 @@ export function App() {
   );
   const handleSubmitInputRequestFromMainContent = useCallback(
     (requestId: string, answers: Record<string, { optionLabel?: string; otherText?: string }>) => {
+      if (remoteTaskViewRef.current) {
+        void answerRemoteRequest({ kind: "question", requestId, status: "submitted", answers });
+        return;
+      }
       void handleInputRequestResponse({
         requestId,
         status: "submitted",
         answers,
       });
     },
-    [handleInputRequestResponse],
+    [answerRemoteRequest, handleInputRequestResponse],
   );
   const handleDismissInputRequestFromMainContent = useCallback(
     (requestId: string) => {
+      if (remoteTaskViewRef.current) {
+        void answerRemoteRequest({ kind: "question", requestId, status: "dismissed" });
+        return;
+      }
       void handleInputRequestResponse({
         requestId,
         status: "dismissed",
       });
     },
-    [handleInputRequestResponse],
+    [answerRemoteRequest, handleInputRequestResponse],
   );
   const handleViewTaskOutputsFromMainContent = useCallback(
     (taskId: string, primaryOutputPath?: string) => {
@@ -9445,11 +9691,12 @@ export function App() {
 
   const openTaskById = useCallback(
     async (taskId: string, loadedTask?: Task) => {
+      const existingTask = loadedTask ?? tasksRef.current.find((task) => task.id === taskId);
+      if (openPairedSession(existingTask)) return;
       const requestId = ++selectedTaskRequestSeqRef.current;
       setCurrentView("main");
       clearRemoteTaskView();
 
-      const existingTask = loadedTask ?? tasksRef.current.find((task) => task.id === taskId);
       if (existingTask) {
         if (loadedTask) {
           setTasks((prev) =>
@@ -9468,13 +9715,14 @@ export function App() {
         if (!task || requestId !== selectedTaskRequestSeqRef.current) return;
 
         setTasks((prev) => upsertTaskPreservingIdentity(prev, task, { prependIfMissing: true }));
+        if (openPairedSession(task)) return;
         markTaskSwitchStart(task.id);
         void selectTaskAfterDraftFlush(task.id);
       } catch (error) {
         console.error("Failed to open task from shell navigation:", error);
       }
     },
-    [clearRemoteTaskView, markTaskSwitchStart, selectTaskAfterDraftFlush],
+    [clearRemoteTaskView, markTaskSwitchStart, openPairedSession, selectTaskAfterDraftFlush],
   );
   openTaskByIdRef.current = openTaskById;
 
@@ -9769,7 +10017,7 @@ export function App() {
     const next = nextAttentionSessionId(
       sidebarSessionOrderRef.current,
       waiting,
-      currentViewRef.current === "main" ? selectedTaskIdRef.current : null,
+      currentViewRef.current === "main" ? listedTaskIdRef.current : null,
     );
     if (next) {
       void openTaskById(next);
@@ -10109,7 +10357,8 @@ export function App() {
           } catch {
             // Nothing is lost with a session that was deleted.
             close =
-              (await isSessionGone(ownSessionId!).catch(() => false)) ||
+              // Only a session of this computer has a window of its own.
+              (await isSessionGone(ownSessionId!, []).catch(() => false)) ||
               window.confirm("The text you typed couldn't be saved. Close the window anyway?");
           }
         }
@@ -10329,13 +10578,13 @@ export function App() {
   });
   const sessionTabs = useSessionTabs<AppView>({
     currentView,
-    selectedTaskId,
+    selectedTaskId: listedTaskId,
     mainView: "main",
     isKnownView: isAppView,
     applyEntryRef: applyNavigationEntryRef,
     canLeave: canLeaveWorkbench,
     tasks,
-    isTaskGone: isSessionGone,
+    isTaskGone: (taskId) => isSessionGone(taskId, pairedComputersRef.current),
     saved: !ownSessionId,
   });
   const navigationAvailability = sessionTabs;
@@ -10343,9 +10592,12 @@ export function App() {
   const handleNavigateHistory = sessionTabs.navigateHistory;
   const { openInNewTab: openInNewSessionTab } = sessionTabs;
   const handleOpenTaskInNewTab = useCallback(
-    (taskId: string, options?: { activate?: boolean }) =>
-      openInNewSessionTab({ view: "main", taskId }, options),
-    [openInNewSessionTab],
+    (taskId: string, options?: { activate?: boolean }) => {
+      // Tabs hold sessions of this computer; one of a paired computer opens in this tab.
+      if (openPairedSession(tasksRef.current.find((task) => task.id === taskId))) return;
+      openInNewSessionTab({ view: "main", taskId }, options);
+    },
+    [openInNewSessionTab, openPairedSession],
   );
   const handleOpenHomeInNewTab = useCallback(
     () => openInNewSessionTab({ view: "main", taskId: null }, { activate: true }),
@@ -10594,7 +10846,7 @@ export function App() {
               }}
             >
               <MagnifyingGlassIcon size={16} aria-hidden="true" />
-              <span>Search CoWork</span>
+              <span>Search CoWork OS</span>
               <kbd>{commandMenuKeys}</kbd>
             </button>
           )}
@@ -10798,8 +11050,9 @@ export function App() {
               <Sidebar
                 workspace={currentWorkspace}
                 tasks={tasks}
+                pairedComputers={pairedComputers}
                 botTasks={botConversationTasks}
-                selectedTaskId={selectedTaskId}
+                selectedTaskId={listedTaskId}
                 highlightSelection={currentView === "main"}
                 selectedBotConversationProjection={selectedBotConversationProjection}
                 botConversationProjections={botConversationProjections}
@@ -11174,6 +11427,8 @@ export function App() {
                 <StudioView
                   folder={openStudioFolder}
                   onFolderOpened={() => setOpenStudioFolder(null)}
+                  crewOf={openStudioCrew}
+                  onCrewOpened={() => setOpenStudioCrew(null)}
                   tabs={sessionTabs.store}
                   onOpenSession={(taskId) => void openTaskById(taskId)}
                   onOpenSettings={(target) => {
@@ -11181,6 +11436,11 @@ export function App() {
                     setCurrentView("settings");
                   }}
                   onNotify={addToast}
+                  requests={{
+                    pending: pendingInputRequests,
+                    tasks,
+                    respond: handleInputRequestResponse,
+                  }}
                 />
               ) : currentView === "missionControl" ? (
                 <main className="main-content mission-control-main">
@@ -11212,6 +11472,8 @@ export function App() {
                     replayControls={replayControls}
                     sharedTaskEventUi={sharedTaskEventUi}
                     remoteTaskView={remoteTaskView}
+                    remoteSession={remoteSession}
+                    remoteApprovalCard={remoteApprovalCard}
                     botConversations={botConversationTasks}
                     isLoadingBotConversations={isLoadingBotConversations}
                     draftValue={composerDraft.draft?.text ?? ""}
@@ -11219,6 +11481,7 @@ export function App() {
                     onDraftValueChange={handleComposerDraftValueChange}
                     onDraftAccepted={handleComposerDraftAccepted}
                     draftSnapshot={composerDraft.draft}
+                    draftOwner={composerDraftReady ? composerDraft.owner : undefined}
                     onReadDraftForSubmission={composerDraft.readForSubmission}
                     onDraftPatch={handleComposerDraftPatch}
                     onStageDraftAttachment={handleStageDraftAttachment}
@@ -11411,18 +11674,20 @@ export function App() {
               }
             />
           ) : genericApproval ? (
-            <GenericApprovalDialog
-              approval={genericApproval}
-              onRespond={(action, expectedRevisionHash) =>
-                void handleApprovalResponse(
-                  genericApproval,
-                  action.startsWith("allow_"),
-                  action,
-                  expectedRevisionHash,
-                )
-              }
-              onApproveAllSession={showApproveAllWarning}
-            />
+            <Suspense fallback={null}>
+              <GenericApprovalDialog
+                approval={genericApproval}
+                onRespond={(action, expectedRevisionHash) =>
+                  void handleApprovalResponse(
+                    genericApproval,
+                    action.startsWith("allow_"),
+                    action,
+                    expectedRevisionHash,
+                  )
+                }
+                onApproveAllSession={showApproveAllWarning}
+              />
+            </Suspense>
           ) : null}
 
           {/* Ask for Pulse consent after the first successful real task, not at install. */}

@@ -185,14 +185,8 @@ export function PersonalAppReminders({
         >
           <p>
             {api
-              ? t(
-                  "zl8.pareminders.notifyNote",
-                  "CoWork will notify you once. Times are shown in {tz}.",
-                  {
-                    tz: timeZone,
-                  },
-                )
-              : t("zl8.pareminders.installNote", "Install this app to schedule a notification.")}
+              ? `CoWork OS will notify you once. Times are shown in ${timeZone}.`
+              : "Install this app to schedule a notification."}
           </p>
           <fieldset className="pa-form-fields" disabled={busy}>
             <label className="pa-label">

@@ -138,14 +138,8 @@ export function PromptMemoryImportWizard({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mcp-modal-header">
-          <h3 id="memory-text-import-title">
-            {t("zl5.promptmemory.title", "Import memory to CoWork")}
-          </h3>
-          <button
-            className="mcp-modal-close"
-            onClick={onClose}
-            aria-label={t("zl5.promptmemory.closePopup", "Close import popup")}
-          >
+          <h3 id="memory-text-import-title">Import memory to CoWork OS</h3>
+          <button className="mcp-modal-close" onClick={onClose} aria-label="Close import popup">
             ✕
           </button>
         </div>
@@ -209,10 +203,7 @@ export function PromptMemoryImportWizard({
                     className="memory-text-import-step-title"
                     htmlFor="memory-text-import-paste"
                   >
-                    {t(
-                      "zl5.promptmemory.pasteResults",
-                      "Paste results below to add to CoWork's memory",
-                    )}
+                    Paste results below to add to CoWork OS's memory
                   </label>
                   <textarea
                     id="memory-text-import-paste"

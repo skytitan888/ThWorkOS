@@ -132,11 +132,7 @@ function WhyPanel({ why }: { why: KnowledgeWhyState }) {
   const data = why.data;
   const details = Object.entries(data.details).filter(([key]) => key !== "editedVia");
   return (
-    <div
-      className="memory-knowledge-why"
-      role="note"
-      aria-label={t("mem.knowledge.whyAria", "Why ThWork knows this")}
-    >
+    <div className="memory-knowledge-why" role="note" aria-label="Why ThWork knows this">
       <div className="memory-knowledge-why-summary">{data.summary}</div>
       <dl>
         <dt>{t("mem.knowledge.src", "Source")}</dt>
@@ -350,14 +346,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
     <div className="memory-knowledge">
       <p className="settings-form-hint">
         {folder
-          ? t(
-              "mem.knowledge.folderHint",
-              "Facts ThWork uses about you and this workspace, from your memory folder. Edits and deletes take effect on the next reply.",
-            )
-          : t(
-              "mem.knowledge.hint",
-              "Facts ThWork uses about you and this workspace. Edits and deletes take effect on the next reply.",
-            )}
+          ? "Facts ThWork uses about you and this workspace, from your memory folder. Edits and deletes take effect on the next reply."
+          : "Facts ThWork uses about you and this workspace. Edits and deletes take effect on the next reply."}
       </p>
       {props.notice && (
         <div role="status" className="memory-knowledge-notice">
@@ -377,8 +367,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         <input
           className="settings-input"
           type="search"
-          aria-label={t("mem.knowledge.searchAria", "Search memories")}
-          placeholder={t("mem.knowledge.searchPlaceholder", "Search what ThWork knows")}
+          aria-label="Search memories"
+          placeholder="Search what ThWork knows"
           value={props.query}
           maxLength={500}
           onChange={(event) => props.onQueryChange(event.target.value)}
@@ -427,11 +417,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
         <div className="memory-knowledge-add">
           <input
             className="settings-input"
-            aria-label={t("mem.knowledge.newMemoryAria", "New memory")}
-            placeholder={t(
-              "mem.knowledge.newMemoryPlaceholder",
-              "Tell ThWork something to remember",
-            )}
+            aria-label="New memory"
+            placeholder="Tell ThWork something to remember"
             value={props.addDraft.content}
             maxLength={1000}
             onChange={(event) =>
@@ -504,11 +491,8 @@ export function MemoryKnowledgeView(props: MemoryKnowledgeViewProps) {
       ) : !props.error && groups.length === 0 && fromOthers.length === 0 && folderCount === 0 ? (
         <div className="settings-empty">
           {filtered
-            ? t("mem.knowledge.noMatches", "No memories match these filters.")
-            : t(
-                "mem.knowledge.emptyHint",
-                "ThWork does not know anything yet. Add a fact above, or tell ThWork in a task.",
-              )}
+            ? "No memories match these filters."
+            : "ThWork does not know anything yet. Add a fact above, or tell ThWork in a task."}
         </div>
       ) : null}
 
@@ -827,10 +811,7 @@ export function MemoryKnowledgeTab({
   if (!available) {
     return (
       <p className="settings-form-hint">
-        {t(
-          "mem.knowledge.notConnected",
-          "What ThWork knows is not connected to this browser host yet.",
-        )}
+        What ThWork knows is not connected to this browser host yet.
       </p>
     );
   }

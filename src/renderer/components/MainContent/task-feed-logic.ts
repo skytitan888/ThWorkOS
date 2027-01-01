@@ -107,6 +107,7 @@ export type TaskFeedRow =
       key: string;
       estimatedHeight: number;
       files: TurnOutputFile[];
+      commandCount: number;
       /** The turn's key in the change record, for Undo. */
       changeKey: string;
       revision: string;
@@ -118,6 +119,15 @@ export type TaskFeedRow =
       key: string;
       estimatedHeight: number;
       proposalIds: string[];
+      revision: string;
+      visiblePerfEventId: null;
+    }
+  | {
+      /** The "Save this as a skill?" card under the turn a skill draft was written from. */
+      kind: "skill-draft";
+      key: string;
+      estimatedHeight: number;
+      draftId: string;
       revision: string;
       visiblePerfEventId: null;
     }
@@ -703,7 +713,8 @@ export function selectVisibleTaskFeedRows(
         (row.kind === "connector-screen" && !row.screen.superseded) ||
         row.kind === "child-session" ||
         row.kind === "turn-outputs" ||
-        row.kind === "suggested-tasks"
+        row.kind === "suggested-tasks" ||
+        row.kind === "skill-draft"
       ) {
         pushCandidate(rowIndex, row);
         continue;

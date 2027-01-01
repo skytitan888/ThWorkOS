@@ -36,6 +36,7 @@ Object.assign(process.env, {
   COWORK_USER_DATA_DIR: profile,
   COWORK_DISABLE_OS_KEYCHAIN: "1",
   COWORK_IMPORT_ENV_SETTINGS: "0",
+  COWORK_SKIP_ENV_FILE: "1",
 });
 delete process.env.COWORK_PROFILE;
 delete process.env.COWORK_PROFILE_ID;
@@ -136,6 +137,9 @@ async function launch() {
     env: {
       PATH: process.env.PATH,
       TMPDIR: os.tmpdir(),
+      // Linux only: the screen to draw on.
+      ...(process.env.DISPLAY && { DISPLAY: process.env.DISPLAY }),
+      ...(process.env.XAUTHORITY && { XAUTHORITY: process.env.XAUTHORITY }),
       SystemRoot: process.env.SystemRoot || "",
       NODE_ENV: "production",
       COWORK_USER_DATA_DIR: profile,
@@ -144,6 +148,7 @@ async function launch() {
       COWORK_BACKGROUND_AUTOSTART: "0",
       COWORK_DISABLE_UPDATE_CHECK: "1",
       COWORK_IMPORT_ENV_SETTINGS: "0",
+      COWORK_SKIP_ENV_FILE: "1",
       COWORK_TEST_HIDE_MAIN_WINDOW: "1",
       COWORK_DEV_BRAND_APP: "0",
     },

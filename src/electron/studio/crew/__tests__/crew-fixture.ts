@@ -86,6 +86,10 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
   const admitted = new Set<string>();
   const sent: Handed[] = [];
   const woken: Handed[] = [];
+  /** What running turns were told; `read` says whether one read it before its end. */
+  const told: Array<{ taskId: string; text: string; read: (read: boolean) => void }> = [];
+  /** Sessions whose program takes no message during a turn. */
+  const deaf = new Set<string>();
   // Pending and running sessions both look busy, but only a real start leaves a receipt.
   const linkSession = async (input: Parameters<SessionPort["create"]>[0]) => {
     input.permit?.spend(input.seatId);
@@ -118,6 +122,8 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
     async stop(taskId) {
       states.set(taskId, "stopped");
     },
+    tellTurn: (taskId, text) =>
+      deaf.has(taskId) ? null : new Promise((read) => void told.push({ taskId, text, read })),
     onChanged(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -127,6 +133,7 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
       return () => writeListeners.delete(listener);
     },
     planProviders: () => [],
+    updates: () => [],
     currentRuntime: (taskId) => {
       const runtime = sql.seatByTask(taskId)?.runtime;
       return runtime && runtime.kind !== "server" ? runtime : null;
@@ -162,6 +169,8 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
 
   const cuts: Array<Parameters<FilmPort["addCut"]>[0]> = [];
   const filmLocks = new NamedMutexManager();
+  /** Names of the pictures that were kept, by message. */
+  const savedPictures = new Map<string, string[]>();
   const films: FilmPort = {
     async project(id) {
       const found = sql.getFilm(id);
@@ -175,6 +184,15 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
         throw new Error("This path must be inside the film's folder.");
       return full;
     },
+    async savePictures(_film, messageId, pictures) {
+      const names = pictures.map((_picture, index) => `picture-${index + 1}.png`);
+      savedPictures.set(messageId, names);
+      return names;
+    },
+    removePictures: async (_film, messageId) => void savedPictures.delete(messageId),
+    picturePaths: async (_film, messageId, names) =>
+      names.map((name) => `/films/uploads/${messageId}/${name}`),
+    workspacePicture: async () => ({ problem: "none" }),
     shotByCode: async (filmId, code) =>
       sql.listShots(filmId).find((shot) => shot.code === code) ?? null,
     progress: async (filmId) =>
@@ -266,6 +284,8 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
     linkSession,
     sent,
     woken,
+    told,
+    deaf,
     turns,
     cuts,
     started,
@@ -304,6 +324,7 @@ export function createCrew(overrides: Partial<CrewDeps> = {}) {
       states.set(taskId, state);
       return { ...seat, taskId };
     },
+    savedPictures,
     say: (from: StudioSeat, to: string[], body: string) =>
       crew.call({ seatId: from.id, tool: "studio_send", input: { to, body } }),
     systemLines: () =>

@@ -3,6 +3,7 @@ import { STUDIO_LIMITS, type StudioFilm, type StudioRuntime } from "../../../../
 import { studioPersonText } from "../../../../shared/runtime-notice-message";
 import type { StoredTurn } from "../../contracts";
 import { detachStudioSeatsFromTask } from "../../store/studio-schema";
+import { GO_ON_MESSAGE, PAUSE_NOTE } from "../pause";
 import { CLAUDE_CODE, createCrew, permitFor, PROVIDER, SERVER } from "./crew-fixture";
 
 type Fixture = ReturnType<typeof createCrew>;
@@ -16,6 +17,55 @@ beforeEach(() => {
 afterEach(async () => {
   await f.close();
   vi.useRealTimers();
+});
+
+describe("pictures in a message", () => {
+  const pictures = [{ data: "one" }, { data: "two" }];
+
+  it("tells an agent here where they are and one on a server that it can't open them", async () => {
+    const light = await f.seat("light", CLAUDE_CODE);
+    await f.seat("remote", SERVER);
+    const message = await f.crew.sendMessage(
+      { filmId: "film", body: "Like this", toSeatIds: [], toEveryone: true, pictures },
+      permitFor,
+    );
+    await pass(0);
+    expect(message.pictures).toEqual(["picture-1.png", "picture-2.png"]);
+    expect(f.sql.listMessages("film", null, 9)[0].pictures).toEqual(message.pictures);
+    expect(f.sent).toEqual([
+      expect.objectContaining({
+        taskId: light.taskId,
+        text: `Like this\n\nThe director put 2 pictures into this message. Open them to see them:\n- /films/uploads/${message.id}/picture-1.png\n- /films/uploads/${message.id}/picture-2.png`,
+      }),
+    ]);
+    expect(f.turns).toHaveLength(1);
+    expect(f.turns[0].prompt).toContain("Like this");
+    expect(f.turns[0].prompt).toContain("can't open them on this server");
+    expect(f.turns[0].prompt).not.toContain("/films/uploads/");
+  });
+
+  it("needs no words beside a picture, but one of the two", async () => {
+    const light = await f.seat("light", CLAUDE_CODE);
+    const input = { filmId: "film", body: " ", toSeatIds: [light.id], toEveryone: false };
+    await expect(f.crew.sendMessage(input, permitFor)).rejects.toThrow("Write a message");
+    await f.crew.sendMessage({ ...input, pictures: pictures.slice(1) }, permitFor);
+    await pass(0);
+    expect(f.sent[0].text).toMatch(/^The director put a picture into this message\. Open it/);
+  });
+
+  it("takes the files away again when the message could not be stored", async () => {
+    const light = await f.seat("light", CLAUDE_CODE);
+    f.deps.store.appendMessage = async () => {
+      throw new Error("The disk is full.");
+    };
+    await expect(
+      f.crew.sendMessage(
+        { filmId: "film", body: "", toSeatIds: [light.id], toEveryone: false, pictures },
+        permitFor,
+      ),
+    ).rejects.toThrow("disk is full");
+    expect(f.savedPictures.size).toBe(0);
+  });
 });
 
 describe("adding an agent", () => {
@@ -1153,6 +1203,189 @@ describe("studio_wait", () => {
   });
 });
 
+describe("a pause", () => {
+  const pause = async (paused: boolean) => {
+    f.setFilm({ paused });
+    f.crew.filmChanged("film");
+    await f.crew.pauseChanged("film", paused, permitFor);
+    await pass(100);
+  };
+  const shown = async (handle: string) =>
+    (await f.crew.seats("film")).find((seat) => seat.handle === handle)!;
+
+  it("asks the turns that run now to end, and lets those agents go on after it", async () => {
+    const opus = await f.seat("opus", CLAUDE_CODE, "working");
+    await f.seat("light", CLAUDE_CODE, "idle");
+    await pause(true);
+    expect(f.told.map(({ taskId, text }) => ({ taskId, text }))).toEqual([
+      { taskId: opus.taskId, text: PAUSE_NOTE },
+    ]);
+    expect(await shown("opus")).toMatchObject({ state: "working", pausing: true });
+    f.told[0].read(true);
+    f.states.set(opus.taskId!, "idle");
+    await pass(5_000);
+    expect((await shown("opus")).pausing).toBeUndefined();
+    expect(f.sent).toHaveLength(0);
+
+    await pause(false);
+    expect(f.sent).toHaveLength(1);
+    expect(f.sent[0]).toMatchObject({ taskId: opus.taskId });
+    expect(f.sent[0].text).toContain("From CoWork OS Studio to you");
+    expect(f.sent[0].text).toContain(GO_ON_MESSAGE);
+    // Once: the next pause finds nothing that was cut.
+    f.states.set(opus.taskId!, "idle");
+    await pause(true);
+    await pause(false);
+    expect(f.sent).toHaveLength(1);
+  });
+
+  it("starts nobody whose turn came to its own end before it read the note", async () => {
+    const opus = await f.seat("opus", CLAUDE_CODE, "working");
+    await pause(true);
+    f.states.set(opus.taskId!, "idle");
+    f.told[0].read(false);
+    await pass(100);
+    await pause(false);
+    expect(f.sent).toHaveLength(0);
+  });
+
+  it("is told with the next Studio tool where a program takes no message during a turn", async () => {
+    const [glm, far] = [
+      await f.seat("glm", PROVIDER, "working"),
+      await f.seat("far", SERVER, "working"),
+    ];
+    f.deaf.add(glm.taskId!);
+    await pause(true);
+    expect((await shown("glm")).pausing).toBeUndefined();
+    const call = (seat: { id: string }) =>
+      f.crew.call({ seatId: seat.id, tool: "studio_status", input: {} });
+    expect((await call(glm)).text).toContain(PAUSE_NOTE);
+    expect((await call(glm)).text).not.toContain(PAUSE_NOTE);
+    expect((await call(far)).text).toContain(PAUSE_NOTE);
+    expect(await shown("glm")).toMatchObject({ pausing: true });
+    f.states.set(glm.taskId!, "idle");
+    f.serverStates.set(far.id, "idle");
+    await pause(false);
+    expect(f.sent.map(({ taskId }) => taskId)).toEqual([glm.taskId]);
+    expect(f.turns.map(({ seatId }) => seatId)).toEqual([far.id]);
+  });
+
+  it("ends a wait for messages at once", async () => {
+    const opus = await f.seat("opus", CLAUDE_CODE, "working");
+    const waiting = f.crew.call({ seatId: opus.id, tool: "studio_wait", input: { seconds: 300 } });
+    await pass(100);
+    await pause(true);
+    expect((await waiting).text).toContain("The director paused the crew");
+  });
+
+  it("leaves an agent alone that was stopped meanwhile, but not one the app's end cut off", async () => {
+    const [stopped, left, cut] = [
+      await f.seat("stopped", CLAUDE_CODE, "working"),
+      await f.seat("left", CLAUDE_CODE, "working"),
+      await f.seat("cut", CLAUDE_CODE, "working"),
+    ];
+    await pause(true);
+    f.told.forEach(({ read }) => read(true));
+    await f.crew.stopSeat("film", stopped.id);
+    f.states.set(stopped.taskId!, "idle");
+    f.states.set(left.taskId!, "stopped");
+    f.states.set(cut.taskId!, "stopped");
+    const state = f.deps.sessions.state;
+    f.deps.sessions.state = async (taskId) => {
+      const reading = await state(taskId);
+      return reading && taskId === cut.taskId ? { ...reading, interrupted: true } : reading;
+    };
+    await pause(false);
+    expect(f.sent.map(({ taskId }) => taskId)).toEqual([cut.taskId]);
+  });
+
+  it("does not leave an agent stopped when it is switched off again at once", async () => {
+    const opus = await f.seat("opus", CLAUDE_CODE, "working");
+    let answer!: () => void;
+    const slow = new Promise<void>((resolve) => (answer = resolve));
+    const state = f.deps.sessions.state;
+    f.deps.sessions.state = async (taskId) => {
+      await slow;
+      return state(taskId);
+    };
+    f.setFilm({ paused: true });
+    const on = f.crew.pauseChanged("film", true, permitFor);
+    await pass(10);
+    f.setFilm({ paused: false });
+    const off = f.crew.pauseChanged("film", false, permitFor);
+    await pass(10);
+    answer();
+    await Promise.all([on, off]);
+    await pass(100);
+    expect(f.told.map(({ taskId }) => taskId)).toEqual([opus.taskId]);
+    expect(f.sent.map(({ text }) => text.includes(GO_ON_MESSAGE))).toEqual([true]);
+  });
+
+  it("does not give its note to a turn that the person starts during it", async () => {
+    const glm = await f.seat("glm", PROVIDER, "working");
+    f.deaf.add(glm.taskId!);
+    await pause(true);
+    f.states.set(glm.taskId!, "idle");
+    const send = f.deps.sessions.sendAsPerson;
+    let first = "";
+    f.deps.sessions.sendAsPerson = async (input) => {
+      first = (await f.crew.call({ seatId: glm.id, tool: "studio_status", input: {} })).text;
+      return send(input);
+    };
+    await f.crew.sendMessage(
+      { filmId: "film", body: "Show me s1", toSeatIds: [glm.id], toEveryone: false },
+      permitFor,
+    );
+    await pass(100);
+    expect(first).not.toBe("");
+    expect(first).not.toContain(PAUSE_NOTE);
+  });
+
+  it("lets an agent on a server go on once the turn that it still ends is over", async () => {
+    const far = await f.seat("far", SERVER, "working");
+    await pause(true);
+    await f.crew.call({ seatId: far.id, tool: "studio_status", input: {} });
+    await pause(false);
+    await pass(6_000);
+    expect(f.turns).toHaveLength(0);
+    // Paused again before it had ended: only the end of that pause starts it.
+    await pause(true);
+    f.serverStates.set(far.id, "idle");
+    await pass(11_000);
+    expect(f.turns).toHaveLength(0);
+    await pause(false);
+    await pass(11_000);
+    expect(f.turns).toHaveLength(1);
+    expect(f.turns[0].prompt).toContain(GO_ON_MESSAGE);
+  });
+
+  it("starts an agent on a server by itself when its turn ends after the pause", async () => {
+    const far = await f.seat("far", SERVER, "working");
+    await pause(true);
+    await f.crew.call({ seatId: far.id, tool: "studio_status", input: {} });
+    await pause(false);
+    f.serverStates.set(far.id, "idle");
+    await pass(11_000);
+    expect(f.turns.map(({ seatId }) => seatId)).toEqual([far.id]);
+  });
+
+  it("does not mark a turn the person starts during it", async () => {
+    const opus = await f.seat("opus", CLAUDE_CODE, "working");
+    await pause(true);
+    f.told[0].read(true);
+    f.states.set(opus.taskId!, "idle");
+    await f.crew.sendMessage(
+      { filmId: "film", body: "Show me s1", toSeatIds: [opus.id], toEveryone: false },
+      permitFor,
+    );
+    await pass(100);
+    f.states.set(opus.taskId!, "working");
+    expect((await shown("opus")).pausing).toBeUndefined();
+    await pause(false);
+    expect(f.sent.map(({ text }) => text.includes(GO_ON_MESSAGE))).toEqual([false, true]);
+  });
+});
+
 describe("the person", () => {
   it("starts every agent with a message to everyone, and hears about one that failed", async () => {
     const a = await f.seat("scenes");
@@ -1548,9 +1781,150 @@ describe("limits", () => {
   });
 });
 
+describe("a project where messages may start agents on the person's plans", () => {
+  const allow = (on: boolean) => {
+    f.setFilm({ planStarts: on });
+    f.crew.filmChanged("film");
+  };
+  const light = async () => (await f.crew.seats("film")).find((seat) => seat.handle === "light")!;
+
+  it("starts Claude Code for a message, each time with the person's yes for the project", async () => {
+    allow(true);
+    const [a, b] = [await f.seat("scenes", CLAUDE_CODE), await f.seat("light", CLAUDE_CODE)];
+    expect(b.wakesItself).toBe(true);
+    expect((await f.say(a, ["light"], "Hello")).text).toContain("starts with it in a moment");
+    await pass(3_000);
+    expect(f.woken).toEqual([
+      expect.objectContaining({
+        taskId: b.taskId,
+        seatId: b.id,
+        permit: expect.objectContaining({ from: "project", seatId: b.id }),
+      }),
+    ]);
+    expect(f.sent).toEqual([]);
+  });
+
+  it("moves what waits when it is switched on, and nothing more once it is off", async () => {
+    f.deps.sessions.planProviders = () => ["openai"];
+    const [a] = [await f.seat("scenes"), await f.seat("light")];
+    await f.say(a, ["light"], "One");
+    await pass(10_000);
+    expect(f.woken).toEqual([]);
+    allow(true);
+    await pass(3_000);
+    expect(f.woken).toHaveLength(1);
+    expect(await light()).toMatchObject({ waiting: 0, wakesItself: true });
+    allow(false);
+    await f.say(a, ["light"], "Two");
+    await pass(10_000);
+    expect(f.woken).toHaveLength(1);
+    expect(await light()).toMatchObject({ waiting: 1, wakesItself: false });
+  });
+
+  it("starts nothing when it is switched off while a start is being prepared", async () => {
+    allow(true);
+    const [a] = [await f.seat("scenes"), await f.seat("light", CLAUDE_CODE)];
+    f.deps.store.recordWake = async (...input) => {
+      allow(false);
+      f.sql.recordWake(...input);
+    };
+    await f.say(a, ["light"], "Hello");
+    await pass(10_000);
+    expect(f.woken).toEqual([]);
+    expect(await light()).toMatchObject({ waiting: 1 });
+  });
+
+  it("keeps the pause and the limit for messages that start one another", async () => {
+    allow(true);
+    const [a, b] = [await f.seat("scenes", CLAUDE_CODE), await f.seat("light", CLAUDE_CODE)];
+    f.setFilm({ paused: true });
+    f.crew.filmChanged("film");
+    await f.say(a, ["light"], "Hello");
+    await pass(10_000);
+    expect(f.woken).toEqual([]);
+    expect(await light()).toMatchObject({ wakeHold: "paused" });
+
+    const { wake } = f.deps.sessions;
+    f.deps.sessions.wake = async (input) => {
+      await wake(input);
+      const [me, other] = input.taskId === a.taskId ? [a, "light"] : [b, "scenes"];
+      setTimeout(() => void f.say(me, [other], "Your turn again"), 1_000);
+    };
+    f.setFilm({ paused: false });
+    f.crew.filmChanged("film");
+    await pass(30 * 60_000);
+    expect(f.woken).toHaveLength(STUDIO_LIMITS.wakeHops);
+    expect(f.systemLines().filter((line) => /without you/.test(line))).toHaveLength(1);
+  });
+
+  it("gives a new agent its first session, but never brings back a deleted one", async () => {
+    allow(true);
+    const a = await f.seat("scenes");
+    await f.crew.addSeat(
+      { filmId: "film", handle: "light", role: "", runtime: CLAUDE_CODE, firstMessage: "" },
+      permitFor,
+    );
+    await f.say(a, ["light"], "Look at s4");
+    await pass(3_000);
+    expect(f.created).toEqual([
+      expect.objectContaining({
+        title: "@light · Foundry",
+        permit: expect.objectContaining({ from: "project" }),
+      }),
+    ]);
+
+    const { taskId } = await light();
+    f.states.delete(taskId!);
+    detachStudioSeatsFromTask(f.db, taskId!);
+    f.crew.taskDeleted(taskId!);
+    expect(await light()).toMatchObject({ taskId: null, wakesItself: false });
+    await f.say(a, ["light"], "Still there?");
+    await pass(10_000);
+    expect(f.created).toHaveLength(1);
+  });
+
+  it("starts an agent on a server, one turn at a time", async () => {
+    const [a, b] = [await f.seat("scenes"), await f.seat("light", SERVER)];
+    await f.say(a, ["light"], "Look at s4");
+    await pass(10_000);
+    expect(f.turns).toEqual([]);
+
+    allow(true);
+    await pass(3_000);
+    expect(f.turns).toHaveLength(1);
+    expect(f.turns[0].prompt).toContain("You are @light");
+    expect(f.turns[0].prompt).toContain("Look at s4");
+    f.serverStates.set(b.id, "working");
+    await f.say(a, ["light"], "And at s5");
+    await pass(10_000);
+    expect(f.turns).toHaveLength(1);
+
+    const [turn] = f.sql.listTurns(b.id, 1);
+    f.sql.putTurn({ ...turn, state: "done", endedAt: Date.now() });
+    f.serverStates.set(b.id, "idle");
+    f.crew.seatChanged(b.id);
+    await pass(3_000);
+    expect(f.turns).toHaveLength(2);
+    expect(f.turns[1].prompt).toContain("And at s5");
+    expect(f.turns[1].prompt).not.toContain("Look at s4");
+  });
+
+  it("lets messages wait again when the server refuses an automatic start", async () => {
+    allow(true);
+    const [a] = [await f.seat("scenes"), await f.seat("light", SERVER)];
+    f.deps.servers.startTurn = async () => {
+      throw new Error("The sign-in has ended.");
+    };
+    await f.say(a, ["light"], "Look at s4");
+    await pass(3_000);
+    expect(await light()).toMatchObject({ waiting: 1, wakeHold: "retry" });
+    expect(f.systemLines().join()).toContain("The sign-in has ended.");
+  });
+});
+
 it("wakes the agent that started a job when CoWork reports its end", async () => {
   const seat = await f.seat("light");
   await f.crew.system({ filmId: "film", body: "render s3 ended.", toSeatIds: [seat.id] });
   await pass(3_000);
-  expect(f.woken[0].text).toContain("From CoWork Studio to you");
+  expect(f.woken[0].text).toContain("From CoWork OS Studio to you");
 });

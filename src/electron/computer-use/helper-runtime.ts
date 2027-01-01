@@ -6,6 +6,7 @@ import { constants as fsConstants } from "fs";
 import * as path from "path";
 import { getUserDataDir } from "../utils/user-data-dir";
 import type { ComputerUseProvider } from "./provider";
+import type { LinuxDesktopState } from "../../shared/linux-computer-use";
 
 type Any = any; // oxlint-disable-line typescript-eslint/no-explicit-any
 
@@ -23,6 +24,8 @@ export interface ComputerUseHelperStatus {
   accessibility: boolean;
   screenRecording: boolean;
   error?: string;
+  /** Linux only: what computer use can do on this desktop, in place of the fields above. */
+  linux?: LinuxDesktopState;
 }
 
 export interface ComputerUseHelperApp {
@@ -63,6 +66,8 @@ export interface ComputerUseScreenshotPayload {
   width: number;
   height: number;
   scaleFactor: number;
+  /** Something about the picture that the agent has to know. */
+  note?: string;
 }
 
 export interface ComputerUseAxPressResult {
@@ -254,7 +259,7 @@ function liveWatchArgs(options: LiveWatchOptions): string[] {
   }
   // The helper refuses these too (and its parent's bundle); refuse them here before spawning.
   if (excludedPids.includes(options.pid)) {
-    throw new RangeError("The live window watch never watches CoWork's own windows.");
+    throw new RangeError("The live window watch never watches CoWork OS's own windows.");
   }
   return [
     "--live-watch",
@@ -433,7 +438,7 @@ export class ComputerUseHelperRuntime implements ComputerUseProvider {
 
   async ensureReadyWithInteractivePermissions(): Promise<void> {
     if (process.platform !== "darwin" && process.platform !== "win32") {
-      throw new Error("Computer use is only supported on macOS and Windows desktop builds.");
+      throw new Error("This computer-use helper runs only on macOS and Windows.");
     }
     await this.ensureHelperInstalled();
     await this.ensureHelperProcess();
@@ -1108,7 +1113,7 @@ export class ComputerUseHelperRuntime implements ComputerUseProvider {
     const dialog = getElectronDialog();
     if (!dialog) {
       throw new Error(
-        `Computer use needs Accessibility and Screen Recording for the helper at ${HELPER_PATH}. Start CoWork in the desktop runtime and retry.`,
+        `Computer use needs Accessibility and Screen Recording for the helper at ${HELPER_PATH}. Start CoWork OS in the desktop runtime and retry.`,
       );
     }
 

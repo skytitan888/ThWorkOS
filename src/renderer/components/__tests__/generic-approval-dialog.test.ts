@@ -193,6 +193,39 @@ describe("GenericApprovalDialog", () => {
     expect(html).toContain("outdated");
   });
 
+  it("shows a paired computer's whole command in its chat, with one-time answers only", () => {
+    const command = Array.from({ length: 80 }, (_, line) => `echo step-${line}`).join("\n");
+    const approval = makeApproval({
+      type: "run_command",
+      description: "Run a command",
+      details: { command },
+      revisionHash: "a".repeat(64),
+    });
+    const render = (computerName?: string) =>
+      renderToStaticMarkup(
+        React.createElement(GenericApprovalDialog, { approval, computerName, onRespond: vi.fn() }),
+      );
+    const markup = render("Studio");
+    expect(markup).toContain("echo step-79");
+    expect(markup).not.toContain("Preview condensed");
+    expect(markup).not.toContain("aria-modal");
+    expect(markup.match(/session-approval-btn-(allow|deny)/g)).toHaveLength(2);
+    expect(markup).not.toMatch(/Remember for|Advanced permission rules|for this session/);
+    expect(render()).toContain("aria-modal");
+  });
+
+  it("names the paired computer an application opens on", () => {
+    const markup = renderToStaticMarkup(
+      React.createElement(GenericApprovalDialog, {
+        approval: makeApproval(),
+        computerName: "Studio",
+        onRespond: vi.fn(),
+      }),
+    );
+    expect(markup).toContain("CoWork OS launches Safari on Studio.");
+    expect(markup).not.toContain("this computer");
+  });
+
   it("explains open_application approvals with the concrete app and system action", () => {
     const html = renderToStaticMarkup(
       React.createElement(GenericApprovalDialog, {
@@ -421,8 +454,8 @@ describe("captured draft review", () => {
         onRespond: vi.fn(),
       }),
     );
-    expect(html).toContain("Draft for this request");
-    expect(html).toContain("File version aaaaaaaaaaaa");
+    expect(html).toContain("Current files");
+    expect(html).toContain("Version aaaaaaaaaaaa");
     const previewHtml = renderToStaticMarkup(
       React.createElement(ApprovalDraftPreviewText, {
         preview: {
@@ -434,7 +467,7 @@ describe("captured draft review", () => {
       }),
     );
     expect(previewHtml).toContain("Preview truncated");
-    expect(html).toContain("Missing when requested");
+    expect(html).toContain("Does not exist yet");
     expect(previewHtml).toContain("&lt;img");
     expect(previewHtml).not.toContain("<img src=x");
     expect(html).not.toContain("reviewed text");
@@ -448,8 +481,8 @@ describe("captured draft review", () => {
         onRespond: vi.fn(),
       }),
     );
-    expect(html).toContain("draft could not be inspected");
-    expect(html).not.toContain("File version");
+    expect(html).toContain("CoWork OS could not read it");
+    expect(html).not.toContain("Version ");
   });
 });
 

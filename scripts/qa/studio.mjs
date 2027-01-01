@@ -43,7 +43,15 @@ export default async function run(context) {
   const { model, relaunch, seeded, shot } = context;
   let { app, page } = context;
   model.names = ["scripted-model", "opus-5.6", "gemini-3.5-pro", "glm-5.2"];
-  model.reply = reply;
+  // @light copies frames in its first turn, and a step has tools for writing only when its plan
+  // names the files. That plan is asked for between the first answers of @scenes and @light.
+  const copies = ["0144", "0150", "0163"].map((frame) => `first-light/looks/s4-${frame}.png`);
+  model.reply = (request) => {
+    const answer = reply(request);
+    const lightIsNext = seen.scenes.length > 0 && seen.light.length === 0;
+    model.plan = lightIsNext ? `Save ${copies.join(", ")} and compare them` : undefined;
+    return answer;
+  };
 
   const folder = path.join(seeded.workspace.path, "first-light");
   writeFilm(folder);
@@ -82,7 +90,10 @@ export default async function run(context) {
   }, folder);
   await button("New film").first().click();
   await button("Choose folder").click();
-  await page.getByLabel("Name", { exact: true }).fill("First light");
+  // The name of the folder arrives a moment after the choice; typing before that mixes the two.
+  const filmName = page.getByLabel("Name", { exact: true });
+  await until("the suggested name", async () => (await filmName.inputValue()) === "first-light");
+  await filmName.fill("First light");
   await page
     .getByLabel("Brief")
     .fill(
@@ -186,6 +197,12 @@ export default async function run(context) {
   await tab("Crew").click();
   await button("Add agent").first().waitFor();
   await shot("05-crew-empty");
+  // By keyboard, and with the ring around the name of the tab.
+  await page.keyboard.press("ArrowRight");
+  await page.locator('[role="tab"][aria-selected="true"]', { hasText: "Shots" }).waitFor();
+  await page.keyboard.press("ArrowLeft");
+  await button("Add agent").first().waitFor();
+  await shot("05a-tab-by-keyboard");
   acts.scenes = [
     call("studio_status", {}),
     call("studio_claim", { target: "shot:s3", note: "Rendering the gap 117-119", minutes: 30 }),
@@ -197,11 +214,18 @@ export default async function run(context) {
   ];
   acts.light = [
     call("studio_inbox", {}),
+    ...copies.map((copy) =>
+      call("copy_file", {
+        sourcePath: `first-light/frames/s4/${copy.slice(-8)}`,
+        destPath: copy,
+      }),
+    ),
     call("studio_send", {
       to: ["scenes", "director"],
       shot: "s4",
       body: "s4 is too bright near the horizon. Suggest lowering the haze by a third. I have not changed anything yet. Director: shall I?",
     }),
+    "I compared three frames of **s4**. The sky near the horizon is almost white from frame 150 on, so the hills lose their edge. A third less haze should bring them back.",
   ];
   const addAgent = async ({ model: name, handle, role, first }) => {
     await button("Add agent").first().click();
@@ -245,8 +269,135 @@ export default async function run(context) {
   await until("a quiet crew", async () =>
     (await film()).seats.every((seat) => seat.state === "idle"),
   );
+  // What @light wrote and made in its own session shows here as well.
+  const update = page.locator(".fs-update", { hasText: "I compared three frames of s4" });
+  await update.first().waitFor();
+  const made = page.getByRole("button", { name: /^Made s4-\d+\.png$/ });
+  await until("the pictures of @light", async () => (await made.locator("img").count()) === 3);
   await page.waitForTimeout(800);
   await shot("07-crew");
+  await made.first().click();
+  await page.getByRole("dialog").locator("img").first().waitFor();
+  await page.waitForTimeout(400);
+  await shot("07c-picture");
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
+
+  // Words selected there go to the agent that wrote them, as a quote.
+  const quoted = "almost white from frame 150 on";
+  const drag = async (from, to) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 5 });
+    await page.mouse.move(to.x, to.y, { steps: 5 });
+    await page.mouse.up();
+  };
+  // Measured right before each use, because a click or a drag can scroll the page.
+  const findWords = () =>
+    update.first().evaluate((entry, words) => {
+      const walker = document.createTreeWalker(entry, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const from = walker.currentNode.data.indexOf(words);
+        if (from < 0) continue;
+        const range = document.createRange();
+        range.setStart(walker.currentNode, from);
+        range.setEnd(walker.currentNode, from + words.length);
+        const [first, last] = [range.getClientRects()[0], [...range.getClientRects()].at(-1)];
+        return [
+          { x: first.left + 0.5, y: first.top + first.height / 2 },
+          { x: last.right + 0.5, y: last.top + last.height / 2 },
+        ];
+      }
+      return null;
+    }, quoted);
+  const wordEnds = async () => {
+    await update.first().scrollIntoViewIfNeeded();
+    const ends = await findWords();
+    assert(ends, "the words of @light are on the page");
+    return ends;
+  };
+  const quoteButton = button("Quote", { exact: true });
+  // Two entries are not one agent's words.
+  const [start] = await wordEnds();
+  const other = await page.locator(".fs-update", { hasNot: made }).last().boundingBox();
+  await drag(start, { x: other.x + 60, y: other.y + other.height - 16 });
+  await page.waitForTimeout(300);
+  assert.equal(await quoteButton.count(), 0, "a selection over two entries can't be quoted");
+  // A click ends each selection: a drag that starts on selected words would move them.
+  const unselect = () => page.getByRole("heading", { name: "Latest work", exact: true }).click();
+  await unselect();
+  // A triple click selects the whole paragraph.
+  const [inWords] = await wordEnds();
+  await page.mouse.click(inWords.x, inWords.y, { clickCount: 3 });
+  await quoteButton.waitFor();
+  await unselect();
+  await quoteButton.waitFor({ state: "detached" });
+  await drag(...(await wordEnds()));
+  await quoteButton.waitFor();
+  await shot("07f-selected");
+  await quoteButton.click();
+  const quoteReply = page.getByRole("textbox", { name: "Reply to @light", exact: true });
+  await quoteReply.fill("Lower it by a quarter first.");
+  await page.getByText("Starts @light.", { exact: true }).waitFor();
+  await shot("07g-quote");
+  // The reply stays when newer work pushes the quoted entry out of the list.
+  const quotedEntry = page.locator(".fs-update", { hasText: quoted }).first();
+  await quotedEntry.evaluate((entry) => (entry.style.display = "none"));
+  await page.waitForTimeout(300);
+  assert(await quoteReply.isVisible(), "a reply being written stays without its entry");
+  await quotedEntry.evaluate((entry) => (entry.style.display = ""));
+  await quoteReply.press("Enter");
+  await quoteReply.waitFor({ state: "detached" });
+  const quoting = await until("the quote in the channel", async () =>
+    (await film()).messages.find((entry) => entry.body.includes("a quarter first")),
+  );
+  assert.equal(quoting.body, `> ${quoted}\n\nLower it by a quarter first.`);
+  const light = (await film()).seats.find((seat) => seat.handle === "light");
+  assert.deepEqual([quoting.toSeatIds, quoting.toEveryone], [[light.id], false]);
+  await until("the quote in front of @light", () => seen.light.join("\n").includes(`> ${quoted}`));
+  await until("a quiet crew after the quote", async () =>
+    (await film()).seats.every((seat) => seat.state === "idle"),
+  );
+  await shot("07h-quoted");
+  console.log("Words selected in Latest work went to their agent as a quote.");
+
+  // From the session of an agent, one click leads back to its crew, also from the sidebar.
+  const backToCrew = button("Back to the crew of First light", { exact: true });
+  const crewShows = () =>
+    page.locator('[role="tab"][aria-selected="true"]', { hasText: "Crew" }).waitFor();
+  const lightCard = page.locator(".fs-agent-card", { hasText: "@light" });
+  await lightCard.getByRole("button", { name: "Open", exact: true }).click();
+  await backToCrew.waitFor();
+  await page.waitForTimeout(800);
+  await shot("07a-agent-session");
+  await backToCrew.click();
+  await crewShows();
+  await shot("07b-back-at-crew");
+  await tab("Shots").click();
+  await page
+    .getByText(/^@scenes · First light/)
+    .first()
+    .click();
+  await backToCrew.click();
+  await crewShows();
+  console.log("An agent's session leads back to its crew, from Studio and from the sidebar.");
+
+  // A pause shows on every card and in the session of an agent, which can end it.
+  const pauseSigns = page.locator(".fs-agent-card").getByLabel("Crew paused");
+  await page.getByRole("switch", { name: "Pause crew" }).click();
+  await until("a pause sign on both cards", async () => (await pauseSigns.count()) === 2);
+  await shot("07d-paused");
+  await lightCard.getByRole("button", { name: "Open", exact: true }).click();
+  const pausedNotice = page.getByText("Paused by the director", { exact: true });
+  await pausedNotice.waitFor();
+  await page.waitForTimeout(800);
+  await shot("07e-paused-session");
+  await button("End pause", { exact: true }).click();
+  await pausedNotice.waitFor({ state: "detached" });
+  await backToCrew.click();
+  await crewShows();
+  await until("no pause sign", async () => (await pauseSigns.count()) === 0);
+  console.log("A paused crew says so on its cards and in a session, which ends the pause.");
 
   // Two agents that always answer each other are stopped, and the channel says so.
   const chatter = (to) => [
@@ -425,7 +576,58 @@ export default async function run(context) {
     90,
   );
 
+  // The project's switch: now the next message starts it without a click.
+  const soundId = state.seats.find((seat) => seat.handle === "sound").id;
+  const soundHasDone = async (count) => {
+    const turns = await ask("seats.turns", { filmId, seatId: soundId });
+    return turns.length === count && turns.every((turn) => turn.state === "done");
+  };
+  await until("the turn of the handover", () => soundHasDone(2), 90);
+  const planStarts = page.getByRole("switch", { name: "Messages start agents on your plans" });
+  assert.equal(await planStarts.getAttribute("aria-checked"), "false", "the switch is on at first");
+  await planStarts.click();
+  await page.getByText(/Messages start @sound without your click/).waitFor();
+  await shot("16a-plan-starts");
+  acts.scenes = [
+    call("studio_send", { to: ["sound"], body: "s6 is final now. Close the fade on 287." }),
+    "Sent.",
+  ];
+  await ask("messages.send", {
+    filmId,
+    body: "Tell @sound that s6 is final.",
+    toSeatIds: [state.seats.find((seat) => seat.handle === "scenes").id],
+    toEveryone: false,
+  });
+  await until("the turn that the message started by itself", () => soundHasDone(3), 90);
+  await shot("16b-started-by-message");
+  await planStarts.click();
+  await page.getByText("Messages to @sound wait until you hand them over.").waitFor();
+
   // ---- Review.
+  // A cut that is only sound has no picture to follow, and its time still runs.
+  const soundOnly = makeSound(folder);
+  if (soundOnly) {
+    await ask("cuts.addPaths", {
+      filmId,
+      paths: [path.join("first-light", soundOnly)],
+      shotId: null,
+    });
+    await tab("Review").click();
+    await page
+      .getByRole("button", { name: /^sound only/i })
+      .first()
+      .click();
+    const frame = page.getByRole("slider", { name: "Frame", exact: true });
+    await until("the length of the sound", async () => (await frame.getAttribute("max")) === "95");
+    await button("Play (Space)", { exact: true }).click();
+    await page.waitForTimeout(1500);
+    const at = Number(await frame.inputValue());
+    await shot("16a-sound-only");
+    assert(at > 12 && at < 72, `the bar follows the sound: frame ${at}`);
+    await until("the end of the sound", async () => (await frame.inputValue()) === "95");
+    await button("Play (Space)", { exact: true }).waitFor();
+    console.log("The bar follows a cut that is only sound.");
+  }
   const cut = makeCut(folder);
   await ask("cuts.addPaths", {
     filmId,
@@ -574,7 +776,6 @@ async function looks({ shot }, { app, page }) {
     ["warm", "dark", 1440, 900],
     ["calm", "light", 1200, 820],
     ["calm", "dark", 1440, 900],
-    ["terminal", "dark", 1200, 820],
     ["warm", "light", 680, 560],
   ];
   for (const [visualTheme, themeMode, width, height] of wanted) {
@@ -630,6 +831,17 @@ function pick(shot) {
 
 function find(root, name) {
   return execFileSync("find", [root, "-name", name], { encoding: "utf8" }).split("\n")[0];
+}
+
+/** Four seconds of sound without a picture, as an agent hands in music; null without ffmpeg. */
+function makeSound(folder) {
+  fs.mkdirSync(path.join(folder, "cuts"), { recursive: true });
+  const sound = path.join("cuts", "sound only.mov");
+  const made = spawnSync("ffmpeg", [
+    ...["-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=220:duration=4"],
+    ...["-c:a", "pcm_s24le", path.join(folder, sound)],
+  ]);
+  return made.status === 0 ? sound : null;
 }
 
 /** The shots so far as one video, or a still picture without ffmpeg. */

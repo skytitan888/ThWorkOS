@@ -298,10 +298,7 @@ export async function deleteKnowledgeItem(
 ): Promise<KnowledgeFlowResult> {
   if (
     !confirm(
-      tr(
-        "zl13.knowledge.forgetConfirm",
-        "Forget this memory? CoWork stops using it right away, and its earlier versions are erased too.",
-      ),
+      "Forget this memory? ThWork stops using it right away, and its earlier versions are erased too.",
     )
   ) {
     return { items, cancelled: true };
@@ -328,11 +325,7 @@ export async function addKnowledgeItem(
   draft: { content: string; kind: MemoryHubAddableKind; scope: "global" | "workspace" },
 ): Promise<KnowledgeFlowResult> {
   const content = draft.content.trim();
-  if (!content)
-    return {
-      items,
-      error: tr("zl13.knowledge.typeToRemember", "Type what CoWork should remember."),
-    };
+  if (!content) return { items, error: "Type what ThWork should remember." };
   try {
     const result = await api.addMemoryItem({ workspaceId, ...draft, content });
     if (!result.success) return { items, error: result.error };
@@ -342,18 +335,12 @@ export async function addKnowledgeItem(
       if (!result.ref) return { items };
       return {
         items,
-        notice:
-          result.action === "reinforced"
-            ? tr("zl13.knowledge.alreadyKnew", "CoWork already knew that.")
-            : tr("zl13.knowledge.added", "Memory added."),
+        notice: result.action === "reinforced" ? "ThWork already knew that." : "Memory added.",
       };
     }
     return {
       items: [added, ...items.filter((item) => item.id !== added.id)],
-      notice:
-        result.action === "reinforced"
-          ? tr("zl13.knowledge.alreadyKnew", "CoWork already knew that.")
-          : tr("zl13.knowledge.added", "Memory added."),
+      notice: result.action === "reinforced" ? "ThWork already knew that." : "Memory added.",
     };
   } catch (error) {
     return {
@@ -372,16 +359,7 @@ export async function clearGlobalKnowledge(
   const count = items.filter((item) => item.scope === "global").length;
   if (
     !confirm(
-      count
-        ? tr(
-            "zl13.knowledge.clearGlobalConfirm",
-            "Clear all global memories ({count} shown)? Facts CoWork knows about you in every workspace are erased. This cannot be undone.",
-            { count },
-          )
-        : tr(
-            "zl13.knowledge.clearGlobalConfirmNoCount",
-            "Clear all global memories? Facts CoWork knows about you in every workspace are erased. This cannot be undone.",
-          ),
+      `Clear all global memories${count ? ` (${count} shown)` : ""}? Facts ThWork knows about you in every workspace are erased. This cannot be undone.`,
     )
   ) {
     return { items, cancelled: true };
@@ -414,24 +392,21 @@ export async function clearGlobalKnowledge(
 export function describePurgeCounts(counts: Record<string, number> | undefined): string[] {
   if (!counts) return [];
   const labels: Record<string, string> = {
-    memories: tr("zl13.knowledge.purgeArchivedMemories", "archived memories"),
-    curatedEntries: tr("zl13.knowledge.purgeCuratedEntries", "curated entries"),
-    durableContext: tr("zl13.knowledge.purgeDurableContext", "durable context rows"),
-    knowledgeGraph: tr("zl13.knowledge.purgeKnowledgeGraph", "knowledge graph rows"),
-    transcripts: tr("zl13.knowledge.purgeTranscripts", "transcript records"),
-    topicFiles: tr("zl13.knowledge.purgeTopicFiles", "topic files"),
-    dailySummaries: tr("zl13.knowledge.purgeDailySummaries", "daily summaries"),
-    chronicleObservations: tr(
-      "zl13.knowledge.purgeChronicleObservations",
-      "Chronicle observations",
-    ),
-    dreaming: tr("zl13.knowledge.purgeDreaming", "dreaming records"),
-    coreMemoryCandidates: tr("zl13.knowledge.purgeCoreMemoryCandidates", "core memory candidates"),
-    playbookEvidence: tr("zl13.knowledge.purgePlaybookEvidence", "playbook evidence rows"),
-    playbookEntries: tr("zl13.knowledge.purgePlaybookEntries", "playbook entries"),
-    suggestions: tr("zl13.knowledge.purgeSuggestions", "suggestions"),
-    memoryItems: tr("zl13.knowledge.purgeMemoryItems", "facts (What CoWork knows)"),
-    pendingMemoryWrites: tr("zl13.knowledge.purgePendingMemoryWrites", "pending memory writes"),
+    memories: "archived memories",
+    curatedEntries: "curated entries",
+    durableContext: "durable context rows",
+    knowledgeGraph: "knowledge graph rows",
+    transcripts: "transcript records",
+    topicFiles: "topic files",
+    dailySummaries: "daily summaries",
+    chronicleObservations: "Chronicle observations",
+    dreaming: "dreaming records",
+    coreMemoryCandidates: "core memory candidates",
+    playbookEvidence: "playbook evidence rows",
+    playbookEntries: "playbook entries",
+    suggestions: "suggestions",
+    memoryItems: "facts (What ThWork knows)",
+    pendingMemoryWrites: "pending memory writes",
   };
   return Object.entries(counts)
     .filter(([, value]) => typeof value === "number" && value > 0)

@@ -4,7 +4,7 @@ import { useState, useEffect, useId, useLayoutEffect, useRef, type ReactNode } f
 import { createPortal } from "react-dom";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkBreaks from "remark-breaks";
-import remarkGfm from "remark-gfm";
+import { remarkGfm } from "../utils/remark-gfm";
 import {
   AlertTriangle,
   Check,
@@ -420,6 +420,7 @@ export function NotificationPanel({
         <div className="notif-row-meta">
           <span className="notif-row-tag">{item.state}</span>
           {item.actor.kind !== "you" && <span>{item.actor.name}</span>}
+          {item.origin.kind === "person" && <span>{item.origin.label}</span>}
           <span>{formatRelativeTime(item.createdAt)}</span>
         </div>
       </div>

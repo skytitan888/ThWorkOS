@@ -237,10 +237,8 @@ export function WeComSettings({ onStatusChange }: WeComSettingsProps) {
         <div className="settings-section">
           <h3>{t("settingsx.wecom.connectTitle", "Connect WeCom Bot")}</h3>
           <p className="settings-description">
-            {t(
-              "settingsx.wecom.connectDesc",
-              "Configure an enterprise application and point its callback URL to ThWork. Replies are sent through the WeCom application messaging API.",
-            )}
+            Configure an enterprise application and point its callback URL to CoWork OS. Replies are
+            sent through the WeCom application messaging API.
           </p>
 
           <div className="settings-field">

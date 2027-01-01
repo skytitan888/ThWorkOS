@@ -122,7 +122,7 @@ export function WorktreeSettings() {
           <div className="settings-field-header">
             <label>{t("branchPrefix")}</label>
             <p className="settings-field-description">
-              {t("branchPrefixHint", { prefix: "ThWork/", branch: "ThWork/fix-login-abc123" })}
+              {t("branchPrefixHint", { prefix: "cowork/", branch: "cowork/fix-login-abc123" })}
             </p>
           </div>
           <input

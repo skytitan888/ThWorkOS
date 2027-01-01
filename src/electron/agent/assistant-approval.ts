@@ -17,7 +17,12 @@ import {
   approvalActionCardFromDetails,
 } from "../../shared/approval-action-card";
 import { normalizeApprovalAppCard, type ApprovalAppCard } from "../../shared/approval-app-card";
+import {
+  normalizeApprovalRentalCard,
+  type ApprovalRentalCard,
+} from "../../shared/approval-rental-card";
 import { approvalEmailCardFromDetails } from "./approval-email-card";
+import { ownFileChangePreview, readFileChanges } from "./approval-file-changes";
 import { formatApprovalWindow } from "./approval-timeouts";
 import { describeCommandRisks } from "./runtime/command-risks";
 import { withoutOrdinaryDeletes } from "./runtime/ordinary-deletes";
@@ -51,7 +56,7 @@ const MAX_REVIEW_PERMISSION_LENGTH = 720;
 function buildApprovalPreview(details: Record<string, unknown> | undefined) {
   const raw = details?.approvalPreview;
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
-  const { label, text, purpose } = raw as Record<string, unknown>;
+  const { label, text, purpose, changes: rawChanges } = raw as Record<string, unknown>;
   if (typeof text !== "string" || !text.trim()) return undefined;
   const content = text.replace(/\r\n?/g, "\n");
   const maxLength = label === "Command" ? MAX_COMMAND_PREVIEW_LENGTH : MAX_APPROVAL_PREVIEW_LENGTH;
@@ -67,6 +72,7 @@ function buildApprovalPreview(details: Record<string, unknown> | undefined) {
           { allowNamedFiles: ordinary },
         )
       : { asks: false, risks: [], more: 0 };
+  const changes = omittedChars > 0 ? undefined : readFileChanges(rawChanges);
   const answerWithinMs = details?.answerWithinMs;
   const profile = details?.accessProfile as { id?: unknown } | undefined;
   const why =
@@ -81,6 +87,7 @@ function buildApprovalPreview(details: Record<string, unknown> | undefined) {
     label: normalizeText(label, 40) || "Content",
     text: omittedChars > 0 ? content.slice(0, maxLength) : content,
     ...(omittedChars > 0 ? { omittedChars } : {}),
+    ...(changes ? { changes } : {}),
     ...(risks.length > 0 ? { risks } : {}),
     ...(more > 0 ? { moreRisks: more } : {}),
     ...(why ? { why } : {}),
@@ -230,6 +237,13 @@ function approvalAppCard(details: unknown): ApprovalAppCard | undefined {
   return { ...card, ...(alwaysCovers ? { alwaysCovers } : {}) };
 }
 
+/** The card for renting a GPU machine or raising its budget, filled by the main process. */
+function approvalRentalCard(details: unknown): ApprovalRentalCard | undefined {
+  return details && typeof details === "object" && !Array.isArray(details)
+    ? normalizeApprovalRentalCard((details as Record<string, unknown>).rentalCard)
+    : undefined;
+}
+
 /** "Continue this <noun> only once": the approval type in words, not its code. */
 const APPROVAL_OPERATION_NOUNS: Record<string, string> = {
   delete_file: "deletion",
@@ -306,13 +320,17 @@ export function buildAssistantApprovalRequest(
     : [];
   const permissionsText =
     reviewPermissions.length > 0 ? ` Permissions: ${reviewPermissions.join("; ")}.` : "";
-  const preview = buildApprovalPreview(detailsRecord);
+  // An exact-write review already shows the content it covers.
+  const preview =
+    buildApprovalPreview(detailsRecord) ??
+    (requiresExactWriteReview ? undefined : ownFileChangePreview(detailsRecord));
   // An exact-write review keeps its own review gate; every other approval for a known calendar
   // change or email is drawn as the event or the message.
   const actionCard = requiresExactWriteReview
     ? undefined
     : (approvalActionCardFromDetails(detailsRecord) ?? approvalEmailCardFromDetails(detailsRecord));
   const appCard = requiresExactWriteReview ? undefined : approvalAppCard(details);
+  const rentalCard = requiresExactWriteReview ? undefined : approvalRentalCard(details);
   const operation =
     APPROVAL_OPERATION_NOUNS[approvalType] ??
     (normalizeText(approvalType, 80).replace(/_/g, " ") || "operation");
@@ -332,7 +350,7 @@ export function buildAssistantApprovalRequest(
     options.push({
       label: ALWAYS_ALLOW_LABEL,
       // The bundle id, not only the name an app reports for itself, says which app this is.
-      description: `Continue and let CoWork control ${alwaysAllowApp.name} (${alwaysAllowApp.bundleId}) without asking in sessions you start. Remove it in Settings > Built-in Tools > Computer use.`,
+      description: `Continue and let CoWork OS control ${alwaysAllowApp.name} (${alwaysAllowApp.bundleId}) without asking in sessions you start. Remove it in Settings > Built-in Tools > Computer use.`,
     });
   }
   // Task consent already covers the task, and an exact-write review approves one write only.
@@ -370,10 +388,11 @@ export function buildAssistantApprovalRequest(
               ? ` Consent covers ${taskConsent}.`
               : ` Consent covers ${taskConsent} until this task ends.`
             : ""
-        }${coverageText} Do you want CoWork to continue?`,
+        }${coverageText} Do you want CoWork OS to continue?`,
         ...(preview ? { preview } : {}),
         ...(actionCard ? { actionCard } : {}),
         ...(appCard ? { appCard } : {}),
+        ...(rentalCard ? { rentalCard } : {}),
         options,
       },
     ],
@@ -391,7 +410,11 @@ export function buildAssistantApprovalMessage(
   details?: unknown,
 ): string {
   const request = buildAssistantApprovalRequest(approvalType, description, details);
-  const { actionCard, appCard, options } = request.questions[0];
+  const { actionCard, appCard, rentalCard, options } = request.questions[0];
+  if (rentalCard)
+    return rentalCard.kind === "rent"
+      ? `Asking to rent ${rentalCard.machine} at ${rentalCard.cloud}`
+      : `Asking for a higher budget for ${rentalCard.name}`;
   if (appCard) return `Asking to ${appCard.level === "open" ? "open" : "use"} ${appCard.name}`;
   // Name the buttons as the card draws them ("Send invite", not "Allow once").
   const labels = options.map(

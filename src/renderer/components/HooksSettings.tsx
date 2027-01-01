@@ -604,10 +604,7 @@ export function HooksSettings({ focusHookId }: { focusHookId?: string }) {
             disabled={saving || !settings?.enabled}
           />
           <p className="settings-hint">
-            {t(
-              "zl9.hooks.svixHint",
-              "If provided, CoWork verifies Svix signature headers before processing webhook events.",
-            )}
+            If provided, ThWork verifies Svix signature headers before processing webhook events.
           </p>
         </div>
 

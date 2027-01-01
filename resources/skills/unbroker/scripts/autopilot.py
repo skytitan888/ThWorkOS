@@ -31,7 +31,7 @@ import registry
 import tiers
 
 CACHE_STALE_DAYS = 7          # refresh the live broker list after this
-FANOUT_THRESHOLD = 8          # above this many unscanned brokers, use CoWork subagent fan-out
+FANOUT_THRESHOLD = 8          # above this many unscanned brokers, use CoWork OS subagent fan-out
 
 # States with nothing left to do (absent a due recheck).
 _TERMINAL = {"not_found", "confirmed_removed"}
@@ -233,7 +233,7 @@ def next_actions(dossier: dict, brokers_list: list[dict], cfg: dict,
 
     # 0b) DROP one-shot: for a CA resident, ONE request deletes from every registered
     # broker (the whole CA Data Broker Registry) -- the highest-leverage removal there is.
-    registry_recs = brokers_mod.load_registry_cache()
+    registry_recs = registry.ca_records(brokers_mod.load_registry_cache())
     residency = (dossier.get("residency_jurisdiction") or "US").upper()
     drop_filed = bool((dossier.get("preferences") or {}).get("drop_filed_at"))
     if registry_recs and residency.startswith("US-CA") and not drop_filed:
@@ -257,7 +257,7 @@ def next_actions(dossier: dict, brokers_list: list[dict], cfg: dict,
                 "type": "fanout_scan",
                 "broker_ids": ids,
                 "command": f"python3 scripts/pdd.py fanout {subject_id}",
-                "how": "spawn ONE CoWork subagent per batch IN PARALLEL with each batch's brief; "
+                "how": "spawn ONE CoWork OS subagent per batch IN PARALLEL with each batch's brief; "
                        "parent re-verifies key `found` claims before trusting them",
             })
         else:

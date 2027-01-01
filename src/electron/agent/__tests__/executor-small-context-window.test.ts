@@ -58,7 +58,7 @@ function createSmallWindowExecutor(): Any {
   });
   executor.contextManager = new ContextManager("qwen3:8b", { contextWindowLimit: () => 16_384 });
   // About the size of the execution system prompt in the report (4.3K estimated tokens).
-  executor.systemPrompt = "You are CoWork. ".repeat(1_074);
+  executor.systemPrompt = "You are CoWork OS. ".repeat(1_074);
   return executor;
 }
 
@@ -124,5 +124,28 @@ describe("small local context windows", () => {
       "generate_video",
       "create_spreadsheet",
     ]);
+  });
+
+  it("keeps Skill while one of the project's own skills fits", () => {
+    const executor = createSmallWindowExecutor();
+    const saved = {
+      id: "release-report",
+      name: "Release assets report",
+      description: "When a report of release assets is asked for.",
+      source: "workspace",
+    };
+    executor.getSkillLoader = () => ({ listModelInvocableSkills: () => [saved] });
+    const tools = [
+      tool("create_document", "Create a Word document (.docx) or PDF document.", 400),
+      tool("create_spreadsheet", "Create an Excel spreadsheet (.xlsx).", 400),
+      tool("Skill", "Load instructions.", 500),
+    ];
+    const limit = estimateToolSchemaTokens([tools[1], tools[2]]);
+    const offered = () =>
+      (executor.applyContextToolBudget(tools, limit) as Any[]).map((candidate) => candidate.name);
+
+    expect(offered()).toEqual(["create_spreadsheet", "Skill"]);
+    saved.source = "bundled";
+    expect(offered()).toEqual(["create_document", "create_spreadsheet"]);
   });
 });

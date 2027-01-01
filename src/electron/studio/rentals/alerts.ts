@@ -7,6 +7,8 @@ import {
 } from "../../../shared/studio";
 import {
   agreedEnd,
+  budgetStopAt,
+  budgetWarnAt,
   costOf,
   dollars,
   isClosed,
@@ -65,9 +67,9 @@ export function rentalAlerts(input: AlertInput): StudioAlert[] {
       id: "rentals:unread",
       level: "urgent",
       kind: "rental_unknown",
-      title: "CoWork can't read its list of rented machines",
+      title: "CoWork OS can't read its list of rented machines",
       detail:
-        "A machine you rented may go on costing money. CoWork keeps trying; you can also look at your providers' pages.",
+        "A machine you rented may go on costing money. CoWork OS keeps trying; you can also look at your providers' pages.",
       at: now,
     });
   }
@@ -81,7 +83,7 @@ export function rentalAlerts(input: AlertInput): StudioAlert[] {
       id: `cloud:${cloud}:silent:${state.failingSince}`,
       level: "warning",
       kind: "rental_unknown",
-      title: `CoWork can't check your machines at ${STUDIO_CLOUD_LABELS[cloud]}`,
+      title: `CoWork OS can't check your machines at ${STUDIO_CLOUD_LABELS[cloud]}`,
       detail: `${state.error ?? "There was no answer."} ${open.length === 1 ? "A machine" : `${open.length} machines`} may go on costing money there.`,
       at: state.failingSince,
     });
@@ -122,10 +124,10 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
       key: "found",
       level: "urgent",
       kind: "rental_unknown",
-      title: `A machine at ${label} was not in CoWork's list`,
+      title: `A machine at ${label} was not in CoWork OS's list`,
       detail: priceUnknown
         ? `${rental.name} may already cost money. Its hourly price is unknown. Check the provider before you leave it running.`
-        : `${rental.name} carries CoWork's mark and costs ${dollars(rental.hourlyUsd)} an hour. Another computer may use it. End it if you don't need it.`,
+        : `${rental.name} carries CoWork OS's mark and costs ${dollars(rental.hourlyUsd)} an hour. Another computer may use it. End it if you don't need it.`,
       at: rental.requestedAt,
     });
   }
@@ -138,7 +140,7 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
         level: "urgent",
         kind: "rental_unknown",
         title: `${rental.name} may still be starting`,
-        detail: `${label} gave no clear answer when it was rented. CoWork looks for it and ends it as soon as it shows up, so keep CoWork open or look at ${label}'s page.`,
+        detail: `${label} gave no clear answer when it was rented. CoWork OS looks for it and ends it as soon as it shows up, so keep CoWork OS open or look at ${label}'s page.`,
         at: since,
       });
     } else if (rental.error || now - since > SILENT_MS) {
@@ -147,7 +149,7 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
         level: "urgent",
         kind: "rental_failed",
         title: `${rental.name} is not ended yet`,
-        detail: `${rental.error ?? `${label} has not confirmed it.`} It may still cost money. CoWork keeps trying; you can also end it on ${label}'s page.`,
+        detail: `${rental.error ?? `${label} has not confirmed it.`} It may still cost money. CoWork OS keeps trying; you can also end it on ${label}'s page.`,
         at: since,
       });
     }
@@ -160,7 +162,7 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
       level: "urgent",
       kind: "rental_unknown",
       title: `It is not clear whether ${rental.name} was rented`,
-      detail: `${label} gave no clear answer. CoWork looks for the machine and does not ask for a second one.`,
+      detail: `${label} gave no clear answer. CoWork OS looks for the machine and does not ask for a second one.`,
       at: rental.requestedAt,
     });
     return drafts;
@@ -172,7 +174,7 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
       level: "urgent",
       kind: "rental_unknown",
       title: `${rental.name} is still there`,
-      detail: `CoWork had counted it as closed, but ${label} lists it again. It may have cost money all the time. End it if you don't need it.`,
+      detail: `CoWork OS had counted it as closed, but ${label} lists it again. It may have cost money all the time. End it if you don't need it.`,
       at: notes.reopenedAt,
     });
   }
@@ -204,7 +206,7 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
       level: "warning",
       kind: "rental_failed",
       title: `${rental.name} takes long to start`,
-      detail: `CoWork can't reach it after ${roughly(now - rental.requestedAt)}. It may already cost money.`,
+      detail: `CoWork OS can't reach it after ${roughly(now - rental.requestedAt)}. It may already cost money.`,
       at: rental.requestedAt + SLOW_START_MS,
     });
   }
@@ -240,14 +242,25 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
       level: "warning",
       kind: "safe_to_end",
       title: `${rental.name} ends in ${roughly(countdown.endsAt - now)}`,
-      detail:
-        "All jobs are over and their frames are here and the same. Turn off ending when done to keep the machine.",
+      detail: notes.task
+        ? "The session that rented it is over, nothing runs there and its files are saved. Dismiss this to keep the machine until its budget is used up."
+        : "All jobs are over and their frames are here and the same. Turn off ending when done to keep the machine.",
       at: countdown.endsAt,
     });
   }
 
+  const stopsAt = budgetStopAt(entry, now);
   const held = input.held.get(rental.id);
-  if (held) {
+  if (held && stopsAt !== undefined) {
+    drafts.push({
+      key: `kept:${held.since}:${Math.floor((now - held.since) / HOUR_MS)}`,
+      level: "urgent",
+      kind: "idle_machine",
+      title: `${rental.name} was kept after its session ended`,
+      detail: `${held.why} It costs ${dollars(rental.hourlyUsd)} an hour, and CoWork OS ends it in ${roughly(stopsAt - now)}, when its budget is used up. Save what you need before then, or end it now.`,
+      at: held.since,
+    });
+  } else if (held) {
     drafts.push({
       // It comes back every hour after it was dismissed, because the machine still costs money.
       key: `held:${held.since}:${Math.floor((now - held.since) / HOUR_MS)}`,
@@ -260,6 +273,23 @@ function openAlerts(entry: RentalEntry, input: AlertInput): Draft[] {
   }
 
   const cost = costOf(entry, now);
+  if (stopsAt !== undefined) {
+    const warnsAt = budgetWarnAt(rental, stopsAt);
+    if (now >= warnsAt) {
+      drafts.push({
+        key: `budget:${rental.capUsd}:${rental.endsAt}`,
+        level: "warning",
+        kind: "rental_ending",
+        title:
+          now >= stopsAt
+            ? `${rental.name} has used up its budget`
+            : `${rental.name} ends in ${roughly(stopsAt - now)}`,
+        detail: `${dollars(cost)} of the ${dollars(rental.capUsd)} its session may spend is used. CoWork OS then ends it, even if a job still runs.`,
+        at: warnsAt,
+      });
+    }
+    return drafts;
+  }
   // Lambda enforces neither the spending alert nor the requested end. A provider that
   // schedules an earlier stop must use that deadline for reminders as well.
   const end = endsItself ? agreedEnd(rental, capsSpend) : rental.endsAt;

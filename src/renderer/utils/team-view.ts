@@ -7,6 +7,7 @@ import {
   type AttentionItem,
 } from "../../shared/attention";
 import { getAccessProfileLabel } from "../../shared/access-profiles";
+import { REMOTE_OFFLINE_LABEL } from "../../shared/remote-connection";
 import { deriveCanonicalTaskStatus } from "../../shared/task-status";
 import type { AgentAutonomyLevel, Task } from "../../shared/types";
 import { tr } from "../i18n";
@@ -611,8 +612,10 @@ export function buildTeamModel(input: {
           : device.status === "disconnected"
             ? tr("zl15.team.offline", "Offline")
             : device.status === "error"
-              ? tr("zl15.team.connectionProblem", "Connection problem")
-              : tr("zl15.team.connecting", "Connecting");
+              ? "Connection problem"
+              : device.status === "reconnecting"
+                ? REMOTE_OFFLINE_LABEL
+                : "Connecting";
         return {
           id: device.id,
           name: device.name,

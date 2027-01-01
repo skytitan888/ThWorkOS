@@ -558,14 +558,9 @@ function schedulerRunnerLabel(scheduler?: CronSchedulerObservation): string {
     scheduler.runnerKind === "desktop"
       ? tr("zl4.scheduledtasks.runnerDesktopApp", "desktop app")
       : scheduler.runnerKind === "daemon"
-        ? tr("zl4.scheduledtasks.runnerDaemon", "daemon")
-        : tr("zl4.scheduledtasks.runnerCoWorkProcess", "CoWork process");
-  return scheduler.runnerHost
-    ? tr("zl4.scheduledtasks.runnerOnHost", "{kind} on {host}", {
-        kind,
-        host: scheduler.runnerHost,
-      })
-    : kind;
+        ? "daemon"
+        : "CoWork OS process";
+  return scheduler.runnerHost ? `${kind} on ${scheduler.runnerHost}` : kind;
 }
 
 function getJobScheduleTimeZone(job: CronJob, scheduler?: CronSchedulerObservation): string | null {
@@ -1278,10 +1273,8 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
           <h3>{t("settingsx.scheduledtasks.title", "Scheduled Tasks")}</h3>
         </div>
         <p className="settings-description">
-          {t(
-            "settingsx.scheduledtasks.desc",
-            "Schedules are stored in this CoWork profile and can run while a desktop app or daemon process is available. Results appear in your workspace.",
-          )}
+          Schedules are stored in this CoWork OS profile and can run while a desktop app or daemon
+          process is available. Results appear in your workspace.
         </p>
         <div
           role="note"
@@ -1314,7 +1307,7 @@ export function ScheduledTasksSettings({ onOpenTask, focusJobId }: ScheduledTask
             )}
           </div>
           <span>
-            This reports only the current process. CoWork does not verify whether another desktop
+            This reports only the current process. CoWork OS does not verify whether another desktop
             app or daemon is using the same profile, and this snapshot cannot promise future uptime.
             Keep the scheduler host awake and the process running.
           </span>

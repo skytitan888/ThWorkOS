@@ -39,7 +39,7 @@ export function PersonalityIdentityTab({
             id="agent-name"
             type="text"
             className="settings-input"
-            placeholder="ThWork"
+            placeholder="CoWork OS"
             // Empty shows the placeholder: a "CoWork" fallback here refilled the field as the
             // last letter was deleted, so the next keystroke made "CoWorkN".
             value={config.agentName ?? ""}

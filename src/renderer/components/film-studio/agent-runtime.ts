@@ -119,14 +119,14 @@ export function localSources({ claude, agents, providers }: AgentSources): Local
       id: `provider:${provider.type}`,
       icon: provider.type,
       name: provider.name,
-      detail: "Set up in CoWork",
+      detail: "Set up in CoWork OS",
       problem: null,
       settings: MODELS,
     });
   }
   for (const { program, installed } of agents?.programs ?? []) {
     if (agents?.agents.some((agent) => agent.program === program)) continue;
-    if (!installed && program !== "codex-acp") continue;
+    if (!installed && program !== "codex") continue;
     sources.push({
       id: `add:${program}`,
       icon: program,

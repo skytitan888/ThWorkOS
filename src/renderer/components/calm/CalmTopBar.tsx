@@ -207,9 +207,7 @@ export function CalmAccessMenu({
           className={`calm-popover ${placement === "up" ? "calm-popover-up" : "calm-popover-right"}`}
           role="menu"
         >
-          <div className="calm-popover-heading">
-            {t("zl7.calmtopbar.whatCanDo", "What ThWork can do")}
-          </div>
+          <div className="calm-popover-heading">What CoWork OS can do</div>
           {/* A profile that no longer exists still shows as the current, checked choice. */}
           {!access.options.some((option) => option.id === access.selectedId) && (
             <button

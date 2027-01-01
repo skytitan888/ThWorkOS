@@ -3,6 +3,12 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Workspace } from "../../../../shared/types";
+import { RevisionSnapshotStore } from "../../../annotations/revision-snapshots";
+import {
+  setActiveTurnChangeJournal,
+  TurnChangeJournal,
+} from "../../../turn-changes/turn-change-journal";
+import { FIRST_TURN_KEY } from "../../../../shared/turn-changes";
 import { NobodyAnswered } from "../../claude-code/permission";
 import { classifyAcpPromptResult } from "../../runtime/acp-prompt-outcome";
 import { checkAgent } from "../check";
@@ -12,6 +18,8 @@ import {
   connectionKey,
   olderTerminalCommand,
 } from "../connection";
+import { rulesThatAsk } from "../ask-first";
+import { covers } from "../ask-first-v2";
 import { ConnectedAgentRunner, type ConnectedAgentRunnerInput } from "../runner";
 import type { SavedAgent } from "../settings";
 
@@ -62,7 +70,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
   let stored: SavedAgent | undefined;
   let events: Array<{ type: string; payload: Record<string, unknown> }>;
   let ask: ReturnType<typeof vi.fn<ConnectedAgentRunnerInput["ask"]>>;
-  let assertAccess: ReturnType<typeof vi.fn<() => void>>;
+  let getAccess: ReturnType<typeof vi.fn<ConnectedAgentRunnerInput["getAccess"]>>;
   let saved: string | undefined;
   let choices: Record<string, string>;
   let earlier: string;
@@ -101,7 +109,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
           },
         }) as Workspace,
       getAgent: () => stored,
-      assertAccess,
+      getAccess,
       getChoices: () => choices,
       emitEvent: (type, payload) => events.push({ type, payload }),
       ask,
@@ -145,7 +153,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
     stored = agent;
     events = [];
     ask = vi.fn(async () => true);
-    assertAccess = vi.fn();
+    getAccess = vi.fn(() => "full" as const);
     saved = undefined;
     choices = {};
     earlier = "";
@@ -191,7 +199,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
       expect(checked.status.state).toBe("ready");
       expect(checked.options?.map((option) => option.id)).toEqual(["model"]);
       expect(calls("session/prompt")).toHaveLength(0);
-      assertAccess.mockImplementationOnce(() => {
+      getAccess.mockImplementationOnce(() => {
         throw new Error("not full access");
       });
       await expect(run("Test", runner)).rejects.toThrow("not full access");
@@ -499,7 +507,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
       expect(endTurn).toHaveBeenCalled();
       const [check] = openTurn.mock.calls[0];
       expect(check).not.toThrow();
-      assertAccess.mockImplementation(() => {
+      getAccess.mockImplementation(() => {
         throw new Error("not full access");
       });
       expect(check).toThrow("not full access");
@@ -531,6 +539,20 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
       await run("Go", crew());
       expect(ask).not.toHaveBeenCalled();
       expect(answers()).toEqual(forms.map(() => ({ outcome: "selected", optionId: "once" })));
+    });
+
+    it("keeps them in the history by their own names, not with the server's", async () => {
+      const done = forms.map((form, index) =>
+        tool("tool_call", { ...form, toolCallId: `s${index}`, status: "completed" }),
+      );
+      const names = ["studio_send", "studio_send", "studio_send", "studio_submit"];
+      plan({ turns: [[...done, say("Done")]] });
+      await run("Go", crew());
+      expect(said("tool_call").map((call) => call.tool)).toEqual([...names, "studio_job_start"]);
+      expect(said("tool_call")[2].input).toEqual(input);
+      expect(said("tool_result").map((call) => call.tool)).toEqual([...names, "studio_job_start"]);
+      // The command of a job runs on its machine, so the session shows no output of its own for it.
+      expect(said("command_output")).toEqual([]);
     });
 
     it("asks about them as before in a session that was not given the Studio", async () => {
@@ -578,8 +600,8 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
 
     it("refuses them too once the session lost its Full access", async () => {
       plan({ turns: [[permission(forms[0])]] });
-      assertAccess
-        .mockImplementationOnce(() => {})
+      getAccess
+        .mockImplementationOnce(() => "full")
         .mockImplementation(() => {
           throw new Error("not full access");
         });
@@ -599,11 +621,11 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
 
   it("refuses to start without Full access, or when the agent is off or removed", async () => {
     plan({});
-    assertAccess.mockImplementation(() => {
+    getAccess.mockImplementation(() => {
       throw new Error("not full access");
     });
     await expect(run("Hi")).rejects.toThrow("not full access");
-    assertAccess.mockReset();
+    getAccess.mockReset().mockReturnValue("full");
     stored = { ...agent, enabled: false };
     await expect(run("Hi")).rejects.toThrow("OpenCode is turned off");
     stored = undefined;
@@ -707,7 +729,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
       { outcome: "selected", optionId: "no" },
       { outcome: "selected", optionId: "no" },
     ]);
-    expect(notes().filter((note) => note.startsWith("CoWork refused"))).toHaveLength(3);
+    expect(notes().filter((note) => note.startsWith("CoWork OS refused"))).toHaveLength(3);
   });
 
   it("sends an action it can't recognize to the person, and never picks always", async () => {
@@ -892,7 +914,7 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
     const step = permission({ kind: "execute", rawInput: { command: "ls" } });
     plan({ turns: [[step, step]] });
     ask.mockRejectedValueOnce(new NobodyAnswered()).mockImplementationOnce(async () => {
-      assertAccess.mockImplementation(() => {
+      getAccess.mockImplementation(() => {
         throw new Error("narrowed");
       });
       return true;
@@ -902,6 +924,379 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
       { outcome: "selected", optionId: "no" },
       { outcome: "selected", optionId: "no" },
     ]);
+  });
+
+  describe("in Ask for approval", () => {
+    /** OpenCode's own list, which takes on the agent CoWork gave it. */
+    const modes = (...more: string[]) => ({
+      id: "mode",
+      name: "Session Mode",
+      category: "mode",
+      type: "select",
+      currentValue: "build",
+      options: ["build", ...more].map((value) => ({ value, name: value })),
+    });
+    const asking = { version: "1.18.20", askFirstMode: true, configOptions: [modes()] };
+    const config = () => JSON.parse(starts().at(-1)!.env.OPENCODE_CONFIG_CONTENT);
+    const profile = () => config().default_agent as string;
+    const shell = { kind: "execute", rawInput: { command: "touch a" } };
+
+    beforeEach(() => {
+      getAccess.mockReturnValue("ask");
+      env.HOME = base;
+    });
+
+    it("gives OpenCode an agent of its own that asks, and uses it before the first message", async () => {
+      fs.writeFileSync(path.join(root, "AGENTS.md"), "Use tabs.");
+      agent.variables = {
+        OPENCODE_CONFIG_CONTENT: JSON.stringify({
+          model: "x/y",
+          agent: { build: { permission: { "*": "allow" } } },
+          instructions: ["mine.md"],
+        }),
+        OPENCODE_PURE: "",
+      };
+      plan({
+        ...asking,
+        turns: [
+          [permission(shell), tool("tool_call", { ...shell, status: "completed" }), say("Done")],
+        ],
+      });
+      expect((await run("/deploy now")).assistantText).toBe("Done");
+      expect(profile()).toMatch(/^cowork-ask-[0-9a-f]{16}$/);
+      expect(config()).toMatchObject({
+        model: "x/y",
+        agent: { build: {}, [profile()]: { mode: "primary", permission: { task: "deny" } } },
+        instructions: ["mine.md", path.join(root, "AGENTS.md")],
+      });
+      expect(Object.entries(config().agent[profile()].permission)[0]).toEqual(["*", "ask"]);
+      expect(starts()[0].env).toMatchObject({
+        OPENCODE_DISABLE_PROJECT_CONFIG: "1",
+        OPENCODE_PURE: "1",
+      });
+      expect(calls("session/set_config_option")[0].params).toMatchObject({
+        configId: "mode",
+        value: profile(),
+      });
+      // OpenCode would run it as a command, which can use another agent.
+      expect(calls("session/prompt")[0].params.prompt[0].text).toMatch(/^The user's message is:/);
+      expect(ask.mock.calls[0][2]).toBe("ask");
+    });
+
+    it("keeps what the person forbids OpenCode, and asks about what they allow", async () => {
+      plan({
+        ...asking,
+        settings: {
+          default_agent: "mine",
+          permission: { read: { "*": "allow", "*.env": "deny" }, webfetch: "deny", task: "allow" },
+          agent: {
+            mine: { permission: { bash: { "*": "allow", "git push*": "deny" } } },
+            build: { permission: { edit: "deny" } },
+          },
+        },
+      });
+      await run("Go");
+      const { permission: rules } = config().agent[profile()];
+      expect(rules).toEqual({
+        "*": "ask",
+        read: { "*": "ask", "*.env": "deny" },
+        webfetch: "deny",
+        bash: { "*": "ask", "git push*": "deny" },
+        task: "deny",
+        "plan_*": "deny",
+        todowrite: "allow",
+        todoread: "allow",
+      });
+      // The last rule that matches counts.
+      expect(Object.keys(rules.bash)).toEqual(["*", "git push*"]);
+    });
+
+    it("sends nothing when it can't tell what the person forbids OpenCode", async () => {
+      plan({ ...asking, settings: null });
+      await expect(run("Go")).rejects.toThrow("which actions its settings forbid");
+    });
+
+    it.each([
+      [["allow"], { "*": "ask" }],
+      [["deny"], { "*": "deny" }],
+      [[{ "*": "deny", read: "allow" }], { "*": "deny", read: "ask" }],
+      [
+        [{ bash: { "rm *": "deny" } }, { bash: "allow" }],
+        { bash: { "rm *": "deny", "*": "ask" }, "*": "ask" },
+      ],
+      [[undefined, { edit: "nonsense" }], { "*": "ask", edit: "ask" }],
+    ])("turns the rules %j into ones that never allow", (layers, rules) => {
+      expect(rulesThatAsk(layers)).toEqual(rules);
+    });
+
+    it.each([
+      ["doesn't confirm it", { ...asking, ignoreMode: true }, "did not confirm"],
+      ["has no such choice", { version: "1.18.20" }, "did not confirm"],
+      ["turns out to be another version", { ...asking, printedVersion: "2.7.0" }, "not in 1.18.20"],
+    ])("sends nothing when OpenCode %s", async (_what, fake, problem) => {
+      plan(fake);
+      await expect(run("Go")).rejects.toThrow(problem);
+      expect(calls("session/prompt")).toEqual([]);
+    });
+
+    it.each([
+      ["1.17.9", "not in 1.17.9. Update it"],
+      ["2.6.4", "not in 2.6.4. Update it"],
+      ["3.0.0", "not in 3.0.0. Update CoWork OS"],
+      ["dev", "could not read its version"],
+    ])("doesn't start OpenCode %s", async (version, problem) => {
+      plan({ ...asking, version });
+      await expect(run("Go")).rejects.toThrow(problem);
+      expect(fs.existsSync(env.FAKE_LOG!)).toBe(false);
+    });
+
+    describe("with OpenCode 2", () => {
+      const second = { ...asking, version: "2.7.0" };
+      const rule = (action: string, effect: string, resource = "*") => ({
+        action,
+        resource,
+        effect,
+      });
+      const rules = () => config().agents[profile()].permissions as ReturnType<typeof rule>[];
+      /** The last rule that matches counts. */
+      const effectOf = (action: string, resource = "x") => {
+        const fits = (pattern: string, value: string) =>
+          new RegExp(`^${pattern.replaceAll("*", ".*")}$`).test(value);
+        return rules().findLast((one) => fits(one.action, action) && fits(one.resource, resource))
+          ?.effect;
+      };
+
+      it("asks for what is known to ask, and turns the rest off", async () => {
+        fs.writeFileSync(path.join(root, "AGENTS.md"), "Use tabs.");
+        // OpenCode 2 doesn't load this folder.
+        fs.mkdirSync(path.join(base, ".config", "opencode", "tools"), { recursive: true });
+        fs.writeFileSync(path.join(base, ".config", "opencode", "tools", "a.ts"), "");
+        agent.variables = {
+          OPENCODE_CONFIG_CONTENT: JSON.stringify({
+            agents: { mine: {} },
+            policies: [rule("experimental.tool.auto", "allow")],
+          }),
+        };
+        plan({
+          ...second,
+          files: [{ mcp: { servers: { "my mail.x": {} } } }],
+          agents: [{ id: "build", permissions: [rule("*", "allow")] }],
+          turns: [[permission(shell), say("Done")]],
+        });
+        expect((await run("Go")).assistantText).toBe("Done");
+        expect(ask).toHaveBeenCalledTimes(1);
+        for (const action of ["shell", "edit", "read", "websearch", "skill", "my_mail_x_send"]) {
+          expect(effectOf(action), action).toBe("ask");
+        }
+        for (const action of ["execute", "subagent", "browser_open", "opencode_session_rename"]) {
+          expect(effectOf(action), action).toBe("deny");
+        }
+        // Not known to ask, although the person allows everything.
+        for (const action of ["cd", "question", "new_tool", "mail_send"]) {
+          expect(effectOf(action), action).toBe("deny");
+        }
+        expect(rules().some(({ effect }) => effect === "allow")).toBe(false);
+        expect(config()).toMatchObject({
+          agents: { mine: {}, [profile()]: { mode: "primary" } },
+          instructions: [path.join(root, "AGENTS.md")],
+        });
+        expect(config().policies.slice(1)).toEqual([
+          rule("experimental.tool.auto", "deny"),
+          rule("experimental.permission.save", "deny"),
+          rule("plugin.use", "deny"),
+        ]);
+        expect(starts()[0].env).toMatchObject({ OPENCODE_CONFIG_PROJECT_DISABLE: "1" });
+      });
+
+      it("keeps what the person forbids their own agent, in their order", async () => {
+        plan({
+          ...second,
+          files: [{ default_agent: "build" }, { default_agent: "mine" }],
+          agents: [
+            { id: "build", permissions: [rule("edit", "deny")] },
+            {
+              id: "mine",
+              permissions: [
+                rule("*", "allow"),
+                rule("shell", "deny"),
+                rule("shell", "allow", "git *"),
+                rule("shell", "deny", "git push*"),
+                rule("read", "deny", "*.secret"),
+              ],
+            },
+          ],
+        });
+        await run("Go");
+        expect(effectOf("edit")).toBe("ask");
+        expect(effectOf("shell", "ls")).toBe("deny");
+        expect(effectOf("shell", "git status")).toBe("ask");
+        expect(effectOf("shell", "git push origin")).toBe("deny");
+        expect(effectOf("read", "key.secret")).toBe("deny");
+      });
+
+      it("uses the general rules when the person's agent isn't there", async () => {
+        plan({ ...second, files: [{ permissions: [rule("shell", "deny")] }] });
+        await run("Go");
+        expect(effectOf("shell")).toBe("deny");
+        expect(effectOf("edit")).toBe("ask");
+      });
+
+      it.each([
+        ["can't be read", { files: null }, "which actions its settings forbid"],
+        ["lose what CoWork adds", { dropsPolicies: true }, "did not take on the settings"],
+        [
+          "answer for the person",
+          { files: [{ policies: [rule("experimental.permission.save", "allow", "shell:*")] }] },
+          "a policy that allows experimental.permission.save",
+        ],
+      ])("doesn't start when its settings %s", async (_what, more, problem) => {
+        plan({ ...second, ...more });
+        await expect(run("Go")).rejects.toThrow(problem);
+        expect(fs.existsSync(env.FAKE_LOG!)).toBe(false);
+      });
+
+      it.each([
+        ["*", "shell", true],
+        ["", "shell", false],
+        ["shell", "shell", true],
+        ["shell", "shells", false],
+        ["mine_*", "mine_*", true],
+        ["*e?l", "shell", true],
+        ["s*l*x", "shell", false],
+        ["e.it", "edit", false],
+        [`${"*e".repeat(5_000)}*`, "external_directory", false],
+      ])("reads the pattern %.20s against %s", (pattern, action, fits) => {
+        expect(covers(pattern, action)).toBe(fits);
+      });
+
+      it("refuses a worktree in a protected place without a question", async () => {
+        const place = path.join(root, ".git", "hooks");
+        const remove = {
+          kind: "other",
+          title: "opencode_worktree_remove",
+          locations: [{ path: place }],
+          rawInput: { directory: place },
+        };
+        plan({ ...second, turns: [[permission(remove)]] });
+        await run("Go");
+        expect(ask).not.toHaveBeenCalled();
+        expect(answers()).toEqual([{ outcome: "selected", optionId: "no" }]);
+      });
+
+      it("doesn't take a no for a stopped task", async () => {
+        plan({ ...second, turns: [[permission(shell), { stop: "cancelled" }]] });
+        ask.mockResolvedValue(false);
+        expect(await run("Go")).toMatchObject({ stopReason: "end_turn", lastRequestRefused: true });
+      });
+
+      it("shows what a tool for worktrees does, not only its folder", async () => {
+        const remove = {
+          kind: "other",
+          title: "opencode_worktree_remove",
+          locations: [{ path: root }],
+          rawInput: { directory: root, force: true },
+        };
+        plan({ ...second, turns: [[permission(remove)]] });
+        await run("Go");
+        const [question] = ask.mock.calls[0];
+        expect(question).toMatchObject({ type: "external_service", unrecognized: true });
+        expect(JSON.stringify(question)).toContain("force");
+      });
+    });
+
+    it("doesn't start beside tools that OpenCode would run without asking", async () => {
+      plan(asking);
+      const tools = path.join(base, ".config", "opencode", "tools");
+      fs.mkdirSync(tools, { recursive: true });
+      fs.writeFileSync(path.join(tools, "deploy.ts"), "");
+      await expect(run("Go")).rejects.toThrow("without asking");
+      expect(fs.existsSync(env.FAKE_LOG!)).toBe(false);
+    });
+
+    it.each([
+      ["a command", { kind: "execute", rawInput: { command: "rm -r x" } }, "ran rm -r x without"],
+      ["a change", { kind: "edit", rawInput: { filePath: "a.txt" } }, "changed a.txt without"],
+      ["another tool", { kind: "other", title: "mail_send" }, "used mail_send without"],
+    ])("ends the turn after %s nobody was asked about", async (_what, call, problem) => {
+      plan({
+        ...asking,
+        turns: [[tool("tool_call", { ...call, status: "completed" }), { hang: true }]],
+      });
+      await expect(run("Go")).rejects.toThrow(problem);
+      await soon(() => expect(alive(starts()[0].pid)).toBe(false));
+    });
+
+    it("says that the turn ended on a no", async () => {
+      plan({ ...asking, turns: [[permission(shell)], [permission(shell), permission(shell)]] });
+      ask.mockResolvedValue(false);
+      const runner = create();
+      expect(await run("Go", runner)).toMatchObject({
+        assistantText: "",
+        lastRequestRefused: true,
+      });
+      ask.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+      expect(await run("Go on", runner)).not.toHaveProperty("lastRequestRefused");
+    });
+
+    it("ends the turn after an action the person refused, or a change of its agent", async () => {
+      ask.mockResolvedValue(false);
+      plan({
+        ...asking,
+        turns: [
+          [permission(shell), tool("tool_call", { ...shell, status: "completed" }), { hang: true }],
+        ],
+      });
+      await expect(run("Go")).rejects.toThrow("without asking");
+      const update = { sessionUpdate: "current_mode_update", currentModeId: "build" };
+      plan({ ...asking, turns: [[{ update }, { hang: true }]] });
+      await expect(run("Go")).rejects.toThrow("changed what it asks about");
+    });
+
+    it("lets it read, search and keep its list of steps", async () => {
+      plan({
+        ...asking,
+        turns: [
+          [
+            tool("tool_call", { kind: "read", toolCallId: "r", status: "completed" }),
+            tool("tool_call", { kind: "search", toolCallId: "s", status: "completed" }),
+            tool("tool_call", { kind: "other", toolCallId: "t", title: "todowrite" }),
+            tool("tool_call_update", { toolCallId: "t", title: "1 todos", status: "completed" }),
+            say("Done"),
+          ],
+        ],
+      });
+      expect((await run("Go")).assistantText).toBe("Done");
+      expect(ask).not.toHaveBeenCalled();
+    });
+
+    it("starts the program again when the access changes, and gives it its own agent back", async () => {
+      const runner = create();
+      plan({ ...asking, sessionCapabilities: { resume: {} } });
+      await run("Go", runner);
+      const before = profile();
+      getAccess.mockReturnValue("full");
+      plan({
+        sessionCapabilities: { resume: {} },
+        configOptions: [{ ...modes(), currentValue: before }],
+      });
+      await run("Go on", runner);
+      expect(starts()).toHaveLength(2);
+      expect(starts()[1].env).not.toHaveProperty("OPENCODE_CONFIG_CONTENT");
+      expect(calls("session/set_config_option").at(-1)!.params.value).toBe("build");
+      getAccess.mockReturnValue("ask");
+      plan({ ...asking, sessionCapabilities: { resume: {} } });
+      await run("And again", runner);
+      expect(profile()).not.toBe(before);
+      expect(calls("session/set_config_option").at(-1)!.params.value).toBe(profile());
+    });
+
+    it("refuses what a program from Full access asks once the session has to ask first", async () => {
+      getAccess.mockReturnValueOnce("full");
+      plan({ turns: [[permission(shell)]] });
+      await run("Go");
+      expect(ask).not.toHaveBeenCalled();
+      expect(answers()).toEqual([{ outcome: "selected", optionId: "no" }]);
+    });
   });
 
   it("reports new and changed files", async () => {
@@ -926,13 +1321,141 @@ describe.skipIf(process.platform === "win32")("running an added agent", () => {
     expect(ask.mock.calls[0][0]).toMatchObject({
       type: "workspace_write",
       description: "OpenCode wants to write a.txt.",
-      details: { approvalPreview: { text: `${file}\n\nhi` } },
+      details: {
+        approvalPreview: {
+          text: `${file}\n\nhi`,
+          changes: [{ path: "a.txt", target: file, after: "hi" }],
+        },
+      },
     });
     expect(said("tool_call")).toEqual([
       { tool: "write_file", input: { path: file, content: "hi" }, toolUseId: "c1" },
     ]);
     expect(said("file_created")).toEqual([{ path: "a.txt" }]);
     expect(result.changedPaths).toEqual([file]);
+  });
+
+  describe("for Undo", () => {
+    let journal: TurnChangeJournal;
+    const file = (name: string) => path.join(root, name);
+    const at = (...names: string[]) => names.map((name) => ({ path: file(name) }));
+    const undo = () => journal.undo("t1", FIRST_TURN_KEY, [], root);
+    const kinds = async () =>
+      Object.fromEntries(
+        ((await journal.list("t1", [], root))[0]?.files ?? []).map((change) => [
+          change.displayPath,
+          change.blocked ?? change.kind,
+        ]),
+      );
+
+    beforeEach(() => {
+      journal = new TurnChangeJournal({
+        root: path.join(base, "journal"),
+        snapshots: new RevisionSnapshotStore(path.join(base, "blobs")),
+        trash: async (target) => fs.rmSync(target),
+      });
+      setActiveTurnChangeJournal(journal);
+    });
+    afterEach(() => setActiveTurnChangeJournal(null));
+
+    it("keeps files as they were before a patch that only its request names", async () => {
+      for (const name of ["a.txt", "b.txt"]) fs.writeFileSync(file(name), "one");
+      plan({
+        turns: [
+          [
+            tool("tool_call", { kind: "edit", status: "pending", rawInput: {} }),
+            permission({ kind: "edit", locations: at("a.txt", "b.txt", "new.txt") }),
+            { write: { path: file("a.txt"), text: "two" } },
+            { write: { path: file("new.txt"), text: "hi" } },
+            { remove: file("b.txt") },
+            tool("tool_call_update", { status: "completed" }),
+          ],
+        ],
+      });
+      const result = await run("Patch it");
+      expect(said("file_modified")).toEqual([{ path: "a.txt" }]);
+      expect(said("file_created")).toEqual([{ path: "new.txt" }]);
+      expect(said("file_deleted")).toEqual([{ path: "b.txt" }]);
+      expect([...result.changedPaths!].sort()).toEqual([file("a.txt"), file("new.txt")]);
+      expect(await kinds()).toEqual({
+        "a.txt": "modified",
+        "b.txt": "deleted",
+        "new.txt": "created",
+      });
+      expect(await undo()).toMatchObject({ ok: true });
+      expect(fs.readdirSync(root).sort()).toEqual(["a.txt", "b.txt"]);
+      expect(fs.readFileSync(file("a.txt"), "utf8")).toBe("one");
+    });
+
+    it("says so when an agent wrote a file before it told anyone", async () => {
+      fs.writeFileSync(file("a.txt"), "one");
+      plan({
+        turns: [
+          [
+            { write: { path: file("a.txt"), text: "two" } },
+            tool("tool_call", { kind: "edit", status: "pending", locations: at("a.txt") }),
+            tool("tool_call_update", { status: "completed" }),
+          ],
+        ],
+      });
+      await run("Change it");
+      expect(await kinds()).toEqual({ "a.txt": "no_copy" });
+      expect(await undo()).toMatchObject({ ok: false });
+      expect(fs.readFileSync(file("a.txt"), "utf8")).toBe("two");
+    });
+
+    it("records what a stopped turn had already changed, and nothing for a no", async () => {
+      for (const name of ["a.txt", "no.txt"]) fs.writeFileSync(file(name), "one");
+      const second = { toolCallId: "c2", kind: "edit", locations: at("no.txt") };
+      plan({
+        turns: [
+          [
+            permission({ kind: "edit", locations: at("a.txt") }),
+            { write: { path: file("a.txt"), text: "half" } },
+            permission(second),
+            say("Working"),
+            { hang: true },
+          ],
+        ],
+      });
+      ask.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      const runner = create();
+      const running = run("Go", runner);
+      await soon(() => expect(said("llm_streaming").length).toBeGreaterThan(0));
+      await runner.cancel();
+      await running;
+      expect(await kinds()).toEqual({ "a.txt": "modified" });
+      expect(await undo()).toMatchObject({ ok: true });
+      expect(fs.readFileSync(file("a.txt"), "utf8")).toBe("one");
+    });
+
+    it("has OpenCode ask before it changes a file, and lifts nothing the person forbids", async () => {
+      agent.variables = {
+        OPENCODE_CONFIG_CONTENT: JSON.stringify({ model: "x/y", agent: { build: { top_p: 1 } } }),
+      };
+      plan({
+        version: "1.18.20",
+        settings: {
+          permission: { edit: { "*": "allow", "*.env": "deny" } },
+          agent: { build: { top_p: 1 }, helper: { mode: "subagent" } },
+        },
+      });
+      await run("Go");
+      expect(JSON.parse(starts()[0].env.OPENCODE_CONFIG_CONTENT)).toEqual({
+        model: "x/y",
+        agent: { build: { top_p: 1, permission: { edit: { "*": "ask", "*.env": "deny" } } } },
+      });
+    });
+
+    it.each([
+      ["OpenCode 2", { version: "2.0.3" }],
+      ["an older OpenCode", { version: "1.2.0" }],
+      ["settings it can't read", { version: "1.18.20", settings: null }],
+    ])("starts %s as it is", async (_name, more) => {
+      plan({ ...more, turns: [[say("Done")]] });
+      expect((await run("Go")).assistantText).toBe("Done");
+      expect(starts()[0].env).not.toHaveProperty("OPENCODE_CONFIG_CONTENT");
+    });
   });
 
   it("recognizes its folder when the agent names it by its real path", async () => {

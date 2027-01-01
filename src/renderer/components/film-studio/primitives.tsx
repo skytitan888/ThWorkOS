@@ -522,7 +522,7 @@ export function ProgressBar({
   label: string;
   done: number | null;
   total: number;
-  unit?: "frame" | "work item";
+  unit?: "frame" | "to-do";
   coverage?: readonly number[];
   tone?: StudioTone;
 }) {
@@ -1025,7 +1025,6 @@ export function AgentName({ seat }: { seat: Pick<StudioSeat, "handle" | "color">
 
 /** Logo for `StudioSeat.icon`: a provider, Claude Code, an added agent, or Codex on a server. */
 export function RuntimeIcon({ icon, size = 16 }: { icon: string; size?: number }) {
-  if (icon === "codex") return <AgentIcon program="codex-acp" size={size} />;
   // OpenCode is both an agent and a provider, with one logo.
   if (icon === "registry" || Object.hasOwn(CONNECTED_AGENT_PROGRAM_LABELS, icon)) {
     return <AgentIcon program={icon as ConnectedAgentKind} size={size} />;

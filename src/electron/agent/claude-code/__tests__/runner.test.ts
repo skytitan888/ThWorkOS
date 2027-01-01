@@ -3,6 +3,12 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Workspace } from "../../../../shared/types";
+import { FIRST_TURN_KEY } from "../../../../shared/turn-changes";
+import { RevisionSnapshotStore } from "../../../annotations/revision-snapshots";
+import {
+  setActiveTurnChangeJournal,
+  TurnChangeJournal,
+} from "../../../turn-changes/turn-change-journal";
 import { STUDIO_TOOL_NAMES, STUDIO_TOOLS } from "../../../studio/tools";
 import { SHARED_TOOL_NAMES, sharedTools } from "../../shared-tools/definitions";
 import {
@@ -45,7 +51,7 @@ describe("the arguments Claude Code is started with", () => {
         "--permission-prompt-tool",
         "mcp__cowork__approve",
         "--append-system-prompt",
-        "The person reads this conversation in the CoWork OS desktop app, not in a terminal. Files you make in the working folder are listed under your answer and open from there with a click; a video that your answer names by its file name, or a picture you just made, is shown right there. So name the result and don't give commands to copy, open or play it, unless they ask for one. If the working folder is a temporary one, say so in one short sentence and offer to copy the result to a folder they choose.",
+        "The person reads this conversation in the ThWork OS desktop app, not in a terminal. Files you make in the working folder are listed under your answer and open from there with a click; a video that your answer names by its file name, or a picture you just made, is shown right there. So name the result and don't give commands to copy, open or play it, unless they ask for one. If the working folder is a temporary one, say so in one short sentence and offer to copy the result to a folder they choose.",
         "--disable-slash-commands",
         "--no-chrome",
         "--tools",
@@ -117,6 +123,39 @@ describe("the arguments Claude Code is started with", () => {
       );
     expect(start(["Glob", "Grep", "Read"])).toBeNull();
     expect(start(["Read", "Bash"])).toBe("unexpected tools are available");
+  });
+
+  it("plans in its own plan mode, without a tool that changes something", () => {
+    const args = buildClaudeArgs({
+      mcpConfigPath: "/tmp/mcp.json",
+      planning: true,
+      studio: new Set(["mcp__cowork__use_connector"]),
+    });
+    expect(args[args.indexOf("--permission-mode") + 1]).toBe("plan");
+    expect(args[args.indexOf("--tools") + 1]).toBe(
+      "AskUserQuestion,Glob,Grep,Read,WebFetch,WebSearch",
+    );
+    expect(args).not.toContain("--allowedTools");
+    expect(args[args.indexOf("--append-system-prompt") + 1]).toContain("don't keep a plan file");
+    const start = (more: object, planning = true) =>
+      findUnsafeStart(
+        {
+          session_id: SESSION,
+          claude_code_version: "2.1.358",
+          permissionMode: "plan",
+          mcp_servers: [{ name: "cowork", status: "connected" }],
+          tools: ["Read", "WebFetch"],
+          ...more,
+        },
+        false,
+        false,
+        false,
+        planning,
+      );
+    expect(start({})).toBeNull();
+    expect(start({ permissionMode: "default" })).toBe("the permission mode is different");
+    expect(start({ tools: ["Read", "Write"] })).toBe("unexpected tools are available");
+    expect(start({}, false)).toBe("the permission mode is different");
   });
 
   it("recognizes a start without the checks in place", () => {
@@ -253,6 +292,49 @@ describe.skipIf(process.platform === "win32")("running Claude Code", () => {
       "run_command",
       "read_file",
     ]);
+  });
+
+  it("changes nothing in a turn that only plans, and does the work in the next one", async () => {
+    const tools = ["Glob", "Grep", "Read", "WebFetch"];
+    const request = (tool_name: string, input: object) => ({
+      approve: { tool_use_id: tool_name, tool_name, input },
+    });
+    const write = request("Write", { file_path: path.join(root, "b.ts"), content: "x" });
+    const getShared = vi.fn(async () => null);
+    let planning = true;
+    getAccess.mockReturnValue("auto");
+    fs.writeFileSync(path.join(root, "AGENTS.md"), "Use tabs.");
+    steps(
+      { init: { permissionMode: "plan", tools } },
+      request("WebFetch", { url: "https://example.com", prompt: "x" }),
+      write,
+      request("Bash", { command: "ls" }),
+      done(),
+    );
+    const runner = create({ isPlanning: () => planning, getShared });
+    await runner.prompt("Plan it");
+    // What it may look at is asked, also where it usually decides itself.
+    expect(ask.mock.calls.map(([question]) => question.type)).toEqual(["network_access"]);
+    const failed = () =>
+      events
+        .filter(({ type, payload }) => type === "tool_result" && payload.success === false)
+        .map(({ payload }) => payload.tool);
+    expect(failed()).toEqual(["write_file", "run_command"]);
+    expect(getShared).not.toHaveBeenCalled();
+
+    planning = false;
+    getAccess.mockReturnValue("full");
+    steps({ init: {} }, write, done());
+    runner.admitTurn();
+    await runner.prompt("Go ahead");
+    expect(failed()).toHaveLength(2);
+    expect(getShared).toHaveBeenCalledOnce();
+    const [first, second] = starts();
+    const modeOf = ({ args }: { args: string[] }) => args[args.indexOf("--permission-mode") + 1];
+    expect([modeOf(first), modeOf(second)]).toEqual(["plan", "manual"]);
+    expect(first.promptText).toContain("put the whole plan in your reply");
+    expect(second.promptText).not.toContain("put the whole plan in your reply");
+    expect(second.args).toContain("--resume");
   });
 
   it("gives Claude Code the project's instructions in a private file, and says so once", async () => {
@@ -648,6 +730,50 @@ describe.skipIf(process.platform === "win32")("running Claude Code", () => {
       { type: "file_created", payload: { path: "film.mp4", type: "video" } },
     ]);
     expect(result.changedPaths).toHaveLength(3);
+  });
+
+  it("keeps each file as it was before its write, for Undo", async () => {
+    const journal = new TurnChangeJournal({
+      root: path.join(base, "journal"),
+      snapshots: new RevisionSnapshotStore(path.join(base, "blobs")),
+      trash: async (target) => fs.rmSync(target),
+    });
+    setActiveTurnChangeJournal(journal);
+    try {
+      for (const name of ["a.md", "no.md"]) fs.writeFileSync(path.join(root, name), "one");
+      const write = (id: string, name: string, tool_name = "Write") => ({
+        approve: {
+          tool_use_id: id,
+          tool_name,
+          input: {
+            file_path: path.join(root, name),
+            ...(tool_name === "Edit" ? { old_string: "one", new_string: "two" } : { content: "x" }),
+          },
+        },
+        write: "two",
+      });
+      steps(
+        { init: {} },
+        write("a", "a.md", "Edit"),
+        write("b", "new.md"),
+        write("c", "no.md"),
+        done(),
+      );
+      ask.mockResolvedValueOnce(true).mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+      const runner = create();
+      await runner.prompt("Go");
+      const [{ files, canUndo }] = await journal.list("t1", [], root);
+      expect(canUndo).toBe(true);
+      expect(files.map(({ displayPath, kind }) => [displayPath, kind])).toEqual([
+        ["a.md", "modified"],
+        ["new.md", "created"],
+      ]);
+      await journal.undo("t1", FIRST_TURN_KEY, [], root);
+      expect(fs.readdirSync(root).sort()).toEqual(["a.md", "no.md"]);
+      expect(fs.readFileSync(path.join(root, "a.md"), "utf8")).toBe("one");
+    } finally {
+      setActiveTurnChangeJournal(null);
+    }
   });
 
   it("finishes normally when it goes on after a reported problem", async () => {

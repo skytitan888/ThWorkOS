@@ -125,10 +125,7 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
   const retentionKnown = RETENTION_OPTIONS.some((option) => option.days === settings.retentionDays);
   return (
     <>
-      <SettingsRow
-        label={t("zl4.memory.useMemoryLabel", "Use memory")}
-        hint={t("zl4.memory.useMemoryHint", "Let ThWork remember and recall context here.")}
-      >
+      <SettingsRow label="Use memory" hint="Let CoWork OS remember and recall context here.">
         <SettingsSwitch
           label={t("zl4.memory.useMemoryLabel", "Use memory")}
           checked={inUse}
@@ -192,11 +189,8 @@ export function WorkspaceMemorySection(props: WorkspaceMemorySectionProps) {
       </SettingsRow>
       {props.sessions && props.onClearSession && <SessionMemoryClear {...props} />}
       <SettingsRow
-        label={t("zl4.memory.clearWorkspaceLabel", "Clear this workspace's memory")}
-        hint={t(
-          "zl4.memory.clearWorkspaceHint",
-          "Deletes this workspace's memories for good. Facts about you are cleared in What ThWork knows.",
-        )}
+        label="Clear this workspace's memory"
+        hint="Deletes this workspace's memories for good. Facts about you are cleared in What CoWork OS knows."
         below={
           props.clearSummary && (
             <div role="status" className="memory-settings-clear-summary">

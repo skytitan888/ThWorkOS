@@ -180,6 +180,33 @@ describe("AppearanceManager settings", () => {
     expect(AppearanceManager.loadSettings().typography).toEqual(typography);
   });
 
+  it("keeps color themes across unrelated saves and drops what is not a plain color", () => {
+    const night = {
+      id: "own-night",
+      name: "Night",
+      mode: "dark",
+      colors: {
+        background: "#101010",
+        sidebar: "#0a0a0a",
+        raised: "#202020",
+        text: "#eeeeee",
+        accent: "#88aaff",
+      },
+    } as const;
+    const colorThemes = { own: [night], light: "paper", dark: "own-night" };
+    AppearanceManager.saveSettings({ colorThemes });
+    AppearanceManager.saveSettings({ themeMode: "light" });
+    AppearanceManager.clearCache();
+    expect(AppearanceManager.loadSettings().colorThemes).toEqual(colorThemes);
+    const unsafe = { ...night, colors: { ...night.colors, text: "url(https://example.com)" } };
+    AppearanceManager.saveSettings({ colorThemes: { ...colorThemes, own: [unsafe] } });
+    expect(AppearanceManager.loadSettings().colorThemes).toEqual({
+      own: [],
+      light: "paper",
+      dark: null,
+    });
+  });
+
   it("enables wrapping for older typography preferences and ignores malformed values", () => {
     mocks.storedSettings = {
       themeMode: "system",
@@ -207,6 +234,26 @@ describe("AppearanceManager settings", () => {
     AppearanceManager.clearCache();
 
     expect(AppearanceManager.loadSettings().commandOutputStyle).toBe("minimal");
+  });
+
+  it("starts new installs in Calm and moves the removed Terminal style there", () => {
+    expect(AppearanceManager.loadSettings().visualTheme).toBe("calm");
+
+    AppearanceManager.clearCache();
+    mocks.storedSettings = { themeMode: "dark", visualTheme: "terminal", accentColor: "purple" };
+    expect(AppearanceManager.loadSettings()).toMatchObject({
+      themeMode: "dark",
+      visualTheme: "calm",
+      accentColor: "purple",
+    });
+    // Another window from before the update can't bring it back.
+    AppearanceManager.saveSettings({ visualTheme: "terminal" as never });
+    expect(AppearanceManager.loadSettings().visualTheme).toBe("calm");
+  });
+
+  it("keeps Modern for people who have it", () => {
+    mocks.storedSettings = { themeMode: "system", visualTheme: "warm", accentColor: "cyan" };
+    expect(AppearanceManager.loadSettings().visualTheme).toBe("warm");
   });
 
   it("keeps turn-output auto-open off by default and persists an opt-in", () => {

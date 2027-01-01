@@ -156,7 +156,7 @@ import {
   normalizeRemoteCommandName,
 } from "./remote-command-registry";
 import { normalizeRemoteIncomingCommand } from "./remote-command-normalizer";
-import { gatewaySenderAgentConfig } from "./gateway-sender-identity";
+import { gatewayRequesterConfig, gatewaySenderAgentConfig } from "./gateway-sender-identity";
 import { USER_TYPED_FOLLOW_UP } from "../agent/follow-up-provenance";
 import { USER_TYPED_TASK_PROMPT } from "../agent/task-prompt-provenance";
 import {
@@ -461,7 +461,7 @@ export class MessageRouter {
       if (PersonalityManager.isInitialized()) {
         const settings = PersonalityManager.loadSettings();
         return {
-          agentName: settings.agentName || "CoWork",
+          agentName: settings.agentName || "CoWork OS",
           userName: settings.relationship?.userName,
           personality: settings.activePersonality || "professional",
           persona: settings.activePersona,
@@ -1368,6 +1368,22 @@ export class MessageRouter {
     return gatewaySenderAgentConfig(
       adapter.type,
       { userId: message.userId, chatId: message.chatId, isGroup, ingestOnly: message.ingestOnly },
+      {
+        selfChatMode: (adapter as unknown as { isSelfChatMode?: boolean }).isSelfChatMode === true,
+        ownerUserIds: (channel?.config as Record<string, unknown> | undefined)?.ownerUserIds,
+      },
+    );
+  }
+
+  /** Who the "needs you" queue names as waiting for a task this message starts. */
+  private gatewayRequesterFor(
+    adapter: ChannelAdapter,
+    message: IncomingMessage,
+    channel: Channel | undefined,
+  ) {
+    return gatewayRequesterConfig(
+      adapter.type,
+      { userId: message.userId, userName: message.userName },
       {
         selfChatMode: (adapter as unknown as { isSelfChatMode?: boolean }).isSelfChatMode === true,
         ownerUserIds: (channel?.config as Record<string, unknown> | undefined)?.ownerUserIds,
@@ -4904,6 +4920,7 @@ export class MessageRouter {
             chatId: message.chatId,
             threadId: message.threadId,
           }),
+          ...this.gatewayRequesterFor(adapter, message, await this.getChannelForAdapter(adapter)),
         },
         PermissionSettingsManager.loadSettings(),
       ),
@@ -7089,6 +7106,7 @@ export class MessageRouter {
             threadId: message.threadId,
           }),
           ...senderConfig,
+          ...this.gatewayRequesterFor(adapter, message, routedChannel),
           ...(securityContext?.researchWorkflowPreset
             ? {
                 researchWorkflow: {
@@ -8065,7 +8083,7 @@ export class MessageRouter {
         } catch {
           await route.adapter.sendMessage({
             chatId: route.chatId,
-            text: "An approval needs your review in CoWork. Channel decision buttons are unavailable for this request.",
+            text: "An approval needs your review in CoWork OS. Channel decision buttons are unavailable for this request.",
             parseMode: "text",
           });
         }
@@ -9037,7 +9055,9 @@ ${status.queuedCount > 0 ? `Queued task IDs: ${status.queuedTaskIds.join(", ")}`
     }
 
     // Find the last task for this session's workspace that failed or was cancelled
-    const tasks = await this.taskRepo.findByWorkspace(session!.workspaceId!);
+    const tasks = await this.taskRepo.findByWorkspace(session!.workspaceId!, undefined, undefined, {
+      localOnly: true,
+    });
     const lastFailedTask = tasks
       .filter((t: Task) => t.status === "failed" || t.status === "cancelled")
       .sort(
@@ -9085,7 +9105,9 @@ ${status.queuedCount > 0 ? `Queued task IDs: ${status.queuedTaskIds.join(", ")}`
       session = await this.sessionRepo.findById(sessionId);
     }
 
-    const tasks = await this.taskRepo.findByWorkspace(session!.workspaceId!);
+    const tasks = await this.taskRepo.findByWorkspace(session!.workspaceId!, undefined, undefined, {
+      localOnly: true,
+    });
     const recentTasks = tasks
       .sort((a: Task, b: Task) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 10);

@@ -50,9 +50,13 @@ and the card says so.
 
 A command rule covers the saved command and the same command with more arguments:
 a rule for `git status` covers `git status --short`, but not `git statusx`, and not a
-command that goes on to chain, pipe or redirect (`;`, `&&`, `|`, `>`, `$(…)`, backticks).
+command that goes on to chain, pipe or redirect (`;`, `&&`, `|`, `>`, `$(…)`, backticks) or has another
+command on the next line. A line break inside quotes or after a backslash is fine.
 Those ask again. So does an [irreversible form](permission-system.md#irreversible-commands) of the
-command: a rule for `git push` does not cover `git push --force`.
+command: a rule for `git push` does not cover `git push --force`. A rule for a command that runs `rm`
+covers only that exact command, because more arguments would be more to delete: a rule for
+`rm notes.txt` does not cover `rm notes.txt -rf src`. To allow other files too, write the rule for `rm`
+or `rm -f` itself. Tests: `PermissionEngine.test.ts`.
 
 Private Browser Workbench dialogs and native credential confirmations are separate from the
 tool-approval queue. Automatic review cannot suppress them, and agent card fills require fresh
@@ -67,6 +71,14 @@ terminal tabs (`read_terminal`, once per tab for the task; see
 [Terminal Tabs](terminal-tabs.md#your-own-tabs)), and using a GPU machine (once
 per machine for the task; see [Cloud GPU machines](cloud-gpu.md#use-it-in-a-task)).
 Full access is not a promise that every native operation will be allowed.
+
+Agents in Full access use the [in-app browser](browser-workbench.md) and [computer use](computer-use.md)
+without asking, and can open a link or an app. What the browser asks for on its own stays as it is:
+your rules for single sites, uploads, saved logins and cards, developer tools and browsing history.
+Your own signed-in Chrome is not included. Controlling an app that holds passwords, runs commands,
+reaches your files or changes system settings, or using your real mouse and keyboard, shows a card
+when you can answer and is refused when nobody can. Tests: `PermissionEngine.test.ts`,
+`daemon-approval.test.ts`.
 
 A shell command that deletes files asks for consent, with one exception. In Full access, a session
 that runs in Claude Code uses `rm` for everyday work without asking. It still asks when a delete

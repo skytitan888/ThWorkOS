@@ -29,7 +29,7 @@ fallback**. Scope is **US-first**, with EU/UK (GDPR) and global coverage on the 
 The CoWork OS port keeps the upstream deterministic Python CLI (`scripts/pdd.py`) for state
 (config, dossiers, broker DB, tier planning, ledger, drafts, reports), while the agent does the
 scanning, browser work, email workflow, scheduling, and optional multi-agent work with matching
-CoWork capabilities. [`SKILL.md`](SKILL.md) is the authoritative reference.
+CoWork OS capabilities. [`SKILL.md`](SKILL.md) is the authoritative reference.
 
 ## Install
 
@@ -45,11 +45,11 @@ The skill works zero-config; a few optional env vars unlock more automation (all
   or **`EMAIL_ADDRESS` + `EMAIL_PASSWORD`** for SMTP send + IMAP verification. Without either, it
   falls back to writing drafts for you to send.
 - the `age` binary: at-rest encryption of dossiers and ledgers.
-- CoWork's Google Workspace/Sheets capability: a shared Google Sheets status tracker.
+- CoWork OS's Google Workspace/Sheets capability: a shared Google Sheets status tracker.
 
 ## Usage
 
-Drive it from a CoWork session:
+Drive it from a CoWork OS session:
 
 > "Use the unbroker skill to remove my data from data brokers. Here is my consent. Run it hands-off
 > and show me the human-task digest at the end."
@@ -59,18 +59,18 @@ cloud browser if available, and encryption if `age` is installed), records your 
 the autonomous queue: scan, opt out (parents first), send and verify emails, schedule re-checks. You
 hear from it twice: at intake, and with one digest of anything only a human can do.
 
-The underlying CLI (run via CoWork shell/run_command, as `python3 scripts/pdd.py <cmd>`):
+The underlying CLI (run via CoWork OS shell/run_command, as `python3 scripts/pdd.py <cmd>`):
 
 | Command                                    | Purpose                                                                                          |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
 | `pdd.py setup --auto` / `doctor`           | Self-configure (most-autonomous valid config) and readiness check                                |
 | `pdd.py intake`                            | Create a consenting subject (captures aliases, multiple emails/phones, prior addresses)          |
 | `pdd.py next`                              | The loop driver: ordered agent actions right now, the human digest, and the next wake time       |
-| `pdd.py brokers` / `refresh-brokers`       | List people-search brokers, or pull the latest BADBOOL list plus the CA registry                 |
-| `pdd.py registry`                          | State data-broker registry coverage (CA ~545 ingested; VT/OR/TX portals); `--search` to find one |
+| `pdd.py brokers` / `refresh-brokers`       | List people-search brokers, or pull the latest BADBOOL list plus the CA registry (`--include-snapshots` also imports the pinned OR/TX snapshot)                 |
+| `pdd.py registry`                          | State data-broker registry coverage (CA ~545 ingested; VT portal; OR/TX snapshot only with `--include-snapshots`, contacts unverified); `--search` to find one |
 | `pdd.py drop`                              | The CA DROP one-shot: delete from all registered brokers in a single request                     |
 | `pdd.py plan`                              | Per-broker tier, method, search vectors, and the exact fields to disclose                        |
-| `pdd.py fanout`                            | Batch brokers into parallel CoWork subagents when available                                      |
+| `pdd.py fanout`                            | Batch brokers into parallel CoWork OS subagents when available                                      |
 | `pdd.py record`                            | Update the ledger (validated state machine); auto-stamps recheck dates                           |
 | `pdd.py send-email`                        | Render and send an opt-out / CCPA / GDPR request (recipient locked to the broker's own address)  |
 | `pdd.py poll-verification` / `verify-link` | Resolve email-verification links (IMAP poll, or browser-mode from pasted text)                   |
@@ -107,7 +107,7 @@ The underlying CLI (run via CoWork shell/run_command, as `python3 scripts/pdd.py
   a live pull from [BADBOOL](https://github.com/yaelwrites/Big-Ass-Data-Broker-Opt-Out-List)), and
   (2) the **state data-broker registries** as a distinct legal-coverage lane: the **California Data
   Broker Registry** (~545 registered brokers, the authoritative universe the commercial services draw
-  from) is ingested, with Vermont, Oregon, and Texas surfaced as search portals.
+  from) is ingested, Vermont is surfaced as a search portal, and Oregon/Texas records can be imported from a pinned, SHA-256-verified third-party snapshot only when `--include-snapshots` is passed (off by default; their contacts are unverified and must be checked on the broker's own site first). DROP counts cover California records only.
 - **The DROP one-shot.** California's Delete Request and Opt-out Platform is live: for a CA resident,
   a single verified request deletes their data from **every registered broker at once**, and
   `pdd.py next` surfaces it as the highest-leverage action.
@@ -119,7 +119,7 @@ The underlying CLI (run via CoWork shell/run_command, as `python3 scripts/pdd.py
 
 ## Tests
 
-In a CoWork source checkout, run the dependency-free CLI smoke tests from this skill's directory:
+In a CoWork OS source checkout, run the dependency-free CLI smoke tests from this skill's directory:
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -142,7 +142,7 @@ Test sources are excluded from installed release packages.
 - **Least-disclosure and honest reporting.** The skill submits only what a broker requires. "Hidden
   from free search" is never reported as "deleted", and residual exposure (public records, paid-tier
   retention) is disclosed.
-- **PII handling.** Dossiers live under `$PDD_DATA_DIR` when set, otherwise under the CoWork runtime
+- **PII handling.** Dossiers live under `$PDD_DATA_DIR` when set, otherwise under the CoWork OS runtime
   home (`0600`, optionally `age`-encrypted), with opaque ids.
 
 ## Status

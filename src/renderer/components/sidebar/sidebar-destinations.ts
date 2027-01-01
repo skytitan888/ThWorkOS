@@ -2,7 +2,6 @@ import type { ComponentType } from "react";
 import {
   ContactRound,
   AppWindow,
-  Bot,
   PanelsTopLeft,
   GitBranch,
   Hammer,
@@ -16,6 +15,7 @@ import {
   Workflow,
   Puzzle
 } from "lucide-react";
+import { BotIcon } from "../BotGlyph";
 import { hasHostCapability, hasHostMethods } from "../../host/browser-capabilities";
 
 export type SidebarDestinationId =
@@ -95,7 +95,7 @@ export const SIDEBAR_DESTINATIONS: readonly SidebarDestination[] = [
   {
     id: "agents",
     label: "Bots",
-    icon: Bot,
+    icon: BotIcon,
     placement: "rail",
     views: ["agents"],
     panel: "bots",

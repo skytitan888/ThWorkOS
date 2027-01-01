@@ -1,5 +1,5 @@
 /** node scripts/qa/drive-desktop.mjs scripts/qa/smoke-outside-chats.mjs --sessions=1 --theme=calm --mode=light --size=1280x900 --shots=out/outside-chats
- * Goes on with chats of a stand-in Claude Code and a stand-in OpenCode that began outside CoWork.
+ * Goes on with chats of a stand-in Claude Code and a stand-in Hermes Agent that began outside CoWork.
  * It uses no real program, account or record of the person. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -117,7 +117,7 @@ export default async function ({ profile, relaunch, shot }) {
       { mode: 0o755 },
     );
   launcher("claude", FAKE_CLAUDE);
-  launcher("opencode", FAKE_AGENT, `export FAKE_LOG='${agentLog}' FAKE_AGENT='${JSON.stringify(plan)}'\n`);
+  launcher("hermes", FAKE_AGENT, `export FAKE_LOG='${agentLog}' FAKE_AGENT='${JSON.stringify(plan)}'\n`);
 
   const prior = { ...process.env };
   process.env.PATH = [bin, "/usr/bin", "/bin"].join(path.delimiter);
@@ -145,15 +145,15 @@ export default async function ({ profile, relaunch, shot }) {
     await openList();
     await dialog.getByText("Turn on Claude Code in Settings").waitFor();
     await program("Codex").click();
-    await dialog.getByText("through the separate Codex ACP adapter").waitFor();
-    await shot("codex-needs-adapter");
+    await dialog.getByText("Add Codex in Settings to continue its chats here.").waitFor();
+    await shot("codex-not-added");
     await program("Claude Code").click();
     await dialog.getByRole("button", { name: "Open Settings" }).click();
-    await page.getByText("What CoWork reads, asks and refuses").first().waitFor();
+    await page.getByText("What CoWork OS reads, asks and refuses").first().waitFor();
     await page.evaluate(async (version) => {
       const api = window.electronAPI;
       await api.setClaudeCodeEnabled({ enabled: true, acceptedDisclosureVersion: version });
-      await api.addConnectedAgent({ program: "opencode" });
+      await api.addConnectedAgent({ program: "hermes" });
     }, CLAUDE_CODE_DISCLOSURE_VERSION);
 
     // The list, without the run of a script.
@@ -187,14 +187,14 @@ export default async function ({ profile, relaunch, shot }) {
     const tasks = () => page.evaluate(() => window.electronAPI.listTasks());
     const before = (await tasks()).length;
     await openList();
-    await row("pear counter").getByText("In CoWork").waitFor();
+    await row("pear counter").getByText("In CoWork OS").waitFor();
     await row("pear counter").click();
     await dialog.waitFor({ state: "hidden" });
     assert.equal((await tasks()).length, before);
 
     // An added agent lists its own chats, and needs Full access before it repeats one.
     await openList();
-    await program("OpenCode").click();
+    await program("Hermes Agent").click();
     await row("fig tasting").click();
     await page.getByRole("heading", { name: "Turn on Full access?" }).waitFor();
     assert.ok(!jsonLines(agentLog).some(({ method }) => method === "session/load"));

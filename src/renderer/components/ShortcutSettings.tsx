@@ -33,7 +33,7 @@ const GLOBAL_PLACE = "From any app";
 export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   { title: GLOBAL_PLACE, places: [GLOBAL_PLACE], named: GLOBAL_PLACE },
   {
-    title: "Anywhere in CoWork",
+    title: "Anywhere in CoWork OS",
     places: [
       "Anywhere",
       "Anywhere, with two or more tabs open",
@@ -44,7 +44,7 @@ export const SHORTCUT_GROUPS: readonly ShortcutGroup[] = [
   },
   {
     title: "Sessions",
-    places: ["Session", "Git session", "New Git session", "Branch review"],
+    places: ["Session", "Git session", "New Git session", "Branch review", "Terminal"],
     named: "Session",
   },
   {

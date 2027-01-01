@@ -387,6 +387,12 @@ import {
   ProviderResponseError,
   type ProviderStopDiagnostic,
 } from "./llm/provider-outcome";
+import {
+  answerTimeoutMs,
+  isSmallLocalProvider,
+  LOCAL_MODELS_PROVIDER,
+} from "../../shared/local-models";
+import { localModels } from "../local-models";
 import { getOllamaEffectiveContextWindow } from "./llm/ollama-provider";
 import {
   getProviderImageCaps,
@@ -521,6 +527,11 @@ import {
   resolveTaskGameActivation,
 } from "./executor-game-guidance";
 import {
+  WEB_PAGE_PREVIEW_TOOL,
+  hasWebPagePreviewIntent,
+  previewShowedPage,
+} from "./web-page-preview-intent";
+import {
   canvasHintIsAboutCanvas,
   descriptionHintsCanvasCheck,
   isCanvasToolName,
@@ -577,8 +588,10 @@ import { admitClaudeCodeTurn, type ClaudeCodeTurn } from "./claude-code/admissio
 import { ownAgentLimit } from "./own-agent-limit";
 import { CHATGPT_PLAN } from "../../shared/usage-limit-wait";
 import { canAddToClaudeCodeTurn, claudeCodeTurnPermits } from "./claude-code/provenance";
+import { queuedEditHolds, waitsBehindEdit } from "./queued-edit-holds";
 import { CONTINUE_AFTER_RESTART_PROMPT, continueAfterRestart } from "./claude-code/resume";
 import type { ClaudeCodeRunner } from "./claude-code/runner";
+import { getInteractionModeSelection, isPlanMode, isPlanning } from "../../shared/interaction-mode";
 import { createClaudeCodeTaskRunner, loadClaudeImages } from "./claude-code/task-runner";
 import { createNoProvider } from "./claude-code/no-provider";
 import { resolveInWorkspace } from "./claude-code/turn-files";
@@ -706,7 +719,7 @@ import {
 import { NO_PICTURE_CONSENT_MESSAGE, startTimerWithoutWaits } from "./picture-consent-cards";
 import { PictureConsentRefusedError } from "./sub-agent-picture-question";
 import { inspectedExistingFile } from "./read-only-check-evidence";
-import { isGpuToolName } from "../../shared/gpu-machines";
+import { isGpuRentalToolName, isGpuToolName } from "../../shared/gpu-machines";
 import { requestsGpuMachine } from "../gpu-machines/request";
 import { studioPersonText } from "../../shared/runtime-notice-message";
 import { assertStudioDelivery, studioRoutes } from "../studio/provider-route";
@@ -714,6 +727,18 @@ import { STUDIO_TOOL_NAMES, isStudioToolName } from "../studio/tools";
 import { studioToolTimeoutMs } from "./tools/studio-tools";
 import { mentionsSession, sessionIdsInText } from "./tools/session-read";
 import { userTypedFollowUpText } from "./follow-up-provenance";
+import {
+  buildSavedSkillPlanningHint,
+  buildSavedSkillTurnHint,
+  selectSavedSkills,
+} from "./executor-saved-skills";
+import {
+  firstLine,
+  type SkillDraftTurn,
+  TypedMessageLog,
+  workFromEvents,
+} from "./executor-skill-drafts";
+import { SkillDraftService, type SkillDraftOutcome } from "./skills/SkillDraftService";
 import { userTypedWords } from "./user-typed-words";
 import { buildWorkspaceRequest } from "../../shared/build-task";
 import { listAttachedFilePaths } from "./runtime/composer-draft-sent-check";
@@ -1413,6 +1438,11 @@ export class TaskExecutor {
   private provider!: LLMProvider;
   /** A Studio wake grants no permission to use a plan. Replaced on each new turn. */
   private studioTurn?: AgentConfig["studioInitialTurn"];
+  /**
+   * The crew's message that may use the person's plan, because they allowed that for its project.
+   * Kept after its permit is used up: a turn that recovers comes here again with the same message.
+   */
+  private allowedStudioMessage?: string;
   /** The route and saved connection settings `provider` was built from. */
   private providerConnection?: {
     type: LLMProviderType;
@@ -1557,6 +1587,8 @@ export class TaskExecutor {
    * sent it. The title is left out: a model rewrites it (task-title-generator.ts).
    */
   private userAuthoredTaskText = "";
+  /** What the user typed after the task started, for skill drafts. Not saved in snapshots. */
+  private readonly typedMessages = new TypedMessageLog();
   /**
    * Sessions the user mentioned in their own words in this task (cowork://tasks/<id> links in
    * the typed prompt or typed follow-ups): the only ones session_read may open.
@@ -1573,6 +1605,8 @@ export class TaskExecutor {
   private gameWorkspaceProbe?: GameWorkspaceProbe;
   // Skill ids named in the planning hint; null until planning (or a resumed step) computes them.
   private planningHintedSkillIds: string[] | null = null;
+  /** What a skill the model just called says, by invocation, until its tool result is built. */
+  private calledSkillTexts?: Map<string, string>;
   private taskContextNotes: string[] = [];
   /** For the next message to the model: its temporary folder was gone and is empty now. */
   private lostFolderNote: string | null = null;
@@ -2426,6 +2460,7 @@ export class TaskExecutor {
     }
     trimmedSummary = withGoalOutcomeSummary(trimmedSummary, goalAgentConfig?.goalMode);
     if (this.cancelled || this.task.runId !== expectedRunId) return;
+    const skillDraftTurn = this.takeSkillDraftTurn();
     const committed = await this.daemon.completeTask(this.task.id, trimmedSummary || undefined, {
       expectedRunId,
       followUp: { message, userMessage: this.lastFollowUpText ?? this.lastUserMessage },
@@ -2447,6 +2482,10 @@ export class TaskExecutor {
       this.task.runId === expectedRunId
     ) {
       this.task = { ...this.task, ...committed };
+      // A follow-up is not another success of the task, so it counts only when it was a correction.
+      if (skillDraftTurn?.correction && classifyRunOutcome(committed).successful) {
+        void this.trackLearning(this.offerSkillDraft(skillDraftTurn));
+      }
     }
   }
 
@@ -2673,6 +2712,7 @@ export class TaskExecutor {
     correlation: ToolBatchCorrelationMeta,
     status: "completed" | "failed" | "cancelled",
     message?: string,
+    failureReason?: string,
   ): void {
     if (!correlation.groupId) return;
     const timeline =
@@ -2701,6 +2741,8 @@ export class TaskExecutor {
           (status === "failed" || status === "cancelled"
             ? `${toolName} finished with issues`
             : `${toolName} completed`),
+        // For skill drafts. A tool that returns a failure logs no tool_error.
+        ...(failureReason ? { extraPayload: { toolFailureReason: firstLine(failureReason) } } : {}),
       },
     );
   }
@@ -2822,9 +2864,25 @@ export class TaskExecutor {
         : agentStillRunning
           ? SUB_AGENT_STILL_RUNNING_LABEL
           : undefined,
+      normalizedToolResult.toolResult.is_error ? normalizedToolResult.toolFailureReason : undefined,
     );
 
-    return this.keepToolResultAsAnswerData(params, normalizedToolResult.toolResult);
+    return this.withCalledSkillText(
+      params.result,
+      this.keepToolResultAsAnswerData(params, normalizedToolResult.toolResult),
+    );
+  }
+
+  /**
+   * Adds what a called skill says to its result. Only the next step's task context carries it, so
+   * a step that calls a skill and does the work, or a follow-up, would never see it otherwise.
+   */
+  private withCalledSkillText(result: Any, toolResult: LLMToolResult): LLMToolResult {
+    const invocationId = result?.skill_invocation_id;
+    const text = this.calledSkillTexts?.get(invocationId);
+    if (!text || typeof toolResult.content !== "string") return toolResult;
+    this.calledSkillTexts?.delete(invocationId);
+    return { ...toolResult, content: `${toolResult.content}\n\n${text}` };
   }
 
   private toolResultSpillSink?: ToolResultSpillSink;
@@ -2881,7 +2939,7 @@ export class TaskExecutor {
   }
 
   private shouldCompactToolResultsForLocalModel(): boolean {
-    return this.provider?.type === "ollama";
+    return isSmallLocalProvider(this.provider?.type);
   }
 
   private isFileDiscoveryOnlyStepDescription(description: string): boolean {
@@ -3176,8 +3234,8 @@ export class TaskExecutor {
     const toolName = String(params.toolUse?.name || "tool");
     const isMutationTool = this.isMutationSatisfyingTool(toolName);
     const message = isMutationTool
-      ? "This write/edit was deferred because local Ollama execution needs to see the current read/search results before creating or editing artifacts. After summarizing the completed tool results, request the write/edit again with complete content."
-      : "This tool call was deferred to keep the local Ollama context small. Summarize the completed tool results first, then request the next small batch if more evidence is still needed.";
+      ? "This write/edit was deferred because a local model needs to see the current read/search results before creating or editing artifacts. After summarizing the completed tool results, request the write/edit again with complete content."
+      : "This tool call was deferred to keep the local model's context small. Summarize the completed tool results first, then request the next small batch if more evidence is still needed.";
 
     return {
       type: "tool_result",
@@ -3186,7 +3244,7 @@ export class TaskExecutor {
         success: true,
         deferred: true,
         reason: params.reason,
-        provider: "ollama",
+        provider: this.provider?.type,
         phase: params.phase,
         executedLimit: params.executedLimit,
         requestedTool: toolName,
@@ -3915,7 +3973,7 @@ export class TaskExecutor {
     return isPersonalRuntime(this.task.agentConfig) ? name : `${name} via ACP`;
   }
 
-  /** A person's own program runs only turns they started here; acpx agents need no permit. */
+  /** A person's own program runs only turns they allowed here; acpx agents need no permit. */
   private admitExternalRuntimeTurn(turn: ClaudeCodeTurn): void {
     if (!isPersonalRuntime(this.task.agentConfig)) return;
     if (isClaudeCodeRuntime(this.task.agentConfig)) admitClaudeCodeTurn(this.task, turn);
@@ -3940,7 +3998,11 @@ export class TaskExecutor {
     } catch (error) {
       this.daemon.reportUsageLimit?.(
         this.task.id,
-        ownAgentLimit(error, this.getExternalRuntimeLabel()),
+        ownAgentLimit(
+          error,
+          this.getExternalRuntimeLabel(),
+          getConnectedAgentRuntime(this.task.agentConfig)?.agentId,
+        ),
       );
       throw error;
     }
@@ -3958,6 +4020,7 @@ export class TaskExecutor {
       getTask: () => this.task,
       getWorkspace: () => this.workspace,
       emitEvent: (type, payload) => this.emitEvent(type, payload),
+      onReady: () => this.sendSteeringMessages(),
     });
     return this.acpxRuntimeRunner as ConnectedAgentRunner;
   }
@@ -4034,7 +4097,7 @@ export class TaskExecutor {
       if (!(error instanceof AcpxRuntimeUnavailableError)) throw error;
       const suffix = turn === "follow_up" ? " for follow-up" : "";
       throw new Error(
-        `${this.getAcpxRuntimeAgentDisplayName()} acpx runtime unavailable${suffix}. This task explicitly requires ACP, so CoWork did not fall back. Ensure \`acpx\` is installed or that \`npx acpx@${ACPX_PINNED_VERSION}\` can run in this environment.`,
+        `${this.getAcpxRuntimeAgentDisplayName()} acpx runtime unavailable${suffix}. This task explicitly requires ACP, so CoWork OS did not fall back. Ensure \`acpx\` is installed or that \`npx acpx@${ACPX_PINNED_VERSION}\` can run in this environment.`,
       );
     }
   }
@@ -4228,7 +4291,9 @@ export class TaskExecutor {
       stopReason: result.stopReason,
       assistantText,
       verifiedArtifactPaths,
-      missingOutputs: outputs.missing(),
+      // A plan names files that only the work after it makes.
+      missingOutputs: isPlanning(this.task.agentConfig) ? [] : outputs.missing(),
+      lastRequestRefused: result.lastRequestRefused,
     });
     if (result.stopReason === "refusal") {
       this.recordProviderStop({
@@ -9195,7 +9260,8 @@ ${transcript}
   /**
    * Detect clear skill matches for the given query and return explicit
    * planning hints so even weaker models route to the correct skill via Skill.
-   * Returns empty string when no skill clearly leads the ranking.
+   * The project's own skills come first and don't compete with the bundled ones.
+   * Returns empty string when no own skill fits and no other clearly leads the ranking.
    */
   private getHighConfidenceSkillHints(query: string): string {
     // Hints are informational (injected into the planning prompt); the LLM still
@@ -9205,10 +9271,14 @@ ${transcript}
       const availableToolNames = this.buildAvailableToolNameSet(this.getAvailableTools());
       if (!availableToolNames.has("Skill")) return "";
 
-      const ranked = skillLoader.rankModelInvocableSkillsForQuery(query, {
-        availableToolNames,
-        includePrereqBlockedSkills: true,
-      });
+      const saved = this.getSavedSkillsFor(query);
+      const savedHint = buildSavedSkillPlanningHint(saved);
+      const ranked = skillLoader
+        .rankModelInvocableSkillsForQuery(query, {
+          availableToolNames,
+          includePrereqBlockedSkills: true,
+        })
+        .filter(({ skill }) => !saved.some(({ id }) => id === skill.id));
       const { hints: scored, reason, strength } = selectSkillPlanningHints(ranked);
       this.planningHintedSkillIds = scored.map(({ skill }) => skill.id);
       this.emitEvent("log", {
@@ -9217,9 +9287,10 @@ ${transcript}
         queryHash: createHash("sha1").update(query).digest("hex").slice(0, 12),
         candidates: ranked.slice(0, 3).map(({ skill, score }) => ({ skillId: skill.id, score })),
         hintedSkillIds: scored.map(({ skill }) => skill.id),
+        savedSkillIds: saved.map(({ id }) => id),
       });
 
-      if (scored.length === 0) return "";
+      if (scored.length === 0) return savedHint;
 
       const hints = scored.map(
         (entry) =>
@@ -9229,6 +9300,7 @@ ${transcript}
         // A tentative lead may share only vocabulary with the request, so the planner
         // must be free to drop it without a primed example step.
         return [
+          ...(savedHint ? [savedHint, ``] : []),
           `Possibly relevant skills (matched on wording only, so they may not apply):`,
           ...hints,
           ``,
@@ -9237,6 +9309,7 @@ ${transcript}
         ].join("\n");
       }
       return [
+        ...(savedHint ? [savedHint, ``] : []),
         `Relevant skills for this task:`,
         ...hints,
         ``,
@@ -9247,6 +9320,40 @@ ${transcript}
     } catch {
       return "";
     }
+  }
+
+  private getSavedSkillsFor(request: string): CustomSkill[] {
+    try {
+      return selectSavedSkills(
+        this.getSkillLoader().listModelInvocableSkills({ includePrereqBlockedSkills: true }),
+        request,
+      );
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * The project's own skills that fit the work at hand: the whole request during a step, since a
+   * step's own words can paraphrase it or be in another language, and the message in a follow-up.
+   * Read again each time, so it also holds for a resumed task and a plan made without the model.
+   */
+  private getSavedSkillsForTurn(): CustomSkill[] {
+    const message = this.lastUserMessage || "";
+    return this.getSavedSkillsFor(
+      this.currentStepId ? `${this.getSkillRoutingQuery()}\n${message}` : message,
+    );
+  }
+
+  /** Names those skills to a step or a follow-up that can call Skill. */
+  private buildSavedSkillTurnGuidance(): string {
+    const skills = this.getSavedSkillsForTurn().filter(
+      // A step's task context already carries what an applied skill says; a follow-up's doesn't.
+      ({ id }) => !this.currentStepId || !this.hasAppliedSkill(id),
+    );
+    if (skills.length === 0) return "";
+    if (!this.buildAvailableToolNameSet(this.getAvailableTools()).has("Skill")) return "";
+    return buildSavedSkillTurnHint(skills);
   }
 
   private getRoleContextPrompt(): string {
@@ -10189,7 +10296,7 @@ ${transcript}
         if (!this.isCurrentProviderRun(expectedRunId)) throw new Error("Request cancelled");
         this.assertProviderTurnOpen();
         this.recordProviderStop(this.requireUsableProviderResponse(response));
-        this.reportUsageLimit();
+        this.reportUsageLimit(undefined, "", attemptStart);
         const elapsedMs = Date.now() - attemptStart;
         const stopReason = response?.stopReason;
         const contentBlocks = Array.isArray(response?.content) ? response.content.length : 0;
@@ -10261,11 +10368,11 @@ ${transcript}
         providerRetryReason = classification.reason;
         const errorText = String(error?.message || "").toLowerCase();
         // Replaying a timed-out request repeats the same wait without reducing the
-        // cause, so it is replayed at most once (never for a local Ollama model,
+        // cause, so it is replayed at most once (never for a local model,
         // where it consumes another full deadline window; callers must split or
         // compact instead). A configured fallback provider may still take over.
         const isTimeout = classification.reason === "timeout";
-        const isIdenticalLocalTimeoutRetry = isTimeout && this.provider?.type === "ollama";
+        const isIdenticalLocalTimeoutRetry = isTimeout && isSmallLocalProvider(this.provider?.type);
         const timeoutReplayExhausted =
           isTimeout && !isIdenticalLocalTimeoutRetry && timeoutReplays >= 1;
         const isRetryable =
@@ -10354,7 +10461,11 @@ ${transcript}
    * Another failure in the refused run says nothing new; in a later run, it is what the person
    * has to see now.
    */
-  private reportUsageLimit(failure?: ProviderErrorClassification, message = ""): void {
+  private reportUsageLimit(
+    failure?: ProviderErrorClassification,
+    message = "",
+    askedAt = Date.now(),
+  ): void {
     const runId = this.task.runId ?? this.task.id;
     const route = JSON.stringify([this.provider?.type, this.modelId]);
     if (failure?.reason === "usage_limit") {
@@ -10380,7 +10491,12 @@ ${transcript}
     // While a refused turn winds down, another model may still write its summary.
     if (this.usageLimitHit?.runId === runId && this.usageLimitHit.route !== route) return;
     this.usageLimitHit = undefined;
-    this.daemon.reportUsageLimit?.(this.task.id, null);
+    this.daemon.reportUsageLimit?.(this.task.id, {
+      answered: true,
+      provider: this.provider.type,
+      modelKey: this.modelKey || this.modelId,
+      askedAt,
+    });
   }
 
   private normalizePositiveTokenLimit(value: unknown): number | null {
@@ -10668,7 +10784,7 @@ ${transcript}
           signal: requestAbort.signal,
           ...(onStreamProgress ? { onStreamProgress } : {}),
         }),
-        timeoutMs,
+        answerTimeoutMs(effectiveProvider.type, timeoutMs),
         operation,
         () => requestAbort.abort(),
       );
@@ -12331,13 +12447,14 @@ ${transcript}
       return normalizedSettingsTimeout ?? 45 * 60 * 1000;
     }
 
-    if (isGpuToolName(toolName)) {
+    if (isGpuToolName(toolName) || isGpuRentalToolName(toolName)) {
       return (
         normalizedSettingsTimeout ??
         gpuToolTimeoutMs(toolName, toolInput, TaskExecutor.APPROVAL_GATED_TOOL_TIMEOUT_MS)
       );
     }
 
+    if (toolName === "gemini_create_media") return normalizedSettingsTimeout ?? 15 * 60_000;
     if (isStudioToolName(toolName)) {
       return normalizedSettingsTimeout ?? studioToolTimeoutMs(toolName, toolInput);
     }
@@ -17164,6 +17281,9 @@ ${transcript}
       });
       return false;
     }
+    if (fallbackTrigger === "model" && application.content) {
+      (this.calledSkillTexts ??= new Map()).set(invocationId, application.content);
+    }
     const trigger =
       application.trigger === "slash" ||
       application.trigger === "planner" ||
@@ -18994,6 +19114,7 @@ ${transcript}
     if (citations?.length) {
       this.emitEvent("citations_collected", { citations });
     }
+    const skillDraftTurn = this.takeSkillDraftTurn();
     void Promise.resolve(
       this.daemon.completeTask(this.task.id, finalSummary, {
         expectedRunId: this.task.runId,
@@ -19041,7 +19162,9 @@ ${transcript}
           winner.terminalStatus ?? "failed",
         );
         if (!classifyRunOutcome(winner).successful) return;
-        void this.trackLearning(this.capturePlaybookOutcome("success")).catch(() => {});
+        void this.trackLearning(
+          this.capturePlaybookOutcome("success", undefined, skillDraftTurn),
+        ).catch(() => {});
         void this.trackLearning(this.autoGenerateReport()).catch(() => {});
       })
       .catch((error: unknown) => logger.error("Failed to complete task:", error));
@@ -19500,6 +19623,7 @@ ${transcript}
   private async capturePlaybookOutcome(
     outcome: "success" | "failure",
     errorMessage?: string,
+    skillDraftTurn?: SkillDraftTurn,
   ): Promise<void> {
     if (taskDisablesMemoryCapture(this.task)) return;
     // Same task gate as injection: retainMemory:false tasks (sub-agents, verifiers) and
@@ -19533,14 +19657,6 @@ ${transcript}
 
       // Durable links to earlier independent successes with a compatible approach.
       let playbookReinforced = false;
-      let skillProposal:
-        | {
-            proposed: boolean;
-            proposalId?: string;
-            proposalStatus?: "pending" | "approved" | "rejected";
-            reason: string;
-          }
-        | undefined;
       if (outcome === "success") {
         if (capture.status === "recorded" && capture.evidenceId) {
           const reinforcement = await PlaybookService.reinforceFromEvidence(
@@ -19548,15 +19664,6 @@ ${transcript}
             capture.evidenceId,
           );
           playbookReinforced = reinforcement.linkedEvidenceIds.length > 0;
-        }
-
-        // Auto-propose skills only from durable evidence of repeated successes.
-        if (playbookReinforced) {
-          skillProposal = await import("../memory/PlaybookSkillPromoter")
-            .then(({ PlaybookSkillPromoter }) =>
-              PlaybookSkillPromoter.maybePropose(this.workspace.id, this.workspace.path),
-            )
-            .catch(() => ({ proposed: false, reason: "error" }));
         }
 
         // Extract entities/relationships from task results into the knowledge graph.
@@ -19598,12 +19705,13 @@ ${transcript}
         }
       }
 
+      const skillDraft = skillDraftTurn ? await this.offerSkillDraft(skillDraftTurn) : undefined;
       if (capture.status !== "recorded") return;
       const learningProgress = RuntimeVisibilityService.buildLearningProgress({
         task: this.task,
         outcome:
           outcome === "success"
-            ? skillProposal?.proposed
+            ? skillDraft?.offered
               ? "pending_review"
               : playbookReinforced
                 ? "reinforced"
@@ -19615,11 +19723,11 @@ ${transcript}
             : errorMessage || this.task.error || this.buildResultSummary() || "Task failed.",
         memoryCaptured: true,
         playbookReinforced,
-        skillProposal: skillProposal?.proposed
+        skillProposal: skillDraft?.offered
           ? {
-              proposalId: skillProposal.proposalId,
-              proposalStatus: skillProposal.proposalStatus,
-              reason: skillProposal.reason,
+              proposalId: skillDraft.record.id,
+              proposalStatus: skillDraft.record.status,
+              reason: `Drafted skill "${skillDraft.record.draftSkill.name}"`,
             }
           : undefined,
         evidenceRefs:
@@ -19630,6 +19738,100 @@ ${transcript}
       this.emitEvent("learning_progress", learningProgress);
     } catch {
       // Non-critical — don't disrupt task flow
+    }
+  }
+
+  /**
+   * What a skill draft would be written from, taken as the turn completes. The next turn can start
+   * while the outcome is still being saved, and must neither lose its correction to this one nor
+   * add its work. A failure here must not stop the completion.
+   */
+  private takeSkillDraftTurn(): SkillDraftTurn | undefined {
+    try {
+      const { messages, ...corrected } = this.typedMessages.takeTurn();
+      return {
+        runId: this.task.runId,
+        ...corrected,
+        messages: [this.userAuthoredTaskText, ...messages].filter(Boolean),
+        endedAt: Date.now(),
+        usedSkill: this.appliedSkills.length > 0,
+      };
+    } catch (error) {
+      logger.warn(`${this.logTag} Could not take the turn for a skill draft:`, error);
+      return undefined;
+    }
+  }
+
+  /**
+   * Offers a skill draft for a turn that ended well, when the rules allow one
+   * (skills/SkillDraftService.ts). Background learning: a failure is logged and nothing else.
+   */
+  private async offerSkillDraft(turn: SkillDraftTurn): Promise<SkillDraftOutcome | undefined> {
+    const { runId, usedSkill, correction, messages } = turn;
+    try {
+      const outcome = await new SkillDraftService(this.daemon).offer({
+        correction,
+        messages,
+        readWork: () => workFromEvents(this.daemon.getWorkEvents(this.task.id), turn),
+        taskId: this.task.id,
+        usedSkill:
+          usedSkill ||
+          this.daemon.getTaskEvents(this.task.id, { types: ["skill_applied"], limit: 1 }).length >
+            0,
+        externalRuntime: Boolean(this.task.agentConfig?.externalRuntime),
+        askModel: (request) => this.askForSkillDraft(request),
+        stillCurrent: () => {
+          const current = this.daemon.getTask(this.task.id);
+          return (
+            !this.cancelled &&
+            current?.runId === runId &&
+            current !== undefined &&
+            classifyRunOutcome(current).successful
+          );
+        },
+      });
+      if (!outcome.offered) logger.debug(`${this.logTag} No skill draft: ${outcome.reason}`);
+      return outcome;
+    } catch (error) {
+      logger.warn(`${this.logTag} Skill draft failed:`, error);
+      return undefined;
+    }
+  }
+
+  /**
+   * One request to the task's model, without the retry loop: that one reports retries, failovers
+   * and used-up plans on the session, and this session's work is already finished.
+   */
+  private async askForSkillDraft(request: { system: string; prompt: string }): Promise<string> {
+    const runId = this.task.runId;
+    const stopBefore = this.task.providerStop;
+    try {
+      const response = await this.createMessageWithTimeout(
+        {
+          model: this.modelId,
+          maxTokens: 6000,
+          system: request.system,
+          messages: [{ role: "user", content: [{ type: "text", text: request.prompt }] }],
+        },
+        LLM_TIMEOUT_MS,
+        "Skill draft",
+        undefined,
+        { suppressStreaming: true },
+      );
+      if (response?.usage) {
+        this.updateTracking(
+          response.usage.inputTokens,
+          response.usage.outputTokens,
+          response.usage.cachedTokens,
+          response.usage.cacheWriteTokens,
+          response.usage.cacheWriteTtl,
+        );
+      }
+      return this.extractTextFromLLMContent(response?.content || []);
+    } catch (error) {
+      // A refused draft must not mark the finished task as refused.
+      if (this.task.runId === runId) this.setProviderStop(stopBefore);
+      throw error;
     }
   }
 
@@ -20458,12 +20660,19 @@ ${transcript}
     const userText = this.getUserAuthoredToolIntentText();
     const policyContext = this.getToolPolicyContext();
     const keepSubAgentTools = this.keepsSubAgentTools();
+    const keepWebPreviewForGame = gameStepToolAdditions(
+      this.getGameActivation(),
+      "analysis",
+      [],
+    ).includes(WEB_PAGE_PREVIEW_TOOL);
     let deferredCount = 0;
     const filtered = tools.filter((tool) => {
       if (tool.name === "send_agent_message" && policyContext.botMessagingAuthorized) {
         return true;
       }
       if (keepSubAgentTools && SUB_AGENT_TOOLS.has(tool.name)) return true;
+      // A game's prompt need not say "web page", so its activation decides here.
+      if (keepWebPreviewForGame && tool.name === WEB_PAGE_PREVIEW_TOOL) return true;
       const availability = evaluateToolAvailability(
         tool.name,
         {
@@ -21273,18 +21482,18 @@ ${transcript}
       "WEB PAGE PREVIEW GUIDANCE:",
       "- For HTML, React, Vite, Next.js, landing page, website, and frontend page design/edit/debug tasks, plan to render the page and inspect it in the visible in-app browser when practical.",
       "- For React/Vite/Next.js projects, start the existing dev server with the repo's script using run_command background: true (read its URL from startup_output or process_output, stop it with stop_process), or use qa_run with server_command when automated QA is more appropriate; use an available localhost port.",
-      "- For standalone HTML, open the file or local preview URL in the browser instead of inventing a complex server.",
+      "- For standalone HTML, check the file with preview_web_page; if that tool is not offered, open the file in the browser instead of inventing a complex server.",
       "- Use browser_navigate, browser_snapshot, browser_screenshot, and browser_emulate for desktop/mobile checks, screenshots, layout overlap, interaction, console, and network issues.",
       "- Fix issues found in the rendered page, then re-check before finalizing. Skip browser checks only for pure design-token/component refactors where rendered-page evidence would not change the outcome.",
     ].join("\n");
   }
 
   private buildLocalModelExecutionGuidancePrompt(scope: "planning" | "execution"): string {
-    if (this.provider?.type !== "ollama") return "";
+    if (!isSmallLocalProvider(this.provider?.type)) return "";
     if (scope === "planning") {
       return [
         "LOCAL MODEL PLANNING:",
-        "- Use smaller, atomic steps because local Ollama models are slower on long tool-result contexts.",
+        "- Use smaller, atomic steps because local models are slower on long tool-result contexts.",
         "- Split repository identification, current stats, contributors, releases, star history, event research, dashboard creation, and verification into separate steps.",
         "- Each step should have one objective that can usually finish after a few tool calls.",
       ].join("\n");
@@ -22055,8 +22264,12 @@ ${transcript}
   private static readonly MAX_EXPLICIT_MCP_TOOLS = 8;
 
   private getToolCountCaps(): { baseCap: number; softCap: number } {
-    const defaultBase = this.provider?.type === "ollama" ? 40 : TaskExecutor.BASE_MAX_TOOLS_OFFERED;
-    const defaultSoft = this.provider?.type === "ollama" ? 56 : TaskExecutor.SOFT_MAX_TOOLS_OFFERED;
+    const defaultBase = isSmallLocalProvider(this.provider?.type)
+      ? 40
+      : TaskExecutor.BASE_MAX_TOOLS_OFFERED;
+    const defaultSoft = isSmallLocalProvider(this.provider?.type)
+      ? 56
+      : TaskExecutor.SOFT_MAX_TOOLS_OFFERED;
     const configuredBase = Number(process.env.COWORK_LLM_MAX_TOOLS_BASE ?? defaultBase);
     const configuredSoft = Number(process.env.COWORK_LLM_MAX_TOOLS_SOFT ?? defaultSoft);
 
@@ -22218,7 +22431,11 @@ ${transcript}
     }
     // Offered only to an agent of a film's crew, which needs them whatever the message is about.
     for (const tool of tools) {
-      if (isStudioToolName(tool.name) && !filtered.includes(tool)) filtered.push(tool);
+      if (
+        (isStudioToolName(tool.name) || tool.name === "gemini_create_media") &&
+        !filtered.includes(tool)
+      )
+        filtered.push(tool);
     }
     if (
       this.hasMessagingChannelIntent(
@@ -22426,6 +22643,17 @@ ${transcript}
       WEB_PAGE_INTERACTION_TOOLS,
     )) {
       base.add(gameTool);
+    }
+    // A plan step such as "Check that it works" need not name the page, so the task's own
+    // words count too.
+    if (
+      hasWebPagePreviewIntent(
+        [this.task?.title, this.task?.prompt, this.lastUserMessage, stepText]
+          .filter(Boolean)
+          .join("\n"),
+      )
+    ) {
+      base.add(WEB_PAGE_PREVIEW_TOOL);
     }
     for (const requiredTool of stepContract.requiredTools.values()) {
       base.add(requiredTool);
@@ -22879,9 +23107,18 @@ ${transcript}
       if (!sendTool || alreadyIncluded) return candidateTools;
       return [...candidateTools, sendTool];
     };
-    // Both read from `tools`, so neither can bring back a tool an earlier filter took away.
+    const retainSkillTool = (candidateTools: Any[]): Any[] => {
+      const skillTool = tools.find((tool) => tool.name === "Skill");
+      if (!skillTool || candidateTools.includes(skillTool)) return candidateTools;
+      const step = this.plan?.steps?.find((candidate) => candidate.id === this.currentStepId);
+      if (!step || this.isVerificationStep(step)) return candidateTools;
+      return this.getSavedSkillsForTurn().length > 0
+        ? [...candidateTools, skillTool]
+        : candidateTools;
+    };
+    // All read from `tools`, so none can bring back a tool an earlier filter took away.
     const retainRequestedTools = (candidateTools: Any[]): Any[] => {
-      const retained = retainVerifiedBotMessagingTool(candidateTools);
+      const retained = retainSkillTool(retainVerifiedBotMessagingTool(candidateTools));
       return this.keepsSubAgentTools() ? withSubAgentTools(retained, tools) : retained;
     };
 
@@ -23020,9 +23257,9 @@ ${transcript}
       if (tool.runtime?.capabilityTags?.[0] === "business") return true;
       // GPU machine tools likewise: the task's own words admitted them, and a plan step such as
       // "Compile the renderer" does not say where it runs.
-      if (isGpuToolName(name)) return true;
+      if (isGpuToolName(name) || isGpuRentalToolName(name)) return true;
       // The Studio tools are offered only to an agent of a film's crew, for any step.
-      if (isStudioToolName(name)) return true;
+      if (isStudioToolName(name) || name === "gemini_create_media") return true;
       return allowlist.has(name);
     });
 
@@ -23292,7 +23529,8 @@ ${transcript}
   /**
    * Leave out the least relevant tools when their definitions do not fit the model's
    * window. Always kept: the tools the current step requires, tools the task or the
-   * latest message names exactly, and tools that already succeeded in this turn.
+   * latest message names exactly, tools that already succeeded in this turn, and Skill
+   * while one of the project's own skills fits.
    */
   private applyContextToolBudget(tools: Any[], limit: number): Any[] {
     if (estimateToolSchemaTokens(tools) <= limit) return tools;
@@ -23332,6 +23570,8 @@ ${transcript}
         pinned.add(name);
       }
     }
+
+    if (this.getSavedSkillsForTurn().length > 0) pinned.add("skill");
 
     const contextWords = this.buildToolSelectionContextWords();
     const fit = fitToolsToTokenBudget({
@@ -34133,7 +34373,15 @@ ${this.formatGoalStatusMessage()}`;
     await this.getLifecycleMutex().runExclusive(async () => {
       if (this.shutdownRequested) return;
       // The first task can wait in the daemon's queue long after Studio accepted it.
-      this.studioTurn = this.task.agentConfig?.studioInitialTurn;
+      const origin = this.task.agentConfig?.studioInitialTurn;
+      if (origin !== "project") this.studioTurn = origin;
+      // The person can take the project's yes back while this waits. A turn that began goes on.
+      else if (this.studioTurn !== "person") {
+        const { id } = this.task;
+        const allowed =
+          claudeCodeTurnPermits.hasProjectTask(id) || claudeCodeTurnPermits.hasResume(id);
+        this.studioTurn = allowed ? "person" : "automatic";
+      }
       if (this.studioTurn) this.assertStudioTurn();
       this.restoreLostTemporaryFolder();
       this.appendTaskContextNote("BEFORE YOU START:", this.task.agentConfig?.startNote ?? "");
@@ -35303,7 +35551,9 @@ Return ONLY a JSON object:
       // Local Ollama models can take close to two minutes to return a compact
       // plan after evaluating a large prompt. Keep planning below Ollama's
       // provider-level five-minute timeout while allowing that normal latency.
-      const planBaseTimeoutMs = this.provider.type === "ollama" ? 4 * 60_000 : LLM_TIMEOUT_MS;
+      const planBaseTimeoutMs = isSmallLocalProvider(this.provider.type)
+        ? 4 * 60_000
+        : LLM_TIMEOUT_MS;
       response = await this.callLLMWithRetry((attempt) => {
         const requestTimeoutMs = this.getRetryTimeoutMs(planBaseTimeoutMs, attempt);
         const cappedTokens = this.applyRetryTokenCap(planMaxTokens, attempt, requestTimeoutMs);
@@ -35424,7 +35674,7 @@ Return ONLY a JSON object:
           ).trim();
           const fallbackStepDescription =
             (sanitizedCombinedPlanText.hadToolCallText ||
-              (this.provider?.type === "ollama" && recoveredSteps.length === 0)) &&
+              (isSmallLocalProvider(this.provider?.type) && recoveredSteps.length === 0)) &&
             cleanUserTaskPrompt
               ? cleanUserTaskPrompt
               : planParsingText.slice(0, 500);
@@ -35870,7 +36120,7 @@ Return ONLY a JSON object:
     recoveredSteps: Array<{ id: string; description: string }>,
     rawPlanText: string,
   ): boolean {
-    if (this.provider?.type !== "ollama") return false;
+    if (!isSmallLocalProvider(this.provider?.type)) return false;
     const explicitStepLines = String(rawPlanText || "")
       .split(/\r?\n/)
       .filter((line) => /^(?:[-*]\s*)?(?:step\s*)?\d+\s*[).:-]\s*\S/i.test(line.trim()));
@@ -36082,7 +36332,7 @@ Return ONLY a JSON object:
         system,
         prompt: buildPrompt(chunk.content, `${chunk.start}-${chunk.end}`),
         label: `Document chunk ${chunk.index + 1}/${chunkCount}`,
-        maxTokens: this.provider?.type === "ollama" ? 500 : 2_200,
+        maxTokens: isSmallLocalProvider(this.provider?.type) ? 500 : 2_200,
         rejectMaxTokens: true,
       });
     } catch (error) {
@@ -36112,7 +36362,7 @@ Return ONLY a JSON object:
               system,
               prompt: buildPrompt(part, `${relativeStart}-${relativeEnd}`),
               label: `Document chunk ${chunk.index + 1}/${chunkCount} split ${index + 1}/2`,
-              maxTokens: this.provider?.type === "ollama" ? 500 : 1_600,
+              maxTokens: isSmallLocalProvider(this.provider?.type) ? 500 : 1_600,
               timeoutMs: 120_000,
               rejectMaxTokens: true,
             }),
@@ -36267,7 +36517,7 @@ Return ONLY a JSON object:
                 : "Consolidate chunk findings from the same document while retaining evidence ranges. Do not invent findings.",
               prompt: group.join("\n\n"),
               label: `Document evidence reduction ${Math.floor(index / 6) + 1}`,
-              maxTokens: this.provider?.type === "ollama" ? 900 : 2_400,
+              maxTokens: isSmallLocalProvider(this.provider?.type) ? 900 : 2_400,
               rejectMaxTokens: true,
             }),
           );
@@ -36316,8 +36566,8 @@ Return ONLY a JSON object:
           : "You are a senior editor completing an evidence-grounded long-document review.",
         prompt: synthesisPrompt,
         label: "Document review synthesis",
-        maxTokens: this.provider?.type === "ollama" ? 900 : 4_000,
-        timeoutMs: this.provider?.type === "ollama" ? 150_000 : 180_000,
+        maxTokens: isSmallLocalProvider(this.provider?.type) ? 900 : 4_000,
+        timeoutMs: isSmallLocalProvider(this.provider?.type) ? 150_000 : 180_000,
         rejectMaxTokens: true,
       });
     } catch (error) {
@@ -37518,6 +37768,8 @@ Return ONLY a JSON object:
       }
 
       const isVerifyStep = this.isVerificationStep(step);
+      const savedSkillGuidance = isVerifyStep ? "" : this.buildSavedSkillTurnGuidance();
+      if (savedSkillGuidance) stepContext += `\n\n${savedSkillGuidance}`;
       const isSummaryStep = this.isSummaryStep(step);
       const salesforceAudit = isVerifyStep || isSummaryStep ? this.getSalesforceUpdateAudit() : "";
       const isLastStep = this.isLastPlanStep(step);
@@ -38381,6 +38633,7 @@ Return ONLY a JSON object:
                 messages.pop();
                 throw error;
               }
+              this.typedMessages?.add(userTypedFollowUpText(pendingMsg.message, pendingMsg));
               if (this.recordSubAgentEvent(pendingMsg, pendingMsg.message)) {
                 sawSubAgentResult = true;
                 settleSubAgentChecks("result_event");
@@ -40602,8 +40855,12 @@ Return ONLY a JSON object:
                           ) {
                             foundBrowserNavigationEvidence = true;
                           }
-                          if (gameFull && previewRanGameKeyAction(content.name, result)) {
-                            // A game's page is checked in the hidden preview, but only a
+                          if (
+                            gameFull
+                              ? previewRanGameKeyAction(content.name, result)
+                              : previewShowedPage(content.name, result, step.description)
+                          ) {
+                            // A page is checked in the hidden preview. For a game, only a
                             // preview that sent key input counts as a played take.
                             foundBrowserNavigationEvidence = true;
                             foundBrowserInspectionEvidence = true;
@@ -41688,6 +41945,7 @@ Return ONLY a JSON object:
                 (toolName) =>
                   toolName === "run_command" ||
                   isGpuToolName(toolName) ||
+                  isGpuRentalToolName(toolName) ||
                   toolName === "studio_job_start" ||
                   SUB_AGENT_TOOLS.has(toolName),
               )) &&
@@ -44629,6 +44887,11 @@ Return ONLY a JSON object:
     return this.getSessionRuntime().hasPendingFollowUps;
   }
 
+  /** Whether a waiting message can start a turn now. One that is being edited cannot. */
+  get hasDeliverableFollowUp(): boolean {
+    return this.getSessionRuntime().hasDeliverableFollowUp;
+  }
+
   hasPendingFollowUpMessage(messageId: string): boolean {
     return this.getSessionRuntime().hasPendingFollowUpMessage(messageId);
   }
@@ -44832,7 +45095,9 @@ Return ONLY a JSON object:
     this.contextManager = new ContextManager(selection.contextModelKey || this.modelKey, {
       ...(selection.providerType === "ollama"
         ? { contextWindowLimit: () => getOllamaEffectiveContextWindow(selection.modelId) }
-        : {}),
+        : selection.providerType === LOCAL_MODELS_PROVIDER
+          ? { contextWindowLimit: () => localModels().contextTokens(selection.modelId) }
+          : {}),
       ...(modelOptions?.contextWindow ? { contextWindow: modelOptions.contextWindow } : {}),
     });
   }
@@ -45266,8 +45531,11 @@ Return ONLY a JSON object:
     }
     if (this.isAcpxExternalRuntimeTask()) {
       this.nativeOutputCheck = undefined;
+      // A message of a Studio crew goes on to the program's admission, which refuses it without
+      // the permit of a project where the person let messages start agents.
       const acceptsQueued =
-        isPersonalRuntime(this.task.agentConfig) && options?.messageSource !== "agent";
+        isPersonalRuntime(this.task.agentConfig) &&
+        (options?.messageSource !== "agent" || options.notificationKind === "studio");
       if (options?.onAccepted && !acceptsQueued) {
         throw new Error(
           "Queued agent message delivery is unavailable for external ACP runtimes because they do not expose a durable prompt-acceptance boundary.",
@@ -45537,8 +45805,17 @@ Return ONLY a JSON object:
     const studioWake =
       opts?.messageContext?.messageSource === "agent" &&
       opts.messageContext.notificationKind === "studio";
+    if (
+      studioWake &&
+      followUpMessageId &&
+      claudeCodeTurnPermits.takeProjectMessage(this.task.id, followUpMessageId)
+    ) {
+      this.allowedStudioMessage = followUpMessageId;
+    }
     this.studioTurn = studioWake
-      ? "automatic"
+      ? followUpMessageId && this.allowedStudioMessage === followUpMessageId
+        ? "person"
+        : "automatic"
       : this.task.agentConfig?.studioInitialTurn && this.task.agentConfig.modelPinned
         ? "person"
         : undefined;
@@ -45586,6 +45863,9 @@ Return ONLY a JSON object:
       opts?.messageContext,
     );
     for (const id of sessionIdsInText(this.lastUserTypedText)) this.mentionedSessionIds.add(id);
+    this.typedMessages?.startTurn(this.lastUserTypedText, {
+      continues: shouldResumeAfterFollowup || recoveredFromTurnLimit,
+    });
     // Resuming a paused plan continues the same turn, so per-turn budgets such
     // as "use write_file exactly once" must survive the user's reply.
     if (!recoveredFromTurnLimit && !shouldResumeAfterFollowup) {
@@ -45928,6 +46208,7 @@ Return ONLY a JSON object:
       adaptiveRecoveryGuidance,
       this.buildCitationGuidancePrompt(),
       this.getGameActivation().tier === "full" ? buildGameFollowUpGuidance() : undefined,
+      this.buildSavedSkillTurnGuidance(),
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -46263,6 +46544,7 @@ Return ONLY a JSON object:
               // messages === this.conversationHistory here, so push persists automatically
               messages.push({ role: "user" as const, content });
               this.recordSubAgentEvent(pendingMsg, pendingMsg.message);
+              this.typedMessages?.add(userTypedFollowUpText(pendingMsg.message, pendingMsg));
               if (
                 !isPendingBotHandoff &&
                 !isRuntimeNotice(pendingMsg.notificationKind) &&
@@ -48764,12 +49046,13 @@ Return ONLY a JSON object:
 
   /**
    * Where a waiting message stands: "can_send" and "sending" are about adding it to the running
-   * Claude Code turn, "steering" means CoWork's own agent reads it at its next step.
+   * turn of Claude Code or Codex, "steering" means CoWork's own agent reads it at its next step.
    */
   queuedMessageState(
     messageId: string,
   ): "can_send" | "can_steer" | "sending" | "steering" | "waiting" {
     if (this.sendingNow.has(messageId)) return "sending";
+    if (queuedEditHolds.isHeld(this.task.id, messageId)) return "waiting";
     if (this.steeringNext.has(messageId) && this.isRunning) return "sending";
     const runner = this.acpxRuntimeRunner;
     const runtime = this.getSessionRuntime();
@@ -48802,21 +49085,39 @@ Return ONLY a JSON object:
       this.isRunning &&
       runner &&
       "addMessage" in runner &&
-      isClaudeCodeRuntime(this.task.agentConfig) &&
+      runner.takesMessages &&
       canAddToClaudeCodeTurn(this.task.id, pending) &&
-      !runtime.changesInteractionMode(pending)
+      !this.needsOutsideTurnOfItsOwn(pending)
       ? "can_send"
       : "waiting";
   }
 
   /**
-   * Gives a message sent to steer to the running Claude Code turn, in the order they were sent.
+   * Whether a message can't join the running turn of an outside program. "Just explain …" makes
+   * one turn plan while the session stays in Do: a request for work would be refused in it.
+   */
+  private needsOutsideTurnOfItsOwn(pending: TaskFollowUpInput): boolean {
+    const config = this.task.agentConfig;
+    return (
+      this.getSessionRuntime().changesInteractionMode(pending) ||
+      (isPlanning(config) && !isPlanMode(getInteractionModeSelection(config)))
+    );
+  }
+
+  /**
+   * Gives a message sent to steer to the running turn of an outside program that takes messages
+   * during a turn, in the order they were sent.
    * One that comes before the turn takes messages is added as soon as it does.
    */
-  steerClaudeCodeTurn(messageId: string): void {
+  steerOutsideTurn(messageId: string): void {
     if (this.queuedMessageState(messageId) !== "can_send") return;
     this.steeringNext.add(messageId);
     this.sendSteeringMessages();
+  }
+
+  private isBehindEdit(messageId: string): boolean {
+    const { pendingFollowUps } = this.getSessionRuntime().state.queues;
+    return waitsBehindEdit(this.task.id, messageId, pendingFollowUps);
   }
 
   private sendSteeringMessages(): void {
@@ -48826,7 +49127,9 @@ Return ONLY a JSON object:
       for (const messageId of waiting) {
         this.steeringNext.delete(messageId);
         // It may have started a turn of its own, or been changed so that it has to.
-        if (this.queuedMessageState(messageId) !== "can_send") continue;
+        // Closing an editor steers the messages that waited behind it again.
+        if (this.queuedMessageState(messageId) !== "can_send" || this.isBehindEdit(messageId))
+          continue;
         try {
           await this.sendQueuedMessageNow(messageId);
         } catch {
@@ -48838,8 +49141,8 @@ Return ONLY a JSON object:
   }
 
   /**
-   * Adds a waiting message to the running Claude Code turn. It leaves the queue only once Claude
-   * Code has read it. If the turn ends before that, it starts as the next turn as usual.
+   * Adds a waiting message to the running turn of Claude Code or Codex. It leaves the queue only
+   * once the program has read it. If the turn ends before that, it starts as the next turn as usual.
    */
   async sendQueuedMessageNow(messageId: string, reviewedMessage?: string): Promise<void> {
     const state = this.queuedMessageState(messageId);
@@ -48849,18 +49152,26 @@ Return ONLY a JSON object:
     const find = () =>
       runtime.state.queues.pendingFollowUps.find((followUp) => followUp.messageId === messageId);
     const unavailable = () =>
-      new Error("Claude Code can't take this message right now. It stays in the queue.");
+      new Error(
+        `${this.getExternalRuntimeLabel()} can't take this message right now. It stays in the queue.`,
+      );
     if (state !== "can_send" || !runner || !("addMessage" in runner)) throw unavailable();
     this.sendingNow.add(messageId);
     let added = false;
     try {
-      const images = await loadClaudeImages(find()?.images);
+      const images = await loadClaudeImages(find()?.images, this.getExternalRuntimeLabel());
       // Read after the wait: the turn may have ended and taken the message meanwhile.
       const pending = find();
-      if (!pending || !this.isRunning || runner !== this.acpxRuntimeRunner) throw unavailable();
+      if (
+        !pending ||
+        !this.isRunning ||
+        runner !== this.acpxRuntimeRunner ||
+        queuedEditHolds.isHeld(this.task.id, messageId)
+      )
+        throw unavailable();
       if (reviewedMessage !== undefined && pending.message !== reviewedMessage)
         throw new Error("This queued message changed. Check the updated message and try again.");
-      if (!canAddToClaudeCodeTurn(this.task.id, pending) || runtime.changesInteractionMode(pending))
+      if (!canAddToClaudeCodeTurn(this.task.id, pending) || this.needsOutsideTurnOfItsOwn(pending))
         throw unavailable();
       const text = this.buildQuotedAssistantContextMessage(
         pending.message,
@@ -48884,6 +49195,21 @@ Return ONLY a JSON object:
     } finally {
       if (!added) this.sendingNow.delete(messageId);
     }
+  }
+
+  /**
+   * Tells the running turn of Claude Code or Codex something that CoWork has to say, such as that
+   * the person paused the crew. It is no message of the queue: one the turn ends without reading
+   * starts nothing. Resolves to whether it was read; null when the turn takes none now.
+   */
+  tellOutsideTurn(text: string): Promise<boolean> | null {
+    const runner = this.acpxRuntimeRunner;
+    if (!this.isRunning || !runner || !("addMessage" in runner) || !runner.takesMessages) {
+      return null;
+    }
+    let settle!: (read: boolean) => void;
+    const read = new Promise<boolean>((resolve) => (settle = resolve));
+    return runner.addMessage(text, [], settle) ? read : null;
   }
 
   /** Stop one command that the outside program runs in this task. */

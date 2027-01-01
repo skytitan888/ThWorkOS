@@ -2,7 +2,7 @@ import { ModalDialog } from "./ModalDialog";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { remarkGfm } from "../utils/remark-gfm";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
 import css from "highlight.js/lib/languages/css";
@@ -43,7 +43,7 @@ import { PresentationViewer } from "./PresentationViewer";
 import { ImageLightbox } from "./ImageLightbox";
 import { ipcErrorMessage } from "../utils/ipc-error-message";
 import { VideoLightbox } from "./VideoLightbox";
-import { ThemeIcon } from "./ThemeIcon";
+import { InlineIcon } from "./InlineIcon";
 import {
   AlertTriangleIcon,
   ClipboardIcon,
@@ -494,34 +494,86 @@ export function FileViewer({
   const getFileIcon = (type?: FileType): React.ReactNode => {
     switch (type) {
       case "markdown":
-        return <ThemeIcon emoji="📝" icon={<FileTextIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileTextIcon size={16} />
+          </InlineIcon>
+        );
       case "code":
       case "json":
-        return <ThemeIcon emoji="💻" icon={<CodeIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <CodeIcon size={16} />
+          </InlineIcon>
+        );
       case "csv":
       case "xlsx":
-        return <ThemeIcon emoji="📊" icon={<FileTextIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileTextIcon size={16} />
+          </InlineIcon>
+        );
       case "text":
-        return <ThemeIcon emoji="📄" icon={<FileIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileIcon size={16} />
+          </InlineIcon>
+        );
       case "docx":
       case "document":
-        return <ThemeIcon emoji="📘" icon={<FileTextIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileTextIcon size={16} />
+          </InlineIcon>
+        );
       case "pdf":
-        return <ThemeIcon emoji="📕" icon={<FileTextIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileTextIcon size={16} />
+          </InlineIcon>
+        );
       case "latex":
-        return <ThemeIcon emoji="📄" icon={<FileTextIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileTextIcon size={16} />
+          </InlineIcon>
+        );
       case "image":
-        return <ThemeIcon emoji="🖼️" icon={<ImageIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <ImageIcon size={16} />
+          </InlineIcon>
+        );
       case "video":
-        return <ThemeIcon emoji="🎬" icon={<FileIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileIcon size={16} />
+          </InlineIcon>
+        );
       case "audio":
-        return <ThemeIcon emoji="🎵" icon={<FileIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileIcon size={16} />
+          </InlineIcon>
+        );
       case "pptx":
-        return <ThemeIcon emoji="📊" icon={<PresentationIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <PresentationIcon size={16} />
+          </InlineIcon>
+        );
       case "html":
-        return <ThemeIcon emoji="🌐" icon={<GlobeIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <GlobeIcon size={16} />
+          </InlineIcon>
+        );
       default:
-        return <ThemeIcon emoji="📁" icon={<FileIcon size={16} />} />;
+        return (
+          <InlineIcon>
+            <FileIcon size={16} />
+          </InlineIcon>
+        );
     }
   };
 
@@ -764,7 +816,9 @@ export function FileViewer({
           // InlineHtmlPreview, which both omit it.
           <iframe
             className="file-viewer-html"
-            srcDoc={fileData.htmlContent || ""}
+            {...(fileData.webPreviewUrl
+              ? { src: fileData.webPreviewUrl }
+              : { srcDoc: fileData.htmlContent || "" })}
             sandbox="allow-scripts"
             title={fileData.fileName}
           />
@@ -833,7 +887,9 @@ export function FileViewer({
         return (
           <div className="file-viewer-audio-container">
             <div className="file-viewer-audio-icon">
-              <ThemeIcon emoji="🎵" icon={<FileIcon size={36} />} />
+              <InlineIcon>
+                <FileIcon size={36} />
+              </InlineIcon>
             </div>
             <div className="file-viewer-audio-name">{fileData.fileName}</div>
             <audio
@@ -867,7 +923,9 @@ export function FileViewer({
         return (
           <div className="file-viewer-placeholder">
             <span className="file-viewer-placeholder-icon">
-              <ThemeIcon emoji="📊" icon={<PresentationIcon size={28} />} />
+              <InlineIcon>
+                <PresentationIcon size={28} />
+              </InlineIcon>
             </span>
             <p>PowerPoint preview is not available.</p>
             <button onClick={handleOpenExternal} className="file-viewer-open-btn">
@@ -928,7 +986,9 @@ export function FileViewer({
         return (
           <div className="file-viewer-placeholder">
             <span className="file-viewer-placeholder-icon">
-              <ThemeIcon emoji="📁" icon={<FileIcon size={28} />} />
+              <InlineIcon>
+                <FileIcon size={28} />
+              </InlineIcon>
             </span>
             <p>This file type cannot be previewed.</p>
             <button onClick={handleOpenExternal} className="file-viewer-open-btn">
@@ -1101,7 +1161,9 @@ export function FileViewer({
           {error && (
             <div className="file-viewer-error">
               <span className="file-viewer-error-icon">
-                <ThemeIcon emoji="⚠️" icon={<AlertTriangleIcon size={18} />} />
+                <InlineIcon>
+                  <AlertTriangleIcon size={18} />
+                </InlineIcon>
               </span>
               <p>{error}</p>
               {actionPath && (

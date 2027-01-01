@@ -168,6 +168,8 @@ function providerLabel(data: OnboardingProfileData): string {
       return "AWS Bedrock";
     case "ollama":
       return "Ollama";
+    case "this-computer":
+      return "A model on this computer";
     default:
       return data.selectedProvider;
   }
@@ -309,7 +311,7 @@ export class OnboardingProfileService {
       ONBOARDING_IDENTITY_MARKER,
       "Onboarding Identity",
       [
-        `- Name: ${data.assistantName.trim() || "CoWork"}`,
+        `- Name: ${data.assistantName.trim() || "CoWork OS"}`,
         `- Role: CoWork OS operator for this workspace`,
         `- Style anchors: ${summary.assistantStyle}`,
         data.workStyle === "planner"

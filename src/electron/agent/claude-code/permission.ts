@@ -13,6 +13,8 @@ import { GuardrailManager } from "../../guardrails/guardrail-manager";
 import { evaluateWorkspaceFilesystemAccess } from "../../security/access-profile-paths";
 import { HOME_CREDENTIAL_STORE_PATHS } from "../../security/credential-store-paths";
 import { isPathInside } from "../../utils/path-containment";
+import { readQuestions, repliesTo } from "../agent-questions";
+import { markLines } from "../approval-file-changes";
 
 /** The only tools the program is started with. Everything else is left out of the run. */
 export const CLAUDE_CODE_TOOLS = [
@@ -26,6 +28,16 @@ export const CLAUDE_CODE_TOOLS = [
   "WebFetch",
   "WebSearch",
   "Write",
+] as const;
+
+/** What a turn that only plans is started with. A command can't be held to reading, so none runs. */
+export const CLAUDE_CODE_PLAN_TOOLS = [
+  "AskUserQuestion",
+  "Glob",
+  "Grep",
+  "Read",
+  "WebFetch",
+  "WebSearch",
 ] as const;
 
 /** All that a second opinion is started with. */
@@ -80,7 +92,7 @@ const text = (value: unknown): string => (typeof value === "string" ? value : ""
 
 function pathRefusal(target: string, reason: string): PermissionDecision {
   return deny(
-    `CoWork does not allow access to ${target} (${reason.replace(/_/g, " ")}). This can't be approved.`,
+    `CoWork OS does not allow access to ${target} (${reason.replace(/_/g, " ")}). This can't be approved.`,
   );
 }
 
@@ -138,7 +150,7 @@ async function decideRead(
   deps: PermissionDeps,
 ): Promise<PermissionDecision> {
   const read = readTarget(tool, input, deps.workspace.path);
-  if (!read) return deny("CoWork can't tell which files this would read. Use an absolute path.");
+  if (!read) return deny("CoWork OS can't tell which files this would read. Use an absolute path.");
   const { target } = read;
   const access = evaluateWorkspaceFilesystemAccess(deps.workspace, target, "read", ASKED_FOR);
   if (access.decision !== "allow") return pathRefusal(target, access.reason);
@@ -178,12 +190,7 @@ function editPreview(tool: string, input: Record<string, unknown>): string {
     const mode = text(input.edit_mode) || "replace";
     return `${mode} cell ${text(input.cell_id)}\n\n${text(input.new_source)}`;
   }
-  const lines = (value: unknown, mark: string) =>
-    text(value)
-      .split("\n")
-      .map((line) => `${mark} ${line}`)
-      .join("\n");
-  return `${input.replace_all === true ? "Replace every match\n\n" : ""}${lines(input.old_string, "-")}\n${lines(input.new_string, "+")}`;
+  return `${input.replace_all === true ? "Replace every match\n\n" : ""}${markLines(input.old_string, "-")}\n${markLines(input.new_string, "+")}`;
 }
 
 async function decideWrite(
@@ -207,10 +214,12 @@ async function decideWrite(
     );
   }
   const verb = tool === "Write" ? "write" : "edit";
+  const shown =
+    path.relative(deps.workspace.path, path.resolve(deps.workspace.path, target)) || target;
   const approved = await deps.ask({
     type: inside ? "workspace_write" : "external_file_access",
     description: inside
-      ? `Claude Code wants to ${verb} ${path.relative(deps.workspace.path, path.resolve(deps.workspace.path, target)) || target}.`
+      ? `Claude Code wants to ${verb} ${shown}.`
       : `Claude Code wants to ${verb} a file outside this workspace: ${access.path}.`,
     details: {
       tool: tool === "Write" ? "write_file" : "edit_file",
@@ -220,6 +229,19 @@ async function decideWrite(
       approvalPreview: {
         label: tool === "Write" ? "New content" : "Change",
         text: preview,
+        ...(tool === "NotebookEdit"
+          ? {}
+          : {
+              changes: [
+                {
+                  path: inside ? shown : access.path,
+                  target: access.path,
+                  ...(tool === "Edit" ? { before: text(input.old_string) } : {}),
+                  after: text(tool === "Write" ? input.content : input.new_string),
+                  ...(input.replace_all === true ? { everyMatch: true } : {}),
+                },
+              ],
+            }),
       },
     },
   });
@@ -240,7 +262,7 @@ async function decideCommand(
   if (!command.trim()) return deny("The request did not contain a command.");
   const blocked = GuardrailManager.isCommandBlocked(command);
   if (blocked.blocked) {
-    return deny("This command is on CoWork's blocked list and can't be approved.");
+    return deny("This command is on CoWork OS's blocked list and can't be approved.");
   }
   if (deps.delegated) return deny(DELEGATED);
   if (!deps.unattended && command.length > MAX_APPROVAL_PREVIEW_LENGTH) {
@@ -251,8 +273,8 @@ async function decideCommand(
     // It can run on while Claude Code works, but the runner ends it with the task.
     description:
       input.run_in_background === true
-        ? "Claude Code wants to run a command in the background, outside CoWork's sandbox."
-        : "Claude Code wants to run a command outside CoWork's sandbox.",
+        ? "Claude Code wants to run a command in the background, outside CoWork OS's sandbox."
+        : "Claude Code wants to run a command outside CoWork OS's sandbox.",
     details: {
       tool: "run_command",
       command,
@@ -273,7 +295,7 @@ async function decideWeb(
   const subject = text(tool === "WebFetch" ? input.url : input.query);
   if (!subject) return deny("The request did not say what to fetch.");
   if (tool === "WebFetch" && !GuardrailManager.isDomainAllowed(subject)) {
-    return deny("CoWork's network settings do not allow this address.");
+    return deny("CoWork OS's network settings do not allow this address.");
   }
   if (deps.delegated) return deny(DELEGATED);
   const approved = await deps.ask({
@@ -292,53 +314,21 @@ async function decideWeb(
   return approved ? { behavior: "allow", updatedInput: input } : deny(NOT_APPROVED);
 }
 
-/** One to three single-choice questions with two or three options; anything else is refused. */
 async function decideQuestion(
   input: Record<string, unknown>,
   deps: PermissionDeps,
 ): Promise<PermissionDecision> {
-  const raw = Array.isArray(input.questions) ? input.questions : [];
-  if (deps.delegated || raw.length < 1 || raw.length > 3) return deny(ASK_IN_REPLY);
-  const questions: RequestUserInputArgs["questions"] = [];
-  for (const [index, item] of raw.entries()) {
-    const question = (item ?? {}) as Record<string, unknown>;
-    const options = Array.isArray(question.options) ? question.options : [];
-    const parsed = options.map((option) => ({
-      label: text((option as Record<string, unknown>)?.label).trim(),
-      description: text((option as Record<string, unknown>)?.description).trim(),
-    }));
-    const labels = new Set(parsed.map((option) => option.label.toLowerCase()));
-    if (
-      question.multiSelect === true ||
-      !text(question.question).trim() ||
-      parsed.length < 2 ||
-      parsed.length > 3 ||
-      parsed.some((option) => !option.label) ||
-      labels.size !== parsed.length
-    ) {
-      return deny(ASK_IN_REPLY);
-    }
-    questions.push({
-      header: text(question.header).trim().slice(0, 12) || "Question",
-      id: `claude_question_${index + 1}`,
-      question: text(question.question).trim(),
-      options: parsed.map((option) => ({
-        label: option.label,
-        description: option.description || option.label,
-      })),
-    });
-  }
+  const questions = deps.delegated ? undefined : readQuestions(input.questions, "claude_question_");
+  if (!questions) return deny(ASK_IN_REPLY);
   const answers = await deps.askQuestions({ questions });
   if (!answers)
     return deny("The user dismissed the question. Continue with a safe default or stop.");
-  const byQuestion: Record<string, string> = {};
-  for (const question of questions) {
-    const answer = answers[question.id];
-    const reply = answer?.otherText?.trim() || answer?.optionLabel?.trim();
-    if (!reply)
-      return deny("The user did not answer every question. Continue with a safe default.");
-    byQuestion[question.question] = reply;
-  }
+  const replies = repliesTo(questions, answers);
+  if (replies.includes(""))
+    return deny("The user did not answer every question. Continue with a safe default.");
+  const byQuestion = Object.fromEntries(
+    questions.map(({ question }, index) => [question, replies[index]]),
+  );
   return { behavior: "allow", updatedInput: { ...input, answers: byQuestion } };
 }
 
@@ -372,13 +362,13 @@ export async function decidePermission(
         case "AskUserQuestion":
           return decideQuestion(input, deps);
         default:
-          return Promise.resolve(deny(`CoWork does not allow the tool ${tool.slice(0, 80)}.`));
+          return Promise.resolve(deny(`CoWork OS does not allow the tool ${tool.slice(0, 80)}.`));
       }
     })();
     return deps.signal.aborted ? deny("The task was stopped.") : decision;
   } catch (error) {
     if (error instanceof NobodyAnswered && !deps.signal.aborted) return deny(NOBODY_ANSWERED);
-    return deny("CoWork could not get a decision for this, so it was not allowed.");
+    return deny("CoWork OS could not get a decision for this, so it was not allowed.");
   }
 }
 

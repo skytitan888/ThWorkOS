@@ -120,8 +120,8 @@ export function DefinitionPreview({ definition }: { definition: PersonalAppDefin
                     {action.type === "gmail_draft"
                       ? t("zl5.appforms.gmailDraftReview", "Gmail draft · review required")
                       : action.type === "reminder"
-                        ? t("zl5.appforms.coworkReminder", "one-time CoWork reminder")
-                        : t("zl5.appforms.localText", "local text")}
+                        ? "one-time CoWork OS reminder"
+                        : "local text"}
                   </small>
                 </span>
               ))}

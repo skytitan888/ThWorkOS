@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useI18n } from "../i18n";
 
 interface DisclaimerModalProps {
   onAccept: (dontShowAgain: boolean) => void;
@@ -7,7 +6,7 @@ interface DisclaimerModalProps {
 
 const SECTIONS = [
   {
-    title: "How CoWork stays safe",
+    title: "How ThWork OS stays safe",
     items: [
       "Works only inside workspaces you select, plus a private starter workspace.",
       "Asks before destructive or sensitive external actions.",
@@ -37,7 +36,6 @@ const SECTIONS = [
 ];
 
 export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
-  const { t } = useI18n();
   const [dontShowAgain, setDontShowAgain] = useState(true);
   const [declined, setDeclined] = useState(false);
 
@@ -63,30 +61,24 @@ export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
               <circle cx="10" cy="14" r="0.9" fill="currentColor" />
             </svg>
           </span>
-          <span className="disclaimer-name">
-            {t("zl8.disclaimer.header", "CoWork OS · Security notice")}
-          </span>
+          <span className="disclaimer-name">ThWork OS · Security notice</span>
         </div>
 
         <h2 id="disclaimer-title" className="disclaimer-title">
-          {t("zl8.disclaimer.beforeStart", "Before you start")}
+          Before you start
         </h2>
         <p id="disclaimer-intro" className="disclaimer-intro">
-          {t(
-            "zl8.disclaimer.intro",
-            "CoWork can take real actions on your computer and accounts, so it works within explicit workspace boundaries and asks for approval.",
-          )}
+          ThWork OS can take real actions on your computer and accounts, so it works within explicit
+          workspace boundaries and asks for approval.
         </p>
 
         <div className="disclaimer-body">
-          {SECTIONS.map((section, sectionIndex) => (
+          {SECTIONS.map((section) => (
             <section key={section.title} className="disclaimer-section">
-              <h3>{t(`zl8.disclaimer.title${sectionIndex + 1}`, section.title)}</h3>
+              <h3>{section.title}</h3>
               <ul>
-                {section.items.map((item, itemIndex) => (
-                  <li key={item}>
-                    {t(`zl8.disclaimer.item${sectionIndex + 1}.${itemIndex + 1}`, item)}
-                  </li>
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
             </section>
@@ -95,10 +87,7 @@ export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
 
         {declined && (
           <div className="disclaimer-exit-message" role="status">
-            {t(
-              "zl8.disclaimer.exitMessage",
-              "You need to accept to use CoWork OS. Close the app if you disagree.",
-            )}
+            You need to accept to use ThWork OS. Close the app if you disagree.
           </div>
         )}
 
@@ -109,18 +98,18 @@ export function DisclaimerModal({ onAccept }: DisclaimerModalProps) {
               checked={dontShowAgain}
               onChange={(event) => setDontShowAgain(event.target.checked)}
             />
-            <span>{t("zl8.disclaimer.dontShow", "Don't show this again")}</span>
+            <span>Don't show this again</span>
           </label>
           <div className="disclaimer-actions">
             <button type="button" className="disclaimer-decline" onClick={() => setDeclined(true)}>
-              {t("zl8.disclaimer.decline", "Decline")}
+              Decline
             </button>
             <button
               type="button"
               className="disclaimer-accept"
               onClick={() => onAccept(dontShowAgain)}
             >
-              {t("zl8.disclaimer.accept", "I understand the risks")}
+              I understand the risks
             </button>
           </div>
         </div>

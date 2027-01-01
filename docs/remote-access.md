@@ -7,6 +7,7 @@ Remote access is now also the foundation for the desktop **Devices** view (More 
 - connect and reconnect a remote CoWork node from the desktop UI
 - launch tasks on that machine
 - [run tasks across devices](#run-tasks-across-devices) and answer pending requests from one desktop
+- see the [sessions of every paired computer](#sessions-of-paired-computers) in the main sidebar and answer what they ask
 - inspect remote task history in a remote session view
 - browse remote workspaces
 - attach files directly from the remote filesystem before dispatching a task
@@ -178,7 +179,7 @@ ssh -N -L <local-port>:127.0.0.1:<remote-port> user@remote-host
 
 ### Persistent Tunnel with autossh
 
-For automatic reconnection, use `autossh`:
+The built-in tunnel in CoWork OS reconnects by itself. For a tunnel you start yourself, use `autossh`:
 
 ```bash
 # Install autossh
@@ -311,12 +312,13 @@ CoWork can also operate as a client connecting to a remote Control Plane. This i
 
 In Settings > Remote Access > Control Plane > Remote Connection:
 
-| Setting         | Description                                                            |
-| --------------- | ---------------------------------------------------------------------- |
-| **Gateway URL** | WebSocket URL (e.g., `ws://127.0.0.1:18789` via SSH tunnel)            |
-| **Token**       | Control Plane authentication token from the remote machine             |
-| **Device name** | Human-readable label shown in Devices                                  |
-| **Purpose**     | Optional remote-device role hint used in device cards and task routing |
+| Setting             | Description                                                            |
+| ------------------- | ---------------------------------------------------------------------- |
+| **Gateway URL**     | WebSocket URL (e.g., `ws://127.0.0.1:18789` via SSH tunnel)            |
+| **Token**           | Control Plane authentication token from the remote machine             |
+| **Device name**     | Human-readable label shown in Devices                                  |
+| **Purpose**         | Optional remote-device role hint used in device cards and task routing |
+| **TLS Fingerprint** | (Optional) Certificate pin for `wss://` connections                    |
 
 ### Devices workflow
 
@@ -332,8 +334,39 @@ Once the remote endpoint is reachable:
    - attach files from a remote workspace
    - inspect tasks, alerts, apps, storage, and device details
 
-When you open a remote task from that tab, CoWork shows a remote-session banner so you can tell you are reviewing another machine's task history rather than the local machine's active session.
-| **TLS Fingerprint** | (Optional) Certificate pin for `wss://` connections |
+#### Staying connected
+
+After **Connect**, CoWork OS keeps that computer connected, also after a restart, until you choose **Disconnect** or **Remove**. A computer that is switched off, asleep or on another network shows **Offline, trying again**. That is not an error and needs nothing from you.
+
+- CoWork OS tries again without a limit, first after about 5 seconds and later at most 5 minutes apart. Devices saved by earlier versions had a limit of 10 tries, which no longer applies.
+- It tries at once when your own computer wakes up or gets a new network address, for example from Wi-Fi or a VPN, when you open **Devices**, and when you choose **Try now** in the device's details.
+- **Stop trying**, **Disconnect** and **Remove** also end the device's SSH tunnel.
+
+CoWork OS stops only when trying again can't help, and the device's card says what to do:
+
+| Reason                                           | What to do                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------- |
+| The computer refused the token                   | Copy its current token into the device's settings, then connect           |
+| The SSH host key is not trusted or has changed   | See [Host Keys in the Built-in Tunnel](#host-keys-in-the-built-in-tunnel) |
+| The SSH server refused the sign-in               | Check the user name and the key                                           |
+| The certificate does not match the pinned one    | Confirm the new certificate, then update the fingerprint                  |
+| The two computers use incompatible versions      | Update CoWork OS on both                                                  |
+| A setting is not valid, or a local port is taken | Correct the device's settings                                             |
+
+#### Sessions of paired computers
+
+Once a paired computer is connected, its sessions are in the main sidebar with your own, in the same order. The line under the title names the computer. Click a session to open it. A line above the chat says which computer it runs on, with that computer's files, tools and permissions.
+
+- **What is listed**: the sessions that computer keeps itself, up to its 200 most recently updated ones. Archived and temporary sessions, and sessions of computers paired with that computer, are not listed. Its sessions are not in your projects, because a project is a folder of this computer.
+- **Needs you**: a session that waits for you counts once in **Needs you**, in the badge and in notifications, whichever of its sub-agents asks. It clears when you answer it on either computer.
+- **Answering**: you can answer a question, or allow or deny an approval once, in the open session. CoWork OS reads the request from that computer again before it sends the answer, and that computer's own rules still decide what may run. "Always allow" and other lasting answers are only given on the computer itself. When a request can't be shown here in full, or depends on something only that computer has, such as a draft, a picture, a sign-in or a saved secret, the chat says **Answer this on** and the computer's name.
+- **Offline**: when a computer can't be reached, its sessions stay with their last known state, marked **Offline**. None is shown as running, and none counts under **Needs you** until the computer is back.
+- **Hide a computer's sessions**: choose **Filter sessions** beside the search field, then the computer's name. This only changes the list. You still get notifications.
+- **Change a session**: pin, snooze or sort it into a section here. Rename and archive it on its own computer. When you remove a computer, its sessions leave this list and stay on that computer.
+
+Over a connection without administrator rights, the sessions are listed, but everything they ask is answered on that computer. The browser app doesn't list them; open them there from **Devices**.
+
+See the [session list tests](../src/electron/control-plane/__tests__/remote-session-sync.test.ts), the [answering tests](../src/electron/control-plane/__tests__/remote-sessions.test.ts) and the [desktop and daemon check](../scripts/qa/paired-sidebar-smoke.mjs).
 
 ### Team rooms
 
@@ -537,6 +570,8 @@ curl http://127.0.0.1:18789/health
 - Changed: confirm the new key with whoever runs the server. Then remove the trusted key in the app, or remove the old entry with `ssh-keygen -R <host>` (`ssh-keygen -R "[<host>]:<port>"` for a non-22 port), and trust the new key.
 
 **Tunnel disconnects:**
+
+The built-in tunnel connects again by itself (see [Staying connected](#staying-connected)). For a tunnel you started yourself:
 
 ```bash
 # Use keep-alive options

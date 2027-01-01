@@ -803,6 +803,46 @@ export class GitService {
     return stdout;
   }
 
+  /**
+   * How many lines each of these files, staged or not, gained and lost since the last commit.
+   * A binary file has no count. `bases` has the id of each file in that commit.
+   */
+  static async lineCountsFromLastCommit(folder: string, files: string[]) {
+    const counts = new Map<string, { added: number; removed: number }>();
+    const bases = new Map<string, string>();
+    if (!files.length) return { counts, bases };
+    const { stdout } = await GitService.execRead(
+      [
+        "diff",
+        "--relative",
+        "--raw",
+        "--no-abbrev",
+        "--numstat",
+        "--no-renames",
+        "-z",
+        "HEAD",
+        "--",
+        ...files.map((file) => `:(literal)${file}`),
+      ],
+      folder,
+      true,
+    );
+    const entries = stdout.split("\0");
+    for (let i = 0; i < entries.length; i++) {
+      // The raw lines come first, each followed by its path as an entry of its own.
+      const raw = /^:\d+ \d+ ([0-9a-f]+) [0-9a-f]+ [A-Z]\d*$/.exec(entries[i]);
+      if (raw) {
+        const file = entries[++i];
+        // A file that is new in the index has no version there, only zeros.
+        if (/[^0]/.test(raw[1])) bases.set(file, raw[1]);
+        continue;
+      }
+      const match = /^(\d+)\t(\d+)\t([\s\S]+)$/.exec(entries[i]);
+      if (match) counts.set(match[3], { added: Number(match[1]), removed: Number(match[2]) });
+    }
+    return { counts, bases };
+  }
+
   /** Resolve both values in one local read, without any implicit partial-clone fetches. */
   static async localCheckoutBase(folder: string) {
     const { stdout } = await GitService.execRead(

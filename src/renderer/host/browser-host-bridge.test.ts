@@ -609,7 +609,7 @@ describe("browser host bridge", () => {
   it("polls a compact personality signal while subscribed", async () => {
     vi.useFakeTimers();
     const fakeWindow = stubBrowserWindow();
-    let signal = { agentName: "ThWork", activePersonality: "professional" };
+    let signal = { agentName: "CoWork OS", activePersonality: "professional" };
     const request = vi.fn(async (method: string) => {
       if (method === "desktop.getPersonalitySettingsChangeSignal") return signal;
       throw new Error(`Unexpected RPC method ${method}`);
@@ -1232,6 +1232,7 @@ describe("browser host bridge", () => {
         monospaceSize: 15,
         wordWrap: false,
       },
+      colorThemes: { own: [], light: "paper", dark: null },
     });
 
     await expect(api.listWorkspaces()).resolves.toEqual([workspace]);
@@ -1265,6 +1266,7 @@ describe("browser host bridge", () => {
         monospaceSize: 15,
         wordWrap: false,
       },
+      colorThemes: { own: [], light: "paper", dark: null },
     });
     secondDispose();
   });

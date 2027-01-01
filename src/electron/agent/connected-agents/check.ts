@@ -73,7 +73,12 @@ export async function checkAgent(
         }
         if (model.current !== input.model) await connection.choose(model, input.model);
       }
-      return { status: result("ready"), options: withoutTransport(connection.options) };
+      const cannotAsk = await connection.askProblem();
+      await connection.limitsRead();
+      return {
+        status: { ...result("ready"), ...(cannotAsk ? { cannotAsk } : {}) },
+        options: withoutTransport(connection.options),
+      };
     } finally {
       await connection.discardSession();
     }

@@ -194,10 +194,10 @@ export function buildSuggestionAction(args: {
 }
 
 export function labelForWelcomeAction(action: WelcomeTaskSuggestionAction): string {
-  if (action.type === "task") return tr("zl11.welcome.needsResponse", "Needs response");
-  if (action.type === "settings") return tr("zl11.welcome.settingLabel", "Setting");
-  if (action.type === "url") return tr("zl11.welcome.linkLabel", "Link");
-  return tr("zl11.welcome.askCoWork", "Ask CoWork");
+  if (action.type === "task") return "Needs response";
+  if (action.type === "settings") return "Setting";
+  if (action.type === "url") return "Link";
+  return "Ask ThWork";
 }
 
 export function iconForWelcomeAction(suggestion: WelcomeTaskSuggestion): LucideIcon {

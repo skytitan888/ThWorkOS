@@ -13,7 +13,9 @@ import {
   type StudioProjectKind,
   type StudioSeat,
   type StudioSeatState,
+  type StudioUpdate,
 } from "../../../shared/studio";
+import { formatCount } from "../../utils/plural";
 
 // ---- Names -----------------------------------------------------------------------------------
 
@@ -150,7 +152,7 @@ function arrivalOf(seat: StudioSeat): Arrival {
 const FOR_ONE: Record<Arrival, (name: string) => string> = {
   starts: (name) => `Starts ${name}.`,
   next: (name) => `${name} is working and gets it next.`,
-  answered: (name) => `${name} waits for your answer in its session first.`,
+  answered: (name) => `${name} waits for your answer first.`,
   busy: (name) => `${name} is in a turn. The message waits until it is read or you hand it over.`,
   away: (name) => `${name} can't be reached, so the message waits.`,
 };
@@ -175,22 +177,40 @@ export function describeSend(receivers: readonly StudioSeat[]): string {
   ].join(" ");
 }
 
+/** A message about what an agent wrote: the words first, as a quote. */
+export function quoteMessage(quote: string, body: string): string {
+  const quoted = quote.split("\n").map((line) => `> ${line}`.trimEnd());
+  return `${quoted.join("\n")}\n\n${body}`;
+}
+
 /**
- * The line under a message that somebody has not got yet, or null. Agents that start by
- * themselves take it soon, so they are named only while something holds them back.
+ * The line under a message about who has it, or null. What an agent wrote to another one also says
+ * that it arrived; for the person's own messages and those to everyone only what waits is said.
  */
-export function describeWaiting(
+export function describeDelivery(
   message: Pick<StudioMessage, "deliveries" | "toEveryone" | "fromSeatId">,
   seats: readonly MessageSeat[],
   paused: boolean,
 ): string | null {
-  const waiting = message.deliveries
-    .filter((delivery) => delivery.state === "waiting")
-    .map((delivery) => seats.find((seat) => seat.id === delivery.seatId))
-    .filter((seat): seat is MessageSeat => seat !== undefined);
+  const inState = (state: StudioMessage["deliveries"][number]["state"]) =>
+    message.deliveries
+      .filter((delivery) => delivery.state === state)
+      .map((delivery) => seats.find((seat) => seat.id === delivery.seatId))
+      .filter((seat): seat is MessageSeat => seat !== undefined);
+  const waiting = inState("waiting");
   const forYou = waiting.filter((seat) => !seat.wakesItself || NEEDS_A_START.has(seat.state));
   const held = waiting.filter((seat) => !forYou.includes(seat));
   const lines: string[] = [];
+  if (message.fromSeatId !== null && !message.toEveryone) {
+    const read = inState("read");
+    const delivered = inState("delivered");
+    if (read.length > 0) lines.push(`Read by ${handleNames(read)}.`);
+    // Not "delivered": that reads as if the agent had not looked at it.
+    if (delivered.length > 0) {
+      const turn = delivered.length === 1 ? "its turn" : "their turns";
+      lines.push(`Handed to ${handleNames(delivered)} with ${turn}.`);
+    }
+  }
   if (forYou.length > 0) lines.push(`Not handed over to ${handleNames(forYou)} yet.`);
   if (held.length > 0) {
     if (paused && message.fromSeatId !== null) {
@@ -202,6 +222,28 @@ export function describeWaiting(
     }
   }
   return lines.join(" ") || null;
+}
+
+/** What an agent did beside writing: `Ran 4 commands, looked at 3 pictures, wrote scene.py`. */
+export function describeWork(
+  work: Pick<StudioUpdate, "commands" | "reads" | "pages" | "files" | "pictures">,
+): string | null {
+  const seen = work.pictures.filter((picture) => picture.seen).length;
+  const made = work.pictures.length - seen;
+  const files =
+    work.files.length <= 3
+      ? joinNames(work.files)
+      : joinNames([...work.files.slice(0, 2), `${work.files.length - 2} more files`]);
+  const parts = [
+    work.commands > 0 && `ran ${formatCount(work.commands, "command")}`,
+    work.reads > 0 && `read ${formatCount(work.reads, "file")}`,
+    work.pages > 0 && `took ${formatCount(work.pages, "step")} on the web`,
+    seen > 0 && `looked at ${formatCount(seen, "picture")}`,
+    made > 0 && `made ${formatCount(made, "picture")}`,
+    files && `wrote ${files}`,
+  ].filter((part): part is string => Boolean(part));
+  const line = parts.join(", ");
+  return line ? `${line.charAt(0).toUpperCase()}${line.slice(1)}` : null;
 }
 
 // ---- The channel -----------------------------------------------------------------------------

@@ -37,6 +37,7 @@ import { createLogger } from "../utils/logger";
 import type { RentedMachinesCost } from "../utils/quit-confirmation";
 import type {
   PersonPermit,
+  SessionUpdate,
   StoredSeat,
   StudioBase,
   StudioPart,
@@ -49,6 +50,7 @@ import { CrewService } from "./crew/crew-service";
 import { jobEndNotice } from "./crew/message-text";
 import { StudioMcpServer } from "./crew/mcp-server";
 import { createStudioBridge } from "./crew/studio-bridge";
+import { messagePicturePath } from "./projects/message-pictures";
 import { makeProjectFolder } from "./projects/new-folder";
 import { outputPath } from "./projects/output-files";
 import { ProjectWork } from "./projects/project-work";
@@ -60,7 +62,10 @@ import type { RunKeygen } from "./rentals/machine-key";
 import type { ProviderKeyStore } from "./rentals/provider-keys";
 import type { FetchLike } from "./rentals/providers/http";
 import { RentalService } from "./rentals/rental-service";
+import { TaskFiles } from "./rentals/task-files";
+import { createTaskRentals, setTaskRentals } from "./rentals/task-rentals";
 import type { RentalMachineSettings } from "./rentals/rented-machines";
+import { updatesOfTurns } from "./crew/session-updates";
 import { ServerAgentService } from "./servers/server-agent-service";
 import { StudioSessions, type SessionDaemon } from "./session-port";
 
@@ -69,6 +74,8 @@ const logger = createLogger("Studio");
 const DAY_MS = 24 * 60 * 60_000;
 /** Older renders are in the list of their film; the page of machines shows what is recent. */
 const FILM_JOBS_SHOWN = 200;
+/** What the agents did, on the crew page. */
+const UPDATES_SHOWN = 80;
 /** A part that could not start is tried again after this, then less and less often. */
 const START_AGAIN_MS = 30_000;
 const START_AGAIN_MAX_MS = 10 * 60_000;
@@ -85,6 +92,8 @@ export interface StudioWindowRequest {
   permit: (seatId: string) => PersonPermit;
   /** The system's folder dialog; null when it was cancelled. */
   pickFolder: () => Promise<string | null>;
+  /** The system's dialog for a private key file; null when it was cancelled. */
+  pickKeyFile?: () => Promise<string | null>;
   /** The system's dialog for videos and pictures; empty when it was cancelled. */
   pickOutput?: (startIn: string) => Promise<string | null>;
   reveal?: (file: string) => void;
@@ -120,6 +129,10 @@ export interface StudioServiceDeps {
   keyStore: ProviderKeyStore;
   runKeygen: RunKeygen;
   onResume?: (listener: () => void) => () => void;
+  /** Whether a session is over: finished, failed, cancelled or deleted, and not at work again. */
+  taskOver?: (taskId: string) => Promise<boolean>;
+  /** Tells the person about a machine a session rented, outside of the Studio. */
+  tellPerson?: (taskId: string, alert: StudioAlert) => void;
   imageThumbnail: FilmServiceDeps["imageThumbnail"];
   findProgram: FilmServiceDeps["findProgram"];
 }
@@ -168,7 +181,7 @@ export class StudioService implements StudioPart {
     this.sessions = new StudioSessions({
       daemon: deps.daemon,
       startPersonTask: async (request, origin) => {
-        if (!this.startPersonTask) throw new Error("CoWork is still starting. Try again.");
+        if (!this.startPersonTask) throw new Error("ThWork OS is still starting. Try again.");
         return this.startPersonTask(request, origin);
       },
       assertAgentAccess: deps.assertAgentAccess,
@@ -191,8 +204,17 @@ export class StudioService implements StudioPart {
       onJobEnded: (job) => this.crew.system(jobEndNotice(job)),
       onMachinesChanged: () => this.publish({ scope: "machines" }),
     });
+    const taskFiles = new TaskFiles(deps.store, deps.run);
     this.rentals = new RentalService({
       ...base,
+      taskOver: deps.taskOver,
+      tellPerson: deps.tellPerson,
+      taskLeft: async (rentalId, machineId, taskId) => {
+        const machine = this.machines.machine(machineId);
+        if (!machine) throw new Error("That GPU machine is no longer in the list.");
+        return taskFiles.left(rentalId, machine, taskId);
+      },
+      rentalEnded: (rentalId) => taskFiles.forget(rentalId),
       activity,
       fetch: deps.fetch,
       settings: deps.machineSettings,
@@ -213,6 +235,7 @@ export class StudioService implements StudioPart {
         await this.machines.check(machineId);
         return this.machines.machines().find((machine) => machine.id === machineId)?.reachable;
       },
+      hasBooted: (machineId) => this.machines.hasBooted(machineId),
       keyStore: deps.keyStore,
       runKeygen: deps.runKeygen,
       ...(deps.onResume ? { onResume: deps.onResume } : {}),
@@ -264,6 +287,20 @@ export class StudioService implements StudioPart {
         mcp: this.mcp,
       }),
     );
+    setTaskRentals(
+      createTaskRentals({
+        rentals: this.rentals,
+        files: taskFiles,
+        machine: (id) => this.machines.machine(id),
+        start: () => this.start(),
+        now: this.now,
+      }),
+    );
+  }
+
+  /** A session's machine on a cloud that ends nothing itself is open: the computer stays awake. */
+  rentalNeedsAwake(): boolean {
+    return this.rentals.needsAwake();
   }
 
   /** The window's own way of starting a session. Its handlers are set up after the Studio. */
@@ -278,7 +315,7 @@ export class StudioService implements StudioPart {
    * that failed are tried again: a rented machine that nobody watches goes on costing money.
    */
   start(): Promise<void> {
-    if (this.closing) return Promise.reject(new Error("CoWork is closing."));
+    if (this.closing) return Promise.reject(new Error("ThWork OS is closing."));
     const again =
       this.notStarted.length > 0 &&
       !this.startsNow &&
@@ -325,6 +362,7 @@ export class StudioService implements StudioPart {
 
   private async closeParts(): Promise<void> {
     setStudioBridge(null);
+    setTaskRentals(null);
     clearTimeout(this.startTimer);
     // One request or drive without an answer must not hold up the end of the app. What it was
     // about is known again at the next start: rows are written before anything is asked for.
@@ -441,7 +479,9 @@ export class StudioService implements StudioPart {
     input: StudioMethods[K]["input"],
     request: StudioWindowRequest,
   ): Promise<StudioMethods[K]["output"]> {
-    await this.start();
+    // Asked for every session that is opened, and only reads the store: that must not start the
+    // Studio's work in an app that runs without it.
+    if (method !== "seats.ofSession" && method !== "rentals.ofTask") await this.start();
     if (
       "filmId" in input &&
       typeof input.filmId === "string" &&
@@ -496,8 +536,14 @@ export class StudioService implements StudioPart {
         crew.filmChanged(filmId);
       },
       "films.pickFolder": (_input, request) => this.pickFolder(request),
-      "films.pause": async ({ filmId, paused }) => {
+      "films.pause": async ({ filmId, paused }, request) => {
         await films.pause(filmId, paused);
+        crew.filmChanged(filmId);
+        await crew.pauseChanged(filmId, paused, request.permit);
+      },
+      "films.planStarts": async ({ filmId, on }) => {
+        await films.setPlanStarts(filmId, on);
+        if (!on) this.sessions.revokeProjectStarts(filmId);
         crew.filmChanged(filmId);
       },
       "films.crewMachines": ({ filmId, machineIds }) => this.setCrewMachines(filmId, machineIds),
@@ -524,6 +570,36 @@ export class StudioService implements StudioPart {
         crew.deliver(filmId, seatIds, request.permit),
       "seats.turns": async ({ filmId, seatId }) =>
         servers.turns((await this.seat(filmId, seatId)).id),
+      "seats.updates": async ({ filmId }) => {
+        const seats = await this.store.listSeats(filmId, false);
+        const updates = await Promise.all(
+          seats.map(async (seat) =>
+            (await this.updatesOf(seat)).map(({ pictures, ...update }) => ({
+              ...update,
+              seatId: seat.id,
+              pictures: pictures.map(({ file: _file, ...picture }) => picture),
+            })),
+          ),
+        );
+        return updates
+          .flat()
+          .sort((a, b) => b.at - a.at)
+          .slice(0, UPDATES_SHOWN);
+      },
+      "seats.picture": async ({ filmId, seatId, pictureId, width }) => {
+        const updates = await this.updatesOf(await this.seat(filmId, seatId));
+        const picture = updates
+          .flatMap(({ pictures }) => pictures)
+          .find(({ id }) => id === pictureId);
+        if (!picture) return { problem: "The agent has a newer version of this picture." };
+        return films.workspacePicture(filmId, picture.file, width);
+      },
+      "seats.ofSession": async ({ taskId }) => {
+        const found = await crew.seatForTask(taskId);
+        if (!found) return null;
+        const { film, seat } = found;
+        return { filmId: film.id, filmName: film.name, handle: seat.handle, paused: film.paused };
+      },
       "seats.pushFiles": async ({ filmId, seatId, paths }) =>
         servers.pushFiles(await this.seat(filmId, seatId), await films.project(filmId), paths),
       "seats.remoteFiles": async ({ filmId, seatId }) =>
@@ -540,6 +616,13 @@ export class StudioService implements StudioPart {
       },
 
       "messages.send": (input, request) => crew.sendMessage(input, request.permit),
+      "messages.picture": async ({ filmId, messageId, name, width }) => {
+        const message = await this.store.getMessage(messageId);
+        if (message?.filmId !== filmId || !message.pictures?.includes(name)) {
+          return { problem: "This picture is not there anymore." };
+        }
+        return films.workspacePicture(filmId, messagePicturePath(messageId, name), width);
+      },
       "messages.older": ({ filmId, beforeSeq }) => crew.olderMessages(filmId, beforeSeq),
       "claims.release": ({ filmId, claimId }) => crew.releaseClaim(filmId, claimId),
 
@@ -579,6 +662,18 @@ export class StudioService implements StudioPart {
       "clouds.saveKey": ({ cloud, key }) => rentals.saveKey(cloud, key),
       "clouds.removeKey": ({ cloud }) => rentals.removeKey(cloud),
       "clouds.offers": () => rentals.offers(),
+      "clouds.sshKeys": async () => rentals.sshKeyCandidates(),
+      "clouds.setSshKey": async ({ cloud, from }, request) => {
+        if (from === "own") return rentals.setSshKey(cloud, null);
+        if (from === "file") {
+          const file = await request.pickKeyFile?.();
+          return file ? rentals.setSshKey(cloud, file) : null;
+        }
+        const found = rentals.sshKeyCandidates().find((one) => one.machineId === from.machineId);
+        if (!found) throw new Error("That GPU machine has no key file any more.");
+        return rentals.setSshKey(cloud, found.file);
+      },
+      "rentals.ofTask": ({ taskId }) => rentals.ofTask(taskId),
       "rentals.rent": (input) => rentals.rent(input),
       "rentals.reviewEnd": ({ rentalId }) => rentals.reviewEnd(rentalId),
       "rentals.end": ({ rentalId, confirmation }) => rentals.end(rentalId, confirmation),
@@ -765,6 +860,11 @@ export class StudioService implements StudioPart {
       throw new Error("This agent is no longer in the crew.");
     }
     return seat;
+  }
+
+  private async updatesOf(seat: StoredSeat): Promise<SessionUpdate[]> {
+    if (seat.runtime.kind === "server") return updatesOfTurns(await this.servers.turns(seat.id));
+    return seat.taskId ? this.sessions.updates(seat.taskId) : [];
   }
 
   private async machinesSnapshot(): Promise<StudioMachinesSnapshot> {

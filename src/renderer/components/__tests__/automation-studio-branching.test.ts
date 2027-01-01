@@ -26,7 +26,7 @@ describe("Automation Studio conditional authoring", () => {
       id: "ai.summarize",
       kind: "ai",
       category: "AI",
-      provider: "ThWork",
+      provider: "CoWork OS",
       name: "Summarize",
       description: "Summarize input",
       risk: "read",

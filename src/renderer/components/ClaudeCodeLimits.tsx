@@ -11,6 +11,7 @@ import {
   hasReset,
   limitsAreDue,
   summarizeClaudeCodeLimits,
+  type ClaudeCodeLimitSummary,
 } from "../claude-code/limits-text";
 import { usePageVisible } from "../hooks/usePageVisible";
 import { useDismissable } from "./calm/useDismissable";
@@ -18,6 +19,46 @@ import "./claude-code.css";
 
 /** Measurements by users, collected in Claude Code's own issue tracker. */
 const CLAUDE_P_LIMIT_REPORT = "https://github.com/anthropics/claude-code/issues/97074";
+
+/** One bar for each plan limit. */
+export function LimitRows({ limits, now }: { limits: ClaudeCodeLimits; now: number }) {
+  return limits.windows.map((window) => {
+    const key = `${window.kind}:${window.scope ?? ""}`;
+    // The figure is from before the reset. There is no right one until the next read.
+    if (hasReset(window, now)) {
+      return (
+        <div className="claude-code-limit" key={key}>
+          <div className="claude-code-limit-text">
+            <span>{claudeCodeLimitLabel(window)}</span>
+            <span>Reset {formatLimitTime(window.resetsAt!, now)} · no new figure yet</span>
+          </div>
+          <div className="claude-code-bar" aria-hidden="true" />
+        </div>
+      );
+    }
+    return (
+      <div className="claude-code-limit" key={key}>
+        <div className="claude-code-limit-text">
+          <span>{claudeCodeLimitLabel(window)}</span>
+          <span>
+            {Math.round(window.percent)}% used
+            {window.resetsAt ? ` · resets ${formatLimitTime(window.resetsAt, now)}` : ""}
+          </span>
+        </div>
+        <div
+          className={`claude-code-bar ${window.severity}`}
+          role="progressbar"
+          aria-label={claudeCodeLimitLabel(window)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(window.percent)}
+        >
+          <span style={{ width: `${window.percent}%` }} />
+        </div>
+      </div>
+    );
+  });
+}
 
 export function ClaudeCodeLimitsView({
   limits,
@@ -57,46 +98,11 @@ export function ClaudeCodeLimitsView({
           {noticeText}
         </p>
       )}
-      {limits.windows.map((window) => {
-        const key = `${window.kind}:${window.scope ?? ""}`;
-        // The figure is from before the reset. There is no right one until the next read.
-        if (hasReset(window, now)) {
-          return (
-            <div className="claude-code-limit" key={key}>
-              <div className="claude-code-limit-text">
-                <span>{claudeCodeLimitLabel(window)}</span>
-                <span>Reset {formatLimitTime(window.resetsAt!, now)} · no new figure yet</span>
-              </div>
-              <div className="claude-code-bar" aria-hidden="true" />
-            </div>
-          );
-        }
-        return (
-          <div className="claude-code-limit" key={key}>
-            <div className="claude-code-limit-text">
-              <span>{claudeCodeLimitLabel(window)}</span>
-              <span>
-                {Math.round(window.percent)}% used
-                {window.resetsAt ? ` · resets ${formatLimitTime(window.resetsAt, now)}` : ""}
-              </span>
-            </div>
-            <div
-              className={`claude-code-bar ${window.severity}`}
-              role="progressbar"
-              aria-label={claudeCodeLimitLabel(window)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(window.percent)}
-            >
-              <span style={{ width: `${window.percent}%` }} />
-            </div>
-          </div>
-        );
-      })}
+      <LimitRows limits={limits} now={now} />
       {limits.unreadable ? (
         <p className="claude-code-warning">
           Claude Code reported {limits.unreadable} more{" "}
-          {limits.unreadable === 1 ? "limit" : "limits"} that CoWork can't read. Run /usage in
+          {limits.unreadable === 1 ? "limit" : "limits"} that ThWork OS can't read. Run /usage in
           Claude Code to see everything.
         </p>
       ) : null}
@@ -117,7 +123,7 @@ export function ClaudeCodeLimitsView({
       {limits.state === "unavailable" && (
         <p className="settings-description">
           {limits.stopped
-            ? "This version of Claude Code would use a model call to report its limits, so CoWork stopped asking."
+            ? "This version of Claude Code would use a model call to report its limits, so ThWork OS stopped asking."
             : "Claude Code did not report readable limits."}{" "}
           Run /usage in Claude Code to see them.
         </p>
@@ -131,13 +137,13 @@ export function ClaudeCodeLimitsView({
           {limits.checkedAt
             ? ` ${formatLimitAge(limits.checkedAt, now)}, at ${formatLimitTime(limits.checkedAt, now)}`
             : ""}
-          . Your use since then is not included. The figures cover all your use, also outside
-          CoWork.
+          . Your use since then is not included. The figures cover all your use, also outside CoWork
+          OS.
         </p>
       )}
       {limits.state === "available" && (
         <p className="settings-description">
-          Your 5-hour limit can run out sooner here than in a terminal. CoWork starts Claude Code
+          Your 5-hour limit can run out sooner here than in a terminal. ThWork OS starts Claude Code
           with <code>claude -p</code>, and people who compared the two measured about 1.5 to 2 times
           the use for the same work. Anthropic hasn't confirmed or explained it.{" "}
           <button
@@ -153,7 +159,7 @@ export function ClaudeCodeLimitsView({
         <p className="claude-code-warning" role="status">
           The last refresh, at {formatLimitTime(limits.failedAt, now)}, failed.
           {limits.retryAt !== undefined && limits.retryAt > now
-            ? ` CoWork tries again after ${formatLimitTime(limits.retryAt, now)}.`
+            ? ` ThWork OS tries again after ${formatLimitTime(limits.retryAt, now)}.`
             : ""}
         </p>
       )}
@@ -206,6 +212,44 @@ export function useCurrentLimits(
   return now;
 }
 
+/** A ring filled as far as the fullest plan limit. A click opens every limit. */
+export function LimitRingButton({
+  summary,
+  open,
+  onClick,
+}: {
+  summary: ClaudeCodeLimitSummary;
+  open: boolean;
+  onClick: () => void;
+}) {
+  const label = `Plan limits: ${summary.text}`;
+  return (
+    <button
+      type="button"
+      className={`claude-code-ring ${summary.tone}`}
+      title={label}
+      aria-label={label}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle className="claude-code-ring-track" cx="8" cy="8" r={RADIUS} />
+        {summary.percent > 0 && (
+          <circle
+            className="claude-code-ring-fill"
+            cx="8"
+            cy="8"
+            r={RADIUS}
+            strokeDasharray={`${(summary.percent / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+            transform="rotate(-90 8 8)"
+          />
+        )}
+      </svg>
+    </button>
+  );
+}
+
 /**
  * Beside the task type of a Claude Code session: a ring filled as far as the fullest plan limit.
  * A click opens every limit. Nothing is drawn while Claude Code has reported nothing current.
@@ -235,35 +279,16 @@ export function ClaudeCodeLimitRing({ state }: { state: ClaudeCodeState | null }
       setBusy(false);
     }
   };
-  const label = `Plan limits: ${summary.text}`;
   return (
     <div className="claude-code-popover-wrap" ref={ref}>
-      <button
-        type="button"
-        className={`claude-code-ring ${summary.tone}`}
-        title={label}
-        aria-label={label}
-        aria-haspopup="dialog"
-        aria-expanded={open}
+      <LimitRingButton
+        summary={summary}
+        open={open}
         onClick={() => {
           setOpen(!open);
           if (!open) void load(false);
         }}
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-          <circle className="claude-code-ring-track" cx="8" cy="8" r={RADIUS} />
-          {summary.percent > 0 && (
-            <circle
-              className="claude-code-ring-fill"
-              cx="8"
-              cy="8"
-              r={RADIUS}
-              strokeDasharray={`${(summary.percent / 100) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-              transform="rotate(-90 8 8)"
-            />
-          )}
-        </svg>
-      </button>
+      />
       {open && (
         <div
           className="claude-code-popover right"

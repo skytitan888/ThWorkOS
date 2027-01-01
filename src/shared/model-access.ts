@@ -63,6 +63,7 @@ const ACCESS_KIND_OVERRIDES: Partial<Record<LLMProviderType, ModelAccessKind>> =
   mlx: "local",
   omlx: "local",
   "rapid-mlx": "local",
+  "this-computer": "local",
   moa: "orchestration",
 };
 
@@ -97,7 +98,7 @@ const BILLING_NOTICES: Record<ModelAccessKind, string> = {
   api: "Usage is billed directly by the configured provider.",
   gateway: "Usage and routing are controlled by the configured gateway or upstream provider.",
   cloud: "Usage is billed through the configured cloud account.",
-  local: "Local inference has no CoWork charge; local compute and hosting costs still apply.",
+  local: "Local inference has no CoWork OS charge; local compute and hosting costs still apply.",
   mixed: "The selected account or API route controls eligibility, limits, and billing.",
   orchestration: "Each model route in the orchestration bills according to its provider.",
 };
@@ -116,6 +117,7 @@ export const FEATURED_PROVIDER_TYPES: readonly LLMProviderType[] = [
   "kimi",
   "minimax",
   "opencode-go",
+  "this-computer",
   "ollama",
 ];
 

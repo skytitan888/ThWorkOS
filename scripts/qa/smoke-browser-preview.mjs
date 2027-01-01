@@ -1153,7 +1153,7 @@ async function runBrowserUiSmoke({ base, port, token, profile, awarenessWorkspac
 
     await page.locator('.settings-sidebar [data-tab="memory"]').click();
     await page.locator("#memory-workspace").selectOption(awarenessWorkspaceId);
-    await page.getByRole("tab", { name: "What CoWork knows", exact: true }).click();
+    await page.getByRole("tab", { name: "What CoWork OS knows", exact: true }).click();
     const qaFact = "Disposable browser UI memory prefers blue notebooks";
     const correctedFact = "Disposable browser UI memory prefers green notebooks";
     const factInput = page.getByLabel("New memory", { exact: true });
@@ -1262,8 +1262,8 @@ async function runBrowserUiSmoke({ base, port, token, profile, awarenessWorkspac
     }
     await page.getByRole("button", { name: "From another assistant", exact: true }).click();
     // Two-step copy/paste import dialog (categorized import, 0.5.60).
-    const importDialog = page.getByRole("dialog", { name: "Import memory to CoWork" });
-    await importDialog.getByLabel("Paste results below to add to CoWork's memory", { exact: true }).fill("- The disposable browser UI memory project uses green notebooks.");
+    const importDialog = page.getByRole("dialog", { name: "Import memory to CoWork OS" });
+    await importDialog.getByLabel("Paste results below to add to CoWork OS's memory", { exact: true }).fill("- The disposable browser UI memory project uses green notebooks.");
     await importDialog.getByRole("button", { name: "Add to memory", exact: true }).click();
     await importDialog.getByRole("heading", { name: "Added to memory", exact: true }).waitFor();
     await page.getByRole("button", { name: "Close import popup", exact: true }).click();
@@ -1407,6 +1407,7 @@ async function main() {
         COWORK_BOOTSTRAP_WORKSPACE_PATH: workspace,
         COWORK_BOOTSTRAP_WORKSPACE_NAME: "Browser smoke workspace",
         COWORK_IMPORT_ENV_SETTINGS: "0",
+        COWORK_SKIP_ENV_FILE: "1",
       },
       stdio: ["ignore", "pipe", "pipe"],
       detached: process.platform !== "win32",
@@ -2636,6 +2637,7 @@ async function main() {
           COWORK_BOOTSTRAP_WORKSPACE_PATH: workspace,
           COWORK_BOOTSTRAP_WORKSPACE_NAME: "Browser smoke workspace",
           COWORK_IMPORT_ENV_SETTINGS: "0",
+          COWORK_SKIP_ENV_FILE: "1",
           COWORK_APPROVAL_PROMPTS: "on",
         },
         stdio: ["ignore", "pipe", "pipe"],

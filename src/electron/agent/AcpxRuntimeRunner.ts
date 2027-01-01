@@ -53,6 +53,8 @@ export interface AcpxPromptResult {
    * command. These are claims; callers must confirm the files exist before relying on them.
    */
   changedPaths?: string[];
+  /** The last thing it asked for was refused. Some programs end their turn there without a word. */
+  lastRequestRefused?: true;
 }
 
 /**
@@ -738,7 +740,7 @@ export class AcpxRuntimeRunner {
             settled = true;
             reject(
               new AcpxRuntimeUnavailableError(
-                `acpx is not installed and CoWork could not launch it via npx acpx@${ACPX_PINNED_VERSION}`,
+                `acpx is not installed and CoWork OS could not launch it via npx acpx@${ACPX_PINNED_VERSION}`,
               ),
             );
             return;

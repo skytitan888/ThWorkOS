@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import {
-  allowsConnectedAgent,
+  askFirstWords,
+  connectedAgentAccessFor,
   connectedAgentAccessMessage,
   getConnectedAgentRuntime,
   type ConnectedAgentChoices,
+  type ConnectedAgentKind,
   type ConnectedAgentsState,
   type ConnectedAgentView,
+  type PlanLimits,
 } from "../../shared/connected-agents";
 import type { AccessProfileDefinition } from "../../shared/access-profiles";
 import type { ConnectedAgentRuntimeConfig, Task } from "../../shared/types";
@@ -34,7 +37,21 @@ export function useConnectedAgents(enabled = true): ConnectedAgentsState | null 
     const onChanged = (event: Event) =>
       setState((event as CustomEvent<ConnectedAgentsState>).detail);
     window.addEventListener(CHANGED_EVENT, onChanged);
-    return () => window.removeEventListener(CHANGED_EVENT, onChanged);
+    const stopLimits = window.electronAPI.onConnectedAgentLimits?.(({ agentId, limits }) =>
+      setState(
+        (current) =>
+          current && {
+            ...current,
+            agents: current.agents.map((agent) =>
+              agent.id === agentId ? { ...agent, limits } : agent,
+            ),
+          },
+      ),
+    );
+    return () => {
+      window.removeEventListener(CHANGED_EVENT, onChanged);
+      stopLimits?.();
+    };
   }, [enabled]);
   return state;
 }
@@ -60,6 +77,10 @@ export interface AgentSessions {
   chosenRuntime: ConnectedAgentRuntimeConfig | null;
   /** The agent the open session runs in. */
   running: ConnectedAgentRuntimeConfig | null;
+  /** Which program that is; undefined while it isn't known. */
+  runningProgram?: ConnectedAgentKind;
+  /** Its plan limits, once it reported them. */
+  runningLimits?: PlanLimits;
   forNewSession?: AgentChoice;
   forSession?: AgentChoice;
 }
@@ -117,6 +138,8 @@ export function useAgentSessions(input: {
       ? { kind: "agent", agentId: chosen.id, name: chosen.name, options: choices }
       : null,
     running,
+    runningProgram: runningAgent?.program,
+    runningLimits: runningAgent?.limits,
     forNewSession:
       offerNew && agents.length > 0
         ? {
@@ -155,10 +178,19 @@ const goneAgent = (runtime: ConnectedAgentRuntimeConfig): ConnectedAgentView => 
 });
 
 /** The access menu's text for a profile while an agent is selected. */
-export const describeAgentAccess = (name: string, profile: AccessProfileDefinition): string =>
-  allowsConnectedAgent(profile)
-    ? `${name} changes files, runs commands and uses the network, and decides itself what to ask. CoWork's protected locations and blocked commands stay off limits for what it asks about.`
-    : connectedAgentAccessMessage(name);
+export function describeAgentAccess(
+  name: string,
+  profile: AccessProfileDefinition,
+  program?: ConnectedAgentKind,
+): string {
+  const access = connectedAgentAccessFor(profile, program);
+  if (access === "ask") {
+    return `${name} ${askFirstWords(program)} It runs outside CoWork OS's sandbox, so CoWork OS relies on it to ask.`;
+  }
+  return access === "full"
+    ? `${name} changes files, runs commands and uses the network, and decides itself what to ask. CoWork OS's protected locations and blocked commands stay off limits for what it asks about.`
+    : connectedAgentAccessMessage(name, program);
+}
 
 /** What an agent needs before it can take a session, or null when it is ready or unchecked. */
 export function describeAgentProblem(agent: ConnectedAgentView): string | null {

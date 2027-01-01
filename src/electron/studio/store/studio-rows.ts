@@ -114,6 +114,7 @@ export function filmFromRow(row: Row): StudioProject {
       ? { fps: num(row.fps), width: num(row.width), height: num(row.height) }
       : { kind: oneOf(row.project_kind, STUDIO_WORK_KINDS, "general") }),
     paused: row.paused !== 0,
+    ...(row.plan_starts === 1 ? { planStarts: true } : {}),
     // An unreadable list opens no machine to the agents.
     crewMachineIds: parseList(row.crew_machine_ids, isString),
     createdAt: num(row.created_at),
@@ -292,7 +293,11 @@ export function messageToRow(message: Omit<UnreadMessage, "deliveries">): Row {
   };
 }
 
-export function messageFromRow(row: Row, deliveries: StudioDelivery[]): StudioMessage {
+export function messageFromRow(
+  row: Row,
+  deliveries: StudioDelivery[],
+  pictures: string[] = [],
+): StudioMessage {
   return {
     id: text(row.id),
     filmId: text(row.film_id),
@@ -303,6 +308,7 @@ export function messageFromRow(row: Row, deliveries: StudioDelivery[]): StudioMe
     toEveryone: row.to_everyone !== 0,
     forDirector: row.for_director !== 0,
     body: text(row.body),
+    ...(pictures.length > 0 ? { pictures } : {}),
     ...optional<"shotId", string>("shotId", row.shot_id),
     ...optional<"replyToId", string>("replyToId", row.reply_to_id),
     createdAt: num(row.created_at),

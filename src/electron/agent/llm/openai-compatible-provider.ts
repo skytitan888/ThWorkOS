@@ -189,7 +189,9 @@ function resolveChatCompletionsUrl(baseUrl: string, providerType?: LLMProviderTy
 }
 
 function resolveModelsUrl(baseUrl: string, providerType?: LLMProviderType): string {
-  return joinUrl(normalizeBaseUrl(baseUrl, providerType), "/models");
+  const url = joinUrl(normalizeBaseUrl(baseUrl, providerType), "/models");
+  // TrustedRouter's list also holds image, audio and embedding models unless text is asked for.
+  return providerType === "trustedrouter" ? `${url}?output_modalities=text&view=compact` : url;
 }
 
 export interface OpenAICompatibleProviderOptions {
@@ -210,6 +212,10 @@ export interface OpenAICompatibleProviderOptions {
    * Defaults to on for local model providers, off for hosted APIs.
    */
   textToolCallFallback?: boolean;
+  /** Sent as `chat_template_kwargs`, for servers that render the model's own chat template. */
+  chatTemplateOptions?: Record<string, boolean>;
+  /** Sends the chat requests in place of the global `fetch`, for a server with other time limits. */
+  chatFetch?: typeof fetch;
 }
 
 export class OpenAICompatibleProvider implements LLMProvider {
@@ -225,6 +231,8 @@ export class OpenAICompatibleProvider implements LLMProvider {
   private requestTimeoutMs?: number;
   private discoveryTimeoutMs?: number;
   private readonly textToolCallFallback: boolean;
+  private readonly chatTemplateOptions?: Record<string, boolean>;
+  private readonly chatFetch?: typeof fetch;
   private vertexResponsesProvider?: LLMProvider;
 
   constructor(options: OpenAICompatibleProviderOptions) {
@@ -241,6 +249,8 @@ export class OpenAICompatibleProvider implements LLMProvider {
     this.extraHeaders = options.extraHeaders;
     this.requestTimeoutMs = options.requestTimeoutMs;
     this.discoveryTimeoutMs = options.discoveryTimeoutMs;
+    this.chatTemplateOptions = options.chatTemplateOptions;
+    this.chatFetch = options.chatFetch;
     this.textToolCallFallback =
       options.textToolCallFallback ?? isTextToolCallFallbackEnabledByDefault(options.type);
   }
@@ -556,7 +566,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
       };
       this.addAuthHeaders(headers);
 
-      const response = await fetch(this.chatCompletionsUrl, {
+      const response = await (this.chatFetch ?? fetch)(this.chatCompletionsUrl, {
         method: "POST",
         headers,
         body: JSON.stringify({
@@ -582,6 +592,7 @@ export class OpenAICompatibleProvider implements LLMProvider {
               }
             : {}),
           ...this.getToolRequestExtras(model, tools),
+          ...(this.chatTemplateOptions ? { chat_template_kwargs: this.chatTemplateOptions } : {}),
           ...buildOpenAIPromptCacheFields(request.promptCache, request.model),
         }),
         ...(deadline.signal ? { signal: deadline.signal } : {}),

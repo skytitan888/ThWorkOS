@@ -12,14 +12,14 @@ import type { BotDesktopNetwork, BotWorksOn } from "./bot-computer";
 import type { BotFileAccess } from "./bot-containment";
 import type { GameBriefStatus } from "./game-brief";
 import type { ClawHubSkillRef } from "./clawhub-skill-ref";
-import { GPU_TOOL_NAMES } from "./gpu-machines";
+import { GPU_RENTAL_TOOL_NAMES, GPU_TOOL_NAMES } from "./gpu-machines";
 import { DEFAULT_OPENAI_SPEECH_VOICE, type OpenAISpeechVoice } from "./openai-voices";
 
 // Core types shared between main and renderer processes
 
 // Theme and Appearance types
 export type ThemeMode = "light" | "dark" | "system";
-export type VisualTheme = "terminal" | "warm" | "oblivion" | "calm";
+export type VisualTheme = "warm" | "oblivion" | "calm";
 export type AccentColor =
   | "cyan"
   | "blue"
@@ -57,6 +57,7 @@ export type RunningSendMode = "steer" | "queue";
 
 export interface AppearanceSettings {
   typography?: import("./typography").Typography;
+  colorThemes?: import("./color-themes").ColorThemeSettings;
   themeMode: ThemeMode;
   visualTheme: VisualTheme;
   accentColor: AccentColor;
@@ -77,7 +78,7 @@ export interface AppearanceSettings {
   disclaimerAccepted?: boolean;
   onboardingCompleted?: boolean;
   onboardingCompletedAt?: string; // ISO timestamp of when onboarding was completed
-  assistantName?: string; // User-chosen name for the assistant (default: "CoWork")
+  assistantName?: string; // User-chosen name for the assistant (default: "CoWork OS")
 }
 
 // Tray (Menu Bar) Settings
@@ -916,6 +917,9 @@ export type EventType =
   // Suggested tasks (propose_task): payload TaskProposalEventPayload
   | "task_proposal_created"
   | "task_proposal_updated"
+  // Skill drafts offered in the conversation: payload SkillDraftEventPayload
+  | "skill_draft_created"
+  | "skill_draft_updated"
   // Child sessions (start_session): payload ChildSessionEventPayload
   | "child_session_started"
   // Connector screens (MCP Apps): payload ConnectorScreenEventPayload
@@ -1778,6 +1782,11 @@ export type ToolType =
   | "gpu_job_status"
   | "gpu_job_wait"
   | "gpu_job_stop"
+  | "gpu_rental_offers"
+  | "gpu_rent"
+  | "gpu_rental_status"
+  | "gpu_rental_extend"
+  | "gpu_end_rental"
   // Notion
   | "notion_action"
   // Box
@@ -1941,6 +1950,7 @@ export const TOOL_GROUPS = {
   // Write operations - medium risk
   "group:write": [
     "proof_lab_verify",
+    "gemini_create_media",
     "generate_video",
     "get_video_generation_job",
     "cancel_video_generation_job",
@@ -2008,6 +2018,7 @@ export const TOOL_GROUPS = {
     "http_request",
     "desktop_open_url",
     "generate_image",
+    "gemini_create_media",
     "generate_video",
     "get_video_generation_job",
     "cancel_video_generation_job",
@@ -2031,6 +2042,12 @@ export const TOOL_GROUPS = {
     "gpu_job_status",
     "gpu_job_wait",
     "gpu_job_stop",
+    // Renting one, after the person's yes to the price and a budget.
+    "gpu_rental_offers",
+    "gpu_rent",
+    "gpu_rental_status",
+    "gpu_rental_extend",
+    "gpu_end_rental",
     "notion_action",
     "box_action",
     "onedrive_action",
@@ -2302,6 +2319,11 @@ export const TOOL_RISK_LEVELS: Record<ToolType, ToolRiskLevel> = {
   gpu_job_status: "network",
   gpu_job_wait: "network",
   gpu_job_stop: "network",
+  gpu_rental_offers: "network",
+  gpu_rent: "network",
+  gpu_rental_status: "network",
+  gpu_rental_extend: "network",
+  gpu_end_rental: "network",
   notion_action: "network",
   box_action: "network",
   onedrive_action: "network",
@@ -2424,8 +2446,10 @@ export const CONTEXT_TOOL_RESTRICTIONS: Record<
       "read_terminal",
       // The owner's rented machines, reached with their SSH key and billed to them.
       ...GPU_TOOL_NAMES,
+      ...GPU_RENTAL_TOOL_NAMES,
       // The owner's film crew can start jobs on those machines and holds private messages.
       ...STUDIO_CREW_TOOLS,
+      "gemini_create_media",
     ],
     requireApprovalFor: ["delete_file"],
   },
@@ -2442,8 +2466,10 @@ export const CONTEXT_TOOL_RESTRICTIONS: Record<
       "read_terminal",
       // The owner's rented machines, reached with their SSH key and billed to them.
       ...GPU_TOOL_NAMES,
+      ...GPU_RENTAL_TOOL_NAMES,
       // The owner's film crew can start jobs on those machines and holds private messages.
       ...STUDIO_CREW_TOOLS,
+      "gemini_create_media",
     ],
     requireApprovalFor: ["delete_file"],
   },
@@ -2767,8 +2793,11 @@ export interface AgentConfig {
   startedFrom?: import("./child-sessions").StartedFrom;
   /** Set only by the daemon: facts for the model's first turn that the conversation doesn't show. */
   startNote?: string;
-  /** Main-process origin for the first provider turn, including while it waits in the queue. */
-  studioInitialTurn?: "automatic" | "person";
+  /**
+   * Main-process origin for the first provider turn, including while it waits in the queue.
+   * "project": they let messages start agents on their plans in this project.
+   */
+  studioInitialTurn?: "automatic" | "person" | "project";
   /** Issued in the main process. Reopening the same transfer returns the existing task. */
   agentHandoff?: import("./agent-handoff").AgentHandoffReceipt;
   /** Internal scheduled-job identifier used to prevent duplicate cron task creation after restarts. */
@@ -2805,6 +2834,12 @@ export interface AgentConfig {
   gatewaySenderIsOwner?: boolean;
   /** Contact reference of the channel sender (`gateway:<channel>:<user id>`), set with it. */
   gatewaySenderRef?: string;
+  /**
+   * Set by the gateway router (never accepted from the renderer): who asked for this session
+   * in a chat, unless that is known to be the owner. For display and queue order only. It goes
+   * with the work to helpers and to another agent, and not to a branch.
+   */
+  gatewayRequester?: import("./gateway-requester").GatewayRequester;
   /** Trigger, gateway chat and thread identifiers of the task's origin (see TaskOriginRefs). */
   originRefs?: TaskOriginRefs;
   /** Resolved gateway specialization record that shaped the task. */
@@ -3186,6 +3221,8 @@ export interface Task {
   userPrompt?: string; // Original user prompt (before agent dispatch formatting)
   sidebarPromptPreview?: string; // Bounded prompt preview for sidebar title/search summaries
   sidebarAgentLabel?: string; // Display only. Never used to select or start an agent.
+  /** The paired computer it runs on. Set only in the window that lists it, never stored. */
+  pairedComputer?: { id: string; name: string; online: boolean };
   status: TaskStatus;
   pinned?: boolean;
   workspaceId: string;
@@ -4844,6 +4881,8 @@ export type TaskStatusStripState =
 
 export interface TaskStatusStripViewModel {
   visible: boolean;
+  /** The run ended well and the conversation, with its files line, says everything there is. */
+  saidByConversation?: boolean;
   state: TaskStatusStripState;
   tone: "neutral" | "active" | "success" | "warning" | "danger";
   primaryLabel: string;
@@ -5876,6 +5915,12 @@ export interface RequestUserInputQuestion {
    */
   appCard?: import("./approval-app-card").ApprovalAppCard;
   /**
+   * The GPU machine an approval would rent, or give more money to: price, estimate and budget.
+   * Set only by the main process for approvals; presentation only, and the answer is still one
+   * of `options`.
+   */
+  rentalCard?: import("./approval-rental-card").ApprovalRentalCard;
+  /**
    * The integration a "connect" card asks the person to sign in to. Set only by the main
    * process (src/shared/connector-connect.ts); the server connecting answers the card.
    */
@@ -5887,6 +5932,8 @@ export interface RequestUserInputPreview {
   text: string;
   /** Characters left out when the content was longer than the card shows. */
   omittedChars?: number;
+  /** The same change file by file, when all of it fits. `text` is for places that can't draw it. */
+  changes?: RequestUserInputFileChange[];
   /** For a command: what in it needs the person's yes. */
   risks?: CommandRisk[];
   /** Places beyond the listed ones. Each reason is listed at least once. */
@@ -5897,6 +5944,19 @@ export interface RequestUserInputPreview {
   purpose?: string;
   /** What happens when nobody answers, where that is not simply waiting. */
   unanswered?: string;
+}
+
+/** One file an approval would change. */
+export interface RequestUserInputFileChange {
+  /** As the person reads it, inside the workspace where that is possible. */
+  path: string;
+  /** The file as the request names it. The copy captured for this request has the same name. */
+  target: string;
+  /** The text that is replaced. Absent when the whole file is written. */
+  before?: string;
+  after: string;
+  /** Every match of `before` is replaced, not one. */
+  everyMatch?: boolean;
 }
 
 /** One reason a command needs consent, and the part of the command it is about. */
@@ -8799,6 +8859,10 @@ export const IPC_CHANNELS = {
   TASK_PROPOSAL_START_ALL: "taskProposal:startAll",
   TASK_PROPOSAL_DO_HERE: "taskProposal:doHere",
   TASK_PROPOSAL_DISMISS: "taskProposal:dismiss",
+  // Skill drafts offered in a conversation (docs/skill-suggestions.md)
+  SKILL_DRAFT_LIST: "skillDraft:list",
+  SKILL_DRAFT_SAVE: "skillDraft:save",
+  SKILL_DRAFT_DECLINE: "skillDraft:decline",
   TASK_RENAME: "task:rename",
   TASK_ARCHIVE: "task:archive",
   TASK_UNARCHIVE: "task:unarchive",
@@ -9175,6 +9239,7 @@ export const IPC_CHANNELS = {
   TASK_QUEUED_INPUTS: "task:queuedInputs",
   TASK_EDIT_QUEUED_INPUT: "task:editQueuedInput",
   TASK_DELETE_QUEUED_INPUT: "task:deleteQueuedInput",
+  TASK_HOLD_QUEUED_INPUT: "task:holdQueuedInput",
   TASK_STEP_FEEDBACK: "task:stepFeedback", // Send feedback on an in-progress step
   TASK_SEND_STDIN: "task:sendStdin", // Send stdin input to running command
   TASK_KILL_COMMAND: "task:killCommand", // Kill running command (Ctrl+C)
@@ -9233,6 +9298,7 @@ export const IPC_CHANNELS = {
   CUSTOM_SKILL_OPEN_FOLDER: "customSkill:openFolder",
   CUSTOM_SKILL_GET_SETTINGS: "customSkill:getSettings",
   CUSTOM_SKILL_SET_EXTERNAL_DIRS: "customSkill:setExternalDirs",
+  CUSTOM_SKILL_SET_SUGGESTIONS: "customSkill:setSuggestions",
   CUSTOM_SKILL_OPEN_EXTERNAL_FOLDER: "customSkill:openExternalFolder",
 
   // Skill Registry (SkillHub)
@@ -9752,6 +9818,7 @@ export const IPC_CHANNELS = {
   DEVICE_GET_SUMMARY: "device:getSummary",
   DEVICE_CONNECT: "device:connect",
   DEVICE_DISCONNECT: "device:disconnect",
+  DEVICE_RETRY_CONNECTIONS: "device:retryConnections",
   DEVICE_PROXY_REQUEST: "device:proxyRequest",
   DEVICE_LIST_TASKS: "device:listTasks",
   DEVICE_LIST_FILES: "device:listFiles",
@@ -10077,6 +10144,7 @@ export const IPC_CHANNELS = {
   // File Hub
   FILEHUB_LIST: "filehub:list",
   FILEHUB_ARTIFACTS: "filehub:artifacts",
+  FILEHUB_THUMBNAIL: "filehub:thumbnail",
   FILEHUB_SEARCH: "filehub:search",
   FILEHUB_SEARCH_WORKSPACE: "filehub:search-workspace",
   FILEHUB_RECENT: "filehub:recent",
@@ -10139,6 +10207,7 @@ export const CUSTOM_LLM_PROVIDER_TYPES = [
   "bf16",
   "cheaperinference",
   "scrokroad",
+  "trustedrouter",
   "nodecode",
   "kimi-code",
   "kimi-coding",
@@ -10148,6 +10217,7 @@ export const CUSTOM_LLM_PROVIDER_TYPES = [
   "mlx",
   "omlx",
   "rapid-mlx",
+  "this-computer",
 ] as const;
 
 export const LLM_PROVIDER_TYPES = [
@@ -10185,6 +10255,7 @@ export const LLM_PROVIDER_DISPLAY: Record<string, { name: string; icon: string; 
     icon: "\u{1F517}",
     color: "#64748b",
   },
+  "this-computer": { name: "On this computer", icon: "\u{1F4BB}", color: "#0f766e" },
   "atomic-chat": { name: "Atomic Chat", icon: "\u{269B}\uFE0F", color: "#0f766e" },
   moa: { name: "Mixture of Agents", icon: "\u{2699}\uFE0F", color: "#0f766e" },
   "nano-gpt": { name: "NanoGPT", icon: "\u{2728}", color: "#22c55e" },
@@ -12170,6 +12241,7 @@ export interface SkillsConfig {
   autoUpdate?: boolean; // Auto-update managed skills
   allowlist?: string[]; // Only allow these skill IDs (if set)
   denylist?: string[]; // Block these skill IDs
+  suggestSkillsFromWork?: boolean; // Offer skill drafts in conversations (default: on)
 }
 
 // ============ Notification Types ============
@@ -12506,7 +12578,7 @@ export interface SSHTunnelConfig {
   autoReconnect?: boolean;
   /** Reconnect delay in milliseconds */
   reconnectDelayMs?: number;
-  /** Maximum reconnect attempts (0 = unlimited) */
+  /** Not used: a wanted tunnel is tried again without a limit. Older settings still hold it. */
   maxReconnectAttempts?: number;
   /** Connection timeout in milliseconds */
   connectionTimeoutMs?: number;
@@ -12582,7 +12654,7 @@ export interface RemoteGatewayConfig {
   autoReconnect?: boolean;
   /** Reconnect interval in milliseconds (default: 5000) */
   reconnectIntervalMs?: number;
-  /** Maximum reconnect attempts (default: 10, 0 = unlimited) */
+  /** Not used: a wanted computer is tried again without a limit. Older settings still hold it. */
   maxReconnectAttempts?: number;
   /** SSH tunnel configuration (when using SSH tunnel for connection) */
   sshTunnel?: SSHTunnelConfig;
@@ -12645,6 +12717,8 @@ export interface ManagedDevice {
   purpose: ManagedDevicePurpose;
   transport: ManagedDeviceTransport;
   status: RemoteGatewayConnectionState | "local";
+  /** With status "error": why CoWork OS stopped trying, and what to do about it. */
+  connectionError?: string;
   platform: NodePlatform;
   version?: string;
   modelIdentifier?: string;
@@ -12654,6 +12728,7 @@ export interface ManagedDevice {
   taskNodeId?: string | null;
   tags?: string[];
   config?: RemoteGatewayConfig;
+  /** The person wants this computer connected, also after a restart. Disconnect turns it off. */
   autoConnect?: boolean;
   attentionState?: ManagedDeviceAttentionState;
   activeRunCount?: number;
@@ -12750,6 +12825,8 @@ export interface RemoteGatewayStatus {
   scopes?: string[];
   /** Last error message (if state is 'error') */
   error?: string;
+  /** Why trying again was given up (if state is 'error'); other failures keep "reconnecting" */
+  stopReason?: import("./remote-connection").RemoteConnectionStopReason;
   /** Number of reconnect attempts */
   reconnectAttempts?: number;
   /** Last activity timestamp */
@@ -13862,7 +13939,7 @@ export function createTraitsFromPreset(presetId: string): PersonalityTrait[] {
  */
 export const DEFAULT_PERSONALITY_CONFIG_V2: PersonalityConfigV2 = {
   version: 2,
-  agentName: "CoWork",
+  agentName: "CoWork OS",
   traits: createDefaultTraits(),
   rules: [],
   style: DEFAULT_COMMUNICATION_STYLE,

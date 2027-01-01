@@ -1,7 +1,7 @@
 import { NoticeMessage, TaskNotice } from "./TaskNotice/TaskNotice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { remarkGfm } from "../utils/remark-gfm";
 import { useArtifactRefresh } from "./useArtifactRefresh";
 import { requestArtifactClose } from "./utils/artifact-close";
 import {
@@ -241,8 +241,9 @@ function blockFromElement(element: HTMLElement): EditableDocumentBlock[] {
       },
     ];
   }
+  // Turning paragraphs into a list puts the list inside the first of them.
   if (
-    tagName === "DIV" &&
+    (tagName === "DIV" || tagName === "P" || /^H[1-6]$/.test(tagName)) &&
     Array.from(element.children).some((child) =>
       ["P", "H1", "H2", "H3", "H4", "H5", "H6", "UL", "OL", "TABLE"].includes(
         child.tagName.toUpperCase(),

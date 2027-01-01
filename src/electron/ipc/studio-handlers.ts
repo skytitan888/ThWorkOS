@@ -14,6 +14,8 @@ import {
   type OpenDialogOptions,
   type WebContents,
 } from "electron";
+import * as os from "node:os";
+import * as path from "node:path";
 import { z } from "zod";
 import {
   isShotCode,
@@ -84,6 +86,11 @@ const serverFolder = line(STUDIO_LIMITS.path);
 const frame = z.number().int().min(0).max(99_999_999);
 const width = z.number().int().min(16).max(2_560);
 const inFilm = { filmId: id };
+/** Base64 has four characters for three bytes. */
+const pictureData = z
+  .string()
+  .min(1)
+  .max(Math.ceil(STUDIO_LIMITS.pictureBytes / 3) * 4);
 const nothing = z.object({}).strict();
 const seatIds = z.array(id).max(STUDIO_LIMITS.seatsPerFilm);
 const cloud = z.enum(STUDIO_CLOUDS);
@@ -227,6 +234,7 @@ export const STUDIO_REQUEST_SCHEMAS: Schemas = {
   "films.archive": z.object({ ...inFilm, archived: z.boolean() }).strict(),
   "films.pickFolder": nothing,
   "films.pause": z.object({ ...inFilm, paused: z.boolean() }).strict(),
+  "films.planStarts": z.object({ ...inFilm, on: z.boolean() }).strict(),
   "films.crewMachines": z.object({ ...inFilm, machineIds: z.array(id).max(50) }).strict(),
   "films.watch": z.object({ filmId: id.nullable(), machines: z.boolean() }).strict(),
 
@@ -274,6 +282,9 @@ export const STUDIO_REQUEST_SCHEMAS: Schemas = {
   "seats.startOver": z.object({ ...inFilm, seatId: id }).strict(),
   "seats.deliver": z.object({ ...inFilm, seatIds: seatIds.min(1) }).strict(),
   "seats.turns": z.object({ ...inFilm, seatId: id }).strict(),
+  "seats.updates": z.object(inFilm).strict(),
+  "seats.picture": z.object({ ...inFilm, seatId: id, pictureId: id, width }).strict(),
+  "seats.ofSession": z.object({ taskId: id }).strict(),
   "seats.pushFiles": z
     .object({ ...inFilm, seatId: id, paths: z.array(relativePath).max(500) })
     .strict(),
@@ -286,9 +297,14 @@ export const STUDIO_REQUEST_SCHEMAS: Schemas = {
   "messages.send": z
     .object({
       ...inFilm,
-      body: text(STUDIO_LIMITS.message).refine((body) => body.trim().length > 0, "Write a message"),
+      body: text(STUDIO_LIMITS.message),
       toSeatIds: seatIds,
       toEveryone: z.boolean(),
+      pictures: z
+        .array(z.object({ data: pictureData }).strict())
+        .min(1)
+        .max(STUDIO_LIMITS.messagePictures)
+        .optional(),
       shotId: id.optional(),
       replyToId: id.optional(),
       handover: z
@@ -301,7 +317,9 @@ export const STUDIO_REQUEST_SCHEMAS: Schemas = {
         .strict()
         .optional(),
     })
-    .strict(),
+    .strict()
+    .refine(({ body, pictures }) => body.trim().length > 0 || pictures, "Write a message"),
+  "messages.picture": z.object({ ...inFilm, messageId: id, name: someLine(80), width }).strict(),
   "messages.older": z.object({ ...inFilm, beforeSeq: z.number().int().min(0).safe() }).strict(),
   "claims.release": z.object({ ...inFilm, claimId: id }).strict(),
 
@@ -371,6 +389,15 @@ export const STUDIO_REQUEST_SCHEMAS: Schemas = {
   "clouds.saveKey": z.object({ cloud, key: someLine(2_000) }).strict(),
   "clouds.removeKey": z.object({ cloud }).strict(),
   "clouds.offers": nothing,
+  "clouds.sshKeys": nothing,
+  "clouds.setSshKey": z
+    .object({
+      cloud,
+      // Never a path: a file comes from one of the person's machines or from the system's dialog.
+      from: z.union([z.enum(["own", "file"]), z.object({ machineId: id }).strict()]),
+    })
+    .strict(),
+  "rentals.ofTask": z.object({ taskId: id }).strict(),
   "rentals.rent": z
     .object({
       offerId: someLine(600),
@@ -441,6 +468,11 @@ const RATE_LIMITS: Partial<Record<StudioMethodName, RateLimit>> = {
   "shots.frame": perMinute(900),
   "shots.save": RATE_LIMIT_CONFIGS.frequent,
   "seats.turns": RATE_LIMIT_CONFIGS.frequent,
+  "seats.updates": RATE_LIMIT_CONFIGS.frequent,
+  "seats.picture": perMinute(900),
+  "messages.picture": perMinute(900),
+  // Every session that is opened asks once.
+  "seats.ofSession": RATE_LIMIT_CONFIGS.frequent,
   "messages.older": RATE_LIMIT_CONFIGS.frequent,
   "notes.save": RATE_LIMIT_CONFIGS.frequent,
   "machines.get": RATE_LIMIT_CONFIGS.frequent,
@@ -466,6 +498,8 @@ const RATE_LIMITS: Partial<Record<StudioMethodName, RateLimit>> = {
   // Money and keys.
   "clouds.saveKey": RATE_LIMIT_CONFIGS.limited,
   "clouds.removeKey": RATE_LIMIT_CONFIGS.limited,
+  "clouds.setSshKey": RATE_LIMIT_CONFIGS.limited,
+  "rentals.ofTask": RATE_LIMIT_CONFIGS.frequent,
   "machines.follow": RATE_LIMIT_CONFIGS.limited,
   "machines.monthLimit": RATE_LIMIT_CONFIGS.limited,
   "rentals.rent": RATE_LIMIT_CONFIGS.limited,
@@ -538,7 +572,7 @@ export function setupStudioHandlers(deps: StudioIpcDeps): void {
     const schema: z.ZodType<StudioMethods[K]["input"]> = STUDIO_REQUEST_SCHEMAS[method];
     const input = validateInput(schema, raw, "Studio request");
     const service = deps.service();
-    if (!service) throw new Error("The Studio couldn't start. Restart CoWork OS to try again.");
+    if (!service) throw new Error("The Studio couldn't start. Restart ThWork OS to try again.");
     const request: StudioWindowRequest = {
       permit: (seatId) => new PersonPermit(seatId),
       pickOutput: async (startIn) =>
@@ -555,6 +589,15 @@ export function setupStudioHandlers(deps: StudioIpcDeps): void {
           await openDialog(event, {
             title: "Choose a project folder",
             properties: ["openDirectory", "createDirectory"],
+          })
+        ).at(0) ?? null,
+      pickKeyFile: async () =>
+        (
+          await openDialog(event, {
+            title: "Choose a private SSH key",
+            defaultPath: path.join(os.homedir(), ".ssh"),
+            // Key files are often in a hidden folder and have no extension.
+            properties: ["openFile", "showHiddenFiles"],
           })
         ).at(0) ?? null,
       pickMedia: (startIn) =>

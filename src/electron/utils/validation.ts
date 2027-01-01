@@ -731,6 +731,7 @@ export const EditQueuedTaskInputSchema = z
     expectedMessage: z.string().max(MAX_PROMPT_LENGTH),
     expectedRevision: z.number().int().nonnegative(),
     message: z.string().trim().min(1).max(MAX_PROMPT_LENGTH),
+    editId: z.string().uuid().optional(),
   })
   .strict();
 
@@ -2405,6 +2406,14 @@ export const GeneratePairingSchema = z.object({
 // ============ ID Schemas (for simple string ID params) ============
 
 export const UUIDSchema = z.string().uuid();
+/** A listed session. One of a paired computer can carry that computer's id before its own. */
+export const ListedTaskIdSchema = z.union([
+  UUIDSchema,
+  z
+    .string()
+    .max(500)
+    .regex(/^remote-gateway:[^/]+\/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i),
+]);
 export const StringIdSchema = z.string().min(1).max(100);
 export const TargetKeySchema = z.string().trim().min(1).max(1024);
 export const ProviderApiKeySchema = z.string().max(4000).optional();

@@ -324,6 +324,19 @@ describe.runIf(canRunJobs)("a job from start to end", () => {
   }, 25_000);
 });
 
+it.each([
+  ["status: running\n", false],
+  ["status: not started\n", false],
+  ["status: done\n", true],
+  ["status: error\n", true],
+  // No cloud-init there.
+  ["", true],
+])("reads %j as a start that is over: %s", async (stdout, over) => {
+  run = vi.fn(async () => ({ exitCode: 0, stdout, stderr: "", truncated: false }));
+  service = create();
+  expect(await service.hasBooted("m1")).toBe(over);
+});
+
 describe("starting", () => {
   it("refuses agents without the machine, and input that makes no sense", async () => {
     await open();
@@ -1377,6 +1390,9 @@ describe("alerts", () => {
     for (const number of [1, 2, 3]) frame(number, 130);
     await open(stored());
     await later(MINUTE);
+    // Let the reading that `later` started end first, or the check below could return it instead of
+    // reading the new card.
+    await service.check("m1");
     expect(service.alerts().map((alert) => alert.kind)).not.toContain("safe_to_end");
     box.tool("nvidia-smi", 'echo "0, NVIDIA L40S, 46068, 512, 100, 80, 300"');
     await service.check("m1");

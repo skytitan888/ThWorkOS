@@ -67,7 +67,8 @@ based on the global Codex instructions.
   rerun the failing checks first, then run `npm run verify` again.
 
 For a change someone can see or run, also pick the matching check in `docs/live-checks.md`.
-Follow any global limits on local builds, screen tests and concurrent Electron sessions.
+Screen tests need no lock: several sessions run them side by side, each from its own checkout. Never
+wait for another session's run. Follow any global limits on local builds.
 
 For faster loops use `npx vitest run <file>`, `npm run test:watch` (no skills precheck) and
 `npm run fmt`. `npm run test` runs `npm run skills:check` first, so a broken bundled skill fails
@@ -137,14 +138,23 @@ These are not checked mechanically. Follow them in new and changed code.
   that may reach Anthropic calls `assertNotAnthropicSubscriptionToken` from
   `src/shared/anthropic-subscription-token.ts`.
 - Claude Code runs only through `src/electron/agent/claude-code/`. Never read its credentials, add a
-  sign-in for it, or start it without `admitClaudeCodeTurn`.
+  sign-in for it, or start it without `admitClaudeCodeTurn`. Its permits come from a click in the main
+  window, or from a Studio project where the person turned on `planStarts` (`ProjectPermit`, off by
+  default, one for each turn). Never issue one anywhere else. The same holds for added agents.
 - Agents the person added run only through `src/electron/agent/connected-agents/`. Never take a
   command for one from the renderer, answer it with an "always allow", or start it without
-  `admitConnectedAgentTurn` and the Full access check. An agent from the public registry starts only
-  from a launch that passed `launchSchema` in `registry.ts` there, and only when it is installed.
-- Claude Code and Codex on the person's servers run only through `src/electron/studio/servers/`. A turn
-  spends one `PersonPermit` from a click in the main window. Never read or copy a sign-in there, pass
-  an API key, or switch accounts automatically.
+  `admitConnectedAgentTurn` and `resolveConnectedAgentAccess`. Only a program in
+  `ASK_FIRST_PROGRAMS` (`src/shared/connected-agents.ts`) runs without Full access. Add one there
+  only when the real program was seen to ask before every change, also against settings that allow
+  everything (`scripts/qa/ask-first-agent.mjs`, `scripts/qa/ask-first-codex.mjs`), because nothing
+  holds it to that. An agent from the public registry starts only from a launch that passed `launchSchema` in `registry.ts` there, and only when it is installed.
+- Claude Code and Codex on the person's servers run only through `src/electron/studio/servers/`. A
+  turn spends one `PersonPermit` from a click in the main window or one `ProjectPermit`. Never read
+  or copy a sign-in there, pass an API key, or switch accounts automatically.
+- Models on this computer run only through `src/electron/local-models/`. The window names a model by
+  its catalogue id, never by a URL, path or option. Everything it downloads is pinned with a SHA-256
+  in `reviewed-models.ts` there, and a model is offered only with a pass that
+  `scripts/qa/local-model-tool-use.mjs` recorded; never write one by hand.
 - Only `src/electron/studio/rentals/` may order or end a paid machine, and only for a request from the
   main window, or the ending the person agreed to when renting. Never give an agent a tool for it.
 

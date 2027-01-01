@@ -187,10 +187,18 @@ The session monitors the visible checkout and marks an earlier pass stale
 when the files change. CoWork checks again at the moment of use.
 
 A new session started with **Local** shows current changes in the shared
-project. These include edits by other people and tools. Choose a file to
-inspect it and use **Refresh project changes** after an edit or a branch
-switch. Untracked files require an explicit selection. The preview excludes
-private and inaccessible paths and has no merge action.
+project, also from **See changes** at the end of the newest turn. These include
+edits by other people and tools. Each file shows the lines added and removed
+since the last commit. Open a file to read its changes and use **Refresh
+project changes** after an edit or a branch switch. An untracked file is read
+only once you open it, so it has no count. The preview excludes private and
+inaccessible paths and has no merge action.
+
+Tick **Viewed** on a file you have read. It folds, and the count says how far you are, such as
+**3 of 12 viewed**. When the file changes later, the tick goes and **Changed since** shows that it
+needs another look. Ticks are kept on this computer, also after a restart, and count in Branch
+review too. Pending changes you read stay ticked when exactly those lines are committed. Viewing
+one commit from **History** has no ticks.
 
 ## Merge review
 

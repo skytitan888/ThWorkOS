@@ -4,6 +4,7 @@ import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TaskExecutor } from "../executor";
 import { MemoryService } from "../../memory/MemoryService";
+import { BUILD_INSTRUCTIONS } from "../../../shared/build-task";
 import { GAME_BRIEF_MEMORY_USED_REF } from "../../../shared/memory-used";
 
 const dirs: string[] = [];
@@ -196,6 +197,35 @@ describe("TaskExecutor full-tier game exemptions", () => {
     expect(verification.has("browser_press")).toBe(true);
   });
 
+  it("still offers the page preview after the availability filter", () => {
+    const offered = (title: string, prompt = title) => {
+      const executor = makeExecutor({ title, prompt, workspacePath: tempWorkspace() });
+      executor.hasTaskToolAllowlistConfigured = () => false;
+      executor.getToolPolicyContext = () => ({ executionMode: "execute", taskDomain: "code" });
+      executor.emitEvent = vi.fn();
+      const step = executor.buildStepToolAllowlist(
+        { requiredTools: new Set() },
+        "analysis",
+        "code",
+      );
+      const kept = executor.applyAdaptiveToolAvailabilityFilter([
+        { name: "read_file" },
+        { name: "preview_web_page" },
+      ]);
+      return [
+        step.has("preview_web_page"),
+        kept.some((tool: Any) => tool.name === "preview_web_page"),
+      ];
+    };
+    // A game whose words never mention a page, and a page that is not a game.
+    expect(offered("Build a tiny platformer game for the browser")).toEqual([true, true]);
+    expect(offered("Tip calculator", `Make a tip calculator.\n\n${BUILD_INSTRUCTIONS}`)).toEqual([
+      true,
+      true,
+    ]);
+    expect(offered("Write the quarterly report")).toEqual([false, false]);
+  });
+
   it("keeps computer use for a native game's verification", () => {
     const executor = makeExecutor({
       title: "fix the pause menu in my game",
@@ -298,11 +328,12 @@ describe("TaskExecutor game brief section", () => {
     executor.buildUnresolvedTestCommandNote = () => "";
     executor.notCheckedLedgerState = { render: () => "Not checked:\n- sound" };
     executor.toolRegistry = {
-      takePaidGenerationFooter: () => "Paid generation in this task (recorded by CoWork):\n- one",
+      takePaidGenerationFooter: () =>
+        "Paid generation in this task (recorded by CoWork OS):\n- one",
     };
     const text = executor.appendCompletionFooters("Done.", "");
     expect(text).toBe(
-      "Done.\n\nNot checked:\n- sound\n\nPaid generation in this task (recorded by CoWork):\n- one",
+      "Done.\n\nNot checked:\n- sound\n\nPaid generation in this task (recorded by CoWork OS):\n- one",
     );
   });
 });

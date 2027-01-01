@@ -29,6 +29,7 @@ import type {
   StudioJobInput,
   StudioMachine,
   StudioMessage,
+  StudioNewPicture,
   StudioNote,
   StudioOffer,
   StudioRemoteFiles,
@@ -43,6 +44,8 @@ import type {
   StudioShot,
   StudioShotProgress,
   StudioTurn,
+  StudioUpdate,
+  StudioUpdatePicture,
   StudioTurnEvent,
 } from "../../shared/studio";
 import type { StudioToolName } from "./tools";
@@ -247,6 +250,15 @@ export interface ProjectPort {
   /** Absolute path inside the workspace after resolving links. */
   projectPath(project: StudioProject): Promise<string>;
   pathInProject(project: StudioProject, relative: string): Promise<string>;
+  /** Keeps the pictures of a message in the workspace and answers their names. All or none. */
+  savePictures(
+    project: StudioProject,
+    messageId: string,
+    pictures: readonly StudioNewPicture[],
+  ): Promise<string[]>;
+  removePictures(project: StudioProject, messageId: string): Promise<void>;
+  /** Absolute paths, for the agents on this computer. */
+  picturePaths(project: StudioProject, messageId: string, names: string[]): Promise<string[]>;
   /** Serialize changes to the same project, including its optional media. Never nest. */
   exclusively<T>(projectId: string, change: () => Promise<T>): Promise<T>;
 }
@@ -273,6 +285,12 @@ export interface FilmPort extends ProjectPort {
   }): Promise<StudioCut>;
   /** A small JPEG of a picture file as a data URL; the result is kept on disk. */
   picture(absolutePath: string, width: number): Promise<{ dataUrl: string } | { problem: string }>;
+  /** The same for a picture of a session, which may lie anywhere in the project's workspace. */
+  workspacePicture(
+    filmId: string,
+    file: string,
+    width: number,
+  ): Promise<{ dataUrl: string } | { problem: string }>;
 }
 
 /**
@@ -387,12 +405,12 @@ export interface ServerAgentPort {
   removeAccount(accountId: string): Promise<void>;
   checkAccount(accountId: string): Promise<StudioServerAccount>;
   signInCommand(accountId: string): Promise<{ command: string }>;
-  /** Only for a turn the person asked for in the window; `permit` proves it and is used once. */
+  /** Only with the person's yes, for this turn or for the project; each permit is used once. */
   startTurn(input: {
     seat: StoredSeat;
     film: StudioProject;
     prompt: string;
-    permit: PersonPermit;
+    permit: PersonPermit | ProjectPermit;
   }): Promise<StudioTurn>;
   stopTurn(seatId: string): Promise<void>;
   turns(seatId: string): Promise<StudioTurn[]>;
@@ -418,11 +436,8 @@ export interface ServerAgentPort {
   ): Promise<StudioPullResult>;
 }
 
-/**
- * Proof that the person asked for a turn in the app's own window. Only the request handler makes
- * one, for one seat, and it is spent when the turn starts. Agents' messages never carry one.
- */
-export class PersonPermit {
+/** The person's yes for one turn of one seat. It is spent when the turn starts. */
+abstract class SeatPermit {
   private spent = false;
 
   constructor(readonly seatId: string) {}
@@ -435,7 +450,38 @@ export class PersonPermit {
   }
 }
 
+/**
+ * Proof that the person asked for a turn in the app's own window. Only the request handler makes
+ * one. Agents' messages never carry one.
+ */
+export class PersonPermit extends SeatPermit {
+  readonly from = "person";
+}
+
+/**
+ * The same yes, given in advance for a whole project: the person switched on that messages may
+ * start agents on their own sign-ins and plans (`planStarts`). Only `CrewService.wakeSeat` makes
+ * one, after it read that switch and the rules of `wake.ts` let the messages through.
+ */
+export class ProjectPermit extends SeatPermit {
+  readonly from = "project";
+
+  constructor(
+    seatId: string,
+    readonly projectId: string,
+    /** Whether the project changed since, as when the person switched it off. */
+    readonly withdrawn: () => boolean = () => false,
+  ) {
+    super(seatId);
+  }
+}
+
 export type LocalRuntime = Exclude<StudioRuntime, { kind: "server" }>;
+
+/** An update with the files of its pictures, relative to the workspace or absolute. */
+export type SessionUpdate = Omit<StudioUpdate, "seatId" | "pictures"> & {
+  pictures: Array<StudioUpdatePicture & { file: string }>;
+};
 
 /**
  * CoWork sessions on this computer, as the crew needs them. The implementation creates them with
@@ -443,8 +489,8 @@ export type LocalRuntime = Exclude<StudioRuntime, { kind: "server" }>;
  */
 export interface SessionPort {
   /**
-   * Starts a session. The person's click is spent for it; without one (`permit: null`) only a
-   * program that may start by itself is started, as in `wake`.
+   * Starts a session. The person's permit is spent for it; without one (`permit: null`) only a
+   * model on an API key is started, as in `wake`.
    */
   create(input: {
     workspaceId: string;
@@ -458,7 +504,7 @@ export interface SessionPort {
     runtime: LocalRuntime;
     accessProfileId?: string;
     seatId: string;
-    permit: PersonPermit | null;
+    permit: PersonPermit | ProjectPermit | null;
     /** Runs before the first turn begins, so that it finds its seat; the session waits for it. */
     onCreated?: (taskId: string) => Promise<void>;
     /** The prompt or the briefing holds words of other agents, so the session counts as having read them. */
@@ -479,25 +525,37 @@ export interface SessionPort {
     fromAgents?: boolean;
   }): Promise<void>;
   /**
-   * Providers used with the person's own plan or sign-in. The Studio may start turns by itself
-   * only for models of the others.
+   * Providers used with the person's own plan or sign-in. Without a permit, the Studio starts
+   * turns by itself only for models of the others.
    */
   planProviders(): string[];
+  /** What the agent wrote and did in this session, newest first. */
+  updates(taskId: string): SessionUpdate[];
   /** The session's current program or pinned model. Null if unavailable or using a fallback. */
   currentRuntime(taskId: string): LocalRuntime | null;
-  /** A turn started by the Studio. Refused for every runtime but `provider`. */
+  /** A turn started by the Studio. Without a permit only for a model on an API key. */
   wake(input: {
     taskId: string;
     text: string;
     messageId: string;
+    seatId: string;
+    permit: ProjectPermit | null;
     /** As for `create`. */
     fromAgents?: boolean;
   }): Promise<void>;
-  /** Null when the session was deleted. */
-  state(
-    taskId: string,
-  ): Promise<{ state: StudioSeatState; detail?: string; lastActiveAt?: number } | null>;
+  /** Null when the session was deleted. `interrupted`: the app closed during its turn. */
+  state(taskId: string): Promise<{
+    state: StudioSeatState;
+    detail?: string;
+    lastActiveAt?: number;
+    interrupted?: boolean;
+  } | null>;
   stop(taskId: string): Promise<void>;
+  /**
+   * Tells a turn that runs now something, without a permit: it can't start one. Resolves to whether
+   * the turn read it before its end; null when the turn takes no message.
+   */
+  tellTurn(taskId: string, text: string): Promise<boolean> | null;
   /** Called when a session's state or step changed. */
   onChanged(listener: (taskId: string) => void): () => void;
   /** Called when the person wrote to a session in the app's own window. */

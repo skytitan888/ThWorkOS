@@ -8,6 +8,9 @@ import { ComputerViewService } from "../../computer-use/computer-view-service";
 import { getComputerUseProvider, type ComputerUseProvider } from "../../computer-use/provider";
 import { CuaSpaceProvider } from "../../computer-use/cua-space/provider";
 import { CuaSpaceSettingsManager } from "../../computer-use/cua-space/settings";
+import { LinuxDesktopProvider } from "../../computer-use/linux/provider";
+import { LinuxComputerUseActions, forgetLinuxConsents } from "./computer-use-linux-actions";
+import type { SensitiveAppCategory } from "../../../shared/approval-app-card";
 import {
   type ComputerUseHelperApp,
   type ComputerUseHelperKeypressSpec,
@@ -18,13 +21,6 @@ import {
 } from "../../computer-use/helper-runtime";
 import { BuiltinToolsSettingsManager } from "./builtin-settings";
 import {
-  GUIDE_MODE_PROMPT_NOTE,
-  guideModeRefusal,
-  isGuideModeToolAllowed,
-} from "../../computer-use/guide-mode";
-import { ComputerUseAppNotes } from "../../computer-use/app-notes";
-import { recordActionClock } from "../../computer-use/action-clocks";
-import {
   MAC_KEY_ALIASES,
   MAC_NAMED_KEY_CODES,
   MAC_VIRTUAL_KEY_CODES,
@@ -33,8 +29,6 @@ import {
   normalizeNativeComputerUseMode,
   type NativeComputerUseMode,
 } from "../../../shared/computer-use-contract";
-import { numberElements, type NumberedElement } from "../../computer-use/a11y-numbering";
-import { rememberNumbering } from "../../computer-use/numbering-cache";
 
 type Any = any; // oxlint-disable-line typescript-eslint/no-explicit-any
 
@@ -116,11 +110,6 @@ export interface ComputerUseToolResult {
   };
   action?: string;
   note?: string;
-  /** Per-app notes (Freefall port) attached while the noted app is the current target. */
-  /** Per-app notes (Freefall port) attached while the noted app is the current target. */
-  appNotes?: string[];
-  /** Numbered accessibility elements, present on list_elements results. */
-  elements?: NumberedElement[];
 }
 
 interface ScreenshotSelection {
@@ -326,11 +315,11 @@ function parseWindowsKeypressSpec(pid: number, keys: string[]): ComputerUseHelpe
 export class ComputerUseTools {
   private static persistedState = new Map<string, PersistedComputerUseState>();
   private static visibleControlGrants = new Map<string, Set<string>>();
+  /** Linux: the session manager whose stops take a task's answers back. */
+  private static linuxStops: ComputerUseSessionManager | null = null;
 
   private currentTarget: ComputerUseTargetState | null = null;
   private currentCapture: ComputerUseCaptureState | null = null;
-  private clockActionStartPerf: number | null = null;
-  private lastCaptureMs: number | null = null;
   /**
    * Provider for this tool instance, re-checked in ensureReady(). Pinning keeps one
    * action's gates and input on the same computer when the Cua Space setting changes.
@@ -350,6 +339,41 @@ export class ComputerUseTools {
   static resetForTesting(): void {
     ComputerUseTools.persistedState.clear();
     ComputerUseTools.visibleControlGrants.clear();
+    ComputerUseTools.linuxStops = null;
+    forgetLinuxConsents();
+  }
+
+  private static watchLinuxStops(): void {
+    const sessions = ComputerUseSessionManager.getInstance();
+    if (ComputerUseTools.linuxStops === sessions) return;
+    ComputerUseTools.linuxStops = sessions;
+    sessions.onSessionEnded((taskId, reason) => {
+      if (reason === "completed") return;
+      ComputerUseTools.visibleControlGrants.delete(taskId);
+      forgetLinuxConsents(taskId);
+    });
+  }
+
+  /** The person's own Linux desktop has its own order of steps; every other system has none. */
+  private linux(): LinuxComputerUseActions<ComputerUseTargetState, ComputerUseToolResult> | null {
+    const provider = this.helper();
+    if (!(provider instanceof LinuxDesktopProvider)) return null;
+    ComputerUseTools.watchLinuxStops();
+    return new LinuxComputerUseActions(
+      {
+        taskId: this.taskId,
+        daemon: this.daemon,
+        mode: () => this.resolveNativeControlMode(),
+        ensureReady: () => this.ensureReady(),
+        refreshTarget: () => this.refreshCurrentTarget(),
+        requireCapture: (captureId) => this.requireCurrentCapture(captureId),
+        currentCapture: () => this.currentCapture,
+        capture: (assertAllowed, toolName) => this.captureTarget(assertAllowed, toolName),
+        allowVisible: (toolName, target, reason, sensitive) =>
+          this.ensureVisibleControlAllowed(toolName, target, reason, sensitive),
+      },
+      provider,
+    );
   }
 
   private helper(): ComputerUseProvider {
@@ -386,14 +410,19 @@ export class ComputerUseTools {
 
   private async ensureReady(): Promise<() => void> {
     const assertPrivateCaptureAllowed = privateCaptureGuard();
-    if (process.platform !== "darwin" && process.platform !== "win32") {
-      throw new Error("Computer use is only supported on macOS and Windows desktop builds.");
+    if (!["darwin", "win32", "linux"].includes(process.platform)) {
+      throw new Error(
+        "Computer use is only supported in the desktop app on macOS, Windows and Linux.",
+      );
     }
     this.checkProviderUnchanged();
     // While the person has taken over, the bot's computer actions are refused, not queued.
     ComputerViewService.getInstance().assertNotHeld(this.taskId);
     await this.session().acquireOrWait(this.taskId, this.daemon, {
-      background: this.resolveNativeControlMode() === "background",
+      background:
+        this.resolveNativeControlMode() === "background" ||
+        // Wayland never uses the person's keyboard and mouse, so Esc stays theirs.
+        (this.provider instanceof LinuxDesktopProvider && this.provider.session === "wayland"),
     });
     ComputerViewService.getInstance().assertNotHeld(this.taskId);
     this.session().checkNotAborted();
@@ -460,6 +489,7 @@ export class ComputerUseTools {
     toolName: string,
     target: ComputerUseTargetState,
     reason: string,
+    sensitive?: SensitiveAppCategory,
   ): Promise<boolean> {
     const requester = (this.daemon as Any)?.requestApproval;
     if (typeof requester !== "function") return false;
@@ -482,7 +512,13 @@ export class ComputerUseTools {
       },
       {
         allowAutoApprove: false,
-        appAccess: { name: target.appName, bundleId: target.bundleId, level: "visible" },
+        askInFullAccess: true,
+        appAccess: {
+          name: target.appName,
+          bundleId: target.bundleId,
+          level: "visible",
+          ...(sensitive ? { sensitive } : {}),
+        },
       },
     );
   }
@@ -491,13 +527,14 @@ export class ComputerUseTools {
     toolName: string,
     target: ComputerUseTargetState,
     reason: string,
+    sensitive?: SensitiveAppCategory,
   ): Promise<void> {
     if (this.resolveNativeControlMode() === "background")
       throw new Error(
         `${toolName}: background_unavailable. Use native_app with an exact window/element; foreground fallback is disabled.`,
       );
     if (this.isVisibleControlAllowed(target)) return;
-    const approved = await this.requestVisibleControlApproval(toolName, target, reason);
+    const approved = await this.requestVisibleControlApproval(toolName, target, reason, sensitive);
     if (!approved) {
       throw new Error(this.visibleControlRequiredMessage(toolName, target));
     }
@@ -530,25 +567,6 @@ export class ComputerUseTools {
     if (!this.currentTarget || !this.currentCapture) {
       throw new Error("Computer-use state is missing the current target screenshot.");
     }
-    const appNotes = ComputerUseAppNotes.notesForApp(this.currentTarget.appName);
-    // Six clocks (Freefall port): record what this action turn cost. The
-    // model-side clocks (transport, inference) are filled in by the agent
-    // loop; inside the tool we know observation, dispatch and feedback.
-    if (this.clockActionStartPerf !== null) {
-      const feedbackMs = performance.now() - this.clockActionStartPerf;
-      const observationMs = this.lastCaptureMs ?? undefined;
-      const dispatchMs =
-        observationMs === undefined ? undefined : Math.max(0, feedbackMs - observationMs);
-      recordActionClock({
-        at: Date.now(),
-        tool: action ?? "screenshot",
-        observationMs,
-        dispatchMs,
-        feedbackMs,
-      });
-      this.clockActionStartPerf = null;
-      this.lastCaptureMs = null;
-    }
     return {
       captureId: this.currentCapture.id,
       imageBase64: this.currentCapture.imageBase64,
@@ -567,7 +585,6 @@ export class ComputerUseTools {
       },
       ...(action ? { action } : {}),
       ...(note ? { note } : {}),
-      ...(appNotes.length > 0 ? { appNotes } : {}),
     };
   }
 
@@ -576,7 +593,6 @@ export class ComputerUseTools {
     toolName: string,
     note?: string,
   ): Promise<ComputerUseToolResult> {
-    const captureStart = performance.now();
     if (!this.currentTarget) {
       throw new Error(CONTROLLED_WINDOW_ERROR);
     }
@@ -591,6 +607,8 @@ export class ComputerUseTools {
         const message = error instanceof Error ? error.message : String(error);
         if (
           attempt > 0 ||
+          // Linux brings a window to the front in its own steps, before the picture.
+          this.provider instanceof LinuxDesktopProvider ||
           (!isRecoverableScreenshotError(error) && !/audio\/video capture failure/i.test(message))
         ) {
           throw error;
@@ -640,8 +658,7 @@ export class ComputerUseTools {
       windowId: this.currentTarget.windowId,
       windowTitle: this.currentTarget.windowTitle,
     });
-    this.lastCaptureMs = performance.now() - captureStart;
-    return this.buildResult(toolName, note);
+    return this.buildResult(toolName, [note, payload.note].filter(Boolean).join(" ") || undefined);
   }
 
   private toTargetState(
@@ -853,7 +870,12 @@ export class ComputerUseTools {
       : apps;
 
     if (candidateApps.length === 0) {
-      throw new Error(`No running app matches "${selection.app}".`);
+      // Linux has no other tool that lists the open apps.
+      const open =
+        this.provider instanceof LinuxDesktopProvider
+          ? ` Open apps: ${[...new Set(apps.map((app) => app.appName))].join(", ") || "none"}.`
+          : "";
+      throw new Error(`No running app matches "${selection.app}".${open}`);
     }
 
     const scoredCandidates: Array<{
@@ -941,7 +963,6 @@ export class ComputerUseTools {
     toolName: string,
     captureId?: string,
   ): Promise<ActionPreparationResult> {
-    this.assertGuideModeAllows(toolName);
     if (this.resolveNativeControlMode() === "background")
       throw new Error(
         "background_unavailable: use native_app exact-window control; foreground fallback is disabled.",
@@ -949,7 +970,6 @@ export class ComputerUseTools {
     const assertPrivateCaptureAllowed = await this.ensureReady();
     const target = await this.refreshCurrentTarget();
     const capture = this.requireCurrentCapture(captureId);
-    this.clockActionStartPerf = performance.now();
     this.daemon.logEvent(this.taskId, "tool_call", {
       tool: toolName,
       targetApp: target.appName,
@@ -965,41 +985,7 @@ export class ComputerUseTools {
     return { target, capture, visibleControl, assertPrivateCaptureAllowed };
   }
 
-  /**
-   * Guide mode (Freefall port): fail-closed whitelist. Only screenshot and
-   * wait pass; every other acting tool is refused in code, mirroring
-   * Freefall's GUIDE_VERBS enforcement on both brain and client.
-   */
-  private guideModeEnabled(): boolean {
-    return (
-      BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true
-    );
-  }
-
-  private assertGuideModeAllows(toolName: string): void {
-    if (this.guideModeEnabled() && !isGuideModeToolAllowed(toolName)) {
-      this.daemon.logEvent(this.taskId, "tool_call", { tool: toolName, guideModeRefused: true });
-      throw new Error(guideModeRefusal(toolName));
-    }
-  }
-
-  /**
-   * Freefall-style ghost cursor: remember the last point this lane commanded
-   * so the live view can draw it on every frame. Normalized here (the service
-   * never sees the original capture size, since frames are downscaled).
-   */
-  private noteGhostCursor(x: number, y: number, capture: ComputerUseCaptureState): void {
-    ComputerViewService.getInstance().noteCursorPoint(
-      this.taskId,
-      x,
-      y,
-      capture.width,
-      capture.height,
-    );
-  }
-
   async screenshot(selection: ScreenshotSelection = {}): Promise<ComputerUseToolResult> {
-    this.clockActionStartPerf = performance.now();
     const assertPrivateCaptureAllowed = await this.ensureReady();
     this.daemon.logEvent(this.taskId, "tool_call", {
       tool: "screenshot",
@@ -1016,7 +1002,15 @@ export class ComputerUseTools {
           : await this.resolveFrontmostTarget();
 
     this.persistState();
-    if (this.isVisibleControlAllowed(this.currentTarget)) {
+    const linux = this.linux();
+    if (linux) {
+      this.currentTarget = await linux.admitPicture(
+        "screenshot",
+        this.currentTarget,
+        assertPrivateCaptureAllowed,
+      );
+      this.persistState();
+    } else if (this.isVisibleControlAllowed(this.currentTarget)) {
       await this.bringTargetToFront(this.currentTarget, assertPrivateCaptureAllowed);
     }
     return await this.captureTarget(assertPrivateCaptureAllowed, "screenshot");
@@ -1028,10 +1022,14 @@ export class ComputerUseTools {
     button: ComputerUseMouseButton = "left",
     captureId?: string,
   ): Promise<ComputerUseToolResult> {
+    const linux = this.linux();
+    if (linux) {
+      validatePointInCapture(x, y, this.requireCurrentCapture(captureId));
+      return await linux.click("click", { x, y }, button, captureId);
+    }
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("click", captureId);
     validatePointInCapture(x, y, capture);
-    this.noteGhostCursor(x, y, capture);
     try {
       if (button === "left") {
         assertPrivateCaptureAllowed();
@@ -1106,10 +1104,14 @@ export class ComputerUseTools {
   }
 
   async doubleClick(x: number, y: number, captureId?: string): Promise<ComputerUseToolResult> {
+    const linux = this.linux();
+    if (linux) {
+      validatePointInCapture(x, y, this.requireCurrentCapture(captureId));
+      return await linux.click("double_click", { x, y }, "left", captureId);
+    }
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("double_click", captureId);
     validatePointInCapture(x, y, capture);
-    this.noteGhostCursor(x, y, capture);
     try {
       if (!visibleControl) {
         assertPrivateCaptureAllowed();
@@ -1138,10 +1140,14 @@ export class ComputerUseTools {
   }
 
   async moveMouse(x: number, y: number, captureId?: string): Promise<ComputerUseToolResult> {
+    const linux = this.linux();
+    if (linux) {
+      validatePointInCapture(x, y, this.requireCurrentCapture(captureId));
+      return await linux.move({ x, y }, captureId);
+    }
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("move_mouse", captureId);
     validatePointInCapture(x, y, capture);
-    this.noteGhostCursor(x, y, capture);
     try {
       if (!visibleControl) {
         assertPrivateCaptureAllowed();
@@ -1174,6 +1180,12 @@ export class ComputerUseTools {
     if (!Array.isArray(path) || path.length < 2) {
       throw new Error("drag requires a path with at least two points.");
     }
+    const linux = this.linux();
+    if (linux) {
+      const seen = this.requireCurrentCapture(captureId);
+      path.forEach(({ x, y }, index) => validatePointInCapture(x, y, seen, `path[${index}]`));
+      return await linux.drag(path, captureId);
+    }
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("drag", captureId);
     const normalizedPath = path.map((point, index) => {
@@ -1182,11 +1194,6 @@ export class ComputerUseTools {
       validatePointInCapture(px, py, capture, `path[${index}]`);
       return { x: px, y: py };
     });
-    this.noteGhostCursor(
-      normalizedPath[normalizedPath.length - 1].x,
-      normalizedPath[normalizedPath.length - 1].y,
-      capture,
-    );
     try {
       if (!visibleControl) {
         assertPrivateCaptureAllowed();
@@ -1218,10 +1225,22 @@ export class ComputerUseTools {
     scrollY: number,
     captureId?: string,
   ): Promise<ComputerUseToolResult> {
+    const linux = this.linux();
+    if (linux) {
+      validatePointInCapture(x, y, this.requireCurrentCapture(captureId));
+      return await linux.scroll(
+        {
+          x,
+          y,
+          scrollX: requireIntegerInRange("scrollX", scrollX, -10_000, 10_000),
+          scrollY: requireIntegerInRange("scrollY", scrollY, -10_000, 10_000),
+        },
+        captureId,
+      );
+    }
     const { target, capture, visibleControl, assertPrivateCaptureAllowed } =
       await this.prepareAction("scroll", captureId);
     validatePointInCapture(x, y, capture);
-    this.noteGhostCursor(x, y, capture);
     const normalizedScrollX = requireIntegerInRange("scrollX", scrollX, -10_000, 10_000);
     const normalizedScrollY = requireIntegerInRange("scrollY", scrollY, -10_000, 10_000);
     try {
@@ -1252,7 +1271,13 @@ export class ComputerUseTools {
   }
 
   async typeText(text: string): Promise<ComputerUseToolResult> {
-    this.assertGuideModeAllows("type_text");
+    const linux = this.linux();
+    if (linux) {
+      if (typeof text !== "string" || text.length === 0) {
+        throw new Error("type_text requires a non-empty text string.");
+      }
+      return await linux.type(text);
+    }
     if (this.resolveNativeControlMode() === "background")
       throw new Error(
         "Use native_app with an exact window and element for background text; no focus fallback.",
@@ -1325,7 +1350,13 @@ export class ComputerUseTools {
   }
 
   async pressKeys(keys: string[]): Promise<ComputerUseToolResult> {
-    this.assertGuideModeAllows("keypress");
+    const linux = this.linux();
+    if (linux) {
+      if (!Array.isArray(keys) || keys.length === 0) {
+        throw new Error("keypress requires a non-empty keys array.");
+      }
+      return await linux.press(keys);
+    }
     if (this.resolveNativeControlMode() === "background")
       throw new Error("Use native_app exact-window background keypress; no foreground fallback.");
     if (!Array.isArray(keys) || keys.length === 0) {
@@ -1374,130 +1405,36 @@ export class ComputerUseTools {
       ms: delayMs,
     });
     await sleep(delayMs);
+    const linux = this.linux();
+    if (linux && this.currentTarget) {
+      this.currentTarget = await linux.admitPicture(
+        "wait",
+        this.currentTarget,
+        assertPrivateCaptureAllowed,
+      );
+      this.persistState();
+    }
     return await this.captureTarget(assertPrivateCaptureAllowed, "wait");
   }
 
-  /**
-   * Numbered overlay (opensky's "show numbers"): stamp a numbered badge at a
-   * screenshot-relative point. It never operates the computer; the badge rides
-   * on the task's live frames so the model can refer to targets by number.
-   */
-  async labelPoint(
-    n: number,
-    x: number,
-    y: number,
-    text?: string,
-    captureId?: string,
-  ): Promise<ComputerUseToolResult> {
-    this.assertGuideModeAllows("label_point");
-    const labelN = requireIntegerInRange("n", n, 1, 99);
-    const capture = this.requireCurrentCapture(captureId);
-    validatePointInCapture(x, y, capture);
-    this.clockActionStartPerf = performance.now();
-    this.daemon.logEvent(this.taskId, "tool_call", {
-      tool: "label_point",
-      n: labelN,
-      x,
-      y,
-      captureId: capture.id,
-    });
-    ComputerViewService.getInstance().noteLabelPoint(
-      this.taskId,
-      labelN,
-      x,
-      y,
-      capture.width,
-      capture.height,
-      text,
-    );
-    return this.buildResult(
-      "label_point",
-      `Point ${labelN} labelled${text ? ` (${String(text).slice(0, 80)})` : ""}. ` +
-        "The badge shows on the live view; refer to this target by its number.",
-    );
-  }
-
-  /**
-   * Accessibility auto-numbering (opensky's "show numbers", automated): list
-   * the interactive controls of the target window, number them and stamp a
-   * badge for each on the live view. The model and the person then share one
-   * numbering, and targets can be addressed by number or exact name.
-   */
-  async listElements(): Promise<ComputerUseToolResult> {
-    this.assertGuideModeAllows("list_elements");
-    const capture = this.requireCurrentCapture();
-    const target = this.currentTarget ?? (await this.refreshCurrentTarget());
-    this.clockActionStartPerf = performance.now();
-    this.daemon.logEvent(this.taskId, "tool_call", {
-      tool: "list_elements",
-      windowId: target.windowId,
-      captureId: capture.id,
-    });
-    const provider = this.helper();
-    if (!provider.axListElements) {
-      return {
-        ...this.buildResult(
-          "list_elements",
-          "This provider does not expose an accessibility element list. " +
-            "Call screenshot() and use label_point() to number targets manually.",
-        ),
-        elements: [],
-      };
-    }
-    const described = await provider.axListElements({ pid: target.pid, windowId: target.windowId });
-    const mapped = described
-      .filter((element) => element.found !== false)
-      .map((element) => ({
-        ...(element.role ? { role: element.role } : {}),
-        ...(element.title ? { name: element.title } : {}),
-        ...(element.actions ? { actions: element.actions } : {}),
-        x: element.x,
-        y: element.y,
-      }));
-    const numbered = numberElements(
-      mapped.filter(
-        (element): element is (typeof mapped)[number] & { x: number; y: number } =>
-          typeof element.x === "number" && typeof element.y === "number",
-      ),
-    );
-    // Remember the numbering so number-targeted instant commands (voice "click 2")
-    // resolve against the same numbers the badges show, without a model call.
-    rememberNumbering({ pid: target.pid, windowId: target.windowId, elements: numbered });
-    const view = ComputerViewService.getInstance();
-    for (const element of numbered) {
-      view.noteLabelPoint(
-        this.taskId,
-        element.n,
-        element.x,
-        element.y,
-        capture.width,
-        capture.height,
-        element.name,
-      );
-    }
-    return {
-      ...this.buildResult(
-        "list_elements",
-        `Numbered ${numbered.length} interactive control${numbered.length === 1 ? "" : "s"} and ` +
-          "stamped badges on the live view. Refer to controls by number or exact name.",
-      ),
-      elements: numbered,
-    };
-  }
-
-  static getToolDefinitions(options?: { headless?: boolean; guideMode?: boolean }): LLMTool[] {
-    if (options?.headless || (process.platform !== "darwin" && process.platform !== "win32")) {
+  static getToolDefinitions(options?: { headless?: boolean }): LLMTool[] {
+    if (options?.headless || !["darwin", "win32", "linux"].includes(process.platform)) {
       return [];
     }
     const inCuaSpace = CuaSpaceSettingsManager.load().enabled;
-    const defs: LLMTool[] = [
+    const onLinux = process.platform === "linux" && !inCuaSpace;
+    return [
       {
         name: "screenshot",
         description: inCuaSpace
           ? "Capture the current controlled window in the configured Cua Space, an isolated computer the person can watch. screenshot, click, type_text, keypress, scroll and drag act in the Space; other tools such as native_app still act on this computer. Call this first. " +
             "Passing app and/or windowTitle retargets control to that window in the Space."
-          : "Capture the current controlled window in a native desktop app. Call this first. " +
-            "Passing app and/or windowTitle retargets control to that window. Defaults to background window capture; visible control is a fallback only when approved.",
+          : onLinux
+            ? "Take a picture of a window of an app on the person's Linux desktop and choose it for the next actions. Call this first. " +
+              "Pass app and/or windowTitle to choose a window. The person is asked before the first use of each app. Actions run in the background when the app allows it. " +
+              "When a result has a note, the desktop didn't confirm the action: check the picture before going on."
+            : "Capture the current controlled window in a native desktop app. Call this first. " +
+              "Passing app and/or windowTitle retargets control to that window. Defaults to background window capture; visible control is a fallback only when approved.",
         input_schema: {
           type: "object",
           properties: {
@@ -1657,15 +1594,18 @@ export class ComputerUseTools {
       },
       {
         name: "keypress",
-        description:
-          "Send a key or key chord to the current controlled window. Modifier keys: cmd/command on macOS, win/windows on Windows, ctrl/control, alt/option, shift. Returns a fresh screenshot.",
+        description: onLinux
+          ? "Press a key or key combination in the current controlled window. Modifier keys: ctrl, alt, shift. Use ctrl for shortcuts, such as ctrl and s to save. Returns a fresh screenshot."
+          : "Send a key or key chord to the current controlled window. Modifier keys: cmd/command on macOS, win/windows on Windows, ctrl/control, alt/option, shift. Returns a fresh screenshot.",
         input_schema: {
           type: "object",
           properties: {
             keys: {
               type: "array",
               items: { type: "string" },
-              description: 'Array of key names to press together, e.g. ["cmd", "c"] or ["return"].',
+              description: onLinux
+                ? 'Array of key names to press together, e.g. ["ctrl", "c"] or ["return"].'
+                : 'Array of key names to press together, e.g. ["cmd", "c"] or ["return"].',
             },
           },
           required: ["keys"],
@@ -1686,60 +1626,6 @@ export class ComputerUseTools {
           required: [],
         },
       },
-      {
-        name: "label_point",
-        description:
-          "Stamp a numbered badge at a point in the current screenshot so the person watching the live view " +
-          "can see exactly what you are pointing at. Nothing is clicked or typed. Badges ride on the task's " +
-          'frames; refer to targets by their number in your reply (for example "click Save, badge 2").',
-        input_schema: {
-          type: "object",
-          properties: {
-            n: {
-              type: "number",
-              description: "Badge number (1-99). Reusing a number replaces that badge.",
-            },
-            x: {
-              type: "number",
-              description: "Window-relative X coordinate from the latest screenshot.",
-            },
-            y: {
-              type: "number",
-              description: "Window-relative Y coordinate from the latest screenshot.",
-            },
-            text: {
-              type: "string",
-              description: "Optional short name for the target, shown next to the number.",
-            },
-            captureId: {
-              type: "string",
-              description: "Optional validation token from the latest screenshot().",
-            },
-          },
-          required: ["n", "x", "y"],
-        },
-      },
-      {
-        name: "list_elements",
-        description:
-          "List the interactive accessibility controls of the current controlled window, number them " +
-          "top-to-bottom and stamp a badge for each on the live view. Returns the numbered elements " +
-          "with name and center point; target click/type_text by these numbers or exact names instead " +
-          "of guessing pixels. Call after screenshot().",
-        input_schema: {
-          type: "object",
-          properties: {},
-          required: [],
-        },
-      },
     ];
-    if (options?.guideMode) {
-      for (const def of defs) {
-        if (!isGuideModeToolAllowed(def.name)) {
-          def.description = `${def.description ?? ""} ${GUIDE_MODE_PROMPT_NOTE}`.trim();
-        }
-      }
-    }
-    return defs;
   }
 }

@@ -6,6 +6,7 @@
  *
  *   StudioHome                         no film open
  *   FilmHeader, FilmStrip              above every tab of a film
+ *   AgentRequests                      what the crew's sessions ask the person, above every tab
  *   ShotsTab, CrewTab, MachinesView, ReviewTab
  *   ChannelPanel                       beside the tabs from 1100 px, a tab of its own below that
  *   ConversationSheet                  an agent on a server
@@ -40,7 +41,9 @@ import {
   type StudioRead,
 } from "../../state/film-studio-store";
 import type { SettingsTarget } from "../SettingsNav/settings-pages";
+import { AgentRequests, type SessionRequests } from "./AgentRequests";
 import { ChannelPanel } from "./ChannelPanel";
+import { ChannelResizeHandle } from "./ChannelResizeHandle";
 import { ConversationSheet } from "./ConversationSheet";
 import { CrewTab } from "./CrewTab";
 import { FilmHeader } from "./FilmHeader";
@@ -89,9 +92,14 @@ export interface StudioViewProps {
   tabs: SessionTabsStore;
   folder?: { id: string; name: string } | null;
   onFolderOpened?: () => void;
+  /** Opens the crew of this project, such as from the session of one of its agents. */
+  crewOf?: string | null;
+  onCrewOpened?: () => void;
   onOpenSession: (taskId: string) => void;
   onOpenSettings: (target: SettingsTarget) => void;
   onNotify: (toast: Omit<ToastNotification, "id">) => void;
+  /** Open permission cards and questions of all sessions. */
+  requests: SessionRequests;
 }
 
 export function StudioView({ tabs, ...props }: StudioViewProps) {
@@ -112,9 +120,12 @@ function StudioPane({
   paneId,
   folder,
   onFolderOpened,
+  crewOf,
+  onCrewOpened,
   onOpenSession,
   onOpenSettings,
   onNotify,
+  requests,
 }: Omit<StudioViewProps, "tabs"> & { paneId: string }) {
   const rootRef = useRef<HTMLElement>(null);
   const [place, setPlace] = useState<StudioPlace>(() => places.get(paneId) ?? HOME);
@@ -133,6 +144,18 @@ function StudioPane({
     setIntent(null);
     onFolderOpened?.();
   }, [folder, onFolderOpened]);
+
+  useEffect(() => {
+    if (!crewOf) return;
+    setPlace((current) => ({
+      ...current,
+      route: { page: "film", filmId: crewOf },
+      tab: "crew",
+    }));
+    setCreating(null);
+    setIntent(null);
+    onCrewOpened?.();
+  }, [crewOf, onCrewOpened]);
   const { route } = place;
   const filmId = route.page === "film" ? route.filmId : null;
   const machines = useStudioMachines();
@@ -209,6 +232,7 @@ function StudioPane({
               key={snapshot.film.id}
               snapshot={snapshot}
               context={context}
+              requests={requests}
               error={film.error}
               onRetry={() => void film.refresh()}
               place={place}
@@ -311,6 +335,7 @@ function FilmLoader({
 export function FilmPage({
   snapshot,
   context,
+  requests,
   error,
   onRetry,
   place,
@@ -321,6 +346,7 @@ export function FilmPage({
 }: {
   snapshot: StudioPageData;
   context: StudioPageContext;
+  requests: SessionRequests;
   /** The newest read failed; the page shows older data. */
   error: string | null;
   onRetry: () => void;
@@ -397,17 +423,17 @@ export function FilmPage({
   const needsYou = filmNeedsYou(snapshot, useSettledMessages(filmId));
   const newCuts = snapshot.cuts.filter((cut) => waitsForDecision(cut, snapshot.cuts)).length;
   const tabs: Array<Choice<StudioTab>> = [
-    ...(movie ? [{ value: "shots" as const, label: "Shots", count: snapshot.shots.length }] : []),
-    {
-      value: "work",
-      label: "Work",
-      count: snapshot.items?.filter((item) => item.status !== "done").length ?? 0,
-    },
     {
       value: "crew",
       label: "Crew",
       count: needsYou || seats.length,
       attention: needsYou > 0,
+    },
+    ...(movie ? [{ value: "shots" as const, label: "Shots", count: snapshot.shots.length }] : []),
+    {
+      value: "work",
+      label: "To-dos",
+      count: snapshot.items?.filter((item) => item.status !== "done").length ?? 0,
     },
     { value: "machines", label: "Machines", count: snapshot.jobs.filter(isJobOpen).length },
     {
@@ -460,6 +486,12 @@ export function FilmPage({
           />
         )}
       </div>
+      <AgentRequests
+        requests={requests}
+        seats={seats}
+        onOpen={openSeat}
+        onOpenIntegrations={() => context.openSettings({ tab: "mcp" })}
+      />
       <div className="fs-film-body" data-channel={channelBeside ? "side" : undefined}>
         <TabPanel
           idBase={idBase}
@@ -500,6 +532,7 @@ export function FilmPage({
         </TabPanel>
         {channelBeside && (
           <aside className="fs-channel-side" aria-label="Channel">
+            <ChannelResizeHandle />
             <ChannelPanel
               {...page}
               draft={draft}

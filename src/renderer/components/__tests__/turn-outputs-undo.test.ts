@@ -3,10 +3,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { TaskEvent } from "../../../shared/types";
 import { FIRST_TURN_KEY, type TurnChangeSet } from "../../../shared/turn-changes";
+import { DockContext } from "../BranchReview/dock-controls";
 import { collectTurnOutputSummaries } from "../MainContent/turn-outputs";
 import {
   TurnOutputsRow,
   describeUndoBlock,
+  describeUndoLimit,
   summarizeLineChanges,
 } from "../MainContent/TurnOutputsRow";
 
@@ -39,6 +41,31 @@ describe("turn change keys", () => {
       { isTaskWorking: false },
     );
     expect(summaries.map((summary) => summary.changeKey)).toEqual([FIRST_TURN_KEY, "msg-2"]);
+  });
+});
+
+describe("what a turn did besides writing files", () => {
+  it("counts each command once and keeps a turn that only deleted files", () => {
+    const [first, second] = collectTurnOutputSummaries(
+      [
+        event("start", "log"),
+        event("s1", "command_output", { type: "start", commandId: "c1" }),
+        event("o1", "command_output", { type: "stdout", commandId: "c1" }),
+        event("s2", "command_output", { type: "start", commandId: "c2" }),
+        event("w1", "file_created", { path: "a.md" }),
+        event("msg-2", "user_message", { message: "remove it" }),
+        event("d1", "file_deleted", { path: "a.md" }),
+      ],
+      { isTaskWorking: false },
+    );
+    expect(first).toMatchObject({ commandCount: 2, files: [{ path: "a.md" }] });
+    expect(second).toMatchObject({ changeKey: "msg-2", commandCount: 0, files: [] });
+  });
+
+  it("says what Undo leaves as it is", () => {
+    expect(describeUndoLimit(0)).toBe("Changes made by commands or other apps are not undone.");
+    expect(describeUndoLimit(1)).toContain("also ran a command");
+    expect(describeUndoLimit(3)).toContain("3 commands");
   });
 });
 
@@ -114,6 +141,60 @@ describe("TurnOutputsRow with recorded changes", () => {
     });
     expect(markup).toContain("Undo 1 file");
     expect(markup).not.toContain("turn-outputs-lines");
+  });
+
+  it("leads to the changes pane where the turn has no full review of its own", () => {
+    const review = { onLoadFileDiff: vi.fn(), onRevertFile: vi.fn() };
+    const row = (
+      props: Partial<React.ComponentProps<typeof TurnOutputsRow>>,
+      dock: React.ContextType<typeof DockContext> = {
+        taskId: "t",
+        visible: false,
+        toggle: vi.fn(),
+      },
+    ) =>
+      renderToStaticMarkup(
+        React.createElement(
+          DockContext.Provider,
+          { value: dock },
+          React.createElement(TurnOutputsRow, {
+            files: [{ path: "a.ts", action: "updated" }],
+            workspacePath: "/w",
+            onOpenFile: () => {},
+            changesTaskId: "t",
+            ...props,
+          }),
+        ),
+      );
+    expect(row({})).toContain("See changes");
+    expect(row({ changesTaskId: undefined })).not.toContain("See changes");
+    expect(row({}, null)).not.toContain("See changes");
+    expect(row({}, { taskId: "t", visible: true, toggle: vi.fn() })).not.toContain("See changes");
+    // "Review" shows the same, unless a command made one of the files.
+    expect(row({ changeSet: changeSet(), ...review })).not.toContain("See changes");
+    const files = [
+      { path: "a.ts", action: "updated" as const },
+      { path: "made.csv", action: "created" as const },
+    ];
+    expect(row({ files, changeSet: changeSet(), ...review })).toContain("See changes");
+  });
+
+  it("offers Undo for a turn that only deleted files, once that is recorded", () => {
+    const onUndo = async () => ({ ok: true, restored: [] });
+    expect(render({ files: [], onUndo })).toBe("");
+    const markup = render({
+      files: [],
+      changeSet: changeSet({
+        files: [{ path: "/w/old.ts", displayPath: "old.ts", kind: "deleted", removed: 4 }],
+      }),
+      onUndo,
+      onViewAll: () => {},
+    });
+    expect(markup).toContain("Deleted 1 file");
+    expect(markup).toContain("old");
+    expect(markup).toContain("turn-outputs-undo");
+    // There is no file to open or to list.
+    expect(markup).not.toContain("More file actions");
   });
 
   it("stays the plain file line without recorded changes", () => {

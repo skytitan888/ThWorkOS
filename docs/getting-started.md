@@ -31,8 +31,8 @@ irm https://coworkosapp.com/install.ps1 | iex
 
 The macOS and Windows installers fetch the latest release from GitHub, verify its checksum, and open the app. No Git checkout or compiler is needed. If you would rather download the DMG or EXE in a browser, follow [macOS Installation](macos-installation.md) or [Windows Installation](windows-installation.md) for the one-time security prompt. For the terminal interface see the [CLI guide](cli.md); to build from source see the [development guide](development.md).
 
-First launch opens one page, **Welcome to CoWork**. Connect an AI: accounts already
-signed in on your computer are listed, and **Add more agents** has the rest. If you
+First launch opens one page, **Welcome to CoWork OS**. Connect an AI: accounts and
+agents found on your computer have one button each, and **More ways to connect** has the rest. If you
 use Claude Code or Codex, **Find my projects** brings in the folders you work in.
 Write a first task if you like, then choose **Start**. Everything on the page is
 optional, and **Personalize first** opens a longer guided setup. See [First-result onboarding](first-result-onboarding.md).
@@ -70,7 +70,7 @@ Composer predictions are off by default. To opt in, use **Settings → General �
 If you need to configure a route manually, choose the path that fits your setup:
 
 1. **Sign in with ChatGPT** if CoWork supports the account route you want to use. Browser sign-in avoids copying an API key, but model eligibility, limits, and charges remain governed by OpenAI and your account plan.
-2. **Use local Ollama** if CoWork detects a model already running on your computer. On an Apple Silicon Mac, configure [MLX-LM](mlx-lm.md) immediately afterward in Settings for a local inference route. Model inference stays on that machine; connected tools and integrations can still send data to services you explicitly configure.
+2. **Run a model on this computer** with one button on a Mac with Apple silicon: CoWork OS downloads a [model that fits](providers.md#run-a-model-on-this-computer) and runs it itself. Or **use local Ollama** if CoWork detects a model already running on your computer. On an Apple Silicon Mac, configure [MLX-LM](mlx-lm.md) immediately afterward in Settings for a local inference route. Model inference stays on that machine; connected tools and integrations can still send data to services you explicitly configure.
 3. **Use an API key** for Claude, OpenAI API, Gemini, OpenRouter, Groq, xAI, DeepSeek, Kimi, NanoGPT, Bedrock, or another supported or compatible route. Provider pricing and free allowances can change, so confirm current terms with the provider.
 4. **Start without AI** if you only want to look around. AI tasks stay gated until one route is connected and tested.
 
@@ -93,6 +93,7 @@ If you use the API-key path, open **Settings > AI & Models > Model Access** and 
 - **Grok OAuth** - browser sign-in for supported models available to an eligible xAI account
 - **xAI API Key** - Grok models billed through your xAI API account
 - **AWS Bedrock** - Enterprise AWS (requires AWS credentials)
+- **On this computer** - CoWork OS downloads and runs a [tested model](providers.md#run-a-model-on-this-computer) on a Mac with Apple silicon; no account or other program
 - **Ollama** - Local inference with [Ollama](https://ollama.ai) installed; there is no hosted-model usage charge from CoWork, but compute runs on your hardware
 - **MLX (Apple Silicon)** - Native Apple Silicon local inference through [MLX-LM](mlx-lm.md); install `mlx-lm`, select a quantized model, and start the local server
 
@@ -290,7 +291,7 @@ Each profile keeps its own local database, encrypted settings, managed skills, c
 
 Each finished turn ends with a line naming the files it wrote, the lines it added and removed, and **Undo**. Undo lists every file the turn changed and what happens to it, then puts them back as they were before that turn: changed and deleted files are restored, and files the turn created go to the Trash. Your next message tells the agent which files were put back.
 
-- It covers changes made with CoWork's file tools (write, edit, rename, copy, delete). Changes made by commands the agent ran, or by other apps, are not undone.
+- It covers changes made with CoWork's file tools (write, edit, rename, copy, delete), and those your own [Claude Code](claude-code-runtime.md#undo) or [another agent](connected-agents.md#undo-what-an-agent-changed) makes with its file tools. Changes made by commands the agent ran, or by other apps, are not undone. When the turn ran commands, Undo says how many before you confirm.
 - It is all or nothing. When a file changed after that turn (by a later turn, by you, or by another app), Undo says which one and changes nothing. Undo the latest turn first to step further back.
 - Only files in the session's workspace are put back. Copies of files over 25 MB aren't kept, so such changes can't be undone, and kept copies expire after 30 days unused.
 - Undo is not offered while the session is working.
@@ -479,7 +480,7 @@ When one of your projects has a repository on GitHub, **Work** has a **GitHub** 
 - **Diagrams**: a Mermaid diagram in a reply has **Source** (show the code instead), **Copy source** and **Save PNG**.
 - **Broken interactive answers**: when an interactive part of a reply can't be shown or stops working, **Ask to fix** sends the agent a short message asking it to fix it.
 - **Retry a reply**: under the last reply, **…** and then **Retry** redoes it: **Try again**, **Shorter**, **More detailed**, or a change you type. The new reply shows as another version, with **‹ 2 / 2 ›** to flip back to earlier ones; the earlier one folds to a line, and your retry shows as a short "Retried" line.
-- **Review changes**: next to **Undo** at the end of a turn that changed files, **Review** shows each file's changes. **Revert** puts back just one change, **Revert file** puts back one file (a file the turn created goes to the Trash), and the rest stays. Only changes made with CoWork's file tools are listed, and only while the file is still as the turn left it. The agent is told what you put back on its next turn. [Watch it (31 s)](https://coworkosapp.com/clips/undo-a-file.mp4).
+- **Review changes**: next to **Undo** at the end of a turn that changed files, **Review** shows each file's changes. **Revert** puts back just one change, **Revert file** puts back one file (a file the turn created goes to the Trash), and the rest stays. Only changes made with file tools are listed, not those of commands, and only while the file is still as the turn left it. The agent is told what you put back on its next turn. [Watch it (31 s)](https://coworkosapp.com/clips/undo-a-file.mp4).
 - **Float or dock the panel**: **Float panel** in the task panel's header turns it into a card over the session, so the chat gets its width back. Drag the card by its header to the right edge to dock it again (or use **Dock panel**), and drag a docked panel's header out to float it. When a file is open beside the session and the window is too narrow for both, a docked panel closes; opening it again shows it floating until there's room to dock. [Watch it (23 s)](https://coworkosapp.com/clips/float-the-panel.mp4).
 - **Temporary session**: turn on **Temporary** in the new session's **…** menu before you send. It doesn't use or add to memory or Chronicle, it isn't offered in @-mentions, the command menu or notifications, and it is deleted for good once you leave it (when it finishes, if it's still working). One left open when the app quits is deleted when the app next starts.
 - **What went wrong, and what to do**: under an error, CoWork says what happened in plain words (the API key was turned down, the provider is rate limiting, the conversation is too long for the model, the provider is having trouble, and so on) with buttons for the next step: **Open AI settings**, **Switch model**, **Try again**, **Provider status** (for providers with a public status page), **Open permissions** and **Diagnostics**.

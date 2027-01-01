@@ -17,22 +17,13 @@ export function PersonalityMemoryTab({ onOpenMemoryHub }: PersonalityMemoryTabPr
     <div className="personality-memory-tab settings-section memory-personality-redirect">
       <h3>{t("personality.memory.title", "View and manage memory")}</h3>
       <p className="settings-description">
-        {t(
-          "personality.memory.desc",
-          "What ThWork remembers about you (your name, preferences, rules and commitments) now lives in ",
-        )}
-        <strong>
-          {t("personality.memory.settingsPath", "Settings > Memory > What ThWork knows")}
-        </strong>
-        .{" "}
-        {t(
-          "personality.memory.desc2",
-          "Each fact shows where it came from, and you can edit, pin or forget it there.",
-        )}
+        What CoWork OS remembers about you (your name, preferences, rules and commitments) now lives
+        in <strong>Settings &gt; Memory &gt; What CoWork OS knows</strong>. Each fact shows where it
+        came from, and you can edit, pin or forget it there.
       </p>
       {onOpenMemoryHub ? (
         <button type="button" className="button-primary" onClick={onOpenMemoryHub}>
-          {t("personality.memory.openBtn", "Open What ThWork knows")}
+          Open What CoWork OS knows
         </button>
       ) : (
         <p className="settings-form-hint">

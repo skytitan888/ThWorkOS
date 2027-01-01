@@ -66,10 +66,9 @@ export function MemorySourcesView(props: MemorySourcesViewProps) {
   return (
     <div className="memory-knowledge memory-health">
       <p className="settings-form-hint">
-        {t(
-          "mem.sources.hint",
-          "Where ThWork's memory of this workspace comes from. Facts are what ThWork knows about you and the workspace; the archive keeps task history, notes, imports and screen context. Counts only.",
-        )}
+        Where CoWork OS's memory of this workspace comes from. Facts are what CoWork OS knows about
+        you and the workspace; the archive keeps task history, notes, imports and screen context.
+        Counts only.
       </p>
       <div className="memory-health-toolbar">
         <button

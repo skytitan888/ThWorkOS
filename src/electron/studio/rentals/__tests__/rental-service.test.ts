@@ -153,6 +153,54 @@ describe("renting", () => {
     expect(service.rentalOfMachine(machine.id)?.id).toBe(id);
   });
 
+  it("follows the provider's status, and is ready only once it answers every time", async () => {
+    const service = world.window();
+    await service.rent(rentInput);
+    const startup = async () => {
+      world.now += 20_000;
+      await service.tick();
+      const [{ state, startup: step }] = await service.rentals();
+      return step ?? state;
+    };
+    expect(await startup()).toBe("address");
+    // Lambda can show the address while the machine still boots: nothing connects to it yet.
+    const machine = world.lambda.instances[0];
+    machine.ip = "198.51.100.2";
+    let asked = 0;
+    world.booted = () => (asked += 1) > 0;
+    expect(await startup()).toBe("booting");
+    expect(asked).toBe(0);
+
+    world.lambda.boot();
+    world.booted = () => false;
+    expect(await startup()).toBe("connecting");
+    // The SSH server restarts once more after the first login.
+    asked = 0;
+    world.booted = () => {
+      if ((asked += 1) === 2) throw new Error("Could not reach Render box.");
+      return true;
+    };
+    expect(await startup()).toBe("connecting");
+    expect(asked).toBe(2);
+    expect(await startup()).toBe("ready");
+    expect(asked).toBe(5);
+    // Ready stays ready.
+    world.booted = () => false;
+    expect(await startup()).toBe("ready");
+  });
+
+  it("does not wait for a steady connection for ever, since the machine costs money", async () => {
+    const service = world.window();
+    await service.rent(rentInput);
+    world.lambda.boot();
+    world.booted = () => false;
+    await service.tick();
+    expect((await service.rentals())[0].state).toBe("starting");
+    world.now += 5 * MINUTE;
+    await service.tick();
+    expect((await service.rentals())[0].state).toBe("ready");
+  });
+
   it("asks again when the price went up, and rents nothing", async () => {
     world.lambda.cents = 500;
     const service = world.window();
@@ -428,7 +476,7 @@ describe("readings", () => {
     expect((await service.rentals())[0].state).toBe("ready");
     expect(world.settings.machines).toHaveLength(1);
     expect(service.alerts().map((alert) => alert.title)).toContain(
-      "CoWork can't check your machines at Lambda",
+      "CoWork OS can't check your machines at Lambda",
     );
     expect((await service.clouds())[0]).toMatchObject({ error: "Lambda did not answer." });
   });
@@ -481,7 +529,7 @@ describe("readings", () => {
     await service.tick(true);
     expect((await service.rentals())[0]).toMatchObject({
       state: "ended",
-      error: expect.stringContaining("CoWork did not end it"),
+      error: expect.stringContaining("CoWork OS did not end it"),
     });
     expect(world.settings.machines).toEqual([]);
   });
@@ -950,7 +998,7 @@ describe("ending", () => {
       costUsd: 4.36,
     });
     world.left = [{ id: "files:film-1", files: 3, example: "sim/smoke.vdb" }];
-    world.active = [{ id: "cards", name: "Work on 2 cards that CoWork did not start" }];
+    world.active = [{ id: "cards", name: "Work on 2 cards that CoWork OS did not start" }];
     const review = await service.reviewEnd(id);
     expect(review.runningJobs).toContainEqual(world.active[0]);
     expect(review.unsaved).toContainEqual({

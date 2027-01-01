@@ -11,6 +11,7 @@ import { mcpReadReviewRoute } from "../../../mcp/configuration-authority";
 import { evaluateToolPolicy } from "../../tool-policy-engine";
 import { ruleCouldAllowTool } from "../unreachable-tools";
 import type { MCPServerConfig } from "../../../mcp/types";
+import type { LLMTool } from "../../llm/types";
 import { resolveWorkerRoleAgentConfig } from "../../runtime/worker-role-registry";
 import {
   applyAccessProfileToWorkspace,
@@ -317,6 +318,31 @@ async function assertResearcherDispatchBoundary(task: Any): Promise<void> {
 }
 
 describe("ToolRegistry tool catalog versioning", () => {
+  it("still has the tools that local models are tested with", async () => {
+    // After a change here, copy the tool to the file and test the models again:
+    // node scripts/qa/local-model-tool-use.mjs
+    const file = path.join(process.cwd(), "scripts/qa/local-model-tools.json");
+    const tested = JSON.parse(await fs.readFile(file, "utf8")) as LLMTool[];
+    // The models were tested on a Mac, which has tools that other computers lack.
+    const platform = process.platform;
+    Object.defineProperty(process, "platform", { configurable: true, value: "darwin" });
+    try {
+      const offered = new Map(
+        new ToolRegistry(createWorkspace(), createDaemon(), "task")
+          .getTools()
+          .map((tool) => [tool.name, tool.input_schema]),
+      );
+      for (const { name, input_schema } of tested) {
+        expect(offered.get(name)?.required ?? [], name).toEqual(input_schema.required ?? []);
+        expect(Object.keys(offered.get(name)?.properties ?? {}), name).toEqual(
+          expect.arrayContaining(input_schema.required ?? []),
+        );
+      }
+    } finally {
+      Object.defineProperty(process, "platform", { configurable: true, value: platform });
+    }
+  });
+
   it("reads the role environment once per catalog request and sees changes immediately", () => {
     const daemon = createDaemon();
     daemon.getTask = vi.fn(() => ({ id: "task", assignedAgentRoleId: "role" }));
@@ -2218,7 +2244,8 @@ describe("built-in integration tools in the catalog", () => {
 });
 
 describe("ToolRegistry tools nobody can consent to", () => {
-  const consentTools = ["browser_navigate", "browser_click", "analyze_image", "read_pdf_visual"];
+  const browserTools = ["browser_navigate", "browser_click"];
+  const pictureTools = ["analyze_image", "read_pdf_visual"];
 
   const offeredTools = async (task: Any, rules: Any[] = []) => {
     const source = createWorkspace();
@@ -2251,6 +2278,10 @@ describe("ToolRegistry tools nobody can consent to", () => {
     source: "manual",
     agentConfig: { accessProfileId: "full_access", cli: { owner: "cowork-run", runId: "run-1" } },
   };
+  const workspaceRun = {
+    ...cliRun,
+    agentConfig: { ...cliRun.agentConfig, accessProfileId: "ask_for_approval" },
+  };
 
   beforeEach(() => {
     vi.unstubAllEnvs();
@@ -2258,10 +2289,20 @@ describe("ToolRegistry tools nobody can consent to", () => {
   });
 
   it("leaves them out of an unattended run and keeps the rest", async () => {
-    const { before, after } = await offeredTools(cliRun);
+    const { before, after } = await offeredTools(workspaceRun);
+    const consentTools = [...browserTools, ...pictureTools];
     expect(before).toEqual(expect.arrayContaining(consentTools));
     for (const name of consentTools) expect(after).not.toContain(name);
-    expect(after).toEqual(expect.arrayContaining(["read_file", "write_file", "web_fetch"]));
+    expect(after).toEqual(expect.arrayContaining(["read_file", "write_file"]));
+  });
+
+  it("keeps the browser in Full access, which covers it, but not reading pictures", async () => {
+    const { before, after } = await offeredTools(cliRun);
+    expect(before).toEqual(expect.arrayContaining(pictureTools));
+    for (const name of pictureTools) expect(after).not.toContain(name);
+    expect(after).toEqual(
+      expect.arrayContaining([...browserTools, "read_file", "write_file", "web_fetch"]),
+    );
   });
 
   it("keeps them where a person can answer", async () => {
@@ -2273,7 +2314,7 @@ describe("ToolRegistry tools nobody can consent to", () => {
   });
 
   it("keeps a tool that a saved rule can allow, also for one site only", async () => {
-    const { after } = await offeredTools(cliRun, [
+    const { after } = await offeredTools(workspaceRun, [
       {
         source: "workspace_db",
         effect: "allow",

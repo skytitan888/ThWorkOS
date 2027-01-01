@@ -34,8 +34,9 @@ it("classifies only host-resolved guest browsers inside task authority", () => {
       ...workspace,
       permissions: {
         ...workspace.permissions,
-        accessProfileId: "full_access",
-        accessSandboxMode: "danger-full-access" as const,
+        // Bounded: Full access covers the host's browser too (see "Full access" below).
+        accessProfileId: "bounded_never",
+        accessSandboxMode: "workspace-write" as const,
         accessApprovalPolicy: "never" as const,
         accessNetworkMode: "enabled" as const,
       },
@@ -68,6 +69,89 @@ it("classifies only host-resolved guest browsers inside task authority", () => {
       ],
     }).decision,
   ).toBe("deny");
+});
+
+describe("the browser and apps in Full access", () => {
+  const inFullAccess = (
+    request: Omit<Parameters<typeof evaluate>[0], "workspace">,
+    permissions: Partial<Workspace["permissions"]> = {},
+  ) =>
+    evaluate({
+      mode: "bypass_permissions",
+      ...request,
+      workspace: {
+        ...workspace,
+        permissions: {
+          ...workspace.permissions,
+          accessProfileId: "full_access",
+          accessSandboxMode: "danger-full-access",
+          accessApprovalPolicy: "never",
+          accessNetworkMode: "enabled",
+          ...permissions,
+        },
+      },
+    }).decision;
+  const link = { url: "https://www.example.com/share/abc" };
+  const navigate = {
+    toolName: "browser_navigate",
+    approvalType: "network_access" as const,
+    toolInput: link,
+  };
+
+  it.each(["browser_navigate", "browser_snapshot", "browser_click", "browser_screenshot"])(
+    "opens and uses a page without asking: %s",
+    (toolName) => {
+      expect(inFullAccess({ ...navigate, toolName })).toBe("allow");
+      // An agent in another program, whose calls may ask, gets the same answer.
+      expect(inFullAccess({ ...navigate, toolName, askInFullAccess: true })).toBe("allow");
+    },
+  );
+
+  it.each(["native_app", "screenshot", "click", "type_text", "open_application", "computer_use"])(
+    "controls apps without asking: %s",
+    (toolName) => {
+      expect(inFullAccess({ toolName, approvalType: "computer_use" })).toBe("allow");
+    },
+  );
+
+  it("opens a link in the person's browser", () => {
+    expect(inFullAccess({ toolName: "open_url", toolInput: link })).toBe("allow");
+  });
+
+  it("does not take over the person's own signed-in Chrome", () => {
+    const wants = (toolInput: object) => inFullAccess({ ...navigate, toolInput });
+    expect(wants({ ...link, profile: "user", confirm_real_browser_control: true })).toBe("deny");
+    expect(wants({ ...link, personalBrowser: true })).toBe("deny");
+    expect(inFullAccess({ ...navigate, toolName: "browser_attach" })).toBe("deny");
+    expect(wants({ ...link, profile: "workspace" })).toBe("allow");
+  });
+
+  it("keeps deny rules, blocked sites and what always needs the person", () => {
+    const denyBrowser: PermissionRule = {
+      source: "workspace_db",
+      effect: "deny",
+      scope: { kind: "tool", toolName: "browser_navigate" },
+    };
+    expect(inFullAccess({ ...navigate, rules: [denyBrowser] })).toBe("deny");
+    expect(
+      inFullAccess(navigate, {
+        accessDomainRules: [{ pattern: "www.example.com", access: "deny" }],
+      }),
+    ).toBe("deny");
+    expect(inFullAccess(navigate, { accessNetworkMode: "disabled", network: false })).toBe("deny");
+    for (const toolName of ["read_clipboard", "run_applescript", "get_env"]) {
+      expect(inFullAccess({ toolName })).toBe("deny");
+    }
+    expect(inFullAccess({ toolName: "android_phone_dispatch", approvalType: "computer_use" })).toBe(
+      "deny",
+    );
+    expect(inFullAccess({ ...navigate, approvalType: "protected_credential" })).toBe("deny");
+  });
+
+  it("covers no profile that is bounded or asks", () => {
+    expect(inFullAccess(navigate, { accessSandboxMode: "workspace-write" })).toBe("deny");
+    expect(inFullAccess(navigate, { accessApprovalPolicy: "on-request" })).toBe("ask");
+  });
 });
 
 describe("PermissionEngine", () => {
@@ -1405,6 +1489,85 @@ describe("PermissionEngine", () => {
       ["git reset --hard x && git push", "git reset --hard x && git push --force"],
     ])("does not stretch a saved allow for %j to a second command", (prefix, command) => {
       expect(evaluate(shellRequest(command, [allowCommand(prefix)])).decision).toBe("deny");
+    });
+
+    describe("a saved allow and a command of several lines", () => {
+      const decide = (command: string, saved: string, effect: "allow" | "deny" = "allow") =>
+        evaluate({
+          ...shellRequest(command, [{ ...allowCommand(saved), effect }]),
+          workspace: namedWorkspace({ accessNetworkMode: "on-request" }),
+        }).decision;
+
+      it.each([
+        ["git status\ncurl https://example.com", "git status"],
+        ["git status\r\ncurl https://example.com", "git status"],
+        ["git status\rcurl https://example.com", "git status"],
+        ["git status -s\n\n  killall Finder", "git status"],
+        // The quotes here pair up only for a reader that doesn't know comments or `$'…'`.
+        ["git status # it's\ncurl https://example.com #'", "git status"],
+        ["git status $'\\''\ncurl https://example.com #'", "git status"],
+        // An escaped carriage return doesn't continue the line.
+        ["git status \\\r\ncurl https://example.com", "git status"],
+        ['git commit -m "one\ncurl https://example.com', "git commit"],
+      ])("does not cover %j with %j", (command, saved) => {
+        expect(decide(command, saved)).toBe("ask");
+      });
+
+      it.skipIf(process.platform === "win32").each([
+        ['curl https://example.com -d "one\ntwo"', "curl https://example.com"],
+        ["curl https://example.com \\\n  -s", "curl https://example.com"],
+        ["curl https://example.com -s\n", "curl https://example.com"],
+      ])("still covers one command written over lines: %j", (command, saved) => {
+        expect(decide(command, saved)).toBe("allow");
+      });
+
+      it("still covers a command saved with its lines, and keeps a deny broad", () => {
+        const both = "curl https://example.com\ncurl https://example.org";
+        expect(decide(both, both.replace("\n", " "))).toBe("allow");
+        expect(decide("git status\ncurl https://example.com", "git status", "deny")).toBe("deny");
+      });
+    });
+
+    describe("a saved allow for rm", () => {
+      const decide = (command: string, saved?: string) =>
+        evaluate({
+          ...shellRequest(command, saved ? [allowCommand(saved)] : []),
+          workspace: namedWorkspace({ accessNetworkMode: "enabled" }),
+        });
+
+      it.each([
+        ["rm a.txt", "rm a.txt"],
+        ["rm  a.txt", "rm a.txt"],
+        ["cd out && rm a.txt", "cd out && rm a.txt"],
+        // It names nothing to delete, so it means any file.
+        ["rm a.txt", "rm"],
+        ["rm -f a.txt", "rm -f"],
+        // These only mention it.
+        ['git commit -m "then rm old files"', "git commit"],
+        ["docker run --rm app npm test", "docker run"],
+      ])("covers %j with %j", (command, saved) => {
+        expect(decide(command, saved).decision).toBe("allow");
+      });
+
+      it.each([
+        ["rm a.txt -rf b", "rm a.txt"],
+        ["rm a.txt b.txt", "rm a.txt"],
+        ["rm -rf build src", "rm -rf build"],
+        ["/bin/rm a.txt b.txt", "/bin/rm a.txt"],
+        ["\\rm a.txt b.txt", "\\rm a.txt"],
+        ["cd out && rm a.txt -rf b", "cd out && rm a.txt"],
+        ["xargs rm -rf", "xargs"],
+        ['sh -c "rm -rf src"', "sh -c"],
+        ["git status\nrm -rf src", "git status"],
+        ["rm a.txt\nrm -rf src", "rm"],
+      ])("does not cover %j with %j", (command, saved) => {
+        expect(decide(command, saved).decision).toBe("ask");
+      });
+
+      it("keeps a deny as broad as it was", () => {
+        const deny = { ...allowCommand("rm a.txt"), effect: "deny" as const };
+        expect(evaluate(shellRequest("rm a.txt b.txt", [deny])).decision).toBe("deny");
+      });
     });
 
     it("does not let generated run_command allows cover an irreversible command", () => {

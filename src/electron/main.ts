@@ -6,6 +6,7 @@ import {
   configureBrowserCredentialService,
   getBrowserCredentialService,
 } from "./browser/credentials/browser-credential-service";
+import { configureBrowserPageSignIn } from "./browser/browser-page-sign-in";
 import { registerBrowserVaultIpc } from "./browser/credentials/browser-vault-ipc";
 import { installGuestEventGate } from "./security/guest-event-gate";
 import { installGuestIpcGate } from "./security/guest-ipc-gate";
@@ -92,6 +93,7 @@ import {
 } from "./agent/watchdog/watchdog-runtime";
 import { closeWindowsForShutdown, installGracefulShutdown } from "./utils/graceful-shutdown";
 import { closeMontyPool } from "./sandbox/monty-engine";
+import { closeLocalModels } from "./local-models";
 import { installStdioErrorGuards } from "./utils/stdio-error-guards";
 import { DatabaseManager } from "./database/schema";
 import {
@@ -178,7 +180,7 @@ import { formatChatTranscriptForPrompt, prefetchTranscriptUsers } from "./gatewa
 import { getUpdatePrompt, setUpdatePromptAnchor, updateManager } from "./updater";
 import { importProcessEnvToSettings, migrateEnvToSettings } from "./utils/env-migration";
 import { TEMP_WORKSPACE_ID, IPC_CHANNELS, isTempWorkspaceId } from "../shared/types";
-import type { Task, TaskStatus } from "../shared/types";
+import { wantsAttentionAlert, type Task, type TaskStatus } from "../shared/types";
 import { isAutomatedTaskLike } from "../shared/automated-task-detection";
 import { hasAnyLlmCredentials } from "../shared/llm-credentials";
 import { shouldUseNativeWindowFrame } from "../shared/native-window-frame";
@@ -274,7 +276,7 @@ import {
   startControlPlaneFromSettings,
   getControlPlaneServer,
 } from "./control-plane";
-import { getAttentionService } from "./ipc/attention-handlers";
+import { getAttentionService, notifyAttentionChanged } from "./ipc/attention-handlers";
 import type { WebApplication } from "../host/web/WebApplication";
 import {
   createBrowserAppSignInLink,
@@ -614,6 +616,7 @@ let detachTaskLifecycleSync: (() => void) | null = null;
 /** Stops the watchdog control loop and detaches its powerMonitor sleep recovery. */
 let stopWatchdog: (() => void) | null = null;
 let keepAwake: KeepAwakeController | null = null;
+let rentalKeepAwake: KeepAwakeController | null = null;
 /** Films made with code. Only in the desktop app: it needs a window for every paid step. */
 let studioService: StudioService | null = null;
 /** Set when the system is shutting down or restarting: nobody is asked about quitting. */
@@ -926,6 +929,29 @@ function syncNativeThemeWithAppearance(): void {
   nativeThemeFollowsAppearance = true;
   AppearanceManager.onChange((settings) => apply(settings.themeMode));
 }
+
+// Set up here, not with the rest of the browser: a tab can open while the app is still starting.
+// The private window is looked up when a page asks.
+configureBrowserPageSignIn({
+  findOwner: (contentsId) => getBrowserSessionManager().findTabOwner(contentsId),
+  ask: (request) => getBrowserCredentialService()?.askForPage(request) ?? null,
+  cancel: (promptId) => void getBrowserCredentialService()?.respond(promptId, null),
+  isAgentActing: (owner) => {
+    const service = getBrowserWorkbenchService();
+    return (
+      !service.isPausedByUser(owner.taskId, owner.sessionId) &&
+      service.wasRecentlyDriven(owner.taskId, owner.sessionId)
+    );
+  },
+  setPopupHidden: (contents, hidden) => {
+    const live = webContents.fromId(contents.id);
+    const popup = live ? BrowserWindow.fromWebContents(live) : null;
+    if (!popup || popup.isDestroyed() || popup === mainWindow) return;
+    if (!hidden) return popup.show();
+    popup.hide();
+    mainWindow?.focus();
+  },
+});
 
 /** Guest handling for an in-app browser page: the same for a <webview> tab and a native tab view. */
 function attachBrowserWorkbenchGuest(guest: Electron.WebContents, partition: string): void {
@@ -1980,7 +2006,7 @@ async function runCliDirectMode(): Promise<void> {
     const directRunPath = path.join(app.getAppPath(), "dist", "cli", "cli", "direct-run.js");
     if (!fsSync.existsSync(directRunPath)) {
       throw new Error(
-        `CoWork CLI runtime is missing at ${directRunPath}. Run npm run build:cli or reinstall CoWork OS.`,
+        `CoWork OS CLI runtime is missing at ${directRunPath}. Run npm run build:cli or reinstall CoWork OS.`,
       );
     }
 
@@ -2727,7 +2753,7 @@ if (isMacSafeStorageMigrationWorker) {
         pulseService.start();
       } catch (error) {
         pulseService = null;
-        logger.warn("CoWork Pulse could not start; reporting stays paused this session.", {
+        logger.warn("CoWork OS Pulse could not start; reporting stays paused this session.", {
           error: error instanceof Error ? error.message : String(error),
         });
       }
@@ -3055,9 +3081,21 @@ if (isMacSafeStorageMigrationWorker) {
             daemon: agentDaemon,
             dataDir: path.join(getUserDataDir(), "studio"),
             getMainWindow: () => mainWindow,
+            notify: (notification) =>
+              void getNotificationService()?.add({ type: "warning", ...notification }),
           });
           // Quitting asks about rented machines, also before the Studio itself has started.
           void studioService.readRentals();
+          // Whatever the setting for running tasks says: asleep, this computer can't end a
+          // machine whose budget is used up on a cloud that ends nothing itself.
+          rentalKeepAwake = new KeepAwakeController({
+            isEnabled: () => true,
+            hasWorkingTask: () => studioService?.rentalNeedsAwake() === true,
+            blocker: powerSaveBlocker,
+            log: (message) => logger.info(message),
+            reason: "a session's rented machine is open",
+          });
+          rentalKeepAwake.start();
         } catch (error) {
           logger.error("Failed to initialize the Studio:", error);
         }
@@ -3647,7 +3685,9 @@ if (isMacSafeStorageMigrationWorker) {
             // The scheduler's own definition: a match it would reject must not hide an
             // executing task listed after it.
             const activeStatuses = CRON_ACTIVE_TASK_STATUSES;
-            const tasks = taskRepo.findByWorkspace(params.workspaceId, 50, 0);
+            const tasks = taskRepo.findByWorkspace(params.workspaceId, 50, 0, {
+              localOnly: true,
+            });
             const exactJobMatch = tasks.find(
               (task) =>
                 task.source === "cron" &&
@@ -4385,6 +4425,21 @@ if (isMacSafeStorageMigrationWorker) {
           dbManager,
           channelGateway,
           getRoutineService: () => routineService,
+          onRemoteSessions: {
+            changed: notifyAttentionChanged,
+            waiting: (taskId, kind, notice) => {
+              const notifications = getNotificationService();
+              notifications?.inputRequested(taskId);
+              void notifications?.add({
+                type: "input_required",
+                ...notice,
+                taskId,
+                // The inbox item is always added; the settings only decide the desktop alert.
+                desktopAlert: wantsAttentionAlert(trayManager.getSettings(), kind),
+              });
+            },
+            settled: (taskId) => void getNotificationService()?.inputSettled(taskId),
+          },
         });
         // Auto-start control plane if enabled (and register methods/bridge)
         await startControlPlaneFromSettings({
@@ -4769,23 +4824,16 @@ if (isMacSafeStorageMigrationWorker) {
               })
               .catch((error: unknown) => logger.warn("Failed to record activity:", error));
           },
-          emitTrigger: (event) => {
-            void currentTriggerService.evaluateEvent(event);
-            // A workspace file changed: memories saved from it are flagged (WP15).
-            const workspaceId = String(event.fields.workspaceId ?? "");
-            const relPath = String(event.fields.path ?? "");
-            if (event.source === "file_change" && workspaceId && relPath) {
-              const workspacePath = workspaceRepo.findById(workspaceId)?.path;
-              if (workspacePath) {
-                void MemorySourceRecheckService.getDefault()
-                  .onFileChanged({
-                    workspaceId,
-                    relPath,
-                    absolutePath: path.join(workspacePath, relPath),
-                  })
-                  .catch((error) => logger.debug("Memory source recheck failed:", error));
-              }
-            }
+          emitTriggers: (events) => {
+            currentTriggerService
+              .evaluateEvents(events)
+              .catch((error: unknown) => logger.warn("Failed to evaluate event rules:", error));
+          },
+          recheckSources: ({ workspaceId, workspacePath, paths }) => {
+            // Memories saved from a changed file are flagged (WP15).
+            MemorySourceRecheckService.getDefault()
+              .onFilesChanged({ workspaceId, workspacePath, relPaths: paths })
+              .catch((error) => logger.debug("Memory source recheck failed:", error));
           },
           wakeHeartbeats: ({ text, mode, workspaceId, category }) => {
             void submitHeartbeatSignalForAll({
@@ -4827,7 +4875,9 @@ if (isMacSafeStorageMigrationWorker) {
             getRecentTasks: (_workspaceId, _sinceMs) => {
               try {
                 const taskRepo = new TaskStore(db);
-                return (taskRepo.findByWorkspace(_workspaceId, 200) || []).filter(
+                return (
+                  taskRepo.findByWorkspace(_workspaceId, 200, 0, { localOnly: true }) || []
+                ).filter(
                   (task) => typeof task.createdAt === "number" && task.createdAt >= _sinceMs,
                 );
               } catch {
@@ -4986,7 +5036,7 @@ if (isMacSafeStorageMigrationWorker) {
           handleIpcInvoke: async (channel: string, ...args: Any[]) => {
             switch (channel) {
               case "task:list":
-                return webAccessTaskRepo.findAll();
+                return webAccessTaskRepo.findAll(100, 0, { localOnly: true });
               case "task:create": {
                 const payload = args[0] && typeof args[0] === "object" ? args[0] : {};
                 const prompt = typeof payload.prompt === "string" ? payload.prompt.trim() : "";
@@ -5295,6 +5345,7 @@ if (isMacSafeStorageMigrationWorker) {
       app,
       [
         { name: "security monitor", run: () => NumbatService.getInstance()?.shutdown() },
+        { name: "local models", run: () => closeLocalModels() },
         {
           name: "cleanup timers",
           run: () => {
@@ -5440,6 +5491,8 @@ if (isMacSafeStorageMigrationWorker) {
           run: () => {
             keepAwake?.stop();
             keepAwake = null;
+            rentalKeepAwake?.stop();
+            rentalKeepAwake = null;
           },
         },
         {
@@ -5887,7 +5940,7 @@ if (isMacSafeStorageMigrationWorker) {
           cancelId: 1,
           message: "Create a new agent identity key?",
           detail:
-            "Sites verify CoWork's signatures with the key in your published directory. Publish the new directory before sites see the new key; the old key stays listed for 7 days.",
+            "Sites verify CoWork OS's signatures with the key in your published directory. Publish the new directory before sites see the new key; the old key stays listed for 7 days.",
         };
         const result =
           mainWindow && !mainWindow.isDestroyed()

@@ -24,39 +24,13 @@ export const MEMORY_HEALTH_METHODS = ["getMemoryHealth"] as const;
  * language switch, since consumers index these during render).
  */
 export const SOURCE_EXPLANATIONS: Record<MemoryHubSource, string> = {
-  get user_stated() {
-    return tr(
-      "zl13.health.srcUserStated",
-      "Facts you told CoWork directly: in a task, in the Memory Hub or in a kit file.",
-    );
-  },
-  get user_confirmed() {
-    return tr("zl13.health.srcUserConfirmed", "Facts CoWork proposed and you accepted.");
-  },
-  get curated() {
-    return tr("zl13.health.srcCurated", "Facts the agent curated into the workspace memory files.");
-  },
-  get inferred() {
-    return tr(
-      "zl13.health.srcInferred",
-      "Facts CoWork inferred from your work. Dreaming may merge or archive them.",
-    );
-  },
-  get import() {
-    return tr(
-      "zl13.health.srcImport",
-      "Facts about you from a ChatGPT export or a pasted memory export.",
-    );
-  },
-  get third_party() {
-    return tr(
-      "zl13.health.srcThirdParty",
-      "Text from messages other people sent you, kept per contact.",
-    );
-  },
-  get system() {
-    return tr("zl13.health.srcSystem", "Recorded by CoWork itself rather than learned from you.");
-  },
+  user_stated: "Facts you told CoWork OS directly: in a task, in the Memory Hub or in a kit file.",
+  user_confirmed: "Facts CoWork OS proposed and you accepted.",
+  curated: "Facts the agent curated into the workspace memory files.",
+  inferred: "Facts CoWork OS inferred from your work. Dreaming may merge or archive them.",
+  import: "Facts about you from a ChatGPT export or a pasted memory export.",
+  third_party: "Text from messages other people sent you, kept per contact.",
+  system: "Recorded by CoWork OS itself rather than learned from you.",
 };
 
 /** The producers behind `source_ref.store`. Unknown stores are shown by name. */

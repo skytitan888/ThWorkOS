@@ -2,7 +2,6 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
 import {
-  CLAUDE_CODE_CHATS,
   type OpenedOutsideChat,
   type OutsideChat,
   type OutsideChatList,
@@ -21,9 +20,7 @@ import "./continue-chat.css";
 /** What a source shows instead of its chats, until the person changed something in Settings. */
 function whatItNeeds({ name, needs }: OutsideChatSource): string | null {
   if (needs === "turning_on") return `Turn on ${name} in Settings to continue its chats here.`;
-  if (needs === "adding") {
-    return `${name} works in CoWork through the separate Codex ACP adapter. Install it and add it in Settings to continue your ${name} chats here.`;
-  }
+  if (needs === "adding") return `Add ${name} in Settings to continue its chats here.`;
   return null;
 }
 
@@ -121,8 +118,7 @@ export default function ContinueChatDialog({
   const open = (chat: OutsideChat | undefined) => {
     if (!chat || !source || opening) return;
     // A chat with a session here opens that one, with the access it has.
-    const confirm =
-      source.id !== CLAUDE_CODE_CHATS && !chat.taskId && Boolean(found?.agentsNeedFullAccess);
+    const confirm = source.needsFullAccess === true && !chat.taskId;
     fullAccess.request(confirm, () => {
       setOpening(chat.id);
       setFailure("");
@@ -301,7 +297,7 @@ export default function ContinueChatDialog({
                 </span>
                 {(chat.taskId || chat.open) && (
                   <span className="continue-chat-state">
-                    {chat.taskId ? "In CoWork" : "Open in another window"}
+                    {chat.taskId ? "In CoWork OS" : "Open in another window"}
                   </span>
                 )}
               </button>
@@ -322,8 +318,8 @@ export default function ContinueChatDialog({
               </p>
             ) : (
               <p>
-                CoWork goes on with the same chat, so {name} has it too. Nothing is sent until you
-                write.
+                CoWork OS goes on with the same chat, so {name} has it too. Nothing is sent until
+                you write.
               </p>
             )}
           </footer>

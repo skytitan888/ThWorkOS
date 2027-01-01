@@ -11,16 +11,21 @@ import {
   MAX_AGENT_VARIABLE_VALUE,
   MAX_CONNECTED_AGENT_NAME,
   type ConnectedAgentChoices,
+  type ConnectedAgentLimitsUpdate,
   type ConnectedAgentsState,
 } from "../../shared/connected-agents";
 import type { Task } from "../../shared/types";
 import { checkAgent } from "../agent/connected-agents/check";
 import { closeAgentConnections } from "../agent/connected-agents/connection";
+import { agentPlanLimits } from "../agent/connected-agents/plan-limits";
+import { reportPlanFigures } from "../agent/usage-limit-service";
+import { agentPlan } from "../../shared/usage-limit-wait";
 import { agentSearch, locateAgent } from "../agent/connected-agents/programs";
 import { registryAgentToAdd, searchRegistry } from "../agent/connected-agents/registry";
 import { ConnectedAgentsStore, toView } from "../agent/connected-agents/settings";
 import { RATE_LIMIT_CONFIGS, rateLimiter } from "../utils/rate-limiter";
 import { ConnectedAgentChoicesSchema, validateInput } from "../utils/validation";
+import { sendToSessionViews } from "../windows/session-windows";
 import { isMainWindowSender } from "./claude-code-handlers";
 
 const agentId = z.string().uuid();
@@ -73,16 +78,29 @@ export function setupConnectedAgentHandlers(deps: ConnectedAgentIpcDeps): void {
   const locate = deps.locate ?? locateAgent;
   const checking = new Map<string, { model?: string; done: Promise<void> }>();
 
-  const state = async (): Promise<ConnectedAgentsState> => ({
-    agents: ConnectedAgentsStore.list().map(toView),
-    programs: await Promise.all(
+  const state = async (): Promise<ConnectedAgentsState> => {
+    const agents = ConnectedAgentsStore.list().map((agent) => ({
+      ...toView(agent),
+      limits: agentPlanLimits.get(agent.id),
+    }));
+    const programs = await Promise.all(
       CONNECTED_AGENT_PROGRAMS.map(async (program) => ({
         program,
         installed: (await locate(program)) !== null,
       })),
-    ),
-    chosen: ConnectedAgentsStore.getChosen(),
-  });
+    );
+    // Codex doesn't need its adapter any more. It stays for those who use it, or have only that.
+    const hasCodex = programs.some(({ program, installed }) => program === "codex" && installed);
+    const usesAdapter = agents.some(({ program }) => program === "codex-acp");
+    return {
+      agents,
+      programs: programs.filter(
+        ({ program, installed }) =>
+          program !== "codex-acp" || usesAdapter || (installed && !hasCodex),
+      ),
+      chosen: ConnectedAgentsStore.getChosen(),
+    };
+  };
 
   /** One at a time for an agent: two would only compete for its own files. */
   const runCheck = (id: string, signInWith?: string, model?: string): Promise<void> => {
@@ -134,6 +152,13 @@ export function setupConnectedAgentHandlers(deps: ConnectedAgentIpcDeps): void {
     });
   };
 
+  agentPlanLimits.setListener((agentId, limits, all) => {
+    const update: ConnectedAgentLimitsUpdate = { agentId, limits };
+    sendToSessionViews(deps.getMainWindow(), CHANNELS.LIMITS_UPDATED, update);
+    const agent = all && limits && ConnectedAgentsStore.list().find(({ id }) => id === agentId);
+    if (agent) reportPlanFigures(agentPlan(agent.name), limits);
+  });
+
   handle(CHANNELS.GET_STATE, RATE_LIMIT_CONFIGS.frequent, state);
 
   handle(CHANNELS.ADD, RATE_LIMIT_CONFIGS.standard, async (raw) => {
@@ -156,6 +181,8 @@ export function setupConnectedAgentHandlers(deps: ConnectedAgentIpcDeps): void {
   handle(CHANNELS.UPDATE, RATE_LIMIT_CONFIGS.standard, async (raw) => {
     const change = validateInput(updateSchema, raw, "agent");
     ConnectedAgentsStore.update(change);
+    // A variable can choose another account, whose limits are others.
+    if (change.setVariable || change.removeVariable) agentPlanLimits.clear(change.id);
     if (change.enabled === false) await closeAgentConnections(change.id);
     return state();
   });
@@ -163,6 +190,7 @@ export function setupConnectedAgentHandlers(deps: ConnectedAgentIpcDeps): void {
   handle(CHANNELS.REMOVE, RATE_LIMIT_CONFIGS.standard, async (raw) => {
     const { id } = validateInput(idSchema, raw, "agent");
     ConnectedAgentsStore.remove(id);
+    agentPlanLimits.clear(id);
     await closeAgentConnections(id);
     return state();
   });

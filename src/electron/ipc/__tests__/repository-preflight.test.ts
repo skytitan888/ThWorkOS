@@ -79,6 +79,15 @@ describe("Read-only preview before a prompt", () => {
       "changed name.txt": "R ",
       "new.md": "??",
     });
+    // A new file is not read for a count, and one that moved counts as a whole, as in its preview.
+    expect(
+      Object.fromEntries(result.paths.map((name, i) => [name, result.lineCounts?.[i]])),
+    ).toEqual({
+      "draft.txt": { added: 1, removed: 1 },
+      "old.txt": { added: 0, removed: 1 },
+      "changed name.txt": { added: 1, removed: 0 },
+      "new.md": null,
+    });
     expect(result).not.toHaveProperty("diff");
     expect((await inspect("draft.txt")).diff).toContain("-before\n+edited");
     expect((await inspect("old.txt")).diff).toContain("-retired");
@@ -113,6 +122,40 @@ describe("Read-only preview before a prompt", () => {
     ]) {
       await expect(inspect(name)).rejects.toThrow("no longer available");
     }
+  });
+
+  it("counts only files it may name, and lists them also when Git can't count", async () => {
+    write("draft.txt", Buffer.from([1, 0, 255]));
+    write("../other.txt", "outside\n");
+    const count = vi.spyOn(GitService, "lineCountsFromLastCommit");
+    expect((await inspect()).lineCounts).toEqual([null]);
+    expect(count.mock.calls.map(([, files]) => files)).toEqual([["draft.txt"]]);
+    count.mockRejectedValueOnce(new Error("stopped"));
+    const result = await inspect();
+    expect(result.paths).toEqual(["draft.txt"]);
+    expect(result.lineCounts).toBeUndefined();
+  });
+
+  it("marks each file so that a later change is noticed, and only that", async () => {
+    write("draft.txt", "first edit\n");
+    write("new.md", "new\n");
+    const marks = async () => {
+      const { paths, marks } = await inspect();
+      return Object.fromEntries(paths.map((name, i) => [name, marks?.[i]]));
+    };
+    const first = await marks();
+    expect(first["draft.txt"]).toBeTruthy();
+    expect(first["new.md"]).toBeTruthy();
+    expect(await marks()).toEqual(first);
+    // Staging changes no line that is shown.
+    git("add", "-A");
+    expect(await marks()).toEqual(first);
+    write("draft.txt", "other edit, longer\n");
+    const second = await marks();
+    expect(second["draft.txt"]).not.toBe(first["draft.txt"]);
+    expect(second["new.md"]).toBe(first["new.md"]);
+    fs.rmSync(path.join(workspace.path, "draft.txt"));
+    expect((await marks())["draft.txt"]).not.toBe(second["draft.txt"]);
   });
 
   it("refuses a stale HEAD or unreadable project", async () => {

@@ -1,7 +1,13 @@
-import { InlineApprovalDraftReview } from "../ApprovalDraftReview";
+import {
+  ApprovalDraftReview,
+  InlineApprovalDraftReview,
+  useInlineApprovalDraftReview,
+} from "../ApprovalDraftReview";
 import { ApprovalActionCard } from "../ApprovalActionCard/ApprovalActionCard";
 import { AppAccessCard } from "../AppAccessCard/AppAccessCard";
+import { RentalApprovalCard } from "../RentalApprovalCard/RentalApprovalCard";
 import { normalizeApprovalAppCard } from "../../../shared/approval-app-card";
+import { normalizeApprovalRentalCard } from "../../../shared/approval-rental-card";
 import {
   actionCardButtonLabel,
   normalizeApprovalActionCard,
@@ -13,6 +19,8 @@ import {
   isApprovalDecisionQuestionId,
 } from "../../../shared/approval-draft-presentation";
 import type { InputRequest } from "../../../shared/types";
+import { FileChangePreview } from "./FileChangePreview/FileChangePreview";
+import { describeFileChanges } from "./FileChangePreview/file-change-view";
 import { CommandRisks, QuestionPreview } from "./QuestionPreview";
 import { QuestionOptionContent, StructuredQuestionCard } from "./StructuredQuestionCard";
 import {
@@ -21,9 +29,10 @@ import {
   isClickableTarget,
   isTypingTarget,
   keyEventFromModalDialog,
+  keyEventIsForCard,
   replyFieldEnterAction,
 } from "./structured-input-flow";
-import type { InputRequestAnswers } from "./structured-input-flow";
+import type { CardKeys, InputRequestAnswers } from "./structured-input-flow";
 
 export { keyEventFromModalDialog, replyFieldEnterAction };
 export type { InputRequestAnswers };
@@ -64,11 +73,11 @@ export interface ApprovalQuestionParts {
 /**
  * Lays an approval question out for the compact card: the first sentence is the title, the rest
  * is detail, and the rule scope and what "Always allow" covers get their own lines. Nothing is
- * dropped except the closing "Do you want CoWork to continue?", which the Deny and Allow buttons
+ * dropped except the closing "Do you want CoWork OS to continue?", which the Deny and Allow buttons
  * already ask.
  */
 export function splitApprovalQuestion(question: string): ApprovalQuestionParts {
-  let text = question.replace(/\s*Do you want CoWork to continue\?\s*$/, "").trim();
+  let text = question.replace(/\s*Do you want CoWork(?: OS)? to continue\?\s*$/, "").trim();
   let scope = "";
   const scopeMatch = /(?:^|\s)Scope: (.+?)\.(?=\s|$)/.exec(text);
   if (scopeMatch) {
@@ -105,6 +114,7 @@ interface StructuredInputPromptCardProps {
   request: InputRequest;
   onSubmit: (answers: InputRequestAnswers) => void;
   onDismiss: () => void;
+  keys?: CardKeys;
 }
 
 /**
@@ -129,7 +139,12 @@ export function StructuredInputPromptCard(props: StructuredInputPromptCardProps)
   );
 }
 
-function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPromptCardProps) {
+function DecisionPromptCard({
+  request,
+  onSubmit,
+  onDismiss,
+  keys = "window",
+}: StructuredInputPromptCardProps) {
   const questions = Array.isArray(request.questions) ? request.questions : [];
   const [selectedOptionByQuestion, setSelectedOptionByQuestion] = useState<Record<string, number>>(
     {},
@@ -222,8 +237,34 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
         : undefined,
     [activeQuestion, questions.length],
   );
+  const rentalCard = useMemo(
+    () =>
+      questions.length === 1 && activeQuestion?.id === ASSISTANT_APPROVAL_QUESTION_ID
+        ? normalizeApprovalRentalCard(activeQuestion.rentalCard)
+        : undefined,
+    [activeQuestion, questions.length],
+  );
   const activeIsResponsibilityReview =
     activeQuestion?.id === RESPONSIBILITY_ACTION_REVIEW_DECISION_QUESTION_ID;
+  const actionCard = useMemo(
+    () => normalizeApprovalActionCard(activeQuestion?.actionCard),
+    [activeQuestion],
+  );
+  const isPlainApproval =
+    questions.length === 1 &&
+    activeQuestion?.id === ASSISTANT_APPROVAL_QUESTION_ID &&
+    !appCard &&
+    !rentalCard &&
+    !actionCard;
+  const captured = useInlineApprovalDraftReview({ request }, isPlainApproval);
+  const changes = isPlainApproval ? activeQuestion?.preview?.changes : undefined;
+  const changedFiles = useMemo(
+    () =>
+      changes?.length
+        ? describeFileChanges(changes, captured?.draft, captured?.previews ?? [])
+        : null,
+    [captured, changes],
+  );
   const visibleOptions = useMemo(
     () =>
       activeOptions
@@ -300,10 +341,12 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (!questions.length || !activeQuestion) return;
+      if (!keyEventIsForCard(keys, cardRef.current, event.target)) return;
       // A modal on top (e.g. the image lightbox) handles Esc and the other shortcuts itself.
       if (keyEventFromModalDialog(event.target)) return;
 
-      const appDecision = appCard && appCardKeyDecision(event, document.activeElement);
+      const appDecision =
+        (appCard || rentalCard) && appCardKeyDecision(event, document.activeElement);
       if (appDecision) {
         const option = activeQuestion.options.find((entry) =>
           entry.label.trim().toLowerCase().startsWith(appDecision),
@@ -412,9 +455,11 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
     getActiveOptionCount,
     goToNextQuestion,
     goToPreviousQuestion,
+    keys,
     onDismiss,
     onSubmit,
     questions,
+    rentalCard,
     selectedOptionByQuestion,
     selectWithKey,
     updateSelection,
@@ -465,12 +510,13 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
   if (questions.length === 1 && activeQuestion.id === ASSISTANT_APPROVAL_QUESTION_ID) {
     const parts = splitApprovalQuestion(activeQuestion.question);
     const isCommand = activeQuestion.preview?.label === "Command";
-    // Claude Code's request already says who asks and where it runs. CoWork's own is an
+    // Another agent's request already says who asks and where it runs. CoWork's own is an
     // instruction to the reader, which stays under Details.
     const title =
-      isCommand && !parts.title.startsWith("Claude Code ")
-        ? "CoWork wants to run a command."
+      isCommand && !/^.{1,120}? wants to run a command\b/.test(parts.title)
+        ? "CoWork OS wants to run a command."
         : parts.title;
+    const [onlyFile] = changedFiles?.length === 1 ? changedFiles : [];
     const summary = isCommand
       ? [
           activeQuestion.preview?.why ?? "",
@@ -479,12 +525,23 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
         ]
           .filter(Boolean)
           .join(" · ")
-      : parts.detail;
+      : [onlyFile?.size, parts.detail].filter(Boolean).join(" · ");
+    // The change above tells what is in these files. Any other file it needs is listed.
+    const drawn = new Set(changedFiles?.map((file) => file.target));
+    const otherFiles: typeof captured = captured && {
+      ...captured,
+      draft:
+        captured.draft.state === "bound"
+          ? {
+              ...captured.draft,
+              files: captured.draft.files.filter((file) => !drawn.has(file.reference)),
+            }
+          : captured.draft,
+    };
     // Without more to tell, the link leads straight to the reply it would otherwise hide.
     const hasDetails = Boolean(parts.scope || parts.detail || title !== parts.title);
     const submitOption = (optionIndex: number) =>
       onSubmit({ [activeQuestion.id]: { optionLabel: activeOptions[optionIndex]?.label } });
-    const actionCard = normalizeApprovalActionCard(activeQuestion.actionCard);
     const approvalDetails = approvalDetailsOpen && (
       <div className="input-request-approval-details">
         <p>{parts.detail ? `${parts.title} ${parts.detail}` : parts.title}</p>
@@ -543,6 +600,26 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
               {approvalDetails}
               {otherField}
             </AppAccessCard>
+          </div>
+        </div>
+      );
+    }
+    if (rentalCard) {
+      return (
+        <div className="input-request-composer-shell" role="region" aria-label="Your input needed">
+          <div
+            ref={cardRef}
+            className="input-request-card input-request-card-inline input-request-card-approval input-request-card-app"
+          >
+            <RentalApprovalCard
+              card={rentalCard}
+              options={visibleOptions}
+              selected={activeSelected}
+              onChoose={submitOption}
+              replyActions={activeOtherSelected ? replyActions : undefined}
+            >
+              {otherField}
+            </RentalApprovalCard>
           </div>
         </div>
       );
@@ -620,13 +697,12 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
           ref={cardRef}
           className="input-request-card input-request-card-inline input-request-card-approval"
         >
-          <InlineApprovalDraftReview
-            request={request}
-            onResponsibilityActionReviewStateChange={onResponsibilityActionReviewStateChange}
-          />
           <div className="input-request-approval-row">
             <div className="input-request-approval-subject">
-              <div className="input-request-approval-title">{title}</div>
+              <div className="input-request-approval-title">
+                <span className="input-request-approval-dot" aria-hidden="true" />
+                {title}
+              </div>
               {activeQuestion.preview?.purpose && (
                 <p className="input-request-approval-purpose">“{activeQuestion.preview.purpose}”</p>
               )}
@@ -689,7 +765,21 @@ function DecisionPromptCard({ request, onSubmit, onDismiss }: StructuredInputPro
             </div>
           </div>
           <CommandRisks preview={activeQuestion.preview} />
-          <QuestionPreview preview={activeQuestion.preview} />
+          {changedFiles ? (
+            <FileChangePreview
+              files={changedFiles}
+              text={activeQuestion.preview?.text ?? ""}
+              asked={title}
+            />
+          ) : (
+            <QuestionPreview preview={activeQuestion.preview} />
+          )}
+          {otherFiles &&
+            (otherFiles.draft.state === "unavailable"
+              ? !changedFiles
+              : otherFiles.draft.files.length > 0) && (
+              <ApprovalDraftReview draft={otherFiles.draft} previews={otherFiles.previews} />
+            )}
           {approvalDetails}
           {otherField}
         </div>

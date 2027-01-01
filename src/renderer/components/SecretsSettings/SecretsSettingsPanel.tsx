@@ -74,10 +74,8 @@ export function SecretsSettingsPanel() {
   if (!available) {
     return (
       <div className="settings-section">
-        <h3>{t("settingsx.secrets.title", "Secrets")}</h3>
-        <p className="settings-description">
-          {t("settingsx.secrets.stored", "Secrets are kept by the CoWork desktop app.")}
-        </p>
+        <h3>Secrets</h3>
+        <p className="settings-description">Secrets are kept by the CoWork OS desktop app.</p>
       </div>
     );
   }
@@ -89,10 +87,9 @@ export function SecretsSettingsPanel() {
       <div className="settings-section">
         <h3>{t("settingsx.secrets.title2", "Secrets")}</h3>
         <p className="settings-description">
-          {t(
-            "settingsx.secrets.desc",
-            "API keys and tokens the agent can use without ever seeing them. Each one is only sent to the sites you list for it, and CoWork asks you before each use. A task that needs one you haven't added asks for it in the session.",
-          )}
+          API keys and tokens the agent can use without ever seeing them. Each one is only sent to
+          the sites you list for it, and CoWork OS asks you before each use. A task that needs one
+          you haven't added asks for it in the session.
         </p>
       </div>
 

@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AgentConfig, Task } from "../../../shared/types";
 import { ClaudeCodeTurnPermits } from "../../agent/claude-code/provenance";
 import type { PersonTaskOrigin } from "../../ipc/start-person-task";
-import { PersonPermit, type LocalRuntime } from "../contracts";
+import { PersonPermit, ProjectPermit, type LocalRuntime } from "../contracts";
 import {
   appRuntimeCatalog,
   describeToolStep,
   StudioSessions,
   type RuntimeCatalog,
 } from "../session-port";
+import { STUDIO_TOOL_NAMES } from "../tools";
 
 const resolveModel = vi.hoisted(() =>
   vi.fn((config: AgentConfig) => ({
@@ -212,6 +213,78 @@ describe("sessions of a film's agents", () => {
     expect(startPersonTask).toHaveBeenCalledOnce();
   });
 
+  it("starts a personal program for a message only with the project's permit, once", async () => {
+    const { sessions, startPersonTask, permits } = setup();
+    for (const runtime of [claude, { kind: "agent", agentId: AGENT } as LocalRuntime]) {
+      const input = { ...create(runtime), permit: new ProjectPermit("seat-1", "film-1") };
+      await sessions.create(input);
+      // Not the person's own task: it can't hand on a brief, and only this start is allowed.
+      expect(startPersonTask.mock.lastCall![1]).toMatchObject({ fromMainWindow: false });
+      expect(permits.isPersonStarted("task-1")).toBe(false);
+      expect(permits.takeProjectTask("task-1")).toBe(true);
+      expect(permits.takeProjectTask("task-1")).toBe(false);
+      await expect(sessions.create(input)).rejects.toThrow("Only you can start");
+    }
+  });
+
+  it("allows exactly the message that the project's permit was for", async () => {
+    const { sessions, sendMessage, permits, task } = setup();
+    task({ agentConfig: { externalRuntime: { kind: "agent", agentId: AGENT } } });
+    const wake = (permit: ProjectPermit | null) =>
+      sessions.wake({ taskId: "task-1", text: "Hi", messageId: "w-1", seatId: "seat-1", permit });
+    await expect(wake(null)).rejects.toThrow("Only you can start");
+    await expect(wake(new ProjectPermit("seat-2", "film-1"))).rejects.toThrow("Only you can start");
+    expect(sendMessage).not.toHaveBeenCalled();
+
+    await wake(new ProjectPermit("seat-1", "film-1"));
+    expect(sendMessage.mock.lastCall![4]).toMatchObject({
+      messageSource: "agent",
+      notificationKind: "studio",
+      messageId: "w-1",
+    });
+    expect(permits.takeProjectMessage("task-1", "w-2")).toBe(false);
+    expect(permits.takeProjectMessage("task-1", "w-1")).toBe(true);
+
+    // A message that was not taken leaves no permit behind.
+    sendMessage.mockRejectedValueOnce(new Error("The session is stopping."));
+    await expect(wake(new ProjectPermit("seat-1", "film-1"))).rejects.toThrow("stopping");
+    expect(permits.takeProjectMessage("task-1", "w-1")).toBe(false);
+  });
+
+  it("takes back what still waits to start when the person switches the project off", async () => {
+    const { sessions, sendMessage, permits, task } = setup();
+    const provider = { kind: "provider", providerType: "zai", modelKey: "glm-5.3" } as const;
+    for (const runtime of [claude, provider]) {
+      await sessions.create({ ...create(runtime), permit: new ProjectPermit("seat-1", "film-1") });
+      sessions.revokeProjectStarts("film-2");
+      expect(permits.hasProjectTask("task-1")).toBe(true);
+      sessions.revokeProjectStarts("film-1");
+      expect(permits.hasProjectTask("task-1")).toBe(false);
+    }
+    task({ agentConfig: { externalRuntime: { kind: "agent", agentId: AGENT } } });
+    const wake = (withdrawn = () => false) =>
+      sessions.wake({
+        taskId: "task-1",
+        text: "Hi",
+        messageId: "w-1",
+        seatId: "seat-1",
+        permit: new ProjectPermit("seat-1", "film-1", withdrawn),
+      });
+    await wake();
+    sessions.revokeProjectStarts("film-1");
+    expect(permits.takeProjectMessage("task-1", "w-1")).toBe(false);
+
+    // Switched off while the session answers the first try: no second one under a new permit.
+    sendMessage.mockClear();
+    let off = false;
+    sendMessage.mockImplementationOnce(async () => {
+      off = true;
+      return { duplicate: true, deliveryStatus: "failed" };
+    });
+    await expect(wake(() => off)).rejects.toThrow("Only you can start");
+    expect(sendMessage).toHaveBeenCalledOnce();
+  });
+
   it("hands the briefing over beside the request, not as a part of it", async () => {
     const { sessions, startPersonTask } = setup();
     await sessions.create({ ...create(claude), briefing: "Check the frames. Review the shot." });
@@ -231,7 +304,13 @@ describe("sessions of a film's agents", () => {
     expect(onCreated).toHaveBeenCalledWith("task-1");
 
     task();
-    const wake = { taskId: "task-1", text: "A message", messageId: "w-1" };
+    const wake = {
+      taskId: "task-1",
+      text: "A message",
+      messageId: "w-1",
+      seatId: "seat-1",
+      permit: null,
+    };
     for (const send of [
       (fromAgents: boolean) => sessions.sendAsPerson({ ...message(), fromAgents }),
       (fromAgents: boolean) => sessions.wake({ ...wake, fromAgents }),
@@ -301,7 +380,13 @@ describe("sessions of a film's agents", () => {
   it("sends again what the session only began to take", async () => {
     const { sessions, sendMessage, permits, task } = setup();
     task();
-    const wake = { taskId: "task-1", text: "A message", messageId: "w-1" };
+    const wake = {
+      taskId: "task-1",
+      text: "A message",
+      messageId: "w-1",
+      seatId: "seat-1",
+      permit: null,
+    };
     for (const send of [() => sessions.sendAsPerson(message()), () => sessions.wake(wake)]) {
       sendMessage.mockClear();
       sendMessage.mockResolvedValueOnce({ duplicate: true, deliveryStatus: "started" });
@@ -353,7 +438,13 @@ describe("sessions of a film's agents", () => {
   it("never wakes a model that runs on the person's plan", async () => {
     const { sessions, sendMessage, task } = setup({ onPlan: (type) => type === "openai" });
     task({ agentConfig: { ...pin, providerType: "openai" } });
-    const wake = { taskId: "task-1", text: "A message", messageId: "w-1" };
+    const wake = {
+      taskId: "task-1",
+      text: "A message",
+      messageId: "w-1",
+      seatId: "seat-1",
+      permit: null,
+    };
     await expect(sessions.wake(wake)).rejects.toThrow("Only you can start");
     expect(sendMessage).not.toHaveBeenCalled();
     expect(sessions.planProviders()).toEqual(["openai"]);
@@ -541,7 +632,9 @@ describe("sessions of a film's agents", () => {
       ["executing", "working"],
     ] as const) {
       task({ status });
-      await expect(sessions.state("task-1"), status).resolves.toMatchObject({ state });
+      const reading = await sessions.state("task-1");
+      expect(reading, status).toMatchObject({ state });
+      expect(reading?.interrupted, status).toBe(status === "interrupted" ? true : undefined);
     }
     task({ sessionArchived: true });
     await expect(sessions.state("task-1")).resolves.toMatchObject({ state: "stopped" });
@@ -577,6 +670,15 @@ describe("sessions of a film's agents", () => {
     await expect(describe({ kind: "agent", agentId: WORKSPACE })).resolves.toMatchObject({
       label: "Removed agent",
     });
+  });
+
+  it("says what an agent does with each Studio tool, without the tool's name", () => {
+    expect(describeToolStep("studio_send", { to: ["light"], body: "s07 is up" })).toBe(
+      "Writes a message",
+    );
+    for (const tool of STUDIO_TOOL_NAMES) {
+      expect(describeToolStep(tool, {}), tool).not.toMatch(/^Uses |studio|_/i);
+    }
   });
 
   it("keeps secrets of a command out of the step it shows", () => {

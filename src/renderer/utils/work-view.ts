@@ -356,6 +356,8 @@ export function buildWorkModel(input: {
     input.tasks
       .filter(
         (task) =>
+          // It is archived on the computer it runs on.
+          Boolean(task.targetNodeId) ||
           (isActiveTaskStatus(task.status) && !isIdleFork(task)) ||
           classifyTaskActivity(task)?.category === "needs-you" ||
           (canRespondToTaskRequest(task) && decisions.has(task.id)) ||
@@ -600,6 +602,8 @@ export function originFactLabel(origin: AttentionOrigin): string {
   switch (origin.kind) {
     case "you":
       return "You";
+    case "person":
+      return origin.label.replace(/^Asked by /, "");
     case "schedule":
       return "A schedule";
     case "event":

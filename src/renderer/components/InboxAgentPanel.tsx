@@ -7,7 +7,7 @@ import {
 import type { CSSProperties } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { remarkGfm } from "../utils/remark-gfm";
 import {
   AlertCircle,
   Archive,
@@ -1769,7 +1769,7 @@ export function InboxAgentPanel(props: InboxAgentPanelProps = {}) {
     const actionLabel = type === "archive" ? "archive" : "trash";
     const targetLabel = threadCount === 1 ? "this email thread" : `${threadCount} email threads`;
     const confirmed = window.confirm(
-      `This will ${actionLabel} ${targetLabel} on the mail server, not just inside CoWork.\n\nUse Apply cleanup to hide threads only in CoWork.\n\nContinue?`,
+      `This will ${actionLabel} ${targetLabel} on the mail server, not just inside CoWork OS.\n\nUse Apply cleanup to hide threads only in CoWork OS.\n\nContinue?`,
     );
     if (!confirmed) {
       return false;

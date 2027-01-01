@@ -1,6 +1,7 @@
 import type { EarlierToolUsage, EarlierToolUsageRequest } from "../shared/task-tool-usage";
 import { VISUAL_CHECK_CHANNELS, type VisualCheckAPI } from "../shared/visual-checks";
 import { RELATED_BRANCH_CHANNELS, type RelatedBranchesAPI } from "../shared/related-branches";
+import { PROJECT_APP_CHANNELS, type ProjectAppApi } from "../shared/project-app";
 import {
   SESSION_HANDOFF_RECEIVE,
   type ReceiveHandoffRequest,
@@ -86,6 +87,7 @@ import {
 } from "../shared/connector-screens";
 import { CLAUDE_CODE_IPC_CHANNELS } from "../shared/claude-code-runtime";
 import { CONNECTED_AGENT_IPC_CHANNELS } from "../shared/connected-agents";
+import { LOCAL_MODELS_IPC_CHANNELS, type LocalModelsState } from "../shared/local-models";
 import { OUTSIDE_CHAT_IPC_CHANNELS } from "../shared/outside-chats";
 import { ONBOARDING_IPC_CHANNELS } from "../shared/onboarding";
 import { SECOND_OPINION_IPC_CHANNELS } from "../shared/second-opinion";
@@ -128,6 +130,15 @@ import {
 } from "../shared/phone-screen";
 import type { MergedCheckout } from "../shared/pull-request-follow-up";
 import {
+  REMOTE_SESSION_CHANNELS,
+  type PairedComputer,
+  type RemoteSessionAnswer,
+  type RemoteSessionEvent,
+  type RemoteSessionRef,
+  type RemoteSessionRequests,
+  type RemoteSessionsChange,
+} from "../shared/remote-sessions";
+import {
   PULL_REQUEST_WATCH_CHANNELS,
   type PullRequestMergeResult,
   type PullRequestWatch,
@@ -145,6 +156,7 @@ import {
   type HandoffCreateInput,
 } from "../shared/agent-handoff";
 import type { AndroidPhoneSettings, AndroidPhoneStatus } from "../shared/android-phone";
+import type { LinuxDesktopState } from "../shared/linux-computer-use";
 import type {
   CuaSpaceConnectionResult,
   CuaSpaceDisplaySettings,
@@ -214,6 +226,12 @@ import type {
 } from "../shared/types";
 import type { BotOutcomeMetrics, BotOutcomeMetricsRequest } from "../shared/bot-outcome-metrics";
 import type { TaskProposal, TaskProposalStartOptions } from "../shared/task-proposals";
+import type {
+  DeclineSkillDraftRequest,
+  SaveSkillDraftRequest,
+  SkillDraft,
+  SkillDraftResult,
+} from "../shared/skill-drafts";
 import type { BotCapabilitiesRequest, BotCapabilitySummary } from "../shared/bot-capabilities";
 import type {
   ChannelHealthResponse,
@@ -3055,6 +3073,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
       return () => ipcRenderer.removeListener(SESSION_WINDOW_CHANNELS.MAIN_TARGET, heard);
     },
   } satisfies SessionWindowsApi,
+  projectApp: {
+    find: (taskId) => ipcRenderer.invoke(PROJECT_APP_CHANNELS.FIND, { taskId }),
+    run: (request) => ipcRenderer.invoke(PROJECT_APP_CHANNELS.RUN, request),
+  } satisfies ProjectAppApi,
   phoneScreen: {
     available: () => ipcRenderer.invoke(PHONE_SCREEN_CHANNELS.AVAILABLE),
     list: () => ipcRenderer.invoke(PHONE_SCREEN_CHANNELS.LIST),
@@ -3100,6 +3122,12 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.invoke(IPC_CHANNELS.TASK_PROPOSAL_DO_HERE, { proposalId }),
   dismissTaskProposal: (proposalId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.TASK_PROPOSAL_DISMISS, { proposalId }),
+  listSkillDrafts: (taskId: string) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SKILL_DRAFT_LIST, { taskId }),
+  saveSkillDraft: (request: SaveSkillDraftRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SKILL_DRAFT_SAVE, request),
+  declineSkillDraft: (request: DeclineSkillDraftRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.SKILL_DRAFT_DECLINE, request),
   sendStdin: (taskId: string, input: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.TASK_SEND_STDIN, { taskId, input }),
   killCommand: (taskId: string, force?: boolean, commandId?: string) =>
@@ -3271,6 +3299,24 @@ contextBridge.exposeInMainWorld("electronAPI", {
     ipcRenderer.on(PULL_REQUEST_WATCH_CHANNELS.CHANGED, listener);
     return () => ipcRenderer.removeListener(PULL_REQUEST_WATCH_CHANNELS.CHANGED, listener);
   },
+  getPairedComputers: () =>
+    ipcRenderer.invoke(REMOTE_SESSION_CHANNELS.COMPUTERS) as Promise<PairedComputer[]>,
+  getRemoteSessionRequests: (session: RemoteSessionRef) =>
+    ipcRenderer.invoke(REMOTE_SESSION_CHANNELS.REQUESTS, session) as Promise<RemoteSessionRequests>,
+  answerRemoteSession: (session: RemoteSessionRef, answer: RemoteSessionAnswer) =>
+    ipcRenderer.invoke(REMOTE_SESSION_CHANNELS.ANSWER, { session, answer }) as Promise<{
+      status: string;
+    }>,
+  onRemoteSessionsChanged: (callback: (change: RemoteSessionsChange) => void) => {
+    const listener = (_: unknown, change: RemoteSessionsChange) => callback(change);
+    ipcRenderer.on(REMOTE_SESSION_CHANNELS.CHANGED, listener);
+    return () => ipcRenderer.removeListener(REMOTE_SESSION_CHANNELS.CHANGED, listener);
+  },
+  onRemoteSessionEvent: (callback: (event: RemoteSessionEvent) => void) => {
+    const listener = (_: unknown, event: RemoteSessionEvent) => callback(event);
+    ipcRenderer.on(REMOTE_SESSION_CHANNELS.EVENT, listener);
+    return () => ipcRenderer.removeListener(REMOTE_SESSION_CHANNELS.EVENT, listener);
+  },
   getCodeEditors: () => ipcRenderer.invoke(CODE_EDITOR_CHANNELS.LIST) as Promise<CodeEditorState>,
   chooseCodeEditor: (id: string | null) =>
     ipcRenderer.invoke(CODE_EDITOR_CHANNELS.CHOOSE, { id }) as Promise<CodeEditorState>,
@@ -3314,6 +3360,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   deleteQueuedTaskInput: (
     input: import("../shared/queued-task-input").DeleteQueuedTaskInput,
   ): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TASK_DELETE_QUEUED_INPUT, input),
+
+  holdQueuedTaskInput: (
+    input: import("../shared/queued-task-input").HoldQueuedTaskInput,
+  ): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TASK_HOLD_QUEUED_INPUT, input),
 
   sendQueuedInputNow: (
     input: import("../shared/queued-task-input").SendQueuedNowInput,
@@ -4249,6 +4299,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getCustomSkillSettings: () => ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_SKILL_GET_SETTINGS),
   setExternalSkillDirectories: (dirs: string[]) =>
     ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_SKILL_SET_EXTERNAL_DIRS, dirs),
+  setSkillSuggestions: (enabled: boolean) =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_SKILL_SET_SUGGESTIONS, enabled),
   openExternalSkillFolder: (dir: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_SKILL_OPEN_EXTERNAL_FOLDER, dir),
 
@@ -4691,6 +4743,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
   connectDevice: (deviceId: string) => ipcRenderer.invoke(IPC_CHANNELS.DEVICE_CONNECT, deviceId),
   disconnectDevice: (deviceId: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.DEVICE_DISCONNECT, deviceId),
+  retryDeviceConnections: () => ipcRenderer.invoke(IPC_CHANNELS.DEVICE_RETRY_CONNECTIONS),
   deviceProxyRequest: (request: DeviceProxyRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.DEVICE_PROXY_REQUEST, request),
 
@@ -4937,6 +4990,19 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // The person's own Claude Code as a runtime (Settings > AI & Models > Claude Code)
   getClaudeCodeState: () => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.GET_STATE),
   checkClaudeCode: () => ipcRenderer.invoke(CLAUDE_CODE_IPC_CHANNELS.CHECK_STATUS),
+  // Models CoWork runs itself, named by their catalogue id. Each call answers with the state after it.
+  getLocalModels: () => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.GET_STATE),
+  setUpLocalModel: (id: string) => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.SET_UP, { id }),
+  pauseLocalModel: (id: string) => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.PAUSE, { id }),
+  cancelLocalModel: (id: string) => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.CANCEL, { id }),
+  removeLocalModel: (id: string) => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.REMOVE, { id }),
+  removeOldLocalModels: () => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.REMOVE_OLD),
+  unloadLocalModel: () => ipcRenderer.invoke(LOCAL_MODELS_IPC_CHANNELS.UNLOAD),
+  onLocalModelsChanged: (listener: (state: LocalModelsState) => void) => {
+    const handler = (_: unknown, state: LocalModelsState) => listener(state);
+    ipcRenderer.on(LOCAL_MODELS_IPC_CHANNELS.STATE_CHANGED, handler);
+    return () => ipcRenderer.removeListener(LOCAL_MODELS_IPC_CHANNELS.STATE_CHANGED, handler);
+  },
   getConnectedAgents: () => ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.GET_STATE),
   addConnectedAgent: (data: import("../shared/connected-agents").ConnectedAgentAddition) =>
     ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.ADD, data),
@@ -4954,6 +5020,16 @@ contextBridge.exposeInMainWorld("electronAPI", {
   ) => ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.SET_NEW_SESSION, data),
   setTaskConnectedAgent: (data: import("../shared/connected-agents").ConnectedAgentForTask) =>
     ipcRenderer.invoke(CONNECTED_AGENT_IPC_CHANNELS.SET_TASK_AGENT, data),
+  onConnectedAgentLimits: (
+    callback: (update: import("../shared/connected-agents").ConnectedAgentLimitsUpdate) => void,
+  ) => {
+    const handler = (
+      _: Any,
+      update: import("../shared/connected-agents").ConnectedAgentLimitsUpdate,
+    ) => callback(update);
+    ipcRenderer.on(CONNECTED_AGENT_IPC_CHANNELS.LIMITS_UPDATED, handler);
+    return () => ipcRenderer.removeListener(CONNECTED_AGENT_IPC_CHANNELS.LIMITS_UPDATED, handler);
+  },
   getOutsideChatSources: () => ipcRenderer.invoke(OUTSIDE_CHAT_IPC_CHANNELS.SOURCES),
   listOutsideChats: (data: { source: string }) =>
     ipcRenderer.invoke(OUTSIDE_CHAT_IPC_CHANNELS.LIST, data),
@@ -5858,6 +5934,8 @@ contextBridge.exposeInMainWorld("electronAPI", {
   listHubFiles: (options: Any) => ipcRenderer.invoke(IPC_CHANNELS.FILEHUB_LIST, options),
   listLibraryArtifacts: (request: import("../shared/file-hub").LibraryArtifactRequest) =>
     ipcRenderer.invoke(IPC_CHANNELS.FILEHUB_ARTIFACTS, request),
+  getLibraryThumbnail: (request: import("../shared/file-hub").LibraryThumbnailRequest) =>
+    ipcRenderer.invoke(IPC_CHANNELS.FILEHUB_THUMBNAIL, request),
   searchHubFiles: (query: string, sources?: string[], workspaceId?: string) =>
     ipcRenderer.invoke(IPC_CHANNELS.FILEHUB_SEARCH, { query, sources, workspaceId }),
   searchWorkspaceFiles: (
@@ -6340,6 +6418,10 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   listLibraryArtifacts: (
     request: import("../shared/file-hub").LibraryArtifactRequest,
   ) => Promise<import("../shared/file-hub").LibraryArtifactPage>;
+  /** Null when the file has nothing to show when it is small. */
+  getLibraryThumbnail: (
+    request: import("../shared/file-hub").LibraryThumbnailRequest,
+  ) => Promise<import("../shared/file-hub").LibraryThumbnail | null>;
   personalApps?: import("../shared/personal-apps").PersonalAppsAPI;
   /** Films made with code by several agents. Desktop only. */
   studio?: StudioAPI;
@@ -7164,6 +7246,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   }) => Promise<Any>;
   sessionWindows: SessionWindowsApi;
   /** Missing in the browser version of the app. */
+  projectApp: ProjectAppApi;
   phoneScreen: PhoneScreenApi;
   previewMessageRerun: (target: MessageRerunTarget) => Promise<MessageRerunPreview>;
   rerunMessage: (request: MessageRerunRequest) => Promise<Task>;
@@ -7176,6 +7259,10 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   ) => Promise<Array<{ proposalId: string; taskId?: string; error?: string }>>;
   doTaskProposalHere: (proposalId: string) => Promise<void>;
   dismissTaskProposal: (proposalId: string) => Promise<void>;
+  /** Refused in a guest's window, and missing in the browser version of the app. */
+  listSkillDrafts: (taskId: string) => Promise<SkillDraft[]>;
+  saveSkillDraft: (request: SaveSkillDraftRequest) => Promise<SkillDraftResult>;
+  declineSkillDraft: (request: DeclineSkillDraftRequest) => Promise<SkillDraftResult>;
   sendStdin: (taskId: string, input: string) => Promise<boolean>;
   killCommand: (taskId: string, force?: boolean, commandId?: string) => Promise<boolean>;
   renameTask: (id: string, title: string) => Promise<void>;
@@ -7269,6 +7356,15 @@ export interface ElectronAPI extends ReleaseReviewAPI {
     removal: string,
   ) => Promise<MergedCheckout | null>;
   onPullRequestWatchesChanged: (callback: (watches: PullRequestWatch[]) => void) => () => void;
+  /** Paired computers and what their sessions wait for. Only for the app's main window. */
+  getPairedComputers: () => Promise<PairedComputer[]>;
+  getRemoteSessionRequests: (session: RemoteSessionRef) => Promise<RemoteSessionRequests>;
+  answerRemoteSession: (
+    session: RemoteSessionRef,
+    answer: RemoteSessionAnswer,
+  ) => Promise<{ status: string }>;
+  onRemoteSessionsChanged: (callback: (change: RemoteSessionsChange) => void) => () => void;
+  onRemoteSessionEvent: (callback: (event: RemoteSessionEvent) => void) => () => void;
   /** Projects with a repository on GitHub. Asks nobody; {@link readGitHubWork} does. */
   listGitHubProjects: () => Promise<GitHubProject[]>;
   /** Their open pull requests and issues, and the session that is on each one already. */
@@ -7324,6 +7420,10 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   ) => Promise<import("../shared/queued-task-input").QueuedTaskInput>;
   deleteQueuedTaskInput: (
     input: import("../shared/queued-task-input").DeleteQueuedTaskInput,
+  ) => Promise<void>;
+  /** Desktop only: a waiting message is not sent while its editor is open. */
+  holdQueuedTaskInput?: (
+    input: import("../shared/queued-task-input").HoldQueuedTaskInput,
   ) => Promise<void>;
   /** Desktop only: adds a waiting message to the running Claude Code turn. */
   sendQueuedInputNow?: (
@@ -8285,7 +8385,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   // Appearance Settings
   getAppearanceSettings: () => Promise<{
     themeMode: "light" | "dark" | "system";
-    visualTheme: "terminal" | "warm" | "oblivion" | "calm";
+    visualTheme: "warm" | "oblivion" | "calm";
     transparencyEffectsEnabled?: boolean;
     accentColor:
       | "cyan"
@@ -8300,6 +8400,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
     uiDensity?: "focused" | "full" | "power";
     timelineVerbosity?: "summary" | "verbose";
     typography?: import("../shared/typography").Typography;
+    colorThemes?: import("../shared/color-themes").ColorThemeSettings;
     commandOutputStyle?: "terminal" | "minimal";
     language?: string;
     devRunLoggingEnabled?: boolean;
@@ -8323,7 +8424,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   logRendererPerf: (payload: unknown) => Promise<{ success: boolean }>;
   saveAppearanceSettings: (settings: {
     themeMode?: "light" | "dark" | "system";
-    visualTheme?: "terminal" | "warm" | "oblivion" | "calm";
+    visualTheme?: "warm" | "oblivion" | "calm";
     transparencyEffectsEnabled?: boolean;
     accentColor?:
       | "cyan"
@@ -8338,6 +8439,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
     uiDensity?: "focused" | "full" | "power";
     timelineVerbosity?: "summary" | "verbose";
     typography?: import("../shared/typography").Typography;
+    colorThemes?: import("../shared/color-themes").ColorThemeSettings;
     commandOutputStyle?: "terminal" | "minimal";
     language?: string;
     devRunLoggingEnabled?: boolean;
@@ -8565,6 +8667,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   openCustomSkillsFolder: () => Promise<void>;
   getCustomSkillSettings: () => Promise<SkillsConfig>;
   setExternalSkillDirectories: (dirs: string[]) => Promise<SkillsConfig>;
+  setSkillSuggestions: (enabled: boolean) => Promise<SkillsConfig>;
   openExternalSkillFolder: (dir: string) => Promise<void>;
   // Skill Registry (SkillHub) APIs
   searchSkillRegistry: (
@@ -8819,6 +8922,7 @@ export interface ElectronAPI extends ReleaseReviewAPI {
     accessibilityTrusted: boolean;
     screenCaptureStatus: string;
     error: string | null;
+    linux: LinuxDesktopState | null;
   }>;
   computerEnvironmentAction: (
     taskId: string,
@@ -9049,6 +9153,8 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   disconnectDevice: (
     deviceId: string,
   ) => Promise<{ ok: boolean; status?: RemoteGatewayStatus; error?: string }>;
+  /** Try the paired computers that are out of reach now instead of at their next try. */
+  retryDeviceConnections: () => Promise<{ ok: boolean }>;
   deviceProxyRequest: (
     request: DeviceProxyRequest,
   ) => Promise<{ ok: boolean; payload?: unknown; error?: string }>;
@@ -9331,6 +9437,15 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   }) => Promise<import("../shared/onboarding").FoundProjects>;
   /** Desktop only: adds folders from the last search as projects and returns their ids. */
   addFoundProjects?: (data: { paths: string[] }) => Promise<string[]>;
+  /** Desktop only: models CoWork OS downloads and runs on this computer. */
+  getLocalModels?: () => Promise<LocalModelsState>;
+  setUpLocalModel?: (id: string) => Promise<LocalModelsState>;
+  pauseLocalModel?: (id: string) => Promise<LocalModelsState>;
+  cancelLocalModel?: (id: string) => Promise<LocalModelsState>;
+  removeLocalModel?: (id: string) => Promise<LocalModelsState>;
+  removeOldLocalModels?: () => Promise<LocalModelsState>;
+  unloadLocalModel?: () => Promise<LocalModelsState>;
+  onLocalModelsChanged?: (listener: (state: LocalModelsState) => void) => () => void;
   /** Desktop only: agents the person added. The values of their variables never come back. */
   getConnectedAgents?: () => Promise<import("../shared/connected-agents").ConnectedAgentsState>;
   addConnectedAgent?: (
@@ -9358,6 +9473,10 @@ export interface ElectronAPI extends ReleaseReviewAPI {
   setTaskConnectedAgent?: (
     data: import("../shared/connected-agents").ConnectedAgentForTask,
   ) => Promise<import("../shared/types").Task>;
+  /** Desktop only: an agent reported its plan limits. */
+  onConnectedAgentLimits?: (
+    callback: (update: import("../shared/connected-agents").ConnectedAgentLimitsUpdate) => void,
+  ) => () => void;
   /** Desktop only: chats the person had with Claude Code or an added agent outside CoWork. */
   getOutsideChatSources?: () => Promise<import("../shared/outside-chats").OutsideChatSources>;
   listOutsideChats?: (data: {

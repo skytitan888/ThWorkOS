@@ -210,6 +210,20 @@ describeWithSqlite("StudioSqlStore", () => {
     expect(db.pragma("foreign_key_check")).toEqual([]);
   });
 
+  it("adds pictures of messages to an existing database and keeps its messages", () => {
+    store.appendMessage(message("old"));
+    db.exec("DROP TABLE studio_message_pictures");
+    db.exec(STUDIO_SCHEMA);
+    store.appendMessage(message("new", { pictures: ["picture-2.png", "picture-1.png"] }));
+    const [old, added] = store.listMessages("f1", null, 9);
+    expect(old).toMatchObject({ id: "old", body: "old" });
+    expect(old).not.toHaveProperty("pictures");
+    expect(added.pictures).toEqual(["picture-2.png", "picture-1.png"]);
+    expect(store.getMessage("new")?.pictures).toEqual(added.pictures);
+    db.exec("DELETE FROM studio_messages");
+    expect(db.prepare("SELECT * FROM studio_message_pictures").all()).toEqual([]);
+  });
+
   it("keeps retired revisions across reopening and forgets them with the project", () => {
     const item = {
       projectId: "f1",
@@ -242,6 +256,16 @@ describeWithSqlite("StudioSqlStore", () => {
       "changed",
     );
     expect(store.getFilm("f1")).toEqual(second);
+  });
+
+  it("lets messages start agents on the person's plans only in a project that says so", () => {
+    expect(store.getFilm("f1")).not.toHaveProperty("planStarts");
+    store.putFilm(film("f1", { planStarts: true }));
+    store.putFilm(film("f1", { planStarts: true, paused: true }));
+    expect(store.getFilm("f1")).toMatchObject({ planStarts: true, paused: true });
+    expect(store.listFilms(false).filter((entry) => entry.planStarts)).toHaveLength(1);
+    store.putFilm(film("f1", { planStarts: false }));
+    expect(store.getFilm("f1")).not.toHaveProperty("planStarts");
   });
 
   it("keeps a film's rows when the film is saved again, and separates archived films", () => {

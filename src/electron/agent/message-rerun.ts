@@ -17,6 +17,7 @@ import {
   type MessageRerunTarget,
   type MessageVersions,
 } from "../../shared/message-rerun";
+import { turnOpenedAt } from "../../shared/person-follow-ups";
 import { isIdleFork, isTerminalTaskStatus } from "../../shared/task-status";
 import {
   FIRST_TURN_KEY,
@@ -149,7 +150,7 @@ export function findSentMessage(
   if (!begun || !isPersonsMessage(payload)) return null;
   return {
     eventId: begun.id,
-    startedAt: begun.timestamp,
+    startedAt: turnOpenedAt(begun),
     ids: idsOf(receipts),
     message: payload.message as string,
     payload,
@@ -170,7 +171,7 @@ function keptFilesNote(changes: TurnChangeSet): string {
   if (changes.files.length > shown.length)
     shown.push(`- and ${changes.files.length - shown.length} more`);
   return [
-    "Note from CoWork: the user edited this message and is running it again from here. The earlier run went on to change these files, which are still as it left them. That part of the conversation isn't shown above, so read the files before relying on their contents:",
+    "Note from CoWork OS: the user edited this message and is running it again from here. The earlier run went on to change these files, which are still as it left them. That part of the conversation isn't shown above, so read the files before relying on their contents:",
     ...shown,
   ].join("\n");
 }
@@ -389,7 +390,13 @@ export class MessageRerunService {
     branch: BranchStart | null,
     startNote: string | undefined,
   ): AgentConfig | undefined {
-    const { secondOpinion: _review, startNote: _earlier, ...copied } = task.agentConfig ?? {};
+    const {
+      secondOpinion: _review,
+      startNote: _earlier,
+      // Whoever asked in a chat waits for the original, not for this version.
+      gatewayRequester: _requester,
+      ...copied
+    } = task.agentConfig ?? {};
     const config: AgentConfig = { ...copied, ...(startNote ? { startNote } : {}) };
     if (branch)
       return {

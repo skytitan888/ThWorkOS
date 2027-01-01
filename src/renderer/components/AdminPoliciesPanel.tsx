@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { tr, useI18n } from "../i18n";
 
 interface AdminPolicies {
   version: number;
@@ -53,17 +52,15 @@ export interface ShellRuntimePolicies {
   network?: { allowShellNetwork?: boolean };
 }
 
-function sandboxBackendLabel(type: SandboxBackend): string {
-  if (type === "macos") return tr("zl3.adminpolicies.sandboxMacos", "macOS sandbox");
-  if (type === "docker") return tr("zl3.adminpolicies.sandboxDocker", "Docker");
-  if (type === "space") return tr("zl3.adminpolicies.sandboxSpace", "SPACE (remote Linux)");
-  return tr("zl3.adminpolicies.sandboxNone", "none (unsandboxed)");
-}
+const SANDBOX_BACKEND_LABELS: Record<SandboxBackend, string> = {
+  macos: "macOS sandbox",
+  docker: "Docker",
+  space: "SPACE (remote Linux)",
+  none: "none (unsandboxed)",
+};
 
 function formatPolicyFlag(value: boolean | undefined): string {
-  if (typeof value === "boolean")
-    return value ? tr("zl3.adminpolicies.flagOn", "On") : tr("zl3.adminpolicies.flagOff", "Off");
-  return tr("zl3.adminpolicies.flagNotReported", "Not reported");
+  return typeof value === "boolean" ? (value ? "On" : "Off") : "Not reported";
 }
 
 /**
@@ -77,55 +74,53 @@ export function ShellSandboxPolicySummary({
 }: {
   runtime: ShellRuntimePolicies | undefined;
 }) {
-  const { t } = useI18n();
   const sandboxTypes = runtime?.allowedSandboxTypes;
   const rows: Array<{ label: string; value: string; effect: string }> = [
     {
-      label: t("zl3.adminpolicies.requireSandbox", "Require OS sandbox for shell commands"),
+      label: "Require OS sandbox for shell commands",
       value: formatPolicyFlag(runtime?.requireSandboxForShell),
-      effect: t(
-        "zl3.adminpolicies.requireSandboxEffect",
-        "On: every shell command runs inside an OS sandbox, Full access profiles fall back to Default for shell work, and commands are refused on a computer with no sandbox. Off: a Full access profile may run shell commands outside the sandbox.",
-      ),
+      effect:
+        "On: every shell command runs inside an OS sandbox, Full access profiles fall back to " +
+        "Default for shell work, and commands are refused on a computer with no sandbox. Off: " +
+        "a Full access profile may run shell commands outside the sandbox.",
     },
     {
-      label: t("zl3.adminpolicies.allowUnsandboxed", "Allow unsandboxed shell fallback"),
+      label: "Allow unsandboxed shell fallback",
       value: formatPolicyFlag(runtime?.allowUnsandboxedShell),
-      effect: t(
-        "zl3.adminpolicies.allowUnsandboxedEffect",
-        "On: when no allowed OS sandbox is available, a command can run without one after you approve that single command (only while the sandbox is not required), or without a prompt under Full access when COWORK_ALLOW_UNSANDBOXED_SHELL=1 is set. Off: such commands are refused.",
-      ),
+      effect:
+        "On: when no allowed OS sandbox is available, a command can run without one after you " +
+        "approve that single command (only while the sandbox is not required), or without a " +
+        "prompt under Full access when COWORK_ALLOW_UNSANDBOXED_SHELL=1 is set. Off: such " +
+        "commands are refused.",
     },
     {
-      label: t("zl3.adminpolicies.allowedBackends", "Allowed sandbox backends"),
+      label: "Allowed sandbox backends",
       value: Array.isArray(sandboxTypes)
         ? sandboxTypes.length > 0
-          ? sandboxTypes.map((type) => sandboxBackendLabel(type)).join(", ")
-          : t("zl3.adminpolicies.none", "None")
-        : t("zl3.adminpolicies.flagNotReported", "Not reported"),
-      effect: t(
-        "zl3.adminpolicies.allowedBackendsEffect",
-        "Sandboxes shell commands may run in. A command whose available sandbox is not listed is refused unless the unsandboxed fallback applies.",
-      ),
+          ? sandboxTypes.map((type) => SANDBOX_BACKEND_LABELS[type] ?? type).join(", ")
+          : "None"
+        : "Not reported",
+      effect:
+        "Sandboxes shell commands may run in. A command whose available sandbox is not listed " +
+        "is refused unless the unsandboxed fallback applies.",
     },
     {
-      label: t("zl3.adminpolicies.allowShellNetwork", "Allow network access from shell commands"),
+      label: "Allow network access from shell commands",
       value: formatPolicyFlag(runtime?.network?.allowShellNetwork),
-      effect: t(
-        "zl3.adminpolicies.allowShellNetworkEffect",
-        "On: shell commands may use the network when the workspace allows network access, the access profile has no domain rules, and the admin network policy is unrestricted (default allow, no allowed or blocked domains). Off: shell commands get no outbound network access.",
-      ),
+      effect:
+        "On: shell commands may use the network when the workspace allows network access, the " +
+        "access profile has no domain rules, and the admin network policy is unrestricted " +
+        "(default allow, no allowed or blocked domains). Off: shell commands get no outbound " +
+        "network access.",
     },
   ];
 
   return (
     <div className="settings-section">
-      <h3>{t("settingsx.adminpolicies.sandbox", "Shell Sandbox & Network")}</h3>
+      <h3>Shell Sandbox &amp; Network</h3>
       <p className="ap-hint">
-        {t(
-          "zl3.adminpolicies.readOnlyHint",
-          "Read-only. Your administrator sets these in policies.json in the CoWork data folder; loosening any of them asks for confirmation in a system dialog.",
-        )}
+        Read-only. Your administrator sets these in policies.json in the ThWork OS data folder;
+        loosening any of them asks for confirmation in a system dialog.
       </p>
       {rows.map((row) => (
         <div className="ap-field" key={row.label}>
@@ -141,7 +136,6 @@ export function ShellSandboxPolicySummary({
 }
 
 export function AdminPoliciesPanel() {
-  const { t } = useI18n();
   const [policies, setPolicies] = useState<AdminPolicies | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -201,15 +195,11 @@ export function AdminPoliciesPanel() {
       setAgentSecurityScheduledScan(security.scheduledScan.enabled);
       setAgentSecurityScanIntervalHours(security.scheduledScan.intervalHours);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("zl3.adminpolicies.loadFailed", "Failed to load policies"),
-      );
+      setError(err instanceof Error ? err.message : "Failed to load policies");
     } finally {
       setLoading(false);
     }
-  }, [t]);
+  }, []);
 
   useEffect(() => {
     load();
@@ -263,14 +253,10 @@ export function AdminPoliciesPanel() {
         },
       });
       setPolicies(updated);
-      setSuccess(t("zl3.adminpolicies.saved", "Policies saved successfully"));
+      setSuccess("Policies saved successfully");
       setTimeout(() => setSuccess(null), 3000);
     } catch (err: unknown) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : t("zl3.adminpolicies.saveFailed", "Failed to save policies"),
-      );
+      setError(err instanceof Error ? err.message : "Failed to save policies");
     } finally {
       setSaving(false);
     }
@@ -279,20 +265,18 @@ export function AdminPoliciesPanel() {
   if (loading) {
     return (
       <div className="settings-panel">
-        <h2>{t("settingsx.adminpolicies.title", "Admin Policies")}</h2>
-        <p className="settings-description">{t("settingsx.adminpolicies.loading", "Loading...")}</p>
+        <h2>Admin Policies</h2>
+        <p className="settings-description">Loading...</p>
       </div>
     );
   }
 
   return (
     <div className="settings-panel">
-      <h2>{t("settingsx.adminpolicies.title2", "Admin Policies")}</h2>
+      <h2>Admin Policies</h2>
       <p className="settings-description">
-        {t(
-          "settingsx.adminpolicies.desc",
-          "Configure organization-level policies for plugin packs, connectors, and agents. These policies apply to all users in the organization.",
-        )}
+        Configure organization-level policies for plugin packs, connectors, and agents. These
+        policies apply to all users in the organization.
       </p>
 
       {error && <div className="ap-message ap-error">{error}</div>}
@@ -300,21 +284,19 @@ export function AdminPoliciesPanel() {
 
       {/* Organization Settings */}
       <div className="settings-section">
-        <h3>{t("settingsx.adminpolicies.org", "Organization")}</h3>
+        <h3>Organization</h3>
         <div className="ap-field">
-          <label className="ap-label">{t("zl3.adminpolicies.orgName", "Organization Name")}</label>
+          <label className="ap-label">Organization Name</label>
           <input
             type="text"
             className="ap-input"
             value={orgName}
             onChange={(e) => setOrgName(e.target.value)}
-            placeholder={t("zl3.adminpolicies.orgNamePlaceholder", "My Organization")}
+            placeholder="My Organization"
           />
         </div>
         <div className="ap-field">
-          <label className="ap-label">
-            {t("zl3.adminpolicies.orgPluginDir", "Organization Plugin Directory")}
-          </label>
+          <label className="ap-label">Organization Plugin Directory</label>
           <input
             type="text"
             className="ap-input"
@@ -323,19 +305,17 @@ export function AdminPoliciesPanel() {
             placeholder="/path/to/org-plugins"
           />
           <span className="ap-hint">
-            {t(
-              "zl3.adminpolicies.orgPluginDirHint",
-              'Directory containing org-managed plugin packs. Packs here are loaded with scope "organization".',
-            )}
+            Directory containing org-managed plugin packs. Packs here are loaded with scope
+            "organization".
           </span>
         </div>
       </div>
 
       {/* Pack Policies */}
       <div className="settings-section">
-        <h3>{t("settingsx.adminpolicies.pluginPacks", "Plugin Pack Policies")}</h3>
+        <h3>Plugin Pack Policies</h3>
         <div className="ap-field">
-          <label className="ap-label">{t("zl3.adminpolicies.blockedPacks", "Blocked Packs")}</label>
+          <label className="ap-label">Blocked Packs</label>
           <input
             type="text"
             className="ap-input"
@@ -343,17 +323,10 @@ export function AdminPoliciesPanel() {
             onChange={(e) => setBlockedPacks(e.target.value)}
             placeholder="pack-id-1, pack-id-2"
           />
-          <span className="ap-hint">
-            {t(
-              "zl3.adminpolicies.blockedPacksHint",
-              "Comma-separated pack IDs that are blocked from use.",
-            )}
-          </span>
+          <span className="ap-hint">Comma-separated pack IDs that are blocked from use.</span>
         </div>
         <div className="ap-field">
-          <label className="ap-label">
-            {t("zl3.adminpolicies.requiredPacks", "Required Packs")}
-          </label>
+          <label className="ap-label">Required Packs</label>
           <input
             type="text"
             className="ap-input"
@@ -362,39 +335,29 @@ export function AdminPoliciesPanel() {
             placeholder="pack-id-1, pack-id-2"
           />
           <span className="ap-hint">
-            {t(
-              "zl3.adminpolicies.requiredPacksHint",
-              "Comma-separated pack IDs that are auto-activated and cannot be disabled.",
-            )}
+            Comma-separated pack IDs that are auto-activated and cannot be disabled.
           </span>
         </div>
         <div className="ap-field">
-          <label className="ap-label">
-            {t("zl3.adminpolicies.allowedPacks", "Allowed Packs (whitelist)")}
-          </label>
+          <label className="ap-label">Allowed Packs (whitelist)</label>
           <input
             type="text"
             className="ap-input"
             value={allowedPacks}
             onChange={(e) => setAllowedPacks(e.target.value)}
-            placeholder={t("zl3.adminpolicies.allowAllPlaceholder", "Leave empty to allow all")}
+            placeholder="Leave empty to allow all"
           />
           <span className="ap-hint">
-            {t(
-              "zl3.adminpolicies.allowedPacksHint",
-              "If set, only these packs are allowed. Leave empty to allow all.",
-            )}
+            If set, only these packs are allowed. Leave empty to allow all.
           </span>
         </div>
       </div>
 
       {/* Connector Policies */}
       <div className="settings-section">
-        <h3>{t("settingsx.adminpolicies.connectors", "Connector Policies")}</h3>
+        <h3>Connector Policies</h3>
         <div className="ap-field">
-          <label className="ap-label">
-            {t("zl3.adminpolicies.blockedConnectors", "Blocked Connectors")}
-          </label>
+          <label className="ap-label">Blocked Connectors</label>
           <input
             type="text"
             className="ap-input"
@@ -403,22 +366,19 @@ export function AdminPoliciesPanel() {
             placeholder="connector-id-1, connector-id-2"
           />
           <span className="ap-hint">
-            {t(
-              "zl3.adminpolicies.blockedConnectorsHint",
-              "Comma-separated connector IDs that are blocked. Matches a connector type such as jira, a registry ID, an MCP server ID, or an exact server name. Blocked connectors cannot connect or run tools.",
-            )}
+            Comma-separated connector IDs that are blocked. Matches a connector type such as jira, a
+            registry ID, an MCP server ID, or an exact server name. Blocked connectors cannot
+            connect or run tools.
           </span>
         </div>
       </div>
 
       {/* Agent Policies */}
       <div className="settings-section">
-        <h3>{t("settingsx.adminpolicies.agents", "Agent Policies")}</h3>
+        <h3>Agent Policies</h3>
         <div className="ap-row">
           <div className="ap-field ap-field-half">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.maxHeartbeat", "Max Heartbeat Frequency (sec)")}
-            </label>
+            <label className="ap-label">Max Heartbeat Frequency (sec)</label>
             <input
               type="number"
               className="ap-input"
@@ -426,14 +386,10 @@ export function AdminPoliciesPanel() {
               min={60}
               onChange={(e) => setMaxHeartbeat(parseInt(e.target.value) || 60)}
             />
-            <span className="ap-hint">
-              {t("zl3.adminpolicies.heartbeatHint", "Minimum 60 seconds between heartbeats.")}
-            </span>
+            <span className="ap-hint">Minimum 60 seconds between heartbeats.</span>
           </div>
           <div className="ap-field ap-field-half">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.maxConcurrentAgents", "Max Concurrent Agents")}
-            </label>
+            <label className="ap-label">Max Concurrent Agents</label>
             <input
               type="number"
               className="ap-input"
@@ -442,31 +398,24 @@ export function AdminPoliciesPanel() {
               max={50}
               onChange={(e) => setMaxAgents(parseInt(e.target.value) || 10)}
             />
-            <span className="ap-hint">
-              {t("zl3.adminpolicies.maxAgentsHint", "Maximum agents per workspace.")}
-            </span>
+            <span className="ap-hint">Maximum agents per workspace.</span>
           </div>
         </div>
       </div>
 
       <div className="settings-section">
-        <h3>{t("settingsx.adminpolicies.securityRuntime", "Agent Security Runtime")}</h3>
+        <h3>Agent Security Runtime</h3>
         <label className="ap-toggle-row">
           <input
             type="checkbox"
             checked={agentSecurityEnabled}
             onChange={(event) => setAgentSecurityEnabled(event.target.checked)}
           />
-          <span>
-            {t(
-              "zl3.adminpolicies.enableNumbat",
-              "Enable Numbat inspection for CoWork agent actions",
-            )}
-          </span>
+          <span>Enable Numbat inspection for ThWork OS agent actions</span>
         </label>
         <div className="ap-row">
           <div className="ap-field ap-field-half">
-            <label className="ap-label">{t("zl3.adminpolicies.mode", "Mode")}</label>
+            <label className="ap-label">Mode</label>
             <select
               className="ap-input"
               value={agentSecurityMode}
@@ -474,18 +423,15 @@ export function AdminPoliciesPanel() {
                 setAgentSecurityMode(event.target.value as "monitor" | "enforce")
               }
             >
-              <option value="monitor">{t("zl3.adminpolicies.monitor", "Monitor")}</option>
-              <option value="enforce">{t("zl3.adminpolicies.enforce", "Enforce")}</option>
+              <option value="monitor">Monitor</option>
+              <option value="enforce">Enforce</option>
             </select>
             <span className="ap-hint">
-              {t(
-                "zl3.adminpolicies.enforceHint",
-                "Enforcement can only deny an action; it cannot bypass CoWork permissions.",
-              )}
+              Enforcement can only deny an action; it cannot bypass ThWork OS permissions.
             </span>
           </div>
           <div className="ap-field ap-field-half">
-            <label className="ap-label">{t("zl3.adminpolicies.ruleProfile", "Rule Profile")}</label>
+            <label className="ap-label">Rule Profile</label>
             <select
               className="ap-input"
               value={agentSecurityRuleProfile}
@@ -495,23 +441,15 @@ export function AdminPoliciesPanel() {
                 )
               }
             >
-              <option value="recommended">
-                {t("zl3.adminpolicies.profileRecommended", "CoWork recommended")}
-              </option>
-              <option value="builtin">
-                {t("zl3.adminpolicies.profileBuiltin", "Numbat built-in")}
-              </option>
-              <option value="custom">
-                {t("zl3.adminpolicies.profileCustom", "Custom directories")}
-              </option>
+              <option value="recommended">ThWork OS recommended</option>
+              <option value="builtin">Numbat built-in</option>
+              <option value="custom">Custom directories</option>
             </select>
           </div>
         </div>
         {agentSecurityRuleProfile === "custom" && (
           <div className="ap-field">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.customRuleDirs", "Custom Rule Directories")}
-            </label>
+            <label className="ap-label">Custom Rule Directories</label>
             <input
               type="text"
               className="ap-input"
@@ -520,18 +458,14 @@ export function AdminPoliciesPanel() {
               placeholder="/absolute/path/to/rules"
             />
             <span className="ap-hint">
-              {t(
-                "zl3.adminpolicies.customRuleDirsHint",
-                "Comma-separated absolute directories. Unsafe ownership or permissions are rejected at runtime.",
-              )}
+              Comma-separated absolute directories. Unsafe ownership or permissions are rejected at
+              runtime.
             </span>
           </div>
         )}
         <div className="ap-row">
           <div className="ap-field ap-field-half">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.failurePolicy", "Runtime Failure Policy")}
-            </label>
+            <label className="ap-label">Runtime Failure Policy</label>
             <select
               className="ap-input"
               value={agentSecurityFailurePolicy}
@@ -539,18 +473,12 @@ export function AdminPoliciesPanel() {
                 setAgentSecurityFailurePolicy(event.target.value as "open" | "deny_high_risk")
               }
             >
-              <option value="open">
-                {t("zl3.adminpolicies.failOpen", "Fail open with diagnostic")}
-              </option>
-              <option value="deny_high_risk">
-                {t("zl3.adminpolicies.denyHighRisk", "Deny high-risk actions")}
-              </option>
+              <option value="open">Fail open with diagnostic</option>
+              <option value="deny_high_risk">Deny high-risk actions</option>
             </select>
           </div>
           <div className="ap-field ap-field-half">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.hookTimeout", "Hook Timeout (ms)")}
-            </label>
+            <label className="ap-label">Hook Timeout (ms)</label>
             <input
               type="number"
               className="ap-input"
@@ -565,9 +493,7 @@ export function AdminPoliciesPanel() {
         </div>
         <div className="ap-row">
           <div className="ap-field ap-field-half">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.retention", "Retention (days)")}
-            </label>
+            <label className="ap-label">Retention (days)</label>
             <input
               type="number"
               className="ap-input"
@@ -580,9 +506,7 @@ export function AdminPoliciesPanel() {
             />
           </div>
           <div className="ap-field ap-field-half">
-            <label className="ap-label">
-              {t("zl3.adminpolicies.scanInterval", "Scheduled Scan Interval (hours)")}
-            </label>
+            <label className="ap-label">Scheduled Scan Interval (hours)</label>
             <input
               type="number"
               className="ap-input"
@@ -600,7 +524,7 @@ export function AdminPoliciesPanel() {
                 checked={agentSecurityScheduledScan}
                 onChange={(event) => setAgentSecurityScheduledScan(event.target.checked)}
               />
-              <span>{t("zl3.adminpolicies.scheduledScans", "Enable scheduled scans")}</span>
+              <span>Enable scheduled scans</span>
             </label>
           </div>
         </div>
@@ -610,16 +534,14 @@ export function AdminPoliciesPanel() {
 
       {/* Installation Policies */}
       <div className="settings-section">
-        <h3>{t("settingsx.adminpolicies.installation", "Installation Permissions")}</h3>
+        <h3>Installation Permissions</h3>
         <label className="ap-toggle-row">
           <input
             type="checkbox"
             checked={allowCustom}
             onChange={(e) => setAllowCustom(e.target.checked)}
           />
-          <span>
-            {t("zl3.adminpolicies.allowCustomPacks", "Allow users to install custom plugin packs")}
-          </span>
+          <span>Allow users to install custom plugin packs</span>
         </label>
         <label className="ap-toggle-row">
           <input
@@ -627,7 +549,7 @@ export function AdminPoliciesPanel() {
             checked={allowGit}
             onChange={(e) => setAllowGit(e.target.checked)}
           />
-          <span>{t("zl3.adminpolicies.allowGit", "Allow installation from Git repositories")}</span>
+          <span>Allow installation from Git repositories</span>
         </label>
         <label className="ap-toggle-row">
           <input
@@ -635,25 +557,21 @@ export function AdminPoliciesPanel() {
             checked={allowUrl}
             onChange={(e) => setAllowUrl(e.target.checked)}
           />
-          <span>{t("zl3.adminpolicies.allowUrl", "Allow installation from URLs")}</span>
+          <span>Allow installation from URLs</span>
         </label>
       </div>
 
       {/* Save */}
       <div className="ap-actions">
         <button type="button" className="button-primary" onClick={handleSave} disabled={saving}>
-          {saving
-            ? t("settingsx.adminpolicies.saving", "Saving...")
-            : t("settingsx.adminpolicies.save", "Save Policies")}
+          {saving ? "Saving..." : "Save Policies"}
         </button>
         <button type="button" className="button-secondary" onClick={load}>
-          {t("settingsx.adminpolicies.reset", "Reset")}
+          Reset
         </button>
         {policies && (
           <span className="ap-updated">
-            {t("zl3.adminpolicies.lastUpdated", "Last updated: {date}", {
-              date: new Date(policies.updatedAt).toLocaleString(),
-            })}
+            Last updated: {new Date(policies.updatedAt).toLocaleString()}
           </span>
         )}
       </div>

@@ -476,10 +476,7 @@ export function WhatsAppSettings({ onStatusChange }: WhatsAppSettingsProps) {
                 onChange={(e) => setResponsePrefix(e.target.value)}
               />
               <p className="settings-hint">
-                {t(
-                  "intg.whatsapp.hintResponsePrefix",
-                  'Prefix added to bot messages (e.g., "🤖" or "[ThWork]")',
-                )}
+                Prefix added to bot messages (e.g., "🤖" or "[CoWork OS]")
               </p>
             </div>
           )}
@@ -706,10 +703,7 @@ export function WhatsAppSettings({ onStatusChange }: WhatsAppSettingsProps) {
                 )}
               </div>
               <p className="settings-hint">
-                {t(
-                  "intg.whatsapp.hintResponsePrefix",
-                  'Prefix added to bot messages (e.g., "🤖" or "[ThWork]")',
-                )}
+                Prefix added to bot messages (e.g., "🤖" or "[CoWork OS]")
               </p>
             </div>
           )}
@@ -932,10 +926,7 @@ export function WhatsAppSettings({ onStatusChange }: WhatsAppSettingsProps) {
               </button>
             </div>
             <p className="settings-hint">
-              {t(
-                "intg.whatsapp.hintResponsePrefix",
-                'Prefix added to bot messages (e.g., "🤖" or "[ThWork]")',
-              )}
+              Prefix added to bot messages (e.g., "🤖" or "[CoWork OS]")
             </p>
           </div>
         )}

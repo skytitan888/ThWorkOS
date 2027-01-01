@@ -1,27 +1,8 @@
 import type { ResponsibilityOperation } from "../../shared/bot-responsibility";
-import { CHANNEL_TYPES } from "../../shared/gateway-channel-types";
+import { CHANNEL_NAMES, CHANNEL_TYPES } from "../../shared/gateway-channel-types";
 import type { MailboxAccount } from "../../shared/mailbox";
 import { tr } from "../i18n";
 
-const channelNames: Record<(typeof CHANNEL_TYPES)[number], string> = {
-  telegram: "Telegram",
-  discord: "Discord",
-  slack: "Slack",
-  whatsapp: "WhatsApp",
-  imessage: "iMessage",
-  signal: "Signal",
-  mattermost: "Mattermost",
-  matrix: "Matrix",
-  line: "LINE",
-  bluebubbles: "BlueBubbles",
-  email: "Email",
-  teams: "Teams",
-  googlechat: "Google Chat",
-  feishu: "Feishu",
-  wecom: "WeCom",
-  whatsapp_cloud: "WhatsApp Cloud",
-  twilio_sms: "Twilio SMS",
-};
 export interface ResponsibilityOperationChoice {
   connectorId: string;
   method: string;
@@ -81,16 +62,9 @@ export function responsibilityOperationChoices(
     ...CHANNEL_TYPES.map((channel) => ({
       connectorId: `gateway:${channel}`,
       method: "channel_history",
-      label: tr(
-        "zl14.responsibility.channelHistory",
-        `${channelNames[channel]} conversation history`,
-        { name: channelNames[channel] },
-      ),
-      resourceLabel: tr("zl14.responsibility.conversationId", "Conversation ID"),
-      resourceHint: tr(
-        "zl14.responsibility.conversationIdHint",
-        "Exact conversation ID from the configured channel. Reads saved history only.",
-      ),
+      label: `${CHANNEL_NAMES[channel]} conversation history`,
+      resourceLabel: "Conversation ID",
+      resourceHint: "Exact conversation ID from the configured channel. Reads saved history only.",
     })),
   ];
 }

@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from "react";
-import { useI18n } from "../i18n";
 
 // Types inlined since preload types aren't directly importable in renderer
 interface ChatGPTImportProgress {
@@ -86,7 +85,6 @@ export function ChatGPTImportWizard({
   const [cancelling, setCancelling] = useState(false);
   const activeImport = useRef<symbol | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
-  const { t } = useI18n();
 
   // Load available models for the current provider on mount
   useEffect(() => {
@@ -128,10 +126,7 @@ export function ChatGPTImportWizard({
         const file = files[0];
         if (!file.name.endsWith(".json")) {
           setError(
-            t(
-              "zl5.chatgptimport.selectJsonError",
-              "Please select a JSON file. The ChatGPT export contains a file called conversations.json.",
-            ),
+            "Please select a JSON file. The ChatGPT export contains a file called conversations.json.",
           );
           return;
         }
@@ -142,7 +137,7 @@ export function ChatGPTImportWizard({
         setStep("options");
       }
     } catch {
-      setError(t("zl5.chatgptimport.selectFileError", "Failed to select file. Please try again."));
+      setError("Failed to select file. Please try again.");
     }
   };
 
@@ -188,11 +183,7 @@ export function ChatGPTImportWizard({
       }
     } catch (err) {
       if (activeImport.current === request) {
-        setError(
-          err instanceof Error
-            ? err.message
-            : t("zl5.chatgptimport.importFailedUnexpected", "Import failed unexpectedly."),
-        );
+        setError(err instanceof Error ? err.message : "Import failed unexpectedly.");
         setStep("done");
       }
     } finally {
@@ -217,9 +208,7 @@ export function ChatGPTImportWizard({
       // The import remains active if the host does not accept the request.
     }
     if (activeImport.current === request && !accepted) {
-      setCancelError(
-        t("zl5.chatgptimport.cancelDidNotStart", "Cancellation did not start. Try again."),
-      );
+      setCancelError("Cancellation did not start. Try again.");
       setCancelling(false);
     }
   };
@@ -234,14 +223,10 @@ export function ChatGPTImportWizard({
 
   return (
     <div className="settings-section">
-      <h3 className="settings-section-title">
-        {t("zl5.chatgptimport.title", "Import ChatGPT History")}
-      </h3>
+      <h3 className="settings-section-title">Import ChatGPT History</h3>
       <p className="settings-section-description">
-        {t(
-          "zl5.chatgptimport.description",
-          "CoWork reads your ChatGPT export on this device and sends condensed conversation text to your configured model. When the model runs remotely, that text leaves your device.",
-        )}
+        ThWork OS reads your ChatGPT export on this device and sends condensed conversation text to
+        your configured model. When the model runs remotely, that text leaves your device.
       </p>
 
       {/* Step 1: Tutorial */}
@@ -249,19 +234,18 @@ export function ChatGPTImportWizard({
         <div className="chatgpt-import-step">
           <div className="chatgpt-import-tutorial">
             <h4 style={{ margin: "0 0 12px 0", color: "var(--color-text-primary)" }}>
-              {t("zl5.chatgptimport.howToExport", "How to export your ChatGPT data")}
+              How to export your ChatGPT data
             </h4>
 
             <div className="chatgpt-import-steps">
               <div className="chatgpt-import-step-item">
                 <span className="chatgpt-import-step-number">1</span>
                 <div>
-                  <strong>{t("zl5.chatgptimport.openSettings", "Open ChatGPT Settings")}</strong>
+                  <strong>Open ChatGPT Settings</strong>
                   <p>
-                    {t(
-                      "zl5.chatgptimport.openSettingsBody",
-                      "Go to chatgpt.com and click your profile icon in the top-right corner, then select Settings.",
-                    )}
+                    Go to <span style={{ color: "var(--color-accent)" }}>chatgpt.com</span> and
+                    click your profile icon in the top-right corner, then select{" "}
+                    <strong>Settings</strong>.
                   </p>
                 </div>
               </div>
@@ -269,14 +253,10 @@ export function ChatGPTImportWizard({
               <div className="chatgpt-import-step-item">
                 <span className="chatgpt-import-step-number">2</span>
                 <div>
-                  <strong>
-                    {t("zl5.chatgptimport.requestExport", "Request your data export")}
-                  </strong>
+                  <strong>Request your data export</strong>
                   <p>
-                    {t(
-                      "zl5.chatgptimport.requestExportBody",
-                      "Navigate to Data Controls and click Export data. Click Confirm export.",
-                    )}
+                    Navigate to <strong>Data Controls</strong> and click{" "}
+                    <strong>Export data</strong>. Click <strong>Confirm export</strong>.
                   </p>
                 </div>
               </div>
@@ -284,12 +264,10 @@ export function ChatGPTImportWizard({
               <div className="chatgpt-import-step-item">
                 <span className="chatgpt-import-step-number">3</span>
                 <div>
-                  <strong>{t("zl5.chatgptimport.downloadZip", "Download the ZIP")}</strong>
+                  <strong>Download the ZIP</strong>
                   <p>
-                    {t(
-                      "zl5.chatgptimport.downloadZipBody",
-                      "OpenAI will email you a download link. This can vary from a few minutes to a couple of hours. Download and unzip the file.",
-                    )}
+                    OpenAI will email you a download link. This can vary from a few minutes to a
+                    couple of hours. Download and unzip the file.
                   </p>
                 </div>
               </div>
@@ -297,12 +275,19 @@ export function ChatGPTImportWizard({
               <div className="chatgpt-import-step-item">
                 <span className="chatgpt-import-step-number">4</span>
                 <div>
-                  <strong>{t("zl5.chatgptimport.selectJson", "Select conversations.json")}</strong>
+                  <strong>Select conversations.json</strong>
                   <p>
-                    {t(
-                      "zl5.chatgptimport.selectJsonBody",
-                      "Inside the unzipped folder, find the file called conversations.json. You will select this file in the next step.",
-                    )}
+                    Inside the unzipped folder, find the file called{" "}
+                    <code
+                      style={{
+                        background: "var(--color-bg-tertiary)",
+                        padding: "2px 6px",
+                        borderRadius: "4px",
+                      }}
+                    >
+                      conversations.json
+                    </code>
+                    . You will select this file in the next step.
                   </p>
                 </div>
               </div>
@@ -321,14 +306,10 @@ export function ChatGPTImportWizard({
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
               <div>
-                <strong>
-                  {t("zl5.chatgptimport.howCoWorkUses", "How CoWork uses the export")}
-                </strong>
+                <strong>How ThWork OS uses the export</strong>
                 <p style={{ margin: "4px 0 0" }}>
-                  {t(
-                    "zl5.chatgptimport.howCoWorkUsesBody",
-                    "The configured model extracts memories from your conversations. Marking those memories private controls how CoWork shares the saved memories.",
-                  )}
+                  The configured model extracts memories from your conversations. Marking those
+                  memories private controls how ThWork OS shares the saved memories.
                 </p>
               </div>
             </div>
@@ -339,10 +320,10 @@ export function ChatGPTImportWizard({
               className="chatgpt-import-btn chatgpt-import-btn-primary"
               onClick={() => setStep("select")}
             >
-              {t("zl5.chatgptimport.exportReady", "I have my export ready")}
+              I have my export ready
             </button>
             <button className="chatgpt-import-btn chatgpt-import-btn-secondary" onClick={onClose}>
-              {t("zl5.chatgptimport.cancel", "Cancel")}
+              Cancel
             </button>
           </div>
         </div>
@@ -368,10 +349,10 @@ export function ChatGPTImportWizard({
             <span
               style={{ margin: "12px 0 4px", color: "var(--color-text-primary)", fontWeight: 500 }}
             >
-              {t("zl5.chatgptimport.selectJsonFile", "Click to select conversations.json")}
+              Click to select conversations.json
             </span>
             <span style={{ margin: 0, fontSize: "13px", color: "var(--color-text-tertiary)" }}>
-              {t("zl5.chatgptimport.fromExport", "From your ChatGPT data export")}
+              From your ChatGPT data export
             </span>
           </button>
 
@@ -385,7 +366,7 @@ export function ChatGPTImportWizard({
                 setError(null);
               }}
             >
-              {t("zl5.chatgptimport.back", "Back")}
+              Back
             </button>
           </div>
         </div>
@@ -416,28 +397,22 @@ export function ChatGPTImportWizard({
           </div>
 
           <div className="settings-form-group" style={{ marginTop: "16px" }}>
-            <label className="settings-label">
-              {t("zl5.chatgptimport.maxConversations", "Max conversations to import")}
-            </label>
+            <label className="settings-label">Max conversations to import</label>
             <select
               value={maxConversations}
               onChange={(e) => setMaxConversations(parseInt(e.target.value))}
               className="settings-select"
             >
-              <option value="0">
-                {t("zl5.chatgptimport.allConversations", "All conversations")}
-              </option>
-              <option value="50">{t("zl5.chatgptimport.quickTest", "50 (quick test)")}</option>
+              <option value="0">All conversations</option>
+              <option value="50">50 (quick test)</option>
               <option value="200">200</option>
               <option value="500">500</option>
               <option value="1000">1000</option>
               <option value="2000">2000</option>
             </select>
-            <p className="settings-form-hint" style={{ marginTop: "4px", marginBottom: 0 }}>
-              {t(
-                "zl5.chatgptimport.moreConvHint",
-                "More conversations means better memory, but takes longer to process. Each conversation requires an LLM call to distil key insights.",
-              )}
+            <p className="settings-form-hint">
+              More conversations means better memory, but takes longer to process. Each conversation
+              requires an LLM call to distil key insights.
             </p>
           </div>
 
@@ -452,13 +427,11 @@ export function ChatGPTImportWizard({
             >
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontWeight: 500, color: "var(--color-text-primary)" }}>
-                  {t("zl5.chatgptimport.markPrivate", "Mark all imported memories as private")}
+                  Mark all imported memories as private
                 </div>
                 <p className="settings-form-hint" style={{ marginTop: "4px", marginBottom: 0 }}>
-                  {t(
-                    "zl5.chatgptimport.markPrivateHint",
-                    "Recommended. Private memories are never exposed through gateway channels or shared contexts. Personal chat history should stay private.",
-                  )}
+                  Recommended. Private memories are never exposed through gateway channels or shared
+                  contexts. Personal chat history should stay private.
                 </p>
               </div>
               <label className="settings-toggle" style={{ flexShrink: 0, marginTop: "2px" }}>
@@ -473,25 +446,18 @@ export function ChatGPTImportWizard({
           </div>
 
           <div className="settings-form-group">
-            <label className="settings-label">
-              {t("zl5.chatgptimport.distillationModel", "Distillation model")}
-            </label>
+            <label className="settings-label">Distillation model</label>
             <select
               value={distillPreset}
               onChange={(e) => setDistillPreset(e.target.value)}
               className="settings-select"
             >
               <option value="default">
-                {t("zl5.chatgptimport.useCurrentModel", "Use current model")}
-                {currentModelName ? ` (${currentModelName})` : ""}
+                Use current model{currentModelName ? ` (${currentModelName})` : ""}
               </option>
               {/* Show cached models from the user's provider (fetched via Refresh Models in settings) */}
               {availableModels.length > 0 && (
-                <optgroup
-                  label={t("zl5.chatgptimport.modelsFor", "{provider} models", {
-                    provider: PROVIDER_LABELS[currentProvider] || currentProvider,
-                  })}
-                >
+                <optgroup label={`${PROVIDER_LABELS[currentProvider] || currentProvider} models`}>
                   {availableModels.map((m) => (
                     <option key={m.key} value={m.key}>
                       {m.displayName}
@@ -500,9 +466,7 @@ export function ChatGPTImportWizard({
                   ))}
                 </optgroup>
               )}
-              <option value="custom">
-                {t("zl5.chatgptimport.enterModelId", "Enter model ID manually...")}
-              </option>
+              <option value="custom">Enter model ID manually...</option>
             </select>
             {availableModels.length === 0 &&
               currentProvider &&
@@ -511,23 +475,19 @@ export function ChatGPTImportWizard({
                   className="settings-form-hint"
                   style={{ color: "var(--color-warning, #f59e0b)" }}
                 >
-                  {t(
-                    "zl5.chatgptimport.noCachedModels",
-                    'No cached models found. Go to Settings → LLM Provider and click "Refresh Models" to load available models.',
-                  )}
+                  No cached models found. Go to Settings → LLM Provider and click &quot;Refresh
+                  Models&quot; to load available models.
                 </p>
               )}
-            <p className="settings-form-hint" style={{ marginTop: "4px", marginBottom: 0 }}>
-              {t(
-                "zl5.chatgptimport.eachConvHint",
-                "Each conversation requires an LLM call. For large imports, pick a cheaper/faster model to reduce cost.",
-              )}
+            <p className="settings-form-hint">
+              Each conversation requires an LLM call. For large imports, pick a cheaper/faster model
+              to reduce cost.
             </p>
           </div>
 
           {distillPreset === "custom" && (
             <div className="settings-form-group">
-              <label className="settings-label">{t("zl5.chatgptimport.modelId", "Model ID")}</label>
+              <label className="settings-label">Model ID</label>
               <input
                 type="text"
                 value={customModel}
@@ -549,11 +509,8 @@ export function ChatGPTImportWizard({
                 }}
               />
               <p className="settings-form-hint">
-                {t(
-                  "zl5.chatgptimport.modelIdHint",
-                  "Enter the exact model ID for your {provider} provider.",
-                  { provider: PROVIDER_LABELS[currentProvider] || "LLM" },
-                )}
+                Enter the exact model ID for your {PROVIDER_LABELS[currentProvider] || "LLM"}{" "}
+                provider.
               </p>
             </div>
           )}
@@ -565,7 +522,7 @@ export function ChatGPTImportWizard({
               className="chatgpt-import-btn chatgpt-import-btn-primary"
               onClick={handleStartImport}
             >
-              {t("zl5.chatgptimport.startImport", "Start Import")}
+              Start Import
             </button>
             <button
               className="chatgpt-import-btn chatgpt-import-btn-secondary"
@@ -587,13 +544,10 @@ export function ChatGPTImportWizard({
           <div className="chatgpt-import-progress">
             <div className="chatgpt-import-progress-header">
               <span style={{ fontWeight: 500, color: "var(--color-text-primary)" }}>
-                {progress?.phase === "parsing" &&
-                  t("zl5.chatgptimport.parsing", "Parsing export file...")}
-                {progress?.phase === "distilling" &&
-                  t("zl5.chatgptimport.distilling", "Distilling conversations...")}
-                {progress?.phase === "storing" &&
-                  t("zl5.chatgptimport.storing", "Storing memories...")}
-                {!progress && t("zl5.chatgptimport.starting", "Starting import...")}
+                {progress?.phase === "parsing" && "Parsing export file..."}
+                {progress?.phase === "distilling" && "Distilling conversations..."}
+                {progress?.phase === "storing" && "Storing memories..."}
+                {!progress && "Starting import..."}
               </span>
               {progress && progress.total > 0 && (
                 <span style={{ color: "var(--color-text-tertiary)", fontSize: "13px" }}>
@@ -615,9 +569,7 @@ export function ChatGPTImportWizard({
               <p
                 style={{ margin: "8px 0 0", fontSize: "13px", color: "var(--color-text-tertiary)" }}
               >
-                {t("zl5.chatgptimport.processing", "Processing: {title}", {
-                  title: progress.conversationTitle,
-                })}
+                Processing: {progress.conversationTitle}
               </p>
             )}
 
@@ -629,7 +581,7 @@ export function ChatGPTImportWizard({
                   {progress?.memoriesCreated ?? 0}
                 </div>
                 <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>
-                  {t("zl5.chatgptimport.memoriesCreated", "Memories created")}
+                  Memories created
                 </div>
               </div>
               <div>
@@ -639,7 +591,7 @@ export function ChatGPTImportWizard({
                   {progress?.current ?? 0}
                 </div>
                 <div style={{ fontSize: "12px", color: "var(--color-text-tertiary)" }}>
-                  {t("zl5.chatgptimport.conversationsProcessed", "Conversations processed")}
+                  Conversations processed
                 </div>
               </div>
             </div>
@@ -652,9 +604,7 @@ export function ChatGPTImportWizard({
               disabled={cancelling}
               style={{ opacity: cancelling ? 0.5 : 1 }}
             >
-              {cancelling
-                ? t("zl5.chatgptimport.cancelling", "Cancelling...")
-                : t("zl5.chatgptimport.cancelImport", "Cancel Import")}
+              {cancelling ? "Cancelling..." : "Cancel Import"}
             </button>
           </div>
           {cancelError && (
@@ -671,10 +621,7 @@ export function ChatGPTImportWizard({
               margin: "12px 0 0",
             }}
           >
-            {t(
-              "zl5.chatgptimport.mayTake",
-              "This may take a while depending on your export size and LLM provider speed.",
-            )}
+            This may take a while depending on your export size and LLM provider speed.
           </p>
         </div>
       )}
@@ -697,23 +644,21 @@ export function ChatGPTImportWizard({
                 <polyline points="22 4 12 14.01 9 11.01" />
               </svg>
               <h4 style={{ margin: "12px 0 8px", color: "var(--color-text-primary)" }}>
-                {t("zl5.chatgptimport.importComplete", "Import complete")}
+                Import complete
               </h4>
               <div className="chatgpt-import-result-stats">
                 <div className="chatgpt-import-result-stat">
                   <strong>{result.memoriesCreated}</strong>
-                  <span>{t("zl5.chatgptimport.memoriesCreatedLabel", "memories created")}</span>
+                  <span>memories created</span>
                 </div>
                 <div className="chatgpt-import-result-stat">
                   <strong>{result.conversationsProcessed}</strong>
-                  <span>
-                    {t("zl5.chatgptimport.conversationsProcessedLabel", "conversations processed")}
-                  </span>
+                  <span>conversations processed</span>
                 </div>
                 {result.skipped > 0 && (
                   <div className="chatgpt-import-result-stat">
                     <strong>{result.skipped}</strong>
-                    <span>{t("zl5.chatgptimport.skippedTooShort", "skipped (too short)")}</span>
+                    <span>skipped (too short)</span>
                   </div>
                 )}
               </div>
@@ -731,12 +676,11 @@ export function ChatGPTImportWizard({
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
                 <div>
-                  <strong>{t("zl5.chatgptimport.securityReminder", "Security reminder")}</strong>
+                  <strong>Security reminder</strong>
                   <p style={{ margin: "4px 0 0" }}>
-                    {t(
-                      "zl5.chatgptimport.deleteFiles",
-                      "Please delete the conversations.json file and the ChatGPT export ZIP from your computer now. CoWork OS has extracted all useful information and no longer needs the source file.",
-                    )}
+                    Please delete the conversations.json file and the ChatGPT export ZIP from your
+                    computer now. ThWork OS has extracted all useful information and no longer needs
+                    the source file.
                   </p>
                 </div>
               </div>
@@ -744,9 +688,7 @@ export function ChatGPTImportWizard({
               {result.errors.length > 0 && (
                 <details style={{ marginTop: "12px", fontSize: "13px" }}>
                   <summary style={{ cursor: "pointer", color: "var(--color-text-secondary)" }}>
-                    {t("zl5.chatgptimport.convIssues", "{count} conversation(s) had issues", {
-                      count: result.errors.length,
-                    })}
+                    {result.errors.length} conversation(s) had issues
                   </summary>
                   <ul
                     style={{
@@ -758,13 +700,7 @@ export function ChatGPTImportWizard({
                     {result.errors.slice(0, 10).map((err, i) => (
                       <li key={i}>{err}</li>
                     ))}
-                    {result.errors.length > 10 && (
-                      <li>
-                        {t("zl5.chatgptimport.moreIssues", "...and {count} more", {
-                          count: result.errors.length - 10,
-                        })}
-                      </li>
-                    )}
+                    {result.errors.length > 10 && <li>...and {result.errors.length - 10} more</li>}
                   </ul>
                 </details>
               )}
@@ -789,15 +725,11 @@ export function ChatGPTImportWizard({
                 </svg>
               )}
               <h4 style={{ margin: "12px 0 8px", color: "var(--color-text-primary)" }}>
-                {result?.cancelled
-                  ? t("zl5.chatgptimport.importCancelled", "Import cancelled")
-                  : t("zl5.chatgptimport.importFailed", "Import failed")}
+                {result?.cancelled ? "Import cancelled" : "Import failed"}
               </h4>
               {!result?.cancelled && (
                 <p style={{ color: "var(--color-text-secondary)", margin: 0 }}>
-                  {error ||
-                    result?.errors?.[0] ||
-                    t("zl5.chatgptimport.unexpectedError", "An unexpected error occurred.")}
+                  {error || result?.errors?.[0] || "An unexpected error occurred."}
                 </p>
               )}
               {result && result.memoriesCreated > 0 && (
@@ -809,16 +741,8 @@ export function ChatGPTImportWizard({
                   }}
                 >
                   {result.cancelled
-                    ? t(
-                        "zl5.chatgptimport.memoriesBeforeCancel",
-                        "{count} memories were created before cancellation.",
-                        { count: result.memoriesCreated },
-                      )
-                    : t(
-                        "zl5.chatgptimport.memoriesBeforeError",
-                        "{count} memories were created before the error occurred.",
-                        { count: result.memoriesCreated },
-                      )}
+                    ? `${result.memoriesCreated} memories were created before cancellation.`
+                    : `${result.memoriesCreated} memories were created before the error occurred.`}
                 </p>
               )}
             </div>
@@ -826,7 +750,7 @@ export function ChatGPTImportWizard({
 
           <div className="chatgpt-import-actions">
             <button className="chatgpt-import-btn chatgpt-import-btn-primary" onClick={onClose}>
-              {t("zl5.chatgptimport.done", "Done")}
+              Done
             </button>
             {!result?.success && (
               <button
@@ -838,7 +762,7 @@ export function ChatGPTImportWizard({
                   setProgress(null);
                 }}
               >
-                {t("zl5.chatgptimport.tryAgain", "Try Again")}
+                Try Again
               </button>
             )}
           </div>

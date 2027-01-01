@@ -10,6 +10,7 @@ export const STORAGE_CATEGORY_IDS = [
   "files",
   "skills_tools",
   "memory",
+  "local_models",
   "other",
 ] as const;
 export type StorageCategoryId = (typeof STORAGE_CATEGORY_IDS)[number];
@@ -31,11 +32,15 @@ export const STORAGE_CATEGORY_LABELS: Record<StorageCategoryId, { label: string;
   },
   chronicle: { label: "Chronicle", hint: "Recent screen captures" },
   files: {
-    label: "Files CoWork made",
+    label: "Files CoWork OS made",
     hint: "Canvases, recordings, attachments and scheduled-task folders",
   },
   skills_tools: { label: "Skills and tools", hint: "Skills, extensions and MCP server data" },
   memory: { label: "Memory", hint: "The memory folder" },
+  local_models: {
+    label: "AI models",
+    hint: "Models that run on this computer; remove them in AI & Models",
+  },
   other: { label: "Other", hint: "Logs, settings files and everything else" },
 };
 

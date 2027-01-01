@@ -572,10 +572,8 @@ export function SecurityFindingsViewer({
               </ul>
             )}
             <p className="security-findings-footnote">
-              {t(
-                "zl6.securityFindings.footnote",
-                "Your decisions are kept by CoWork. A copy is saved as triage.json next to the findings for the next audit of this project, which notes them in its report.",
-              )}
+              Your decisions are kept by CoWork OS. A copy is saved as triage.json next to the
+              findings for the next audit of this project, which notes them in its report.
             </p>
           </>
         ) : null}

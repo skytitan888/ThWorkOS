@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """unbroker - deterministic CLI helper.
 
-The CoWork agent orchestrates scanning and opt-out submission with available web,
+The CoWork OS agent orchestrates scanning and opt-out submission with available web,
 browser, scheduling, email, and multi-agent tools. THIS CLI owns the
 deterministic state: config, dossiers + consent, the broker DB, tier planning,
 the ledger + audit log, draft/template rendering, and reports.
 
-Run it through CoWork shell/run_command (it can read local PII files under the
+Run it through CoWork OS shell/run_command (it can read local PII files under the
 configured data directory); do NOT run it through a throwaway execute_code sandbox
 that scrubs env and redacts output.
 
@@ -152,7 +152,7 @@ def cmd_doctor(args) -> None:
         ("Verify-link poll (CLI IMAP)", caps["imap_read"],
          "`poll-verification` reads confirmation links itself", "set EMAIL_ADDRESS / EMAIL_PASSWORD (+ EMAIL_IMAP_HOST)"),
         ("Google Sheets tracker", caps["google_workspace"],
-         "shared status dashboard", "set up CoWork Google Workspace/Sheets"),
+         "shared status dashboard", "set up CoWork OS Google Workspace/Sheets"),
     ]
     for name, ok, enables, how in rows:
         L.append(f"  [{'ON ' if ok else 'off'}] {name:<28} {enables}")
@@ -188,7 +188,7 @@ def cmd_doctor(args) -> None:
                  "verify links via your logged-in webmail); or set EMAIL_* for SMTP/IMAP.")
     elif cfg["email_mode"] == "browser":
         L.append("  Email mode: browser (no password) - the agent sends opt-outs and opens verify "
-                 "links via the operator's logged-in webmail. This needs CoWork pointed at the "
+                 "links via the operator's logged-in webmail. This needs CoWork OS pointed at the "
                  "operator's OWN Chrome over CDP (launch with --remote-debugging-port=9222 "
                  "--user-data-dir=~/.cowork/chrome-debug, signed into the webmail once); else it falls "
                  "back to drafts. Run `pdd.py cdp` to launch it (or `pdd.py cdp --print` for the command). "
@@ -201,7 +201,7 @@ def cmd_doctor(args) -> None:
                      "and is itself Cloudflare/DataDome-gated on session-bound gates (e.g. PeopleConnect). "
                      "For Phase-2 email/verify, launch the operator's Chrome over CDP: `pdd.py cdp`.")
     if not crypto.is_engaged():
-        L.append("  Storage: dossiers are PLAINTEXT JSON (0600 under the CoWork runtime home unless PDD_DATA_DIR is set). "
+        L.append("  Storage: dossiers are PLAINTEXT JSON (0600 under the CoWork OS runtime home unless PDD_DATA_DIR is set). "
                  "Run `setup --encryption age` for at-rest encryption.")
     if not live:
         L.append("  Next: run `refresh-brokers` to load the full broker list.")
@@ -248,7 +248,7 @@ def cmd_cdp(args) -> None:
     """Launch (or detect) the operator's Chrome over CDP for Phase-2 browser + webmail work.
 
     A cloud browser cannot send the operator's webmail or clear session-bound gates; this points
-    CoWork at the operator's real Chrome on a dedicated debug profile (see methods.md).
+    CoWork OS at the operator's real Chrome on a dedicated debug profile (see methods.md).
     """
     import shlex
     import tempfile
@@ -267,7 +267,7 @@ def cmd_cdp(args) -> None:
         _out({"running": True, "endpoint": f"127.0.0.1:{port}",
               "browser": live.get("Browser"),
               "webSocketDebuggerUrl": live.get("webSocketDebuggerUrl"),
-              "note": "a debuggable browser is already listening; point CoWork's browser tools at "
+              "note": "a debuggable browser is already listening; point CoWork OS's browser tools at "
                       f"127.0.0.1:{port} and make sure the operator's webmail is signed in in THAT browser."})
         return
 
@@ -304,7 +304,7 @@ def cmd_cdp(args) -> None:
             break
         time.sleep(0.5)
     if live:
-        next_steps = [f"point CoWork's browser tools at 127.0.0.1:{port} (CDP)"]
+        next_steps = [f"point CoWork OS's browser tools at 127.0.0.1:{port} (CDP)"]
         if not mock_keychain:
             next_steps += [
                 "in the launched browser, sign into the operator's webmail ONCE (dedicated debug profile)",
@@ -390,12 +390,14 @@ def cmd_refresh_brokers(args) -> None:
            "note": "Live records have confidence=auto; verify their opt-out URL before acting."}
     if not getattr(args, "no_registry", False):
         try:
-            reg = registry.refresh_all(paths_mod.registry_cache_path())
+            reg = registry.refresh_all(paths_mod.registry_cache_path(),
+                                       include_snapshots=getattr(args, "include_snapshots", False))
             out["registry"] = {"total": reg["total"], "sources": reg["sources"],
                                "portals": reg["portals"],
                                "note": "Coverage lane worked via the CA DROP one-shot + CCPA email, "
-                                       "not the people-search scan. VT/OR/TX are search portals (no "
-                                       "bulk export); CA is the superset. See `drop` and `registry`."}
+                                       "not the people-search scan. VT is a search portal; OR/TX records "
+                                       "come from an opt-in snapshot (off by default, "
+                                       "--include-snapshots). See `drop` and `registry`."}
         except Exception as exc:  # noqa: BLE001 - registry pull is best-effort
             out["registry_error"] = str(exc)
     _out(out)
@@ -408,7 +410,9 @@ def cmd_registry(args) -> None:
               "note": "registry empty - run `refresh-brokers` (pulls the CA Data Broker Registry)"})
         return
     fcra = sum(1 for r in recs if (r.get("optout") or {}).get("fcra"))
-    out = {"registered_brokers": len(recs), "fcra_regulated": fcra,
+    ca = registry.ca_records(recs)
+    out = {"registered_brokers": len(ca), "cached_records": len(recs),
+           "snapshot_records": len(recs) - len(ca), "fcra_regulated": fcra,
            "source": "CA Data Broker Registry (CPPA, 2025)", "drop_url": registry.DROP_URL,
            "other_state_portals": registry.portals()}
     if args.search:
@@ -418,6 +422,8 @@ def cmd_registry(args) -> None:
         out["matches"] = [{"id": r["id"], "name": r["name"],
                            "email": (r.get("optout") or {}).get("email"),
                            "url": (r.get("optout") or {}).get("url"),
+                           "unverified": bool(r.get("contact_unverified")),
+                           "notes": (r.get("optout") or {}).get("notes"),
                            "fcra": (r.get("optout") or {}).get("fcra")} for r in hits[:args.limit]]
         out["match_count"] = len(hits)
     _out(out)
@@ -427,7 +433,7 @@ def cmd_drop(args) -> None:
     """The one-shot legal lever: CA DROP deletes from ALL registered brokers at once."""
     d = _require_subject(args.subject)
     dossier_mod.require_authorized(d)
-    reg = brokers_mod.load_registry_cache()
+    reg = registry.ca_records(brokers_mod.load_registry_cache())
     res = (d.get("residency_jurisdiction") or "US").upper()
     eligible = res.startswith("US-CA")
     if args.filed:
@@ -507,7 +513,7 @@ def cmd_fanout(args) -> None:
         "batch_count": len(batches),
         "batches": batches,
         "instruction": (
-            "If should_fanout is true you MUST spawn ONE CoWork subagent per batch IN PARALLEL, "
+            "If should_fanout is true you MUST spawn ONE CoWork OS subagent per batch IN PARALLEL, "
             "passing each batch's `brief`; do not scan all brokers yourself sequentially. Wait for every "
             "report, consolidate, then proceed to opt-outs. If false, just scan the brokers inline."
         ),
@@ -774,7 +780,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--port", type=int, default=cdp.DEFAULT_PORT, help="remote debugging port (default 9222)")
     profile = s.add_mutually_exclusive_group()
     profile.add_argument("--profile",
-                         help="user-data-dir (default: CoWork runtime home/chrome-debug, a dedicated debug profile)")
+                         help="user-data-dir (default: CoWork OS runtime home/chrome-debug, a dedicated debug profile)")
     profile.add_argument("--mock-keychain", action="store_true",
                          help="macOS only: bypass login Keychain for a new temporary test profile")
     s.add_argument("--browser", help="path to (or PATH name of) a Chrome/Chromium/Brave/Edge binary")
@@ -814,6 +820,9 @@ def build_parser() -> argparse.ArgumentParser:
                        help="pull the latest BADBOOL people-search list + the CA data broker registry")
     s.add_argument("--no-registry", dest="no_registry", action="store_true",
                    help="skip the CA registry pull (BADBOOL people-search only)")
+    s.add_argument("--include-snapshots", dest="include_snapshots", action="store_true",
+                   help="also import the pinned OR/TX third-party snapshot (off by default; "
+                        "contacts are unverified)")
     s.set_defaults(func=cmd_refresh_brokers)
 
     s = sub.add_parser("registry",
@@ -836,7 +845,7 @@ def build_parser() -> argparse.ArgumentParser:
                         "(unscanned/found/indirect/blocked/in_progress/done), collapses ownership clusters")
     s.set_defaults(func=cmd_plan)
 
-    s = sub.add_parser("fanout", help="batch brokers into parallel CoWork subagents when available (large runs)")
+    s = sub.add_parser("fanout", help="batch brokers into parallel CoWork OS subagents when available (large runs)")
     s.add_argument("subject")
     s.add_argument("--priority", action="append", choices=["crucial", "high", "standard", "long_tail"])
     s.add_argument("--size", type=int, default=5, help="brokers per subagent batch (default 5; 8+ times out)")

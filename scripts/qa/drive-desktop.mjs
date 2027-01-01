@@ -23,14 +23,15 @@
 //   model      the local scripted model. `model.reply = ({ messages, tools }) => "text"` or a
 //              message with tool_calls, or a promise of a message to hold the answer back;
 //              `model.requests` lists what the app sent. `model.plan` is the text of the plan's
-//              one step: name the files it writes, or the step gets no tools for writing. While
-//              `model.refuse = { status, headers, body }` is set, every request gets that error
+//              one step, or a list with the text of each step: name the files a step writes, or it
+//              gets no tools for writing. While `model.refuse = { status, headers, body }` is set,
+//              every request gets that error
 //   relaunch() quits and starts the app again on the same profile; returns the new { page, app }.
 //              relaunch({ crash: true }) kills it at once instead, as a crash of the computer does;
 //              `whileClosed` runs before it starts again. Pass standby: true for a separate disposable profile.
 //
 // Options: --sessions=1 (how many finished sessions to start with, 0 for an empty app),
-// --theme=warm|calm|terminal, --mode=light|dark, --size=1440x900, --app=<another built checkout>,
+// --theme=warm|calm, --mode=light|dark, --size=1440x900, --app=<another built checkout>,
 // --notifications (send real system notifications; off, because a signed local Electron shows them
 // as if your own app had sent them).
 // The window stays hidden, no account or real profile is used, and nothing leaves the machine
@@ -74,7 +75,7 @@ export function readOptions(argv) {
     },
   });
   assert(positionals.length === 1, "Give one steps file: drive-desktop.mjs <steps.mjs>");
-  assert(["warm", "calm", "terminal"].includes(values.theme), "--theme is warm, calm or terminal");
+  assert(["warm", "calm"].includes(values.theme), "--theme is warm or calm");
   assert(["light", "dark"].includes(values.mode), "--mode is light or dark");
   assert(/^\d{1,3}$/.test(values.sessions), "--sessions is a number, for example 8");
   const size = /^(\d{3,4})x(\d{3,4})$/.exec(values.size);
@@ -91,15 +92,21 @@ export function readOptions(argv) {
   };
 }
 
-/** The assistant message for one request: a one-step plan, or whatever the steps file scripts. */
+/** The assistant message for one request: the plan, or whatever the steps file scripts. */
 export function answer(body, reply, plan = "Do the task.") {
   const messages = Array.isArray(body.messages) ? body.messages : [];
   const tools = (body.tools ?? []).map((tool) => tool?.function?.name).filter(Boolean);
   if (JSON.stringify(messages).toLowerCase().includes("create an execution plan")) {
-    const step = { id: "1", description: plan, kind: "primary", status: "pending" };
+    // A step is its description, or { description, kind: "verification" } for a check.
+    const steps = [plan].flat().map((step, index) => ({
+      id: String(index + 1),
+      kind: "primary",
+      status: "pending",
+      ...(typeof step === "string" ? { description: step } : step),
+    }));
     return {
       role: "assistant",
-      content: JSON.stringify({ description: plan, steps: [step] }),
+      content: JSON.stringify({ description: steps[0].description, steps }),
     };
   }
   const scripted = reply({ messages, tools });
@@ -247,6 +254,7 @@ async function launch({ electron, root, home, profile, size, notifications, onPa
       COWORK_BACKGROUND_AUTOSTART: "0",
       COWORK_DISABLE_UPDATE_CHECK: "1",
       COWORK_IMPORT_ENV_SETTINGS: "0",
+      COWORK_SKIP_ENV_FILE: "1",
       COWORK_TEST_HIDE_MAIN_WINDOW: "1",
       COWORK_TEST_NATIVE_NOTIFICATIONS: notifications ? "1" : "0",
       COWORK_DEV_BRAND_APP: "0",
@@ -307,6 +315,7 @@ async function main() {
     COWORK_USER_DATA_DIR: profile,
     COWORK_DISABLE_OS_KEYCHAIN: "1",
     COWORK_IMPORT_ENV_SETTINGS: "0",
+    COWORK_SKIP_ENV_FILE: "1",
   });
   delete process.env.COWORK_PROFILE;
   delete process.env.COWORK_PROFILE_ID;

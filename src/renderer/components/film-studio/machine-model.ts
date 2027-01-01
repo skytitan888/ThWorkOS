@@ -370,7 +370,7 @@ export function addedHourlyUsd(machines: readonly StudioMachine[]): number {
 }
 
 export const ADDED_PRICE_NOTE =
-  "The prices you set in Settings. CoWork can't see whether their provider charges them now.";
+  "The prices you set in Settings. CoWork OS can't see whether their provider charges them now.";
 
 /** `$4.36/h rented · own machines $1.10/h` for a short place; empty when none has a price. */
 export function describeHourly(
@@ -392,7 +392,7 @@ export function describeHourly(
 export function describePlannedEnd(cloud: StudioCloudId, hourlyUsd: number): string {
   switch (cloud) {
     case "lambda":
-      return `Lambda does not end it by itself. Keep CoWork open for alerts. Billing continues at ${formatPrice(hourlyUsd)} an hour until the machine is terminated.`;
+      return `Lambda does not end it by itself. Keep CoWork OS open for alerts. Billing continues at ${formatPrice(hourlyUsd)} an hour until the machine is terminated.`;
     case "shadeform":
       return "Shadeform ends it at the planned end, or earlier when this amount is used up, even if a render still runs.";
     case "runpod":
@@ -476,6 +476,14 @@ export const isRentalClosed = (rental: Pick<StudioRental, "state">) =>
 export const openPriceUnknown = (rental: StudioRental) =>
   !isRentalClosed(rental) && rentalPriceUnknown(rental);
 
+function startupDetail(cloud: string, startup: StudioRental["startup"]): string {
+  if (startup === "address") return `${cloud} prepares the machine and gives it an address.`;
+  if (startup === "booting") return "The machine has an address and is booting.";
+  if (startup === "connecting")
+    return "The machine is up. CoWork OS waits for a steady connection.";
+  return `${cloud} prepares the machine.`;
+}
+
 /** The state of a rental in words; the sentence says what it means for the money. */
 export function describeRental(rental: StudioRental): {
   label: string;
@@ -488,12 +496,12 @@ export function describeRental(rental: StudioRental): {
     requested: {
       label: `Asking ${cloud}`,
       tone: "accent",
-      detail: `CoWork asked ${cloud} once and waits for the answer.`,
+      detail: `CoWork OS asked ${cloud} once and waits for the answer.`,
     },
     starting: {
       label: "Starting",
       tone: "accent",
-      detail: `${cloud} prepares the machine. It may already cost ${price}.`,
+      detail: `${startupDetail(cloud, rental.startup)} It may already cost ${price}.`,
     },
     ready: { label: "Rented", tone: "success", detail: `It costs ${price} until you end it.` },
     stopped: {
@@ -511,7 +519,7 @@ export function describeRental(rental: StudioRental): {
     unknown: {
       label: "No clear answer",
       tone: "attention",
-      detail: `${cloud} gave no clear answer. The machine may exist and may be costing you ${price}. CoWork looks for it and does not ask for a second one.`,
+      detail: `${cloud} gave no clear answer. The machine may exist and may be costing you ${price}. CoWork OS looks for it and does not ask for a second one.`,
     },
   };
   if (openPriceUnknown(rental) && ["starting", "ready", "unknown"].includes(rental.state)) {

@@ -13,6 +13,7 @@ import {
   type StudioRuntime,
 } from "../../../shared/studio";
 import type { AgentConfig, Task } from "../../../shared/types";
+import { claudeCodeTurnPermits } from "../../agent/claude-code/provenance";
 import type { StartPersonTask } from "../../ipc/start-person-task";
 import { PersonPermit, type StoredJob, type StoredRental, type StudioStore } from "../contracts";
 import { getStudioBridge } from "../crew/bridge";
@@ -415,6 +416,52 @@ describe("the crew through the bridge", () => {
     }
   });
 
+  it("gives the window the work of each session, without paths to the pictures", async () => {
+    const { service, request, daemon } = setup();
+    const film = await service.request("films.save", filmInput, request);
+    const seat = await service.request(
+      "seats.add",
+      { filmId: film.id, handle: "light", role: "", runtime: PROVIDER, firstMessage: "Begin" },
+      request,
+    );
+    const events: Record<string, unknown[]> = {
+      assistant_message: [{ id: "a", timestamp: 1, payload: { message: "The ridge stands." } }],
+      file_created: [{ id: "b", timestamp: 2, payload: { path: "foundry/ridge.png" } }],
+    };
+    const read = vi.spyOn(daemon, "getDurableTaskEvents");
+    read.mockImplementation((_id, type) => (events[type] ?? []) as never);
+    const updates = () => service.request("seats.updates", { filmId: film.id }, request);
+    const [update] = await updates();
+    expect(update).toMatchObject({ seatId: seat.id, text: "The ridge stands." });
+    expect(update.pictures).toEqual([
+      { id: expect.any(String), name: "foundry/ridge.png", seen: false },
+    ]);
+
+    // Read again only after something happened in the session.
+    read.mockClear();
+    await updates();
+    expect(read).not.toHaveBeenCalled();
+    events.assistant_message.push({ id: "c", timestamp: 3, payload: { message: "Now the sky." } });
+    daemon.emit("assistant_message", { taskId: seat.taskId });
+    expect((await updates()).map(({ text }) => text)).toEqual([
+      "Now the sky.",
+      "The ridge stands.",
+    ]);
+
+    const picture = (pictureId: string) =>
+      service.request(
+        "seats.picture",
+        { filmId: film.id, seatId: seat.id, pictureId, width: 320 },
+        request,
+      );
+    expect(await picture("another")).toEqual({
+      problem: "The agent has a newer version of this picture.",
+    });
+    expect(await picture(update.pictures[0].id)).toEqual({
+      problem: "This picture is not there anymore.",
+    });
+  });
+
   it("wakes an agent on a key for another's message, and never one on the person's sign-in", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
@@ -431,6 +478,19 @@ describe("the crew through the bridge", () => {
       const bridge = getStudioBridge();
       expect(await bridge?.seatForTask(light.taskId!)).toEqual({ seatId: light.id });
       expect(await bridge?.seatForTask("another")).toBeNull();
+      const crewOf = (taskId: string) => service.request("seats.ofSession", { taskId }, request);
+      expect(await crewOf(opus.taskId!)).toEqual({
+        filmId: film.id,
+        filmName: film.name,
+        handle: "opus",
+        paused: false,
+      });
+      expect(await crewOf("another")).toBeNull();
+      const pause = (paused: boolean) =>
+        service.request("films.pause", { filmId: film.id, paused }, request);
+      await pause(true);
+      expect(await crewOf(opus.taskId!)).toMatchObject({ paused: true });
+      await pause(false);
       // Its first turn looked for the tools as soon as the session began.
       expect(seatAtStart).toEqual([{ seatId: light.id }, { seatId: opus.id }]);
 
@@ -450,6 +510,24 @@ describe("the crew through the bridge", () => {
       await service.request("seats.deliver", { filmId: film.id, seatIds: [opus.id] }, request);
       expect(sendMessage.mock.calls[1][0]).toBe(opus.taskId);
       expect(sendMessage.mock.calls[1][4]).toMatchObject({ messageSource: "user" });
+
+      // Once the person allows it for the project, the next message goes by itself.
+      const allow = (on: boolean) =>
+        service.request("films.planStarts", { filmId: film.id, on }, request);
+      await allow(true);
+      await send(light.id, "opus");
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(sendMessage.mock.calls[2][0]).toBe(opus.taskId);
+      expect(sendMessage.mock.calls[2][4]).toMatchObject({ notificationKind: "studio" });
+      const { messageId } = sendMessage.mock.calls[2][4] as { messageId: string };
+      const revoke = vi.spyOn(claudeCodeTurnPermits, "revokeProject");
+      await allow(false);
+      // Its turn may still wait in the session's queue, and is refused there.
+      expect(revoke).toHaveBeenCalledWith(film.id);
+      expect(claudeCodeTurnPermits.takeProjectMessage(opus.taskId!, messageId)).toBe(false);
+      await send(light.id, "opus");
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(sendMessage).toHaveBeenCalledTimes(3);
     } finally {
       vi.useRealTimers();
     }
@@ -596,7 +674,7 @@ describe("start and end", () => {
     expect(daemon.eventNames()).toEqual([]);
     const sent = changes.length;
     await expect(service.request("films.get", { filmId: film.id }, request)).rejects.toThrow(
-      "CoWork is closing",
+      "CoWork OS is closing",
     );
     expect(changes.length).toBe(sent);
   });

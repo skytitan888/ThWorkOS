@@ -5,7 +5,8 @@ import {
   type LLMSettingsData,
   type PersonaId,
 } from "../../shared/types";
-import { leaveClaudeCode, readFirstTaskAccess } from "../components/Onboarding/first-task-access";
+import { leaveOwnAgents, readFirstTaskAccess } from "../components/Onboarding/first-task-access";
+import { ipcErrorMessage } from "../utils/ipc-error-message";
 import { recommendChatGPTModelForPlan } from "../../shared/chatgpt-plan";
 import { GEMINI_DEFAULT_MODEL, OPENROUTER_FREE_MODEL_ID } from "../../shared/llm-provider-catalog";
 import { GROQ_DEFAULT_MODEL } from "../../shared/groq-models";
@@ -88,7 +89,7 @@ const SCRIPT = {
   confirm_name: (name: string) =>
     name
       ? `${name}. Great choice. I'll carry that into every conversation.`
-      : "I'll go by CoWork. Ready when you are.",
+      : "I'll go by CoWork OS. Ready when you are.",
   ask_assistant_traits: "What kind of assistant do you want me to be? Pick what fits.",
   confirm_assistant_traits:
     "Good. I have the shape of the role now. Let me understand who I'm working with.",
@@ -169,11 +170,11 @@ const SCRIPT = {
   llm_error: "That didn't connect. Want to try another key?",
   recap_intro: (name: string) => `Quick recap${name ? `, ${name}` : ""}, before we begin.`,
   final_try_prompt: (name: string) =>
-    `${name || "CoWork"} is ready. Give me one quick prompt by voice or text.`,
+    `${name || "CoWork OS"} is ready. Give me one quick prompt by voice or text.`,
   completion: (name: string) =>
     `All set${name ? `, ${name}` : ""}. Tell me what you want done, or just talk with me.`,
   save_error:
-    "I couldn't save your onboarding setup cleanly. Review the recap and try entering CoWork again.",
+    "I couldn't save your onboarding setup cleanly. Review the recap and try entering CoWork OS again.",
 };
 
 interface UseOnboardingOptions {
@@ -491,8 +492,8 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
   /** A provider is being tested and saved on the first screen. */
   const [connecting, setConnecting] = useState(false);
 
-  // The person's own Claude Code runs their sessions, so no model provider is needed.
-  const [usesClaudeCode, setUsesClaudeCode] = useState(false);
+  // The person's own Claude Code or other agent runs their sessions, so no provider is needed.
+  const [ownAgent, setOwnAgent] = useState<string | null>(null);
 
   const [data, setData] = useState<OnboardingData>(INITIAL_ONBOARDING_DATA);
 
@@ -800,9 +801,9 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         break;
 
       case "llm_confirmed":
-        if (!usesClaudeCode) {
-          // If this isn't kept, the task would still go to Claude Code, so the choice is asked again.
-          void leaveClaudeCode().catch((error) => {
+        if (!ownAgent) {
+          // If this isn't kept, the task would still go to that agent, so the choice is asked again.
+          void leaveOwnAgents().catch((error) => {
             clearPendingTransition();
             setAccountSignInError(error instanceof Error ? error.message : String(error));
             setState("llm_setup");
@@ -868,7 +869,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     onComplete,
     resetViewState,
     state,
-    usesClaudeCode,
+    ownAgent,
   ]);
 
   // The first screen has no line of text being typed out, so starting goes on at once.
@@ -886,7 +887,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     const trimmedName = name.trim();
     setData((d) => ({
       ...d,
-      assistantName: trimmedName || "CoWork",
+      assistantName: trimmedName || "CoWork OS",
     }));
     setState("confirm_name");
     setCurrentText(SCRIPT.confirm_name(trimmedName));
@@ -1042,7 +1043,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         try {
           const access = await readFirstTaskAccess();
           configured = access.ready;
-          if (isActiveAsyncMutation(token)) setUsesClaudeCode("runtime" in access.route);
+          if (isActiveAsyncMutation(token)) setOwnAgent(access.agent ?? null);
         } catch {
           configured = false;
         }
@@ -1083,7 +1084,9 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
         setCurrentText("Starting your task…");
         return access.route;
       } else {
-        setCurrentText("Connect AI access to run your task, then start it again.");
+        setCurrentText(
+          access.problem ?? "Connect AI access to run your task, then start it again.",
+        );
       }
     } catch {
       if (!isActiveAsyncMutation(token)) return;
@@ -1565,7 +1568,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     async (provider: LLMProviderType) => {
       clearPendingTransition();
       const mutationToken = beginAsyncMutation();
-      setUsesClaudeCode(false);
+      setOwnAgent(null);
       setData((d) => ({ ...d, selectedProvider: provider }));
       setCurrentText(SCRIPT.llm_selected(provider));
       setTestResult(null);
@@ -1727,7 +1730,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
       clearPendingTransition();
       const mutationToken = beginAsyncMutation();
       // Cancelled or failed on the first screen, it leaves the choice made there as it was.
-      if (!stay) setUsesClaudeCode(false);
+      if (!stay) setOwnAgent(null);
       setShowProviders(false);
       setShowApiInput(false);
       setTestResult(null);
@@ -1782,11 +1785,11 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
           await window.electronAPI.saveLLMSettings(pendingLlmSettingsRef.current);
           pendingLlmSettingsRef.current = null;
         }
-        if (stay) await leaveClaudeCode();
+        if (stay) await leaveOwnAgents();
         if (!isActiveAsyncMutation(mutationToken)) return;
         setData((d) => ({ ...d, apiKey: "", selectedProvider: provider }));
         if (stay) {
-          setUsesClaudeCode(false);
+          setOwnAgent(null);
           accessChosenRef.current = true;
           setCurrentText("");
           return;
@@ -1819,30 +1822,57 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     setConnecting(false);
   }, [invalidateAsyncMutations]);
 
-  // Claude Code was turned on and picked. In the provider step that finishes the step.
-  const confirmClaudeCode = useCallback(() => {
-    clearPendingTransition();
-    invalidateAsyncMutations();
+  // Claude Code or another agent was picked. In the provider step that finishes the step.
+  const confirmOwnAgent = useCallback(
+    (name: string) => {
+      clearPendingTransition();
+      invalidateAsyncMutations();
+      setAccountSignInError(null);
+      setAccountSignInLoading(null);
+      setOwnAgent(name);
+      pendingLlmSettingsRef.current = null;
+      setData((d) => ({ ...d, apiKey: "", selectedProvider: null }));
+      if (state !== "llm_setup") {
+        setCurrentText("");
+        accessChosenRef.current = true;
+        return;
+      }
+      setShowProviders(false);
+      setState("llm_confirmed");
+      setCurrentText(SCRIPT.llm_success);
+    },
+    [clearPendingTransition, invalidateAsyncMutations, state],
+  );
+
+  /** On the first screen: goes back to the provider that is already connected. */
+  const returnToProvider = useCallback(async (provider: LLMProviderType) => {
     setAccountSignInError(null);
-    setAccountSignInLoading(null);
-    setUsesClaudeCode(true);
-    pendingLlmSettingsRef.current = null;
-    setData((d) => ({ ...d, apiKey: "", selectedProvider: null }));
-    if (state !== "llm_setup") {
-      setCurrentText("");
+    try {
+      await leaveOwnAgents();
+      setOwnAgent(null);
       accessChosenRef.current = true;
-      return;
+      setData((d) => ({ ...d, apiKey: "", selectedProvider: provider }));
+      setCurrentText("");
+    } catch (error) {
+      setAccountSignInError(ipcErrorMessage(error));
     }
-    setShowProviders(false);
-    setState("llm_confirmed");
-    setCurrentText(SCRIPT.llm_success);
-  }, [clearPendingTransition, invalidateAsyncMutations, state]);
+  }, []);
+
+  /** A model finished its download on the first screen and is selected; the main process saved it. */
+  const confirmLocalModel = useCallback(() => {
+    pendingLlmSettingsRef.current = null;
+    setAccountSignInError(null);
+    setOwnAgent(null);
+    accessChosenRef.current = true;
+    setData((d) => ({ ...d, apiKey: "", selectedProvider: "this-computer" }));
+    setCurrentText("");
+  }, []);
 
   /** Goes on with the ChatGPT account that is already connected. */
   const confirmChatGPT = useCallback(() => {
     clearPendingTransition();
     invalidateAsyncMutations();
-    setUsesClaudeCode(false);
+    setOwnAgent(null);
     pendingLlmSettingsRef.current = null;
     setData((d) => ({ ...d, apiKey: "", selectedProvider: "openai" }));
     setShowProviders(false);
@@ -1913,10 +1943,10 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
               ? buildLmStudioSettings(choice.model, existing)
               : buildSaveSettings(provider, choice.key ?? "", existing),
         );
-        await leaveClaudeCode();
+        await leaveOwnAgents();
         if (!isActiveAsyncMutation(token)) return false;
         pendingLlmSettingsRef.current = null;
-        setUsesClaudeCode(false);
+        setOwnAgent(null);
         accessChosenRef.current = true;
         setData((d) => ({ ...d, apiKey: "", selectedProvider: provider }));
         setCurrentText("");
@@ -1947,7 +1977,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     clearPendingTransition();
     const mutationToken = beginAsyncMutation();
     setShowProviders(false);
-    setUsesClaudeCode(false);
+    setOwnAgent(null);
     const modelName = data.detectedOllamaModel || "llama3.2";
     setData((d) => ({ ...d, selectedProvider: "ollama" }));
     setCurrentText(SCRIPT.llm_selected("ollama"));
@@ -1987,7 +2017,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     clearPendingTransition();
     const mutationToken = beginAsyncMutation();
     setShowProviders(false);
-    setUsesClaudeCode(false);
+    setOwnAgent(null);
     const modelName = data.detectedLmStudioModel;
     setData((d) => ({ ...d, selectedProvider: "openai-compatible" }));
     setCurrentText(SCRIPT.llm_selected("openai-compatible"));
@@ -2059,7 +2089,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
 
   // Save onboarding choices to settings
   const saveOnboardingSettings = useCallback(async (): Promise<OnboardingSaveResult> => {
-    const name = data.assistantName || "CoWork";
+    const name = data.assistantName || "CoWork OS";
     const responseStyle = deriveResponseStylePreferences(data);
     const activePersona = deriveOnboardingPersona(data);
     const activePersonality = deriveOnboardingPersonalityPreset(data);
@@ -2296,7 +2326,7 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     testResult,
     accountSignInError,
     accountSignInLoading,
-    usesClaudeCode,
+    ownAgent,
     data,
 
     // Actions
@@ -2333,8 +2363,10 @@ export function useOnboardingFlow({ onComplete, workspaceId }: UseOnboardingOpti
     connectProvider,
     connecting,
     cancelAccountSignIn,
-    confirmClaudeCode,
+    confirmOwnAgent,
+    returnToProvider,
     confirmChatGPT,
+    confirmLocalModel,
     skipLLMSetup,
     acceptOllamaDetection,
     acceptLmStudioDetection,

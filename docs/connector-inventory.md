@@ -10,7 +10,7 @@ Every row here is **available** in the build. Whether it is **configured**, **co
 | --- | ---: |
 | Native app integrations | 14 |
 | Gateway channels | 17 |
-| MCP connectors (Settings > Tools & Integrations > Connectors) | 116 |
+| MCP connectors (Settings > Tools & Integrations > Connectors) | 122 |
 | Bundled skills | 157 |
 
 Requirement keys: `macos-only`, `local-service` (a local app or server must be running), `public-webhook` (a reachable HTTPS URL is needed in production), `oauth-consent`, `api-key`, `cli-binary`, `personal-account-session`.
@@ -96,9 +96,12 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `drafts` | Drafts | read, write | macos-only | third-party-package |
 | `dropbox` | Dropbox |  | oauth-consent | first-party-api |
 | `egnyte` | Egnyte | read | api-key | first-party-api |
+| `elevenlabs` | ElevenLabs (legacy local) |  | api-key, local-service | third-party-package |
+| `elevenlabs-hosted` | ElevenLabs Cloud |  | oauth-consent | first-party-api |
 | `everything` | Everything (Demo) | read, write |  | third-party-package |
 | `excalidraw` | Excalidraw | read, write |  | third-party-package |
 | `factset` | FactSet | read | api-key | first-party-api |
+| `fal` | fal.ai |  | oauth-consent | first-party-api |
 | `fantastical` | Fantastical | read, write | macos-only | third-party-package |
 | `figma` | Figma | read | api-key | first-party-api |
 | `fireflies` | Fireflies |  | oauth-consent | first-party-api |
@@ -136,6 +139,7 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `morningstar` | Morningstar | read | api-key | first-party-api |
 | `motherduck` | MotherDuck |  | oauth-consent | first-party-api |
 | `mtnewswires` | MT Newswires | read | api-key | first-party-api |
+| `musectl` | Muse via musectl (experimental) |  |  | third-party-package |
 | `neon` | Neon |  | oauth-consent | first-party-api |
 | `netlify` | Netlify | read, write | api-key | third-party-package |
 | `notion` | Notion |  | oauth-consent | first-party-api |
@@ -150,6 +154,7 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `resend` | Resend | read, write | api-key | first-party-api |
 | `rhino` | Rhino | read, write | local-service | first-party-api |
 | `roam-virtual-office` | Roam Virtual Office |  | oauth-consent | first-party-api |
+| `runpod` | Runpod |  | oauth-consent | first-party-api |
 | `spglobal` | S&P Global | read | api-key | first-party-api |
 | `salesforce` | Salesforce | read, write | oauth-consent | first-party-api |
 | `semgrep` | Semgrep |  | oauth-consent | first-party-api |
@@ -157,6 +162,7 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `sequential-thinking` | Sequential Thinking | read |  | third-party-package |
 | `servicenow` | ServiceNow | read, write | api-key | first-party-api |
 | `shadcn-ui` | Shadcn UI | read |  | third-party-package |
+| `shadeform` | Shadeform |  | api-key | first-party-api |
 | `smartsheet` | Smartsheet | read, write | api-key | third-party-package |
 | `socket` | Socket | read | api-key | third-party-package |
 | `square` | Square | read | api-key | third-party-package |
@@ -213,7 +219,7 @@ Requirement keys: `macos-only`, `local-service` (a local app or server must be r
 | `competitive-research` | Competitive Research | Research |  |
 | `content-monitor` | Content Monitor | Data |  |
 | `convert-code` | Convert Code | Development |  |
-| `cowork-multi-agent-research` | CoWork Multi-Agent Research | Research |  |
+| `cowork-multi-agent-research` | CoWork OS Multi-Agent Research | Research |  |
 | `crypto-trading` | Crypto Trading | Finance | cli-binary |
 | `dcf-valuation` | DCF Valuation | Finance |  |
 | `debug-error` | Debug Error | Development |  |

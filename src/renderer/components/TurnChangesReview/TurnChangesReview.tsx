@@ -272,10 +272,8 @@ export function TurnChangesReview({
           </div>
         )}
         <p className="tcr-footer">
-          {t(
-            "zl7.turnchanges.footer",
-            "Only changes made with CoWork's file tools are listed. The agent is told what you put back.",
-          )}
+          Only changes made with CoWork OS's file tools are listed. The agent is told what you put
+          back.
         </p>
       </div>
     </div>,

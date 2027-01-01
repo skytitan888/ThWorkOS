@@ -1,3 +1,4 @@
+import { normalizeColorThemes } from "../../shared/color-themes";
 import { normalizeTypography } from "../../shared/typography";
 import type { ElectronAPI } from "../../electron/preload";
 import type {
@@ -834,7 +835,7 @@ export function installBrowserHostBridge(
     const local = readBrowserAppearance(appearanceStorageKey);
     return {
       themeMode: "system",
-      visualTheme: "warm",
+      visualTheme: "calm",
       accentColor: "blue",
       uiDensity: "focused",
       timelineVerbosity: "summary",
@@ -1911,7 +1912,7 @@ class UnresolvedBrowserSessionOperationError extends Error {
 
   constructor() {
     super(
-      "A previous browser session has an unconfirmed task request, so this session is blocking new work. Reopen the original paired session and retry that action so CoWork can check its saved receipt. Do not clear browser storage. If you cannot access that session, ask an administrator to reconcile the request.",
+      "A previous browser session has an unconfirmed task request, so this session is blocking new work. Reopen the original paired session and retry that action so CoWork OS can check its saved receipt. Do not clear browser storage. If you cannot access that session, ask an administrator to reconcile the request.",
     );
     this.name = "UnresolvedBrowserSessionOperationError";
   }
@@ -2435,7 +2436,6 @@ function sanitizeBrowserAppearance(value: Record<string, unknown>): Partial<Appe
     result.themeMode = value.themeMode;
   }
   if (
-    value.visualTheme === "terminal" ||
     value.visualTheme === "warm" ||
     value.visualTheme === "oblivion" ||
     value.visualTheme === "calm"
@@ -2465,6 +2465,9 @@ function sanitizeBrowserAppearance(value: Record<string, unknown>): Partial<Appe
     result.timelineVerbosity = value.timelineVerbosity;
   }
   if (value.typography !== undefined) result.typography = normalizeTypography(value.typography);
+  if (value.colorThemes !== undefined) {
+    result.colorThemes = normalizeColorThemes(value.colorThemes);
+  }
   if (value.commandOutputStyle === "terminal" || value.commandOutputStyle === "minimal") {
     result.commandOutputStyle = value.commandOutputStyle;
   }

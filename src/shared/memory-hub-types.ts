@@ -1,5 +1,5 @@
 /**
- * Memory Hub "What ThWork knows" contract: the renderer-facing view of `memory_items`
+ * Memory Hub "What CoWork knows" contract: the renderer-facing view of `memory_items`
  * (docs/memory-engine.md). The vocabularies mirror `src/electron/memory/memory-items-types.ts`;
  * `MemoryItemsHubService` checks at compile time that the two stay assignable.
  */
@@ -105,7 +105,7 @@ export interface MemoryHubWhy {
   source: MemoryHubSource;
   /** Plain-language origin, for example "You added this in the Memory Hub". */
   summary: string;
-  /** Where the record came from (`user_profile`, `curated`, `kit_file`, `memory_hub`, â€?. */
+  /** Where the record came from (`user_profile`, `curated`, `kit_file`, `memory_hub`, â€¦). */
   store: string | null;
   /** Whitelisted provenance details (lane, file, layer, reason). */
   details: Record<string, string | number>;

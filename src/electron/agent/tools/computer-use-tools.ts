@@ -29,6 +29,16 @@ import {
   normalizeNativeComputerUseMode,
   type NativeComputerUseMode,
 } from "../../../shared/computer-use-contract";
+import {
+  GUIDE_MODE_PROMPT_NOTE,
+  guideModeRefusal,
+  isGuideModeToolAllowed,
+} from "../../computer-use/guide-mode";
+import {
+  numberElements,
+  type NumberedElement,
+} from "../../computer-use/a11y-numbering";
+import { rememberNumbering } from "../../computer-use/numbering-cache";
 
 type Any = any; // oxlint-disable-line typescript-eslint/no-explicit-any
 
@@ -110,6 +120,8 @@ export interface ComputerUseToolResult {
   };
   action?: string;
   note?: string;
+  /** Numbered accessibility elements, present on list_elements results. */
+  elements?: NumberedElement[];
 }
 
 interface ScreenshotSelection {
@@ -963,6 +975,7 @@ export class ComputerUseTools {
     toolName: string,
     captureId?: string,
   ): Promise<ActionPreparationResult> {
+    this.assertGuideModeAllows(toolName);
     if (this.resolveNativeControlMode() === "background")
       throw new Error(
         "background_unavailable: use native_app exact-window control; foreground fallback is disabled.",
@@ -983,6 +996,24 @@ export class ComputerUseTools {
     }
     assertPrivateCaptureAllowed();
     return { target, capture, visibleControl, assertPrivateCaptureAllowed };
+  }
+
+  /**
+   * Guide mode (Freefall port): fail-closed whitelist. Only screenshot and
+   * wait pass; every other acting tool is refused in code, mirroring
+   * Freefall's GUIDE_VERBS enforcement on both brain and client.
+   */
+  private guideModeEnabled(): boolean {
+    return (
+      BuiltinToolsSettingsManager.getComputerUseAutomationSettings().computerUseGuideMode === true
+    );
+  }
+
+  private assertGuideModeAllows(toolName: string): void {
+    if (this.guideModeEnabled() && !isGuideModeToolAllowed(toolName)) {
+      this.daemon.logEvent(this.taskId, "tool_call", { tool: toolName, guideModeRefused: true });
+      throw new Error(guideModeRefusal(toolName));
+    }
   }
 
   async screenshot(selection: ScreenshotSelection = {}): Promise<ComputerUseToolResult> {
@@ -1271,6 +1302,7 @@ export class ComputerUseTools {
   }
 
   async typeText(text: string): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("type_text");
     const linux = this.linux();
     if (linux) {
       if (typeof text !== "string" || text.length === 0) {
@@ -1350,6 +1382,7 @@ export class ComputerUseTools {
   }
 
   async pressKeys(keys: string[]): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("keypress");
     const linux = this.linux();
     if (linux) {
       if (!Array.isArray(keys) || keys.length === 0) {
@@ -1417,13 +1450,119 @@ export class ComputerUseTools {
     return await this.captureTarget(assertPrivateCaptureAllowed, "wait");
   }
 
-  static getToolDefinitions(options?: { headless?: boolean }): LLMTool[] {
+  /**
+   * Numbered overlay (opensky's "show numbers"): stamp a numbered badge at a
+   * screenshot-relative point. It never operates the computer; the badge rides
+   * on the task's live frames so the model can refer to targets by number.
+   */
+  async labelPoint(
+    n: number,
+    x: number,
+    y: number,
+    text?: string,
+    captureId?: string,
+  ): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("label_point");
+    const labelN = requireIntegerInRange("n", n, 1, 99);
+    const capture = this.requireCurrentCapture(captureId);
+    validatePointInCapture(x, y, capture);
+    this.daemon.logEvent(this.taskId, "tool_call", {
+      tool: "label_point",
+      n: labelN,
+      x,
+      y,
+      captureId: capture.id,
+    });
+    ComputerViewService.getInstance().noteLabelPoint(
+      this.taskId,
+      labelN,
+      x,
+      y,
+      capture.width,
+      capture.height,
+      text,
+    );
+    return this.buildResult(
+      "label_point",
+      `Point ${labelN} labelled${text ? ` (${String(text).slice(0, 80)})` : ""}. ` +
+        "The badge shows on the live view; refer to this target by its number.",
+    );
+  }
+
+  /**
+   * Accessibility auto-numbering (opensky's "show numbers", automated): list
+   * the interactive controls of the target window, number them and stamp a
+   * badge for each on the live view. The model and the person then share one
+   * numbering, and targets can be addressed by number or exact name.
+   */
+  async listElements(): Promise<ComputerUseToolResult> {
+    this.assertGuideModeAllows("list_elements");
+    const capture = this.requireCurrentCapture();
+    const target = this.currentTarget ?? (await this.refreshCurrentTarget());
+    this.daemon.logEvent(this.taskId, "tool_call", {
+      tool: "list_elements",
+      windowId: target.windowId,
+      captureId: capture.id,
+    });
+    const provider = this.helper();
+    if (!provider.axListElements) {
+      return {
+        ...this.buildResult(
+          "list_elements",
+          "This provider does not expose an accessibility element list. " +
+            "Call screenshot() and use label_point() to number targets manually.",
+        ),
+        elements: [],
+      };
+    }
+    const described = await provider.axListElements({ pid: target.pid, windowId: target.windowId });
+    const mapped = described
+      .filter((element) => element.found !== false)
+      .map((element) => ({
+        ...(element.role ? { role: element.role } : {}),
+        ...(element.title ? { name: element.title } : {}),
+        ...(element.actions ? { actions: element.actions } : {}),
+        x: element.x,
+        y: element.y,
+      }));
+    const numbered = numberElements(
+      mapped.filter(
+        (element): element is (typeof mapped)[number] & { x: number; y: number } =>
+          typeof element.x === "number" && typeof element.y === "number",
+      ),
+    );
+    // Remember the numbering so number-targeted instant commands (voice "click 2")
+    // resolve against the same numbers the badges show, without a model call.
+    rememberNumbering({ pid: target.pid, windowId: target.windowId, elements: numbered });
+    const view = ComputerViewService.getInstance();
+    for (const element of numbered) {
+      view.noteLabelPoint(
+        this.taskId,
+        element.n,
+        element.x,
+        element.y,
+        capture.width,
+        capture.height,
+        element.name,
+      );
+    }
+    return {
+      ...this.buildResult(
+        "list_elements",
+        `Numbered ${numbered.length} interactive control${numbered.length === 1 ? "" : "s"} and ` +
+          "stamped badges on the live view. Refer to controls by number or exact name.",
+      ),
+      elements: numbered,
+    };
+  }
+
+  static getToolDefinitions(options?: { headless?: boolean; guideMode?: boolean }): LLMTool[] {
     if (options?.headless || !["darwin", "win32", "linux"].includes(process.platform)) {
       return [];
     }
     const inCuaSpace = CuaSpaceSettingsManager.load().enabled;
     const onLinux = process.platform === "linux" && !inCuaSpace;
-    return [
+    const defs: LLMTool[] = [
       {
         name: "screenshot",
         description: inCuaSpace
@@ -1626,6 +1765,60 @@ export class ComputerUseTools {
           required: [],
         },
       },
+      {
+        name: "label_point",
+        description:
+          "Stamp a numbered badge at a point in the current screenshot so the person watching the live view " +
+          "can see exactly what you are pointing at. Nothing is clicked or typed. Badges ride on the task's " +
+          "frames; refer to targets by their number in your reply (for example \"click Save, badge 2\").",
+        input_schema: {
+          type: "object",
+          properties: {
+            n: {
+              type: "number",
+              description: "Badge number (1-99). Reusing a number replaces that badge.",
+            },
+            x: {
+              type: "number",
+              description: "Window-relative X coordinate from the latest screenshot.",
+            },
+            y: {
+              type: "number",
+              description: "Window-relative Y coordinate from the latest screenshot.",
+            },
+            text: {
+              type: "string",
+              description: "Optional short name for the target, shown next to the number.",
+            },
+            captureId: {
+              type: "string",
+              description: "Optional validation token from the latest screenshot().",
+            },
+          },
+          required: ["n", "x", "y"],
+        },
+      },
+      {
+        name: "list_elements",
+        description:
+          "List the interactive accessibility controls of the current controlled window, number them " +
+          "top-to-bottom and stamp a badge for each on the live view. Returns the numbered elements " +
+          "with name and center point; target click/type_text by these numbers or exact names instead " +
+          "of guessing pixels. Call after screenshot().",
+        input_schema: {
+          type: "object",
+          properties: {},
+          required: [],
+        },
+      },
     ];
+    if (options?.guideMode) {
+      for (const def of defs) {
+        if (!isGuideModeToolAllowed(def.name)) {
+          def.description = `${def.description ?? ""} ${GUIDE_MODE_PROMPT_NOTE}`.trim();
+        }
+      }
+    }
+    return defs;
   }
 }

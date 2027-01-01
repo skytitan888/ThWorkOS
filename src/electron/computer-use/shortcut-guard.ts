@@ -118,24 +118,36 @@ export class ShortcutGuard {
 
   /**
    * Stop intercepting shortcuts and restore normal behavior.
+   * With `keepEscape`, release the dangerous shortcuts but leave Escape active
+   * so the kill switch keeps working through the abort.
    */
-  disable(): void {
+  disable(options: { keepEscape?: boolean } = {}): void {
     if (!this._active) return;
-    this._active = false;
-    this.onEscapePress = null;
     const globalShortcut = this.shortcuts();
     if (!globalShortcut) {
+      this._active = false;
+      this.onEscapePress = null;
       this.registeredAccelerators = [];
       return;
     }
 
+    const keepEscape = options.keepEscape === true && this.registeredAccelerators.includes("Escape");
     for (const accelerator of this.registeredAccelerators) {
+      if (accelerator === "Escape" && keepEscape) continue;
       try {
         globalShortcut.unregister(accelerator);
       } catch {
         // Best-effort cleanup
       }
     }
-    this.registeredAccelerators = [];
-  }
+    if (keepEscape) {
+      // Escape stays registered; drop the rest and mark the guard inactive.
+      this.registeredAccelerators = ["Escape"];
+      this._active = false;
+    } else {
+      this.registeredAccelerators = [];
+      this._active = false;
+      this.onEscapePress = null;
+    }
+    }
 }

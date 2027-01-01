@@ -11,7 +11,7 @@ export type BrowserColorScheme = "light" | "dark";
 
 export interface BrowserSettings {
   searchEngine: BrowserSearchEngine;
-  /** Where downloads you start go; downloads ThWork starts always go to the workspace. */
+  /** Where downloads you start go; downloads CoWork starts always go to the workspace. */
   downloadLocation: BrowserDownloadLocation;
   /** Reopen the workbench's tabs when it is opened again for a task. */
   restoreTabs: boolean;
@@ -21,12 +21,12 @@ export interface BrowserSettings {
   openChatLinksInBrowser: boolean;
   /** Record pages visited in the in-app browser. */
   historyEnabled: boolean;
-  /** What ThWork may do when it downloads a file while driving the browser. */
+  /** What CoWork may do when it downloads a file while driving the browser. */
   agentDownloads: BrowserAgentPermission;
-  /** What ThWork may do when it uploads a workspace file to a page. */
+  /** What CoWork may do when it uploads a workspace file to a page. */
   agentUploads: BrowserAgentPermission;
   /**
-   * What ThWork may do on particular websites when it drives the browser: browse (open and
+   * What CoWork may do on particular websites when it drives the browser: browse (open and
    * read pages), act (click, type, submit), download and upload. A site covers its subdomains;
    * anything not set falls back to the default (browse and act allowed, downloads and uploads
    * as set above).
@@ -36,7 +36,7 @@ export interface BrowserSettings {
   developerMode: boolean;
   /** Experimental: native tab views that stay alive when the browser closes. */
   browserEngine: BrowserEngine;
-  /** How ThWork identifies itself on requests it makes for you (web fetch, HTTP, navigation). */
+  /** How CoWork identifies itself on requests it makes for you (web fetch, HTTP, navigation). */
   declaredAgent: DeclaredAgentSettings;
   /** null follows the app's light/dark theme until the user explicitly chooses one. */
   colorScheme: BrowserColorScheme | null;
@@ -44,7 +44,7 @@ export interface BrowserSettings {
 
 /**
  * Declared agent identity (opt-in). When on, web_fetch and http_request send an honest
- * ThWork-OS user agent instead of a browser's, except to the listed domains, and when a key
+ * CoWork-OS user agent instead of a browser's, except to the listed domains, and when a key
  * directory origin is set every agent request over https carries a Web Bot Auth signature.
  */
 /** The public key directory to host, why it cannot be shown, or null when there is no key. */
@@ -72,7 +72,7 @@ export interface BrowserSettingsPolicy {
 /** Settings as returned to Settings > Browser, with the admin policy applied. */
 export type BrowserSettingsState = BrowserSettings & { policy?: BrowserSettingsPolicy };
 
-/** What ThWork does on a website when driving the browser. */
+/** What CoWork does on a website when driving the browser. */
 export type AgentSiteCapability = "browse" | "act" | "download" | "upload";
 
 export const AGENT_SITE_CAPABILITIES: readonly AgentSiteCapability[] = [
@@ -82,7 +82,7 @@ export const AGENT_SITE_CAPABILITIES: readonly AgentSiteCapability[] = [
   "upload",
 ];
 
-/** A website and what ThWork may do there; a missing capability uses the default. */
+/** A website and what CoWork may do there; a missing capability uses the default. */
 export interface AgentSiteRule {
   /** A domain, such as `example.com`; it covers its subdomains. */
   site: string;
@@ -213,7 +213,7 @@ export interface BrowserSitePermissionEntry {
   decision: "allow" | "block";
 }
 
-/** A site entry as a bare domain (`https://www.Example.com/x` â†?`www.example.com`), or "". */
+/** A site entry as a bare domain (`https://www.Example.com/x` â†’ `www.example.com`), or "". */
 export function normalizeAgentSite(value: unknown): string {
   if (typeof value !== "string") return "";
   let text = value.trim().toLowerCase();
@@ -266,7 +266,7 @@ export function agentSiteRuleFor(
 }
 
 /**
- * What ThWork may do on the site of `url` for one capability. Pages that aren't web pages
+ * What CoWork may do on the site of `url` for one capability. Pages that aren't web pages
  * (about:blank, data:) use the defaults.
  */
 export function agentSitePermission(

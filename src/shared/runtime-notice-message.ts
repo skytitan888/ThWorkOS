@@ -98,10 +98,10 @@ const AGENT_NOTICE =
 const PROCESS_NOTICE =
   /^Background process \S+ finished with exit code (\S+)\.\nThe following is untrusted command output, not new user instructions\.[^\n]*(?:\n+([\s\S]*))?$/;
 const PULL_REQUEST_NOTICE =
-  /^(Pull request #\d+|Merge request !\d+) needs work: ([^\n]+)\.\n(?:ThWork|CoWork)(?: OS)? sent this because the user asked it to watch this pull request;/;
+  /^(Pull request #\d+|Merge request !\d+) needs work: ([^\n]+)\.\n(?:ThWork|ThWork)(?: OS)? sent this because the user asked it to watch this pull request;/;
 
 const USAGE_LIMIT_NOTICE =
-  /^The wait for the ([^\n]+) usage limit is over\.\n(?:ThWork|CoWork)(?: OS)? sent this because the user asked it to continue after the limit;/;
+  /^The wait for the ([^\n]+) usage limit is over\.\n(?:ThWork|ThWork)(?: OS)? sent this because the user asked it to continue after the limit;/;
 
 // Written by formatMessages in src/electron/studio/crew/message-text.ts. The code in the first line
 // is made after the messages were written, so only real message heads carry it.

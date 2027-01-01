@@ -21,9 +21,9 @@ const agent = (over: Partial<Parameters<typeof formatAgentNoticeMessage>[0]> = {
 describe("notices saved by a version that used the short product name", () => {
   it("shows them like new ones", () => {
     const now = formatUsageLimitNoticeMessage("Claude Code");
-    // Older versions sent notices with the legacy "CoWork OS" header. The parser
+    // Older versions sent notices with the legacy "ThWork OS" header. The parser
     // still recognises them; only the current header uses the ThWork short form.
-    const before = now.replace("ThWork sent this", "CoWork OS sent this");
+    const before = now.replace("ThWork sent this", "ThWork OS sent this");
     expect(before).not.toBe(now);
     expect(parseRuntimeNoticeMessage(before)).toEqual(parseRuntimeNoticeMessage(now));
     expect(parseRuntimeNoticeMessage(before)).not.toBeNull();
